@@ -13,9 +13,13 @@ from tests.architecture.rules.encoding import open_call_count, scan_encodings
 from tests.architecture.rules.hygiene import scan_import_time_state, scan_suppressions
 from tests.architecture.rules.money import scan_money_floats
 from tests.architecture.rules.scope import (
-    names_phase_one,
+    PHASE_2_GRANTS,
+    PHASE_2_PACKAGES,
+    apply_grants,
+    names_phase,
     package_content_findings,
     scan_scope_law,
+    unused_grants,
 )
 from tests.architecture.rules.sources import (
     CODE_ROOTS,
@@ -34,6 +38,9 @@ SRC_CODE = python_files("src")
 # The packages whose docstring names Phase 1 as their owner phase and that may therefore hold
 # code in Step 1b (ARCHITECTURE AR-P-01: helpers, configuration schema and loader, Store opener).
 STEP_1B_PACKAGES = frozenset({"trader_domain", "trader.config", "trader.store"})
+# Phase 2 (ARCHITECTURE AR-P-02, read side) fills these packages as well; the table lives in
+# tests/architecture/rules/scope.py next to the grants and is checked against the docstrings below.
+CODE_PACKAGES = STEP_1B_PACKAGES | PHASE_2_PACKAGES
 # `trader` itself says "Phases 1 to 19, per sub-package": it names Phase 1 but holds no code.
 ROOT_PACKAGE = "trader"
 
@@ -97,23 +104,72 @@ def test_no_float_in_a_money_field() -> None:
 
 
 def test_step_1b_scope_law_holds_in_src() -> None:
-    """No network, credential, process, order or later-phase code anywhere in src/."""
-    assert _render(scan_files(scan_scope_law, SRC_CODE)) == []
+    """No network, credential, process, order or later-phase code anywhere in src/, except the
+    findings that PHASE_2_GRANTS names one by one (AR-P-02, read side).
+
+    The name is kept from Step 1b (the Step 1b report cites it); the scan is the same and the
+    exceptions are the exact, documented Phase 2 grants of tests/architecture/rules/scope.py.
+    """
+    findings = scan_files(scan_scope_law, SRC_CODE)
+    assert _render(apply_grants(findings, PHASE_2_GRANTS)) == []
+
+
+def test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach() -> None:
+    """A grant that matches nothing (the code moved, the import went away) must be deleted."""
+    findings = scan_files(scan_scope_law, SRC_CODE)
+    stale = unused_grants(findings, PHASE_2_GRANTS)
+    assert [f"{grant.path} [{grant.rule}] {grant.detail}" for grant in stale] == []
+
+
+def test_phase_2_grants_name_a_file_that_exists_and_a_document() -> None:
+    for grant in PHASE_2_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert "AR-P-02" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_nothing_that_trades_is_granted() -> None:
+    """The only SCOPE-TRADE grants are the READ of working orders and a flag the exchange reports.
+
+    A grant for a name that places, cancels or modifies an order, or moves funds, would show up
+    here and has to be decided by a person, not added to the table.
+    """
+    allowed = {
+        ("interface.py", "defines open_orders"),
+        ("readonly.py", "defines open_orders"),
+        ("readonly.py", "calls open_orders"),
+        ("adapter.py", "defines open_orders"),
+        ("exchange_models.py", "defines withdrawal_disabled"),
+    }
+    granted_trade = {
+        (grant.path.rsplit("/", 1)[-1], grant.detail)
+        for grant in PHASE_2_GRANTS
+        if grant.rule == "SCOPE-TRADE"
+    }
+    assert granted_trade == allowed
 
 
 def _may_hold_code(name: str) -> bool:
-    """True for a Step 1b package and for anything nested inside one."""
-    return any(name == package or name.startswith(f"{package}.") for package in STEP_1B_PACKAGES)
+    """True for a Step 1b or Phase 2 package and for anything nested inside one."""
+    return any(name == package or name.startswith(f"{package}.") for package in CODE_PACKAGES)
 
 
 def test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses() -> None:
-    declared = {
-        name
+    sources = {
+        name: (directory / "__init__.py").read_text(encoding="utf-8")
         for name, directory in _packages().items()
-        if names_phase_one((directory / "__init__.py").read_text(encoding="utf-8"))
     }
+    declared = {name for name, text in sources.items() if names_phase(text, 1)}
     assert declared >= STEP_1B_PACKAGES
     assert {name for name in declared if not _may_hold_code(name)} == {ROOT_PACKAGE}
+    # Phase 2: every package the table opens names Phase 2 in its own docstring.
+    phase_two = {name for name, text in sources.items() if names_phase(text, 2)}
+    assert phase_two >= PHASE_2_PACKAGES
+
+
+def test_phase_2_packages_exist_and_are_not_step_1b_packages() -> None:
+    assert set(_packages()) >= PHASE_2_PACKAGES
+    assert not PHASE_2_PACKAGES & STEP_1B_PACKAGES
 
 
 def test_packages_that_a_later_phase_owns_are_empty() -> None:

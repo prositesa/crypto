@@ -11,6 +11,15 @@ These rules EXPIRE with the step. A later phase that legitimately owns one of th
 must narrow the tables below to its owning package in the same change, citing the phase and the
 document id; widening a table silently is exactly what this module exists to catch.
 
+Phase 2 (AR-P-02, read side, approved 2026-10-09) did it like this. The scanner ``scan_scope_law``
+is unchanged and still finds everything, everywhere. ``PHASE_2_GRANTS`` then names, one by one,
+the findings that Phase 2 owns: a file, a rule and the exact finding text, with the document id
+and the reason (no directory, no pattern). ``PHASE_2_PACKAGES`` names the packages that may hold
+code. Two tests keep the tables honest (tests/architecture/test_tripwires.py): a finding that no
+grant names fails the scope test, and a grant that matches no finding fails too (a stale grant
+would silently allow the next breach). Nothing that places, cancels or modifies an order, moves
+funds, opens a stream or reads an AI provider is granted.
+
 Rules:
     SCOPE-NET     import of a network client or server library, or a network call by name
     SCOPE-URL     a string literal naming a non-loopback URL or an exchange / AI provider host
@@ -20,12 +29,14 @@ Rules:
     SCOPE-TRADE   a function or class that names an order, position or trade operation, or a
                   withdrawal or transfer (INV-03, INV-15)
     SCOPE-LATER   a class named after a component that a later phase owns
-    SCOPE-EMPTY   a package whose owner phase is not Phase 1 contains more than its docstring
+    SCOPE-EMPTY   a package whose owner phase is not Phase 1 or Phase 2 (PHASE_2_PACKAGES)
+                  contains more than its docstring
     SCOPE-DYNAMIC an import that cannot be analysed statically
 """
 
 import ast
 import re
+from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
 
@@ -100,8 +111,160 @@ LATER_PHASE_CLASSES = frozenset(
         "Learn", "LabCtl", "Promo", "OppEngine", "Recon", "EmergencyJournal", "Timers", "Bus",
     }
 )  # fmt: skip
-_PHASE_ONE = re.compile(r"Phases?\s+1(?!\d)")
 _FILLED_IN = re.compile(r"Filled in:(?P<text>.*?)(?:\n(?=\S)|\Z)", re.DOTALL)
+
+
+@dataclass(frozen=True, slots=True, order=True)
+class Grant:
+    """One scope-law finding that a phase legitimately owns, named exactly.
+
+    The module docstring requires an owning phase to narrow the tables "to its owning package in
+    the same change, citing the phase and the document id". A grant is the narrowest form of that:
+    one file, one rule, one exact finding text. It is not a directory and not a pattern, so a new
+    file, a new rule or a different import in the same file is still a finding. The line number is
+    left out on purpose (an edit above the import must not break the table). ``document`` is the
+    document id that allows the capability; ``reason`` says in one line why it is not a breach.
+    """
+
+    path: str
+    rule: str
+    detail: str
+    document: str
+    reason: str
+
+    def matches(self, finding: Violation) -> bool:
+        """True when ``finding`` is exactly the one this grant names."""
+        return (finding.path, finding.rule, finding.detail) == (self.path, self.rule, self.detail)
+
+
+_PHASE_2 = "ARCHITECTURE AR-P-02"
+_TRANSPORT = "src/trader/adapters/base/transport"
+_ADAPTERS_BASE = "src/trader/adapters/base"
+_BINANCE = "src/trader/adapters/binance"
+_VAULT = "src/trader/admin/vault"
+
+# Phase 2 (AR-P-02, READ SIDE ONLY), approved by the user on 2026-10-09 (RD-Q-01). Every entry is
+# a capability the phase is documented to own; nothing here allows a way to place, cancel or
+# modify an order (the words "open_orders" and "withdrawal_disabled" below are READ names: the
+# working-orders query and a flag the exchange reports about an API key).
+PHASE_2_GRANTS: tuple[Grant, ...] = (
+    # --- the HttpTransport seam: the only package that may touch a socket (AR-D-06) ---
+    Grant(
+        f"{_TRANSPORT}/faults.py", "SCOPE-NET", "imports socket",
+        f"{_PHASE_2}; AR-D-06", "maps socket errors to the phase and class of a TransportFault",
+    ),
+    Grant(
+        f"{_TRANSPORT}/faults.py", "SCOPE-NET", "imports ssl",
+        f"{_PHASE_2}; AR-D-06", "maps TLS errors to the phase and class of a TransportFault",
+    ),
+    Grant(
+        f"{_TRANSPORT}/tls.py", "SCOPE-NET", "imports ssl",
+        f"{_PHASE_2}; AR-D-06", "the one TLS context both implementations use",
+    ),
+    Grant(
+        f"{_TRANSPORT}/httpx2_transport.py", "SCOPE-NET", "imports httpx2",
+        f"{_PHASE_2}; AR-D-06, AR-T-05", "the default implementation of the seam",
+    ),
+    Grant(
+        f"{_TRANSPORT}/stdlib_transport.py", "SCOPE-NET", "imports http.client",
+        f"{_PHASE_2}; AR-D-06, AR-RV-06", "the fallback implementation of the seam",
+    ),
+    Grant(
+        f"{_TRANSPORT}/stdlib_transport.py", "SCOPE-NET", "imports socket",
+        f"{_PHASE_2}; AR-D-06, AR-RV-06", "the fallback implementation of the seam",
+    ),
+    Grant(
+        f"{_TRANSPORT}/protocol.py", "SCOPE-LATER", "class HttpTransport",
+        f"{_PHASE_2}; AR-D-06", "the seam itself is a Phase 2 deliverable",
+    ),
+    Grant(
+        f"{_TRANSPORT}/signing.py", "SCOPE-CRED", "imports cryptography",
+        f"{_PHASE_2}; SECURITY SC-D03", "Ed25519 signature of a READ request (key handed in)",
+    ),
+    # --- the exchange interface and the Binance read adapter ---
+    Grant(
+        f"{_ADAPTERS_BASE}/interface.py", "SCOPE-LATER", "class ExchangeAdapter",
+        f"{_PHASE_2}; EXECUTION 10", "the read-side Protocol is a Phase 2 deliverable",
+    ),
+    Grant(
+        f"{_ADAPTERS_BASE}/interface.py", "SCOPE-TRADE", "defines open_orders",
+        f"{_PHASE_2}; EXECUTION 10", "the READ of working orders; EXECUTION 10 names it",
+    ),
+    Grant(
+        f"{_ADAPTERS_BASE}/readonly.py", "SCOPE-TRADE", "defines open_orders",
+        f"{_PHASE_2}; EXECUTION 10", "the read-only view delegates the READ of working orders",
+    ),
+    Grant(
+        f"{_ADAPTERS_BASE}/readonly.py", "SCOPE-TRADE", "calls open_orders",
+        f"{_PHASE_2}; EXECUTION 10", "the read-only view delegates the READ of working orders",
+    ),
+    Grant(
+        f"{_BINANCE}/adapter.py", "SCOPE-LATER", "class BinanceAdapter",
+        f"{_PHASE_2}", "the read side of the adapter is a Phase 2 deliverable",
+    ),
+    Grant(
+        f"{_BINANCE}/adapter.py", "SCOPE-TRADE", "defines open_orders",
+        f"{_PHASE_2}; EXECUTION 10, BX-DC-06", "the READ of working orders in both stores",
+    ),
+    Grant(
+        "src/trader_domain/exchange_models.py", "SCOPE-TRADE", "defines withdrawal_disabled",
+        f"{_PHASE_2}; BX-DC-14, SECURITY SC-T13",
+        "a property that reads the withdrawal flags an API key reports (no withdrawal exists)",
+    ),
+    # --- the Vault and its commands: the only place a secret is read or a key is made ---
+    Grant(
+        f"{_VAULT}/windows.py", "SCOPE-CRED", "imports win32cred",
+        f"{_PHASE_2}; SECURITY section 4, CRED-01", "the Credential Manager backend of the Vault",
+    ),
+    Grant(
+        f"{_VAULT}/windows.py", "SCOPE-CRED", "imports win32crypt",
+        f"{_PHASE_2}; SECURITY section 4, CRED-03", "the DPAPI overflow file of the Vault",
+    ),
+    Grant(
+        f"{_VAULT}/keypairs.py", "SCOPE-CRED", "imports cryptography",
+        f"{_PHASE_2}; SECURITY SC-D03, RD-Q-28", "local Ed25519 key generation (public key only)",
+    ),
+    Grant(
+        f"{_VAULT}/console.py", "SCOPE-CRED", "imports getpass",
+        f"{_PHASE_2}; SECURITY SC-D03", "the hidden prompt: the only way a secret is typed in",
+    ),
+    Grant(
+        f"{_VAULT}/vault.py", "SCOPE-LATER", "class Vault",
+        f"{_PHASE_2}; GLOSSARY 2.2", "the Vault interface is a Phase 2 deliverable",
+    ),
+    # --- the command line: the production hosts, fixed in code, no option to change them ---
+    Grant(
+        "src/trader/admin/ctl/real_wiring.py", "SCOPE-URL", "literal 'https://fapi.binance.com'",
+        f"{_PHASE_2}; BX-ENV-01", "the production futures host (BX-CFG-01: composition root only)",
+    ),
+    Grant(
+        "src/trader/admin/ctl/real_wiring.py", "SCOPE-URL", "literal 'https://api.binance.com'",
+        f"{_PHASE_2}; BX-SEC-05", "the host of apiRestrictions (composition root only)",
+    ),
+)  # fmt: skip
+
+# Packages whose docstring names Phase 2 as the owner and that may therefore hold code now.
+# `trader.adapters`, `trader.admin` and `trader.sys` themselves stay docstring-only: only the
+# named sub-packages (and what is nested in them) are filled.
+PHASE_2_PACKAGES = frozenset(
+    {
+        "trader.adapters.base",
+        "trader.adapters.binance",
+        "trader.admin.ctl",
+        "trader.admin.vault",
+        "trader.sys.preflight",
+    }
+)
+
+
+def apply_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Violation]:
+    """The findings that no grant names exactly. Order is kept."""
+    return [finding for finding in findings if not any(grant.matches(finding) for grant in grants)]
+
+
+def unused_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Grant]:
+    """The grants that match no finding: a stale grant is a hole waiting for a breach."""
+    return [grant for grant in grants if not any(grant.matches(finding) for finding in findings)]
 
 
 def _matches(module: str, banned: frozenset[str]) -> str | None:
@@ -234,14 +397,25 @@ def scan_scope_law(tree: ast.Module, label: str) -> list[Violation]:
     return sorted(set(findings))
 
 
-def names_phase_one(init_source: str) -> bool:
-    """True if the ``Filled in:`` paragraph of a package docstring names Phase 1 itself."""
+def names_phase(init_source: str, number: int) -> bool:
+    """True if the ``Filled in:`` paragraph of a package docstring names Phase ``number``.
+
+    Only the paragraph that starts with ``Filled in:`` counts; the sentence at the end of every
+    package docstring ("unless the phase above names Phase 1") does not. "Phases 1 to 19" names
+    Phase 1 (its first number) and not Phase 2, and ``Phase 19`` never names Phase 1 or Phase 2.
+    """
     tree = ast.parse(init_source)
     node = docstring_node(tree)
     if node is None or not isinstance(node.value, str):
         return False
     match = _FILLED_IN.search(node.value)
-    return bool(match and _PHASE_ONE.search(match["text"]))
+    phase = re.compile(rf"Phases?\s+{number}(?!\d)")
+    return bool(match and phase.search(match["text"]))
+
+
+def names_phase_one(init_source: str) -> bool:
+    """True if the ``Filled in:`` paragraph of a package docstring names Phase 1 itself."""
+    return names_phase(init_source, 1)
 
 
 def package_content_findings(package_directory: Path, base: Path) -> list[Violation]:

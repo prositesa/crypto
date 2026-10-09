@@ -79,6 +79,29 @@ def test_every_row_is_refused_as_unknown_until_it_is_registered(row: DeferredKey
     assert caught.value.kinds == {IssueKind.UNKNOWN_KEY}
 
 
+def test_no_key_is_both_registered_and_deferred() -> None:
+    """GL 4.1: one definition. The phase that registers a key removes its row in the same change
+    (review finding F9: Phase 2 registered three keys and left no copy of their defaults here)."""
+    registered = {key.name for key in default_registry().keys}
+    both = sorted(row.name for row in DEFERRED_KEYS if row.name in registered)
+    assert both == []
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "exec.recv_window_ms",
+        "rate.ip_weight_fraction",
+        "rate.order_fraction",
+        "time.offset_alarm_ms",
+        "time.resync_interval_s",
+    ],
+)
+def test_the_phase_2_keys_are_registered_and_have_left_the_table(name: str) -> None:
+    assert name in {key.name for key in default_registry().keys}
+    assert name not in by_name()
+
+
 @pytest.mark.parametrize("row", DEFERRED_KEYS, ids=lambda row: row.name)
 def test_every_row_sits_in_a_class_h_namespace_no_ai_can_reach(row: DeferredKey) -> None:
     """A phase that registers the key must not meet "no GL 2.14 namespace row covers the key"."""

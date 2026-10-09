@@ -78,6 +78,13 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "runtime.db.busy_timeout_ms",
     "runtime.db.wal_autocheckpoint_pages",
     "runtime.harness.wsl_memory_gib",
+    "exec.recv_window_ms",  # BX-CFG-02, BX-TIME-01 (milliseconds)
+    "time.offset_alarm_ms",  # BX-CFG-03 (milliseconds)
+    "time.resync_interval_s",  # BX-CFG-03 (seconds)
+)
+_FLOAT_KEYS: Final = (  # ratios are floats, never money (GL 0.5); BX-CFG-14
+    "rate.ip_weight_fraction",
+    "rate.order_fraction",
 )
 _STR_KEYS: Final = (  # fixed literals and bounded identifiers (DP section 6, BX-CFG-16)
     "ui.locale",
@@ -108,6 +115,7 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
     {
         **dict.fromkeys(_BOOL_KEYS, bool),
         **dict.fromkeys(_INT_KEYS, int),
+        **dict.fromkeys(_FLOAT_KEYS, float),
         **dict.fromkeys(_STR_KEYS, str),
         **dict.fromkeys(_LIST_KEYS, tuple),
         **_ENUM_KEYS,

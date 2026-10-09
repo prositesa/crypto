@@ -48,3 +48,21 @@ Unchanged by the user and still in force: the software live lock until the build
 | D2 | Release-age cooldown | 3 days | About 6 runtime pins named by the documents move to older releases; the pin changes must be recorded in the documents. release-policy.json: accepted_by_user true, cutoff 3 days |
 | AR-VP-02 | Download the official sqlite3.dll from sqlite.org | YES, this one download only | Official site over HTTPS; verify the published hash; keep it inside the project; try a private runtime for SQLite grade PASS; if the experiment needs any other download it is NOT RUN |
 | RD-Q-53 | Gates that need a Binance demo account | User (Arabic): "we said remove the demo, trading will be direct" | Accepted: demo-based gates (AR-DEMO-01/02) stop being gates; the facts they would prove (armed stop, dead-man switch, key acceptance) stay UNPROVEN and are printed in the GO LIVE package; the software live lock of RD-Q-03 stays |
+
+## Step 1b approval and Phase 2 start, 2026-10-09
+
+| ID | Question | Answer | Note |
+|---|---|---|---|
+| user_approval Step 1b | Approve Step 1b as reported (incl. the second PyPI metadata read of 11 requests) | YES | Step 1b closed. Commits: ffc73fb (docs), f1abe98 (skeleton) |
+| RD-Q-01 Phase 2 | Start Phase 2 | YES: exchange connectivity, READ SIDE ONLY. First deliverable: local Ed25519 key generation (prints the PUBLIC key only); then a read-only connection that shows balance, positions and open orders. Code only, no trading, short report | The user creates the Binance read-only key themselves with the printed public key and types any secret only into the local hidden prompt |
+| RD-Q-58 | Adopt the private SQLite 3.53.4 runtime (PASS) or stay on 3.50.4 (WARN) | Decide before Phase 19 | Stay WARN for now |
+| Commit | Local git commit | YES, done | Local only, nothing pushed |
+| Working style | Documents vs code | Code only from now on, no new large documents; each phase ends with a short report (about 2 pages) and something real the user can run | Chosen by the user on 2026-10-09 |
+
+## Phase 2 decisions, 2026-10-10
+
+| ID | Question | Answer | Note |
+|---|---|---|---|
+| Commit | Commit the Phase 2 work locally | YES | Local only |
+| G4 | 48-hour stream soak (no stream code in Phase 2 scope) | Moved to Phase 3 | Recorded as a plan change to the Phase 2 exit gates |
+| Phase 3 | Start now or wait | WAIT for the user's real read-only check (BX-PROBE-14/15) first | The user runs the key steps from docs/evidence/phase-2/report.md section 6 |

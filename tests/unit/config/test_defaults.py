@@ -95,6 +95,23 @@ SECURITY_TABLE_DEFAULTS: Mapping[str, int] = {
 }
 
 
+# The exchange read path (Phase 2): typed in from the documents, not read back from keys.py.
+EXCHANGE_READ_DEFAULTS: Mapping[str, object] = {
+    "exec.recv_window_ms": 5000,  # EXECUTION section 13, BX-CFG-02
+    "rate.ip_weight_fraction": 0.5,  # EXECUTION section 13, BX-CFG-14
+    "rate.order_fraction": 0.5,  # EXECUTION section 13, BX-CFG-14
+    "time.offset_alarm_ms": 300,  # BX-CFG-03
+    "time.resync_interval_s": 300,  # BX-CFG-03
+}
+
+
+@pytest.mark.parametrize("name", sorted(EXCHANGE_READ_DEFAULTS))
+def test_exchange_read_defaults_equal_the_documents(settings: Settings, name: str) -> None:
+    assert settings.values[name] == EXCHANGE_READ_DEFAULTS[name]
+    assert type(settings.values[name]) is type(EXCHANGE_READ_DEFAULTS[name])
+    assert settings.versions[name] == 0
+
+
 @pytest.mark.parametrize("name", sorted(USER_DECISION_DEFAULTS))
 def test_default_equals_the_user_decision(settings: Settings, name: str) -> None:
     expected, source = USER_DECISION_DEFAULTS[name]
@@ -127,6 +144,7 @@ def test_every_key_with_a_default_appears_in_the_settings(settings: Settings) ->
 def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     """A new key must come with a row in this file, so its default is a reviewed decision."""
     covered = set(USER_DECISION_DEFAULTS) | set(SECURITY_TABLE_DEFAULTS)
+    covered |= set(EXCHANGE_READ_DEFAULTS)
     covered |= {  # operational numbers of other documents, checked in test_other_defaults
         k.RUNTIME_DB_BUSY_TIMEOUT_MS.name,
         k.RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES.name,

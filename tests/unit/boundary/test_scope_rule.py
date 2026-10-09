@@ -5,11 +5,17 @@ from pathlib import Path
 import pytest
 
 from tests.architecture.rules.scope import (
+    PHASE_2_GRANTS,
+    PHASE_2_PACKAGES,
+    Grant,
+    apply_grants,
+    names_phase,
     names_phase_one,
     package_content_findings,
     scan_scope_law,
+    unused_grants,
 )
-from tests.architecture.rules.sources import rules_of, scan_text
+from tests.architecture.rules.sources import Violation, rules_of, scan_text
 
 VIOLATING: list[tuple[str, str, str]] = [
     # network libraries and calls
@@ -188,3 +194,123 @@ def test_a_module_in_the_package_is_content(tmp_path: Path) -> None:
     directory = _package(tmp_path, '"""Doc."""\n', {"engine.py": "x = 1\n"})
     findings = package_content_findings(directory, tmp_path)
     assert [(f.path, f.rule) for f in findings] == [("pkg/engine.py", "SCOPE-EMPTY")]
+
+
+# --- Phase 2 grants: narrow, exact, and unable to hide a new breach ---------------------------
+
+TRANSPORT_DIRECTORY = "src/trader/adapters/base/transport/"
+GRANTED = Grant("src/x/a.py", "SCOPE-NET", "imports socket", "AR-P-02", "test")
+
+
+def _finding(
+    path: str = "src/x/a.py",
+    rule: str = "SCOPE-NET",
+    detail: str = "imports socket",
+    line: int = 7,
+) -> Violation:
+    return Violation(path, line, rule, detail)
+
+
+def test_a_grant_removes_exactly_the_finding_it_names_whatever_the_line() -> None:
+    assert apply_grants([_finding(line=3), _finding(line=900)], (GRANTED,)) == []
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        _finding(path="src/x/b.py"),
+        _finding(rule="SCOPE-CRED"),
+        _finding(detail="imports ssl"),
+        _finding(detail="imports socket.x"),
+        _finding(path="src/x/a.py.bak"),
+    ],
+    ids=["other file", "other rule", "other module", "longer text", "other path"],
+)
+def test_a_grant_does_not_cover_a_different_file_rule_or_text(other: Violation) -> None:
+    assert apply_grants([other], (GRANTED,)) == [other]
+
+
+def test_a_breach_in_a_granted_file_is_still_a_finding() -> None:
+    """The file may import socket; importing subprocess or defining place_order there may not."""
+    source = "import socket\nimport subprocess\n\n\ndef place_order(): ...\n"
+    found = scan_text(scan_scope_law, source, label="src/x/a.py")
+    remaining = apply_grants(found, (GRANTED,))
+    assert {finding.detail for finding in found} >= {"imports socket", "imports subprocess"}
+    assert {finding.rule for finding in remaining} == {"SCOPE-PROC", "SCOPE-TRADE"}
+
+
+def test_a_grant_that_matches_nothing_is_reported_as_stale() -> None:
+    assert unused_grants([_finding(path="src/x/b.py")], (GRANTED,)) == [GRANTED]
+    assert unused_grants([_finding()], (GRANTED,)) == []
+
+
+def test_the_grants_apply_in_order_and_keep_the_order_of_the_findings() -> None:
+    first, second = _finding(path="src/x/b.py"), _finding(path="src/x/c.py")
+    assert apply_grants([first, _finding(), second], (GRANTED,)) == [first, second]
+
+
+def test_the_phase_2_table_has_no_duplicate_and_every_row_is_explained() -> None:
+    keys = [(grant.path, grant.rule, grant.detail) for grant in PHASE_2_GRANTS]
+    assert len(keys) == len(set(keys))
+    assert PHASE_2_GRANTS
+    for grant in PHASE_2_GRANTS:
+        assert "AR-P-02" in grant.document
+        assert grant.reason.strip()
+
+
+def test_phase_2_grants_allow_no_process_no_dynamic_import_and_no_other_rule() -> None:
+    rules = {grant.rule for grant in PHASE_2_GRANTS}
+    assert rules <= {"SCOPE-NET", "SCOPE-URL", "SCOPE-CRED", "SCOPE-TRADE", "SCOPE-LATER"}
+    assert "SCOPE-PROC" not in rules
+    assert "SCOPE-DYNAMIC" not in rules
+
+
+def test_phase_2_network_clients_are_granted_inside_the_transport_package_only() -> None:
+    """AR-D-06: the HTTP seam is the only place that touches a socket or a TLS context."""
+    paths = {grant.path for grant in PHASE_2_GRANTS if grant.rule == "SCOPE-NET"}
+    assert paths
+    assert all(path.startswith(TRANSPORT_DIRECTORY) for path in paths)
+
+
+def test_phase_2_url_literals_are_granted_in_the_composition_root_only() -> None:
+    urls = [grant for grant in PHASE_2_GRANTS if grant.rule == "SCOPE-URL"]
+    assert {grant.path for grant in urls} == {"src/trader/admin/ctl/real_wiring.py"}
+    assert {grant.detail for grant in urls} == {
+        "literal 'https://fapi.binance.com'",
+        "literal 'https://api.binance.com'",
+    }
+
+
+def test_phase_2_credential_libraries_are_granted_in_the_vault_and_the_signer_only() -> None:
+    paths = {grant.path for grant in PHASE_2_GRANTS if grant.rule == "SCOPE-CRED"}
+    assert paths == {
+        "src/trader/adapters/base/transport/signing.py",
+        "src/trader/admin/vault/windows.py",
+        "src/trader/admin/vault/keypairs.py",
+        "src/trader/admin/vault/console.py",
+    }
+
+
+def test_phase_2_packages_are_sub_packages_not_their_parents() -> None:
+    """trader.adapters, trader.admin and trader.sys stay docstring-only."""
+    assert PHASE_2_PACKAGES.isdisjoint({"trader", "trader.adapters", "trader.admin", "trader.sys"})
+    assert all(name.startswith("trader.") for name in PHASE_2_PACKAGES)
+
+
+@pytest.mark.parametrize(
+    ("filled_in", "phase", "named"),
+    [
+        ("Phase 2 (AR-P-02).", 2, True),
+        ("Phases 2 and 19 (AR-P-02, AR-P-19).", 2, True),
+        ("Phase 2 (AR-P-02, read side); write side with Phase 5 (AR-P-05).", 2, True),
+        ("Phase 2 (AR-P-02, read side); write side with Phase 5 (AR-P-05).", 5, True),
+        ("Phase 12 (AR-P-12).", 2, False),
+        ("Phase 20 (AR-P-20).", 2, False),
+        ("Phase 5 (AR-P-05).", 2, False),
+        ("Phases 1 to 19 (AR-P-01..AR-P-19), per sub-package.", 2, False),
+    ],
+)
+def test_names_phase_reads_the_number_not_a_prefix_of_it(
+    filled_in: str, phase: int, named: bool
+) -> None:
+    assert names_phase(_docstring(filled_in), phase) is named

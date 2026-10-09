@@ -253,6 +253,7 @@ markers = [
   "soak: long-running soaks; never run by default (tests/soak)",
   "architecture: import graph, boundary and static tripwire tests (tests/architecture)",
   "windows_only: needs Windows APIs; skipped elsewhere",
+  "windows_credman: touches the real Windows Credential Manager under a random trader-test-<hex> namespace and always cleans up (tests/unit/vault)",
 ]
 
 # ---------------------------------------------------------------------------
@@ -388,6 +389,24 @@ ancestors = ["trader", "trader.adapters"]
 # depth 0: the children of each ancestor only, not the modules inside those children
 depth = 0
 broken_contract_guidance = "AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py)."
+
+# --- the exchange REST path: ARCHITECTURE.md AR-D-06 (added in Phase 2, AR-P-02) ---
+
+[[tool.importlinter.contracts]]
+id = "AR-D-06-SEAM"
+name = "AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam"
+type = "forbidden"
+source_modules = ["trader.adapters.binance"]
+forbidden_modules = [
+  "httpx2", "httpcore2", "h11", "http", "socket", "ssl", "requests", "aiohttp", "urllib3",
+  "websockets",
+  "trader.adapters.base.transport.httpx2_transport",
+  "trader.adapters.base.transport.stdlib_transport",
+]
+# Direct imports only: the adapter imports the package trader.adapters.base.transport (the
+# interface, the models, the signer), whose own modules import the libraries.
+allow_indirect_imports = true
+broken_contract_guidance = "AR-D-06: BinanceAdapter reaches HTTP only through the HttpTransport interface in trader.adapters.base.transport. The two implementations (httpx2, stdlib http.client) and every HTTP library are imported by that package alone; the composition root picks the implementation (create_transport)."
 
 # --- libraries the stack documents rule out: ARCHITECTURE.md section 7 ---
 

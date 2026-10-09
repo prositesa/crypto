@@ -35,8 +35,8 @@ from typing import Final
 # the document fixes no literal (a rule such as "highest running", or "no default named").
 DeferredDefault = bool | int | float | str | tuple[int, ...] | None
 
-# Roadmap phases of ARCHITECTURE.md section 9 that own the keys below (AR-P-02 .. AR-P-20).
-_PHASE_ADAPTER: Final = 2  # AR-P-02: BinanceAdapter, RateGovernor, signed requests
+# Roadmap phases of ARCHITECTURE.md section 9 that own the keys below (AR-P-05 .. AR-P-20).
+# AR-P-02 registered its keys in keys.py (PHASE_2_KEYS) and left this table in the same change.
 _PHASE_EXEC: Final = 5  # AR-P-05: ExecEngine, OMS, Guard, Recon, SimExchange, EmergencyJournal
 _PHASE_PAPER: Final = 13  # AR-P-13: PaperBroker
 _PHASE_DASH: Final = 17  # AR-P-17: Dash, AdminApi, Notify
@@ -92,7 +92,6 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
         ("exec.risk.max_verdict_age_ms", 5000),
         ("exec.report_wait_ms", 8000),
     ),
-    *_rows(_PHASE_ADAPTER, f"{_EX13}, BX-CFG-02", ("exec.recv_window_ms", 5000)),
     *_rows(_PHASE_EXEC, f"{_EX13}, BX-CFG-02", ("exec.http.write_timeout_ms", 10_000)),
     *_rows(
         _PHASE_EXEC,
@@ -142,12 +141,6 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
         ("protect.backstop.enabled", True),
         ("protect.backstop.breach_hold_s", 5),
         ("protect.replace.max_gap_ms", 2000),
-    ),
-    *_rows(
-        _PHASE_ADAPTER,
-        f"{_EX13}, BX-CFG-13",
-        ("rate.ip_weight_fraction", 0.5),
-        ("rate.order_fraction", 0.5),
     ),
     *_rows(
         _PHASE_EXEC,

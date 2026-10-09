@@ -7,7 +7,7 @@ import pytest
 from pydantic import Field
 
 from trader.config import ConfigError, IssueKind, Registry
-from trader.config.keys import STEP_1B_KEYS, default_registry
+from trader.config.keys import PHASE_2_KEYS, REGISTERED_KEYS, STEP_1B_KEYS, default_registry
 from trader.config.registry import (
     NAMESPACE_RULES,
     AnyKey,
@@ -122,9 +122,11 @@ def test_every_step_1b_key_has_a_namespace_row_with_the_same_class(registry: Reg
 def test_the_registry_has_the_expected_number_of_keys_and_no_duplicates(
     registry: Registry,
 ) -> None:
-    names = [key.name for key in STEP_1B_KEYS]
+    names = [key.name for key in REGISTERED_KEYS]
     assert len(names) == len(set(names))
     assert len(registry.keys) == len(names)
+    assert {key.name for key in PHASE_2_KEYS} <= set(names)
+    assert not {key.name for key in PHASE_2_KEYS} & {key.name for key in STEP_1B_KEYS}
 
 
 def test_key_names_are_lower_case_dotted(registry: Registry) -> None:
@@ -143,7 +145,7 @@ def test_key_names_are_lower_case_dotted(registry: Registry) -> None:
         "risk.limits.max_leverage",  # class A namespace with no registered key yet
         "promo.gate.vs_champion",
         "strategy.version.1",
-        "exec.recv_window_ms",  # a later phase owns it
+        "exec.recv_window_millis",  # a typo of a real key
         "provider.gemini_cli.enabled",  # not a GL 2.5 provider id
         "provider.claude_cli.cli_path",  # later phase
         "phase.02.exit.stream_soak_h",  # a later phase's exit check: code, not a config key
@@ -489,3 +491,46 @@ def test_the_window_check_refuses_a_value_that_is_not_a_tuple() -> None:
     assert check is not None
     assert check("13:00-14:00") is not None
     assert check(("13:00-14:00",)) is None
+
+
+# --- the exchange read keys of Phase 2: documented bounds, typed in from the documents -----------
+# name -> (values the loader must accept, values it must refuse). Strict JSON text, as a row holds.
+PHASE_2_VALUE_RULES = {
+    # BX-CFG-02, BX-TIME-01: 1..60000 ms, a JSON integer
+    "exec.recv_window_ms": (
+        ["1", "5000", "60000"],
+        ["0", "-1", "60001", "5000.0", '"5000"', "true"],
+    ),
+    # BX-CFG-14: a share of the pool, a number in (0, 1]
+    "rate.ip_weight_fraction": (
+        ["0.5", "1", "1.0", "0.0001"],
+        ["0", "0.0", "-0.5", "1.01", '"0.5"', "true"],
+    ),
+    "rate.order_fraction": (["0.5", "1", "0.25"], ["0", "-1", "2", '"0.5"', "false"]),
+    # BX-CFG-03: positive integers; the resync interval may not exceed the 900 s sample age
+    "time.offset_alarm_ms": (["1", "300", "5000"], ["0", "-300", "300.5", '"300"']),
+    "time.resync_interval_s": (["1", "300", "900"], ["0", "-1", "901", "300.5", '"300"']),
+}
+
+
+@pytest.mark.parametrize("name", sorted(PHASE_2_VALUE_RULES))
+def test_the_phase_2_keys_accept_their_documented_range(registry: Registry, name: str) -> None:
+    key = registry.resolve(name)
+    for text in PHASE_2_VALUE_RULES[name][0]:
+        registry.parse_value(key, text)
+
+
+@pytest.mark.parametrize("name", sorted(PHASE_2_VALUE_RULES))
+def test_the_phase_2_keys_refuse_a_value_outside_it(registry: Registry, name: str) -> None:
+    key = registry.resolve(name)
+    for text in PHASE_2_VALUE_RULES[name][1]:
+        with pytest.raises(ConfigError):
+            registry.parse_value(key, text)
+
+
+def test_the_phase_2_keys_are_class_h_that_no_ai_can_reach(registry: Registry) -> None:
+    for name in PHASE_2_VALUE_RULES:
+        rule = registry.rule_for(name)
+        assert rule is not None
+        assert (rule.cls, rule.ai_reach) == (H, NEVER), name
+        assert registry.resolve(name).cls is H

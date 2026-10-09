@@ -20,6 +20,21 @@ from tests.architecture.rules.imports import SATELLITES as SATELLITE_PROCESSES
 
 SATELLITES = frozenset(SATELLITE_PROCESSES)
 DATABASE_LIBRARIES = frozenset({"sqlite3", "sqlalchemy", "alembic", "apsw"})
+# AR-D-06: HTTP and socket libraries, and the two concrete HttpTransport implementations, are
+# imported by trader.adapters.base.transport only (AR-D-06-SEAM; the scope tripwire of
+# tests/architecture/rules/scope.py enforces the same for every file of src/).
+HTTP_LIBRARIES = frozenset(
+    {
+        "httpx2", "httpcore2", "h11", "http", "socket", "ssl", "requests", "aiohttp", "urllib3",
+        "websockets",
+    }
+)  # fmt: skip
+TRANSPORT_IMPLEMENTATIONS = frozenset(
+    {
+        "trader.adapters.base.transport.httpx2_transport",
+        "trader.adapters.base.transport.stdlib_transport",
+    }
+)
 CORE_PACKAGES = frozenset(
     {
         "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata",
@@ -148,6 +163,18 @@ CONTRACTS: tuple[ContractSpec, ...] = (
             "trader/bus/leak.py": "import trader.store\n",
         },
         scalars={"depth": 0},
+    ),
+    ContractSpec(
+        contract_id="AR-D-06-SEAM",
+        name="AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam",
+        kind="forbidden",
+        document="ARCHITECTURE AR-D-06, AR-P-02 (Phase 2)",
+        options={
+            "source_modules": frozenset({"trader.adapters.binance"}),
+            "forbidden_modules": HTTP_LIBRARIES | TRANSPORT_IMPLEMENTATIONS,
+        },
+        fixture={"trader/adapters/binance/leak.py": "import httpx2\n"},
+        scalars={"allow_indirect_imports": True},
     ),
     ContractSpec(
         contract_id="AR-T-NOKEYRING",

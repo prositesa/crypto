@@ -43,7 +43,7 @@ def test_the_example_values_equal_the_settings_defaults() -> None:
         actual = settings.values[name]
         if isinstance(actual, tuple):
             assert value == list(actual), name
-        elif isinstance(actual, bool | int):
+        elif isinstance(actual, bool | int | float):
             assert value == actual, name
             assert type(value) is type(actual), name
         else:

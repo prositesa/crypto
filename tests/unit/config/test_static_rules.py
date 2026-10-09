@@ -181,7 +181,13 @@ def test_the_only_float_key_is_a_ratio_not_money() -> None:
     from trader.config.keys import default_registry  # noqa: PLC0415
 
     floaty = [key.name for key in default_registry().keys if "float" in str(key.annotation).lower()]
-    assert floaty == ["sec.gov.max_loosen_step_fraction"]  # "fractions are fractions" (GL 0.5)
+    # GL 0.5: "ratios, probabilities and scores are floats"; every one of these is a fraction.
+    assert floaty == [
+        "sec.gov.max_loosen_step_fraction",
+        "rate.ip_weight_fraction",  # BX-CFG-14, Phase 2
+        "rate.order_fraction",  # BX-CFG-14, Phase 2
+    ]
+    assert all(name.endswith("_fraction") for name in floaty)
 
 
 def test_the_package_never_reads_a_clock() -> None:

@@ -94,3 +94,11 @@ Unchanged by the user and still in force: the software live lock until the build
 | Bounds | The program decides INSIDE the hard limits of M§25 (maximum leverage, position size, exposure, daily loss, drawdown), which the Risk Engine enforces and the AI cannot change (M§10, M§38). Starting numeric values are proposed by the assistant at Phase 4 (paper only) and shown on the M§77 confirmation before real money | RULES-PRECEDENCE resolved item 2 |
 | ISOLATED requirement | The requirement "margin type must be ISOLATED on every symbol" came from the deleted project and the architecture documents; it is an addition beyond the master prompt and is therefore VOID. The preflight item BX-DC-13.margin_type becomes informational: CROSSED is reported, not a FAIL. Which margin type is used per trade is a Risk Engine decision (Phase 4) executed at order time (Phase 5) | Phase 2 has no setting-write code by scope law: the writes for margin type and leverage (POST marginType / leverage) are built in Phase 5 with guards (only when flat on that symbol, read back and verified, within the maximum leverage, audited) |
 | Funding | The futures wallet balance is 0 at the user's first real run; nothing can trade until the user funds it. The user funds it; the program does not move money between wallets | Withdrawals stay disabled (M§56) |
+
+## Phase 2 closed, key permissions, Phase 3 approved, 2026-10-10
+
+| ID | Decision | Note |
+|---|---|---|
+| Phase 2 closed | The user approved closing Phase 2 after his real `exchange status` (exit 3, 0 FAIL; the only UNKNOWN is `leverage_cap`, a Phase 4 item). Committed locally as 40994ec | docs/evidence/phase-2/report.md sections 7 and 7.1 |
+| Options and FIX permissions | The user keeps `enableVanillaOptions` and `enableFixApiTrade` ON on his key ("leave them, we may evolve", Arabic) | They stay a WARN, now "held by the user's decision"; the software has no code for either capability |
+| Phase 3 | Approved: market data for all four contract families (REST and public WebSocket streams, local order books, data-quality verdicts, a runnable `market` command). Public data only: no listenKey, no user stream, no order code before Phase 5 | `websockets` 17.2 is already in the lock and the venv: nothing new is downloaded |

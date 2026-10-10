@@ -23,6 +23,7 @@ from trader.adapters.binance.parse_account import (
     parse_account,
     parse_account_config,
     parse_api_restrictions,
+    parse_api_trading_status,
     parse_balances,
     parse_commission_rate,
     parse_multi_assets_mode,
@@ -30,7 +31,11 @@ from trader.adapters.binance.parse_account import (
     parse_positions,
     parse_symbol_configs,
 )
-from trader.adapters.binance.parse_market import parse_exchange_info, parse_server_time
+from trader.adapters.binance.parse_market import (
+    parse_book_tickers,
+    parse_exchange_info,
+    parse_server_time,
+)
 from trader.adapters.binance.parse_orders import parse_algo_orders, parse_orders
 from trader.adapters.binance.parsing import JsonError, ParseContext, ParseFailure, decode_json
 
@@ -64,6 +69,7 @@ def ctx() -> ParseContext:
 PARSERS: dict[str, Parser] = {
     "server_time": parse_server_time,
     "exchange_info": lambda raw: parse_exchange_info(raw, ctx()),
+    "book_tickers": lambda raw: parse_book_tickers(raw, AS_OF),
     "balances": parse_balances,
     "account": lambda raw: parse_account(raw, ctx()),
     "positions": lambda raw: parse_positions(raw, ctx()),
@@ -75,10 +81,12 @@ PARSERS: dict[str, Parser] = {
     "multi_assets_mode": parse_multi_assets_mode,
     "commission_rate": parse_commission_rate,
     "api_restrictions": parse_api_restrictions,
+    "api_trading_status": lambda raw: parse_api_trading_status(raw, ctx()),
 }
 
 VALID_BODIES: dict[str, Any] = {
     "exchange_info": fixtures.exchange_info_body(),
+    "book_tickers": fixtures.book_ticker_body(),
     "balances": fixtures.balance_rows(),
     "account": fixtures.account_body(),
     "positions": [fixtures.position_row(), fixtures.flat_position_row()],
@@ -90,6 +98,20 @@ VALID_BODIES: dict[str, Any] = {
     "multi_assets_mode": {"multiAssetsMargin": False},
     "commission_rate": fixtures.commission_body(),
     "api_restrictions": fixtures.restrictions_body(),
+    "api_trading_status": decode_json(
+        fixtures.encode(
+            fixtures.trading_status_body(
+                {
+                    "ABCUSDT": [
+                        fixtures.trading_indicator(
+                            "UFR", isLocked=True, plannedRecoverTime=fixtures.SYNTHETIC_TIME_MS
+                        )
+                    ],
+                    "ACCOUNT": [fixtures.trading_indicator("TMV", value=10, triggerValue=1)],
+                }
+            )
+        )
+    ),
 }
 
 

@@ -100,6 +100,11 @@ FAILURES: list[Failure] = [
         "symbol_config",
         Reply(body=b"<html>" + API_KEY.encode() + b"</html>"),
     ),
+    (
+        "/fapi/v1/apiTradingStatus",
+        "api_trading_status",
+        Reply(body=b'{"indicators": "' + API_KEY.encode() + b'"}'),  # a 200 of another shape
+    ),
     ("/fapi/v1/positionSide/dual", "position_mode", Reply(fault=Fault.RESET)),
     ("/fapi/v1/multiAssetsMargin", "multi_assets_mode", Reply(fault=Fault.TRUNCATE)),
     ("/fapi/v3/positionRisk", "positions", None),
@@ -131,6 +136,7 @@ def test_no_canary_appears_anywhere_across_the_read_surface_and_its_failures(
             await adapter.open_orders(),
             await adapter.account_config(),
             await adapter.symbol_config(),
+            await adapter.api_trading_status(),
             await adapter.position_mode(),
             await adapter.multi_assets_mode(),
             await adapter.commission_rate("ABCUSDT"),

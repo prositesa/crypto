@@ -140,13 +140,24 @@ SERVER_TIME_RESOLUTION_NS: Final = NS_PER_MS
 PPM_DIVISOR: Final = 1_000_000
 _HALF: Final = 2
 
-DEFAULT_OFFSET_ALARM_MS: Final = 300
+DEFAULT_OFFSET_ALARM_MS: Final = 500
 """BX-CFG-03 ``time.offset_alarm_ms``: at or above it, new intents are blocked (NTC.CLOCK_SKEW).
 
 The alarm is judged on the worst case the measurement allows: the estimator blocks when the offset
 estimate, or the estimate plus its uncertainty, reaches the alarm
 (``OffsetReason.OFFSET_UNRESOLVED``), because a measurement that cannot tell "below the alarm" from
-"at or above it" must not read as "below" (review finding F1, DP-HC05)."""
+"at or above it" must not read as "below" (review finding F1, DP-HC05).
+
+BX-CFG-03 proposed 300 ms ("to be calibrated by evidence"); the default is 500 ms since 2026-10-10.
+From the user's PC the shortest round trip to ``fapi`` is 291 ms, so one probe bounds the offset
+only to about +/-146 ms. At the 300 ms alarm such a link reads OK only while the PC clock is within
+about 150 ms of the exchange; the PC was 157 to 301 ms off when the default was changed (a bound of
+[+11, +302] ms), so the state could not be OK. At 500 ms the link reads OK for any |offset| under
+250 ms and DEGRADED (still usable) up to about 354 ms. The PC has since converged to about 50 ms,
+so the choice between 300 and 500 can be revisited with current numbers. Signing is not affected:
+the timestamp is offset-corrected, so it is never ahead of the exchange, and a raw PC clock inside
+the allowed region is at most 500 ms ahead, against the 1000 ms the exchange tolerates
+(BX-TIME-01)."""
 DEFAULT_RESYNC_INTERVAL_S: Final = 300
 """BX-CFG-03 ``time.resync_interval_s``: a sample older than this is overdue for a new round."""
 DEFAULT_SAMPLE_COUNT: Final = 8
@@ -292,11 +303,15 @@ class OffsetSample:
     two clocks means the wall clock was stepped and the sample no longer applies.
 
     The round trip is whatever the source took between the two host readings. A source that opens
-    a connection for every probe (the HttpTransport seam never reuses one, AR-D-06) has DNS, TCP
-    and TLS set-up inside it, before the exchange reads its clock: the midpoint then lies BEFORE
-    the exchange's reading, the offset is biased toward "exchange ahead" by half the set-up time,
-    and ``uncertainty_ns`` is correspondingly large. The bound stays true; the bias is why the
-    alarm is judged on ``|offset| + uncertainty`` (see ``ClockOffsetEstimator.estimate``).
+    a connection for every probe (a plain ``HttpTransport.send`` never reuses one, AR-D-06) has
+    DNS, TCP and TLS set-up inside it, before the exchange reads its clock: the midpoint then lies
+    BEFORE the exchange's reading, the offset is biased toward "exchange ahead" by half the set-up
+    time, and ``uncertainty_ns`` is correspondingly large. The Binance adapter avoids that for its
+    clock rounds: a throw-away warm-up opens one kept connection (an ``HttpSession``) and the
+    samples are taken on it; a probe that has to open a new connection anyway (the old one
+    dropped) is simply a wider sample. In every case the bound stays true, whatever the source
+    did between the two readings; the bias is why the alarm is judged on ``|offset| +
+    uncertainty`` (see ``ClockOffsetEstimator.estimate``).
     """
 
     offset_ns: int
@@ -409,8 +424,8 @@ class ClockOffsetEstimator:
     """Minimum-RTT clock offset estimator over an injected ``Clock`` and ``TimeSource``.
 
     Of the last ``sample_count`` probes the one with the smallest round trip is used (ties: the
-    newest), because the smallest round trip bounds the error the most (a source that opens a
-    connection per probe has the set-up time inside every round trip: see ``OffsetSample``). Its
+    newest), because the smallest round trip bounds the error the most (a probe that opens a
+    connection has the set-up time inside its round trip: see ``OffsetSample``). Its
     uncertainty is ``(rtt + 1 ms) / 2`` when taken, plus ``age * drift_bound_ppm`` as it ages. A
     sample is dropped when it is older than ``max_sample_age_s`` or when the wall clock and the
     monotonic clock have disagreed by more than the drift allowance since it was taken (a clock

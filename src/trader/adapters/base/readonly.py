@@ -37,18 +37,27 @@ from typing import Final, Literal, Self
 from pydantic import BaseModel, ConfigDict, StrictStr, model_validator
 
 from trader.adapters.base.capabilities import AdapterCapabilities
-from trader.adapters.base.interface import DiagnosticsSource, ExchangeAdapter, ReadDiagnostics
+from trader.adapters.base.interface import (
+    CoinMSource,
+    DiagnosticsSource,
+    ExchangeAdapter,
+    ReadDiagnostics,
+)
 from trader_domain.clock import OffsetEstimate
 from trader_domain.exchange_models import (
     AccountConfig,
     AccountSnapshot,
     ApiRestrictions,
+    ApiTradingStatus,
     Balance,
+    BookTickers,
+    CoinMHoldings,
     ExchangeInfo,
     Position,
     SymbolConfig,
     WorkingOrders,
 )
+from trader_domain.outcomes import ClassifiedOutcome, ExchangeReadError, OutcomeClass
 
 FORBIDDEN_STEMS: Final = (
     "place",
@@ -76,6 +85,10 @@ WRITE_OBJECTS: Final = frozenset(
     }
 )  # fmt: skip
 """A verb that is harmless alone (``close`` the session) but a write next to one of these."""
+
+COIN_M_OPERATION: Final = "coin_m_holdings"
+RULE_COIN_M_UNSUPPORTED: Final = "local:coin_m_read_not_supported"
+"""What the view reports when the adapter it wraps has no COIN-M read (see ``CoinMSource``)."""
 
 _CAMEL_BOUNDARY: Final = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
@@ -236,6 +249,10 @@ class ReadOnlyAdapterView:
         """Delegate to the wrapped adapter."""
         return await self._adapter.exchange_info()
 
+    async def book_tickers(self) -> BookTickers:
+        """Delegate to the wrapped adapter."""
+        return await self._adapter.book_tickers()
+
     async def account_snapshot(self) -> AccountSnapshot:
         """Delegate to the wrapped adapter."""
         return await self._adapter.account_snapshot()
@@ -263,6 +280,22 @@ class ReadOnlyAdapterView:
     async def api_permissions(self) -> ApiRestrictions:
         """Delegate to the wrapped adapter."""
         return await self._adapter.api_permissions()
+
+    async def api_trading_status(self, symbol: str | None = None) -> ApiTradingStatus:
+        """Delegate to the wrapped adapter."""
+        return await self._adapter.api_trading_status(symbol)
+
+    async def coin_m_holdings(self) -> CoinMHoldings:
+        """Delegate to the wrapped adapter; one without a COIN-M read raises ``ExchangeReadError``.
+
+        The raise is the answer "not read" (REJECTED, ``local:coin_m_read_not_supported``): it is
+        never an empty ``CoinMHoldings``, which would read as "flat" (BX-DC-06).
+        """
+        if isinstance(self._adapter, CoinMSource):
+            return await self._adapter.coin_m_holdings()
+        raise ExchangeReadError(
+            COIN_M_OPERATION, ClassifiedOutcome(OutcomeClass.REJECTED, RULE_COIN_M_UNSUPPORTED)
+        )
 
     def diagnostics(self) -> ReadDiagnostics:
         """What the wrapped adapter's reads noticed; nothing noticed if it keeps no such record."""

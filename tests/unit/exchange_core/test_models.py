@@ -16,27 +16,33 @@ from pydantic import BaseModel, ValidationError
 
 from tests.unit.exchange_core.support import (
     AS_OF_NS,
+    SYNTHETIC_TIME_MS,
     account_config_fields,
     account_fields,
     algo_fields,
     balance_fields,
+    indicator_fields,
     instrument_fields,
     make_algo,
     make_balance,
+    make_indicator,
     make_instrument,
     make_order,
     make_position,
+    make_trading_status,
     order_fields,
     position_fields,
     restrictions_fields,
     symbol_config_fields,
 )
 from trader_domain.exchange_models import (
+    ACCOUNT_SCOPE,
     AccountConfig,
     AccountSnapshot,
     AlgoOrder,
     AlgoStatus,
     ApiRestrictions,
+    ApiTradingStatus,
     Balance,
     ContractType,
     ExchangeInfo,
@@ -56,6 +62,7 @@ from trader_domain.exchange_models import (
     SymbolConfig,
     SymbolStatus,
     TimeInForce,
+    TradingIndicator,
     WorkingOrders,
     to_decimal,
 )
@@ -70,6 +77,7 @@ MODELS: tuple[tuple[type[BaseModel], Builder], ...] = (
     (AccountSnapshot, account_fields),
     (SymbolConfig, symbol_config_fields),
     (InstrumentSpec, instrument_fields),
+    (TradingIndicator, indicator_fields),
 )
 
 
@@ -93,7 +101,7 @@ DECIMAL_FIELDS = [
 
 def test_the_introspection_found_the_decimal_fields() -> None:
     names = {param.id for param in DECIMAL_FIELDS}
-    assert len(DECIMAL_FIELDS) == 48
+    assert len(DECIMAL_FIELDS) == 50
     assert {"Order.price", "Position.position_amount", "InstrumentSpec.tick_size"} <= names
     assert {"AccountSnapshot.total_wallet_balance", "Balance.wallet_balance"} <= names
 
@@ -485,3 +493,90 @@ def test_the_account_can_withdraw_flag_is_data_not_proof() -> None:
     config = AccountConfig(**account_config_fields(can_withdraw=False))
     assert config.can_withdraw is False
     assert not ApiRestrictions().withdrawal_disabled
+
+
+# --- apiTradingStatus: a lock, or a recovery still ahead, blocks trading -------------------------
+
+HOUR_MS = 3_600_000
+NOW_MS = SYNTHETIC_TIME_MS
+"""The read moment of ``make_trading_status`` (``AS_OF_NS`` in whole milliseconds)."""
+
+
+def test_the_read_moment_is_the_host_moment_in_whole_milliseconds() -> None:
+    status = make_trading_status()
+    assert status.as_of_ms == NOW_MS
+    assert make_trading_status(as_of_utc_ns=AS_OF_NS + 999_999).as_of_ms == NOW_MS  # truncated
+    assert make_trading_status(as_of_utc_ns=AS_OF_NS + 1_000_000).as_of_ms == NOW_MS + 1
+
+
+@pytest.mark.parametrize(
+    ("locked", "recover", "pending", "blocks"),
+    [
+        (False, None, False, False),
+        (False, NOW_MS - HOUR_MS, False, False),  # a recovery in the past is over
+        (False, NOW_MS, False, False),  # equal to the read moment: not ahead
+        (False, NOW_MS + 1, True, True),  # one millisecond ahead is ahead
+        (False, NOW_MS + HOUR_MS, True, True),  # not locked, but a recovery is still planned
+        (True, None, False, True),  # locked with no recovery time given
+        (True, NOW_MS - HOUR_MS, False, True),  # locked although the planned recovery has passed
+        (True, NOW_MS + HOUR_MS, True, True),
+    ],
+)
+def test_an_entry_blocks_trading_when_locked_or_when_its_recovery_is_ahead(
+    locked: bool, recover: int | None, pending: bool, blocks: bool
+) -> None:
+    entry = make_indicator(is_locked=locked, planned_recover_time_ms=recover)
+    assert entry.recovery_pending(NOW_MS) is pending
+    assert entry.blocks_trading(NOW_MS) is blocks
+
+
+def test_the_status_names_the_blocking_entries_in_the_order_it_has_them() -> None:
+    quiet = make_indicator(scope="ETHUSDT")
+    locked = make_indicator(scope="BTCUSDT", is_locked=True)
+    ahead = make_indicator(
+        scope=ACCOUNT_SCOPE, indicator="TMV", planned_recover_time_ms=NOW_MS + HOUR_MS
+    )
+    status = make_trading_status(quiet, locked, ahead)
+    assert status.blocking() == (locked, ahead)
+    assert make_trading_status(quiet).blocking() == ()
+    assert make_trading_status().blocking() == ()  # "no indicator" is what the exchange said
+
+
+def test_the_judgement_uses_the_read_moment_and_not_the_clock_of_the_test() -> None:
+    entry = make_indicator(planned_recover_time_ms=NOW_MS + HOUR_MS)
+    assert make_trading_status(entry).blocking() == (entry,)
+    later = make_trading_status(entry, as_of_utc_ns=AS_OF_NS + 2 * HOUR_MS * 1_000_000)
+    assert later.blocking() == ()
+
+
+@pytest.mark.parametrize("bad", ["", "ufr" + chr(10), "U" + chr(0) + "FR", "U" * 129, 5, None])
+def test_an_indicator_name_is_printable_bounded_text(bad: object) -> None:
+    with pytest.raises(ValidationError):
+        make_indicator(indicator=bad)
+
+
+@pytest.mark.parametrize("bad", ["btcusdt", "BTC USDT", "", "X" * 65, 5, None])
+def test_the_scope_of_an_entry_is_a_symbol_or_the_account(bad: object) -> None:
+    with pytest.raises(ValidationError):
+        make_indicator(scope=bad)
+    assert make_indicator(scope=ACCOUNT_SCOPE).scope == "ACCOUNT"
+
+
+@pytest.mark.parametrize("bad", ["true", 1, 0, None])
+def test_the_lock_flag_is_a_real_boolean(bad: object) -> None:
+    with pytest.raises(ValidationError):
+        make_indicator(is_locked=bad)
+
+
+@pytest.mark.parametrize("bad", [-1, 1.5, "1545741270000", True])
+def test_a_recovery_time_is_a_non_negative_whole_number_of_milliseconds(bad: object) -> None:
+    with pytest.raises(ValidationError):
+        make_indicator(planned_recover_time_ms=bad)
+
+
+def test_the_status_is_frozen_and_needs_a_positive_read_moment() -> None:
+    status = make_trading_status(make_indicator())
+    with pytest.raises(ValidationError):
+        status.indicators = ()  # type: ignore[misc]
+    with pytest.raises(ValidationError):
+        ApiTradingStatus(indicators=(), as_of_utc_ns=0)

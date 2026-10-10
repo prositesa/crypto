@@ -3,7 +3,8 @@
 Owner document: DEPLOYMENT_DESKTOP.md 8.3 (every failure prints the check name, the measured value
     and the fix), research/binance.md BX-DC-13 and BX-DC-14 (what is checked), SECURITY.md
     section 12 (nothing that is a secret is printed), README RD-Q-30 (foreign state is reported).
-Filled in: Phase 2 (AR-P-02).
+Filled in: Phase 2 (AR-P-02); the key model section was added in the Phase 2 follow-up of
+    2026-10-10 (answer "Key model 2026-10-10").
 
 Rules of this module:
 
@@ -21,17 +22,23 @@ Rules of this module:
 
 import textwrap
 from collections.abc import Mapping, Sequence
+from types import MappingProxyType
 from typing import Final
 
 from trader.adapters.base.interface import ReadDiagnostics
 from trader.adapters.binance.budget import BAN_MAXIMUM_S, BAN_MINIMUM_S, THROTTLE_DEFAULT_S
 from trader.admin.ctl.exit_codes import EXIT_OK, EXIT_UNVERIFIED, exit_code_for
 from trader.admin.ctl.wiring import ReadKeyInfo
+from trader.config.keys import SEC_EXCHANGE_KEY_MODEL
 from trader.sys.preflight.checks import (
+    ANSWER_KEY_MODEL,
+    UTC_TEXT_FORMAT,
+    figures_text,
     format_age,
     format_decimal,
     listed,
     ns_to_ms,
+    recovery_text,
     unknown_value_texts,
 )
 from trader.sys.preflight.facts import ExchangeFacts, PublicFacts, ReadFailure
@@ -48,21 +55,28 @@ from trader_domain.exchange_models import (
     AccountConfig,
     AlgoOrder,
     ApiRestrictions,
+    ApiTradingStatus,
     Balance,
+    BookTickers,
+    CoinMHoldings,
+    CoinMOrder,
+    CoinMPosition,
     ExchangeInfo,
     Order,
     Position,
     SymbolConfig,
     SymbolStatus,
+    TradingIndicator,
     WorkingOrders,
 )
+from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.outcomes import HTTP_TEAPOT_BAN
 
 LINE_WIDTH: Final = 100
 """Columns of a report line. Engineering bound, no document id."""
 MAX_ROWS: Final = 25
 """Most rows of one table (balances, positions, orders) before "and N more"."""
-TIME_FORMAT: Final = "%Y-%m-%d %H:%M:%S UTC"
+TIME_FORMAT: Final = UTC_TEXT_FORMAT
 INDENT: Final = "  "
 DETAIL_INDENT: Final = "           "
 ITEM_INDENT: Final = "      "
@@ -71,6 +85,8 @@ _REPLACEMENT: Final = "?"
 _ASSET_COLUMN: Final = 12
 _SYMBOL_COLUMN: Final = 14
 _FIELD_COLUMN: Final = 22
+_INDICATOR_COLUMN: Final = 8
+_LOCK_COLUMN: Final = 12
 
 
 def safe_text(text: str) -> str:
@@ -262,6 +278,39 @@ def order_lines(working: WorkingOrders | None, failure: ReadFailure | None) -> l
     return lines + _more(min(len(rows), MAX_ROWS), len(rows))
 
 
+def _coin_m_position_row(position: CoinMPosition) -> str:
+    return (
+        f"{INDENT}{position.symbol:<{_SYMBOL_COLUMN}}position  {position.position_side.value:<6}"
+        f"quantity {format_decimal(position.position_amount)}"
+    )
+
+
+def _coin_m_order_row(order: CoinMOrder) -> str:
+    number = "" if order.order_id is None else f"  order {order.order_id}"
+    side = order.position_side.value
+    return f"{INDENT}{order.symbol:<{_SYMBOL_COLUMN}}working order  {side}{number}"
+
+
+def coin_m_lines(holdings: CoinMHoldings | None, failure: ReadFailure | None) -> list[str]:
+    """The COIN-M side as the exchange reports it: rows with a quantity and the working orders.
+
+    A flat row is counted, not listed. A side that was not read is "not read" with the reason,
+    never "none" (BX-DC-06).
+    """
+    lines = _title("COIN-M SIDE (COIN-M host; position mode is shared with USD-M)")
+    if holdings is None:
+        return lines + _not_read(failure)
+    held = sorted(holdings.held_positions, key=lambda p: (p.symbol, p.position_side.value))
+    orders = sorted(holdings.working_orders, key=lambda o: (o.symbol, o.order_id or 0))
+    lines.append(
+        f"{INDENT}{len(holdings.positions)} position rows, {len(held)} with a quantity; "
+        f"{len(orders)} working orders"
+    )
+    rows = [_coin_m_position_row(p) for p in held] + [_coin_m_order_row(o) for o in orders]
+    lines.extend(rows[:MAX_ROWS])
+    return lines + _more(min(len(rows), MAX_ROWS), len(rows))
+
+
 def _symbol_row(config: SymbolConfig) -> str:
     flag = config.is_auto_add_margin
     auto = "not reported" if flag is None else _yes_no(flag=flag)
@@ -289,6 +338,35 @@ def symbol_lines(facts: ExchangeFacts) -> list[str]:
     return lines + _more(min(len(rows), MAX_ROWS), len(rows))
 
 
+def _indicator_row(entry: TradingIndicator, now_ms: int) -> str:
+    state = "LOCKED" if entry.is_locked else "not locked"
+    figures = figures_text(entry)
+    shown = f"  ({figures})" if figures else ""
+    marker = "  BLOCKS TRADING" if entry.blocks_trading(now_ms) else ""
+    return (
+        f"{INDENT}{entry.scope:<{_SYMBOL_COLUMN}}{entry.indicator:<{_INDICATOR_COLUMN}}"
+        f"{state:<{_LOCK_COLUMN}}{recovery_text(entry, now_ms)}{shown}{marker}"
+    )
+
+
+def trading_status_lines(status: ApiTradingStatus | None, failure: ReadFailure | None) -> list[str]:
+    """The entries of GET /fapi/v1/apiTradingStatus, those that block trading first."""
+    lines = _title("TRADING STATUS (apiTradingStatus, as the exchange reports it)")
+    if status is None:
+        return lines + _not_read(failure)
+    now_ms = status.as_of_ms
+    blocking = len(status.blocking())
+    if not status.indicators:
+        return [*lines, f"{INDENT}the exchange reports no indicator"]
+    lines.append(f"{INDENT}{len(status.indicators)} indicators, {blocking} blocking trading")
+    ordered = sorted(
+        status.indicators,
+        key=lambda e: (not e.blocks_trading(now_ms), e.scope, e.indicator),
+    )
+    lines.extend(_indicator_row(entry, now_ms) for entry in ordered[:MAX_ROWS])
+    return lines + _more(min(len(ordered), MAX_ROWS), len(ordered))
+
+
 def restriction_lines(
     restrictions: ApiRestrictions | None, failure: ReadFailure | None
 ) -> list[str]:
@@ -305,6 +383,8 @@ def restriction_lines(
         ("enableSpotAndMarginTrading", restrictions.enable_spot_and_margin_trading),
         ("enableMargin", restrictions.enable_margin),
         ("enablePortfolioMarginTrading", restrictions.enable_portfolio_margin_trading),
+        ("enableVanillaOptions", restrictions.enable_vanilla_options),
+        ("enableFixApiTrade", restrictions.enable_fix_api_trade),
         ("ipRestrict", restrictions.ip_restrict),
     )
     lines.extend(
@@ -330,14 +410,35 @@ def exchange_info_lines(info: ExchangeInfo | None, failure: ReadFailure | None) 
     return lines
 
 
+_STAMP_OBSERVATION: Final = (
+    "an observation only, not a freshness proof: Binance has been seen to serve a fixed stamp "
+    "here while the content was current, so the check compares the listing with the live book"
+)
+
+
+def _stamp_text(lag_ms: int | None) -> str:
+    """The ``exchangeInfo.serverTime`` observation: how far the stamp is from the exchange clock."""
+    if lag_ms is None:
+        return (
+            "listing stamp (exchangeInfo.serverTime): not determined (no usable clock offset or "
+            f"no time in the answer); {_STAMP_OBSERVATION}"
+        )
+    side = "behind" if lag_ms >= 0 else "ahead of"
+    return (
+        f"listing stamp (exchangeInfo.serverTime): {format_age(abs(lag_ms))} {side} the exchange "
+        f"clock; {_STAMP_OBSERVATION}"
+    )
+
+
 def diagnostics_lines(
     diagnostics: ReadDiagnostics, failure: ReadFailure | None, *, listing: bool
 ) -> list[str]:
     """What the reads noticed and this code did not understand (BX-DC-18, review finding F5).
 
     Always printed, with "none" when nothing was noticed, so that silence cannot be mistaken for
-    "not looked at". ``listing`` adds the two facts of an ``exchangeInfo`` read: how old the
-    listing was and which symbols were left out (the status run reads no listing).
+    "not looked at". ``listing`` adds the facts of the listing reads: the stamp of ``exchangeInfo``
+    as an observation (it is NOT used to judge the listing), the symbols that were left out of the
+    listing and the rows that were left out of the live book.
     """
     lines = _title("READ NOTES (what this code did not understand)")
     if failure is not None:
@@ -352,11 +453,7 @@ def diagnostics_lines(
         lines.append(f"{INDENT}unknown enumeration values: none")
     if not listing:
         return lines
-    lag = diagnostics.info_lag_ms
-    if lag is None:
-        lines.append(f"{INDENT}listing age: not determined (no usable clock offset or no time)")
-    else:
-        lines.append(f"{INDENT}listing age: {format_age(lag)} behind the exchange clock")
+    lines += _wrapped(_stamp_text(diagnostics.info_lag_ms))
     skipped = diagnostics.skipped_symbols
     if skipped:
         lines += _wrapped(
@@ -364,6 +461,20 @@ def diagnostics_lines(
         )
     else:
         lines.append(f"{INDENT}symbols left out of the listing: none")
+    rows = diagnostics.skipped_book_rows
+    if rows:
+        lines += _wrapped(f"rows left out of the live book: {len(rows)}; not used: {listed(rows)}")
+    else:
+        lines.append(f"{INDENT}rows left out of the live book: none")
+    return lines
+
+
+def book_lines(book: BookTickers | None, failure: ReadFailure | None) -> list[str]:
+    """Size of the live order books the listing is confirmed against."""
+    lines = _title("LIVE BOOK (best bid and ask of every symbol, public)")
+    if book is None:
+        return lines + _not_read(failure)
+    lines.append(f"{INDENT}{len(book.rows)} symbols with a live book row")
     return lines
 
 
@@ -541,11 +652,60 @@ def _header(report: PreflightReport) -> list[str]:
     return [report.subject, f"{INDENT}at {moment}"]
 
 
-def _key_line(key: ReadKeyInfo) -> list[str]:
+def _key_line(key: ReadKeyInfo, key_model: ExchangeKeyModel) -> list[str]:
+    role = "exchange key" if key_model.is_single_key else "read key"
     return _wrapped(
-        f"read key '{key.label}' ({key.algorithm}), public-key fingerprint {key.short_fingerprint}"
+        f"{role} '{key.label}' ({key.algorithm}), public-key fingerprint {key.short_fingerprint}"
         "...; its API key id is stored and is never shown"
     )
+
+
+_KEY_MODEL_SUMMARY: Final = MappingProxyType(
+    {
+        ExchangeKeyModel.SEPARATE_READ_TRADE: (
+            "this key is the READ key (SECURITY SC-D03): it reads only, so every trading and "
+            "transfer permission must be off."
+        ),
+        ExchangeKeyModel.SINGLE_KEY_FUTURES: (
+            "one key reads and may trade Futures (a recorded departure from SC-D03, answer "
+            f"'{ANSWER_KEY_MODEL}'). Spot and Margin trading, Margin, Universal Transfer, Options "
+            "and FIX API trading must be off (FAIL otherwise)."
+        ),
+        ExchangeKeyModel.SINGLE_KEY_FULL_TRADING: (
+            "one key keeps every trading permission by your decision (a recorded departure from "
+            f"SC-D03, answer '{ANSWER_KEY_MODEL}'): Reading, Futures, Spot and Margin trading, "
+            "Margin, Universal Transfer. Each one that is on is a WARN, and so is Futures when it "
+            "is off (the product trades futures only). Options and FIX API trading are named by "
+            "no decision of yours: each one that is on is a WARN, to be seen and decided."
+        ),
+    }
+)
+_KEY_MODEL_EVERY: Final = (
+    "Under every key model withdrawals, internal transfer and portfolio margin must be off "
+    "(FAIL otherwise)."
+)
+_KEY_MODEL_SINGLE_KEY: Final = (
+    "Any process that can read the Vault can place orders at the exchange once an order path "
+    "exists. The software live lock still refuses every order. The WARN BX-DC-14.key_model says "
+    "so in the checks and cannot be silenced."
+)
+_KEY_MODEL_IN_FORCE: Final = (
+    f"The model comes from the configuration key {SEC_EXCHANGE_KEY_MODEL.name}. Until the stored "
+    "configuration is read (Phase 5) the model in force is the default, "
+    f"{ExchangeKeyModel.SINGLE_KEY_FULL_TRADING.value}. There is deliberately no command-line "
+    "switch for it."
+)
+
+
+def key_model_lines(key_model: ExchangeKeyModel) -> list[str]:
+    """The key model in force and what it means for the permissions of the key."""
+    lines = _title(f"KEY MODEL ({SEC_EXCHANGE_KEY_MODEL.name})")
+    lines += _wrapped(f"{key_model.value}: {_KEY_MODEL_SUMMARY[key_model]}")
+    lines += _wrapped(_KEY_MODEL_EVERY)
+    if key_model.is_single_key:
+        lines += _wrapped(_KEY_MODEL_SINGLE_KEY)
+    lines += _wrapped(_KEY_MODEL_IN_FORCE)
+    return lines
 
 
 def finish(lines: Sequence[str]) -> list[str]:
@@ -560,15 +720,20 @@ def status_report_lines(run: StatusRun, key: ReadKeyInfo) -> list[str]:
     """The full ``exchange status`` output as lines."""
     facts = run.facts
     report = run.report
-    lines = _header(report) + _key_line(key)
+    lines = _header(report) + _key_line(key, run.key_model)
+    lines += key_model_lines(run.key_model)
     lines += clock_lines(facts.offset, facts.failure("server_time_offset"))
     lines += account_mode_lines(facts.account_config, facts.failure("account_config"))
     lines += balance_lines(facts)
     lines += position_lines(facts.positions, facts.failure("positions"))
     lines += order_lines(facts.working_orders, facts.failure("open_orders"))
+    lines += coin_m_lines(facts.coin_m, facts.failure("coin_m_holdings"))
     lines += symbol_lines(facts)
+    lines += trading_status_lines(facts.trading_status, facts.failure("api_trading_status"))
     lines += restriction_lines(facts.restrictions, facts.failure("api_permissions"))
-    lines += diagnostics_lines(facts.diagnostics, facts.failure("diagnostics"), listing=False)
+    lines += exchange_info_lines(facts.exchange_info, facts.failure("exchange_info"))
+    lines += book_lines(facts.book_tickers, facts.failure("book_tickers"))
+    lines += diagnostics_lines(facts.diagnostics, facts.failure("diagnostics"), listing=True)
     lines += _checks_section(report)
     lines += not_verified_lines(report.not_verified)
     lines += probe_lines(report.probes)
@@ -594,6 +759,7 @@ def ping_report_lines(run: PublicRun) -> list[str]:
     lines += _server_time_lines(facts)
     lines += clock_lines(facts.offset, facts.failure("server_time_offset"))
     lines += exchange_info_lines(facts.exchange_info, facts.failure("exchange_info"))
+    lines += book_lines(facts.book_tickers, facts.failure("book_tickers"))
     lines += diagnostics_lines(facts.diagnostics, facts.failure("diagnostics"), listing=True)
     lines += _checks_section(report)
     lines += not_verified_lines(report.not_verified)

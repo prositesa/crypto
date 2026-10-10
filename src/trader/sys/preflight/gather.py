@@ -7,9 +7,14 @@ Filled in: Phase 2 (AR-P-02).
 
 Order and weight of one status run (research/binance.md 4.2): the clock round (8 x time, weight 1
 each), accountConfig 5, balance 5, account 5, positionRisk 5, openOrders and openAlgoOrders 40
-each without a symbol, symbolConfig 5, apiRestrictions 1 (spot host): about 115 of the 2400 per
-minute IP budget (BX-RL-01), once. Nothing is polled and nothing is retried here: a failed read
-is recorded and the run goes on, except where going on would only repeat the same refusal:
+each without a symbol, symbolConfig 5, apiTradingStatus 10 (without a symbol), apiRestrictions 1
+(spot host), then the public cross-check of the listing: time 1, exchangeInfo 1, bookTicker 5
+(about 7), and last the COIN-M side on its own host: openOrders 40 and positionRisk 5 (45, charged
+to the same pool, which USD-M and COIN-M share): about 177 of the 2400 per minute IP budget
+(BX-RL-01), once. The COIN-M read is last on purpose: a key the COIN-M host refuses (BX-PROBE-23)
+halts the reads that follow it, and none follows. Nothing is polled and
+nothing is retried here: a failed read is recorded and the run goes on, except where going on
+would only repeat the same refusal:
 
 * after an AUTH_OR_CLOCK, RATE_LIMITED or HTTP 418 outcome the remaining reads are NOT attempted
   (repeating a refused signature, or hammering a limiter, does harm and shows nothing new);
@@ -23,9 +28,15 @@ that writes because the Protocol has no such method. Callers still hand it a
 """
 
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from typing import Final
 
-from trader.adapters.base.interface import DiagnosticsSource, ExchangeAdapter, ReadDiagnostics
+from trader.adapters.base.interface import (
+    CoinMSource,
+    DiagnosticsSource,
+    ExchangeAdapter,
+    ReadDiagnostics,
+)
 from trader.sys.preflight.facts import (
     REFUSAL_HINTS,
     ExchangeFacts,
@@ -34,7 +45,13 @@ from trader.sys.preflight.facts import (
     StatusOptions,
     describe_outcome,
 )
-from trader_domain.exchange_models import Position, WorkingOrders
+from trader_domain.exchange_models import (
+    BookTickers,
+    CoinMHoldings,
+    ExchangeInfo,
+    Position,
+    WorkingOrders,
+)
 from trader_domain.outcomes import ExchangeReadError, OutcomeClass
 
 MAX_CONSECUTIVE_FAILURES: Final = 2
@@ -52,13 +69,16 @@ OP_CONNECT: Final = "connect"
 OP_OFFSET: Final = "server_time_offset"
 OP_SERVER_TIME: Final = "server_time"
 OP_EXCHANGE_INFO: Final = "exchange_info"
+OP_BOOK_TICKERS: Final = "book_tickers"
 OP_ACCOUNT_CONFIG: Final = "account_config"
 OP_BALANCES: Final = "balances"
 OP_ACCOUNT: Final = "account_snapshot"
 OP_POSITIONS: Final = "positions"
 OP_WORKING_ORDERS: Final = "open_orders"
 OP_SYMBOL_CONFIG: Final = "symbol_config"
+OP_TRADING_STATUS: Final = "api_trading_status"
 OP_PERMISSIONS: Final = "api_permissions"
+OP_COIN_M: Final = "coin_m_holdings"
 OP_DIAGNOSTICS: Final = "diagnostics"
 
 
@@ -174,6 +194,40 @@ def _diagnostics_of(collector: _Collector, adapter: ExchangeAdapter) -> ReadDiag
         return ReadDiagnostics()
 
 
+@dataclass(frozen=True, slots=True)
+class _ListingReads:
+    """The three public reads of the listing cross-check, in the order they are made."""
+
+    server_time_ms: int | None
+    exchange_info: ExchangeInfo | None
+    book_tickers: BookTickers | None
+
+
+async def _read_listing(collector: _Collector, adapter: ExchangeAdapter) -> _ListingReads:
+    """The exchange time, the listing and the live book (public, weight 1 + 1 + 5).
+
+    The time comes first and the book last, so that the exchange date used to tell an expired
+    delivery contract from an unknown symbol is the one the book was read on.
+    """
+    return _ListingReads(
+        server_time_ms=await collector.read(OP_SERVER_TIME, adapter.server_time_ms),
+        exchange_info=await collector.read(OP_EXCHANGE_INFO, adapter.exchange_info),
+        book_tickers=await collector.read(OP_BOOK_TICKERS, adapter.book_tickers),
+    )
+
+
+async def _read_coin_m(collector: _Collector, adapter: ExchangeAdapter) -> CoinMHoldings | None:
+    """The COIN-M positions and working orders (signed, weight 45), or None with the reason.
+
+    An adapter without the optional ``CoinMSource`` has no such read: that is recorded as "not
+    attempted", so the check says UNKNOWN and why, never "flat".
+    """
+    if not isinstance(adapter, CoinMSource):
+        collector.skip(OP_COIN_M, "this adapter has no COIN-M read")
+        return None
+    return await collector.read(OP_COIN_M, adapter.coin_m_holdings)
+
+
 async def gather_exchange_facts(adapter: ExchangeAdapter, options: StatusOptions) -> ExchangeFacts:
     """Read the clock and every fact the status checks need. Never raises for a failed read."""
     collector = _Collector()
@@ -194,7 +248,10 @@ async def gather_exchange_facts(adapter: ExchangeAdapter, options: StatusOptions
         symbol_configs = await collector.read(OP_SYMBOL_CONFIG, adapter.symbol_config)
     else:
         collector.skip(OP_SYMBOL_CONFIG, "no symbol in scope")
+    trading_status = await collector.read(OP_TRADING_STATUS, adapter.api_trading_status)
     restrictions = await collector.read(OP_PERMISSIONS, adapter.api_permissions)
+    listing = await _read_listing(collector, adapter)
+    coin_m = await _read_coin_m(collector, adapter)  # last: a refusal here halts nothing else
     diagnostics = _diagnostics_of(collector, adapter)  # after the last read, before the failures
     return ExchangeFacts(
         offset=offset,
@@ -206,23 +263,30 @@ async def gather_exchange_facts(adapter: ExchangeAdapter, options: StatusOptions
         symbol_configs=symbol_configs,
         restrictions=restrictions,
         margin_scope=scope,
+        trading_status=trading_status,
+        coin_m=coin_m,
+        server_time_ms=listing.server_time_ms,
+        exchange_info=listing.exchange_info,
+        book_tickers=listing.book_tickers,
         failures=collector.failures,
         diagnostics=diagnostics,
     )
 
 
 async def gather_public_facts(adapter: ExchangeAdapter) -> PublicFacts:
-    """Read server time, the clock offset and exchange info (public endpoints, no key)."""
+    """Read server time, the clock offset, exchange info and the live book (public, no key)."""
     collector = _Collector()
     await _connect(collector, adapter)
     server_time = await collector.read(OP_SERVER_TIME, adapter.server_time_ms)
     offset = await collector.read(OP_OFFSET, adapter.server_time_offset)
     info = await collector.read(OP_EXCHANGE_INFO, adapter.exchange_info)
+    book = await collector.read(OP_BOOK_TICKERS, adapter.book_tickers)
     diagnostics = _diagnostics_of(collector, adapter)  # after the last read, before the failures
     return PublicFacts(
         server_time_ms=server_time,
         offset=offset,
         exchange_info=info,
+        book_tickers=book,
         failures=collector.failures,
         diagnostics=diagnostics,
     )

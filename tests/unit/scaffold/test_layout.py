@@ -181,7 +181,16 @@ SOURCE_SUFFIXES = frozenset(
     {".py", ".pyi", ".md", ".toml", ".json", ".lock", ".txt", ".cfg", ".ini", ".yml", ".yaml"}
 )
 GENERATED_DIRECTORIES = frozenset(
-    {".venv", ".git", ".cache", "__pycache__", ".hypothesis", ".pytest_cache", "_wf"}
+    {
+        ".venv",
+        ".git",
+        ".cache",
+        "__pycache__",
+        ".hypothesis",
+        ".pytest_cache",
+        ".import_linter_cache",
+        "_wf",
+    }
 )
 
 

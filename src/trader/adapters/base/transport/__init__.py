@@ -12,7 +12,8 @@ which the factory loads on demand):
 
 * the seam: ``HttpTransport``, ``HttpRequest``, ``HttpResponse``, ``Deadlines``,
   ``TransportSettings``, ``HttpMethod``, ``create_transport``, ``TransportKind``,
-  ``StdlibHttpTransport``;
+  ``StdlibHttpTransport``; and, for a caller that needs one kept connection (the clock probes),
+  ``SessionTransport`` and ``HttpSession`` (see ``protocol.py``);
 * faults: ``TransportFault`` (with ``FaultPhase``, ``FaultClass``, ``FaultReason``),
   ``RequestRefusedError``, ``TransportClosedError``;
 * secrets and redaction: ``Secret``, ``Scrubber``, ``PatternScrubber``;
@@ -39,7 +40,7 @@ from trader.adapters.base.transport.model import (
     HttpResponse,
     TransportSettings,
 )
-from trader.adapters.base.transport.protocol import HttpTransport
+from trader.adapters.base.transport.protocol import HttpSession, HttpTransport, SessionTransport
 from trader.adapters.base.transport.ratelimit import (
     RateLimitHeaders,
     RateLimitKind,
@@ -72,6 +73,7 @@ __all__ = [
     "HttpMethod",
     "HttpRequest",
     "HttpResponse",
+    "HttpSession",
     "HttpTransport",
     "PatternScrubber",
     "RateLimitHeaders",
@@ -82,6 +84,7 @@ __all__ = [
     "RequestSigner",
     "Scrubber",
     "Secret",
+    "SessionTransport",
     "SigningKey",
     "SigningRefusedError",
     "StdlibHttpTransport",

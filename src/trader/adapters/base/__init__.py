@@ -13,7 +13,9 @@ import this package (AR-R-01); the clock-offset estimator is in ``trader_domain.
 
 from trader.adapters.base.capabilities import AdapterAccess, AdapterCapabilities
 from trader.adapters.base.interface import (
+    COIN_M_METHODS,
     READ_METHODS,
+    CoinMSource,
     DiagnosticsSource,
     ExchangeAdapter,
     ReadDiagnostics,
@@ -30,9 +32,11 @@ from trader.adapters.base.readonly import (
 )
 
 __all__ = (
+    "COIN_M_METHODS",
     "READ_METHODS",
     "AdapterAccess",
     "AdapterCapabilities",
+    "CoinMSource",
     "DiagnosticsSource",
     "ExchangeAdapter",
     "ReadDiagnostics",

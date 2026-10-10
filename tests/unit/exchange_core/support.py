@@ -20,12 +20,19 @@ from trader_domain.exchange_models import (
     AccountSnapshot,
     AlgoOrder,
     ApiRestrictions,
+    ApiTradingStatus,
     Balance,
+    BookTicker,
+    BookTickers,
+    CoinMHoldings,
+    CoinMOrder,
+    CoinMPosition,
     ExchangeInfo,
     InstrumentSpec,
     Order,
     Position,
     SymbolConfig,
+    TradingIndicator,
     WorkingOrders,
 )
 from trader_domain.outcomes import ClassifiedOutcome, ExchangeReadError, OutcomeClass
@@ -194,6 +201,7 @@ def restrictions_fields(**overrides: object) -> dict[str, Any]:
         "enable_margin": False,
         "enable_spot_and_margin_trading": False,
         "enable_vanilla_options": False,
+        "enable_fix_api_trade": False,
         "enable_portfolio_margin_trading": False,
     }
     fields.update(overrides)
@@ -256,9 +264,89 @@ def make_balance(**overrides: object) -> Balance:
     return Balance(**balance_fields(**overrides))
 
 
+def indicator_fields(**overrides: object) -> dict[str, Any]:
+    """Valid constructor fields of a ``TradingIndicator``: not locked, no recovery (SYNTHETIC)."""
+    fields: dict[str, Any] = {
+        "scope": "BTCUSDT",
+        "indicator": "UFR",
+        "is_locked": False,
+        "planned_recover_time_ms": None,
+        "value": "0.05",
+        "trigger_value": "0.995",
+    }
+    fields.update(overrides)
+    return fields
+
+
+def make_indicator(**overrides: object) -> TradingIndicator:
+    """A valid synthetic ``TradingIndicator``."""
+    return TradingIndicator(**indicator_fields(**overrides))
+
+
+def make_trading_status(
+    *indicators: TradingIndicator, as_of_utc_ns: int = AS_OF_NS
+) -> ApiTradingStatus:
+    """A synthetic ``apiTradingStatus`` read at ``as_of_utc_ns`` (by default ``AS_OF_NS``)."""
+    return ApiTradingStatus(
+        indicators=indicators, update_time_ms=SYNTHETIC_TIME_MS, as_of_utc_ns=as_of_utc_ns
+    )
+
+
 def make_instrument(**overrides: object) -> InstrumentSpec:
     """A valid synthetic ``InstrumentSpec``."""
     return InstrumentSpec(**instrument_fields(**overrides))
+
+
+def book_ticker_fields(**overrides: object) -> dict[str, Any]:
+    """Valid constructor fields of a ``BookTicker`` (SYNTHETIC; round numbers on purpose)."""
+    fields: dict[str, Any] = {
+        "symbol": "BTCUSDT",
+        "bid_price": "100.10",
+        "bid_quantity": "4.310",
+        "ask_price": "100.20",
+        "ask_quantity": "9.000",
+        "time_ms": SYNTHETIC_TIME_MS,
+    }
+    fields.update(overrides)
+    return fields
+
+
+def make_book_ticker(**overrides: object) -> BookTicker:
+    """A valid synthetic ``BookTicker``."""
+    return BookTicker(**book_ticker_fields(**overrides))
+
+
+def make_book(*symbols: str, time_ms: int = SYNTHETIC_TIME_MS) -> BookTickers:
+    """A synthetic live book with one row per symbol, all with the same row time."""
+    return BookTickers(
+        rows=tuple(make_book_ticker(symbol=symbol, time_ms=time_ms) for symbol in symbols),
+        as_of_utc_ns=AS_OF_NS,
+    )
+
+
+def make_coin_m_position(
+    symbol: str = "BTCUSD_PERP", amount: str = "0", side: str = "BOTH"
+) -> CoinMPosition:
+    """A synthetic row of the COIN-M ``positionRisk``: flat unless ``amount`` says otherwise."""
+    fields = {"symbol": symbol, "position_side": side, "position_amount": amount}
+    return CoinMPosition.model_validate(fields)
+
+
+def make_coin_m_order(symbol: str = "BTCUSD_PERP", order_id: int = 3001) -> CoinMOrder:
+    """A synthetic working order of the COIN-M ``openOrders`` (a one-way account: side BOTH)."""
+    fields = {"symbol": symbol, "order_id": order_id, "position_side": "BOTH"}
+    return CoinMOrder.model_validate(fields)
+
+
+def make_coin_m_holdings(
+    *, positions: tuple[CoinMPosition, ...] | None = None, orders: tuple[CoinMOrder, ...] = ()
+) -> CoinMHoldings:
+    """A synthetic COIN-M side. By default it is flat: one flat row and no working order."""
+    return CoinMHoldings(
+        positions=(make_coin_m_position(),) if positions is None else positions,
+        working_orders=orders,
+        as_of_utc_ns=AS_OF_NS,
+    )
 
 
 class FakeReadAdapter:
@@ -329,6 +417,11 @@ class FakeReadAdapter:
             as_of_utc_ns=AS_OF_NS,
         )
 
+    async def book_tickers(self) -> BookTickers:
+        """One live row for the one synthetic instrument."""
+        self._enter("book_tickers")
+        return make_book("BTCUSDT")
+
     async def account_snapshot(self) -> AccountSnapshot:
         """A synthetic account."""
         self._enter("account_snapshot")
@@ -371,6 +464,11 @@ class FakeReadAdapter:
         """A clean read-only key."""
         self._enter("api_permissions")
         return ApiRestrictions(**restrictions_fields())
+
+    async def api_trading_status(self, symbol: str | None = None) -> ApiTradingStatus:
+        """An account with one indicator that is not locked."""
+        self._enter("api_trading_status")
+        return make_trading_status(make_indicator(scope=symbol or "BTCUSDT"))
 
 
 def decimal(text: str) -> Decimal:

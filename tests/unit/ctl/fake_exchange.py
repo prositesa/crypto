@@ -1,8 +1,9 @@
-"""A loopback stand-in for the two Binance hosts, for the end-to-end tests of the ctl.
+"""A loopback stand-in for the three Binance hosts, for the end-to-end tests of the ctl.
 
 Everything the server answers is SYNTHETIC: the bodies follow the response structures of
 research/binance.md (BX-TIME-03, BX-FLT-01, BX-ACC-03, BX-ACC-06, BX-ACC-07, BX-ACC-10, BX-ORD-05,
-BX-ALG-07, BX-SEC-05) as the adapter's parsers read them, and no byte was captured from an exchange.
+BX-ALG-07, BX-SEC-05) and, for the COIN-M side, of the models of Binance's own connector
+(BX-ACC-01), as the adapter's parsers read them, and no byte was captured from an exchange.
 
 The server is strict where the real exchange is, so a wrong request fails here:
 
@@ -13,8 +14,9 @@ The server is strict where the real exchange is, so a wrong request fails here:
 * an unsigned path must carry no key header and no signature;
 * every request is recorded; a method other than GET is recorded and refused.
 
-Two servers run (the futures origin and the spot origin of ``apiRestrictions``) and share one
-request log. All sockets are loopback, every thread is joined at ``stop``.
+Three servers run (the futures origin, the spot origin of ``apiRestrictions`` and the COIN-M
+origin of the flatness read) and share one request log. All sockets are loopback, every thread is
+joined at ``stop``.
 """
 
 import base64
@@ -39,6 +41,7 @@ KEY_HEADER: Final = "X-MBX-APIKEY"
 SIGNATURE_PARAM: Final = "signature"
 FUTURES: Final = "futures"
 SPOT: Final = "spot"
+COIN_M: Final = "coin_m"
 WEIGHT_HEADER: Final = "X-MBX-USED-WEIGHT-1M"
 HTTP_OK: Final = 200
 HTTP_UNAUTHORIZED: Final = 401
@@ -55,10 +58,15 @@ SIGNED_PATHS: Final = frozenset(
         "/fapi/v1/openAlgoOrders",
         "/fapi/v1/accountConfig",
         "/fapi/v1/symbolConfig",
+        "/fapi/v1/apiTradingStatus",
         "/sapi/v1/account/apiRestrictions",
+        "/dapi/v1/openOrders",
+        "/dapi/v1/positionRisk",
     }
 )
-PUBLIC_PATHS: Final = frozenset({"/fapi/v1/time", "/fapi/v1/exchangeInfo"})
+PUBLIC_PATHS: Final = frozenset(
+    {"/fapi/v1/time", "/fapi/v1/exchangeInfo", "/fapi/v1/ticker/bookTicker"}
+)
 SYNTHETIC_UPDATE_MS: Final = 1_791_504_000_000
 
 
@@ -135,6 +143,17 @@ def clean_bodies(now_ms: int) -> dict[str, object]:
             "assets": [],
             "symbols": [_symbol_entry("BTCUSDT", "BTC"), _symbol_entry("ETHUSDT", "ETH")],
         },
+        "/fapi/v1/ticker/bookTicker": [
+            {
+                "symbol": symbol,
+                "bidPrice": "100.10",
+                "bidQty": "4.310",
+                "askPrice": "100.20",
+                "askQty": "9.000",
+                "time": now_ms,
+            }
+            for symbol in ("BTCUSDT", "ETHUSDT")
+        ],
         "/fapi/v1/accountConfig": {
             "feeTier": 0,
             "canTrade": True,
@@ -158,6 +177,8 @@ def clean_bodies(now_ms: int) -> dict[str, object]:
         "/fapi/v3/positionRisk": [],
         "/fapi/v1/openOrders": [],
         "/fapi/v1/openAlgoOrders": [],
+        "/dapi/v1/openOrders": [],
+        "/dapi/v1/positionRisk": [coin_m_position_row()],
         "/fapi/v1/symbolConfig": [
             {
                 "symbol": symbol,
@@ -168,6 +189,29 @@ def clean_bodies(now_ms: int) -> dict[str, object]:
             }
             for symbol in ("BTCUSDT", "ETHUSDT")
         ],
+        "/fapi/v1/apiTradingStatus": {
+            "indicators": {
+                "BTCUSDT": [
+                    {
+                        "indicator": "UFR",
+                        "value": 0.05,
+                        "triggerValue": 0.995,
+                        "plannedRecoverTime": 0,
+                        "isLocked": False,
+                    }
+                ],
+                "ACCOUNT": [
+                    {
+                        "indicator": "TMV",
+                        "value": 0,
+                        "triggerValue": 1,
+                        "plannedRecoverTime": 0,
+                        "isLocked": False,
+                    }
+                ],
+            },
+            "updateTime": SYNTHETIC_UPDATE_MS,
+        },
         "/sapi/v1/account/apiRestrictions": {
             "ipRestrict": True,
             "createTime": SYNTHETIC_UPDATE_MS,
@@ -179,8 +223,45 @@ def clean_bodies(now_ms: int) -> dict[str, object]:
             "enableMargin": False,
             "enableSpotAndMarginTrading": False,
             "enableVanillaOptions": False,
+            "enableFixApiTrade": False,
             "enablePortfolioMarginTrading": False,
         },
+    }
+
+
+def coin_m_position_row(
+    symbol: str = "BTCUSD_PERP", amount: str = "0", side: str = "BOTH"
+) -> dict[str, object]:
+    """One COIN-M ``positionRisk`` row (SYNTHETIC; keys after Binance's connector model): flat."""
+    return {
+        "symbol": symbol,
+        "positionAmt": amount,
+        "entryPrice": "0.0",
+        "markPrice": "100.0",
+        "unRealizedProfit": "0.0",
+        "liquidationPrice": "0",
+        "leverage": "5",
+        "marginType": "cross",
+        "positionSide": side,
+        "updateTime": SYNTHETIC_UPDATE_MS,
+    }
+
+
+def coin_m_order_row(symbol: str = "BTCUSD_PERP", order_id: int = 3001) -> dict[str, object]:
+    """One COIN-M ``openOrders`` row (SYNTHETIC; keys after Binance's connector model)."""
+    return {
+        "orderId": order_id,
+        "symbol": symbol,
+        "pair": symbol.partition("_")[0],
+        "status": "NEW",
+        "side": "BUY",
+        "positionSide": "BOTH",
+        "type": "LIMIT",
+        "origQty": "1",
+        "executedQty": "0",
+        "price": "90.5",
+        "time": SYNTHETIC_UPDATE_MS,
+        "updateTime": SYNTHETIC_UPDATE_MS,
     }
 
 
@@ -260,7 +341,8 @@ Responder = Callable[[str, str], tuple[int, object, dict[str, str]] | None]
 
 @dataclass
 class FakeExchange:
-    """The two loopback hosts. Use as a context manager; ``futures_origin`` / ``spot_origin``."""
+    """The three loopback hosts. Use as a context manager; ``futures_origin``, ``spot_origin``
+    and ``coin_m_origin``."""
 
     clock: Clock
     public_key: Ed25519PublicKey
@@ -293,9 +375,14 @@ class FakeExchange:
         """``http://127.0.0.1:<port>`` of the spot host."""
         return f"http://{HOST}:{self._servers[SPOT].server_address[1]}"
 
+    @property
+    def coin_m_origin(self) -> str:
+        """``http://127.0.0.1:<port>`` of the COIN-M host."""
+        return f"http://{HOST}:{self._servers[COIN_M].server_address[1]}"
+
     def start(self) -> Self:
-        """Start both servers on free loopback ports."""
-        for host in (FUTURES, SPOT):
+        """Start the three servers on free loopback ports."""
+        for host in (FUTURES, SPOT, COIN_M):
             server = _Server((HOST, 0), _Handler, self, host)
             thread = threading.Thread(
                 target=server.serve_forever, kwargs={"poll_interval": SERVER_POLL_S}, daemon=True
@@ -306,7 +393,7 @@ class FakeExchange:
         return self
 
     def stop(self) -> None:
-        """Stop both servers and join their threads."""
+        """Stop the servers and join their threads."""
         for server in self._servers.values():
             server.shutdown()
         for thread in self._threads:

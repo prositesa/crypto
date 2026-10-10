@@ -1,9 +1,9 @@
-"""Parsers for the public market answers: server time and ``exchangeInfo``.
+"""Parsers for the public market answers: server time, ``exchangeInfo`` and ``bookTicker``.
 
 Owner document: research/binance.md BX-TIME-03 (``serverTime``), BX-FLT-01 to BX-FLT-04 (symbol
 fields and filters), BX-ENV-07, BX-ENV-08 (non-ASCII symbols, contract types), BX-RL-01 (rate
-limits), BX-DC-16, BX-DC-18.
-Filled in: Phase 2 (AR-P-02).
+limits), BX section 4.2 (``bookTicker``), BX-DC-16, BX-DC-18.
+Filled in: Phase 2 (AR-P-02); ``bookTicker`` was added in the Phase 2 follow-up of 2026-10-10.
 
 Shape check against the real answer (docs/evidence/phase-2/public-probes.md, probe 8, 2026-10-09,
 924 symbols): the top level is ``timezone``, ``serverTime``, ``futuresType``, ``rateLimits``,
@@ -22,7 +22,14 @@ What the parser decides and why:
   of the listing stays usable. A skipped symbol is simply absent from ``ExchangeInfo.spec``, which
   callers must read as "not tradable".
 * ``exchangeInfo.serverTime`` is carried but must not be used as the exchange clock (BX-TIME-03).
-  On 2026-10-09 it was about nine hours old.
+  It is a fixed stamp: 9.3 hours behind on 2026-10-09 and 17.5 hours behind on 2026-10-10, while
+  the symbols were current. It is shown as an observation and proves nothing about freshness.
+* ``bookTicker`` without a symbol is an array with one object per symbol: ``symbol``, ``bidPrice``,
+  ``bidQty``, ``askPrice``, ``askQty`` (decimal strings) and ``time`` (integer ms). Fields the
+  parser does not know are ignored. A row that cannot be parsed (not an object, a bad symbol, a
+  missing or malformed number, a second row of a symbol already seen) is LEFT OUT and named in
+  ``skipped``, never a crash and never a guess; the listing is cross-checked against the rows that
+  did parse. An answer that is not an array, or that has no usable row, is a ``ParseFailure``.
 """
 
 from collections.abc import Mapping
@@ -41,6 +48,8 @@ from trader.adapters.binance.parsing import (
     validated,
 )
 from trader_domain.exchange_models import (
+    BookTicker,
+    BookTickers,
     ContractType,
     ExchangeInfo,
     InstrumentSpec,
@@ -54,6 +63,9 @@ _FILTER_TYPE: Final = "filterType"
 _STATUS_TRADING: Final = SymbolStatus.TRADING.value
 _UNREADABLE_STATUS: Final = "UNREADABLE"
 _REASON_CHARS: Final = 80
+BOOK_ROW_NOTES_MAX: Final = 256
+"""Skipped ``bookTicker`` rows kept by name (a bound on memory, engineering): a sample if more."""
+_ROW_DUPLICATE_NOTE: Final = "bookTicker.symbol:duplicate_symbol"
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +74,14 @@ class ParsedExchangeInfo:
 
     info: ExchangeInfo
     skipped: tuple[SkippedSymbol, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ParsedBookTickers:
+    """The parsed rows and the notes ``name (location:reason)`` of the rows that were left out."""
+
+    book: BookTickers
+    skipped: tuple[str, ...]
 
 
 def parse_server_time(raw: object) -> int:
@@ -219,3 +239,60 @@ def parse_exchange_info(raw: object, ctx: ParseContext) -> ParsedExchangeInfo:
         "exchangeInfo",
     )
     return ParsedExchangeInfo(info=info, skipped=tuple(skipped))
+
+
+def _book_row(raw: object, index: int) -> BookTicker:
+    obj = as_object(raw, f"bookTicker[{index}]")
+    return validated(
+        BookTicker,
+        {
+            "symbol": required(obj, "symbol"),
+            "bid_price": required(obj, "bidPrice"),
+            "bid_quantity": required(obj, "bidQty"),
+            "ask_price": required(obj, "askPrice"),
+            "ask_quantity": required(obj, "askQty"),
+            "time_ms": required(obj, "time"),
+        },
+        "bookTicker",
+    )
+
+
+def _row_name(raw: object, index: int) -> str:
+    """The symbol of a row for a note if it is readable text, else ``row N``; printable, short."""
+    name = raw.get("symbol") if isinstance(raw, dict) else None
+    if not isinstance(name, str) or not name:
+        return f"row {index}"
+    return "".join(c if c.isprintable() else "?" for c in name)[:_REASON_CHARS]
+
+
+def _read_row(raw: object, index: int, seen: set[str]) -> BookTicker | str:
+    """The parsed row, or the reason (a location and a short reason) it is left out."""
+    try:
+        row = _book_row(raw, index)
+    except ParseFailure as failure:
+        return str(failure)
+    return _ROW_DUPLICATE_NOTE if row.symbol in seen else row
+
+
+def parse_book_tickers(raw: object, as_of_utc_ns: int) -> ParsedBookTickers:
+    """``GET /fapi/v1/ticker/bookTicker`` without a symbol into ``BookTickers`` (BX section 4.2).
+
+    Raises:
+        ParseFailure: the answer is not an array, or no row of it could be parsed (an empty answer
+            included: a running exchange always has a book, so nothing here is "no rows").
+    """
+    rows: list[BookTicker] = []
+    seen: set[str] = set()
+    skipped: list[str] = []
+    for index, item in enumerate(as_array(raw, "bookTicker")):
+        outcome = _read_row(item, index, seen)
+        if isinstance(outcome, str):
+            if len(skipped) < BOOK_ROW_NOTES_MAX:
+                skipped.append(f"{_row_name(item, index)} ({outcome})")
+            continue
+        seen.add(outcome.symbol)
+        rows.append(outcome)
+    if not rows:
+        raise ParseFailure("bookTicker", "none_parsed")
+    book = validated(BookTickers, {"rows": tuple(rows), "as_of_utc_ns": as_of_utc_ns}, "bookTicker")
+    return ParsedBookTickers(book=book, skipped=tuple(skipped))

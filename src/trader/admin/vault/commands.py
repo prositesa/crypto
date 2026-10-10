@@ -5,7 +5,8 @@ Owner document: SECURITY.md SC-D03 (3) and (5) (``ctl secret set``: hidden promp
     and shows public keys; the user enters key ids and secrets at ``ctl secret set``), GLOSSARY.md
     2.2 (``Ctl``: ``secret set``, ``vault replace``).
 Filled in: Phase 2 (AR-P-02, Vault; the first deliverable of Phase 2 is local key generation that
-    prints the public key only).
+    prints the public key only); the permission note of ``key generate`` follows the key model of
+    the Phase 2 follow-up of 2026-10-10 (answer "Key model 2026-10-10").
 
 Where it runs. The satellite ``trader_ctl`` may import neither ``trader`` (AR-R-01) nor
 ``cryptography`` or ``win32cred`` (AR-B-01-NOCRED), so these functions live in the core package.
@@ -62,7 +63,9 @@ from trader.admin.vault.keypairs import (
 from trader.admin.vault.scrub import MIN_MASKED_BYTES, Emitter, Masker
 from trader.admin.vault.secret import Secret
 from trader.admin.vault.vault import Vault, printable_name, validate_entry_name
+from trader.config.keys import SEC_EXCHANGE_KEY_MODEL
 from trader_domain.clock import Clock, utc_datetime_from_ns
+from trader_domain.key_model import ExchangeKeyModel
 
 EXIT_OK: Final = 0
 EXIT_FAILURE: Final = 1
@@ -84,6 +87,24 @@ CLIPBOARD_NOTE: Final = (
 """For the user who is about to put the public key into the exchange's page. ``key generate`` prints
 it with the key; ``key public`` prints it on stderr, so that stdout stays the PEM alone (a pipe to
 ``clip`` or a redirect carries nothing else)."""
+_MODEL_FULL: Final = ExchangeKeyModel.SINGLE_KEY_FULL_TRADING.value
+_MODEL_FUTURES: Final = ExchangeKeyModel.SINGLE_KEY_FUTURES.value
+_MODEL_SEPARATE: Final = ExchangeKeyModel.SEPARATE_READ_TRADE.value
+PERMISSION_NOTE: Final = (
+    f"Permissions at Binance depend on the key model ({SEC_EXCHANGE_KEY_MODEL.name}). Under every",
+    "model withdrawals, internal transfer and portfolio margin must stay OFF.",
+    "Until the stored configuration is read (Phase 5) the model in force is the default,",
+    f"{_MODEL_FULL}; there is deliberately no command-line switch for it.",
+    f"{_MODEL_FULL} (the default): you may keep the permissions",
+    "you chose (Enable Reading, Enable Futures, Spot and Margin trading, Margin, Universal",
+    "Transfer). Options and FIX API trading are named by no decision: ON is a WARN.",
+    f"{_MODEL_FUTURES}: Enable Reading and Enable Futures only.",
+    f"{_MODEL_SEPARATE} (the original design): a read key enables",
+    "reading only.",
+)
+"""What to tick at the exchange for the key just made. The model is configuration, not something the
+Vault knows, so the note names all three; ``exchange status`` judges the flags by the model in
+force."""
 # Widths of the columns of ``key list``: label, status, algorithm, created, API key id.
 LIST_COLUMNS: Final = (26, 16, 11, 22, 12)
 
@@ -218,9 +239,9 @@ def _key_generate(ctx: CommandContext, args: Sequence[str]) -> int:
         "Format note: this is the PEM SubjectPublicKeyInfo form that 'openssl pkey -pubout'"
     )
     ctx.out.line("writes. It was not checked against Binance's own page in this build; if Binance")
-    ctx.out.line(
-        "answers 'invalid api public key' (-4057), report it. For a read key, enable reading only."
-    )
+    ctx.out.line("answers 'invalid api public key' (-4057), report it.")
+    for permission_line in PERMISSION_NOTE:
+        ctx.out.line(permission_line)
     for note_line in CLIPBOARD_NOTE:
         ctx.out.line(note_line)
     ctx.out.line(f"Next, after Binance shows the API key id:  key set-id {label}")

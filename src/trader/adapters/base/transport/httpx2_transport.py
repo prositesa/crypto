@@ -18,17 +18,19 @@ of every request at INFO; a scrubbing filter is attached to it for the life of t
 
 import asyncio
 import logging
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
+from contextlib import suppress
 from typing import Final
 
 import httpx2
 
 from trader.adapters.base.transport.common import FaultFactory, log_outcome
-from trader.adapters.base.transport.constants import MS_PER_S
+from trader.adapters.base.transport.constants import MS_PER_S, SESSION_KEEPALIVE_EXPIRY_S
 from trader.adapters.base.transport.faults import (
     FaultClass,
     FaultPhase,
     FaultReason,
+    RequestRefusedError,
     TransportClosedError,
     TransportFault,
     classify_connect_error,
@@ -40,6 +42,7 @@ from trader.adapters.base.transport.model import (
     HttpResponse,
     TransportSettings,
 )
+from trader.adapters.base.transport.protocol import HttpSession
 from trader.adapters.base.transport.scrub import PatternScrubber, Scrubber, ScrubbingLogFilter
 from trader.adapters.base.transport.tls import build_tls_context
 from trader.adapters.base.transport.wire import (
@@ -48,8 +51,10 @@ from trader.adapters.base.transport.wire import (
     ascii_reason,
     check_body_length,
     check_response_head,
+    check_session_origin,
     oversize_fault,
     prepare_request,
+    session_origin,
 )
 from trader_domain.clock import NS_PER_MS, Clock
 
@@ -119,6 +124,32 @@ def _classify_after_connect(exc: BaseException) -> tuple[FaultClass, FaultReason
     return FaultClass.PROTOCOL, FaultReason.UNEXPECTED_ERROR
 
 
+class _Holder:
+    """What a session keeps between its requests: its origin and its client (and connection)."""
+
+    def __init__(self, origin: str) -> None:
+        self.origin = origin
+        self.client: httpx2.AsyncClient | None = None
+        self.busy = False
+        self.closed = False
+
+
+class _Httpx2Session:
+    """``HttpSession`` on ``httpx2``: the transport does the work, this holds the state."""
+
+    def __init__(self, transport: "Httpx2Transport", holder: _Holder) -> None:
+        self._transport = transport
+        self._holder = holder
+
+    async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+        """Send ``request`` on the session's connection; see ``HttpSession.send``."""
+        return await self._transport.send_in_session(self._holder, request, deadlines)
+
+    async def aclose(self) -> None:
+        """End the session; see ``HttpSession.aclose``."""
+        await self._transport.close_session(self._holder)
+
+
 class Httpx2Transport:
     """``HttpTransport`` on ``httpx2``."""
 
@@ -140,6 +171,7 @@ class Httpx2Transport:
         self._in_flight = 0
         self._idle = asyncio.Event()
         self._idle.set()
+        self._holders: set[_Holder] = set()
         self._closed = False
 
     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
@@ -147,6 +179,78 @@ class Httpx2Transport:
         if self._closed:
             raise TransportClosedError("the transport is closed")
         prepared = prepare_request(request, self._settings)
+
+        def exchange(tracker: PhaseTracker, start_ns: int) -> Awaitable[HttpResponse]:
+            return self._exchange(prepared, deadlines, tracker, start_ns)
+
+        return await self._guarded(prepared, deadlines, exchange)
+
+    def open_session(self, origin: str) -> HttpSession:
+        """A session to ``origin``: sequential GETs on one kept-alive connection."""
+        if self._closed:
+            raise TransportClosedError("the transport is closed")
+        holder = _Holder(session_origin(origin, self._settings))
+        self._holders.add(holder)
+        return _Httpx2Session(self, holder)
+
+    async def send_in_session(
+        self, holder: _Holder, request: HttpRequest, deadlines: Deadlines
+    ) -> HttpResponse:
+        """One request of a session. Called by ``_Httpx2Session``; the checks are made here."""
+        if self._closed or holder.closed:
+            raise TransportClosedError("the session is closed")
+        check_session_origin(request, holder.origin)
+        if holder.busy:
+            raise RequestRefusedError("a session carries one request at a time")
+        prepared = prepare_request(request, self._settings, keep_alive=True)
+
+        async def exchange(tracker: PhaseTracker, start_ns: int) -> HttpResponse:
+            client = holder.client
+            if client is None:
+                client = holder.client = self._new_client(keep_alive=True)
+            try:
+                return await self._send_on(client, prepared, deadlines, tracker, start_ns)
+            except BaseException:
+                # A fault, a deadline or a cancellation: this connection is never used again.
+                await self._drop_client(holder)
+                raise
+            finally:
+                client.cookies.clear()
+
+        holder.busy = True
+        try:
+            return await self._guarded(prepared, deadlines, exchange)
+        finally:
+            holder.busy = False
+
+    async def close_session(self, holder: _Holder) -> None:
+        """End a session: close its client, which aborts a request in flight. Idempotent."""
+        holder.closed = True
+        self._holders.discard(holder)
+        await self._drop_client(holder)
+
+    @staticmethod
+    async def _drop_client(holder: _Holder) -> None:
+        client, holder.client = holder.client, None
+        if client is not None:
+            with suppress(Exception):  # closing must not hide the fault that caused it
+                await client.aclose()
+
+    async def aclose(self) -> None:
+        """Refuse new requests, let those in flight end within their deadlines. Idempotent."""
+        self._closed = True
+        await self._idle.wait()
+        for holder in tuple(self._holders):
+            await self.close_session(holder)
+        logging.getLogger(_HTTPX2_LOGGER).removeFilter(self._log_filter)
+
+    async def _guarded(
+        self,
+        prepared: PreparedRequest,
+        deadlines: Deadlines,
+        exchange: Callable[[PhaseTracker, int], Awaitable[HttpResponse]],
+    ) -> HttpResponse:
+        """Run ``exchange`` under the total deadline; the body of every ``send``."""
         tracker = PhaseTracker()
         start_ns = self._clock.monotonic_ns()
         guard = asyncio.timeout(deadlines.total_ms / MS_PER_S)
@@ -154,7 +258,7 @@ class Httpx2Transport:
         self._idle.clear()
         try:
             async with guard, self._slots:
-                response = await self._exchange(prepared, deadlines, tracker, start_ns)
+                response = await exchange(tracker, start_ns)
         except TransportFault as fault:
             raise self._faults.rescrub(fault) from None
         except Exception as exc:  # noqa: BLE001 - every error becomes a fault
@@ -173,14 +277,35 @@ class Httpx2Transport:
         )
         return response
 
-    async def aclose(self) -> None:
-        """Refuse new requests, let those in flight end within their deadlines. Idempotent."""
-        self._closed = True
-        await self._idle.wait()
-        logging.getLogger(_HTTPX2_LOGGER).removeFilter(self._log_filter)
+    def _new_client(self, *, keep_alive: bool) -> httpx2.AsyncClient:
+        """A client that follows nothing, trusts nothing from the environment and pools one
+        connection: kept for a session (``keep_alive``), dropped after one request otherwise."""
+        return httpx2.AsyncClient(
+            verify=self._context,
+            trust_env=False,
+            http1=True,
+            http2=False,
+            follow_redirects=False,
+            limits=httpx2.Limits(
+                max_connections=1,
+                max_keepalive_connections=1 if keep_alive else 0,
+                keepalive_expiry=SESSION_KEEPALIVE_EXPIRY_S,
+            ),
+        )
 
     async def _exchange(
         self,
+        prepared: PreparedRequest,
+        deadlines: Deadlines,
+        tracker: PhaseTracker,
+        start_ns: int,
+    ) -> HttpResponse:
+        async with self._new_client(keep_alive=False) as client:
+            return await self._send_on(client, prepared, deadlines, tracker, start_ns)
+
+    async def _send_on(
+        self,
+        client: httpx2.AsyncClient,
         prepared: PreparedRequest,
         deadlines: Deadlines,
         tracker: PhaseTracker,
@@ -192,26 +317,18 @@ class Httpx2Transport:
             write=deadlines.write_ms / MS_PER_S,
             pool=None,
         )
-        async with httpx2.AsyncClient(
-            verify=self._context,
-            trust_env=False,
-            http1=True,
-            http2=False,
-            follow_redirects=False,
+        request = client.build_request(
+            "GET",
+            prepared.url,
+            headers=list(prepared.headers),
             timeout=timeout,
-            limits=httpx2.Limits(max_connections=1, max_keepalive_connections=0),
-        ) as client:
-            request = client.build_request(
-                "GET",
-                prepared.url,
-                headers=list(prepared.headers),
-                extensions={"trace": tracker.on_event},
-            )
-            response = await client.send(request, stream=True, follow_redirects=False)
-            try:
-                return await self._collect(response, prepared, start_ns)
-            finally:
-                await response.aclose()
+            extensions={"trace": tracker.on_event},
+        )
+        response = await client.send(request, stream=True, follow_redirects=False)
+        try:
+            return await self._collect(response, prepared, start_ns)
+        finally:
+            await response.aclose()
 
     async def _collect(
         self, response: httpx2.Response, prepared: PreparedRequest, start_ns: int

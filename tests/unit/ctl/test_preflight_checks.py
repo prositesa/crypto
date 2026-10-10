@@ -25,11 +25,12 @@ from tests.unit.exchange_core.support import (
 from trader.store.grade import SqliteGrade
 from trader.sys.preflight import checks
 from trader.sys.preflight.facts import PublicFacts, StatusOptions
-from trader.sys.preflight.model import PASSING_STATUSES, CheckResult, CheckStatus
+from trader.sys.preflight.model import MAX_TEXT_CHARS, PASSING_STATUSES, CheckResult, CheckStatus
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
     ClockOffsetEstimator,
+    ClockOffsetPolicy,
     ClockOffsetState,
     FakeProbe,
     FakeTimeSource,
@@ -42,9 +43,13 @@ from trader_domain.exchange_models import (
     SymbolConfig,
     WorkingOrders,
 )
+from trader_domain.key_model import ExchangeKeyModel
 
 NO_OPTIONS = StatusOptions()
-ALARM_NS = 300 * NS_PER_MS  # BX-CFG-03 time.offset_alarm_ms
+SEPARATE = ExchangeKeyModel.SEPARATE_READ_TRADE
+"""The original design. Every test of the key checks in this file that does not name another model
+is a regression test of it: the same assertions as before the key model existed."""
+ALARM_NS = 500 * NS_PER_MS  # BX-CFG-03 time.offset_alarm_ms, amended from 300 on 2026-10-10
 UNREAD = "AUTH_OR_CLOCK (test), HTTP 401, code -2015"
 
 
@@ -82,30 +87,164 @@ def test_clock_over_the_alarm_fails_with_the_fix() -> None:
     estimate = ok_offset(
         state=ClockOffsetState.NO_TRADE,
         reasons=(OffsetReason.OFFSET_ALARM,),
-        offset_ns=400 * NS_PER_MS,
+        offset_ns=600 * NS_PER_MS,
     )
     result = checks.check_clock(estimate, None)
     assert result.status is CheckStatus.FAIL
     assert "OFFSET_ALARM" in result.detail
-    assert "+400 ms" in result.observed
+    assert "+600 ms" in result.observed
     assert "Fix" in result.detail
 
 
 def test_clock_unresolved_alarm_is_unknown_and_never_a_pass() -> None:
-    # The estimate (-150 ms) is under the alarm but +/-225 ms reaches it (finding F1).
+    # The estimate (-300 ms) is under the alarm but +/-225 ms reaches it (finding F1).
     estimate = ok_offset(
         state=ClockOffsetState.NO_TRADE,
         reasons=(OffsetReason.OFFSET_UNRESOLVED,),
-        offset_ns=-150 * NS_PER_MS,
+        offset_ns=-300 * NS_PER_MS,
         uncertainty_ns=225 * NS_PER_MS,
     )
     result = checks.check_clock(estimate, None)
     assert result.status is CheckStatus.UNKNOWN
     assert result.status not in PASSING_STATUSES
-    assert "-150 ms" in result.observed
+    assert "-300 ms" in result.observed
     assert "OFFSET_UNRESOLVED" in result.detail
-    assert "375 ms" in result.detail  # |offset| + uncertainty
-    assert "Windows Time" not in result.detail  # not a proven clock fault
+    assert "525 ms" in result.detail  # |offset| + uncertainty
+    # 300 - 225 = 75 ms is proven: the PC clock is off, and the fix is named (review F1).
+    assert "at least 75 ms off the exchange clock" in result.detail
+    assert "Windows Time" in result.detail
+    assert "BX-TIME-04" in result.detail
+
+
+def test_clock_unresolved_names_the_round_trip_as_the_limit_with_the_report_numbers() -> None:
+    # The user's PC (2026-10-10): the shortest round trip to fapi is 291 ms, so a sample is known to
+    # +/-146 ms; with the PC clock 380 ms off, |offset| + uncertainty reaches the 500 ms alarm.
+    estimate = ok_offset(
+        state=ClockOffsetState.NO_TRADE,
+        reasons=(OffsetReason.OFFSET_UNRESOLVED,),
+        offset_ns=-380 * NS_PER_MS,
+        uncertainty_ns=146 * NS_PER_MS,
+        rtt_ns=291 * NS_PER_MS,
+    )
+    result = checks.check_clock(estimate, None)
+    assert result.status is CheckStatus.UNKNOWN
+    detail = result.detail
+    assert "round trip to the exchange (291 ms at its shortest) leaves the offset" in detail
+    assert "+/-146 ms" in detail  # what the round trip leaves open: the figure in `observed`
+    assert "+/-146 ms" in result.observed
+    assert "526 ms" in detail  # |offset| + uncertainty, as before
+    assert "distance to the exchange" in detail  # told for the part the round trip leaves open
+    # The PC is proven at least 380 - 146 = 234 ms off: no "not a fault of this PC" (review F1),
+    # the proven figure and the fix instead.
+    assert "at least 234 ms off the exchange clock" in detail
+    assert "start the Windows Time service and sync (BX-TIME-04)" in detail
+    assert "not a fault of this PC" not in detail
+    # The old text blamed a connection set-up; nothing here is about a connection any more.
+    assert "connection" not in detail
+    assert "set-up" not in detail
+
+
+def test_clock_unresolved_without_a_round_trip_figure_still_says_what_it_can() -> None:
+    estimate = ok_offset(
+        state=ClockOffsetState.NO_TRADE,
+        reasons=(OffsetReason.OFFSET_UNRESOLVED,),
+        offset_ns=-300 * NS_PER_MS,
+        uncertainty_ns=225 * NS_PER_MS,
+        rtt_ns=None,
+    )
+    result = checks.check_clock(estimate, None)
+    assert result.status is CheckStatus.UNKNOWN
+    assert "(? ms at its shortest)" in result.detail
+
+
+def test_clock_unresolved_with_nothing_proven_is_the_distance_to_the_exchange() -> None:
+    # Only here is "not a fault of this PC" true: the estimate (+100 ms) is nearer to zero than its
+    # uncertainty (+/-420 ms), so a PC clock at zero is inside the measurement.
+    estimate = ok_offset(
+        state=ClockOffsetState.NO_TRADE,
+        reasons=(OffsetReason.OFFSET_UNRESOLVED,),
+        offset_ns=100 * NS_PER_MS,
+        uncertainty_ns=420 * NS_PER_MS,
+        rtt_ns=840 * NS_PER_MS,
+    )
+    assert checks.proven_offset_ms(estimate) == 0
+    result = checks.check_clock(estimate, None)
+    assert result.status is CheckStatus.UNKNOWN
+    detail = result.detail
+    assert "520 ms" in detail
+    assert "That is the distance to the exchange" in detail
+    assert "does not show a fault of this PC" in detail
+    assert "Windows Time" not in detail
+    assert "at least" not in detail
+
+
+def test_clock_unresolved_with_a_proven_offset_says_so_for_either_sign() -> None:
+    for sign in (1, -1):
+        estimate = ok_offset(
+            state=ClockOffsetState.NO_TRADE,
+            reasons=(OffsetReason.OFFSET_UNRESOLVED,),
+            offset_ns=sign * 360 * NS_PER_MS,
+            uncertainty_ns=148 * NS_PER_MS,
+            rtt_ns=294 * NS_PER_MS,
+        )
+        detail = checks.check_clock(estimate, None).detail
+        assert "at least 212 ms off the exchange clock" in detail  # review F1: 360 - 148
+        assert "BX-TIME-04" in detail
+        assert "not a fault of this PC" not in detail
+        assert "round trip to the exchange (294 ms at its shortest)" in detail
+
+
+@pytest.mark.parametrize(
+    ("offset_ns", "uncertainty_ns", "proven_ms"),
+    [
+        (200 * NS_PER_MS + 999_999, 200 * NS_PER_MS, 0),  # under a whole ms proven: none claimed
+        (201 * NS_PER_MS, 200 * NS_PER_MS, 1),
+        (-(210 * NS_PER_MS + 999_999), 200 * NS_PER_MS, 10),  # a lower bound is rounded down
+        (200 * NS_PER_MS, 200 * NS_PER_MS, 0),  # exactly at the uncertainty: nothing proven
+        (150 * NS_PER_MS, 200 * NS_PER_MS, 0),  # inside the uncertainty
+        (0, 0, 0),
+    ],
+)
+def test_the_proven_offset_is_the_distance_from_zero_to_the_nearest_end_of_the_bound(
+    offset_ns: int, uncertainty_ns: int, proven_ms: int
+) -> None:
+    estimate = ok_offset(offset_ns=offset_ns, uncertainty_ns=uncertainty_ns)
+    assert checks.proven_offset_ms(estimate) == proven_ms
+
+
+@pytest.mark.parametrize("proven", [True, False])
+def test_the_unresolved_text_fits_a_check_with_every_companion_reason_and_huge_numbers(
+    proven: bool,
+) -> None:
+    big = 10**15  # ns: about 11.5 days, the widest number a report could ever print
+    estimate = ok_offset(
+        state=ClockOffsetState.NO_TRADE,
+        reasons=tuple(sorted(checks._UNRESOLVED_COMPANIONS, key=lambda reason: reason.value)),
+        offset_ns=-big if proven else NS_PER_MS,
+        uncertainty_ns=NS_PER_MS if proven else big,
+        rtt_ns=big,
+    )
+    result = checks.check_clock(estimate, None)
+    assert result.status is CheckStatus.UNKNOWN
+    assert ("at least" in result.detail) is proven
+    assert len(result.detail) <= MAX_TEXT_CHARS
+
+
+def test_the_proven_offset_of_an_estimate_without_a_sample_is_zero() -> None:
+    estimate = ok_offset(offset_ns=None, uncertainty_ns=None, rtt_ns=None)
+    assert checks.proven_offset_ms(estimate) == 0
+
+
+def test_a_real_round_on_the_slow_link_with_the_pc_380_ms_off_names_the_proof_and_the_fix() -> None:
+    # The estimator, not a hand-made estimate: 291 ms round trip, PC 380 ms off (ahead or behind).
+    # At the 500 ms default this is UNRESOLVED with the PC proven 234 ms (380 - 146) off.
+    for sign in (1, -1):
+        result = _check_after_a_round(sign * 380 * NS_PER_MS, 0, SLOW_LINK_RTT_NS)
+        assert result.status is CheckStatus.UNKNOWN
+        assert "OFFSET_UNRESOLVED" in result.detail
+        assert "The PC clock is at least 234 ms off the exchange clock" in result.detail
+        assert "start the Windows Time service" in result.detail
+        assert "not a fault of this PC" not in result.detail
 
 
 @pytest.mark.parametrize(
@@ -124,29 +263,43 @@ def test_clock_unresolved_next_to_a_definite_failure_is_still_a_fail(
     estimate = ok_offset(
         state=ClockOffsetState.NO_TRADE,
         reasons=(definite, OffsetReason.OFFSET_UNRESOLVED),
-        offset_ns=-150 * NS_PER_MS,
+        offset_ns=-300 * NS_PER_MS,
         uncertainty_ns=225 * NS_PER_MS,
     )
     assert checks.check_clock(estimate, None).status is CheckStatus.FAIL
 
 
-def _check_after_a_round(true_offset_ns: int, handshake_ns: int, request_ns: int) -> CheckResult:
+def _check_after_a_round(
+    true_offset_ns: int,
+    handshake_ns: int,
+    request_ns: int,
+    policy: ClockOffsetPolicy | None = None,
+) -> CheckResult:
     """DP-HC05 on the real estimator, over probes that each open a fresh connection."""
     clock = ManualClock(1_791_504_000 * NS_PER_S, start_monotonic_ns=7 * NS_PER_S)
     probe = FakeProbe(uplink_ns=handshake_ns + request_ns // 2, downlink_ns=request_ns // 2)
     source = FakeTimeSource(clock, true_offset_ns=true_offset_ns, probes=(probe,))
-    estimator = ClockOffsetEstimator(clock)
+    estimator = ClockOffsetEstimator(clock, policy)
     estimator.measure_round(source)
     return checks.check_clock(estimator.estimate(), None)
 
 
-@pytest.mark.parametrize("true_ms", [-420, -350, -300, 300, 350, 420])
+# (alarm in ms or None for the default policy, true offset in ms), every offset at or beyond the
+# alarm: the review scenario under the 300 ms proposal (a user may still set it) and the same shape
+# scaled to the 500 ms default.
+HANDSHAKE_CASES = [(300, ms) for ms in (-420, -350, -300, 300, 350, 420)] + [
+    (None, ms) for ms in (-620, -550, -500, 500, 550, 620)
+]
+
+
+@pytest.mark.parametrize(("alarm_ms", "true_ms"), HANDSHAKE_CASES)
 def test_clock_check_does_not_pass_with_a_300_ms_handshake_at_or_beyond_the_alarm(
-    true_ms: int,
+    alarm_ms: int | None, true_ms: int
 ) -> None:
-    # Review scenario: 300 ms handshake, 150 ms request, default 8-sample round. Before the fix
-    # -300 ms gave PASS and -420 ms gave WARN (which counts as passed).
-    result = _check_after_a_round(true_ms * NS_PER_MS, 300 * NS_PER_MS, 150 * NS_PER_MS)
+    # Review scenario: 300 ms handshake, 150 ms request, default 8-sample round. Before the fix an
+    # offset at the 300 ms alarm gave PASS and one 120 ms beyond it gave WARN (counted as passed).
+    policy = None if alarm_ms is None else ClockOffsetPolicy(offset_alarm_ms=alarm_ms)
+    result = _check_after_a_round(true_ms * NS_PER_MS, 300 * NS_PER_MS, 150 * NS_PER_MS, policy)
     assert result.status not in PASSING_STATUSES
     assert result.status is (CheckStatus.FAIL if true_ms > 0 else CheckStatus.UNKNOWN)
 
@@ -156,7 +309,9 @@ def test_clock_check_does_not_pass_with_a_300_ms_handshake_at_or_beyond_the_alar
     request_ns=st.integers(min_value=0, max_value=NS_PER_S),
     true_offset_ns=st.integers(min_value=-NS_PER_S, max_value=NS_PER_S),
 )
-@example(handshake_ns=300 * NS_PER_MS, request_ns=150 * NS_PER_MS, true_offset_ns=-420 * NS_PER_MS)
+@example(  # the review scenario scaled to the alarm: PC 120 ms past it
+    handshake_ns=300 * NS_PER_MS, request_ns=150 * NS_PER_MS, true_offset_ns=-620 * NS_PER_MS
+)
 @example(handshake_ns=300 * NS_PER_MS, request_ns=150 * NS_PER_MS, true_offset_ns=-ALARM_NS)
 def test_clock_check_never_passes_when_the_true_offset_is_at_or_beyond_the_alarm(
     handshake_ns: int, request_ns: int, true_offset_ns: int
@@ -169,6 +324,45 @@ def test_clock_check_never_passes_when_the_true_offset_is_at_or_beyond_the_alarm
 def test_clock_check_still_passes_when_the_measurement_is_good_and_the_offset_small() -> None:
     result = _check_after_a_round(40 * NS_PER_MS, 0, 20 * NS_PER_MS)
     assert result.status is CheckStatus.PASS
+
+
+# --- the slow link of the user's PC (2026-10-10): the check can pass ------------------------------
+
+SLOW_LINK_RTT_NS = 291 * NS_PER_MS
+"""Shortest measured round trip from the user's PC to ``fapi`` on a warm connection."""
+CONNECTION_SETUP_NS = 47 * NS_PER_MS
+"""What opening a fresh connection added to the shortest round trip (338 ms against 291 ms)."""
+USER_PC_OFFSET_NS = 156 * NS_PER_MS
+"""The exchange clock ahead of the PC by this much: the bound over 24 probes was +11 to +302 ms."""
+
+
+def test_clock_check_passes_on_the_slow_link_with_the_offset_the_pc_really_has() -> None:
+    # At the 300 ms proposal this exact link and offset read UNKNOWN (OFFSET_UNRESOLVED): 156 ms
+    # plus the 146 ms the round trip leaves open is 302 ms.
+    proposed = ClockOffsetPolicy(offset_alarm_ms=300)
+    assert _check_after_a_round(USER_PC_OFFSET_NS, 0, SLOW_LINK_RTT_NS, proposed).status is (
+        CheckStatus.UNKNOWN
+    )
+    result = _check_after_a_round(USER_PC_OFFSET_NS, 0, SLOW_LINK_RTT_NS)
+    assert result.status is CheckStatus.PASS
+    assert "+156 ms" in result.observed
+    assert "state OK" in result.observed
+
+
+def test_clock_check_passes_on_the_slow_link_when_every_probe_opens_a_connection() -> None:
+    # 338 ms round trips (an old probe that opened a connection for every request); the set-up
+    # biases the estimate toward "exchange ahead" by about 23 ms.
+    result = _check_after_a_round(
+        USER_PC_OFFSET_NS - CONNECTION_SETUP_NS // 2, CONNECTION_SETUP_NS, SLOW_LINK_RTT_NS
+    )
+    assert result.status is CheckStatus.PASS
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+def test_clock_check_still_fails_on_the_slow_link_when_the_clock_is_really_off(sign: int) -> None:
+    result = _check_after_a_round(sign * 600 * NS_PER_MS, 0, SLOW_LINK_RTT_NS)
+    assert result.status is CheckStatus.FAIL
+    assert "OFFSET_ALARM" in result.detail
 
 
 def test_clock_with_no_sample_is_unknown_not_fail() -> None:
@@ -261,12 +455,14 @@ def test_isolated_on_every_symbol_in_scope_passes() -> None:
     assert "ETHUSDT" in result.observed
 
 
-def test_one_crossed_symbol_fails_and_is_named() -> None:
+def test_one_crossed_symbol_passes_and_is_reported_with_its_type() -> None:
+    # The requirement "ISOLATED on every symbol" is void (answer "ISOLATED requirement 2026-10-10"):
+    # CROSSED is information, never a FAIL. The full matrix is in test_margin_type_check.py.
     configs = _configs(BTCUSDT={"margin_type": "CROSSED"}, ETHUSDT={})
     result = checks.check_margin_type(clean_facts(symbol_configs=configs))
-    assert result.status is CheckStatus.FAIL
-    assert "BTCUSDT" in result.observed
-    assert "ETHUSDT" not in result.observed
+    assert result.status is CheckStatus.PASS
+    assert "BTCUSDT CROSSED" in result.observed
+    assert "ETHUSDT ISOLATED" in result.observed
 
 
 def test_a_symbol_the_exchange_did_not_list_is_unknown() -> None:
@@ -410,7 +606,7 @@ def test_transfer_flags_pass_only_when_all_three_are_explicitly_false(
 ) -> None:
     flags = dict(zip(TRANSFER_FLAGS, values, strict=True))
     facts = clean_facts(restrictions=_restrictions(**flags))
-    assert checks.check_key_transfer_flags(facts).status is _expected(values)
+    assert checks.check_key_transfer_flags(facts, SEPARATE).status is _expected(values)
 
 
 @pytest.mark.parametrize("values", list(itertools.product((False, True, None), repeat=3)))
@@ -419,12 +615,12 @@ def test_trading_scope_passes_only_when_all_three_are_explicitly_false(
 ) -> None:
     flags = dict(zip(TRADING_FLAGS, values, strict=True))
     facts = clean_facts(restrictions=_restrictions(**flags))
-    assert checks.check_key_trading_scope(facts).status is _expected(values)
+    assert checks.check_key_trading_scope(facts, SEPARATE).status is _expected(values)
 
 
 def test_a_withdrawal_permission_fails_and_names_the_flag() -> None:
     facts = clean_facts(restrictions=_restrictions(enable_withdrawals=True))
-    result = checks.check_key_transfer_flags(facts)
+    result = checks.check_key_transfer_flags(facts, SEPARATE)
     assert result.status is CheckStatus.FAIL
     assert "enableWithdrawals" in result.observed
     assert "never changes" in result.detail
@@ -433,13 +629,13 @@ def test_a_withdrawal_permission_fails_and_names_the_flag() -> None:
 def test_the_account_can_withdraw_flag_is_not_evidence_about_the_key() -> None:
     account = AccountConfig(**account_config_fields(can_withdraw=True))
     facts = clean_facts(account_config=account)
-    assert checks.check_key_transfer_flags(facts).status is CheckStatus.PASS
+    assert checks.check_key_transfer_flags(facts, SEPARATE).status is CheckStatus.PASS
     unread = clean_facts(
         account_config=account,
         restrictions=None,
         failures={"api_permissions": read_failure("api_permissions")},
     )
-    result = checks.check_key_transfer_flags(unread)
+    result = checks.check_key_transfer_flags(unread, SEPARATE)
     assert result.status is CheckStatus.UNKNOWN
     assert "BX-PROBE-15" in result.detail
 
@@ -448,8 +644,8 @@ def test_unread_restrictions_are_unknown_for_both_key_checks() -> None:
     facts = clean_facts(
         restrictions=None, failures={"api_permissions": read_failure("api_permissions", UNREAD)}
     )
-    assert checks.check_key_transfer_flags(facts).status is CheckStatus.UNKNOWN
-    assert checks.check_key_trading_scope(facts).status is CheckStatus.UNKNOWN
+    assert checks.check_key_transfer_flags(facts, SEPARATE).status is CheckStatus.UNKNOWN
+    assert checks.check_key_trading_scope(facts, SEPARATE).status is CheckStatus.UNKNOWN
 
 
 @pytest.mark.parametrize(
@@ -461,12 +657,12 @@ def test_a_read_key_passes_only_with_the_futures_permission_explicitly_off(
 ) -> None:
     """SC-D03 (2), F4, SAFE-05: a read key reads only. True fails; not said is unknown, not off."""
     facts = clean_facts(restrictions=_restrictions(enable_futures=flag))
-    assert checks.check_key_futures_permission(facts).status is expected
+    assert checks.check_key_futures_permission(facts, SEPARATE).status is expected
 
 
 def test_a_read_key_with_the_futures_permission_fails_with_the_fix_and_the_probe() -> None:
     result = checks.check_key_futures_permission(
-        clean_facts(restrictions=_restrictions(enable_futures=True))
+        clean_facts(restrictions=_restrictions(enable_futures=True)), SEPARATE
     )
     assert result.status is CheckStatus.FAIL
     assert result.observed == "ON: enableFutures"
@@ -479,7 +675,7 @@ def test_unread_restrictions_make_the_futures_check_unknown_with_the_failure_rea
     facts = clean_facts(
         restrictions=None, failures={"api_permissions": read_failure("api_permissions", UNREAD)}
     )
-    result = checks.check_key_futures_permission(facts)
+    result = checks.check_key_futures_permission(facts, SEPARATE)
     assert result.status is CheckStatus.UNKNOWN
     assert UNREAD in result.detail
     assert result.observed == "not read"
@@ -488,20 +684,21 @@ def test_unread_restrictions_make_the_futures_check_unknown_with_the_failure_rea
 def test_the_futures_check_can_no_longer_be_a_warn_so_it_cannot_hide_behind_a_pass() -> None:
     for flag in (True, False, None):
         facts = clean_facts(restrictions=_restrictions(enable_futures=flag))
-        assert checks.check_key_futures_permission(facts).status is not CheckStatus.WARN
-    assert checks.check_key_futures_permission(clean_facts(restrictions=None)).status is not (
-        CheckStatus.WARN
-    )
+        assert checks.check_key_futures_permission(facts, SEPARATE).status is not CheckStatus.WARN
+    assert checks.check_key_futures_permission(
+        clean_facts(restrictions=None), SEPARATE
+    ).status is not (CheckStatus.WARN)
 
 
-# --- mandatory facts that Phase 2 has no read for (F2) -------------------------------------------
+# --- mandatory facts that were not read (F2) -----------------------------------------------------
+# (apiTradingStatus and the COIN-M side were facts with no read at all; both are read now, see
+# test_trading_status_check.py and test_coin_m_check.py)
 
 
 @pytest.mark.parametrize(
     ("check", "check_id"),
     [
-        (checks.check_coinm_flat, "BX-DC-13.coinm_flat"),
-        (checks.check_api_trading_status, "BX-DC-13.api_trading_status"),
+        (lambda: checks.check_coinm_flat(clean_facts(coin_m=None)), "BX-DC-13.coinm_flat"),
     ],
 )
 def test_a_mandatory_fact_with_no_read_is_an_unknown_check_never_a_pass(
@@ -511,7 +708,7 @@ def test_a_mandatory_fact_with_no_read_is_an_unknown_check_never_a_pass(
     assert result.check_id == check_id
     assert result.status is CheckStatus.UNKNOWN
     assert result.observed.startswith("not read")
-    assert "exit code is 3" in result.detail
+    assert "never 'flat'" in result.detail
     assert "BX-DC-13" in result.sources
 
 
@@ -547,13 +744,17 @@ def test_sqlite_pass_warn_blocker_and_missing() -> None:
 
 
 def test_ping_checks() -> None:
-    from tests.unit.exchange_core.support import make_instrument  # noqa: PLC0415
+    from tests.unit.exchange_core.support import make_book, make_instrument  # noqa: PLC0415
     from trader_domain.exchange_models import ExchangeInfo  # noqa: PLC0415
 
     info = ExchangeInfo(symbols=(make_instrument(),), as_of_utc_ns=AS_OF_NS)
-    good = PublicFacts(server_time_ms=1, offset=ok_offset(), exchange_info=info)
+    good = PublicFacts(
+        server_time_ms=1, offset=ok_offset(), exchange_info=info, book_tickers=make_book("BTCUSDT")
+    )
     assert checks.check_ping_time(good).status is CheckStatus.PASS
-    assert "1 symbols, 1 in status TRADING" in checks.check_ping_info(good).observed
+    confirmed = checks.check_ping_info(good)
+    assert confirmed.status is CheckStatus.PASS
+    assert "1 symbols, 1 in status TRADING" in confirmed.observed
     empty = PublicFacts(
         server_time_ms=None,
         offset=None,
@@ -564,6 +765,8 @@ def test_ping_checks() -> None:
     assert checks.check_ping_info(empty).status is CheckStatus.FAIL
     missing = PublicFacts(server_time_ms=1, offset=None, exchange_info=None)
     assert checks.check_ping_info(missing).status is CheckStatus.UNKNOWN
+    unconfirmed = PublicFacts(server_time_ms=1, offset=ok_offset(), exchange_info=info)
+    assert checks.check_ping_info(unconfirmed).status is CheckStatus.UNKNOWN  # no live read
 
 
 # --- formatting helpers -----------------------------------------------

@@ -10,10 +10,10 @@ import pytest
 
 from tests.unit.ctl.support import ScenarioAdapter, new_clock, ok_offset, sqlite_record
 from tests.unit.exchange_core.support import make_algo, make_order, make_position
-from trader.adapters.base.interface import READ_METHODS
+from trader.adapters.base.interface import COIN_M_METHODS, READ_METHODS
 from trader.admin.ctl.exit_codes import EXIT_OK, EXIT_UNVERIFIED, exit_code_for
 from trader.sys.preflight import StatusOptions, run_exchange_status, run_public_probe
-from trader.sys.preflight.facts import REFUSAL_HINTS, ExchangeFacts, ReadFailure
+from trader.sys.preflight.facts import REFUSAL_HINTS, ExchangeFacts, PublicFacts, ReadFailure
 from trader.sys.preflight.gather import (
     MAX_CONSECUTIVE_FAILURES,
     gather_exchange_facts,
@@ -24,6 +24,7 @@ from trader.sys.preflight.gather import (
 from trader.sys.preflight.model import CheckStatus
 from trader_domain.clock import ClockOffsetState, OffsetReason
 from trader_domain.exchange_models import WorkingOrders
+from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.outcomes import ExchangeReadError, OutcomeClass, classify_read_outcome
 
 FULL_ORDER = [
@@ -35,7 +36,12 @@ FULL_ORDER = [
     "positions",
     "open_orders",
     "symbol_config",
+    "api_trading_status",
     "api_permissions",
+    "server_time_ms",
+    "exchange_info",
+    "book_tickers",
+    "coin_m_holdings",  # last: the COIN-M host refusing the key halts nothing that follows
 ]
 NAMED = StatusOptions(symbols=("BTCUSDT", "ETHUSDT"))
 CANARY = "CANARY-7f3a9c1e5b2d4086"
@@ -45,7 +51,12 @@ READS_AFTER_THE_FIRST_SIGNED_ONE = (
     "positions",
     "open_orders",
     "symbol_config",
+    "api_trading_status",
     "api_permissions",
+    "server_time",
+    "exchange_info",
+    "book_tickers",
+    "coin_m_holdings",
 )
 AUTH_OR_CLOCK_CODES = (-1002, -1021, -1022, -2014, -2015, -5028)
 """binance.md 7.2, typed again here (not read from the module under test)."""
@@ -91,7 +102,7 @@ def test_only_methods_of_the_read_protocol_are_ever_entered() -> None:
     adapter = ScenarioAdapter(new_clock())
     _gather(adapter)
     asyncio.run(gather_public_facts(adapter))
-    assert set(adapter.calls) <= set(READ_METHODS)
+    assert set(adapter.calls) <= set(READ_METHODS) | set(COIN_M_METHODS)
 
 
 def test_the_failure_mapping_of_the_facts_cannot_be_changed_afterwards() -> None:
@@ -330,12 +341,63 @@ def test_a_classified_failure_shows_class_rule_status_and_code_and_nothing_else(
 # --- the keyless gather --------------------------------------------------------------------------
 
 
-def test_the_public_gather_reads_time_offset_and_info_only() -> None:
+def test_the_public_gather_reads_time_offset_info_and_the_live_book_only() -> None:
     adapter = ScenarioAdapter(new_clock())
     facts = asyncio.run(gather_public_facts(adapter))
-    assert adapter.calls == ["connect", "server_time_ms", "server_time_offset", "exchange_info"]
+    assert adapter.calls == [
+        "connect",
+        "server_time_ms",
+        "server_time_offset",
+        "exchange_info",
+        "book_tickers",
+    ]
     assert facts.server_time_ms is not None
     assert facts.exchange_info is not None
+    assert facts.book_tickers is not None
+    assert dict(facts.failures) == {}
+
+
+def test_a_failed_live_book_is_recorded_and_the_listing_is_still_kept() -> None:
+    adapter = ScenarioAdapter(new_clock())
+    adapter.errors["book_tickers"] = _transport("book_tickers")
+    facts = asyncio.run(gather_public_facts(adapter))
+    assert facts.book_tickers is None
+    assert facts.exchange_info is not None
+    assert _failure_of(facts, "book_tickers").attempted
+
+
+def _failure_of(facts: PublicFacts, operation: str) -> ReadFailure:
+    found = facts.failure(operation)
+    assert found is not None, operation
+    return found
+
+
+def test_the_status_gather_reads_the_listing_cross_check_after_the_signed_reads() -> None:
+    adapter = ScenarioAdapter(new_clock())
+    facts = _gather(adapter)
+    assert adapter.calls[-4:-1] == ["server_time_ms", "exchange_info", "book_tickers"]
+    assert adapter.calls[-1] == "coin_m_holdings"
+    assert facts.server_time_ms is not None
+    assert facts.exchange_info is not None
+    assert facts.book_tickers is not None
+
+
+def test_a_failed_live_book_in_the_status_run_is_recorded_not_raised() -> None:
+    adapter = ScenarioAdapter(new_clock())
+    adapter.errors["book_tickers"] = _transport("book_tickers")
+    facts = _gather(adapter)
+    assert facts.book_tickers is None
+    assert facts.exchange_info is not None
+    assert _failure(facts, "book_tickers").attempted
+
+
+def test_a_halted_run_leaves_the_listing_reads_not_attempted_and_unknown() -> None:
+    adapter = ScenarioAdapter(new_clock())
+    adapter.errors["server_time_offset"] = _transport("server_time_offset")
+    facts = _gather(adapter)
+    for operation in ("server_time", "exchange_info", "book_tickers"):
+        assert _failure(facts, operation).attempted is False
+    assert facts.book_tickers is None
 
 
 def test_a_public_failure_is_recorded_and_the_other_reads_go_on() -> None:
@@ -352,9 +414,13 @@ def test_a_public_failure_is_recorded_and_the_other_reads_go_on() -> None:
 
 def test_a_clean_status_run_fails_nothing_cannot_pass_and_closes_the_adapter() -> None:
     adapter = ScenarioAdapter(new_clock())
-    run = asyncio.run(run_exchange_status(adapter, adapter.clock, NAMED, sqlite_record))
+    run = asyncio.run(
+        run_exchange_status(
+            adapter, adapter.clock, NAMED, sqlite_record, ExchangeKeyModel.SEPARATE_READ_TRADE
+        )
+    )
     assert not run.report.failed
-    assert not run.report.passed  # COIN-M side, apiTradingStatus and the cap are UNKNOWN (F2)
+    assert not run.report.passed  # the leverage cap is UNKNOWN: nobody named one (F2)
     assert exit_code_for(run.report) == EXIT_UNVERIFIED
     assert adapter.calls[0] == "connect"
     assert adapter.calls[-1] == "close"
@@ -365,14 +431,22 @@ def test_the_adapter_is_closed_even_when_the_run_is_interrupted() -> None:
     adapter = ScenarioAdapter(new_clock())
     adapter.errors["balances"] = KeyboardInterrupt()
     with pytest.raises(KeyboardInterrupt):
-        asyncio.run(run_exchange_status(adapter, adapter.clock, NAMED, sqlite_record))
+        asyncio.run(
+            run_exchange_status(
+                adapter, adapter.clock, NAMED, sqlite_record, ExchangeKeyModel.SEPARATE_READ_TRADE
+            )
+        )
     assert adapter.calls[-1] == "close"
 
 
 def test_a_failing_close_does_not_replace_the_report() -> None:
     adapter = ScenarioAdapter(new_clock())
     adapter.errors["close"] = RuntimeError(CANARY)
-    run = asyncio.run(run_exchange_status(adapter, adapter.clock, NAMED, sqlite_record))
+    run = asyncio.run(
+        run_exchange_status(
+            adapter, adapter.clock, NAMED, sqlite_record, ExchangeKeyModel.SEPARATE_READ_TRADE
+        )
+    )
     assert run.report.checks
     assert not run.report.failed
     assert CANARY not in repr(run)
@@ -385,7 +459,13 @@ def test_a_grade_that_cannot_be_computed_is_unknown_and_shows_the_type_only() ->
         raise OSError(CANARY)
 
     run = asyncio.run(
-        run_exchange_status(adapter, adapter.clock, NAMED, broken)  # type: ignore[arg-type]
+        run_exchange_status(
+            adapter,
+            adapter.clock,
+            NAMED,
+            broken,  # type: ignore[arg-type]
+            ExchangeKeyModel.SEPARATE_READ_TRADE,
+        )
     )
     check = next(c for c in run.report.checks if c.check_id == "DP-HC01")
     assert check.status is CheckStatus.UNKNOWN

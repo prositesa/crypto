@@ -35,6 +35,7 @@ from trader.sys.preflight.report import (
     public_not_verified_items,
 )
 from trader_domain.exchange_models import ApiRestrictions
+from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.outcomes import classify_read_outcome
 
 NOW_NS = STEP_1B_NS
@@ -131,16 +132,19 @@ def test_a_report_cannot_be_changed_after_it_is_built() -> None:
 
 
 def _status(
-    facts_overrides: Mapping[str, object], options: StatusOptions | None = None
+    facts_overrides: Mapping[str, object],
+    options: StatusOptions | None = None,
+    key_model: ExchangeKeyModel = ExchangeKeyModel.SEPARATE_READ_TRADE,
 ) -> PreflightReport:
     facts = clean_facts(**facts_overrides)
     return evaluate_exchange_status(
-        facts, options or StatusOptions(), sqlite_record(), None, NOW_NS
+        facts, options or StatusOptions(), sqlite_record(), None, NOW_NS, key_model
     )
 
 
-GAPS = {"BX-DC-13.coinm_flat", "BX-DC-13.api_trading_status"}
-"""Mandatory BX-DC-13 checks that Phase 2 has no read for (F2): UNKNOWN in every status report."""
+GAPS: set[str] = set()
+"""Mandatory BX-DC-13 checks that Phase 2 has no read for (F2): none is left. The COIN-M side was
+one until its read existed (``BX-DC-13.coinm_flat``, see test_coin_m_check.py)."""
 CAP = "BX-DC-13.leverage_cap"
 
 
@@ -169,6 +173,8 @@ def test_the_report_has_the_checks_of_bx_dc_13_and_14_and_the_sqlite_grade() -> 
         "BX-DC-14.no_withdrawal_or_transfer",
         "BX-DC-14.trading_scope",
         "BX-DC-14.futures_permission",
+        "BX-DC-14.other_trading_permissions",
+        "BX-FLT-01.listing_live",
         "DP-HC01",
     ]
 
@@ -196,17 +202,28 @@ def test_one_failure_fails_the_report_and_one_unknown_blocks_it() -> None:
         "BX-DC-14.no_withdrawal_or_transfer",
         "BX-DC-14.trading_scope",
         "BX-DC-14.futures_permission",
+        "BX-DC-14.other_trading_permissions",
     }
 
 
 def test_a_blocker_grade_fails_and_a_warn_grade_adds_no_failure() -> None:
     facts = clean_facts()
     blocked = evaluate_exchange_status(
-        facts, StatusOptions(), sqlite_record(SqliteGrade.BLOCKER), None, NOW_NS
+        facts,
+        StatusOptions(),
+        sqlite_record(SqliteGrade.BLOCKER),
+        None,
+        NOW_NS,
+        ExchangeKeyModel.SEPARATE_READ_TRADE,
     )
     assert [c.check_id for c in blocked.failed] == ["DP-HC01"]
     warned = evaluate_exchange_status(
-        facts, StatusOptions(symbols=("BTCUSDT",)), sqlite_record(SqliteGrade.WARN), None, NOW_NS
+        facts,
+        StatusOptions(symbols=("BTCUSDT",)),
+        sqlite_record(SqliteGrade.WARN),
+        None,
+        NOW_NS,
+        ExchangeKeyModel.SEPARATE_READ_TRADE,
     )
     assert not warned.failed
     assert [c.check_id for c in warned.with_status(CheckStatus.WARN)] == ["DP-HC01"]
@@ -278,7 +295,39 @@ def test_a_refused_signed_read_is_recorded_as_not_accepted_with_the_failure() ->
         "account": None,
         "positions": None,
         "working_orders": None,
+        "trading_status": None,
         "failures": {"account_config": refused},
+    }
+    result, detail = _probe(facts)[PROBE_ED25519]
+    assert result is ProbeResult.NOT_ACCEPTED
+    assert UNREAD in detail
+
+
+def test_a_trading_status_answer_alone_answers_probe_14_it_is_a_signed_futures_read() -> None:
+    facts: dict[str, object] = {
+        "account_config": None,
+        "balances": None,
+        "account": None,
+        "positions": None,
+        "working_orders": None,
+    }
+    assert _probe(facts)[PROBE_ED25519][0] is ProbeResult.ANSWERED
+    assert _probe({**facts, "trading_status": None})[PROBE_ED25519][0] is ProbeResult.NOT_RUN
+
+
+def test_a_refused_trading_status_is_a_refused_signed_read_for_probe_14() -> None:
+    outcome = classify_read_outcome(http_status=401, exchange_code=-2015)
+    refused = ReadFailure(
+        operation="api_trading_status", attempted=True, summary=UNREAD, outcome=outcome
+    )
+    facts: dict[str, object] = {
+        "account_config": None,
+        "balances": None,
+        "account": None,
+        "positions": None,
+        "working_orders": None,
+        "trading_status": None,
+        "failures": {"api_trading_status": refused},
     }
     result, detail = _probe(facts)[PROBE_ED25519]
     assert result is ProbeResult.NOT_ACCEPTED
@@ -292,10 +341,44 @@ def test_with_no_signed_answer_at_all_probe_14_is_not_run() -> None:
         "account": None,
         "positions": None,
         "working_orders": None,
+        "trading_status": None,
         "failures": {},
     }
     result, _ = _probe(facts)[PROBE_ED25519]
     assert result is ProbeResult.NOT_RUN
+
+
+ED25519_QUESTION = "Does fapi REST accept Ed25519 signatures? Can this API key create a listenKey?"
+"""The question of BX-PROBE-14, typed in. With one key that reads and trades, the key is not a
+"read key" any more, so the question does not call it one (decision G7 of 2026-10-10)."""
+
+
+def test_probe_14_asks_one_question_in_each_of_its_three_answers() -> None:
+    no_signed_read: dict[str, object] = {
+        "account_config": None,
+        "balances": None,
+        "account": None,
+        "positions": None,
+        "working_orders": None,
+        "trading_status": None,
+    }
+    refusal = ReadFailure(
+        operation="account_config",
+        attempted=True,
+        summary=UNREAD,
+        outcome=classify_read_outcome(http_status=401, exchange_code=-2015),
+    )
+    states = {
+        ProbeResult.ANSWERED: {},
+        ProbeResult.NOT_ACCEPTED: {**no_signed_read, "failures": {"account_config": refusal}},
+        ProbeResult.NOT_RUN: {**no_signed_read, "failures": {}},
+    }
+    for expected, facts in states.items():
+        answers = {a.probe_id: a for a in probe_answers(clean_facts(**facts))}
+        answer = answers[PROBE_ED25519]
+        assert answer.result is expected
+        assert answer.question == ED25519_QUESTION, expected
+        assert "read key" not in answer.question
 
 
 def test_probe_15_is_answered_only_when_the_restrictions_were_read() -> None:
@@ -322,13 +405,22 @@ def test_the_stream_probe_is_never_run_in_phase_2() -> None:
 
 def test_the_public_report_passes_with_a_good_answer_and_is_unknown_without_one() -> None:
     from tests.unit.ctl.support import ok_offset  # noqa: PLC0415
-    from tests.unit.exchange_core.support import AS_OF_NS, make_instrument  # noqa: PLC0415
+    from tests.unit.exchange_core.support import (  # noqa: PLC0415
+        AS_OF_NS,
+        make_book,
+        make_instrument,
+    )
     from trader_domain.exchange_models import ExchangeInfo  # noqa: PLC0415
 
     info = ExchangeInfo(symbols=(make_instrument(),), as_of_utc_ns=AS_OF_NS)
-    good = evaluate_public_probe(PublicFacts(1, ok_offset(), info), NOW_NS)
+    good = evaluate_public_probe(
+        PublicFacts(1, ok_offset(), info, book_tickers=make_book("BTCUSDT")), NOW_NS
+    )
     assert good.passed
     assert good.not_verified
+    no_book = evaluate_public_probe(PublicFacts(1, ok_offset(), info), NOW_NS)
+    assert not no_book.passed  # the listing is not confirmed without the live read: UNKNOWN
+    assert [c.check_id for c in no_book.unknown] == ["PING.exchange_info"]
     nothing = evaluate_public_probe(
         PublicFacts(None, None, None, {"server_time": read_failure("server_time", UNREAD)}),
         NOW_NS,
@@ -357,6 +449,7 @@ def _refused_facts(code: int | None, http_status: int = 401) -> dict[str, object
         "account": None,
         "positions": None,
         "working_orders": None,
+        "trading_status": None,
         "failures": {"account_config": failure},
     }
 

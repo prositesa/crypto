@@ -37,6 +37,7 @@ API_KEY: Final = "SYNTHETIC-READ-KEY-0001"
 """A made-up key text for the fake hosts (not a credential, shorter than the scanner's 40)."""
 SCRIPTED_ORIGIN: Final = "https://futures.example.invalid"
 SCRIPTED_SPOT_ORIGIN: Final = "https://spot.example.invalid"
+SCRIPTED_COIN_M_ORIGIN: Final = "https://coinm.example.invalid"
 CONNECT_MS: Final = 2_000
 WRITE_MS: Final = 2_000
 READ_MS: Final = 1_000
@@ -51,11 +52,15 @@ FUTURES_SIGNED_PATHS: Final = (
     "/fapi/v1/openAlgoOrders",
     "/fapi/v1/accountConfig",
     "/fapi/v1/symbolConfig",
+    "/fapi/v1/apiTradingStatus",
     "/fapi/v1/positionSide/dual",
     "/fapi/v1/multiAssetsMargin",
     "/fapi/v1/commissionRate",
 )
 SPOT_SIGNED_PATH: Final = "/sapi/v1/account/apiRestrictions"
+COIN_M_POSITION_PATH: Final = "/dapi/v1/positionRisk"
+COIN_M_ORDERS_PATH: Final = "/dapi/v1/openOrders"
+COIN_M_SIGNED_PATHS: Final = (COIN_M_ORDERS_PATH, COIN_M_POSITION_PATH)
 
 
 def new_private_key() -> Ed25519PrivateKey:
@@ -73,12 +78,18 @@ def small_policy() -> ClockOffsetPolicy:
     return ClockOffsetPolicy(sample_count=SAMPLES_PER_ROUND)
 
 
-def install_default_routes(futures: FakeExchange, spot: FakeExchange | None) -> None:
-    """Default SYNTHETIC answers on every read path, signed paths marked as needing auth."""
+def install_default_routes(
+    futures: FakeExchange, spot: FakeExchange | None, coin_m: FakeExchange | None = None
+) -> None:
+    """Default SYNTHETIC answers on every read path, signed paths marked as needing auth.
+
+    The COIN-M host answers a flat account by default: one flat row and no working order.
+    """
     futures.route(
         "/fapi/v1/time", lambda _: json_reply(fixtures.time_body(futures.server_time_ms()))
     )
     futures.respond("/fapi/v1/exchangeInfo", fixtures.exchange_info_body())
+    futures.respond("/fapi/v1/ticker/bookTicker", fixtures.book_ticker_body())
     futures.respond("/fapi/v3/account", fixtures.account_body(), signed=True)
     futures.respond("/fapi/v3/balance", fixtures.balance_rows(), signed=True)
     futures.respond(
@@ -90,28 +101,34 @@ def install_default_routes(futures: FakeExchange, spot: FakeExchange | None) -> 
     futures.respond("/fapi/v1/openAlgoOrders", [fixtures.algo_row()], signed=True)
     futures.respond("/fapi/v1/accountConfig", fixtures.account_config_body(), signed=True)
     futures.respond("/fapi/v1/symbolConfig", [fixtures.symbol_config_row()], signed=True)
+    futures.respond("/fapi/v1/apiTradingStatus", fixtures.trading_status_body(), signed=True)
     futures.respond("/fapi/v1/positionSide/dual", {"dualSidePosition": False}, signed=True)
     futures.respond("/fapi/v1/multiAssetsMargin", {"multiAssetsMargin": False}, signed=True)
     futures.respond("/fapi/v1/commissionRate", fixtures.commission_body(), signed=True)
     if spot is not None:
         spot.respond(SPOT_SIGNED_PATH, fixtures.restrictions_body(), signed=True)
+    if coin_m is not None:
+        coin_m.respond(COIN_M_ORDERS_PATH, [], signed=True)
+        coin_m.respond(COIN_M_POSITION_PATH, [fixtures.coin_m_position_row()], signed=True)
 
 
 @dataclass
 class LoopbackRig:
-    """Two fake hosts (futures and spot) and the key that signs for them."""
+    """Three fake hosts (futures, spot and COIN-M) and the key that signs for them."""
 
     clock: Clock
     futures: FakeExchange
     spot: FakeExchange
+    coin_m: FakeExchange
     private_key: Ed25519PrivateKey
     adapters: list[BinanceAdapter] = field(default_factory=list)
 
     def settings(self, **overrides: Any) -> BinanceReadSettings:
-        """Settings that point at the two fakes, with short deadlines."""
+        """Settings that point at the three fakes, with short deadlines."""
         values: dict[str, Any] = {
             "futures_origin": self.futures.origin,
             "spot_origin": self.spot.origin,
+            "coin_m_origin": self.coin_m.origin,
             "connect_ms": CONNECT_MS,
             "write_ms": WRITE_MS,
             "read_ms": READ_MS,
@@ -146,7 +163,7 @@ class LoopbackRig:
 
 @contextmanager
 def loopback_rig(*, server_offset_ms: int = 0) -> Iterator[LoopbackRig]:
-    """Start both fakes; stop them on exit."""
+    """Start the three fakes; stop them on exit."""
     clock = SystemClock()
     private_key = new_private_key()
     futures = FakeExchange(
@@ -161,16 +178,23 @@ def loopback_rig(*, server_offset_ms: int = 0) -> Iterator[LoopbackRig]:
         public_key=private_key.public_key(),
         server_offset_ms=server_offset_ms,
     ).start()
-    install_default_routes(futures, spot)
+    coin_m = FakeExchange(
+        clock,
+        api_key=API_KEY,
+        public_key=private_key.public_key(),
+        server_offset_ms=server_offset_ms,
+    ).start()
+    install_default_routes(futures, spot, coin_m)
     try:
-        yield LoopbackRig(clock, futures, spot, private_key)
+        yield LoopbackRig(clock, futures, spot, coin_m, private_key)
     finally:
         futures.stop()
         spot.stop()
+        coin_m.stop()
 
 
 def run_loopback[T](scenario: Callable[[LoopbackRig], Awaitable[T]]) -> T:
-    """Run ``scenario(rig)`` in a fresh event loop with both fake hosts up; close the adapters."""
+    """Run ``scenario(rig)`` in a fresh event loop with the fake hosts up; close the adapters."""
 
     async def main() -> T:
         with loopback_rig() as rig:
@@ -199,6 +223,7 @@ class ScriptedRig:
         values: dict[str, Any] = {
             "futures_origin": SCRIPTED_ORIGIN,
             "spot_origin": SCRIPTED_SPOT_ORIGIN,
+            "coin_m_origin": SCRIPTED_COIN_M_ORIGIN,
             "clock_policy": small_policy(),
             "sync_clock_on_connect": False,
         }

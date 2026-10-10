@@ -31,6 +31,7 @@ from trader.adapters.base import ExchangeAdapter, prove_read_only
 from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
 from trader.adapters.binance.endpoints import HostKind
 from trader.admin.ctl.real_wiring import (
+    PRODUCTION_COIN_M_ORIGIN,
     PRODUCTION_FUTURES_ORIGIN,
     PRODUCTION_SPOT_ORIGIN,
     BinanceWiring,
@@ -47,6 +48,7 @@ from trader.admin.vault.vault import Vault
 from trader.config import ConfigError, IssueKind, Settings, build_settings
 from trader.config import keys as k
 from trader.store.grade import SqliteGrade
+from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.outcomes import ExchangeReadError, OutcomeClass
 
 LOOPBACK_ORIGIN = "http://127.0.0.1:9"
@@ -62,6 +64,7 @@ def _wiring(vault: Vault, keys: KeyManager) -> BinanceWiring:
         clock=new_clock(),
         masker=Masker(),
         settings=settings,
+        key_model=ExchangeKeyModel.SEPARATE_READ_TRADE,
         allow_plaintext_loopback=True,
     )
 
@@ -251,6 +254,24 @@ def test_the_public_adapter_has_no_credentials_and_sends_nothing_for_a_signed_re
         assert w.exchange.requests == []
 
 
+def test_the_public_adapter_cannot_name_the_coin_m_host_either() -> None:
+    """A ping has no line about COIN-M: its adapter has neither the key nor the host."""
+    with world() as w:
+
+        async def attempt() -> ExchangeReadError:
+            adapter = w.wiring.public_adapter()
+            try:
+                with pytest.raises(ExchangeReadError) as raised:
+                    await adapter.coin_m_holdings()  # type: ignore[attr-defined]
+            finally:
+                await adapter.close()
+            return raised.value
+
+        error = asyncio.run(attempt())
+        assert error.outcome.rule == "local:coin_m_origin_not_configured"
+        assert w.exchange.requests == []
+
+
 def test_only_the_keyed_adapter_knows_the_spot_origin() -> None:
     with world() as w:
 
@@ -283,11 +304,16 @@ def test_the_grade_is_the_real_release_grade_and_opens_no_file(
 # --- production settings -------------------------------------------------------------------------
 
 
-def test_the_production_settings_name_the_two_documented_hosts_and_nothing_plain() -> None:
+def test_the_production_settings_name_the_documented_hosts_and_nothing_plain() -> None:
     settings = production_settings()
-    assert settings.futures_origin == PRODUCTION_FUTURES_ORIGIN
-    assert settings.spot_origin == PRODUCTION_SPOT_ORIGIN
-    assert settings.origins() == {PRODUCTION_FUTURES_ORIGIN, PRODUCTION_SPOT_ORIGIN}
+    assert settings.futures_origin == PRODUCTION_FUTURES_ORIGIN == "https://fapi.binance.com"
+    assert settings.spot_origin == PRODUCTION_SPOT_ORIGIN == "https://api.binance.com"
+    assert settings.coin_m_origin == PRODUCTION_COIN_M_ORIGIN == "https://dapi.binance.com"
+    assert settings.origins() == {
+        PRODUCTION_FUTURES_ORIGIN,
+        PRODUCTION_SPOT_ORIGIN,
+        PRODUCTION_COIN_M_ORIGIN,
+    }
     assert all(origin.startswith("https://") for origin in settings.origins())
     assert settings.sync_clock_on_connect is False
     assert settings.transport_settings().allow_plaintext_loopback is False
@@ -297,7 +323,12 @@ def test_the_wiring_never_allows_plaintext_unless_the_test_asks() -> None:
     vault = InMemoryVault()
     keys = KeyManager(vault, new_clock())
     wiring = BinanceWiring(
-        keys=keys, vault=vault, clock=new_clock(), masker=Masker(), settings=production_settings()
+        keys=keys,
+        vault=vault,
+        clock=new_clock(),
+        masker=Masker(),
+        settings=production_settings(),
+        key_model=ExchangeKeyModel.SEPARATE_READ_TRADE,
     )
     assert wiring._allow_plaintext_loopback is False
 
@@ -314,6 +345,7 @@ def test_the_transport_scrubber_knows_the_secrets_of_the_output_masker_and_the_g
         clock=new_clock(),
         masker=masker,
         settings=production_settings(),
+        key_model=ExchangeKeyModel.SEPARATE_READ_TRADE,
     )
     known_to_masker = canary("MASKED")
     given = canary("GIVEN")
@@ -343,7 +375,7 @@ def test_the_production_settings_take_their_numbers_from_the_registry_defaults()
     settings = production_settings()
     assert settings.recv_window_ms == 5000  # BX-CFG-02
     assert settings.ip_weight_fraction == 0.5  # BX-CFG-14
-    assert settings.clock_policy.offset_alarm_ms == 300  # BX-CFG-03
+    assert settings.clock_policy.offset_alarm_ms == 500  # BX-CFG-03, amended on 2026-10-10
     assert settings.clock_policy.resync_interval_s == 300  # BX-CFG-03
 
 

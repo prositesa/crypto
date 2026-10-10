@@ -37,7 +37,8 @@ from trader_domain.clock import (
 # 2026-10-09T00:00:00Z. Tests never read the host clock.
 START_NS = 1_791_504_000 * NS_PER_S
 START_MONO_NS = 7 * NS_PER_S
-ALARM_NS = 300 * NS_PER_MS
+ALARM_NS = 500 * NS_PER_MS  # BX-CFG-03 time.offset_alarm_ms, amended from 300 on 2026-10-10
+PROPOSED_ALARM_MS = 300  # the original BX-CFG-03 proposal: still a valid value a user may set
 RESOLUTION_NS = NS_PER_MS
 SYMMETRIC_10MS = FakeProbe(uplink_ns=10 * NS_PER_MS, downlink_ns=10 * NS_PER_MS)
 
@@ -213,23 +214,29 @@ def test_offset_thresholds_at_the_exact_boundary(
 
 @pytest.mark.parametrize("sign", [1, -1])
 @pytest.mark.parametrize(
-    ("offset_ns", "uncertainty_ns", "state", "reason"),
+    ("offset_ns", "uncertainty_ns", "state", "reasons"),
     [
         # |offset| + uncertainty reaches the alarm: the true offset may be at or above it.
         (
             100 * NS_PER_MS,
-            200 * NS_PER_MS,
+            ALARM_NS - 100 * NS_PER_MS,
             ClockOffsetState.NO_TRADE,
-            OffsetReason.OFFSET_UNRESOLVED,
+            (OffsetReason.OFFSET_UNRESOLVED,),
         ),
-        (ALARM_NS - 1, 1, ClockOffsetState.NO_TRADE, OffsetReason.OFFSET_UNRESOLVED),
-        (0, ALARM_NS, ClockOffsetState.NO_TRADE, OffsetReason.OFFSET_UNRESOLVED),
+        (ALARM_NS - 1, 1, ClockOffsetState.NO_TRADE, (OffsetReason.OFFSET_UNRESOLVED,)),
+        # the uncertainty alone reaches the alarm (which is also half of the uncertainty cap)
+        (
+            0,
+            ALARM_NS,
+            ClockOffsetState.NO_TRADE,
+            (OffsetReason.OFFSET_UNRESOLVED, OffsetReason.UNCERTAINTY_ELEVATED),
+        ),
         # one nanosecond short of it: the alarm is excluded
-        (100 * NS_PER_MS, 200 * NS_PER_MS - 1, ClockOffsetState.OK, None),
-        (ALARM_NS - 2, 1, ClockOffsetState.DEGRADED, OffsetReason.OFFSET_NEAR_ALARM),
-        (0, ALARM_NS - 1, ClockOffsetState.OK, None),
+        (100 * NS_PER_MS, ALARM_NS - 100 * NS_PER_MS - 1, ClockOffsetState.OK, ()),
+        (ALARM_NS - 2, 1, ClockOffsetState.DEGRADED, (OffsetReason.OFFSET_NEAR_ALARM,)),
+        (0, ALARM_NS - 1, ClockOffsetState.OK, ()),
         # the estimate alone is already at the alarm: it keeps its own reason
-        (ALARM_NS, 5 * NS_PER_MS, ClockOffsetState.NO_TRADE, OffsetReason.OFFSET_ALARM),
+        (ALARM_NS, 5 * NS_PER_MS, ClockOffsetState.NO_TRADE, (OffsetReason.OFFSET_ALARM,)),
     ],
 )
 def test_the_alarm_is_judged_on_offset_plus_uncertainty(
@@ -237,14 +244,14 @@ def test_the_alarm_is_judged_on_offset_plus_uncertainty(
     offset_ns: int,
     uncertainty_ns: int,
     state: ClockOffsetState,
-    reason: OffsetReason | None,
+    reasons: tuple[OffsetReason, ...],
 ) -> None:
     clock = ManualClock(START_NS, start_monotonic_ns=START_MONO_NS)
     estimator = ClockOffsetEstimator(clock)
     estimator.record(sample_exact(clock, sign * offset_ns, uncertainty_ns))
     estimate = estimator.estimate()
     assert estimate.state is state
-    assert estimate.reasons == (() if reason is None else (reason,))
+    assert estimate.reasons == reasons
     assert estimate.max_abs_offset_ns == offset_ns + uncertainty_ns
 
 
@@ -252,18 +259,20 @@ def test_an_unresolved_alarm_blocks_entries_but_not_a_corrected_timestamp() -> N
     # Reads and signed requests continue: the correction subtracts the uncertainty (BX-TIME-01).
     clock = ManualClock(START_NS, start_monotonic_ns=START_MONO_NS)
     estimator = ClockOffsetEstimator(clock)
-    estimator.record(sample_exact(clock, 100 * NS_PER_MS, 250 * NS_PER_MS))
+    uncertainty_ns = ALARM_NS - 50 * NS_PER_MS  # 450 ms: with 100 ms of offset it reaches 500 ms
+    estimator.record(sample_exact(clock, 100 * NS_PER_MS, uncertainty_ns))
     estimate = estimator.estimate()
     assert estimate.state is ClockOffsetState.NO_TRADE
     assert estimate.usable_for_signing
-    expected_ns = clock.now_utc_ns() + 100 * NS_PER_MS - 250 * NS_PER_MS
+    expected_ns = clock.now_utc_ns() + 100 * NS_PER_MS - uncertainty_ns
     assert estimator.signing_timestamp_ms() == expected_ns // NS_PER_MS
 
 
 def test_uncertainty_growing_with_age_can_turn_a_resolved_offset_unresolved() -> None:
     clock = ManualClock(START_NS, start_monotonic_ns=START_MONO_NS)
     estimator = ClockOffsetEstimator(clock)
-    estimator.record(sample_exact(clock, 290 * NS_PER_MS, 9 * NS_PER_MS))  # 299 ms: just resolved
+    just_resolved_ns = ALARM_NS - 10 * NS_PER_MS  # 490 ms of offset + 9 ms: 499 ms, under 500
+    estimator.record(sample_exact(clock, just_resolved_ns, 9 * NS_PER_MS))
     assert estimator.estimate().state is ClockOffsetState.DEGRADED
     clock.advance_ns(20 * NS_PER_S)  # +2 ms of drift allowance (100 ppm)
     estimate = estimator.estimate()
@@ -274,12 +283,13 @@ def test_uncertainty_growing_with_age_can_turn_a_resolved_offset_unresolved() ->
 def test_the_unresolved_alarm_clears_with_a_better_round() -> None:
     # A coarse probe blocks; a later, tight probe of the same clock resolves it.
     probes = (handshake_probe(300 * NS_PER_MS, 75 * NS_PER_MS, 75 * NS_PER_MS),)
-    clock, source, estimator = make(-260 * NS_PER_MS, probes=probes)
+    true_offset_ns = -(ALARM_NS - 60 * NS_PER_MS)  # 60 ms under the alarm
+    clock, source, estimator = make(true_offset_ns, probes=probes)
     estimator.measure_round(source)
     assert estimator.estimate().reasons == (OffsetReason.OFFSET_UNRESOLVED,)
     tight = FakeTimeSource(
         clock,
-        true_offset_ns=-260 * NS_PER_MS,
+        true_offset_ns=true_offset_ns,
         probes=(FakeProbe(uplink_ns=2 * NS_PER_MS, downlink_ns=2 * NS_PER_MS),),
     )
     estimator.measure_round(tight)
@@ -294,11 +304,29 @@ HANDSHAKE_NS = 300 * NS_PER_MS
 REQUEST_NS = 150 * NS_PER_MS  # the request itself: 75 ms each way
 
 
-@pytest.mark.parametrize("true_ms", [-420, -350, -300, 300, 350, 420])
-def test_a_300_ms_handshake_cannot_hide_an_offset_at_or_beyond_the_alarm(true_ms: int) -> None:
-    # The scenario of the review: before the fix, -300 gave OK and -420 gave DEGRADED (a pass).
+def policy_for(alarm_ms: int) -> ClockOffsetPolicy | None:
+    """The default policy when the alarm is the default one, so those rows test the default."""
+    return None if alarm_ms * NS_PER_MS == ALARM_NS else ClockOffsetPolicy(offset_alarm_ms=alarm_ms)
+
+
+# (alarm in ms, true offset in ms), every offset at or beyond the alarm. The first six rows are the
+# review scenario under the 300 ms proposal (a user may still set it); the others are the same
+# shape scaled to the 500 ms default: the alarm, 50 ms and 120 ms beyond it, on both sides.
+HANDSHAKE_CASES = [(PROPOSED_ALARM_MS, ms) for ms in (-420, -350, -300, 300, 350, 420)] + [
+    (500, ms) for ms in (-620, -550, -500, 500, 550, 620)
+]
+
+
+@pytest.mark.parametrize(("alarm_ms", "true_ms"), HANDSHAKE_CASES)
+def test_a_300_ms_handshake_cannot_hide_an_offset_at_or_beyond_the_alarm(
+    alarm_ms: int, true_ms: int
+) -> None:
+    # The scenario of the review: before the fix, an offset at the 300 ms alarm gave OK and one 120
+    # ms beyond it gave DEGRADED (a pass); the 500 ms rows would have read DEGRADED the same way.
     probe = handshake_probe(HANDSHAKE_NS, REQUEST_NS // 2, REQUEST_NS // 2)
-    _clock, source, estimator = make(true_ms * NS_PER_MS, probes=(probe,))
+    _clock, source, estimator = make(
+        true_ms * NS_PER_MS, probes=(probe,), policy=policy_for(alarm_ms)
+    )
     report = estimator.measure_round(source)
     estimate = report.estimate
     assert (report.attempted, report.accepted) == (8, 8)
@@ -328,11 +356,11 @@ def test_the_handshake_biases_the_offset_toward_exchange_ahead_and_the_bound_sti
     true_offset_ns=st.integers(min_value=-1 * NS_PER_S, max_value=1 * NS_PER_S),
     later_ns=st.integers(min_value=0, max_value=800 * NS_PER_S),
 )
-@example(  # the review scenario: 300 ms handshake, 150 ms request, PC 420 ms ahead of the exchange
+@example(  # the review scenario scaled to the alarm: 300 ms handshake, 150 ms request, 120 ms past
     handshake_ns=300 * NS_PER_MS,
     request_up_ns=75 * NS_PER_MS,
     request_down_ns=75 * NS_PER_MS,
-    true_offset_ns=-420 * NS_PER_MS,
+    true_offset_ns=-(ALARM_NS + 120 * NS_PER_MS),
     later_ns=0,
 )
 @example(  # and exactly at the alarm
@@ -415,7 +443,7 @@ def test_uncertainty_just_below_the_cap_is_degraded_and_can_sign() -> None:
 
 
 def test_an_uncertainty_beyond_the_default_alarm_blocks_entries_but_can_still_sign() -> None:
-    # 999.5 ms of uncertainty cannot exclude a 300 ms alarm: entries stay blocked (finding F1),
+    # 999.5 ms of uncertainty cannot exclude a 500 ms alarm: entries stay blocked (finding F1),
     # while the corrected timestamp, which subtracts the uncertainty, is still produced.
     clock = ManualClock(START_NS, start_monotonic_ns=START_MONO_NS)
     estimator = ClockOffsetEstimator(clock)
@@ -711,7 +739,8 @@ def test_the_policy_refuses_nonsense(bad: dict[str, object]) -> None:
 
 def test_the_policy_defaults_are_the_documented_keys() -> None:
     policy = ClockOffsetPolicy()
-    assert (policy.offset_alarm_ms, policy.resync_interval_s) == (300, 300)  # BX-CFG-03
+    # BX-CFG-03; the alarm was proposed as 300 and amended to 500 on 2026-10-10
+    assert (policy.offset_alarm_ms, policy.resync_interval_s) == (500, 300)
     assert policy.max_sample_age_s >= policy.resync_interval_s
 
 

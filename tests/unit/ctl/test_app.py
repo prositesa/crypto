@@ -19,6 +19,7 @@ from trader.admin.vault.keypairs import KeyManager
 from trader.admin.vault.memory import InMemoryVault
 from trader.admin.vault.scrub import Masker
 from trader_domain.clock import ManualClock
+from trader_domain.key_model import ExchangeKeyModel
 
 API_KEY_ID = "Z" * 40
 START_NS = 1_791_504_000 * 1_000_000_000
@@ -82,6 +83,7 @@ def _real(vault: InMemoryVault, clock: ManualClock) -> BinanceWiring:
         clock=clock,
         masker=Masker(),
         settings=production_settings(),
+        key_model=ExchangeKeyModel.SEPARATE_READ_TRADE,
     )
 
 

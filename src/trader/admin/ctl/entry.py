@@ -15,7 +15,7 @@ import sys
 from collections.abc import Sequence
 
 from trader.admin.ctl.app import run
-from trader.admin.ctl.real_wiring import BinanceWiring, production_settings
+from trader.admin.ctl.real_wiring import BinanceWiring, production_key_model, production_settings
 from trader.admin.vault.commands import CommandContext
 from trader.admin.vault.console import StdConsole
 from trader.admin.vault.windows import WindowsVault
@@ -38,5 +38,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         clock=clock,
         masker=context.masker,
         settings=production_settings(),
+        key_model=production_key_model(),
     )
     return run(context, wiring, arguments)

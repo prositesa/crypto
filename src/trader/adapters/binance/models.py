@@ -68,9 +68,10 @@ class SkippedSymbol:
 class ExchangeInfoReport:
     """How the last ``exchange_info`` read went, beside the ``ExchangeInfo`` it returned.
 
-    ``info_lag_ms`` is the exchange time now minus ``exchangeInfo.serverTime``: on 2026-10-09 the
-    field was about nine hours old (docs/evidence/phase-2/public-probes.md, probe 8), so the listing
-    served can be a cached copy. None when no usable clock offset existed to compute it.
+    ``info_lag_ms`` is the exchange time now minus ``exchangeInfo.serverTime``. It is an
+    observation, not a freshness proof: the field is a fixed stamp (9.3 hours behind on 2026-10-09,
+    docs/evidence/phase-2/public-probes.md probe 8; 17.5 hours on 2026-10-10) while the symbols were
+    current. None when no usable clock offset existed to compute it.
     """
 
     symbol_count: int

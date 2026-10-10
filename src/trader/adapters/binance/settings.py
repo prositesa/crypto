@@ -64,6 +64,11 @@ class BinanceReadSettings(BaseModel):
     """``exchange.rest_base`` (BX-CFG-01), for example the production REST base, no path."""
     spot_origin: str | None = None
     """The host of ``GET /sapi/v1/account/apiRestrictions`` (BX-SEC-05); None disables the read."""
+    coin_m_origin: str | None = None
+    """The host of the two COIN-M reads of ``BX-DC-13.coinm_flat`` (``/dapi/``, BX-ACC-01); None
+    disables them: the read then fails locally, before anything is signed or sent. Its requests are
+    charged to the same weight pool as ``futures_origin`` (one pool for USD-M and COIN-M, fact 9
+    of binance.md), so there is no weight limit of its own."""
     connect_ms: int = Field(default=DEFAULT_CONNECT_MS, gt=0)
     write_ms: int = Field(default=DEFAULT_WRITE_MS, gt=0)
     read_ms: int = Field(default=DEFAULT_READ_MS, gt=0)
@@ -76,14 +81,15 @@ class BinanceReadSettings(BaseModel):
     """``rate.ip_weight_fraction`` (BX-CFG-14): the share of the pool the non-PROTECT lanes use."""
     ip_weight_limit_per_minute: int = Field(default=DEFAULT_IP_WEIGHT_LIMIT_PER_MINUTE, gt=0)
     spot_weight_limit_per_minute: int | None = Field(default=None, gt=0)
-    """None: the spot pool is not known (RV), so no cap is enforced there; bans still apply."""
+    """None: the spot pool is not known (RV), so no cap is enforced there; bans still apply. The
+    COIN-M host has no such field: it spends from the pool of ``ip_weight_limit_per_minute``."""
     max_response_bytes: int = Field(default=DEFAULT_MAX_RESPONSE_BYTES, gt=0)
     exchange_info_max_bytes: int = Field(default=DEFAULT_EXCHANGE_INFO_MAX_BYTES, gt=0)
     sync_clock_on_connect: bool = True
     clock_policy: ClockOffsetPolicy = Field(default_factory=ClockOffsetPolicy)
     """The ``time.*`` thresholds (BX-CFG-03); the defaults are those of ``ClockOffsetPolicy``."""
 
-    @field_validator("futures_origin", "spot_origin")
+    @field_validator("futures_origin", "spot_origin", "coin_m_origin")
     @classmethod
     def _canonical_origin(cls, value: str | None) -> str | None:
         return None if value is None else normalize_origin(value)
@@ -106,8 +112,9 @@ class BinanceReadSettings(BaseModel):
     def origins(self) -> frozenset[str]:
         """Every origin this adapter names; they are the ``allowed_origins`` of the transport."""
         found = {self.futures_origin}
-        if self.spot_origin is not None:
-            found.add(self.spot_origin)
+        for optional in (self.spot_origin, self.coin_m_origin):
+            if optional is not None:
+                found.add(optional)
         return frozenset(found)
 
     def transport_settings(

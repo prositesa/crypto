@@ -43,6 +43,7 @@ ALLOWED_PATHS = frozenset(
     {
         "/fapi/v1/time",  # BX-TIME-03
         "/fapi/v1/exchangeInfo",  # BX-FLT-01
+        "/fapi/v1/ticker/bookTicker",  # BX section 4.2 (the live cross-check of the listing)
         "/fapi/v3/account",  # BX-ACC-07
         "/fapi/v3/balance",  # BX-ACC-07
         "/fapi/v3/positionRisk",  # BX-ACC-06
@@ -50,10 +51,13 @@ ALLOWED_PATHS = frozenset(
         "/fapi/v1/openAlgoOrders",  # BX-ALG-11
         "/fapi/v1/accountConfig",  # BX-ACC-10
         "/fapi/v1/symbolConfig",  # BX-ACC-03
+        "/fapi/v1/apiTradingStatus",  # BX-ACC-10 (trading locks, BX-DC-13)
         "/fapi/v1/positionSide/dual",  # BX-ACC-01 (GET only)
         "/fapi/v1/multiAssetsMargin",  # BX-ACC-02 (GET only)
         "/fapi/v1/commissionRate",  # BX-ACC-11
         "/sapi/v1/account/apiRestrictions",  # BX-SEC-05
+        "/dapi/v1/positionRisk",  # BX-ACC-01, BX-DC-13 (COIN-M side flat; COIN_M host)
+        "/dapi/v1/openOrders",  # BX-ACC-01, BX-DC-13 (COIN-M side flat; COIN_M host)
     }
 )
 API_PREFIXES = ("/fapi/", "/sapi/", "/api/", "/dapi/", "/papi/", "/futures/", "/ws")
@@ -98,6 +102,7 @@ EXTRA_PUBLIC_NAMES = frozenset(
         "exchange_info_report",
         "read_diagnostics",
         "diagnostics",  # DiagnosticsSource: what the reads noticed, no request (F5)
+        "coin_m_holdings",  # CoinMSource: the COIN-M side for BX-DC-13.coinm_flat (two GETs)
     }
 )
 
@@ -237,9 +242,15 @@ def test_only_the_api_restrictions_row_lives_on_the_spot_host() -> None:
     assert spot == ["/sapi/v1/account/apiRestrictions"]
 
 
-def test_time_and_exchange_info_are_unsigned_and_everything_else_is_signed() -> None:
+def test_the_public_paths_are_unsigned_and_everything_else_is_signed() -> None:
     unsigned = {e.path for e in READ_ENDPOINTS.values() if not e.signed}
-    assert unsigned == {"/fapi/v1/time", "/fapi/v1/exchangeInfo"}
+    assert unsigned == {"/fapi/v1/time", "/fapi/v1/exchangeInfo", "/fapi/v1/ticker/bookTicker"}
+
+
+def test_only_the_book_ticker_weight_header_is_distrusted() -> None:
+    """BX-RL-02: the exchange calls the used-weight header of ``bookTicker`` inaccurate."""
+    distrusted = {e.path for e in READ_ENDPOINTS.values() if not e.weight_header_reliable}
+    assert distrusted == {"/fapi/v1/ticker/bookTicker"}
 
 
 def test_every_row_names_its_source_and_evidence() -> None:
@@ -250,6 +261,7 @@ def test_every_row_names_its_source_and_evidence() -> None:
     assert "/fapi/v1/openAlgoOrders" in rv  # response shape not documented (BX-ALG-11)
     assert "/fapi/v1/commissionRate" in rv  # keys not documented (BX-ACC-11)
     assert "/sapi/v1/account/apiRestrictions" in rv  # callable by a futures key? (BX-PROBE-15)
+    assert "/dapi/v1/openOrders" in rv  # an omitted symbol means every symbol: implied, not stated
 
 
 def test_the_transport_can_only_send_get() -> None:

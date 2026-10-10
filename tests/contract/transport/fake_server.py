@@ -125,10 +125,15 @@ def http_response(
     headers: Sequence[tuple[str, str]] = (),
     *,
     content_length: int | None = None,
+    connection: str = "close",
 ) -> bytes:
     """A complete HTTP/1.1 response with a Content-Length."""
     length = len(body) if content_length is None else content_length
-    lines = [f"HTTP/1.1 {status} {reason}", f"Content-Length: {length}", "Connection: close"]
+    lines = [
+        f"HTTP/1.1 {status} {reason}",
+        f"Content-Length: {length}",
+        f"Connection: {connection}",
+    ]
     lines += [f"{name}: {value}" for name, value in headers]
     return ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1") + body
 
@@ -160,6 +165,82 @@ def respond_raw(data: bytes) -> Behaviour:
         if conn.read_head() is not None:
             conn.send(data)
         conn.close()
+
+    return behave
+
+
+def keep_alive(
+    body_for: Callable[[RecordedRequest], bytes] = lambda _request: b'{"ok":true}',
+    headers: Sequence[tuple[str, str]] = (),
+    *,
+    serve: int | None = None,
+    then: Behaviour | None = None,
+) -> Behaviour:
+    """Answer requests one after the other on the same connection (HTTP/1.1 keep-alive).
+
+    ``body_for`` makes the body from the request just read. With ``serve`` set, the connection
+    ends after that many answers: the last one says ``Connection: close`` and the connection is
+    closed, unless ``then`` is given, in which case the last answer still advertises keep-alive and
+    ``then`` takes the connection over (to drop it, reset it or stay silent on the next request).
+    """
+
+    def behave(conn: Conn) -> None:
+        served = 0
+        while True:
+            request = conn.read_head()
+            if request is None:
+                break
+            served += 1
+            final = serve is not None and served >= serve
+            say_close = final and then is None
+            conn.send(
+                http_response(
+                    200,
+                    "OK",
+                    body_for(request),
+                    [("Content-Type", "application/json"), *headers],
+                    connection="close" if say_close else "keep-alive",
+                )
+            )
+            if final:
+                if then is not None:
+                    then(conn)
+                    return
+                break
+        conn.close()
+
+    return behave
+
+
+def read_then_close() -> Behaviour:
+    """Read the next request head and close without answering (a peer that dies mid-request)."""
+
+    def behave(conn: Conn) -> None:
+        conn.read_head()
+        conn.close()
+
+    return behave
+
+
+def close_when_idle(closed: threading.Event) -> Behaviour:
+    """Close the connection at once, before reading a byte, and say so on ``closed``.
+
+    Used as ``then`` of ``keep_alive``: the client has just been told "keep-alive" and the next
+    thing that happens is an end of stream, as when an idle timeout fires on the server.
+    """
+
+    def behave(conn: Conn) -> None:
+        conn.close()
+        closed.set()
+
+    return behave
+
+
+def by_connection(first: Behaviour, rest: Behaviour) -> Behaviour:
+    """``first`` for connection number 1, ``rest`` for every later connection."""
+
+    def behave(conn: Conn) -> None:
+        (first if conn.number == 1 else rest)(conn)
 
     return behave
 

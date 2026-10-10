@@ -13,7 +13,7 @@ key or an account identifier.
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Final, Self
+from typing import Final, Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -23,7 +23,10 @@ from trader_domain.exchange_models import (
     AccountConfig,
     AccountSnapshot,
     ApiRestrictions,
+    ApiTradingStatus,
     Balance,
+    BookTickers,
+    CoinMHoldings,
     ExchangeInfo,
     Position,
     Symbol,
@@ -54,6 +57,13 @@ REFUSAL_HINTS: Final = MappingProxyType(
 """BX-SEC-07 (research/binance.md): what the key and signature error codes mean. Shown to the user
 with a refused signed read; the text is a pointer, not a diagnosis (the cause is for the user to
 confirm)."""
+
+HTTP_UNAUTHORIZED: Final = 401
+HTTP_FORBIDDEN: Final = 403
+KEY_REFUSAL_STATUSES: Final = frozenset({HTTP_UNAUTHORIZED, HTTP_FORBIDDEN})
+"""The HTTP statuses that the COIN-M host answers with when it does not accept the key, with no
+error code in the body. A 403 can also be the exchange's WAF limit (BX-ERR-01), which a read cannot
+tell apart from a permission refusal; the texts that use this set say so."""
 
 MAX_SYMBOLS_IN_SCOPE: Final = 64
 """Most symbols one run may name. Each costs nothing extra (one symbolConfig read serves all), the
@@ -135,6 +145,38 @@ def _frozen(failures: Mapping[str, ReadFailure]) -> Mapping[str, ReadFailure]:
     return MappingProxyType(dict(failures))
 
 
+class ListingSource(Protocol):
+    """What the listing check reads: the exchange time, the listing and the live book.
+
+    ``PublicFacts`` (``exchange ping``) and ``ExchangeFacts`` (``exchange status``) both have it, so
+    that the one cross-check of the listing against the live order books runs in both reports.
+    """
+
+    @property
+    def server_time_ms(self) -> int | None:
+        """The exchange time of ``GET /fapi/v1/time`` read just before the listing."""
+        ...
+
+    @property
+    def exchange_info(self) -> ExchangeInfo | None:
+        """The listing, or None when it was not read (see ``failure("exchange_info")``)."""
+        ...
+
+    @property
+    def book_tickers(self) -> BookTickers | None:
+        """The live book, or None when it was not read (see ``failure("book_tickers")``)."""
+        ...
+
+    @property
+    def diagnostics(self) -> ReadDiagnostics:
+        """What the reads noticed."""
+        ...
+
+    def failure(self, operation: str) -> ReadFailure | None:
+        """The failure recorded for ``operation``, or None."""
+        ...
+
+
 @dataclass(frozen=True, slots=True)
 class ExchangeFacts:
     """Everything the status run read. ``None`` means the read has no answer (see ``failures``)."""
@@ -151,6 +193,17 @@ class ExchangeFacts:
     failures: Mapping[str, ReadFailure] = field(default_factory=lambda: _frozen({}))
     diagnostics: ReadDiagnostics = field(default_factory=ReadDiagnostics)
     """What the reads noticed (unknown enumeration values, BX-DC-18); empty if nothing was."""
+    server_time_ms: int | None = None
+    """The exchange time of the raw ``/fapi/v1/time`` read taken just before the listing."""
+    exchange_info: ExchangeInfo | None = None
+    book_tickers: BookTickers | None = None
+    trading_status: ApiTradingStatus | None = None
+    """The ``apiTradingStatus`` read (BX-DC-13), or None (then ``failures`` says why). None is
+    UNKNOWN to its check, never "no lock"."""
+    coin_m: CoinMHoldings | None = None
+    """The COIN-M positions and working orders (BX-DC-13), or None (then ``failures`` says why:
+    the host refused the key, the read failed, its shape was not understood, or it was not
+    attempted). None is UNKNOWN to its check, never "flat"."""
 
     def __post_init__(self) -> None:
         """Freeze the failure mapping so a report cannot be changed after the fact."""
@@ -170,7 +223,10 @@ class PublicFacts:
     exchange_info: ExchangeInfo | None
     failures: Mapping[str, ReadFailure] = field(default_factory=lambda: _frozen({}))
     diagnostics: ReadDiagnostics = field(default_factory=ReadDiagnostics)
-    """What the reads noticed: the age of the listing, symbols skipped, unknown values (F5)."""
+    """What the reads noticed: the stamp age of the listing, symbols and book rows skipped, unknown
+    values (F5)."""
+    book_tickers: BookTickers | None = None
+    """The live book the listing is confirmed against, or None (then ``failures`` says why)."""
 
     def __post_init__(self) -> None:
         """Freeze the failure mapping."""

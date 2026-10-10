@@ -222,10 +222,11 @@ class TransportSettings(BaseModel):
     that weakens a rule.
 
     ``allowed_origins`` is the only set of origins a request may name (an exchange REST base from
-    the configuration, BX-CFG-01, and the spot host of ``apiRestrictions``, BX-SEC-05); a request
-    for any other origin is refused, so a tampered configuration or a bug cannot send a signed
-    request to a foreign host. ``trust_anchor_file`` replaces the system trust store with the
-    CA certificates in that PEM file (tests, pinning); None means the system store.
+    the configuration, BX-CFG-01, the spot host of ``apiRestrictions``, BX-SEC-05, and the COIN-M
+    host of the flatness read, BX-ACC-01); a request for any other origin is refused, so a
+    tampered configuration or a bug cannot send a signed request to a foreign host.
+    ``trust_anchor_file`` replaces the system trust store with the CA certificates in that PEM
+    file (tests, pinning); None means the system store.
     ``allow_plaintext_loopback`` lets ``http://127.0.0.1`` and ``http://localhost`` origins exist
     (the loopback fault-injecting server, AR-D-06); any other plaintext origin is always refused.
     """

@@ -82,6 +82,21 @@ CONNECTION_VALUE: Final = "close"
 # A new connection per request: no pooling, no keep-alive, so a stale pooled connection can never
 # turn a clean CONNECT failure into an ambiguous WRITE or READ fault (EX-41), and no cookie, auth
 # or connection state survives from one request to the next.
+#
+# The one exception is an explicit HttpSession (protocol.py): sequential GETs to ONE origin on one
+# kept-alive connection, opened by a caller that asked for it (the clock probes, whose round trip
+# must not contain a connection set-up). It sends ``Connection: keep-alive``; any fault, timeout or
+# cancellation ends the connection for good, so no later request can read a late answer to an
+# earlier one, and no cookie is kept. Nothing that changes state will ever use a session.
+CONNECTION_KEEP_ALIVE_VALUE: Final = "keep-alive"
+# How long an idle session connection may be reused by httpx2 before it is replaced. A clock round
+# sends its probes one after the other, so the gaps are a few hundred milliseconds; this only bounds
+# a session that was forgotten open. The stdlib session needs no such bound (it checks the socket
+# for a peer close before every reuse).
+SESSION_KEEPALIVE_EXPIRY_S: Final = 30.0
+# The path of the request that ``open_session`` builds only to run the origin rules on it. It is
+# never sent.
+SESSION_CHECK_PATH: Final = "/"
 SCHEME_HTTP: Final = "http"
 SCHEME_HTTPS: Final = "https"
 DEFAULT_PORTS: Final = MappingProxyType({SCHEME_HTTP: 80, SCHEME_HTTPS: 443})

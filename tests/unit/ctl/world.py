@@ -1,10 +1,10 @@
 """A whole program in a test: in-memory Vault, a generated key pair, the real adapter and transport.
 
 ``world`` builds exactly what ``trader.admin.ctl.entry.main`` builds, with two differences: the
-Vault is in memory, and the settings point at the loopback servers of ``fake_exchange`` (plain HTTP
-on 127.0.0.1, which only the tests may allow). The key pair is real (Ed25519, made by
-``KeyManager``) and the fake exchange verifies every signature with its public half, so a request
-that was signed wrongly fails.
+Vault is in memory, and the settings point at the three loopback servers of ``fake_exchange``
+(futures, spot and COIN-M; plain HTTP on 127.0.0.1, which only the tests may allow). The key
+pair is real (Ed25519, made by ``KeyManager``) and the fake exchange verifies every signature with
+its public half, so a request that was signed wrongly fails.
 """
 
 import io
@@ -16,7 +16,7 @@ from datetime import datetime
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
-from tests.unit.ctl.fake_exchange import FakeExchange
+from tests.unit.ctl.fake_exchange import FakeExchange, Responder
 from tests.unit.ctl.support import LABEL
 from tests.unit.vault.support import FakeConsole, canary
 from trader.adapters.base.transport import TransportKind
@@ -26,6 +26,7 @@ from trader.admin.ctl.real_wiring import BinanceWiring
 from trader.admin.vault.commands import CommandContext
 from trader.admin.vault.memory import InMemoryVault
 from trader_domain.clock import Clock, SystemClock
+from trader_domain.key_model import ExchangeKeyModel
 
 
 class OffsetClock:
@@ -81,16 +82,23 @@ class World:
 
 
 @contextmanager
-def world(
+def world(  # noqa: PLR0913 - a test builder: every flag is a scenario switch, all keyword-only
     *,
     kind: TransportKind = TransportKind.HTTPX2,
+    key_model: ExchangeKeyModel = ExchangeKeyModel.SEPARATE_READ_TRADE,
     set_api_key_id: bool = True,
     generate_key: bool = True,
     server_offset_ns: int = 0,
     bodies: Mapping[str, object] | None = None,
     refuse_signed: tuple[int, object] | None = None,
+    responder: Responder | None = None,
+    coin_m: bool = True,
 ) -> Iterator[World]:
-    """Build the program around two loopback servers; stop them on exit."""
+    """Build the program around three loopback servers; stop them on exit.
+
+    ``coin_m`` False leaves the COIN-M origin out of the settings (the host is then not
+    configured); ``responder`` answers selected requests by host and path before the defaults.
+    """
     clock = SystemClock()
     vault = InMemoryVault()
     out, err = io.StringIO(), io.StringIO()
@@ -113,11 +121,13 @@ def world(
         api_key_id=api_key_id,
         bodies=dict(bodies or {}),
         refuse_signed=refuse_signed,
+        responder=responder,
     )
     with exchange:
         settings = BinanceReadSettings(
             futures_origin=exchange.futures_origin,
             spot_origin=exchange.spot_origin,
+            coin_m_origin=exchange.coin_m_origin if coin_m else None,
             sync_clock_on_connect=False,
         )
         wiring = BinanceWiring(
@@ -126,6 +136,7 @@ def world(
             clock=clock,
             masker=context.masker,
             settings=settings,
+            key_model=key_model,
             transport_kind=kind,
             allow_plaintext_loopback=True,
         )

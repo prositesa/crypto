@@ -1,10 +1,11 @@
-"""The ``exchange`` command group: ``ping`` (public, no key) and ``status`` (read key, read only).
+"""The ``exchange`` command group: ``ping`` (public, no key) and ``status`` (stored key, read only).
 
 Owner document: research/binance.md BX-DC-13 and BX-DC-14 (what the preflight checks),
-    DEPLOYMENT_DESKTOP.md DP-W2 (the user creates the read key), DP-W10 and 8.3 (name, measured
+    DEPLOYMENT_DESKTOP.md DP-W2 (the user creates the key), DP-W10 and 8.3 (name, measured
     value and fix), SECURITY.md SC-D03 and section 12 (hidden prompt; nothing secret is printed),
     ARCHITECTURE.md AR-P-02 and AR-R-01.
-Filled in: Phase 2 (AR-P-02).
+Filled in: Phase 2 (AR-P-02); the key model wording was added in the Phase 2 follow-up of
+    2026-10-10 (answer "Key model 2026-10-10").
 
 WHAT YOU RUN (the USER, in PowerShell, from ``C:\\Users\\NSDAA\\CRYPTO``). An agent has no key and
 makes no authenticated call; every command below that touches your key is yours to run::
@@ -13,12 +14,32 @@ makes no authenticated call; every command below that touches your key is yours 
     #    never shown; the PUBLIC key is printed. Copy it from the window (or "key public
     #    binance_read | clip"); do not save it with ">" in Windows PowerShell, which writes a
     #    byte-order mark or UTF-16 and the file no longer starts with "-----BEGIN".
+    #    The label "binance_read" is only the default name; with a single-key model it names
+    #    the one key.
     .venv\\Scripts\\python.exe -m trader.admin.ctl key generate binance_read
 
-    # 2. In Binance (API Management) create a self-generated (Ed25519) API key, paste the public
-    #    key, tick "Enable Reading" ONLY: no futures trading, no withdrawals, no transfers.
-    #    Binance then shows an API key id. A READ key with the futures permission on is a FAIL
-    #    of "exchange status" (SC-D03 (2): a read key reads only).
+    # 2. In Binance (API Management) create a self-generated (Ed25519) API key and paste the
+    #    public key. Which permissions to tick depends on the key model, the configuration key
+    #    "sec.exchange_key.model" (SECURITY SC-D03). Until the stored configuration is read
+    #    (Phase 5) the model in force is the default, SINGLE_KEY_FULL_TRADING, and there is
+    #    deliberately no command-line switch for it:
+    #      SINGLE_KEY_FULL_TRADING (the default; your decision of 2026-10-10): ONE key that keeps
+    #        every trading permission you chose (Enable Reading, Enable Futures, Spot and Margin
+    #        trading, Margin, Universal Transfer). Withdrawals and internal transfer must stay
+    #        OFF, and so must portfolio margin. Each trading permission that is on is a WARN, and
+    #        so is Enable Futures when it is off (the product trades futures only), and so is the
+    #        key model itself: any process that can read the Vault can place orders at the
+    #        exchange once an order path exists. The software live lock still refuses every
+    #        order. Options and FIX API trading are named by no decision of yours: each one that
+    #        is on is a WARN, to be seen and decided.
+    #      SINGLE_KEY_FUTURES: ONE key with Enable Reading and Enable Futures; Spot and Margin
+    #        trading, Margin, Universal Transfer, Options and FIX API trading must be OFF (a FAIL
+    #        otherwise).
+    #      SEPARATE_READ_TRADE (the original design): a READ key with "Enable Reading" ONLY: no
+    #        futures trading, no withdrawals, no transfers. A READ key with the futures permission
+    #        on is a FAIL of "exchange status" (SC-D03 (2): a read key reads only).
+    #    Binance then shows an API key id. Under every model a withdrawal, internal transfer or
+    #    portfolio margin permission that is on is a FAIL.
 
     # 3. Store that id with the key pair. It is typed at a hidden prompt (twice) and never shown.
     .venv\\Scripts\\python.exe -m trader.admin.ctl key set-id binance_read
@@ -26,26 +47,37 @@ makes no authenticated call; every command below that touches your key is yours 
     # 4. Check what you have stored (labels, status, public-key fingerprints; no secret is read).
     .venv\\Scripts\\python.exe -m trader.admin.ctl key list
 
-    # 5. Public ping: server time, clock offset, exchange info. Sends no key, signs nothing.
-    #    About 10 GET requests: 1 time, a clock round of 8 time probes, 1 exchangeInfo (about
-    #    1.1 MB). "--clock-samples N" lowers the probes of the clock round.
+    # 5. Public ping: server time, clock offset, exchange info checked against the live order
+    #    books. Sends no key, signs nothing. About 12 GET requests: 1 time, a clock round of 1
+    #    warm-up and 8 time probes (one kept connection, the warm-up is never a sample), 1
+    #    exchangeInfo (about 1.1 MB) and 1 bookTicker for all symbols (weight 5). The listing is
+    #    judged by the book, not by the stamp inside it (check PING.exchange_info).
+    #    "--clock-samples N" lowers the probes of the clock round.
     .venv\\Scripts\\python.exe -m trader.admin.ctl exchange ping
 
-    # 6. Read-only status with your read key: clock, account modes, balances, positions, working
-    #    orders of both stores, margin type and leverage, key restrictions, the SQLite grade,
-    #    and the list of what could NOT be verified. Name the symbols you will trade. It costs
-    #    about 105 of the 2400 request weight per minute (8 time probes, then accountConfig 5,
-    #    balance 5, account 5, positionRisk 5, openOrders 40 and openAlgoOrders 40 without a
-    #    symbol, symbolConfig 5, apiRestrictions 1); run it by hand, not in a loop.
+    # 6. Read-only status with your stored key: clock, account modes, balances, positions, working
+    #    orders of both stores, margin type (information only, CROSSED or ISOLATED, nothing to
+    #    change: the program sets it itself in Phase 5) and leverage, key restrictions, the
+    #    SQLite grade, whether the exchange has locked trading on the account (apiTradingStatus),
+    #    whether the COIN-M side is flat (two reads on the COIN-M host, dapi: position mode is
+    #    shared with USD-M), and the list of what could NOT be verified. Name the symbols you will
+    #    trade. It costs about 177 of the 2400 request weight per minute, one pool for USD-M and
+    #    COIN-M (a warm-up and 8 time probes, then accountConfig 5, balance 5, account 5,
+    #    positionRisk 5, openOrders 40 and openAlgoOrders 40 without a symbol, symbolConfig 5,
+    #    apiTradingStatus 10, apiRestrictions 1, then the public listing check: time 1,
+    #    exchangeInfo 1, bookTicker 5, then the COIN-M side: openOrders 40 and positionRisk 5); run
+    #    it by hand, not in a loop.
     .venv\\Scripts\\python.exe -m trader.admin.ctl exchange status --symbols BTCUSDT,ETHUSDT
 
-``exchange status`` reads the key ``binance_read`` unless ``--key LABEL`` names another. It prints
-each check with PASS, WARN, FAIL or UNKNOWN, what was observed, what is required and the fix. It
-sends GET requests only: it places no order and changes no setting. If Binance refuses the
-signature (for example ``-1022`` or ``-2015``) the report says so under the probe BX-PROBE-14;
-that answer is the point of the first signed read. If the exchange limits or bans the IP address
-(HTTP 429 or 418) the report ends with the time before which not to run any command again; a new
-run starts with no memory of the ban, so only you can hold off (SAFE-03).
+``exchange status`` reads the key ``binance_read`` unless ``--key LABEL`` names another. The key
+model in force is printed at the top of the report and decides how the permission flags are judged
+(under a single-key model the report also carries ``BX-DC-14.key_model``, a WARN that no option
+removes). It prints each check with PASS, WARN, FAIL or UNKNOWN, what was observed, what is
+required and the fix. It sends GET requests only: it places no order and changes no setting. If
+Binance refuses the signature (for example ``-1022`` or ``-2015``) the report says so under the
+probe BX-PROBE-14; that answer is the point of the first signed read. If the exchange limits or
+bans the IP address (HTTP 429 or 418) the report ends with the time before which not to run any
+command again; a new run starts with no memory of the ban, so only you can hold off (SAFE-03).
 
 WHO MAY RUN IT. ``exchange status`` signs with your key and calls the real exchange, so it runs
 only at an interactive console: standard input and output must both be a terminal, or it exits 4
@@ -58,9 +90,16 @@ no console. To keep a report, copy it from the window.
 Exit codes (``trader.admin.ctl.exit_codes``): 0 only when every check is PASS or WARN; 1 a check
 FAILED; 2 usage; 3 nothing failed but a check is UNKNOWN; 4 the command could not run (key not
 ready, Vault unavailable, adapter not buildable, no interactive console). In Phase 2 the status
-report cannot reach 0: BX-DC-13 also asks for the COIN-M side and ``apiTradingStatus``, the adapter
-has no read for either, and a check that was not made is UNKNOWN (F2). The same goes for the
-leverage cap until ``--max-leverage`` names one. A WARN passes, and the result names every WARN.
+report cannot reach 0 until ``--max-leverage`` names a cap: the leverage cap is UNKNOWN without one
+(F2). ``apiTradingStatus`` is read and judged: a lock or a planned recovery time ahead is a FAIL
+(exit 1), an unreadable answer is UNKNOWN. So is the COIN-M side (``BX-DC-13.coinm_flat``): two
+signed reads on the COIN-M host, PASS when it holds no position and no working order, FAIL (exit 1)
+when it holds either, UNKNOWN when the host refuses the key or the read fails; the probe
+BX-PROBE-23 records whether that host answered a signed read made with your key (that your key may
+read COIN-M is answered by this very read). A WARN passes (it does not change the exit code), and
+the result names every WARN. The margin type is information: a CROSSED account
+does not produce exit 1 by itself (``BX-DC-13.margin_type`` is UNKNOWN, exit 3, only when a type
+was not read).
 
 The commands are written against ``ExchangeWiring`` and the ``ExchangeAdapter`` Protocol only; the
 adapter they use is wrapped in ``ReadOnlyAdapterView``, which has no method that writes.
@@ -88,7 +127,7 @@ GROUP: Final = "exchange"
 COMMAND_PING: Final = "ping"
 COMMAND_STATUS: Final = "status"
 DEFAULT_KEY_LABEL: Final = "binance_read"
-"""The label the Phase 2 instructions use for the read key (``key generate binance_read``)."""
+"""The label the Phase 2 instructions use for the key (``key generate binance_read``)."""
 STATUS_ACTION: Final = (
     "exchange status signs requests with your key and sends them to the real exchange"
 )
@@ -131,10 +170,11 @@ def usage_lines() -> tuple[str, ...]:
     )
     return (
         f"  {GROUP} {COMMAND_PING} [{FLAG_CLOCK_SAMPLES} N]",
-        pad + "public server time, clock offset, exchange info (no key)",
+        pad + "public server time, clock offset, exchange info against the live book (no key)",
         status,
-        pad + "read-only status with the stored READ key; needs an interactive console;",
-        pad + "exit 0 only if every check passes (Phase 2: COIN-M and trading status are UNKNOWN)",
+        pad + "read-only status with the stored key (it only reads); needs an interactive console;",
+        pad
+        + "exit 0 only if every check passes (Phase 2: UNKNOWN until --max-leverage names a cap)",
     )
 
 
@@ -224,10 +264,13 @@ def _status(ctx: CommandContext, wiring: ExchangeWiring, arguments: StatusArgume
     ctx.console.require_interactive(STATUS_ACTION)
     key = wiring.read_key(arguments.label)
     ctx.masker.add(key.api_key_id)
+    key_model = wiring.key_model()
 
     async def go() -> int:
         adapter = ReadOnlyAdapterView(wiring.read_adapter(arguments.label))
-        run = await run_exchange_status(adapter, ctx.clock, arguments.options, wiring.sqlite_grade)
+        run = await run_exchange_status(
+            adapter, ctx.clock, arguments.options, wiring.sqlite_grade, key_model
+        )
         code = exit_code_for(run.report)
         for line in status_report_lines(run, key):
             ctx.out.line(line)

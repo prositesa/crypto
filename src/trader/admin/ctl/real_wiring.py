@@ -4,7 +4,7 @@ Owner document: ARCHITECTURE.md AR-D-06 and AR-R-01 (the composition root builds
     hands it in), SECURITY.md SC-D03 and section 12 (the signing key stays in the Vault, outbound
     text is scrubbed), research/binance.md BX-ENV-01 and BX-SEC-05 (the hosts), BX-CFG-01 (hosts are
     configuration), DEPLOYMENT_DESKTOP.md DP-W2 (the read key is made by the user), DP-HC01.
-Filled in: Phase 2 (AR-P-02).
+Filled in: Phase 2 (AR-P-02); the key model was added in the Phase 2 follow-up of 2026-10-10.
 
 ``BinanceWiring`` implements ``ExchangeWiring``. It is the only place where the pieces meet:
 
@@ -17,11 +17,13 @@ Filled in: Phase 2 (AR-P-02).
   entry, and it refuses a pair that has no private half), wraps it for Binance (base64 of the raw
   signature) and builds ``BinanceAdapter`` over a transport that allows only the configured
   origins;
-* ``public_adapter`` builds the same adapter WITHOUT credentials and without the spot origin, so a
-  ping cannot sign anything and cannot even name the host of ``apiRestrictions``;
+* ``public_adapter`` builds the same adapter WITHOUT credentials and without the spot and COIN-M
+  origins, so a ping cannot sign anything and cannot even name the hosts of ``apiRestrictions`` or
+  of the COIN-M reads (it has no line about COIN-M: only a signed read can say anything there);
 * ``sqlite_grade`` grades the SQLite release with an empty ``Store``: no database file is opened.
 
-The origins are the production hosts of research/binance.md (BX-ENV-01 and BX-SEC-05). The
+The origins are the production hosts of research/binance.md (BX-ENV-01 and BX-SEC-05) and the COIN-M
+host of the flatness read (``dapi``, set exactly like the futures one). The
 configuration keys that should hold them (``exchange.rest_base``) are not registered yet, and the
 command line deliberately has no option for an origin: the key id travels to the host, so the host
 is not something a typed argument or a pasted line may choose. Tests build ``BinanceWiring`` with
@@ -59,6 +61,7 @@ from trader.config.errors import IssueKind, single_issue
 from trader.config.keys import (
     EXEC_RECV_WINDOW_MS,
     RATE_IP_WEIGHT_FRACTION,
+    SEC_EXCHANGE_KEY_MODEL,
     TIME_OFFSET_ALARM_MS,
     TIME_RESYNC_INTERVAL_S,
 )
@@ -66,11 +69,15 @@ from trader.config.registry import DefaultKind, Key
 from trader.store import Store
 from trader.store.grade import SqliteGradeRecord
 from trader_domain.clock import Clock, ClockOffsetPolicy
+from trader_domain.key_model import ExchangeKeyModel
 
 PRODUCTION_FUTURES_ORIGIN: Final = "https://fapi.binance.com"
 """BX-ENV-01: the production REST base of USD-M Futures."""
 PRODUCTION_SPOT_ORIGIN: Final = "https://api.binance.com"
 """BX-SEC-05: the host of ``GET /sapi/v1/account/apiRestrictions`` (not the futures host)."""
+PRODUCTION_COIN_M_ORIGIN: Final = "https://dapi.binance.com"
+"""The production REST base of COIN-M Futures (the exchange's developer page, 2026-10-10): the host
+of the two reads of ``BX-DC-13.coinm_flat`` (BX-ACC-01: position mode is shared with USD-M)."""
 
 
 class ConfigValues(Protocol):
@@ -105,6 +112,7 @@ def read_settings(
     *,
     futures_origin: str,
     spot_origin: str | None,
+    coin_m_origin: str | None,
     sync_clock_on_connect: bool,
 ) -> BinanceReadSettings:
     """``BinanceReadSettings`` from the configuration and the hosts the caller names.
@@ -120,6 +128,7 @@ def read_settings(
     return BinanceReadSettings(
         futures_origin=futures_origin,
         spot_origin=spot_origin,
+        coin_m_origin=coin_m_origin,
         sync_clock_on_connect=sync_clock_on_connect,
         recv_window_ms=config.get(EXEC_RECV_WINDOW_MS),
         ip_weight_fraction=config.get(RATE_IP_WEIGHT_FRACTION),
@@ -140,14 +149,29 @@ def production_settings(config: ConfigValues | None = None) -> BinanceReadSettin
         RegistryDefaults() if config is None else config,
         futures_origin=PRODUCTION_FUTURES_ORIGIN,
         spot_origin=PRODUCTION_SPOT_ORIGIN,
+        coin_m_origin=PRODUCTION_COIN_M_ORIGIN,
         sync_clock_on_connect=False,
     )
+
+
+def production_key_model(config: ConfigValues | None = None) -> ExchangeKeyModel:
+    """The key model in force: ``sec.exchange_key.model`` from ``config`` (default: the registry).
+
+    The registry default is the user's decision of 2026-10-10 (one key with all its trading
+    permissions, SINGLE_KEY_FULL_TRADING). Until ``core.db`` rows exist (Phase 5) nothing can store
+    another value, so the default is the value in force; a stored value reaches the report through
+    this same call. An unknown stored value never gets here: the loader refuses it (fail closed).
+
+    Raises:
+        ConfigError: the key has no value.
+    """
+    return (RegistryDefaults() if config is None else config).get(SEC_EXCHANGE_KEY_MODEL)
 
 
 class BinanceWiring:
     """The ``ExchangeWiring`` of the real program. See the module docstring."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 - the composition root hands in every part it assembles
         self,
         *,
         keys: KeyManager,
@@ -155,6 +179,7 @@ class BinanceWiring:
         clock: Clock,
         masker: Masker,
         settings: BinanceReadSettings,
+        key_model: ExchangeKeyModel,
         transport_kind: TransportKind = TransportKind.HTTPX2,
         allow_plaintext_loopback: bool = False,
     ) -> None:
@@ -170,10 +195,15 @@ class BinanceWiring:
         self._clock = clock
         self._masker = masker
         self._settings = settings
+        self._key_model = key_model
         self._transport_kind = transport_kind
         self._allow_plaintext_loopback = allow_plaintext_loopback
 
     # -- the key -----------------------------------------------------------------------------
+
+    def key_model(self) -> ExchangeKeyModel:
+        """The key model in force, as handed in by the composition root."""
+        return self._key_model
 
     def read_key(self, label: str) -> ReadKeyInfo:
         """Check the public record of the key pair ``label`` and return its public facts.
@@ -228,7 +258,9 @@ class BinanceWiring:
         policy = self._settings.clock_policy
         if clock_samples is not None:
             policy = policy.model_copy(update={"sample_count": clock_samples})
-        settings = self._settings.model_copy(update={"spot_origin": None, "clock_policy": policy})
+        settings = self._settings.model_copy(
+            update={"spot_origin": None, "coin_m_origin": None, "clock_policy": policy}
+        )
         return BinanceAdapter(settings, self._transport(settings, self._scrubber()), self._clock)
 
     def read_adapter(self, label: str) -> ExchangeAdapter:

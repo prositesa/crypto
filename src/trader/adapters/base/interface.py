@@ -17,12 +17,16 @@ failed read is never an empty result (BX-DC-06: a failed store read is UNKNOWN, 
 
 Engines never import this package (AR-R-01): they take an adapter by injection.
 
-Beside the Protocol sits an OPTIONAL one, ``DiagnosticsSource``: what an adapter noticed about its
+Beside the Protocol sit two OPTIONAL ones. ``DiagnosticsSource``: what an adapter noticed about its
 own reads without being asked for it (an enumeration value it did not know, a symbol it had to
 skip, how old the listing was). It makes no request. It is separate from ``ExchangeAdapter`` so
 that a fake or another venue need not implement it, and a reader asks
 ``isinstance(adapter, DiagnosticsSource)`` (review finding F5: these facts were collected inside
-``BinanceAdapter`` where nothing read them).
+``BinanceAdapter`` where nothing read them). ``CoinMSource``: the COIN-M side of the account
+(positions and working orders), which research/binance.md BX-DC-13 wants flat because USD-M and
+COIN-M share the position mode (BX-ACC-01). COIN-M is a Binance product, not a notion every venue
+has, so it is not in the venue-neutral ``ExchangeAdapter``; a reader asks
+``isinstance(adapter, CoinMSource)`` and treats an adapter without it as "not read" (UNKNOWN).
 """
 
 from dataclasses import dataclass
@@ -34,7 +38,10 @@ from trader_domain.exchange_models import (
     AccountConfig,
     AccountSnapshot,
     ApiRestrictions,
+    ApiTradingStatus,
     Balance,
+    BookTickers,
+    CoinMHoldings,
     ExchangeInfo,
     Position,
     SymbolConfig,
@@ -47,6 +54,7 @@ READ_METHODS: Final = (
     "server_time_ms",
     "server_time_offset",
     "exchange_info",
+    "book_tickers",
     "account_snapshot",
     "balances",
     "positions",
@@ -54,8 +62,11 @@ READ_METHODS: Final = (
     "account_config",
     "symbol_config",
     "api_permissions",
+    "api_trading_status",
 )
 """The coroutine methods of ``ExchangeAdapter``. A test pins the Protocol to this tuple."""
+COIN_M_METHODS: Final = ("coin_m_holdings",)
+"""The coroutine method of the optional ``CoinMSource`` (kept apart from ``READ_METHODS``)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,17 +87,21 @@ class ReadDiagnostics:
     """What the latest reads of an adapter noticed. An empty value means "nothing noticed".
 
     * ``info_lag_ms``: the exchange time now minus the ``serverTime`` inside the last listing
-      (``exchangeInfo``), in milliseconds. A listing that is hours old can be a cached copy
-      (docs/evidence/phase-2/public-probes.md, probes 7 and 8). None: no listing was read, or no
-      usable clock offset existed to compute it.
+      (``exchangeInfo``), in milliseconds. An OBSERVATION only: that stamp is a fixed value, hours
+      behind while the content is current (docs/evidence/phase-2/public-probes.md, probes 7 and 8,
+      and 2026-10-10), so it proves nothing about freshness; the listing is judged against the live
+      book instead. None: no listing was read, or no usable clock offset existed to compute it.
     * ``skipped_symbols``: symbols of the last listing that could not be parsed and are not TRADING;
       they are absent from ``ExchangeInfo``, which callers must read as "not tradable".
+    * ``skipped_book_rows``: rows of the last ``bookTicker`` read that could not be parsed, as
+      ``name (location:reason)``; they are absent from ``BookTickers``. A bounded sample.
     * ``unknown_values``: enumeration values met in the latest read of each operation.
     """
 
     info_lag_ms: int | None = None
     skipped_symbols: tuple[str, ...] = ()
     unknown_values: tuple[UnknownValue, ...] = ()
+    skipped_book_rows: tuple[str, ...] = ()
 
 
 @runtime_checkable
@@ -120,6 +135,14 @@ class ExchangeAdapter(Protocol):
 
     async def exchange_info(self) -> ExchangeInfo:
         """Instruments, filters and rate limits (``GET /fapi/v1/exchangeInfo``, weight 1)."""
+        ...
+
+    async def book_tickers(self) -> BookTickers:
+        """Best bid and ask of every symbol (``GET /fapi/v1/ticker/bookTicker``, weight 5, public).
+
+        Live data, read without a key: the listing is cross-checked against it. A row that cannot
+        be parsed is left out and noted in ``ReadDiagnostics``; an answer with no usable row raises.
+        """
         ...
 
     async def account_snapshot(self) -> AccountSnapshot:
@@ -161,6 +184,14 @@ class ExchangeAdapter(Protocol):
         """
         ...
 
+    async def api_trading_status(self, symbol: str | None = None) -> ApiTradingStatus:
+        """Trading locks and cooling-offs of the account (``GET /fapi/v1/apiTradingStatus``).
+
+        SIGNED, weight 1 with a symbol and 10 without (BX-ACC-10, BX-DC-13). A refusal or an answer
+        of another shape raises; it is never read as "no lock".
+        """
+        ...
+
 
 @runtime_checkable
 class DiagnosticsSource(Protocol):
@@ -168,4 +199,18 @@ class DiagnosticsSource(Protocol):
 
     def diagnostics(self) -> ReadDiagnostics:
         """What the latest reads noticed (see ``ReadDiagnostics``). Makes no request."""
+        ...
+
+
+@runtime_checkable
+class CoinMSource(Protocol):
+    """An adapter that can read the COIN-M side of the account. Optional, like the one above."""
+
+    async def coin_m_holdings(self) -> CoinMHoldings:
+        """Positions and working orders of the COIN-M side (BX-ACC-01, BX-DC-13).
+
+        SIGNED, on the COIN-M host, charged to the weight pool that USD-M shares. A refusal, a
+        failure or an answer of another shape raises ``ExchangeReadError``: it is never read as
+        "flat" (BX-DC-06).
+        """
         ...

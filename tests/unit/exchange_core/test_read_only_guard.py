@@ -17,7 +17,12 @@ import pytest
 from pydantic import ValidationError
 
 from tests.unit.exchange_core.support import FakeReadAdapter
-from trader.adapters.base.interface import READ_METHODS, DiagnosticsSource, ExchangeAdapter
+from trader.adapters.base.interface import (
+    READ_METHODS,
+    CoinMSource,
+    DiagnosticsSource,
+    ExchangeAdapter,
+)
 from trader.adapters.base.readonly import (
     ReadOnlyAdapterView,
     ReadOnlyCapability,
@@ -75,9 +80,12 @@ def test_the_view_exposes_the_protocol_and_its_proof_and_nothing_else() -> None:
     view = ReadOnlyAdapterView(a_fake_adapter())
     expected = set(typing.get_protocol_members(ExchangeAdapter))
     expected |= set(typing.get_protocol_members(DiagnosticsSource))  # what the reads noticed (F5)
+    expected |= set(typing.get_protocol_members(CoinMSource))  # the COIN-M side (BX-DC-13)
     assert set(public_surface(view)) == expected | {"read_only_proof"}
     assert typing.get_protocol_members(DiagnosticsSource) == {"diagnostics"}
     assert "diagnostics" not in typing.get_protocol_members(ExchangeAdapter)  # it stays optional
+    assert typing.get_protocol_members(CoinMSource) == {"coin_m_holdings"}
+    assert "coin_m_holdings" not in typing.get_protocol_members(ExchangeAdapter)  # so does this
 
 
 def test_the_real_adapters_of_the_binance_package_are_read_only() -> None:
@@ -166,9 +174,11 @@ def test_names_that_read_like_writes_are_caught(name: str) -> None:
     [
         "capabilities", "connect", "close", "server_time_ms", "server_time_offset", "exchange_info",
         "account_snapshot", "balances", "positions", "open_orders", "account_config",
-        "symbol_config", "api_permissions", "read_only_proof", "offset", "settle", "asset",
-        "assets", "reset_window", "setup_notes", "amendments", "order_amendments", "get_order",
-        "fills", "leverage_brackets", "fee_rates", "open_positions", "closed_orders", "newest",
+        "symbol_config", "api_permissions", "api_trading_status", "book_tickers", "read_only_proof",
+        "offset", "settle",
+        "asset", "assets", "reset_window", "setup_notes", "amendments", "order_amendments",
+        "get_order", "fills", "leverage_brackets", "fee_rates", "open_positions", "closed_orders",
+        "newest",
     ],
 )  # fmt: skip
 def test_ordinary_read_names_are_not_caught(name: str) -> None:

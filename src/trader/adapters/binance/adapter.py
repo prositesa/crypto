@@ -19,8 +19,15 @@ clock corrected by the measured offset (BX-DC-10), the transport sends it once, 
 classified by the table of BX 7.2, and only an ACCEPTED answer is parsed into the Decimal models.
 Anything else, a parse failure included, raises ``ExchangeReadError``: a failed read is never an
 empty result (BX-DC-06). Unknown enumeration values become ``UNKNOWN`` in the models and are
-listed by ``read_diagnostics`` (BX-DC-18); ``diagnostics`` hands them, with the age of the listing
-and the skipped symbols, to the commands through the optional ``DiagnosticsSource`` protocol.
+listed by ``read_diagnostics`` (BX-DC-18); ``diagnostics`` hands them, with the stamp age of the
+listing, the skipped symbols and the skipped book rows, to the commands through the optional
+``DiagnosticsSource`` protocol.
+
+One read goes to another host of the same exchange: ``coin_m_holdings`` asks the COIN-M host
+(``/dapi/``) for the positions and working orders of the COIN-M side, because position mode is
+shared with USD-M and the preflight needs that side flat (``BX-DC-13.coinm_flat``). It is signed
+with the same key and charged to the same weight pool (USD-M and COIN-M share one, binance.md fact
+9); it writes nothing and the program does not trade COIN-M.
 
 The public surface is part of the contract: a test pins it to the Protocol plus the extras named
 here and runs ``prove_read_only`` on it.
@@ -40,9 +47,12 @@ from pydantic import TypeAdapter, ValidationError
 from trader.adapters.base.capabilities import AdapterCapabilities
 from trader.adapters.base.interface import ReadDiagnostics, UnknownValue
 from trader.adapters.base.transport import (
+    HttpSession,
     HttpTransport,
+    RequestRefusedError,
     RequestSigner,
     Secret,
+    SessionTransport,
     SigningKey,
 )
 from trader.adapters.binance.budget import BudgetSnapshot, WeightBudget
@@ -51,7 +61,11 @@ from trader.adapters.binance.endpoints import (
     ACCOUNT,
     ACCOUNT_CONFIG,
     API_RESTRICTIONS,
+    API_TRADING_STATUS,
     BALANCE,
+    BOOK_TICKER,
+    COIN_M_OPEN_ORDERS,
+    COIN_M_POSITION_RISK,
     COMMISSION_RATE,
     EXCHANGE_INFO,
     MULTI_ASSETS_MODE,
@@ -76,6 +90,7 @@ from trader.adapters.binance.parse_account import (
     parse_account,
     parse_account_config,
     parse_api_restrictions,
+    parse_api_trading_status,
     parse_balances,
     parse_commission_rate,
     parse_multi_assets_mode,
@@ -83,7 +98,12 @@ from trader.adapters.binance.parse_account import (
     parse_positions,
     parse_symbol_configs,
 )
-from trader.adapters.binance.parse_market import parse_exchange_info, parse_server_time
+from trader.adapters.binance.parse_coin_m import parse_coin_m_holdings
+from trader.adapters.binance.parse_market import (
+    parse_book_tickers,
+    parse_exchange_info,
+    parse_server_time,
+)
 from trader.adapters.binance.parse_orders import (
     combine_working_orders,
     parse_algo_orders,
@@ -103,7 +123,10 @@ from trader_domain.exchange_models import (
     AccountConfig,
     AccountSnapshot,
     ApiRestrictions,
+    ApiTradingStatus,
     Balance,
+    BookTickers,
+    CoinMHoldings,
     ExchangeInfo,
     Position,
     RateLimitInterval,
@@ -128,6 +151,7 @@ RULE_PARSE_PREFIX: Final = "parse:"
 
 OP_SERVER_TIME: Final = SERVER_TIME.name
 OP_EXCHANGE_INFO: Final = EXCHANGE_INFO.name
+OP_BOOK_TICKERS: Final = BOOK_TICKER.name
 OP_ACCOUNT: Final = "account_snapshot"
 OP_BALANCES: Final = "balances"
 OP_POSITIONS: Final = "positions"
@@ -135,9 +159,11 @@ OP_WORKING_ORDERS: Final = "open_orders"
 OP_ACCOUNT_CONFIG: Final = ACCOUNT_CONFIG.name
 OP_SYMBOL_CONFIG: Final = SYMBOL_CONFIG.name
 OP_PERMISSIONS: Final = "api_permissions"
+OP_TRADING_STATUS: Final = API_TRADING_STATUS.name
 OP_POSITION_MODE: Final = POSITION_MODE.name
 OP_MULTI_ASSETS_MODE: Final = MULTI_ASSETS_MODE.name
 OP_COMMISSION_RATE: Final = COMMISSION_RATE.name
+OP_COIN_M_HOLDINGS: Final = "coin_m_holdings"
 
 SYMBOL_EXTRA_CHARS: Final = "_-"
 """Besides letters and digits, a symbol sent in a request may hold these (BX-ENV-07)."""
@@ -186,6 +212,21 @@ class _TimeProbe:
     def __init__(self, read_time: Callable[[], Awaitable[int]]) -> None:
         self._read_time = read_time
         self.last_error: ExchangeReadError | None = None
+
+    async def warm_up(self) -> None:
+        """Take one reading and throw it away: it is never a sample (BX-DC-10).
+
+        It opens the connection of the probe session, so that the connection set-up is not inside
+        the round trip of any sample. A rate limit ends the round with its real cause. Any other
+        failure is left to the round: the session opens a new connection for the next request, and
+        that probe is simply a wider sample.
+        """
+        try:
+            await self._read_time()
+        except ExchangeReadError as error:
+            self.last_error = error
+            if error.outcome.outcome_class is OutcomeClass.RATE_LIMITED:
+                raise
 
     async def server_time_ms(self) -> int:
         """One raw reading of the exchange clock (BX-TIME-03)."""
@@ -236,18 +277,23 @@ class BinanceAdapter:
                 settings.recv_window_ms,
             )
         )
+        # USD-M and COIN-M share ONE IP weight pool (binance.md fact 9, V): the COIN-M host gets
+        # the very same budget object as the futures host, so a request to either is charged to
+        # the same window, and a 429, a ban or a used-weight header seen on one is seen by both.
+        futures_budget = WeightBudget(
+            clock,
+            limit_per_minute=settings.ip_weight_limit_per_minute,
+            non_protect_fraction=settings.ip_weight_fraction,
+        )
         self._budgets: Mapping[HostKind, WeightBudget] = MappingProxyType(
             {
-                HostKind.FUTURES: WeightBudget(
-                    clock,
-                    limit_per_minute=settings.ip_weight_limit_per_minute,
-                    non_protect_fraction=settings.ip_weight_fraction,
-                ),
+                HostKind.FUTURES: futures_budget,
                 HostKind.SPOT: WeightBudget(
                     clock,
                     limit_per_minute=settings.spot_weight_limit_per_minute,
                     non_protect_fraction=settings.ip_weight_fraction,
                 ),
+                HostKind.COIN_M: futures_budget,
             }
         )
         self._client = ReadClient(
@@ -260,6 +306,7 @@ class BinanceAdapter:
         self._connected = False
         self._closed = False
         self._info_report: ExchangeInfoReport | None = None
+        self._skipped_book_rows: tuple[str, ...] = ()
         self._diagnostics: dict[str, tuple[UnknownEnumValue, ...]] = {}
 
     # -- session -----------------------------------------------------------------------------
@@ -305,8 +352,7 @@ class BinanceAdapter:
 
     async def server_time_ms(self) -> int:
         """The raw exchange time in milliseconds (``GET /fapi/v1/time``, weight 1, BX-TIME-03)."""
-        payload = await self._get(SERVER_TIME)
-        return self._parse(OP_SERVER_TIME, lambda: parse_server_time(payload))
+        return await self._read_server_time(None)
 
     async def server_time_offset(self) -> OffsetEstimate:
         """Measure a round against the exchange clock and return the estimate (BX-DC-10).
@@ -315,19 +361,31 @@ class BinanceAdapter:
         with the smallest round trip. If no probe succeeded and a reason is known, the last
         ``ExchangeReadError`` is raised (a failed read is not an empty estimate).
 
-        The transport opens a new connection for every request (AR-D-06), so each measured round
-        trip contains DNS, TCP and TLS set-up that happens BEFORE the exchange reads its clock.
-        That biases the offset toward "exchange ahead" by half the set-up time and widens the
-        uncertainty, which is why the estimator judges the alarm on offset plus uncertainty
-        (``OffsetReason.OFFSET_UNRESOLVED``). Timing only the request, once the transport reports
-        when the request was written, would shrink both (open: review finding F1, part 1).
+        The probes share ONE kept connection when the transport can give one (an ``HttpSession``,
+        AR-D-06): a throw-away warm-up request opens it, and the samples are taken on it, so no
+        sample round trip contains DNS, TCP and TLS set-up (from the user's PC that was about
+        45 ms of a 291 ms round trip). Each sample is still timed by the estimator around the whole
+        request, from before the request is built to after the answer is parsed, so the interval
+        of a sample contains the moment the exchange read its clock whatever the connection did:
+        a connection that drops in the round is replaced for the next request, and that probe is a
+        cold sample, simply a wider one. A transport without sessions probes as before, one new
+        connection per request, and the alarm is judged on offset plus uncertainty either way
+        (``OffsetReason.OFFSET_UNRESOLVED``). What remains is the round trip itself, the distance
+        to the exchange.
 
         Raises:
             ExchangeReadError: no probe produced a sample and the exchange could not be read.
         """
         self._require_open(OP_SERVER_TIME)
-        probe = _TimeProbe(self._raw_server_time)
-        report = await self._estimator.measure_round_async(probe)
+        session = self._open_probe_session()
+        try:
+            probe = _TimeProbe(lambda: self._read_server_time(session))
+            if session is not None:
+                await probe.warm_up()
+            report = await self._estimator.measure_round_async(probe)
+        finally:
+            if session is not None:
+                await session.aclose()
         if report.accepted == 0 and probe.last_error is not None:
             raise probe.last_error
         return report.estimate
@@ -352,6 +410,21 @@ class BinanceAdapter:
         )
         self._diagnostics[OP_EXCHANGE_INFO] = tuple(ctx.unknown)
         return parsed.info
+
+    async def book_tickers(self) -> BookTickers:
+        """Best bid and ask of every symbol (``GET /fapi/v1/ticker/bookTicker``, weight 5).
+
+        Public, no symbol: one row per symbol the exchange is matching now. It is the live side
+        of the cross-check of the listing (``exchangeInfo`` can be a copy). A row that cannot be
+        parsed is left out and named in ``diagnostics``; an answer with no usable row, or that is
+        not an array, raises. The weight (5) is charged to the same futures budget as every read;
+        the used-weight header of this endpoint is documented as inaccurate and is not adopted.
+        """
+        self._skipped_book_rows = ()
+        payload = await self._get(BOOK_TICKER)
+        parsed = self._parse(OP_BOOK_TICKERS, lambda: parse_book_tickers(payload, self._as_of_ns()))
+        self._skipped_book_rows = parsed.skipped
+        return parsed.book
 
     # -- signed reads ------------------------------------------------------------------------
 
@@ -438,7 +511,30 @@ class BinanceAdapter:
         payload = await self._get(API_RESTRICTIONS)
         return self._parse(OP_PERMISSIONS, lambda: parse_api_restrictions(payload))
 
+    async def api_trading_status(self, symbol: str | None = None) -> ApiTradingStatus:
+        """Trading locks and cooling-offs (``GET /fapi/v1/apiTradingStatus``, BX-ACC-10).
+
+        Signed, weight 1 with a symbol and 10 without (every symbol and ``ACCOUNT``). The model
+        says which entries are locked or have a recovery still ahead; an empty result is what the
+        exchange reported, and a refusal or an answer of another shape raises: a failed read is
+        never "no lock".
+
+        Raises:
+            ValueError: ``symbol`` is not a valid exchange symbol (nothing is sent).
+            ExchangeReadError: the read was refused, failed, or has a shape this code does not know.
+        """
+        payload = await self._get(API_TRADING_STATUS, self._symbol_params(symbol))
+        ctx = self._context()
+        return self._parsed_with(
+            OP_TRADING_STATUS, ctx, lambda: parse_api_trading_status(payload, ctx)
+        )
+
     # -- reads beyond the Protocol (preflight, BX-DC-13) --------------------------------------
+    #
+    # ``position_mode``, ``multi_assets_mode`` and ``commission_rate`` are extras of this class.
+    # ``coin_m_holdings`` is the one extra the preflight uses: it is the ``CoinMSource`` Protocol
+    # of ``trader.adapters.base.interface`` (COIN-M is a Binance concept, so it is not part of the
+    # venue-neutral ``ExchangeAdapter``).
 
     async def position_mode(self) -> PositionMode:
         """Hedge or one-way (``GET /fapi/v1/positionSide/dual``, weight 30, BX-ACC-01)."""
@@ -461,6 +557,37 @@ class BinanceAdapter:
         payload = await self._get(COMMISSION_RATE, self._symbol_params(symbol))
         return self._parse(OP_COMMISSION_RATE, lambda: parse_commission_rate(payload))
 
+    async def coin_m_holdings(self) -> CoinMHoldings:
+        """Positions and working orders of the COIN-M side (BX-ACC-01, BX-DC-13): two signed GETs.
+
+        ``GET /dapi/v1/openOrders`` without a symbol (weight 40) and then ``GET
+        /dapi/v1/positionRisk`` without a margin asset or a pair (weight 5, measured), 45 in all,
+        charged to the ONE weight pool that USD-M and COIN-M share (fact 9 of binance.md). The
+        same key signs; the host is ``settings.coin_m_origin``. It is the only COIN-M code in the
+        program and it only reads.
+
+        Why the orders come first (the reasoning of ``open_orders`` again): an order that fills
+        between the two reads is then seen as an order in the first and as a position in the
+        second, never in neither. In the other order the same race would show an empty side at the
+        very moment it is not. A refusal of the first call also stops the second, so a key that
+        may not read COIN-M costs 40 and not 45.
+
+        Whether the key may read COIN-M at all (does "Enable Futures" cover it?) is answered by
+        this read (BX-PROBE-23): a refusal raises, and is never an empty result.
+
+        Raises:
+            ExchangeReadError: the COIN-M host is not configured, a call was refused or failed, or
+                an answer is not the array of rows described in ``parse_coin_m``.
+        """
+        orders_payload = await self._get(COIN_M_OPEN_ORDERS)
+        positions_payload = await self._get(COIN_M_POSITION_RISK)
+        ctx = self._context()
+        return self._parsed_with(
+            OP_COIN_M_HOLDINGS,
+            ctx,
+            lambda: parse_coin_m_holdings(positions_payload, orders_payload, ctx),
+        )
+
     # -- state that needs no request -----------------------------------------------------------
 
     def clock_estimate(self) -> OffsetEstimate:
@@ -468,7 +595,10 @@ class BinanceAdapter:
         return self._estimator.estimate()
 
     def budget_snapshots(self) -> Mapping[HostKind, BudgetSnapshot]:
-        """The weight budget of each host. No request."""
+        """The weight budget of each host. No request.
+
+        ``COIN_M`` and ``FUTURES`` show the same snapshot: they are one pool.
+        """
         return {host: budget.snapshot() for host, budget in self._budgets.items()}
 
     def exchange_info_report(self) -> ExchangeInfoReport | None:
@@ -482,10 +612,10 @@ class BinanceAdapter:
     def diagnostics(self) -> ReadDiagnostics:
         """What the latest reads noticed, in the venue-neutral form of ``DiagnosticsSource``.
 
-        The unknown values of ``read_diagnostics`` (BX-DC-18) and the age, the skipped symbols of
-        the last listing (``exchange_info_report``) in one value that ``ctl`` and the preflight can
-        read through the Protocol, so that a stale listing or a changed API is shown to the person
-        who runs the command (review finding F5). No request.
+        The unknown values of ``read_diagnostics`` (BX-DC-18), the stamp age and the skipped symbols
+        of the last listing (``exchange_info_report``) and the book rows that were left out, in one
+        value that ``ctl`` and the preflight can read through the Protocol, so that a changed API
+        is shown to the person who runs the command (review finding F5). No request.
         """
         report = self._info_report
         return ReadDiagnostics(
@@ -496,6 +626,7 @@ class BinanceAdapter:
                 for operation, items in sorted(self._diagnostics.items())
                 for item in items
             ),
+            skipped_book_rows=self._skipped_book_rows,
         )
 
     # -- internals ---------------------------------------------------------------------------
@@ -507,13 +638,31 @@ class BinanceAdapter:
             )
 
     async def _get(
-        self, endpoint: ReadEndpoint, params: tuple[tuple[str, str], ...] = ()
+        self,
+        endpoint: ReadEndpoint,
+        params: tuple[tuple[str, str], ...] = (),
+        *,
+        via: HttpSession | None = None,
     ) -> object:
         self._require_open(endpoint.name)
-        return await self._client.get(endpoint, params)
+        return await self._client.get(endpoint, params, via=via)
 
-    async def _raw_server_time(self) -> int:
-        return await self.server_time_ms()
+    async def _read_server_time(self, session: HttpSession | None) -> int:
+        payload = await self._get(SERVER_TIME, via=session)
+        return self._parse(OP_SERVER_TIME, lambda: parse_server_time(payload))
+
+    def _open_probe_session(self) -> HttpSession | None:
+        """A session to the futures host for the clock probes, or None if the transport has none.
+
+        None is not an error: the probes then use one connection each, which is slower and
+        sound. A refused origin is left to the first probe, which is refused the same way.
+        """
+        if not isinstance(self._transport, SessionTransport):
+            return None
+        try:
+            return self._transport.open_session(self._settings.futures_origin)
+        except RequestRefusedError:
+            return None
 
     @staticmethod
     def _symbol_params(symbol: str | None) -> tuple[tuple[str, str], ...]:

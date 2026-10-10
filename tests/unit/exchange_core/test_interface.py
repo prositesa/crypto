@@ -57,6 +57,7 @@ def test_the_methods_cover_the_read_list_of_the_task() -> None:
         "server_time_ms",  # server time (raw feed of the estimator)
         "server_time_offset",  # EXECUTION 10 session group
         "exchange_info",
+        "book_tickers",  # the live side of the listing cross-check
         "account_snapshot",
         "balances",
         "positions",
@@ -64,6 +65,7 @@ def test_the_methods_cover_the_read_list_of_the_task() -> None:
         "account_config",
         "symbol_config",
         "api_permissions",
+        "api_trading_status",  # BX-DC-13: the lock of the exchange (BX-ACC-10)
     }
     assert expected <= set(READ_METHODS)
     assert {"connect", "close"} <= set(READ_METHODS)
@@ -90,6 +92,7 @@ def test_every_read_returns_data_end_to_end() -> None:
         assert adapter.connected
         info = await adapter.exchange_info()
         assert info.spec("BTCUSDT") is not None
+        assert [row.symbol for row in (await adapter.book_tickers()).rows] == ["BTCUSDT"]
         snapshot = await adapter.account_snapshot()
         assert snapshot.balances[0].asset == "USDT"
         assert (await adapter.balances())[0].asset == "USDT"
@@ -98,6 +101,7 @@ def test_every_read_returns_data_end_to_end() -> None:
         assert (await adapter.symbol_config("BTCUSDT"))[0].leverage == 3
         assert (await adapter.symbol_config("NOPEUSDT")) == ()
         assert (await adapter.api_permissions()).withdrawal_disabled
+        assert not (await adapter.api_trading_status()).blocking()
         await adapter.close()
         assert not adapter.connected
 
@@ -105,6 +109,7 @@ def test_every_read_returns_data_end_to_end() -> None:
     assert adapter.calls == [
         "connect",
         "exchange_info",
+        "book_tickers",
         "account_snapshot",
         "balances",
         "positions",
@@ -112,6 +117,7 @@ def test_every_read_returns_data_end_to_end() -> None:
         "symbol_config",
         "symbol_config",
         "api_permissions",
+        "api_trading_status",
         "close",
     ]
 
@@ -181,6 +187,7 @@ def test_the_read_only_view_is_itself_an_exchange_adapter_and_delegates() -> Non
         assert (await view.account_config()).is_single_asset
         assert (await view.symbol_config())[0].symbol == "BTCUSDT"
         assert (await view.api_permissions()).trading_scope_clean
+        assert (await view.api_trading_status("ETHUSDT")).indicators[0].scope == "ETHUSDT"
         assert (await view.server_time_offset()).samples_usable == 8
         assert isinstance(await view.server_time_ms(), int)
         await view.close()

@@ -18,6 +18,11 @@ How much of each answer binance.md documents, because the parser's strictness fo
 * ``commissionRate``: only the endpoint and its weight are documented (BX-ACC-11, NOT DOCUMENTED
   for the keys); ``symbol``, ``makerCommissionRate`` and ``takerCommissionRate`` are required and
   everything else is ignored.
+* ``apiTradingStatus``: the official page documents the whole shape (BX-ACC-10; the URL is in the
+  comment of its row in ``endpoints``). ``indicators`` must be an object and each of its values an
+  array of entries; an entry needs ``indicator``, ``isLocked`` (a JSON boolean) and
+  ``plannedRecoverTime`` (a whole number of milliseconds, 0 meaning none), because the verdict
+  rests on those two and a missing one is not "no lock". No value is seen from a real account.
 
 ``canWithdraw`` is parsed because the answer has it, and it is carried as
 ``AccountConfig.can_withdraw`` with the model's warning: it is an ACCOUNT flag of unknown meaning,
@@ -34,6 +39,7 @@ from trader.adapters.binance.parsing import (
     as_array,
     as_flag,
     as_object,
+    non_zero_or_none,
     optional,
     required,
     strict_flag,
@@ -43,11 +49,13 @@ from trader_domain.exchange_models import (
     AccountConfig,
     AccountSnapshot,
     ApiRestrictions,
+    ApiTradingStatus,
     Balance,
     MarginType,
     Position,
     PositionSide,
     SymbolConfig,
+    TradingIndicator,
 )
 
 _UNLIMITED_TEXT: Final = "inf"
@@ -229,6 +237,55 @@ def parse_symbol_configs(raw: object, ctx: ParseContext) -> tuple[SymbolConfig, 
     return configs
 
 
+def _indicator_entry(row: object, scope: str, where: str) -> TradingIndicator:
+    obj = as_object(row, where)
+    locked = required(obj, "isLocked")
+    if not isinstance(locked, bool):
+        raise ParseFailure(f"{where}.isLocked", "not_a_boolean")
+    return validated(
+        TradingIndicator,
+        {
+            "scope": scope,
+            "indicator": required(obj, "indicator"),
+            "is_locked": locked,
+            "planned_recover_time_ms": non_zero_or_none(required(obj, "plannedRecoverTime")),
+            "value": optional(obj, "value"),
+            "trigger_value": optional(obj, "triggerValue"),
+        },
+        where,
+    )
+
+
+def parse_api_trading_status(raw: object, ctx: ParseContext) -> ApiTradingStatus:
+    """``GET /fapi/v1/apiTradingStatus`` (BX-ACC-10): every entry of every scope, flattened.
+
+    The ``indicators`` object maps a symbol (or ``ACCOUNT``) to an array of entries; the result
+    lists them in the order the answer had them, each with its scope. An empty object is a valid
+    answer ("no indicator"). A location in a failure is an index, never a key of the answer: the
+    keys are exchange text.
+
+    Raises:
+        ParseFailure: the answer is not an object with an ``indicators`` object of arrays of valid
+            entries (``isLocked`` and ``plannedRecoverTime`` are required, see the module text).
+    """
+    obj = as_object(raw, "apiTradingStatus")
+    scopes = as_object(required(obj, "indicators"), "indicators")
+    indicators = tuple(
+        _indicator_entry(entry, scope, f"indicators[{scope_index}][{entry_index}]")
+        for scope_index, (scope, entries) in enumerate(scopes.items())
+        for entry_index, entry in enumerate(as_array(entries, f"indicators[{scope_index}]"))
+    )
+    return validated(
+        ApiTradingStatus,
+        {
+            "indicators": indicators,
+            "update_time_ms": optional(obj, "updateTime"),
+            "as_of_utc_ns": ctx.as_of_utc_ns,
+        },
+        "apiTradingStatus",
+    )
+
+
 def parse_position_mode(raw: object) -> PositionMode:
     """``GET /fapi/v1/positionSide/dual`` (BX-ACC-01): ``dualSidePosition`` true is hedge mode.
 
@@ -301,6 +358,7 @@ def parse_api_restrictions(raw: object) -> ApiRestrictions:
             "enable_margin": strict_flag(obj, "enableMargin"),
             "enable_spot_and_margin_trading": strict_flag(obj, "enableSpotAndMarginTrading"),
             "enable_vanilla_options": strict_flag(obj, "enableVanillaOptions"),
+            "enable_fix_api_trade": strict_flag(obj, "enableFixApiTrade"),
             "enable_portfolio_margin_trading": strict_flag(obj, "enablePortfolioMarginTrading"),
         },
         "apiRestrictions",

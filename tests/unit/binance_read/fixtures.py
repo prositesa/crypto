@@ -40,6 +40,7 @@ SYNTHETIC_TIME_MS: Final = 1_791_504_000_000
 DOCUMENTED_WEIGHTS: Final = {
     "/fapi/v1/time": (1, 1),
     "/fapi/v1/exchangeInfo": (1, 1),
+    "/fapi/v1/ticker/bookTicker": (2, 5),
     "/fapi/v3/account": (5, 5),
     "/fapi/v3/balance": (5, 5),
     "/fapi/v3/positionRisk": (5, 5),
@@ -47,10 +48,13 @@ DOCUMENTED_WEIGHTS: Final = {
     "/fapi/v1/openAlgoOrders": (1, 40),
     "/fapi/v1/accountConfig": (5, 5),
     "/fapi/v1/symbolConfig": (5, 5),
+    "/fapi/v1/apiTradingStatus": (1, 10),
     "/fapi/v1/positionSide/dual": (30, 30),
     "/fapi/v1/multiAssetsMargin": (30, 30),
     "/fapi/v1/commissionRate": (20, 20),
     "/sapi/v1/account/apiRestrictions": (1, 1),
+    "/dapi/v1/positionRisk": (5, 5),  # MEASURED 2026-10-10; the connector's docstring says 1
+    "/dapi/v1/openOrders": (1, 40),
 }
 """path -> (weight with a symbol, weight without one)."""
 
@@ -160,6 +164,34 @@ def exchange_info_body(*symbols: dict[str, Any], **overrides: Any) -> dict[str, 
     }
     body.update(overrides)
     return body
+
+
+# --- bookTicker (shape from the official OpenAPI schema, values SYNTHETIC) ----------------------
+
+
+def book_ticker_row(symbol: str = "ABCUSDT", **overrides: Any) -> dict[str, Any]:
+    """One row of ``GET /fapi/v1/ticker/bookTicker`` without a symbol (BX section 4.2).
+
+    The keys and types are those of the schema of Binance's own OpenAPI file for the USD-M futures
+    REST API (``symbol``, ``bidPrice``, ``bidQty``, ``askPrice``, ``askQty`` as decimal strings,
+    ``time`` as an integer in ms). The values are SYNTHETIC round numbers.
+    """
+    row: dict[str, Any] = {
+        "symbol": symbol,
+        "bidPrice": "100.10",
+        "bidQty": "4.310",
+        "askPrice": "100.20",
+        "askQty": "9.000",
+        "time": SYNTHETIC_TIME_MS,
+    }
+    row.update(overrides)
+    return row
+
+
+def book_ticker_body(*symbols: str, **overrides: Any) -> list[dict[str, Any]]:
+    """The answer without a symbol: an array, one row per symbol (default: the two of the fakes)."""
+    names = symbols or ("ABCUSDT", "XYZUSDT")
+    return [book_ticker_row(name, **overrides) for name in names]
 
 
 # --- account (SYNTHETIC) ------------------------------------------------------------------------
@@ -372,6 +404,120 @@ def commission_body(symbol: str = "ABCUSDT", **overrides: Any) -> dict[str, Any]
     }
     body.update(overrides)
     return body
+
+
+def trading_indicator(indicator: str = "UFR", **overrides: Any) -> dict[str, Any]:
+    """One entry of ``apiTradingStatus.indicators``, not locked, no recovery planned.
+
+    SYNTHETIC, with the keys and types of the official page (``indicator`` text, ``value`` and
+    ``triggerValue`` numbers, ``plannedRecoverTime`` an integer in ms, ``isLocked`` a boolean).
+    That the exchange writes 0 for "no recovery planned" is an assumption (the page gives only
+    the locked example); the parser treats 0 and null alike.
+    """
+    entry: dict[str, Any] = {
+        "indicator": indicator,
+        "value": 0.05,
+        "triggerValue": 0.995,
+        "plannedRecoverTime": 0,
+        "isLocked": False,
+    }
+    entry.update(overrides)
+    return entry
+
+
+def trading_status_body(
+    indicators: dict[str, list[dict[str, Any]]] | None = None, **overrides: Any
+) -> dict[str, Any]:
+    """``GET /fapi/v1/apiTradingStatus``: an account with no restriction by default.
+
+    The default is one unlocked entry for a symbol and one for ``ACCOUNT`` (the page's example has
+    both kinds of key). Numbers are Python floats and ints here: they are written as JSON numbers
+    and read back as ``Decimal`` (``decode_json``), like every answer of the exchange.
+    """
+    body: dict[str, Any] = {
+        "indicators": {
+            "ABCUSDT": [trading_indicator("UFR")],
+            "ACCOUNT": [trading_indicator("TMV", value=0, triggerValue=1)],
+        }
+        if indicators is None
+        else indicators,
+        "updateTime": SYNTHETIC_TIME_MS,
+    }
+    body.update(overrides)
+    return body
+
+
+# --- COIN-M (SYNTHETIC; keys after the official connector models, values hand-typed) ------------
+
+
+def coin_m_position_row(
+    symbol: str = "BTCUSD_PERP", amount: Any = "0", side: Any = "BOTH", **overrides: Any
+) -> dict[str, Any]:
+    """One row of ``GET /dapi/v1/positionRisk`` (BX-ACC-01): flat by default.
+
+    The keys are those of Binance's own connector model for the answer (``symbol``, ``positionAmt``,
+    ``entryPrice``, ``breakEvenPrice``, ``markPrice``, ``unRealizedProfit``, ``liquidationPrice``,
+    ``leverage``, ``maxQty``, ``marginType``, ``isolatedMargin``, ``isAutoAddMargin``,
+    ``positionSide``, ``updateTime``); every value is text there, as here. The numbers are
+    SYNTHETIC round values.
+    """
+    row: dict[str, Any] = {
+        "symbol": symbol,
+        "positionAmt": amount,
+        "entryPrice": "0.0",
+        "breakEvenPrice": "0.0",
+        "markPrice": "100.00000000",
+        "unRealizedProfit": "0.00000000",
+        "liquidationPrice": "0",
+        "leverage": "5",
+        "maxQty": "1000",
+        "marginType": "cross",
+        "isolatedMargin": "0.00000000",
+        "isAutoAddMargin": "false",
+        "positionSide": side,
+        "updateTime": SYNTHETIC_TIME_MS,
+    }
+    row.update(overrides)
+    return row
+
+
+def coin_m_order_row(
+    symbol: str = "BTCUSD_PERP", order_id: int = 3001, **overrides: Any
+) -> dict[str, Any]:
+    """One row of ``GET /dapi/v1/openOrders`` (BX-ACC-01): a resting limit order.
+
+    The keys are those of Binance's own connector model (``orderId``, ``symbol``, ``pair``,
+    ``status``, ``side``, ``positionSide``, ``type``, ``origQty``, ``executedQty``, ...); the
+    values are SYNTHETIC.
+    """
+    row: dict[str, Any] = {
+        "orderId": order_id,
+        "symbol": symbol,
+        "pair": symbol.partition("_")[0],
+        "status": "NEW",
+        "clientOrderId": f"SYNTHETIC{order_id:010d}",
+        "price": "90.5",
+        "avgPrice": "0.0",
+        "origQty": "1",
+        "executedQty": "0",
+        "cumBase": "0",
+        "timeInForce": "GTC",
+        "type": "LIMIT",
+        "origType": "LIMIT",
+        "side": "BUY",
+        "positionSide": "BOTH",
+        "reduceOnly": False,
+        "closePosition": False,
+        "stopPrice": "0",
+        "workingType": "CONTRACT_PRICE",
+        "priceProtect": False,
+        "priceMatch": "NONE",
+        "selfTradePreventionMode": "EXPIRE_MAKER",
+        "time": SYNTHETIC_TIME_MS,
+        "updateTime": SYNTHETIC_TIME_MS + 5,
+    }
+    row.update(overrides)
+    return row
 
 
 def restrictions_body(**overrides: Any) -> dict[str, Any]:

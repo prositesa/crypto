@@ -1,3 +1,5 @@
+> **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in this file that conflicts with it, or adds a product rule beyond it, is VOID. See `docs/spec/RULES-PRECEDENCE.md`.
+
 # User decisions and context (2026-10-08)
 
 Source: the user's chat answers. This file is binding input for the architecture documents. "Start over" was requested after the earlier project (a 12-phase deterministic-core design) was deleted on 2026-10-08; nothing from it exists on disk, so §46 items 2-5 ("preserve existing ...") have nothing to preserve and the Order State Machine, Reconciliation and Risk Engine are designed again here, small and lean.
@@ -16,7 +18,7 @@ Source: the user's chat answers. This file is binding input for the architecture
 
 ## Carried over from the earlier (deleted) project, to be re-confirmed in the docs unless the user contradicts
 
-- Binance account: the user chose their existing main account; no manual trading on the traded symbols while the system runs; account must be One-way, single-asset, ISOLATED margin; separate read-only and trade-enabled API keys, no withdrawal permission; keys never pasted in chat, files or repositories.
+- Binance account: the user chose their existing main account; no manual trading on the traded symbols while the system runs; account must be One-way, single-asset (the ISOLATED margin requirement is VOID, 2026-10-10: the program sets margin type itself, readme-answers "ISOLATED requirement"); separate read-only and trade-enabled API keys, no withdrawal permission; keys never pasted in chat, files or repositories.
 - Kill switch: cancel entry orders, keep protective orders, close only positions that cannot be verified as protected.
 - Risk-limit definitions accepted; the user supplies the numeric limits (max risk per trade, daily and weekly loss, drawdown, leverage, notional) before any PAPER-to-SHADOW promotion; no default numbers for LIVE.
 - Configuration changes: tighten = one confirmation; loosen = second confirmation with a second factor.

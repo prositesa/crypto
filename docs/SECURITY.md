@@ -383,6 +383,7 @@ SC-14.2 Keys (class H, AI reach NEVER; each default is "proposed default - to be
 |---|---|
 | `sec.isolation.level` | L1; sufficient for GO LIVE (USER DEPARTURE 2026-10-09, RD-Q-17/18/19 resolution); L2 or L3 only if the user sets it |
 | `sec.keycheck.interval_min` | 60 |
+| `sec.exchange_key.model` | SINGLE_KEY_FULL_TRADING (values SEPARATE_READ_TRADE, SINGLE_KEY_FUTURES, SINGLE_KEY_FULL_TRADING; USER DEPARTURE 2026-10-10 from SC-D03, answer "Key model 2026-10-10"; an unknown value refuses to load; withdrawals, internal transfer and portfolio margin stay FAIL under every value) |
 | `sec.gov.loosen_min_interval_s` | 3600 |
 | `sec.gov.loosen_effect_delay_s` | 1800 (must stay above `episode.decision_ttl_s` and the confirmation round trip; calibrate against measured ENTRY cycle duration) |
 | `sec.gov.confirm_policy` | WHEN_AVAILABLE (values WHEN_AVAILABLE, ALWAYS, OFF) |
@@ -528,6 +529,7 @@ Source: `spec/readme-answers.md` (the user's answers of 2026-10-09). Every chang
 | Review DA-10 (2026-10-09) | SC-D10, 14.2 (`stepup_validity_s`), open conflict SC-C2 | The TOTP seed is removed from the decoy probe; the reuse of `runtime.dash.stepup_validity_s` for the typed confirmation is declared; the SC-C2 question is asked in English (README RD-Q-56) |
 | RD-Q-53 (ANSWERED 2026-10-09, Step 1b closing answers: accepted) | The exchange behaviours that stay UNPROVEN without a demo account are printed in the GO LIVE package; the recorded-answer rule for BX-PROBE-14 and BX-PROBE-15 and the refusal of GO LIVE without a recorded or waived `apiRestrictions` check (SC-T13) stand unchanged; the software live lock stands | 7.2 (new package line 7), SC-X09, SC-RV-02, open conflict SC-C5 |
 | Step 1b close-out D1 and D2 (ANSWERED 2026-10-09: the PyPI index read ratified; release-age cooldown of 3 days) | The cooldown, its files and tests, the ratified exception and the rule for a non-PyPI binary are recorded; no pin is named in this document, so PIN MOVED 2026-10-09 per D2 changes nothing else here (the moved pins are in DEPLOYMENT_DESKTOP section 2 and `docs/evidence/step-1b/pin-moves.md`) | 11 (new row "Release age") |
+| Key model 2026-10-10 (USER DEPARTURE from SC-D03; `spec/readme-answers.md`, "Binance key model") | One Binance key keeps all its trading permissions (Reading, Futures, Spot and Margin trading, Margin, Universal Transfer) instead of a read key and a trade key. The class H key `sec.exchange_key.model` is SEPARATE_READ_TRADE, SINGLE_KEY_FUTURES or SINGLE_KEY_FULL_TRADING (the default; an unknown value refuses to load). Withdrawals, internal transfer and portfolio margin stay FAIL under every model (M§56) and the software live lock (RD-Q-03) still refuses every order. The preflight WARNs on each held permission and always on `BX-DC-14.key_model`: any process that can read the Vault can place orders at the exchange once an order path exists | SC-D03 (1), (2), section 4 (key row) and section 5 (L0 row) describe the original design, SEPARATE_READ_TRADE; none is rewritten |
 
 Open conflicts left for the lead architect and the user (design decisions the answers do not settle; nothing here was decided):
 

@@ -24,6 +24,7 @@ from trader.config.vocab import (
     ProviderId,
     Rung,
 )
+from trader_domain.key_model import ExchangeKeyModel
 
 
 @pytest.fixture(scope="module")
@@ -35,6 +36,11 @@ def settings() -> Settings:
 USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
     # RD-Q-17/18/19 resolution: GO LIVE at the lowest level, L1
     "sec.isolation.level": (IsolationLevel.L1, "RD-Q-17/18/19 resolution, SC-14.2"),
+    # "Key model 2026-10-10": ONE key that keeps all its trading permissions (departure from SC-D03)
+    "sec.exchange_key.model": (
+        ExchangeKeyModel.SINGLE_KEY_FULL_TRADING,
+        "Key model 2026-10-10 (spec/readme-answers.md), SC-D03",
+    ),
     # RD-Q-14: hold under exchange-side protection
     "ai_outage.position_policy": (PositionPolicy.HOLD_PROTECTED, "RD-Q-14"),
     "ai_outage.flatten_after_s": (14_400, "AI_AGENT.md (used only with FLATTEN_AFTER)"),
@@ -100,7 +106,7 @@ EXCHANGE_READ_DEFAULTS: Mapping[str, object] = {
     "exec.recv_window_ms": 5000,  # EXECUTION section 13, BX-CFG-02
     "rate.ip_weight_fraction": 0.5,  # EXECUTION section 13, BX-CFG-14
     "rate.order_fraction": 0.5,  # EXECUTION section 13, BX-CFG-14
-    "time.offset_alarm_ms": 300,  # BX-CFG-03
+    "time.offset_alarm_ms": 500,  # BX-CFG-03, amended from the proposed 300 on 2026-10-10
     "time.resync_interval_s": 300,  # BX-CFG-03
 }
 

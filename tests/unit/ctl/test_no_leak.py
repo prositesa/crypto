@@ -42,10 +42,28 @@ def test_an_exception_text_carrying_the_secret_is_not_printed(
 ) -> None:
     secret = canary("KEYID")
     wiring = clean_wiring(secret)
-    for operation in ("connect", "balances", "positions", "open_orders", "api_permissions"):
+    for operation in (
+        "connect",
+        "balances",
+        "positions",
+        "open_orders",
+        "api_trading_status",
+        "api_permissions",
+    ):
         wiring.adapter.errors[operation] = ValueError(f"cannot read {operation} for {secret}")
     output = _run_all(wiring, secret, caplog)
     assert "ValueError" in output
+
+
+def test_an_exception_text_from_the_trading_status_read_alone_is_not_printed(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    secret = canary("KEYID")
+    wiring = clean_wiring(secret)
+    wiring.adapter.errors["api_trading_status"] = ValueError(f"cannot read it for {secret}")
+    output = _run_all(wiring, secret, caplog)
+    assert "ValueError" in output
+    assert "BX-DC-13.api_trading_status" in output
 
 
 def test_a_wiring_that_cannot_build_the_adapter_does_not_print_the_secret(

@@ -241,6 +241,10 @@ PHASE_2_GRANTS: tuple[Grant, ...] = (
         "src/trader/admin/ctl/real_wiring.py", "SCOPE-URL", "literal 'https://api.binance.com'",
         f"{_PHASE_2}; BX-SEC-05", "the host of apiRestrictions (composition root only)",
     ),
+    Grant(
+        "src/trader/admin/ctl/real_wiring.py", "SCOPE-URL", "literal 'https://dapi.binance.com'",
+        f"{_PHASE_2}; BX-ACC-01, BX-DC-13", "the COIN-M host of the flat read (composition root)",
+    ),
 )  # fmt: skip
 
 # Packages whose docstring names Phase 2 as the owner and that may therefore hold code now.

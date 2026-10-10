@@ -1,3 +1,5 @@
+> **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in this file that conflicts with it, or adds a product rule beyond it, is VOID. See `docs/spec/RULES-PRECEDENCE.md`.
+
 # User answers to the README open questions (RD-Q-nn)
 
 Date: 2026-10-09. Source: the user's answers in chat. Rows not listed here are still open; "accept defaults" has NOT been given. The user asked that questions be asked in English from this point on.
@@ -66,3 +68,29 @@ Unchanged by the user and still in force: the software live lock until the build
 | Commit | Commit the Phase 2 work locally | YES | Local only |
 | G4 | 48-hour stream soak (no stream code in Phase 2 scope) | Moved to Phase 3 | Recorded as a plan change to the Phase 2 exit gates |
 | Phase 3 | Start now or wait | WAIT for the user's real read-only check (BX-PROBE-14/15) first | The user runs the key steps from docs/evidence/phase-2/report.md section 6 |
+
+## Binance key model, 2026-10-10
+
+| ID | Question | Answer | Note |
+|---|---|---|---|
+| Key model | Separate READ key and TRADE key (SECURITY SC-D03) or one key | ONE key carrying Futures only. The user removes Spot and Margin trading, Margin and Universal Transfer at Binance; Enable Reading and Enable Futures stay on; withdrawals and internal/universal transfer stay off | RECORDED DEPARTURE from SC-D03 (two keys). Consequence to print: any process that can read the Vault can place futures orders at the exchange once an order path exists (Phase 5); the live lock of RD-Q-03 stays. The preflight accepts Futures ON under this model and still FAILS on spot/margin/portfolio trading, withdrawals and transfers; a WARN line states the consequence. The Phase 2 first real run found the key with Futures, Spot and Margin trading, Margin and Universal Transfer ON; the user is removing the last three |
+| Real run 2026-10-10 | BX-PROBE-14 / 15 | ANSWERED by the user's own run: Ed25519 accepted on the futures host (signed read answered); apiRestrictions callable on the spot host. Account: one-way, single-asset, no positions/orders, margin CROSSED on BTCUSDT/ETHUSDT (user to switch to ISOLATED), clock offset -485 ms (PC ahead), uncertainty 173 ms | Clock still in alarm: Windows slews sub-second offsets; re-measure |
+| Key model (supersedes the row above, same day) | One key, which permissions | User (Arabic): "no; the key is meant for everything: you are the trader and I gave you the permissions to use everything" | The user wants the key to keep ALL its trading permissions (Reading, Futures, Spot and Margin trading, Margin, Universal Transfer). RECORDED DEPARTURE from SECURITY SC-D03 (two keys, read-only first) and from the "Futures only" row above. The assistant never holds or uses this key; the permissions belong to the PROGRAM, whose private key sits in the Vault on the user's PC. Kept regardless (M§56, not changed by the user): withdrawals OFF, internal transfer OFF, portfolio margin OFF. Preflight: Spot/Margin trading, Margin, Universal Transfer and Futures become WARN under this model (never silent PASS) with the plain consequence; withdrawals, internal transfer and portfolio margin remain FAIL. The software live lock of RD-Q-03 still refuses every order |
+
+## Trading scope, 2026-10-10
+
+| ID | Decision | Note |
+|---|---|---|
+| Scope | Trading ONLY on Binance futures: no spot trading and no margin trading. Spot market data may still be READ as context (M§12, for example basis and dominance); it is never traded | A restriction of M§18 (which lists SPOT); the Spot/Margin permissions on the key are therefore unused capabilities |
+| Symbol choice | The AI/opportunity engine chooses the symbols and where the opportunities are across the whole eligible futures universe; the user does not pick a list (M§15) | Eligibility comes from M§15 ranking (liquidity, execution quality, volatility), M§55 fail-safe and M§10 exchange restrictions; no separate user-facing eligibility rule |
+| Contract types | "All types of pairs" (user, Arabic). Exact meaning asked on 2026-10-10 | See the next row once answered |
+| Contract types (answer) | ALL four on Binance futures: (1) crypto perpetuals USDT- and USDC-margined, (2) quarterly delivery contracts, (3) TradFi perpetuals (equities, commodities, FX), (4) COIN-M (coin-margined) | Consequences, to be handled in the phases that own them (no new document): the instrument model carries contract type, margin currency and expiry; Phase 2 follow-up: a COIN-M READ side (separate endpoints, shared position mode and rate-limit pools; the preflight item coinm_flat becomes a real check); Phase 3: market data for all four families; Phase 4: risk engine aware of coin-margined PnL, quarterly expiry and settlement, TradFi trading hours and weekend behaviour; Phase 5: order paths per family. Whether one Binance API key covers COIN-M with the same Futures permission is REQUIRES_VERIFICATION |
+
+## The system decides account setup, leverage, currency and symbols, 2026-10-10
+
+| ID | Decision | Note |
+|---|---|---|
+| Account setup | The PROGRAM, not the user, sets the margin type and the leverage per symbol and chooses the margin currency and the pairs (user, Arabic: "you decide the leverage, the currency, everything") | Consistent with M§15 (AI finds opportunities), M§25 (dynamic risk inputs). The user does no manual Binance setup except funding the futures wallet |
+| Bounds | The program decides INSIDE the hard limits of M§25 (maximum leverage, position size, exposure, daily loss, drawdown), which the Risk Engine enforces and the AI cannot change (M§10, M§38). Starting numeric values are proposed by the assistant at Phase 4 (paper only) and shown on the M§77 confirmation before real money | RULES-PRECEDENCE resolved item 2 |
+| ISOLATED requirement | The requirement "margin type must be ISOLATED on every symbol" came from the deleted project and the architecture documents; it is an addition beyond the master prompt and is therefore VOID. The preflight item BX-DC-13.margin_type becomes informational: CROSSED is reported, not a FAIL. Which margin type is used per trade is a Risk Engine decision (Phase 4) executed at order time (Phase 5) | Phase 2 has no setting-write code by scope law: the writes for margin type and leverage (POST marginType / leverage) are built in Phase 5 with guards (only when flat on that symbol, read back and verified, within the maximum leverage, audited) |
+| Funding | The futures wallet balance is 0 at the user's first real run; nothing can trade until the user funds it. The user funds it; the program does not move money between wallets | Withdrawals stay disabled (M§56) |

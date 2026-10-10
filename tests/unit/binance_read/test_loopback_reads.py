@@ -58,7 +58,7 @@ def test_connect_measures_the_clock_offset_once_when_asked() -> None:
         adapter = rig.adapter(sync_clock_on_connect=True)
         await adapter.connect()
         probes = len(rig.futures.requests_for("/fapi/v1/time"))
-        assert probes == 3  # SAMPLES_PER_ROUND
+        assert probes == 1 + 3  # one warm-up that is never a sample, then SAMPLES_PER_ROUND
         estimate = adapter.clock_estimate()
         assert estimate.usable_for_signing
         await adapter.connect()  # idempotent: no second round
@@ -113,6 +113,7 @@ def test_every_signed_read_carries_a_valid_signature_and_the_key_header() -> Non
         await adapter.open_orders()
         await adapter.account_config()
         await adapter.symbol_config()
+        await adapter.api_trading_status()
         await adapter.position_mode()
         await adapter.multi_assets_mode()
         await adapter.commission_rate("ABCUSDT")
@@ -222,13 +223,13 @@ def test_the_budget_tracks_the_weight_the_fake_counted() -> None:
 
     async def scenario(rig: LoopbackRig) -> None:
         adapter = rig.adapter()
-        await adapter.server_time_offset()  # 3 x time
+        await adapter.server_time_offset()  # warm-up + 3 x time
         await adapter.account_snapshot()  # 5
         await adapter.open_orders()  # 40 + 40
         await adapter.open_orders("ABCUSDT")  # 1 + 1
         await adapter.position_mode()  # 30
         snapshot = adapter.budget_snapshots()[HostKind.FUTURES]
-        assert rig.futures.used_weight == 3 + 5 + 80 + 2 + 30
+        assert rig.futures.used_weight == (1 + 3) + 5 + 80 + 2 + 30
         assert snapshot.observed_used == rig.futures.used_weight
         assert snapshot.own_in_window == rig.futures.used_weight
         assert snapshot.missing_weight_headers == 0
@@ -248,6 +249,7 @@ def test_a_signed_read_without_an_offset_sends_nothing(path: str) -> None:
         "working_algo_orders": "open_orders",
         "account_config": "account_config",
         "symbol_config": "symbol_config",
+        "api_trading_status": "api_trading_status",
         "position_mode": "position_mode",
         "multi_assets_mode": "multi_assets_mode",
         "commission_rate": "commission_rate",

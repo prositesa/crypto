@@ -1,11 +1,13 @@
 """Review finding F5: what an adapter's reads noticed reaches the person who runs the command.
 
-The adapter keeps three things that nothing used to read: how old the ``exchangeInfo`` listing was
-(the real answer of 2026-10-09 was 9.3 hours behind the exchange clock, public-probes.md probes 7
-and 8), which symbols it had to leave out, and which enumeration values it did not know (BX-DC-18).
-They travel as ``ReadDiagnostics`` (optional ``DiagnosticsSource`` protocol), are gathered into the
-facts, judged by ``check_ping_info`` and printed by both reports. Every case below can fail: a
-stale listing that passes silently, or a note that never reaches the console, breaks one.
+The adapter keeps four things that nothing used to read: the stamp inside the ``exchangeInfo``
+listing (a fixed value: 9.3 hours behind on 2026-10-09, public-probes.md probes 7 and 8, and 17.5
+hours on 2026-10-10), which symbols it had to leave out, which ``bookTicker`` rows it had to leave
+out, and which enumeration values it did not know (BX-DC-18). They travel as ``ReadDiagnostics``
+(optional ``DiagnosticsSource`` protocol), are gathered into the facts, named by ``check_ping_info``
+and printed by both reports. The stamp is printed as an OBSERVATION and judges nothing: the listing
+is judged against the live book (``test_listing_check.py``). Every case below can fail: a note that
+never reaches the console, or a stamp that decides a verdict again, breaks one.
 """
 
 import asyncio
@@ -16,23 +18,19 @@ from tests.unit.binance_read import fixtures
 from tests.unit.binance_read.rig import scripted_rig
 from tests.unit.binance_read.scripted import response
 from tests.unit.ctl.support import ScenarioAdapter, key_info, new_clock, sqlite_record
-from tests.unit.exchange_core.support import AS_OF_NS, make_instrument
+from tests.unit.exchange_core.support import AS_OF_NS, make_book, make_instrument
 from trader.adapters.base import DiagnosticsSource, ExchangeAdapter, ReadOnlyAdapterView
 from trader.adapters.base.interface import ReadDiagnostics, UnknownValue
 from trader.admin.ctl import render
-from trader.admin.ctl.exit_codes import EXIT_OK, exit_code_for
+from trader.admin.ctl.exit_codes import EXIT_OK, EXIT_UNVERIFIED, exit_code_for
 from trader.sys.preflight import StatusOptions, run_exchange_status, run_public_probe
-from trader.sys.preflight.checks import (
-    EXCHANGE_INFO_MAX_LAG_MS,
-    check_ping_info,
-    format_age,
-    unknown_value_texts,
-)
+from trader.sys.preflight.checks import check_ping_info, format_age, unknown_value_texts
 from trader.sys.preflight.facts import PublicFacts
 from trader.sys.preflight.gather import gather_exchange_facts, gather_public_facts
 from trader.sys.preflight.model import CheckStatus
 from trader_domain.clock import NS_PER_MS
 from trader_domain.exchange_models import ExchangeInfo
+from trader_domain.key_model import ExchangeKeyModel
 
 HOUR_MS = 3_600_000
 MINUTE_MS = 60_000
@@ -76,6 +74,7 @@ def _public_facts(adapter: ExchangeAdapter) -> PublicFacts:
 def test_diagnostics_are_empty_by_default_and_cannot_be_changed() -> None:
     nothing = ReadDiagnostics()
     assert (nothing.info_lag_ms, nothing.skipped_symbols, nothing.unknown_values) == (None, (), ())
+    assert nothing.skipped_book_rows == ()
     with pytest.raises(AttributeError):
         nothing.info_lag_ms = 1  # type: ignore[misc]
     with pytest.raises(AttributeError):
@@ -165,39 +164,24 @@ def test_format_age(milliseconds: int, text: str) -> None:
 
 def _facts(notes: ReadDiagnostics, *, symbols: bool = True) -> PublicFacts:
     info = ExchangeInfo(symbols=(make_instrument(),) if symbols else (), as_of_utc_ns=AS_OF_NS)
-    return PublicFacts(server_time_ms=1, offset=None, exchange_info=info, diagnostics=notes)
+    return PublicFacts(
+        server_time_ms=1,
+        offset=None,
+        exchange_info=info,
+        book_tickers=make_book("BTCUSDT"),
+        diagnostics=notes,
+    )
 
 
-def test_the_default_bound_is_four_refresh_periods_of_900_seconds() -> None:
-    assert EXCHANGE_INFO_MAX_LAG_MS == 4 * 900 * 1000  # BX-CFG-17 refresh_s, engineering factor
-
-
-@pytest.mark.parametrize("lag", [0, 1_000, EXCHANGE_INFO_MAX_LAG_MS])
-def test_a_listing_up_to_the_bound_passes(lag: int) -> None:
+@pytest.mark.parametrize(
+    "lag", [None, 0, 1_000, NINE_HOURS_MS, 33_538_500, 17 * HOUR_MS + 30 * MINUTE_MS]
+)
+def test_the_age_of_the_stamp_decides_nothing(lag: int | None) -> None:
+    """The stamp is fixed whatever the clock does; it was the cause of a false WARN for ever."""
     result = check_ping_info(_facts(ReadDiagnostics(info_lag_ms=lag)))
     assert result.status is CheckStatus.PASS
     assert "1 symbols, 1 in status TRADING" in result.observed
-
-
-@pytest.mark.parametrize("lag", [EXCHANGE_INFO_MAX_LAG_MS + 1, NINE_HOURS_MS, 33_538_500])
-def test_a_listing_older_than_the_bound_warns_and_says_how_old(lag: int) -> None:
-    result = check_ping_info(_facts(ReadDiagnostics(info_lag_ms=lag)))
-    assert result.status is CheckStatus.WARN
-    assert format_age(lag) in result.observed
-    assert "cached copy" in result.detail
-    assert "1 symbols, 1 in status TRADING" in result.observed  # the old text is kept
-
-
-def test_the_bound_is_a_parameter() -> None:
-    notes = ReadDiagnostics(info_lag_ms=2 * MINUTE_MS)
-    assert check_ping_info(_facts(notes)).status is CheckStatus.PASS
-    assert check_ping_info(_facts(notes), max_lag_ms=MINUTE_MS).status is CheckStatus.WARN
-
-
-def test_an_unknown_age_is_said_not_assumed_fresh() -> None:
-    result = check_ping_info(_facts(ReadDiagnostics()))
-    assert result.status is CheckStatus.PASS
-    assert "could not be determined" in result.detail
+    assert "cached copy" not in result.detail
 
 
 def test_skipped_symbols_and_unknown_values_are_named_without_changing_the_status() -> None:
@@ -244,42 +228,90 @@ def _ping_text(notes: ReadDiagnostics) -> str:
 
 
 def _status_text(adapter: ScenarioAdapter) -> str:
-    run = asyncio.run(run_exchange_status(adapter, adapter.clock, StatusOptions(), sqlite_record))
+    run = asyncio.run(
+        run_exchange_status(
+            adapter,
+            adapter.clock,
+            StatusOptions(),
+            sqlite_record,
+            ExchangeKeyModel.SEPARATE_READ_TRADE,
+        )
+    )
     return _flat("\n".join(render.status_report_lines(run, key_info("ZZ" + "k" * 62))))
 
 
-def test_the_ping_report_prints_the_age_the_skipped_symbols_and_the_unknown_values() -> None:
+def test_the_ping_report_prints_the_stamp_the_skipped_symbols_and_the_unknown_values() -> None:
     text = _ping_text(STALE)
     assert "READ NOTES (what this code did not understand)" in text
-    assert "listing age: 9.3 hours behind the exchange clock" in text
+    assert "listing stamp (exchangeInfo.serverTime): 9.3 hours behind the exchange clock" in text
+    assert "an observation only, not a freshness proof" in text
     assert "symbols left out of the listing: 1; not tradable here: OLDUSDT" in text
     assert "unknown enumeration values: 1; read as UNKNOWN, never as success" in text
     assert "exchange_info: symbols.status=HALF_OPEN" in text
-    assert "[WARN] PING.exchange_info" in text
+    # The stamp is old, the listing and the live book agree: PASS, as on 2026-10-10.
+    assert "[PASS] PING.exchange_info" in text
+    assert "[WARN] PING.exchange_info" not in text
+    assert "cached copy" not in text
 
 
 def test_a_quiet_ping_says_none_rather_than_nothing() -> None:
     text = _ping_text(ReadDiagnostics(info_lag_ms=1_000))
     assert "READ NOTES (what this code did not understand)" in text
-    assert "listing age: 1 second behind the exchange clock" in text
+    assert "listing stamp (exchangeInfo.serverTime): 1 second behind the exchange clock" in text
     assert "symbols left out of the listing: none" in text
+    assert "rows left out of the live book: none" in text
     assert "unknown enumeration values: none" in text
     assert "[PASS] PING.exchange_info" in text
 
 
-def test_a_ping_without_a_known_age_says_so() -> None:
-    assert "listing age: not determined" in _ping_text(ReadDiagnostics())
+def test_a_stamp_ahead_of_the_exchange_clock_is_said_to_be_ahead() -> None:
+    text = _ping_text(ReadDiagnostics(info_lag_ms=-2 * MINUTE_MS))
+    assert "listing stamp (exchangeInfo.serverTime): 2 minutes ahead of the exchange clock" in text
 
 
-def test_the_status_report_prints_the_unknown_values_and_no_listing_facts() -> None:
+def test_a_ping_without_a_known_stamp_age_says_so() -> None:
+    text = _ping_text(ReadDiagnostics())
+    assert "listing stamp (exchangeInfo.serverTime): not determined" in text
+    assert "listing age" not in text
+
+
+def test_the_old_wording_of_the_listing_age_is_gone() -> None:
+    text = _ping_text(STALE)
+    assert "listing age" not in text
+    assert "behind the exchange clock" in text  # the observation keeps its number
+
+
+def test_the_ping_report_prints_the_rows_left_out_of_the_live_book() -> None:
     notes = ReadDiagnostics(
-        unknown_values=(UnknownValue("positions", "positionRisk.positionSide", "NET"),)
+        skipped_book_rows=("BADUSDT (bookTicker.bid_price:missing)", "row 9 (x)")
+    )
+    text = _ping_text(notes)
+    assert (
+        "rows left out of the live book: 2; not used: BADUSDT (bookTicker.bid_price:missing)"
+        in text
+    )
+    assert "row 9 (x)" in text
+
+
+def test_the_ping_report_shows_the_size_of_the_live_book() -> None:
+    text = _ping_text(ReadDiagnostics())
+    assert "LIVE BOOK (best bid and ask of every symbol, public)" in text
+    assert "1 symbols with a live book row" in text
+
+
+def test_the_status_report_prints_the_unknown_values_and_the_listing_facts() -> None:
+    notes = ReadDiagnostics(
+        info_lag_ms=17 * HOUR_MS + 30 * MINUTE_MS,
+        unknown_values=(UnknownValue("positions", "positionRisk.positionSide", "NET"),),
     )
     text = _status_text(NotingAdapter(notes))
     assert "READ NOTES (what this code did not understand)" in text
     assert "positions: positionRisk.positionSide=NET" in text
-    assert "listing age" not in text  # the status run reads no listing
-    assert "symbols left out" not in text
+    # The status run reads the listing and the live book now (the same cross-check as the ping).
+    assert "listing stamp (exchangeInfo.serverTime): 17.5 hours behind the exchange clock" in text
+    assert "symbols left out of the listing: none" in text
+    assert "LIVE BOOK" in text
+    assert "[PASS] BX-FLT-01.listing_live" in text
 
 
 def test_a_clean_status_run_says_none() -> None:
@@ -318,43 +350,70 @@ def test_more_than_ten_unknown_values_are_cut_with_a_count() -> None:
 
 # --- the real adapter, end to end through the commands' read-only view ---------------------------
 
+INFO = "/fapi/v1/exchangeInfo"
+BOOK = "/fapi/v1/ticker/bookTicker"
 
-def test_a_stale_real_listing_warns_in_the_ping_and_the_exit_code_stays_zero() -> None:
-    """The reviewed case: serverTime of the listing nine hours behind, and PASS without a hint."""
+
+def _scripted_ping(
+    info_body: dict[str, object], book: object, *, book_status: int = 200
+) -> tuple[str, int]:
+    """The ping report and exit code over scripted answers of the REAL adapter."""
 
     async def scenario() -> tuple[str, int]:
         rig = scripted_rig(server_offset_ms=0)
-        host_ms = rig.clock.now_utc_ns() // NS_PER_MS
-        broken = fixtures.without_filter(
-            fixtures.symbol_entry("OLDUSDT", status="SETTLING"), "MIN_NOTIONAL"
-        )
-        odd = fixtures.symbol_entry("NEWUSDT", status="HALF_OPEN")
-        body = fixtures.exchange_info_body(
-            fixtures.symbol_entry("ABCUSDT"), broken, odd, serverTime=host_ms - NINE_HOURS_MS
-        )
-        rig.transport.on("/fapi/v1/exchangeInfo", response(body))
+        rig.transport.on(INFO, response(info_body))
+        rig.transport.on(BOOK, response(book, status=book_status))
         run = await run_public_probe(ReadOnlyAdapterView(rig.adapter(signed=False)), rig.clock)
         return "\n".join(render.ping_report_lines(run)), exit_code_for(run.report)
 
-    text, code = asyncio.run(scenario())
-    assert code == EXIT_OK  # a WARN is not a failure
-    assert "[WARN]    PING.exchange_info" in text
-    assert "listing age: 9.0 hours behind the exchange clock" in text
+    return asyncio.run(scenario())
+
+
+def _host_ms() -> int:
+    return scripted_rig().clock.now_utc_ns() // NS_PER_MS
+
+
+def test_a_stale_stamp_with_a_consistent_listing_passes_in_the_ping_and_says_what_it_saw() -> None:
+    """The case that used to be a WARN: serverTime nine hours behind, the content current."""
+    broken = fixtures.without_filter(
+        fixtures.symbol_entry("OLDUSDT", status="SETTLING"), "MIN_NOTIONAL"
+    )
+    odd = fixtures.symbol_entry("NEWUSDT", status="HALF_OPEN")
+    info = fixtures.exchange_info_body(
+        fixtures.symbol_entry("ABCUSDT"), broken, odd, serverTime=_host_ms() - NINE_HOURS_MS
+    )
+    text, code = _scripted_ping(info, fixtures.book_ticker_body("ABCUSDT", "ABCUSDT_260925"))
+    assert code == EXIT_OK
+    assert "[PASS]    PING.exchange_info" in text
+    assert "[WARN]" not in text
+    assert "listing stamp (exchangeInfo.serverTime): 9.0 hours behind the exchange clock" in text
     assert "symbols left out of the listing: 1; not tradable here: OLDUSDT" in text
     assert "exchange_info: symbols.status=HALF_OPEN" in text
+    assert "1 expired delivery contract still in the book: ABCUSDT_260925" in " ".join(text.split())
 
 
-def test_a_fresh_real_listing_passes_without_a_warning() -> None:
-    async def scenario() -> str:
-        rig = scripted_rig(server_offset_ms=0)
-        host_ms = rig.clock.now_utc_ns() // NS_PER_MS
-        rig.transport.on(
-            "/fapi/v1/exchangeInfo", response(fixtures.exchange_info_body(serverTime=host_ms))
-        )
-        run = await run_public_probe(ReadOnlyAdapterView(rig.adapter(signed=False)), rig.clock)
-        return "\n".join(render.ping_report_lines(run))
+def test_a_listing_that_lacks_a_live_symbol_warns_in_the_ping_and_the_exit_code_is_zero() -> None:
+    info = fixtures.exchange_info_body(fixtures.symbol_entry("ABCUSDT"), serverTime=_host_ms())
+    text, code = _scripted_ping(info, fixtures.book_ticker_body("ABCUSDT", "XYZUSDT"))
+    assert code == EXIT_OK  # a WARN is not a failure
+    assert "[WARN]    PING.exchange_info" in text
+    flat = " ".join(text.split())
+    assert "not in the listing and not an expired delivery contract: XYZUSDT" in flat
 
-    text = asyncio.run(scenario())
+
+def test_a_live_book_that_cannot_be_read_makes_the_ping_unknown() -> None:
+    info = fixtures.exchange_info_body(serverTime=_host_ms())
+    text, code = _scripted_ping(info, b"", book_status=503)
+    assert code == EXIT_UNVERIFIED
+    assert "[UNKNOWN] PING.exchange_info" in text
+    assert "no live book read" in text
+
+
+def test_a_fresh_real_listing_with_its_book_passes_without_a_warning() -> None:
+    info = fixtures.exchange_info_body(serverTime=_host_ms())
+    text, code = _scripted_ping(info, fixtures.book_ticker_body())
+    assert code == EXIT_OK
     assert "[PASS]    PING.exchange_info" in text
     assert "[WARN]    PING.exchange_info" not in text
     assert "unknown enumeration values: none" in text
+    assert "2 symbols with a live book row" in text

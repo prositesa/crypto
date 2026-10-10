@@ -16,7 +16,11 @@ from tests.unit.exchange_core.support import (
     account_config_fields,
     account_fields,
     make_balance,
+    make_book,
+    make_coin_m_holdings,
+    make_indicator,
     make_instrument,
+    make_trading_status,
     restrictions_fields,
     symbol_config_fields,
 )
@@ -45,20 +49,29 @@ from trader_domain.exchange_models import (
     AccountSnapshot,
     AlgoOrder,
     ApiRestrictions,
+    ApiTradingStatus,
     Balance,
+    BookTickers,
+    CoinMHoldings,
     ExchangeInfo,
     Order,
     Position,
     SymbolConfig,
     WorkingOrders,
 )
+from trader_domain.key_model import ExchangeKeyModel
 
 LABEL = "binance_read"
 FINGERPRINT = "ab" * 32
-NO_READ_IN_PHASE_2 = frozenset({"BX-DC-13.coinm_flat", "BX-DC-13.api_trading_status"})
-"""The mandatory checks of BX-DC-13 that Phase 2 has no read for: UNKNOWN in every status report."""
+NO_READ_IN_PHASE_2: frozenset[str] = frozenset()
+"""The mandatory checks of BX-DC-13 that Phase 2 has no read for: none is left. ``apiTradingStatus``
+and the COIN-M side were such checks until their reads existed (``BX-DC-13.api_trading_status``,
+``BX-DC-13.coinm_flat``); the name stays so that a test says "nothing is unread" in one place."""
 LEVERAGE_CHECK = "BX-DC-13.leverage_cap"
-"""UNKNOWN too, until ``--max-leverage`` names a cap (RK-L09 does not exist in Phase 2)."""
+"""UNKNOWN until ``--max-leverage`` names a cap (RK-L09 does not exist in Phase 2): the one
+mandatory check a clean status run still cannot make."""
+COIN_M_CHECK = "BX-DC-13.coinm_flat"
+"""The COIN-M side is flat (two signed reads on the COIN-M host, BX-ACC-01)."""
 _UNKNOWN_LINE = re.compile(r"^\s*\[UNKNOWN\]\s+(\S+)", re.MULTILINE)
 PROBE_MS = 5
 """One-way latency of a scripted time probe, in milliseconds (SYNTHETIC)."""
@@ -113,9 +126,17 @@ class ScenarioAdapter:
             SymbolConfig(**symbol_config_fields(symbol="ETHUSDT")),
         )
         self.restrictions = ApiRestrictions(**restrictions_fields(enable_futures=False))
+        self.trading_status = make_trading_status(
+            make_indicator(scope="BTCUSDT"), make_indicator(scope="ACCOUNT", indicator="TMV")
+        )
+        self.trading_status_symbols: list[str | None] = []
+        """The ``symbol`` of every ``api_trading_status`` call (None: the whole account)."""
+        self.coin_m = make_coin_m_holdings()
+        """What ``coin_m_holdings`` returns: a flat COIN-M side by default."""
         self.info = ExchangeInfo(
             server_time_ms=SYNTHETIC_TIME_MS, symbols=(make_instrument(),), as_of_utc_ns=AS_OF_NS
         )
+        self.book = make_book("BTCUSDT")
 
     def _enter(self, name: str) -> None:
         self.calls.append(name)
@@ -159,6 +180,11 @@ class ScenarioAdapter:
         self._enter("exchange_info")
         return self.info
 
+    async def book_tickers(self) -> BookTickers:
+        """The live book: one row for the one synthetic instrument."""
+        self._enter("book_tickers")
+        return self.book
+
     async def account_snapshot(self) -> AccountSnapshot:
         """The synthetic account."""
         self._enter("account_snapshot")
@@ -196,6 +222,17 @@ class ScenarioAdapter:
         self._enter("api_permissions")
         return self.restrictions
 
+    async def api_trading_status(self, symbol: str | None = None) -> ApiTradingStatus:
+        """The synthetic trading status: two indicators, neither locked."""
+        self._enter("api_trading_status")
+        self.trading_status_symbols.append(symbol)
+        return self.trading_status
+
+    async def coin_m_holdings(self) -> CoinMHoldings:
+        """The synthetic COIN-M side (the ``CoinMSource`` read): flat by default."""
+        self._enter("coin_m_holdings")
+        return self.coin_m
+
 
 def key_info(api_key_id: str, *, label: str = LABEL) -> ReadKeyInfo:
     """Public facts of a read key; ``api_key_id`` is the value that must never be printed."""
@@ -216,6 +253,14 @@ class ScenarioWiring:
     grade: SqliteGradeRecord | BaseException = field(default_factory=sqlite_record)
     events: list[str] = field(default_factory=list)
     clock_samples: list[int | None] = field(default_factory=list)
+    model: ExchangeKeyModel = ExchangeKeyModel.SEPARATE_READ_TRADE
+    """The key model in force. The original design is the default here on purpose: it keeps every
+    pre-existing command test a regression test of SEPARATE_READ_TRADE; a test of another model
+    names it."""
+
+    def key_model(self) -> ExchangeKeyModel:
+        """The key model in force."""
+        return self.model
 
     def read_key(self, label: str) -> ReadKeyInfo:
         """The read key's public facts, or the injected refusal."""
@@ -337,7 +382,12 @@ def clean_facts(**overrides: object) -> ExchangeFacts:
         "account_config": adapter.config,
         "symbol_configs": adapter.symbol_rows,
         "restrictions": adapter.restrictions,
+        "trading_status": adapter.trading_status,
+        "coin_m": adapter.coin_m,
         "margin_scope": ("BTCUSDT", "ETHUSDT"),
+        "server_time_ms": SYNTHETIC_TIME_MS,
+        "exchange_info": adapter.info,
+        "book_tickers": adapter.book,
         "failures": {},
     }
     fields.update(overrides)

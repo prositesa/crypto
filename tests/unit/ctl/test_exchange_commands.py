@@ -27,7 +27,7 @@ from tests.unit.exchange_core.support import (
     symbol_config_fields,
 )
 from tests.unit.vault.support import canary
-from trader.adapters.base.interface import READ_METHODS
+from trader.adapters.base.interface import COIN_M_METHODS, READ_METHODS
 from trader.adapters.base.readonly import ReadOnlyAdapterView
 from trader.admin.ctl import exchange
 from trader.admin.ctl.exit_codes import (
@@ -166,7 +166,8 @@ def test_status_reads_the_key_named_by_the_flag() -> None:
 def test_status_enters_only_methods_of_the_read_protocol() -> None:
     wiring = _wiring()
     run_ctl(STATUS, wiring)
-    assert set(wiring.adapter.calls) <= set(READ_METHODS)
+    assert set(wiring.adapter.calls) <= set(READ_METHODS) | set(COIN_M_METHODS)
+    assert "coin_m_holdings" in wiring.adapter.calls  # the COIN-M side is read, last
 
 
 def test_status_wraps_the_adapter_in_the_read_only_view(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -197,10 +198,11 @@ def test_the_api_key_id_is_registered_with_the_output_masker() -> None:
 
 
 def test_a_clean_account_is_not_exit_zero_while_a_mandatory_check_cannot_be_made() -> None:
-    """F2: BX-DC-13 also asks for the COIN-M side and apiTradingStatus, and the leverage cap.
+    """F2: BX-DC-13 also asks for the leverage cap.
 
-    Phase 2 has no read for the first two and no cap for the third, so each is an UNKNOWN check and
-    the command cannot say PASSED. A wrapper that tests only the exit code is therefore safe: it
+    Nobody has configured a cap (RK-L09 is a Risk limit that does not exist yet), so that check is
+    UNKNOWN and the command cannot say PASSED (apiTradingStatus and the COIN-M side are read and
+    judged, so they pass here). A wrapper that tests only the exit code is therefore safe: it
     gets 3, not 0, however clean the account is.
     """
     result = run_ctl(STATUS, _wiring())
@@ -208,13 +210,16 @@ def test_a_clean_account_is_not_exit_zero_while_a_mandatory_check_cannot_be_made
     assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2 | {LEVERAGE_CHECK}
     assert "[FAIL]" not in result.stdout
     assert "PASSED" not in result.stdout
-    assert "NOT VERIFIED: nothing failed, but 3 of 14 checks" in result.stdout
+    assert "[PASS]    BX-DC-13.coinm_flat" in result.stdout
+    assert "NOT VERIFIED: nothing failed, but 1 of 16 checks" in result.stdout
 
 
-def test_with_a_leverage_cap_only_the_two_unreadable_checks_remain_unknown() -> None:
+def test_with_a_leverage_cap_nothing_is_unknown_on_a_clean_account() -> None:
+    """Every mandatory check can be made now: a cap, the COIN-M side and the lock are all read."""
     result = run_ctl([*STATUS, "--max-leverage", "3"], _wiring())
-    assert result.code == EXIT_UNVERIFIED
-    assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2
+    assert result.code == EXIT_OK
+    assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2 == frozenset()
+    assert "[FAIL]" not in result.stdout
 
 
 def test_hedge_mode_is_a_failure() -> None:
@@ -249,10 +254,15 @@ def test_a_normal_order_alone_is_a_failure() -> None:
     assert run_ctl(STATUS, wiring).code == EXIT_CHECK_FAILED
 
 
-def test_a_crossed_symbol_is_a_failure() -> None:
+def test_a_crossed_symbol_is_information_and_not_a_failure() -> None:
+    """The margin type is the program's to set (Phase 5): CROSSED alone no longer gives exit 1."""
     wiring = _wiring()
     wiring.adapter.symbol_rows = (SymbolConfig(**symbol_config_fields(margin_type="CROSSED")),)
-    assert run_ctl(["exchange", "status", "--symbols", "BTCUSDT"], wiring).code == EXIT_CHECK_FAILED
+    result = run_ctl(["exchange", "status", "--symbols", "BTCUSDT"], wiring)
+    assert result.code == EXIT_UNVERIFIED  # the unreadable mandatory checks, not the margin type
+    assert "[FAIL]" not in result.stdout
+    assert "[PASS]    BX-DC-13.margin_type" in result.stdout
+    assert "BX-DC-13.margin_type" not in unknown_check_ids(result.stdout)
 
 
 def test_a_withdrawal_permission_is_a_failure() -> None:
@@ -284,7 +294,7 @@ def test_a_read_key_with_the_futures_permission_fails_the_status_and_says_how_to
     assert "[FAIL]    BX-DC-14.futures_permission" in result.stdout
     assert "observed: ON: enableFutures" in result.stdout
     assert "Remove 'Enable Futures'" in " ".join(result.stdout.split())
-    assert "FAILED: 1 of 14 checks failed" in result.stdout
+    assert "FAILED: 1 of 16 checks failed" in result.stdout
     assert "PASSED" not in result.stdout
 
 
@@ -323,7 +333,7 @@ def test_the_leverage_cap_is_judged_only_when_given() -> None:
     assert over.code == EXIT_CHECK_FAILED
     assert "[FAIL]    BX-DC-13.leverage_cap" in over.stdout
     within = run_ctl([*STATUS, "--max-leverage", "3"], _wiring())
-    assert within.code == EXIT_UNVERIFIED  # the two unreadable checks keep it from 0
+    assert within.code == EXIT_OK  # a cap, the lock and the COIN-M side were all read
     assert "[PASS]    BX-DC-13.leverage_cap" in within.stdout
     assert LEVERAGE_CHECK not in unknown_check_ids(within.stdout)
 

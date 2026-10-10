@@ -29,6 +29,7 @@ from trader.config.vocab import (
     PlanClass,
     PositionPolicy,
 )
+from trader_domain.key_model import ExchangeKeyModel
 
 REGISTRY = default_registry()
 KEYS = REGISTRY.keys
@@ -102,6 +103,7 @@ _ENUM_KEYS: Final[Mapping[str, type[StrEnum]]] = MappingProxyType(
     {
         "sec.isolation.level": IsolationLevel,
         "sec.gov.confirm_policy": ConfirmPolicy,
+        "sec.exchange_key.model": ExchangeKeyModel,  # SECURITY SC-D03, "Key model 2026-10-10"
         "ai.plan_class.claude_cli": PlanClass,
         "ai.plan_class.codex_cli": PlanClass,
         "ai.plan_class.agy_cli": PlanClass,

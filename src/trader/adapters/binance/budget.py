@@ -13,7 +13,8 @@ What the budget does, in order, for every request:
    the weight of the request BEFORE it is sent. A request that does not fit is refused locally with
    a ``BudgetRefusal``; nothing is sent.
 2. ``record_response`` replaces the guess by the exchange's own counter (``X-MBX-USED-WEIGHT-1M``)
-   when the response carries one. The counter includes other clients on the same IP.
+   when the response carries one, except for an endpoint whose counter the exchange documents as
+   inaccurate (``bookTicker``, BX-RL-02). The counter includes other clients on the same IP.
 3. ``record_throttle`` turns an HTTP 429 (non-essential lanes wait) or 418 (everything waits) into
    a deadline. ``Retry-After`` is used when the response carries it; otherwise the documented
    minimum applies.
@@ -218,8 +219,23 @@ class WeightBudget:
 
     # -- what the exchange said --------------------------------------------------------------
 
-    def record_response(self, ticket: Ticket, headers: RateLimitHeaders) -> None:
-        """Adopt the exchange's own weight counter and remember the order counters."""
+    def record_response(
+        self, ticket: Ticket, headers: RateLimitHeaders, *, weight_header_reliable: bool = True
+    ) -> None:
+        """Adopt the exchange's own weight counter and remember the order counters.
+
+        ``weight_header_reliable`` False is for an endpoint whose ``X-MBX-USED-WEIGHT-1M`` the
+        exchange documents as inaccurate (``bookTicker``, BX-RL-02): that counter is neither adopted
+        nor counted as missing, and the weight already charged for the request stands.
+        """
+        if weight_header_reliable:
+            self._adopt_weight(ticket, headers)
+        for window in ORDER_COUNT_WINDOWS_S:
+            count = headers.value(RateLimitKind.ORDER_COUNT, window)
+            if count is not None:
+                self._order_counts[window] = count
+
+    def _adopt_weight(self, ticket: Ticket, headers: RateLimitHeaders) -> None:
         now = self._clock.monotonic_ns()
         reading = headers.value(RateLimitKind.USED_WEIGHT, WEIGHT_WINDOW_S)
         if reading is not None:
@@ -237,10 +253,6 @@ class WeightBudget:
             self._unreadable_weight += 1
         else:
             self._missing_weight += 1
-        for window in ORDER_COUNT_WINDOWS_S:
-            count = headers.value(RateLimitKind.ORDER_COUNT, window)
-            if count is not None:
-                self._order_counts[window] = count
 
     def record_throttle(self, http_status: int, retry_after_s: int | None) -> int:
         """Remember a 429 (block non-essential lanes) or a 418 (block every lane).

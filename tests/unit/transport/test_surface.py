@@ -25,10 +25,12 @@ FORBIDDEN_WORDS = re.compile(
     re.IGNORECASE,
 )
 ALLOWED_THIRD_PARTY = frozenset({"httpx2", "pydantic", "cryptography"})
+# "select" is the zero-timeout readiness test of a session's idle connection (stdlib_transport.py,
+# ``_is_clean``): a peer close or unsolicited bytes mean the connection is not reused.
 ALLOWED_STDLIB = frozenset(
     {
         "asyncio", "base64", "collections", "concurrent", "contextlib", "dataclasses", "enum",
-        "hmac", "http", "ipaddress", "logging", "pathlib", "re", "socket", "ssl", "sys",
+        "hmac", "http", "ipaddress", "logging", "pathlib", "re", "select", "socket", "ssl", "sys",
         "threading", "types", "typing", "urllib",
     }
 )  # fmt: skip

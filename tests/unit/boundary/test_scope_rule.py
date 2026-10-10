@@ -278,6 +278,7 @@ def test_phase_2_url_literals_are_granted_in_the_composition_root_only() -> None
     assert {grant.detail for grant in urls} == {
         "literal 'https://fapi.binance.com'",
         "literal 'https://api.binance.com'",
+        "literal 'https://dapi.binance.com'",
     }
 
 

@@ -128,7 +128,10 @@
 # rate.order_fraction: class H, AI reach NEVER; EX section 13, BX-CFG-14: the share of the live order-count pool (read by Phase 5)
 "rate.order_fraction" = 0.5
 
-# time.offset_alarm_ms: class H, AI reach NEVER; BX-CFG-03: an offset above the alarm blocks new intents (RC-S10)
-"time.offset_alarm_ms" = 300
+# time.offset_alarm_ms: class H, AI reach NEVER; BX-CFG-03 (default 500, amended from 300 on 2026-10-10: on a 291 ms round trip a 300 ms alarm reads OK only while the PC is within about 150 ms, and the PC was further off; 500 is safe because signing is offset-corrected and the exchange refuses 1000 ms ahead): an offset above the alarm blocks new intents (RC-S10)
+"time.offset_alarm_ms" = 500
 # time.resync_interval_s: class H, AI reach NEVER; BX-CFG-03: how often the clock offset is measured again
 "time.resync_interval_s" = 300
+
+# sec.exchange_key.model: class H, AI reach NEVER; SC-D03 and its Amendments row 'Key model 2026-10-10' (user departure from two keys)
+"sec.exchange_key.model" = "SINGLE_KEY_FULL_TRADING"

@@ -3,8 +3,8 @@
 Facts used, typed here independently of the code: a signed request needs ``timestamp`` and is
 refused with ``-1021`` if it is 1000 ms or more ahead of the exchange or older than ``recvWindow``
 (BX-TIME-01, BX-TIME-02); the Windows Time service was stopped on the user's PC (BX-TIME-04), so a
-skewed host clock is the normal case, not the exception; an offset of 300 ms or more blocks new
-intents (BX-CFG-03).
+skewed host clock is the normal case, not the exception; an offset of 500 ms or more blocks new
+intents (BX-CFG-03, amended from the proposed 300 ms on 2026-10-10).
 
 The exchange clock and the host clock are two readings of one ``ManualClock`` plus a chosen skew,
 and the transport takes exactly the scripted uplink and downlink time, so every number is exact.
@@ -15,7 +15,7 @@ import asyncio
 import pytest
 
 from tests.unit.binance_read import fixtures
-from tests.unit.binance_read.rig import ScriptedRig, scripted_rig
+from tests.unit.binance_read.rig import ScriptedRig, scripted_rig, small_policy
 from tests.unit.binance_read.scripted import fault, query_of, response
 from trader.adapters.base.transport import (
     FaultPhase,
@@ -24,12 +24,24 @@ from trader.adapters.base.transport import (
     HttpResponse,
     TransportFault,
 )
-from trader_domain.clock import NS_PER_MS, ClockOffsetPolicy, ClockOffsetState, OffsetReason
+from trader_domain.clock import (
+    NS_PER_MS,
+    ClockOffsetPolicy,
+    ClockOffsetState,
+    OffsetEstimate,
+    OffsetReason,
+)
 from trader_domain.outcomes import ExchangeReadError, OutcomeClass
 
 ACCOUNT_CONFIG = "/fapi/v1/accountConfig"
 TIME = "/fapi/v1/time"
-ALARM_MS = 300
+ALARM_MS = 500
+PROPOSED_ALARM_MS = 300  # the original BX-CFG-03 proposal: still a valid value a user may set
+
+
+def _policy(alarm_ms: int) -> ClockOffsetPolicy:
+    """The rig's small policy with another alarm."""
+    return ClockOffsetPolicy(sample_count=small_policy().sample_count, offset_alarm_ms=alarm_ms)
 
 
 def exchange_ms_at(rig: ScriptedRig, host_utc_ns: int) -> int:
@@ -116,18 +128,29 @@ def test_an_offset_below_the_alarm_is_not_an_alarm() -> None:
     rig = scripted_rig(server_offset_ms=ALARM_MS - 100)
     estimate = asyncio.run(rig.adapter(signed=False).server_time_offset())
     assert OffsetReason.OFFSET_ALARM not in estimate.reasons
-    assert estimate.state is not ClockOffsetState.NO_TRADE  # a tight probe resolves 200 ms
+    assert estimate.state is not ClockOffsetState.NO_TRADE  # a tight probe resolves 400 ms
 
 
-@pytest.mark.parametrize("skew_ms", [-420, -350, -300, 300, 350, 420])
-def test_a_connection_set_up_inside_every_probe_cannot_hide_an_alarm(skew_ms: int) -> None:
+# (alarm in ms or None for the default policy, skew in ms), every skew at or beyond the alarm: the
+# review scenario under the 300 ms proposal and the same shape scaled to the 500 ms default.
+SETUP_CASES = [(PROPOSED_ALARM_MS, ms) for ms in (-420, -350, -300, 300, 350, 420)] + [
+    (None, ms) for ms in (-620, -550, -500, 500, 550, 620)
+]
+
+
+@pytest.mark.parametrize(("alarm_ms", "skew_ms"), SETUP_CASES)
+def test_a_connection_set_up_inside_every_probe_cannot_hide_an_alarm(
+    alarm_ms: int | None, skew_ms: int
+) -> None:
     """Review finding F1 through the real adapter: every probe opens a fresh connection, so the
     round trip holds the set-up time (here 300 ms) before the exchange reads its clock, plus 75 ms
-    each way for the request. Before the fix, -300 ms read OK and -420 ms read DEGRADED."""
+    each way for the request. Before the fix, an offset at the 300 ms alarm read OK and one 120 ms
+    beyond it read DEGRADED; the 500 ms rows would have read DEGRADED the same way."""
 
     async def scenario() -> None:
         rig = scripted_rig(uplink_ms=300 + 75, downlink_ms=75, server_offset_ms=skew_ms)
-        adapter = rig.adapter()
+        policy = small_policy() if alarm_ms is None else _policy(alarm_ms)
+        adapter = rig.adapter(clock_policy=policy)
         estimate = await adapter.server_time_offset()
         assert estimate.state is ClockOffsetState.NO_TRADE
         assert estimate.offset_ns is not None
@@ -141,11 +164,49 @@ def test_a_connection_set_up_inside_every_probe_cannot_hide_an_alarm(skew_ms: in
 
 
 def test_an_unresolved_alarm_is_named_by_its_own_reason() -> None:
-    rig = scripted_rig(uplink_ms=375, downlink_ms=75, server_offset_ms=-300)
+    rig = scripted_rig(uplink_ms=375, downlink_ms=75, server_offset_ms=-(ALARM_MS - 60))
     estimate = asyncio.run(rig.adapter(signed=False).server_time_offset())
     assert estimate.reasons == (OffsetReason.OFFSET_UNRESOLVED,)
     assert estimate.max_abs_offset_ns is not None
     assert estimate.max_abs_offset_ns >= ALARM_MS * NS_PER_MS
+
+
+SLOW_LINK_UPLINK_MS = 145
+SLOW_LINK_DOWNLINK_MS = 146
+"""The shortest round trip from the user's PC to ``fapi`` was 291 ms (2026-10-10, public)."""
+USER_PC_SKEW_MS = 156
+"""The exchange clock ahead of the user's PC: the bound over 24 probes was +11 to +302 ms."""
+
+
+def _slow_link_estimate(skew_ms: int, alarm_ms: int | None = None) -> OffsetEstimate:
+    rig = scripted_rig(
+        uplink_ms=SLOW_LINK_UPLINK_MS, downlink_ms=SLOW_LINK_DOWNLINK_MS, server_offset_ms=skew_ms
+    )
+    policy = small_policy() if alarm_ms is None else _policy(alarm_ms)
+    return asyncio.run(rig.adapter(signed=False, clock_policy=policy).server_time_offset())
+
+
+def test_the_slow_link_and_offset_of_the_users_pc_are_ok_under_the_default_alarm() -> None:
+    estimate = _slow_link_estimate(USER_PC_SKEW_MS)
+    assert estimate.rtt_ns == (SLOW_LINK_UPLINK_MS + SLOW_LINK_DOWNLINK_MS) * NS_PER_MS
+    assert estimate.state is ClockOffsetState.OK
+    assert estimate.reasons == ()
+    assert estimate.max_abs_offset_ns is not None
+    assert estimate.max_abs_offset_ns < ALARM_MS * NS_PER_MS
+
+
+def test_the_same_link_and_offset_could_not_be_told_from_an_alarm_at_the_proposed_300_ms() -> None:
+    estimate = _slow_link_estimate(USER_PC_SKEW_MS, PROPOSED_ALARM_MS)
+    assert estimate.state is ClockOffsetState.NO_TRADE
+    assert estimate.reasons == (OffsetReason.OFFSET_UNRESOLVED,)
+
+
+@pytest.mark.parametrize("skew_ms", [-600, 600])
+def test_a_clock_that_is_really_off_still_blocks_entries_on_the_slow_link(skew_ms: int) -> None:
+    estimate = _slow_link_estimate(skew_ms)
+    assert estimate.state is ClockOffsetState.NO_TRADE
+    assert estimate.reasons == (OffsetReason.OFFSET_ALARM,)
+    assert estimate.usable_for_signing  # the correction absorbs the skew
 
 
 def test_the_estimate_goes_stale_and_signing_stops_until_the_next_round() -> None:

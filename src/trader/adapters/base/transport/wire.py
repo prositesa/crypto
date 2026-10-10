@@ -29,8 +29,9 @@ stdlib path refuses (the stricter outcome). Neither difference can put a differe
 in front of a caller. Both libraries accept a bare LF as line end; that is the same on both and
 is not detectable above the parser.
 
-The seam sends ``Connection: close`` and opens one connection per request. It never follows a
-redirect (a 3XX is returned as the response it is) and never retries.
+The seam sends ``Connection: close`` and opens one connection per request, except inside an
+``HttpSession`` (``Connection: keep-alive``, see ``protocol.py``). It never follows a redirect (a
+3XX is returned as the response it is) and never retries.
 """
 
 import re
@@ -42,6 +43,7 @@ from trader.adapters.base.transport.constants import (
     ACCEPT_VALUE,
     ALLOWED_RESPONSE_VERSIONS,
     BODYLESS_STATUSES,
+    CONNECTION_KEEP_ALIVE_VALUE,
     CONNECTION_VALUE,
     CONTINUE_STATUS,
     FINAL_STATUS_MIN,
@@ -53,6 +55,7 @@ from trader.adapters.base.transport.constants import (
     MAX_STATUS,
     SCHEME_HTTP,
     SCHEME_HTTPS,
+    SESSION_CHECK_PATH,
     SWITCHING_PROTOCOLS_STATUS,
 )
 from trader.adapters.base.transport.encoding import split_origin
@@ -123,8 +126,10 @@ class PreparedRequest:
         return f"PreparedRequest({self.description})"
 
 
-def prepare_request(request: HttpRequest, settings: TransportSettings) -> PreparedRequest:
-    """Apply the local rules to ``request``.
+def prepare_request(
+    request: HttpRequest, settings: TransportSettings, *, keep_alive: bool = False
+) -> PreparedRequest:
+    """Apply the local rules to ``request``. ``keep_alive`` is set by a session only.
 
     Raises:
         RequestRefusedError: the origin is not allowed, or plaintext HTTP names a host that is not
@@ -145,19 +150,56 @@ def prepare_request(request: HttpRequest, settings: TransportSettings) -> Prepar
         host=host,
         port=port,
         target=request.target(),
-        headers=wire_headers(request, settings.user_agent),
+        headers=wire_headers(request, settings.user_agent, keep_alive=keep_alive),
         max_response_bytes=cap,
         description=request.describe(),
     )
 
 
-def wire_headers(request: HttpRequest, user_agent: str) -> tuple[tuple[str, str], ...]:
-    """The headers sent besides ``Host``: the fixed set of the seam, then the caller's own."""
+def session_origin(origin: str, settings: TransportSettings) -> str:
+    """The normalised ``origin`` for a new session, after the rules of ``prepare_request``.
+
+    A session is bound to one origin for its whole life, so the allow-list and the
+    plaintext-loopback rule are judged once here and once more, by ``prepare_request``, for every
+    request on it.
+
+    Raises:
+        RequestRefusedError: ``origin`` is malformed, not in the allowed origins, or plaintext HTTP
+            to a host that is not loopback. Nothing was sent.
+    """
+    try:
+        probe = HttpRequest(origin=origin, path=SESSION_CHECK_PATH)
+    except ValueError:
+        raise RequestRefusedError("the session origin is not a valid origin") from None
+    prepare_request(probe, settings, keep_alive=True)
+    return probe.origin
+
+
+def check_session_origin(request: HttpRequest, origin: str) -> None:
+    """Refuse a request that names another origin than the session's own.
+
+    Raises:
+        RequestRefusedError: the origins differ. Nothing was sent.
+    """
+    if request.origin != origin:
+        raise RequestRefusedError(
+            f"origin {request.origin} is not the origin {origin} of this session"
+        )
+
+
+def wire_headers(
+    request: HttpRequest, user_agent: str, *, keep_alive: bool = False
+) -> tuple[tuple[str, str], ...]:
+    """The headers sent besides ``Host``: the fixed set of the seam, then the caller's own.
+
+    The fixed set differs between a plain request and a session request in the ``Connection`` value
+    alone: ``close`` or ``keep-alive``.
+    """
     fixed = (
         ("User-Agent", user_agent),
         ("Accept", ACCEPT_VALUE),
         ("Accept-Encoding", ACCEPT_ENCODING_VALUE),
-        ("Connection", CONNECTION_VALUE),
+        ("Connection", CONNECTION_KEEP_ALIVE_VALUE if keep_alive else CONNECTION_VALUE),
     )
     given = tuple(
         (name, value.reveal() if isinstance(value, Secret) else value)

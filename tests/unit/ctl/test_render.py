@@ -33,6 +33,7 @@ from trader.sys.preflight import (
     run_public_probe,
 )
 from trader_domain.exchange_models import ApiRestrictions
+from trader_domain.key_model import ExchangeKeyModel
 
 NAMED = StatusOptions(symbols=("BTCUSDT", "ETHUSDT"))
 SECTIONS = (
@@ -42,6 +43,7 @@ SECTIONS = (
     "OPEN POSITIONS",
     "WORKING ORDERS (both stores)",
     "SYMBOLS IN SCOPE",
+    "TRADING STATUS (apiTradingStatus, as the exchange reports it)",
     "API KEY RESTRICTIONS (as the exchange reports them)",
     "CHECKS",
     "NOT VERIFIED BY THIS RUN",
@@ -52,7 +54,11 @@ API_KEY_ID = "ZZ" + "k" * 62
 
 
 def _status(adapter: ScenarioAdapter, options: StatusOptions = NAMED) -> StatusRun:
-    return asyncio.run(run_exchange_status(adapter, adapter.clock, options, sqlite_record))
+    return asyncio.run(
+        run_exchange_status(
+            adapter, adapter.clock, options, sqlite_record, ExchangeKeyModel.SEPARATE_READ_TRADE
+        )
+    )
 
 
 def _lines(adapter: ScenarioAdapter, options: StatusOptions = NAMED) -> list[str]:
@@ -103,17 +109,17 @@ def test_a_clean_report_has_every_section_in_order() -> None:
 
 
 def test_a_clean_report_cannot_say_passed_because_mandatory_checks_were_not_made() -> None:
-    """F2: the COIN-M side, apiTradingStatus and the leverage cap are UNKNOWN checks, not notes."""
+    """F2: the leverage cap is an UNKNOWN check, not a note (the COIN-M side is read and passes)."""
     text = _text(ScenarioAdapter(new_clock()))
     flat = _flat(text)
     assert "PASSED" not in text
-    assert "NOT VERIFIED: nothing failed, but 3 of 14 checks could not be verified" in flat
-    assert "(11 PASS, 3 UNKNOWN)" in flat
+    assert "NOT VERIFIED: nothing failed, but 1 of 16 checks could not be verified" in flat
+    assert "(15 PASS, 1 UNKNOWN)" in flat
     assert "exit code 3" in text
-    assert "[UNKNOWN] BX-DC-13.coinm_flat" in text
-    assert "[UNKNOWN] BX-DC-13.api_trading_status" in text
+    assert "[PASS]    BX-DC-13.coinm_flat" in text
+    assert "[PASS]    BX-DC-13.api_trading_status" in text
     assert "[UNKNOWN] BX-DC-13.leverage_cap" in text
-    assert "Look at COIN-M in the Binance app" in flat
+    assert "Pass --max-leverage N" in flat
     assert "not a statement that the account is ready" in flat
     assert "only reads" in flat
 
@@ -222,7 +228,7 @@ def test_positions_and_both_order_stores_are_listed() -> None:
     assert "BTCUSDT       normal  BUY" in text
     assert "BTCUSDT       algo    SELL" in text
     assert "[closePosition]" in text
-    assert "FAILED: 1 of 14 checks failed" in text
+    assert "FAILED: 1 of 16 checks failed" in text
     assert "exit code 1" in text
 
 
@@ -269,6 +275,20 @@ def test_unreported_restriction_flags_are_printed_as_not_reported() -> None:
     text = _text(adapter)
     assert "enableWithdrawals             not reported" in text
     assert "[UNKNOWN] BX-DC-14.no_withdrawal_or_transfer" in text
+
+
+def test_options_and_fix_flags_are_listed_among_the_restrictions_as_the_exchange_reports_them() -> (
+    None
+):
+    """The key model warning sends the reader to "the flags above": every judged flag is there."""
+    adapter = ScenarioAdapter(new_clock())
+    adapter.restrictions = ApiRestrictions(
+        **restrictions_fields(enable_vanilla_options=True, enable_fix_api_trade=None)
+    )
+    section = _text(adapter).split("API KEY RESTRICTIONS")[1].split("EXCHANGE INFO")[0]
+    flat = " ".join(section.split())
+    assert "enableVanillaOptions true" in flat
+    assert "enableFixApiTrade not reported" in flat
 
 
 def test_a_failing_check_prints_what_was_required_and_the_fix() -> None:

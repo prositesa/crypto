@@ -6,6 +6,14 @@ body reads are READ (AR-RV-06). One connection per request, ``Connection: close`
 handling (``http.client`` has none), no retry, TLS verification from ``build_tls_context``, and no
 proxy support at all (``http.client`` never reads ``HTTP_PROXY`` and friends).
 
+The one exception to "one connection per request" is an ``HttpSession`` (``open_session``): the same
+phases and checks on a connection that is kept between requests. The session keeps a connection
+only while nothing has gone wrong. Before a request is written on a kept connection its socket is
+tested for a peer close or for bytes nobody asked for (readable while idle); after a request, the
+connection is closed unless the response was complete and did not ask for the close. Any fault, a
+deadline, a cancellation or an abort closes it, so the next request opens a new connection and
+cannot read a late answer to an earlier one.
+
 Threads. ``send`` is a coroutine; the blocking work runs in a thread pool of
 ``max_concurrent_requests`` threads. The asynchronous side owns the total deadline: when it
 expires, or the awaiting task is cancelled, the job is ABORTED: its socket is shut down so the
@@ -16,6 +24,7 @@ sends nothing.
 
 import asyncio
 import http.client
+import select
 import socket
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -31,6 +40,7 @@ from trader.adapters.base.transport.faults import (
     FaultClass,
     FaultPhase,
     FaultReason,
+    RequestRefusedError,
     TransportClosedError,
     TransportFault,
     classify_connect_error,
@@ -42,6 +52,7 @@ from trader.adapters.base.transport.model import (
     HttpResponse,
     TransportSettings,
 )
+from trader.adapters.base.transport.protocol import HttpSession
 from trader.adapters.base.transport.scrub import PatternScrubber, Scrubber
 from trader.adapters.base.transport.tls import build_tls_context
 from trader.adapters.base.transport.wire import (
@@ -50,9 +61,11 @@ from trader.adapters.base.transport.wire import (
     ascii_reason,
     check_body_length,
     check_response_head,
+    check_session_origin,
     is_ignored_interim,
     oversize_fault,
     prepare_request,
+    session_origin,
     unfold_header_value,
 )
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock
@@ -134,6 +147,55 @@ class _Job:
         return phase
 
 
+class _Holder:
+    """What a session keeps between its requests: its origin and its kept connection.
+
+    The connection is touched by one worker thread at a time (a session carries one request at a
+    time, ``job`` is that request) and, while no request is in flight, by ``close_session``.
+    """
+
+    def __init__(self, origin: str) -> None:
+        self.origin = origin
+        self.connection: http.client.HTTPConnection | None = None
+        self.job: _Job | None = None
+        self.closed = False
+
+
+class _StdlibSession:
+    """``HttpSession`` on ``http.client``: the transport does the work, this holds the state."""
+
+    def __init__(self, transport: "StdlibHttpTransport", holder: _Holder) -> None:
+        self._transport = transport
+        self._holder = holder
+
+    async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+        """Send ``request`` on the session's connection; see ``HttpSession.send``."""
+        return await self._transport.send_in_session(self._holder, request, deadlines)
+
+    async def aclose(self) -> None:
+        """End the session; see ``HttpSession.aclose``."""
+        self._transport.close_session(self._holder)
+
+
+def _is_clean(connection: http.client.HTTPConnection) -> bool:
+    """True if an idle kept connection shows no sign that the peer closed it or wrote to it.
+
+    A socket that is readable while no request is in flight holds an end of stream, a reset or
+    bytes that nobody asked for. None of them is a connection to write the next request on (the
+    same test urllib3 and httpcore make before they reuse one). A TLS socket may also hold decrypted
+    bytes that ``select`` cannot see; ``pending`` (SSL sockets only) counts them.
+    """
+    sock = connection.sock
+    if sock is None:
+        return False
+    try:
+        readable, _, _ = select.select([sock], [], [], 0)
+    except (OSError, ValueError):
+        return False
+    pending = getattr(sock, "pending", None)
+    return not readable and not (callable(pending) and pending() > 0)
+
+
 class StdlibHttpTransport:
     """``HttpTransport`` on ``http.client`` and a thread pool."""
 
@@ -154,6 +216,7 @@ class StdlibHttpTransport:
         )
         self._slots = asyncio.Semaphore(settings.max_concurrent_requests)
         self._jobs: set[_Job] = set()
+        self._holders: set[_Holder] = set()
         self._closed = False
 
     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
@@ -161,13 +224,64 @@ class StdlibHttpTransport:
         if self._closed:
             raise TransportClosedError("the transport is closed")
         prepared = prepare_request(request, self._settings)
+        return await self._run(_Job(prepared, deadlines, self._clock.monotonic_ns()), None)
+
+    def open_session(self, origin: str) -> HttpSession:
+        """A session to ``origin``: sequential GETs on one kept-alive connection."""
+        if self._closed:
+            raise TransportClosedError("the transport is closed")
+        holder = _Holder(session_origin(origin, self._settings))
+        self._holders.add(holder)
+        return _StdlibSession(self, holder)
+
+    async def send_in_session(
+        self, holder: "_Holder", request: HttpRequest, deadlines: Deadlines
+    ) -> HttpResponse:
+        """One request of a session. Called by ``_StdlibSession``; the checks are made here."""
+        if self._closed or holder.closed:
+            raise TransportClosedError("the session is closed")
+        check_session_origin(request, holder.origin)
+        if holder.job is not None:
+            raise RequestRefusedError("a session carries one request at a time")
+        prepared = prepare_request(request, self._settings, keep_alive=True)
         job = _Job(prepared, deadlines, self._clock.monotonic_ns())
-        guard = asyncio.timeout(deadlines.total_ms / MS_PER_S)
+        holder.job = job
+        try:
+            return await self._run(job, holder)
+        except BaseException:
+            # A fault, the deadline or a cancellation ended this request, so its connection is
+            # finished. The worker may still be unwinding on it (the deadline and a cancellation
+            # do not wait for it): let go of it here, so that the next request cannot pick it up
+            # half-way through its last one, and close it (the job has been aborted, so the worker
+            # is on its way out; closing twice is harmless).
+            finished, holder.connection = holder.connection, None
+            if finished is not None:
+                finished.close()
+            raise
+        finally:
+            holder.job = None
+
+    def close_session(self, holder: "_Holder") -> None:
+        """End a session: abort its request in flight, close its connection. Idempotent."""
+        holder.closed = True
+        self._holders.discard(holder)
+        job = holder.job
+        if job is not None:
+            # The worker owns the connection while a request is in flight and closes it as it ends.
+            job.abort()
+        elif holder.connection is not None:
+            holder.connection.close()
+            holder.connection = None
+
+    async def _run(self, job: _Job, holder: "_Holder | None") -> HttpResponse:
+        """Run ``job`` on a worker thread under its total deadline; the body of every ``send``."""
+        prepared = job.prepared
+        guard = asyncio.timeout(job.deadlines.total_ms / MS_PER_S)
         self._jobs.add(job)
         try:
             async with guard, self._slots:
                 loop = asyncio.get_running_loop()
-                response = await loop.run_in_executor(self._executor, self._execute, job)
+                response = await loop.run_in_executor(self._executor, self._execute, job, holder)
         except TimeoutError:
             if not guard.expired():
                 raise
@@ -187,26 +301,61 @@ class StdlibHttpTransport:
         return response
 
     async def aclose(self) -> None:
-        """Abort every job in flight and stop the worker threads. Idempotent."""
+        """Abort every job in flight, close every session, stop the worker threads. Idempotent."""
         self._closed = True
         for job in tuple(self._jobs):
             job.abort()
+        for holder in tuple(self._holders):
+            self.close_session(holder)
         await asyncio.to_thread(self._executor.shutdown, wait=True)
 
     # --- worker thread -----------------------------------------------------------------------
 
-    def _execute(self, job: _Job) -> HttpResponse:
-        prepared = job.prepared
-        connection = self._new_connection(prepared, job)
+    def _execute(self, job: _Job, holder: "_Holder | None") -> HttpResponse:
+        connection = self._connection_for(job, holder)
+        succeeded = False
         try:
-            self._connect(connection, job)
+            if connection.sock is None:
+                self._connect(connection, job)
+            else:
+                job.sock = connection.sock  # a kept connection: nothing to set up, only to abort
             self._write(connection, job)
-            return self._read(connection, job)
+            response = self._read(connection, job)
+            succeeded = True
         except TransportFault as fault:
             raise self._faults.rescrub(fault) from None
+        else:
+            return response
         finally:
             job.sock = None
-            connection.close()
+            self._finish(connection, holder, keep=succeeded and not job.aborted.is_set())
+
+    def _connection_for(self, job: _Job, holder: "_Holder | None") -> http.client.HTTPConnection:
+        """The kept connection of a session if it is still clean, else a new one."""
+        if holder is not None and holder.connection is not None:
+            if _is_clean(holder.connection):
+                return holder.connection
+            holder.connection.close()
+            holder.connection = None
+        connection = self._new_connection(job.prepared, job)
+        if holder is not None:
+            holder.connection = connection
+        return connection
+
+    @staticmethod
+    def _finish(
+        connection: http.client.HTTPConnection, holder: "_Holder | None", *, keep: bool
+    ) -> None:
+        """Keep a session's connection only after a complete answer that did not end it.
+
+        ``http.client`` detaches the socket when the response says ``Connection: close`` (the
+        response then owns it), so ``connection.sock is None`` is "the peer ended the connection".
+        """
+        if keep and holder is not None and not holder.closed and connection.sock is not None:
+            return
+        connection.close()
+        if holder is not None and holder.connection is connection:
+            holder.connection = None
 
     def _new_connection(self, prepared: PreparedRequest, job: _Job) -> http.client.HTTPConnection:
         host = prepared.host.strip("[]")

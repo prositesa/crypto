@@ -8,7 +8,8 @@ Filled in: Phase 2 (AR-P-02), read side.
 
 Order of events for one request, and why:
 
-1. Build the request from the endpoint row (host, path, size cap). Nothing is sent yet.
+1. Build the request from the endpoint row (host, path, size cap). Nothing is sent yet. A row whose
+   host has no configured origin (spot, COIN-M) is refused here, before anything is signed.
 2. SIGNED rows only: sign it (``RequestSigner``). If there is no key or no usable clock offset the
    request is not signed and nothing is sent (fail closed, BX-TIME-01). Unsigned rows never carry
    the key.
@@ -16,12 +17,16 @@ Order of events for one request, and why:
    fit is refused locally and nothing is sent (EXECUTION 12).
 4. Send through the transport seam. A fault is classified by the phase it reached (EX-41): a
    CONNECT fault refunds the reservation (nothing reached the exchange), a later phase keeps it.
+   A caller that holds an ``HttpSession`` (the clock probes) can send through it instead (``via``):
+   everything else in this list is the same.
 5. The side effects that follow from the HTTP STATUS alone come first, before a header or a body is
    read: HTTP 429 and HTTP 403 (the WAF limit, BX-ERR-01) start a back-off in the budget
    (``Retry-After`` when present), HTTP 418 bans every host, because an IP ban covers all of them
    (BX-RL-03). A hostile header or body therefore cannot hide a throttle or a ban from the budget
    (SAFE-02).
-6. Read the rate-limit headers into the budget, then classify the response with
+6. Read the rate-limit headers into the budget (the used-weight counter of an endpoint whose
+   counter the exchange calls inaccurate is left out, ``ReadEndpoint.weight_header_reliable``),
+   then classify the response with
    ``classify_read_outcome`` (the table of binance.md 7.2; anything it does not name is
    INDETERMINATE). Only ``ACCEPTED`` returns data; every other class raises ``ExchangeReadError``.
    If a header or the body cannot be read at all the answer is INDETERMINATE (``RULE_UNREADABLE``),
@@ -46,6 +51,7 @@ from trader.adapters.base.transport import (
     Deadlines,
     HttpRequest,
     HttpResponse,
+    HttpSession,
     HttpTransport,
     RequestRefusedError,
     RequestSigner,
@@ -78,6 +84,7 @@ MESSAGE_SCAN_CHARS: Final = 200
 """How much of a non-JSON error body is shown to the classifier (it reads it for HTTP 503 only)."""
 
 RULE_NO_SPOT_ORIGIN: Final = "local:spot_origin_not_configured"
+RULE_NO_COIN_M_ORIGIN: Final = "local:coin_m_origin_not_configured"
 RULE_NO_SIGNING_KEY: Final = "local:no_signing_key"
 RULE_SIGNING_REFUSED: Final = "local:signing_refused"
 RULE_REQUEST_REFUSED: Final = "local:request_refused"
@@ -171,7 +178,8 @@ class ReadClient:
         signer: RequestSigner | None,
         on_clock_refused: Callable[[], None],
     ) -> None:
-        """Create the client; it holds no connection (the transport opens one per request)."""
+        """Create the client; it holds no connection (the transport opens one per request, or a
+        session the caller passes to ``get`` keeps one)."""
         self._settings = settings
         self._transport = transport
         self._budgets = budgets
@@ -179,10 +187,17 @@ class ReadClient:
         self._on_clock_refused = on_clock_refused
         self._deadlines: Deadlines = settings.deadlines()
 
-    async def get(self, endpoint: ReadEndpoint, params: Sequence[tuple[str, str]] = ()) -> object:
+    async def get(
+        self,
+        endpoint: ReadEndpoint,
+        params: Sequence[tuple[str, str]] = (),
+        *,
+        via: HttpSession | None = None,
+    ) -> object:
         """GET ``endpoint`` with ``params`` and return the decoded JSON of an ACCEPTED answer.
 
-        Numbers with a fraction are ``Decimal`` (never a float).
+        Numbers with a fraction are ``Decimal`` (never a float). ``via`` sends the request on an
+        open ``HttpSession`` (a kept connection) instead of a connection of its own.
 
         Raises:
             ExchangeReadError: the answer is not trustworthy data, or the request was refused
@@ -195,14 +210,20 @@ class ReadClient:
         budget = self._budgets[endpoint.host]
         symbol_given = any(name == SYMBOL_PARAM for name, _ in params)
         ticket = self._admit(operation, budget, endpoint, symbol_given=symbol_given)
-        response = await self._send(operation, budget, ticket, request)
-        return self._interpret(operation, budget, ticket, response)
+        response = await self._send(operation, budget, ticket, request, via)
+        return self._interpret(operation, budget, ticket, response, endpoint)
 
     # -- steps -------------------------------------------------------------------------------
 
     def _origin(self, operation: str, endpoint: ReadEndpoint) -> str:
         if endpoint.host is HostKind.FUTURES:
             return self._settings.futures_origin
+        if endpoint.host is HostKind.COIN_M:
+            if self._settings.coin_m_origin is None:
+                raise ExchangeReadError(
+                    operation, local_outcome(OutcomeClass.REJECTED, RULE_NO_COIN_M_ORIGIN)
+                )
+            return self._settings.coin_m_origin
         if self._settings.spot_origin is None:
             raise ExchangeReadError(
                 operation, local_outcome(OutcomeClass.REJECTED, RULE_NO_SPOT_ORIGIN)
@@ -253,10 +274,16 @@ class ReadClient:
             ) from None
 
     async def _send(
-        self, operation: str, budget: WeightBudget, ticket: Ticket, request: HttpRequest
+        self,
+        operation: str,
+        budget: WeightBudget,
+        ticket: Ticket,
+        request: HttpRequest,
+        via: HttpSession | None,
     ) -> HttpResponse:
+        sender = self._transport if via is None else via
         try:
-            return await self._transport.send(request, self._deadlines)
+            return await sender.send(request, self._deadlines)
         except TransportFault as fault:
             if not fault.request_may_have_been_sent:
                 budget.refund(ticket)
@@ -268,11 +295,20 @@ class ReadClient:
             ) from None
 
     def _interpret(
-        self, operation: str, budget: WeightBudget, ticket: Ticket, response: HttpResponse
+        self,
+        operation: str,
+        budget: WeightBudget,
+        ticket: Ticket,
+        response: HttpResponse,
+        endpoint: ReadEndpoint,
     ) -> object:
         status_wait_s = self._apply_status_consequences(budget, response)
         try:
-            budget.record_response(ticket, extract_rate_limit_headers(response))
+            budget.record_response(
+                ticket,
+                extract_rate_limit_headers(response),
+                weight_header_reliable=endpoint.weight_header_reliable,
+            )
             decoded = _lenient_decode(response.body)
             code, message = _error_fields(decoded, response.body)
             outcome = classify_read_outcome(

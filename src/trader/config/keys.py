@@ -4,7 +4,10 @@ Owner document: the document named in each key's ``source`` (GLOSSARY.md 2.14 ma
     owners); the user's answers in ``spec/readme-answers.md`` win over README defaults.
 Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` (the exchange read
     path: ``exec.recv_window_ms``, ``rate.ip_weight_fraction``, ``rate.order_fraction``,
-    ``time.offset_alarm_ms``, ``time.resync_interval_s``). A later phase adds the keys it owns here
+    ``time.offset_alarm_ms``, ``time.resync_interval_s``); the Phase 2 follow-up of 2026-10-10 added
+    ``sec.exchange_key.model`` to the same tuple (the key model of SECURITY SC-D03). This registry
+    has no "frozen while LIVE" flag, so the new key has none either. A later phase adds the keys it
+    owns here
     and nowhere else (GL 4.1 single-definition rule), and removes their rows from
     ``trader.config.deferred`` in the same change. Keys of a later phase are NOT registered yet, so
     they are refused as unknown until their phase adds them. The documented keys of EXECUTION
@@ -50,6 +53,7 @@ from trader_domain.clock import (
     DEFAULT_OFFSET_ALARM_MS,
     DEFAULT_RESYNC_INTERVAL_S,
 )
+from trader_domain.key_model import ExchangeKeyModel
 
 # --- shared bounds ---------------------------------------------------------------------------
 # The largest integer every JSON implementation reads back exactly (I-JSON, RFC 7493). GL 0.5 keeps
@@ -581,7 +585,12 @@ RATE_ORDER_FRACTION: Final = fraction_key(
 TIME_OFFSET_ALARM_MS: Final = int_key(
     "time.offset_alarm_ms",
     default=DEFAULT_OFFSET_ALARM_MS,
-    source="BX-CFG-03: an offset above the alarm blocks new intents (RC-S10)",
+    source=(
+        "BX-CFG-03 (default 500, amended from 300 on 2026-10-10: on a 291 ms round trip a 300 ms "
+        "alarm reads OK only while the PC is within about 150 ms, and the PC was further off; "
+        "500 is safe because signing is offset-corrected and the exchange refuses 1000 ms "
+        "ahead): an offset above the alarm blocks new intents (RC-S10)"
+    ),
 )
 # The estimator refuses a sample age below the resync interval (``ClockOffsetPolicy``), so the
 # interval is bounded by the default sample age: a larger value could not be built (fail closed
@@ -593,12 +602,27 @@ TIME_RESYNC_INTERVAL_S: Final = int_key(
     source="BX-CFG-03: how often the clock offset is measured again",
 )
 
+# The key model of SECURITY SC-D03 (exchange key policy), Phase 2 follow-up of 2026-10-10. Class H,
+# AI reach NEVER (the ``sec.`` row of GL 2.14, owner SECURITY). The default is the user's decision
+# ("Key model 2026-10-10", spec/readme-answers.md): ONE key that keeps all its trading permissions,
+# a recorded departure from the two keys of SC-D03. It authorizes nothing: it only decides how the
+# preflight judges the permission flags. Withdrawals, internal transfer and portfolio margin are
+# FAIL under every value and the software live lock (RD-Q-03) refuses every order under every value.
+# An unknown value refuses to load (fail closed), like every enumeration key.
+SEC_EXCHANGE_KEY_MODEL: Final = enum_key(
+    "sec.exchange_key.model",
+    ExchangeKeyModel,
+    default=ExchangeKeyModel.SINGLE_KEY_FULL_TRADING,
+    source="SC-D03 and its Amendments row 'Key model 2026-10-10' (user departure from two keys)",
+)
+
 PHASE_2_KEYS: Final[tuple[AnyKey, ...]] = (
     EXEC_RECV_WINDOW_MS,
     RATE_IP_WEIGHT_FRACTION,
     RATE_ORDER_FRACTION,
     TIME_OFFSET_ALARM_MS,
     TIME_RESYNC_INTERVAL_S,
+    SEC_EXCHANGE_KEY_MODEL,
 )
 
 STEP_1B_KEYS: Final[tuple[AnyKey, ...]] = (

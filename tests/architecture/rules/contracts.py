@@ -35,6 +35,19 @@ TRANSPORT_IMPLEMENTATIONS = frozenset(
         "trader.adapters.base.transport.stdlib_transport",
     }
 )
+# AR-D-06-WS (Phase 3): the WebSocket implementation of the stream seam is a module of the same
+# transport package and the only one that imports websockets. A later task of the phase creates
+# the module; the contract names it already, so the codec and the hub can never import it.
+WEBSOCKET_IMPLEMENTATION = "trader.adapters.base.transport.ws_transport"
+WEBSOCKET_LIBRARIES = frozenset(
+    {
+        "websockets", "socket", "ssl",
+        # the lower doors to the same network (Phase 3 review, scope finding F6): the C modules
+        # behind socket and ssl, the other async and WebSocket stacks, the selector loop, and
+        # ctypes (the Vault and the Store use it; the codec and the hub never do)
+        "_socket", "_ssl", "anyio", "sniffio", "wsproto", "trio", "selectors", "ctypes",
+    }
+)  # fmt: skip
 CORE_PACKAGES = frozenset(
     {
         "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata",
@@ -42,6 +55,11 @@ CORE_PACKAGES = frozenset(
         "trader.agent", "trader.tools", "trader.learn", "trader.admin",
     }
 )  # fmt: skip
+# AR-D-08-MD: the market-data hub imports the L0 ports of trader_domain and its own modules, and no
+# other package of the process core (Phase 3 plan section 1.1; review finding F9: the first list
+# named three packages and left the Store, the bus, Sys and every engine open).
+MARKETDATA_PACKAGE = "trader.marketdata"
+MARKETDATA_FORBIDDEN = CORE_PACKAGES - {MARKETDATA_PACKAGE}
 ROOT_PACKAGES = frozenset(PROJECT_PACKAGES)
 
 
@@ -177,6 +195,32 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         scalars={"allow_indirect_imports": True},
     ),
     ContractSpec(
+        contract_id="AR-D-08-MD",
+        name="AR-D-08: market data imports L0 ports, never adapters, admin or config",
+        kind="forbidden",
+        document="ARCHITECTURE AR-L-01, AR-D-01, AR-R-01, AR-P-03 (Phase 3 plan, section 1.1)",
+        options={
+            "source_modules": frozenset({MARKETDATA_PACKAGE}),
+            "forbidden_modules": MARKETDATA_FORBIDDEN,
+        },
+        fixture={"trader/marketdata/leak.py": "import trader.adapters.binance\n"},
+        # Indirect imports ARE checked: an engine that imports marketdata must not reach the
+        # adapters through it (AR-R-01-ENG). Pinned to False, not merely absent.
+        scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
+        contract_id="AR-D-06-WS",
+        name="AR-D-06: only the transport package speaks WebSocket",
+        kind="forbidden",
+        document="ARCHITECTURE AR-D-06, AR-T-05, AR-P-03 (Phase 3)",
+        options={
+            "source_modules": frozenset({"trader.adapters.binance", "trader.marketdata"}),
+            "forbidden_modules": WEBSOCKET_LIBRARIES | {WEBSOCKET_IMPLEMENTATION},
+        },
+        fixture={"trader/marketdata/leak.py": "import websockets\n"},
+        scalars={"allow_indirect_imports": True},
+    ),
+    ContractSpec(
         contract_id="AR-T-NOKEYRING",
         name="AR-T-03: keyring is not used anywhere (CRED-04)",
         kind="forbidden",
@@ -199,6 +243,17 @@ class Deferred:
 
 
 NOT_YET_ENFORCED: tuple[Deferred, ...] = (
+    Deferred(
+        "private stream path / listenKey allow-list",
+        "ARCHITECTURE AR-P-05, AR-FM-02; RECONCILIATION RC-N04",
+        "The stream seam admits the PUBLIC and MARKET routes only; a private stream path, a "
+        "listenKey request and the user-data stream are reachable only through an explicit "
+        "allow-list with its own settings and contract case (Phase 3 refuses all of them by the "
+        "SCOPE-STREAM tripwire and the closed StreamRoute / StreamAccess enums).",
+        "Phase 5 (AR-P-05)",
+        "There is no private stream, no listenKey and no key in Phase 3 (public market data, read "
+        "only); the allow-list is data of the Phase 5 user stream and does not exist yet.",
+    ),
     Deferred(
         "EX-T06 / RC-14",
         "EXECUTION.md EX-T06; RECONCILIATION.md RC-14",

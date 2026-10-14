@@ -15,8 +15,11 @@ from tests.architecture.rules.money import scan_money_floats
 from tests.architecture.rules.scope import (
     PHASE_2_GRANTS,
     PHASE_2_PACKAGES,
+    PHASE_3_GRANTS,
+    PHASE_3_PACKAGES,
     apply_grants,
     names_phase,
+    new_restricted_grants,
     package_content_findings,
     scan_scope_law,
     unused_grants,
@@ -40,7 +43,10 @@ SRC_CODE = python_files("src")
 STEP_1B_PACKAGES = frozenset({"trader_domain", "trader.config", "trader.store"})
 # Phase 2 (ARCHITECTURE AR-P-02, read side) fills these packages as well; the table lives in
 # tests/architecture/rules/scope.py next to the grants and is checked against the docstrings below.
-CODE_PACKAGES = STEP_1B_PACKAGES | PHASE_2_PACKAGES
+# Phase 3 (AR-P-03, market data, read only) opens two more (PHASE_3_PACKAGES, same module).
+CODE_PACKAGES = STEP_1B_PACKAGES | PHASE_2_PACKAGES | PHASE_3_PACKAGES
+# Every grant of every phase: the scope scan and the stale-grant scan use the whole table.
+ALL_GRANTS = PHASE_2_GRANTS + PHASE_3_GRANTS
 # `trader` itself says "Phases 1 to 19, per sub-package": it names Phase 1 but holds no code.
 ROOT_PACKAGE = "trader"
 
@@ -104,20 +110,24 @@ def test_no_float_in_a_money_field() -> None:
 
 
 def test_step_1b_scope_law_holds_in_src() -> None:
-    """No network, credential, process, order or later-phase code anywhere in src/, except the
-    findings that PHASE_2_GRANTS names one by one (AR-P-02, read side).
+    """No network, credential, process, order, later-phase or private-stream code anywhere in
+    src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
 
-    The name is kept from Step 1b (the Step 1b report cites it); the scan is the same and the
-    exceptions are the exact, documented Phase 2 grants of tests/architecture/rules/scope.py.
+    The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+    SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+    tests/architecture/rules/scope.py.
     """
     findings = scan_files(scan_scope_law, SRC_CODE)
-    assert _render(apply_grants(findings, PHASE_2_GRANTS)) == []
+    assert _render(apply_grants(findings, ALL_GRANTS)) == []
 
 
 def test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach() -> None:
-    """A grant that matches nothing (the code moved, the import went away) must be deleted."""
+    """A grant that matches nothing (the code moved, the import went away) must be deleted.
+
+    The name is kept (the Phase 2 evidence cites it); the table is the Phase 2 and Phase 3 grants.
+    """
     findings = scan_files(scan_scope_law, SRC_CODE)
-    stale = unused_grants(findings, PHASE_2_GRANTS)
+    stale = unused_grants(findings, ALL_GRANTS)
     assert [f"{grant.path} [{grant.rule}] {grant.detail}" for grant in stale] == []
 
 
@@ -126,6 +136,53 @@ def test_phase_2_grants_name_a_file_that_exists_and_a_document() -> None:
         assert (PROJECT_ROOT / grant.path).is_file(), grant.path
         assert "AR-P-02" in grant.document, grant
         assert grant.reason.strip(), grant
+
+
+def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it() -> None:
+    """SCOPE-STREAM (Phase 3): no listenKey, user-data stream, private path or HTTP write verb.
+
+    Checked on the raw findings, before any grant is applied: the rule has no grant at all, and
+    the standing test below keeps it that way. The probe sentences of the Phase 2 preflight report
+    that say "listenKey" are prose (whitespace) and docstrings; they are not findings.
+    """
+    findings = scan_files(scan_scope_law, SRC_CODE)
+    assert _render([finding for finding in findings if finding.rule == "SCOPE-STREAM"]) == []
+
+
+def test_phase_3_grants_name_a_file_that_exists_and_a_document() -> None:
+    """Vacuously true while PHASE_3_GRANTS is empty; binds every row that a later task appends."""
+    for grant in PHASE_3_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert "AR-P-03" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_no_phase_3_grant_names_a_trade_credential_process_later_or_stream_finding() -> None:
+    """G12: Phase 3 is read only. Only Phase 2 rows (compared by identity) use these rules."""
+    assert new_restricted_grants(PHASE_2_GRANTS, PHASE_3_GRANTS) == []
+
+
+def test_phase_2_grants_hold_no_process_and_no_stream_grant() -> None:
+    assert not {grant.rule for grant in PHASE_2_GRANTS} & {"SCOPE-PROC", "SCOPE-STREAM"}
+
+
+def test_the_phase_2_later_phase_grants_are_the_four_interfaces_it_delivers() -> None:
+    """Pins the SCOPE-LATER rows, so that none can be appended to the Phase 2 table unnoticed.
+
+    The identity test above lets a row of PHASE_2_GRANTS pass by definition; the SCOPE-TRADE and
+    SCOPE-CRED rows of that table are pinned by the tests around this one.
+    """
+    later = {
+        (grant.path.rsplit("/", 1)[-1], grant.detail)
+        for grant in PHASE_2_GRANTS
+        if grant.rule == "SCOPE-LATER"
+    }
+    assert later == {
+        ("protocol.py", "class HttpTransport"),
+        ("interface.py", "class ExchangeAdapter"),
+        ("adapter.py", "class BinanceAdapter"),
+        ("vault.py", "class Vault"),
+    }
 
 
 def test_nothing_that_trades_is_granted() -> None:
@@ -150,7 +207,7 @@ def test_nothing_that_trades_is_granted() -> None:
 
 
 def _may_hold_code(name: str) -> bool:
-    """True for a Step 1b or Phase 2 package and for anything nested inside one."""
+    """True for a Step 1b, Phase 2 or Phase 3 package and for anything nested inside one."""
     return any(name == package or name.startswith(f"{package}.") for package in CODE_PACKAGES)
 
 
@@ -165,11 +222,25 @@ def test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses() -> 
     # Phase 2: every package the table opens names Phase 2 in its own docstring.
     phase_two = {name for name, text in sources.items() if names_phase(text, 2)}
     assert phase_two >= PHASE_2_PACKAGES
+    # Phase 3: every package the table opens, as far as it exists, names Phase 3 in its docstring.
+    # trader.sys.marketcheck is created by a later task of the phase; its docstring is checked
+    # here from the moment it exists.
+    phase_three = {name for name, text in sources.items() if names_phase(text, 3)}
+    assert phase_three >= PHASE_3_PACKAGES & set(sources)
 
 
 def test_phase_2_packages_exist_and_are_not_step_1b_packages() -> None:
     assert set(_packages()) >= PHASE_2_PACKAGES
     assert not PHASE_2_PACKAGES & STEP_1B_PACKAGES
+
+
+def test_phase_3_packages_are_new_and_the_market_data_package_exists() -> None:
+    assert "trader.marketdata" in _packages()
+    assert not PHASE_3_PACKAGES & (STEP_1B_PACKAGES | PHASE_2_PACKAGES)
+    # `trader.sys` stays docstring-only even though a Phase 3 package is nested in it.
+    assert not _may_hold_code("trader.sys")
+    assert _may_hold_code("trader.sys.marketcheck")
+    assert _may_hold_code("trader.marketdata.hub")
 
 
 def test_packages_that_a_later_phase_owns_are_empty() -> None:

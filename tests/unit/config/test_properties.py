@@ -22,14 +22,18 @@ from trader.config import keys as k
 from trader.config.keys import decimal_key
 from trader.config.registry import AnyKey, DefaultKind, Registry
 from trader.config.vocab import (
+    BookSnapshotLimit,
     ConfirmPolicy,
+    DepthSpeed,
     ExchangeEnv,
     HoldAwake,
     IsolationLevel,
+    MarkPriceSpeed,
     PlanClass,
     PositionPolicy,
 )
 from trader_domain.key_model import ExchangeKeyModel
+from trader_domain.market_models import StreamHost
 
 REGISTRY = default_registry()
 KEYS = REGISTRY.keys
@@ -62,6 +66,7 @@ _BOOL_KEYS: Final = (
     "setup.complete",
     "trigger.session_filter.enabled",
     "runtime.power.live_requires_ac",
+    "stream.compression",  # Phase 3 hub (task T11), decision D5
 )
 _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, DP section 6)
     "phase.live_requires",
@@ -82,16 +87,68 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "exec.recv_window_ms",  # BX-CFG-02, BX-TIME-01 (milliseconds)
     "time.offset_alarm_ms",  # BX-CFG-03 (milliseconds)
     "time.resync_interval_s",  # BX-CFG-03 (seconds)
+    "data.max_age_ms.book_top",  # Phase 3 data quality thresholds (MARKET_INTELLIGENCE section 11)
+    "data.max_age_ms.book_top_throttled",
+    "data.max_age_ms.mark",
+    "data.max_age_ms.mark_rest",
+    "data.max_age_ms.bar_close",
+    "data.max_msg_age_ms",
+    "data.conn_silence_ms",
+    "data.first_msg_deadline_ms",
+    "data.reconnect_storm_n",
+    "data.reconnect_storm_window_s",
+    "data.lag_window_s",
+    "data.lag_warn_ms",
+    "data.max_lag_ms",
+    "data.enter_hold_ms.lag",
+    "data.lag_baseline_s",
+    "data.lag_excess_warn_ms",
+    "data.lag_excess_fail_ms",
+    "data.rest_rtt_warn_ms",
+    "data.rest_rtt_fail_ms",
+    "data.loop_lag_warn_ms",
+    "data.loop_lag_fail_ms",
+    "data.silence_k",
+    "data.silence_cap_s",
+    "data.activity_window_s",
+    "data.verify_interval_s",
+    "data.verify_max_age_s",
+    "data.verify_grace_ms",
+    "data.verify_grace_throttled_ms",
+    "data.warn_dev_bps",
+    "data.max_dev_bps",
+    "data.enter_hold_ms.dev",
+    "data.clear_hold_s",
+    "data.backfill_deadline_s",
+    "data.exchange_info.refresh_s",  # Phase 3 hub (task T10), decision D15
+    "stream.rotate_after_h",  # Phase 3 hub (task T11), BX-CFG-09
+    "stream.reconnect.backoff_initial_ms",
+    "stream.reconnect.backoff_max_ms",
+    "stream.reconnect.max_per_h",  # BX-RL-06
+    "stream.silence_abort_s",  # decision D6
+    "book.max_symbols",  # Phase 3 local order books (task T12)
+    "book.max_resyncs_per_hour",
+    "book.resync_cooloff_s",
+    "book.align_deadline_s",
+    "book.verify_max_age_s",
+    "book.min_levels",
+    "intel.history.min_days",  # Phase 3 candle history (task T14)
+    "intel.history.weight_per_min",
+    "intel.history.concurrency",
 )
 _FLOAT_KEYS: Final = (  # ratios are floats, never money (GL 0.5); BX-CFG-14
     "rate.ip_weight_fraction",
     "rate.order_fraction",
+    "data.global_warn_frac",  # MI-Q08 and Phase 3 rule MD-52
+    "data.global_stale_frac",
+    "data.candle_vol_tol_frac",  # MI-D03
 )
 _STR_KEYS: Final = (  # fixed literals and bounded identifiers (DP section 6, BX-CFG-16)
     "ui.locale",
     "universe.eligible.require_status",
     "runtime.harness.identity",
     "runtime.harness.root",
+    "book.watch_symbols",  # comma separated symbols (Phase 3, task T12)
 )
 _LIST_KEYS: Final = (  # JSON arrays of strings arrive as tuples (GL 0.5, UD-03, BX-CFG-16)
     "trigger.session_filter.windows_utc",
@@ -110,6 +167,10 @@ _ENUM_KEYS: Final[Mapping[str, type[StrEnum]]] = MappingProxyType(
         "ai_outage.position_policy": PositionPolicy,
         "exchange.env": ExchangeEnv,
         "runtime.power.hold_awake": HoldAwake,
+        "stream.coinm_host": StreamHost,  # Phase 3 task T11, decision D7
+        "stream.markprice_speed_s": MarkPriceSpeed,  # decision D9
+        "stream.depth_speed_ms": DepthSpeed,
+        "book.snapshot_limit": BookSnapshotLimit,  # task T12
     }
 )
 # Exactly one Python type per key. The check is ``type(x) is T``: a bool is not an int here.

@@ -6,6 +6,7 @@ Owner document: ARCHITECTURE.md AR-D-06 (the seam), AR-T-05 and AR-RV-06 (httpx2
 Filled in: Phase 2 (AR-P-02), READ SIDE ONLY. No method but GET exists in this package; the
     package holds no endpoint, no order and no user-stream code, and reads no secret from the
     environment, a file or the Credential Manager (the Vault hands a key object in).
+    Phase 3 (AR-P-03) adds the WebSocket stream transport, PUBLIC streams only (see below).
 
 Public API (import from here; implementation modules are internal except ``httpx2_transport``,
 which the factory loads on demand):
@@ -21,10 +22,19 @@ which the factory loads on demand):
   the Vault signer), ``RawSigner``, ``ExchangeTimeSource``, ``SigningRefusedError``,
   ``API_KEY_HEADER``;
 * rate limits: ``extract_rate_limit_headers``, ``RateLimitHeaders``, ``RateLimitReading``,
-  ``RateLimitKind``.
+  ``RateLimitKind``;
+* streams (Phase 3): ``StreamSettings`` and ``create_stream_transport``, which returns the
+  ``StreamTransport`` Protocol of ``trader_domain.stream_seam``. The implementation module,
+  ``ws_transport``, is the only one that imports ``websockets``; it is loaded by the factory and
+  is not exported here, so the Binance codec and the market data hub cannot import it by accident
+  (import contract AR-D-06-WS). ``stream_policy`` holds the pure checks that run before any I/O.
 """
 
-from trader.adapters.base.transport.factory import TransportKind, create_transport
+from trader.adapters.base.transport.factory import (
+    TransportKind,
+    create_stream_transport,
+    create_transport,
+)
 from trader.adapters.base.transport.faults import (
     FaultClass,
     FaultPhase,
@@ -60,6 +70,7 @@ from trader.adapters.base.transport.signing import (
     SigningRefusedError,
 )
 from trader.adapters.base.transport.stdlib_transport import StdlibHttpTransport
+from trader.adapters.base.transport.stream_model import StreamSettings
 
 __all__ = [
     "API_KEY_HEADER",
@@ -88,10 +99,12 @@ __all__ = [
     "SigningKey",
     "SigningRefusedError",
     "StdlibHttpTransport",
+    "StreamSettings",
     "TransportClosedError",
     "TransportFault",
     "TransportKind",
     "TransportSettings",
+    "create_stream_transport",
     "create_transport",
     "extract_rate_limit_headers",
 ]

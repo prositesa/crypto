@@ -6,8 +6,12 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     path: ``exec.recv_window_ms``, ``rate.ip_weight_fraction``, ``rate.order_fraction``,
     ``time.offset_alarm_ms``, ``time.resync_interval_s``); the Phase 2 follow-up of 2026-10-10 added
     ``sec.exchange_key.model`` to the same tuple (the key model of SECURITY SC-D03). This registry
-    has no "frozen while LIVE" flag, so the new key has none either. A later phase adds the keys it
-    owns here
+    has no "frozen while LIVE" flag, so the new key has none either. Phase 3 (AR-P-03, task T9)
+    added ``PHASE_3_KEYS``: the ``data.*`` thresholds of the market data quality model; task T10
+    added ``PHASE_3_HUB_KEYS`` (``data.exchange_info.refresh_s``; task T11 added the nine
+    ``stream.*`` keys of the connection supervisor; task T12 added the eight ``book.*`` keys of the
+    local order books); task T14 added ``PHASE_3_HISTORY_KEYS`` (the three ``intel.history.*`` keys
+    of the candle history bootstrap). A later phase adds the keys it owns here
     and nowhere else (GL 4.1 single-definition rule), and removes their rows from
     ``trader.config.deferred`` in the same change. Keys of a later phase are NOT registered yet, so
     they are refused as unknown until their phase adds them. The documented keys of EXECUTION
@@ -39,11 +43,14 @@ from trader.config.registry import (
     with_default,
 )
 from trader.config.vocab import (
+    BookSnapshotLimit,
     ConfirmPolicy,
+    DepthSpeed,
     ExchangeEnv,
     HoldAwake,
     IsolationLevel,
     KeyClass,
+    MarkPriceSpeed,
     PlanClass,
     PositionPolicy,
     ProviderId,
@@ -54,6 +61,7 @@ from trader_domain.clock import (
     DEFAULT_RESYNC_INTERVAL_S,
 )
 from trader_domain.key_model import ExchangeKeyModel
+from trader_domain.market_models import StreamHost
 
 # --- shared bounds ---------------------------------------------------------------------------
 # The largest integer every JSON implementation reads back exactly (I-JSON, RFC 7493). GL 0.5 keeps
@@ -625,6 +633,531 @@ PHASE_2_KEYS: Final[tuple[AnyKey, ...]] = (
     SEC_EXCHANGE_KEY_MODEL,
 )
 
+# --- market data quality (Phase 3, AR-P-03, task T9) -------------------------------------------
+# The thresholds of the data-quality model (``trader_domain.market_quality``, rules MD-01 to MD-54
+# of the Phase 3 design of 2026-10-10). All class H, AI reach NEVER (the ``data.`` row of GL 2.14):
+# the AI neither reads nor writes them. Every number is measured: the figures in the sources are
+# LIVE readings of Saturday 2026-10-10 from the user's PC (a quiet weekend baseline) or the document
+# that fixes the number, and each stays "to be calibrated by evidence" (GL 0.1 rule 4). The layer
+# below (L0) holds NO default of its own: ``QualityPolicy.from_values`` takes these values, and a
+# key that is missing is refused. Cross-key rules are in ``trader.config.consistency``.
+DATA_MAX_AGE_BOOK_TOP_MS: Final = int_key(
+    "data.max_age_ms.book_top",
+    default=2000,
+    source=(
+        "MI-Q01 (2000). Since 2026-10-10 the silence FLOOR of a real-time book top, no longer an "
+        "age limit: silence beyond the adaptive timeout asks for a REST proof instead of a verdict "
+        "(Phase 3 decision D10: half the market is unchanged for more than 2 s)"
+    ),
+)
+DATA_MAX_AGE_BOOK_TOP_THROTTLED_MS: Final = int_key(
+    "data.max_age_ms.book_top_throttled",
+    default=12_000,
+    source=(
+        "Phase 3 decision D10: the silence floor for the throttled all-symbol !bookTicker stream "
+        "(at most one row per symbol every 5 s, LIVE 2026-10-10)"
+    ),
+)
+DATA_MAX_AGE_MARK_MS: Final = int_key(
+    "data.max_age_ms.mark",
+    default=4000,
+    source=(
+        "MI-Q01 (7000 for the 3 s push), amended 2026-10-10 to 4000 for the 1 s push (Phase 3 "
+        "decision D9, LIVE max gap 1.10 s); 7000 is required when stream.markprice_speed_s is 3"
+    ),
+)
+DATA_MAX_AGE_MARK_REST_MS: Final = int_key(
+    "data.max_age_ms.mark_rest",
+    default=6000,
+    source=(
+        "Phase 3 rule MD-10: a REST fallback mark row is up to 2.03 s old by construction "
+        "(LIVE 2026-10-10)"
+    ),
+)
+DATA_MAX_AGE_BAR_CLOSE_MS: Final = int_key(
+    "data.max_age_ms.bar_close",
+    default=8000,
+    source=(
+        "MI-Q01 (5000), amended 2026-10-10 to 8000: LIVE closed 1m bars arrive 0.007 s to 3.0 s "
+        "after the bar end, plus a lag of up to 1.0 s"
+    ),
+)
+DATA_MAX_MSG_AGE_MS: Final = int_key(
+    "data.max_msg_age_ms",
+    default=10_000,
+    source="Phase 3 rule MD-10: a stream element older than this at receipt is dropped and counted",
+)
+DATA_CONN_SILENCE_MS: Final = int_key(
+    "data.conn_silence_ms",
+    default=3000,
+    source=(
+        "Phase 3 rule MD-01: no frame of a connection's canary for this long means DISCONNECTED "
+        "(LIVE max gaps: 0.69 s arrays, 0.42 s !bookTicker, 1.10 s per-symbol mark)"
+    ),
+)
+DATA_FIRST_MSG_DEADLINE_MS: Final = int_key(
+    "data.first_msg_deadline_ms",
+    default=10_000,
+    source=(
+        "Phase 3 rule MD-02: no data frame this long after a subscription acknowledgement means "
+        "the subscription is unproven (LIVE first data 505 to 517 ms after SUBSCRIBE)"
+    ),
+)
+DATA_RECONNECT_STORM_N: Final = int_key(
+    "data.reconnect_storm_n",
+    default=5,
+    source="Phase 3 rule MD-03: reconnects in the window that make NO_TRADE (BX-RL-06 IP-ban risk)",
+)
+DATA_RECONNECT_STORM_WINDOW_S: Final = int_key(
+    "data.reconnect_storm_window_s",
+    default=600,
+    source="Phase 3 rule MD-03: the window in which unplanned reconnects are counted",
+)
+DATA_LAG_WINDOW_S: Final = int_key(
+    "data.lag_window_s",
+    default=30,
+    source="MI-Q06 (p95 of the lag), Phase 3 rules MD-05 and MD-06: the window of the percentiles",
+)
+DATA_LAG_WARN_MS: Final = int_key(
+    "data.lag_warn_ms",
+    default=1500,
+    source=(
+        "MI-Q06, Phase 3 decision D13: WARN above this p95 of lag plus clock uncertainty (the "
+        "clock offset is known only to about +/-147 ms on the user's link)"
+    ),
+)
+DATA_MAX_LAG_MS: Final = int_key(
+    "data.max_lag_ms",
+    default=3000,
+    source=(
+        "MI-Q06 (names the key without a number), Phase 3 decision D13: FAIL above this p95 of lag "
+        "plus clock uncertainty, held for data.enter_hold_ms.lag"
+    ),
+)
+DATA_ENTER_HOLD_LAG_MS: Final = int_key(
+    "data.enter_hold_ms.lag",
+    default=5000,
+    source="Phase 3 decision D13: how long the p95 must stay above data.max_lag_ms before FAIL",
+)
+DATA_LAG_BASELINE_S: Final = int_key(
+    "data.lag_baseline_s",
+    default=600,
+    source=(
+        "Phase 3 rule MD-06: the span over which the minimum of the 30 s median lag is kept (the "
+        "offset-free excess test)"
+    ),
+)
+DATA_LAG_EXCESS_WARN_MS: Final = int_key(
+    "data.lag_excess_warn_ms",
+    default=800,
+    source="Phase 3 rule MD-06: WARN when the 30 s median lag exceeds its baseline minimum by this",
+)
+DATA_LAG_EXCESS_FAIL_MS: Final = int_key(
+    "data.lag_excess_fail_ms",
+    default=2500,
+    source="Phase 3 rule MD-06: FAIL when the 30 s median lag exceeds its baseline minimum by this",
+)
+DATA_REST_RTT_WARN_MS: Final = int_key(
+    "data.rest_rtt_warn_ms",
+    default=1000,
+    source="Phase 3 rule MD-07: WARN above this median round trip of small REST reads (LIVE 292)",
+)
+DATA_REST_RTT_FAIL_MS: Final = int_key(
+    "data.rest_rtt_fail_ms",
+    default=4000,
+    source="Phase 3 rule MD-07: FAIL above this median round trip of small REST reads",
+)
+DATA_LOOP_LAG_WARN_MS: Final = int_key(
+    "data.loop_lag_warn_ms",
+    default=500,
+    source="Phase 3 rule MD-08: WARN above this p99 scheduling delay of a 100 ms ticker task",
+)
+DATA_LOOP_LAG_FAIL_MS: Final = int_key(
+    "data.loop_lag_fail_ms",
+    default=2000,
+    source="Phase 3 rule MD-08: FAIL above this p99 scheduling delay of a 100 ms ticker task",
+)
+DATA_SILENCE_K: Final = int_key(
+    "data.silence_k",
+    default=12,
+    source=(
+        "Phase 3 rule MD-11: the adaptive silence timeout is k / rate; k = 12 gives a false "
+        "timeout chance of e^-12 for a Poisson source"
+    ),
+)
+DATA_SILENCE_CAP_S: Final = int_key(
+    "data.silence_cap_s",
+    default=180,
+    source="Phase 3 rule MD-11: the longest silence a book top may have before it needs a proof",
+)
+DATA_ACTIVITY_WINDOW_S: Final = int_key(
+    "data.activity_window_s",
+    default=300,
+    source="Phase 3 rule MD-11: the time constant of the per-symbol change-rate average",
+)
+DATA_VERIFY_INTERVAL_S: Final = int_key(
+    "data.verify_interval_s",
+    default=60,
+    source=(
+        "Phase 3 decision D11: how often the all-symbol REST bookTicker is compared with the "
+        "local state (10 weight per minute for both hosts)"
+    ),
+)
+DATA_VERIFY_MAX_AGE_S: Final = int_key(
+    "data.verify_max_age_s",
+    default=180,
+    source="Phase 3 decision D11: how long a REST proof keeps a silent symbol QUIET",
+)
+DATA_VERIFY_GRACE_MS: Final = int_key(
+    "data.verify_grace_ms",
+    default=2000,
+    source=(
+        "Phase 3 decision D12: a REST row newer than the local state counts as a gap only after "
+        "this grace, for real-time streams"
+    ),
+)
+DATA_VERIFY_GRACE_THROTTLED_MS: Final = int_key(
+    "data.verify_grace_throttled_ms",
+    default=8000,
+    source="Phase 3 decision D12: the same grace for the throttled !bookTicker stream",
+)
+DATA_WARN_DEV_BPS: Final = int_key(
+    "data.warn_dev_bps",
+    default=50,
+    source=(
+        "MI-Q02 (50 as the one limit), split on 2026-10-10 (Phase 3 decision D14): WARN above "
+        "this deviation of the book mid from the mark price"
+    ),
+)
+DATA_MAX_DEV_BPS: Final = int_key(
+    "data.max_dev_bps",
+    default=100,
+    source=(
+        "MI-Q02 (50), amended 2026-10-10 to 100 (Phase 3 decision D14, LIVE worst symbol 44.5 "
+        "bps): FAIL above this deviation, held for data.enter_hold_ms.dev"
+    ),
+)
+DATA_ENTER_HOLD_DEV_MS: Final = int_key(
+    "data.enter_hold_ms.dev",
+    default=3000,
+    source="Phase 3 decision D14: how long a price deviation or a band breach must last for FAIL",
+)
+DATA_CLEAR_HOLD_S: Final = int_key(
+    "data.clear_hold_s",
+    default=30,
+    source="MI-Q01 and the paragraph after MI-Q09: an NTC clears after this long of good data",
+)
+DATA_GLOBAL_WARN_FRAC: Final = fraction_key(
+    "data.global_warn_frac",
+    default=0.2,
+    source="MI-Q08, Phase 3 rule MD-52: the stale share at which the global state is DEGRADED",
+)
+DATA_GLOBAL_STALE_FRAC: Final = fraction_key(
+    "data.global_stale_frac",
+    default=0.5,
+    source="MI-Q08 (0.5), Phase 3 rule MD-52: the stale share at which a feed fault is declared",
+)
+DATA_CANDLE_VOL_TOL_FRAC: Final = fraction_key(
+    "data.candle_vol_tol_frac",
+    default=0.001,
+    source="MI-D03 and MI-Q05: a REST bar replaces a streamed bar above this volume difference",
+)
+DATA_BACKFILL_DEADLINE_S: Final = int_key(
+    "data.backfill_deadline_s",
+    default=30,
+    source="MI-Q05, Phase 3 rule MD-41: a bar hole unresolved after this long marks the series bad",
+)
+
+PHASE_3_KEYS: Final[tuple[AnyKey, ...]] = (
+    DATA_MAX_AGE_BOOK_TOP_MS,
+    DATA_MAX_AGE_BOOK_TOP_THROTTLED_MS,
+    DATA_MAX_AGE_MARK_MS,
+    DATA_MAX_AGE_MARK_REST_MS,
+    DATA_MAX_AGE_BAR_CLOSE_MS,
+    DATA_MAX_MSG_AGE_MS,
+    DATA_CONN_SILENCE_MS,
+    DATA_FIRST_MSG_DEADLINE_MS,
+    DATA_RECONNECT_STORM_N,
+    DATA_RECONNECT_STORM_WINDOW_S,
+    DATA_LAG_WINDOW_S,
+    DATA_LAG_WARN_MS,
+    DATA_MAX_LAG_MS,
+    DATA_ENTER_HOLD_LAG_MS,
+    DATA_LAG_BASELINE_S,
+    DATA_LAG_EXCESS_WARN_MS,
+    DATA_LAG_EXCESS_FAIL_MS,
+    DATA_REST_RTT_WARN_MS,
+    DATA_REST_RTT_FAIL_MS,
+    DATA_LOOP_LAG_WARN_MS,
+    DATA_LOOP_LAG_FAIL_MS,
+    DATA_SILENCE_K,
+    DATA_SILENCE_CAP_S,
+    DATA_ACTIVITY_WINDOW_S,
+    DATA_VERIFY_INTERVAL_S,
+    DATA_VERIFY_MAX_AGE_S,
+    DATA_VERIFY_GRACE_MS,
+    DATA_VERIFY_GRACE_THROTTLED_MS,
+    DATA_WARN_DEV_BPS,
+    DATA_MAX_DEV_BPS,
+    DATA_ENTER_HOLD_DEV_MS,
+    DATA_CLEAR_HOLD_S,
+    DATA_GLOBAL_WARN_FRAC,
+    DATA_GLOBAL_STALE_FRAC,
+    DATA_CANDLE_VOL_TOL_FRAC,
+    DATA_BACKFILL_DEADLINE_S,
+)
+
+# --- market data hub (Phase 3, AR-P-03, task T10) ------------------------------------------------
+# Keys of the hub (``trader.marketdata``) rather than of the quality model, so they stay apart from
+# ``PHASE_3_KEYS`` (whose tests pin the 36 thresholds of ``QualityPolicy``). Class H, AI reach NEVER
+# (the ``data.`` row of GL 2.14). The hub imports no configuration: ``MarketSettings.from_values``
+# takes these values from the composition root and holds no default of its own. The ``stream.*``
+# keys (task T11) and ``book.*`` keys (task T12) join this group.
+DATA_EXCHANGE_INFO_REFRESH_S: Final = int_key(
+    "data.exchange_info.refresh_s",
+    default=300,
+    ge=60,
+    le=3600,
+    source=(
+        "BX-CFG-17 (900, named exchange_info.refresh_s, a name that GL 2.14 never had), amended "
+        "2026-10-10 to 300 under the data. namespace (Phase 3 decision D15: weight 1 per host, 17 "
+        "symbols were listed in 14 days, and a status change matters for the entry gate); a "
+        "listing older than three times this value makes admission UNKNOWN"
+    ),
+)
+
+# --- the stream connections of the hub (Phase 3, AR-P-03, task T11) -------------------------------
+# Class H, AI reach NEVER (the ``stream.`` row of GL 2.14). ``MarketSettings.from_values`` takes
+# them like the key above. ``stream.silence_timeout_s`` of the documents belongs to the USER stream
+# (Phase 5) and is not registered here: the canary watchdog of the public connections has its own
+# key, ``stream.silence_abort_s``.
+STREAM_COINM_HOST: Final = enum_key(
+    "stream.coinm_host",
+    StreamHost,
+    default=StreamHost.DSTREAM,
+    source=(
+        "Phase 3 decision D7: the host that serves the per-symbol COIN-M streams, fstream or "
+        "dstream. LIVE 2026-10-10: dstream with a dapi snapshot is the only pairing verified end "
+        "to end with a local book (597 and 258 events, no pu break); fstream also delivered COIN-M "
+        "streams"
+    ),
+)
+STREAM_MARKPRICE_SPEED_S: Final = enum_key(
+    "stream.markprice_speed_s",
+    MarkPriceSpeed,
+    default=MarkPriceSpeed.ONE_SECOND,
+    source=(
+        "Phase 3 decision D9: seconds between two mark price pushes, 1 or 3. The 1 s speed is "
+        "used (LIVE max gap 1.10 s); 3 s needs data.max_age_ms.mark of 7000 (MI-Q01) and "
+        "data.conn_silence_ms of 3500"
+    ),
+)
+STREAM_DEPTH_SPEED_MS: Final = enum_key(
+    "stream.depth_speed_ms",
+    DepthSpeed,
+    default=DepthSpeed.MS_100,
+    source=(
+        "Phase 3 plan section 1.2: milliseconds between two diff depth pushes, 100, 250 or 500. "
+        "LIVE 2026-10-10: 100 and 500 deliver, the 250 speed is the default of the exchange and "
+        "has no name suffix"
+    ),
+)
+STREAM_COMPRESSION: Final = bool_key(
+    "stream.compression",
+    default=True,
+    source=(
+        "Phase 3 decision D5: per-message compression on the stream connections. LIVE 2026-10-10: "
+        "28.6 KB/s on the wire against 163 KB/s of payload for the mark price arrays"
+    ),
+)
+STREAM_ROTATE_AFTER_H: Final = int_key(
+    "stream.rotate_after_h",
+    default=23,
+    ge=1,
+    le=24,
+    source=(
+        "BX-CFG-09 (23): hours before a connection is replaced make-before-break; the exchange "
+        "cuts a connection after 24 hours, so the value is at most 24"
+    ),
+)
+STREAM_RECONNECT_BACKOFF_INITIAL_MS: Final = int_key(
+    "stream.reconnect.backoff_initial_ms",
+    default=1000,
+    source=(
+        "Phase 3 plan task T11: the first wait after a failed connection (it doubles up to "
+        "stream.reconnect.backoff_max_ms, jittered to 0.5 to 1 of its value)"
+    ),
+)
+STREAM_RECONNECT_BACKOFF_MAX_MS: Final = int_key(
+    "stream.reconnect.backoff_max_ms",
+    default=60_000,
+    source="Phase 3 plan task T11: the longest ordinary wait between two connection attempts",
+)
+STREAM_RECONNECT_MAX_PER_H: Final = int_key(
+    "stream.reconnect.max_per_h",
+    default=30,
+    source=(
+        "BX-RL-06 (repeated disconnects can lead to an IP ban): connection attempts per host per "
+        "hour; beyond it the hub waits for the window to slide"
+    ),
+)
+STREAM_SILENCE_ABORT_S: Final = int_key(
+    "stream.silence_abort_s",
+    default=15,
+    source=(
+        "Phase 3 decision D6 and task T11: a connection whose canary stream is silent this long "
+        "is aborted and reconnected (the library keepalive is off); it must exceed "
+        "data.conn_silence_ms"
+    ),
+)
+
+# --- the local order books of the hub (Phase 3, AR-P-03, task T12) --------------------------------
+# Class H, AI reach NEVER (the ``book.`` row of GL 2.14). ``MarketSettings.from_values`` takes them
+# like the keys above; ``book.snapshot_limit`` is an ENUM key like the speeds (its members are the
+# texts of the limits the exchange accepts).
+BOOK_SNAPSHOT_LIMIT: Final = enum_key(
+    "book.snapshot_limit",
+    BookSnapshotLimit,
+    default=BookSnapshotLimit.LEVELS_1000,
+    source=(
+        "MI section 4 and MI-F14 (named, no number): levels per side of the REST depth snapshot "
+        "that starts a local book. 1000 costs 20 weight and covers about 16 bps below and 14.6 bps "
+        "above the touch of BTCUSDT (LIVE 2026-10-10); a smaller limit is cheaper and shallower "
+        "and must stay at least twice book.min_levels"
+    ),
+)
+BOOK_MAX_SYMBOLS: Final = int_key(
+    "book.max_symbols",
+    default=25,
+    ge=1,
+    le=100,
+    source=(
+        "MI section 3.3 (N_M of 25 to 30 symbols, Phase 3 plan task T12): the most symbols that "
+        "keep a local order book. 25 books cost 500 weight to build; the upper bound of 100 is an "
+        "engineering bound (2000 weight to build, 300 streams on one connection)"
+    ),
+)
+BOOK_MAX_RESYNCS_PER_HOUR: Final = int_key(
+    "book.max_resyncs_per_hour",
+    default=6,
+    source=(
+        "MI-Q03 (named, no number), Phase 3 plan task T12: rebuilds of one book after an anomaly "
+        "per hour; one more leaves that book out (MISSING_ORDER_BOOK) until the window slides"
+    ),
+)
+BOOK_RESYNC_COOLOFF_S: Final = int_key(
+    "book.resync_cooloff_s",
+    default=600,
+    source=(
+        "Phase 3 plan task T12: the shortest time a book stays out after book.max_resyncs_per_hour "
+        "was exceeded; it stays out longer until the hour window has room again"
+    ),
+)
+BOOK_ALIGN_DEADLINE_S: Final = int_key(
+    "book.align_deadline_s",
+    default=30,
+    source=(
+        "Phase 3 plan task T12: the time a book has, from its first snapshot request, to join the "
+        "snapshot to the event stream (refetching a snapshot that is older than the buffer) "
+        "before the attempt counts as failed"
+    ),
+)
+BOOK_VERIFY_MAX_AGE_S: Final = int_key(
+    "book.verify_max_age_s",
+    default=180,
+    source=(
+        "MI-Q03, Phase 3 rule MD-35: a book that has not been verified (snapshot, passed top "
+        "check or REST proof) for this long is UNKNOWN. The REST proof of a quiet book arrives "
+        "every data.verify_interval_s, so keep this value longer than that interval"
+    ),
+)
+BOOK_MIN_LEVELS: Final = int_key(
+    "book.min_levels",
+    default=10,
+    le=1000,
+    source=(
+        "MI-Q03 (empty side), Phase 3 plan task T4: fewer levels than this on a side after a "
+        "snapshot or an event make the book THIN (DESYNC); a snapshot limit below twice this "
+        "value cannot hold a book"
+    ),
+)
+BOOK_WATCH_SYMBOLS: Final = text_key(
+    "book.watch_symbols",
+    default="",
+    max_length=512,
+    source=(
+        "Phase 3 plan task T12: the symbols that keep a local book, comma separated; empty means "
+        "the reference set found by role (BTC and ETH perpetuals, gold, the BTC quarterly, the "
+        "COIN-M BTC perpetual, BTCUSDC). At most book.max_symbols; 512 characters is an "
+        "engineering bound (25 symbols of at most 17 characters)"
+    ),
+)
+
+PHASE_3_HUB_KEYS: Final[tuple[AnyKey, ...]] = (
+    DATA_EXCHANGE_INFO_REFRESH_S,
+    STREAM_COINM_HOST,
+    STREAM_MARKPRICE_SPEED_S,
+    STREAM_DEPTH_SPEED_MS,
+    STREAM_COMPRESSION,
+    STREAM_ROTATE_AFTER_H,
+    STREAM_RECONNECT_BACKOFF_INITIAL_MS,
+    STREAM_RECONNECT_BACKOFF_MAX_MS,
+    STREAM_RECONNECT_MAX_PER_H,
+    STREAM_SILENCE_ABORT_S,
+    BOOK_SNAPSHOT_LIMIT,
+    BOOK_MAX_SYMBOLS,
+    BOOK_MAX_RESYNCS_PER_HOUR,
+    BOOK_RESYNC_COOLOFF_S,
+    BOOK_ALIGN_DEADLINE_S,
+    BOOK_VERIFY_MAX_AGE_S,
+    BOOK_MIN_LEVELS,
+    BOOK_WATCH_SYMBOLS,
+)
+
+# --- the candle history of the hub (Phase 3, AR-P-03, task T14) -----------------------------------
+# Class H, AI reach NEVER (the ``intel.`` row of GL 2.14). ``HistorySettings.from_values`` of
+# ``trader.marketdata.history`` takes them like the hub keys above and holds no default of its own.
+# They stay apart from ``PHASE_3_HUB_KEYS`` (whose tests pin the keys of ``MarketSettings``).
+INTEL_HISTORY_MIN_DAYS: Final = int_key(
+    "intel.history.min_days",
+    default=30,
+    le=90,
+    source=(
+        "MI-D15 and MARKET_INTELLIGENCE section 5.1 (30 days of closed bars on the decision "
+        "frames before a symbol is admissible; 30 days of 15m are 2,880 bars, 6 pages of 499 "
+        "bars, 12 weight). The upper bound of 90 is an engineering bound: 90 days of 15m are "
+        "about 8,980 bars in memory per symbol"
+    ),
+)
+INTEL_HISTORY_WEIGHT_PER_MIN: Final = int_key(
+    "intel.history.weight_per_min",
+    default=600,
+    le=2400,
+    source=(
+        "Phase 3 plan task T14: the pace of the history bootstrap, a quarter of the shared pool "
+        "of 2400 per minute so that the hub keeps room (3 frames of the whole universe cost "
+        "4,914 weight and take 8.2 minutes at 600, all 8 frames cost 13,104 and take 22 "
+        "minutes). The shared budget still refuses beyond rate.ip_weight_fraction; 2400 is the "
+        "whole pool, an engineering bound"
+    ),
+)
+INTEL_HISTORY_CONCURRENCY: Final = int_key(
+    "intel.history.concurrency",
+    default=4,
+    le=16,
+    source=(
+        "Phase 3 plan task T14: how many series the bootstrap reads at the same time (the pages "
+        "of one series are fetched one after the other, newest first). 16 is an engineering "
+        "bound"
+    ),
+)
+
+PHASE_3_HISTORY_KEYS: Final[tuple[AnyKey, ...]] = (
+    INTEL_HISTORY_MIN_DAYS,
+    INTEL_HISTORY_WEIGHT_PER_MIN,
+    INTEL_HISTORY_CONCURRENCY,
+)
+
 STEP_1B_KEYS: Final[tuple[AnyKey, ...]] = (
     PHASE_LIVE_REQUIRES,
     SEC_ISOLATION_LEVEL,
@@ -676,7 +1209,13 @@ STEP_1B_FAMILIES: Final = (
 )
 
 
-REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (*STEP_1B_KEYS, *PHASE_2_KEYS)
+REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
+    *STEP_1B_KEYS,
+    *PHASE_2_KEYS,
+    *PHASE_3_KEYS,
+    *PHASE_3_HUB_KEYS,
+    *PHASE_3_HISTORY_KEYS,
+)
 
 
 def default_registry() -> Registry:

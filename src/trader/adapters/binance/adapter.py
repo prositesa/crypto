@@ -27,7 +27,10 @@ One read goes to another host of the same exchange: ``coin_m_holdings`` asks the
 (``/dapi/``) for the positions and working orders of the COIN-M side, because position mode is
 shared with USD-M and the preflight needs that side flat (``BX-DC-13.coinm_flat``). It is signed
 with the same key and charged to the same weight pool (USD-M and COIN-M share one, binance.md fact
-9); it writes nothing and the program does not trade COIN-M.
+9); it writes nothing and the program does not trade COIN-M. The budgets can be made outside and
+handed in (``default_budgets``, the ``budgets`` argument): since Phase 3 the composition root shares
+the very same objects with the market client (``BinanceMarketClient``), so one pool pays for every
+read of the program.
 
 The public surface is part of the contract: a test pins it to the Protocol plus the extras named
 here and runs ``prove_read_only`` on it.
@@ -170,6 +173,47 @@ SYMBOL_EXTRA_CHARS: Final = "_-"
 _SYMBOL: Final = TypeAdapter(Symbol)
 
 
+def default_budgets(settings: BinanceReadSettings, clock: Clock) -> Mapping[HostKind, WeightBudget]:
+    """The weight budgets of a read adapter: one per pool, USD-M and COIN-M sharing ONE object.
+
+    USD-M and COIN-M share ONE IP weight pool (binance.md fact 9, V): the COIN-M host gets the very
+    same budget object as the futures host, so a request to either is charged to the same window,
+    and a 429, a ban or a used-weight header seen on one is seen by both. The composition root
+    builds this mapping once and hands the SAME objects to the ``BinanceAdapter`` and to the market
+    client (``BinanceMarketClient``), so that every read of the program is paid from one pool
+    (Phase 3, decision D11 and task T8).
+    """
+    futures_budget = WeightBudget(
+        clock,
+        limit_per_minute=settings.ip_weight_limit_per_minute,
+        non_protect_fraction=settings.ip_weight_fraction,
+    )
+    return MappingProxyType(
+        {
+            HostKind.FUTURES: futures_budget,
+            HostKind.SPOT: WeightBudget(
+                clock,
+                limit_per_minute=settings.spot_weight_limit_per_minute,
+                non_protect_fraction=settings.ip_weight_fraction,
+            ),
+            HostKind.COIN_M: futures_budget,
+        }
+    )
+
+
+def _checked_budgets(budgets: Mapping[HostKind, WeightBudget]) -> Mapping[HostKind, WeightBudget]:
+    """``budgets`` as an immutable mapping if it holds a budget for every host and one pool.
+
+    Raises:
+        ValueError: a host has no budget, or the COIN-M host does not share the futures budget.
+    """
+    if set(budgets) != set(HostKind):
+        raise ValueError("budgets must hold exactly one budget for every host kind")
+    if budgets[HostKind.COIN_M] is not budgets[HostKind.FUTURES]:
+        raise ValueError("USD-M and COIN-M share one weight pool: use the same budget object")
+    return MappingProxyType(dict(budgets))
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class ReadCredentials:
     """The key material of a read adapter: a signing key and the API key, both opaque.
@@ -251,13 +295,19 @@ class BinanceAdapter:
         *,
         credentials: ReadCredentials | None = None,
         estimator: ClockOffsetEstimator | None = None,
+        budgets: Mapping[HostKind, WeightBudget] | None = None,
     ) -> None:
         """Create the adapter. It makes no request until a method is called.
 
         ``credentials`` None builds a PUBLIC adapter: time, offset and exchange info work; every
         signed read raises ``ExchangeReadError`` (AUTH_OR_CLOCK) without sending anything.
         ``estimator`` lets the caller share the clock estimator (for example with ``Sys``); the
-        adapter then signs with the same offset the rest of the program uses.
+        adapter then signs with the same offset the rest of the program uses. ``budgets`` lets the
+        composition root share the weight budgets (``default_budgets``) with the market client, so
+        that one pool pays for every read; None makes the adapter's own, as before.
+
+        Raises:
+            ValueError: ``budgets`` lacks a host, or its COIN-M budget is not the futures budget.
         """
         self._settings = settings
         self._transport = transport
@@ -277,24 +327,8 @@ class BinanceAdapter:
                 settings.recv_window_ms,
             )
         )
-        # USD-M and COIN-M share ONE IP weight pool (binance.md fact 9, V): the COIN-M host gets
-        # the very same budget object as the futures host, so a request to either is charged to
-        # the same window, and a 429, a ban or a used-weight header seen on one is seen by both.
-        futures_budget = WeightBudget(
-            clock,
-            limit_per_minute=settings.ip_weight_limit_per_minute,
-            non_protect_fraction=settings.ip_weight_fraction,
-        )
-        self._budgets: Mapping[HostKind, WeightBudget] = MappingProxyType(
-            {
-                HostKind.FUTURES: futures_budget,
-                HostKind.SPOT: WeightBudget(
-                    clock,
-                    limit_per_minute=settings.spot_weight_limit_per_minute,
-                    non_protect_fraction=settings.ip_weight_fraction,
-                ),
-                HostKind.COIN_M: futures_budget,
-            }
+        self._budgets: Mapping[HostKind, WeightBudget] = (
+            default_budgets(settings, clock) if budgets is None else _checked_budgets(budgets)
         )
         self._client = ReadClient(
             settings=settings,

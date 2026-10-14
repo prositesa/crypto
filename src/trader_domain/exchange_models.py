@@ -801,6 +801,9 @@ class BookTicker(ExchangeModel):
 
     ``time_ms`` is the matching-engine time of the row. A symbol that trades off hours (a TradFi
     perpetual) keeps an old time: the row is still live, so the time is information, not a verdict.
+    ``last_update_id`` is the ``lastUpdateId`` of the row when the exchange sent one (LIVE
+    2026-10-10 both hosts do): it is the same counter as the ``u`` of the ``bookTicker`` stream and
+    lets a reader compare the row with the stream (Phase 3 decision D12). None when absent.
     """
 
     symbol: Symbol
@@ -809,6 +812,7 @@ class BookTicker(ExchangeModel):
     ask_price: NonNegative
     ask_quantity: NonNegative
     time_ms: TimeMs
+    last_update_id: NonNegativeInt | None = None
 
 
 class BookTickers(ExchangeModel):

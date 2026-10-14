@@ -186,8 +186,11 @@ def test_the_only_float_key_is_a_ratio_not_money() -> None:
         "sec.gov.max_loosen_step_fraction",
         "rate.ip_weight_fraction",  # BX-CFG-14, Phase 2
         "rate.order_fraction",  # BX-CFG-14, Phase 2
+        "data.global_warn_frac",  # MI-Q08, Phase 3 (task T9): the stale share that degrades
+        "data.global_stale_frac",  # MI-Q08: the stale share that declares a feed fault
+        "data.candle_vol_tol_frac",  # MI-D03: a volume tolerance as a fraction
     ]
-    assert all(name.endswith("_fraction") for name in floaty)
+    assert all(name.endswith(("_fraction", "_frac")) for name in floaty)
 
 
 def test_the_package_never_reads_a_clock() -> None:

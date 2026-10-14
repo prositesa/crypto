@@ -34,12 +34,15 @@ from trader.adapters.base import (
 )
 from trader.adapters.base.transport import HttpMethod
 from trader.adapters.binance import BinanceAdapter
+from trader.adapters.binance.budget import Lane
 from trader.adapters.binance.endpoints import READ_ENDPOINTS, HostKind
+from trader.adapters.binance.market_endpoints import MARKET_ENDPOINTS
+from trader.adapters.binance.market_endpoints import MARKET_PATHS as MARKET_PATHS_OF_THE_MODULE
 
 PACKAGE_DIRECTORY = Path(inspect.getfile(binance_package)).parent
 
 # The complete list of paths Phase 2 may read (research/binance.md 4.2, typed here on purpose).
-ALLOWED_PATHS = frozenset(
+PHASE_2_PATHS = frozenset(
     {
         "/fapi/v1/time",  # BX-TIME-03
         "/fapi/v1/exchangeInfo",  # BX-FLT-01
@@ -60,6 +63,26 @@ ALLOWED_PATHS = frozenset(
         "/dapi/v1/openOrders",  # BX-ACC-01, BX-DC-13 (COIN-M side flat; COIN_M host)
     }
 )
+# The complete list of PUBLIC market-data paths of Phase 3 (plan task T8, Appendix B), typed here on
+# purpose and independently of the market table. Three of them are Phase 2 paths used again.
+MARKET_PATHS = frozenset(
+    {
+        "/fapi/v1/time",  # BX-TIME-03 (also Phase 2)
+        "/fapi/v1/exchangeInfo",  # BX-FLT-01 (also Phase 2)
+        "/dapi/v1/exchangeInfo",  # COIN-M listing
+        "/fapi/v1/depth",  # depth snapshot for the local book
+        "/dapi/v1/depth",
+        "/fapi/v1/klines",  # history bootstrap and the bar-close fallback
+        "/dapi/v1/klines",
+        "/fapi/v1/ticker/bookTicker",  # the 60 s reconcile (also Phase 2)
+        "/dapi/v1/ticker/bookTicker",
+        "/fapi/v1/premiumIndex",  # fallback when the mark heartbeat is dead
+        "/dapi/v1/premiumIndex",
+        "/fapi/v1/tradingSchedule",  # TradFi sessions
+    }
+)
+ALLOWED_PATHS = PHASE_2_PATHS | MARKET_PATHS
+"""Every path the package source may name: the Phase 2 table and the Phase 3 market table."""
 API_PREFIXES = ("/fapi/", "/sapi/", "/api/", "/dapi/", "/papi/", "/futures/", "/ws")
 FORBIDDEN_METHOD_TEXTS = frozenset({"POST", "PUT", "DELETE", "PATCH"})
 FORBIDDEN_NAME_PARTS = (
@@ -220,8 +243,53 @@ def test_the_scanner_is_not_fooled_by_the_http_method_get() -> None:
 
 
 def test_the_endpoint_table_is_exactly_the_documented_read_list() -> None:
-    assert {endpoint.path for endpoint in READ_ENDPOINTS.values()} == ALLOWED_PATHS
-    assert len(READ_ENDPOINTS) == len(ALLOWED_PATHS)
+    assert {endpoint.path for endpoint in READ_ENDPOINTS.values()} == PHASE_2_PATHS
+    assert len(READ_ENDPOINTS) == len(PHASE_2_PATHS) == 17  # the Phase 2 table is unchanged
+
+
+def test_the_market_table_is_exactly_the_documented_market_list() -> None:
+    """Phase 3 (T8): the market table names these paths and no other (weights: their own tests)."""
+    assert {endpoint.path for endpoint in MARKET_ENDPOINTS.values()} == MARKET_PATHS
+    assert MARKET_PATHS_OF_THE_MODULE == MARKET_PATHS
+    assert {path for path in MARKET_PATHS if path not in PHASE_2_PATHS} == {
+        "/dapi/v1/exchangeInfo",
+        "/fapi/v1/depth",
+        "/dapi/v1/depth",
+        "/fapi/v1/klines",
+        "/dapi/v1/klines",
+        "/dapi/v1/ticker/bookTicker",
+        "/fapi/v1/premiumIndex",
+        "/dapi/v1/premiumIndex",
+        "/fapi/v1/tradingSchedule",
+    }
+
+
+@pytest.mark.parametrize(
+    "word",
+    [
+        "historicalTrades",
+        "aggTrades",
+        "/trades",
+        "forceOrders",
+        "allForceOrders",
+        "/futures/data",
+        "listenKey",
+    ],
+)
+def test_no_market_path_is_a_trade_tape_a_liquidation_feed_or_a_futures_data_series(
+    word: str,
+) -> None:
+    """Decision D19: out of Phase 3 (historicalTrades costs 200 weight even when it fails)."""
+    assert not [path for path in MARKET_PATHS if word in path]
+    assert not [endpoint for endpoint in MARKET_ENDPOINTS.values() if word in endpoint.path]
+
+
+def test_every_market_row_is_an_unsigned_public_get_of_the_data_lane_or_a_shared_row() -> None:
+    for endpoint in MARKET_ENDPOINTS.values():
+        assert not endpoint.signed, endpoint.name
+        assert endpoint.host in {HostKind.FUTURES, HostKind.COIN_M}, endpoint.name
+        if endpoint.name not in READ_ENDPOINTS:
+            assert endpoint.lane is Lane.DATA, endpoint.name
 
 
 def test_the_endpoint_table_cannot_be_changed_at_run_time() -> None:
@@ -340,7 +408,7 @@ def test_no_class_that_does_io_has_a_write_name() -> None:
                 assert not write_names(surface), cls.__qualname__
                 assert independent_write_hits(surface) == [], cls.__qualname__
                 checked.append(cls.__qualname__)
-    assert {"BinanceAdapter", "ReadClient", "_TimeProbe"} <= set(checked)
+    assert {"BinanceAdapter", "BinanceMarketClient", "ReadClient", "_TimeProbe"} <= set(checked)
 
 
 # --- imports and output: the package can neither reach a secret nor print one -------------------

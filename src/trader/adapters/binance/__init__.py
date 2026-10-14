@@ -14,6 +14,13 @@ complete list of paths):
 * ``budget``: the weight budget of the RateGovernor lanes (EXECUTION 12);
 * ``client``: the request pipeline (sign, admit, send, classify);
 * ``parse_*``, ``parsing``, ``models``: the response parsers and the small result types.
+
+Phase 3 (AR-P-03) adds PUBLIC market data, READ SIDE ONLY, beside it: ``stream_names`` and
+``parse_stream`` (stream names and frame decoders), and the REST market reads of both hosts,
+``market_endpoints`` (``MARKET_ENDPOINTS``, the complete list of their paths and weights),
+``parse_market_rest`` and ``market_client`` (``BinanceMarketClient``, the ``MarketRest`` port of
+``trader_domain.market_ports``). The market client spends from the SAME weight budgets as
+``BinanceAdapter`` (``adapter.default_budgets``).
 """
 
 from trader.adapters.binance.adapter import BinanceAdapter, ReadCredentials

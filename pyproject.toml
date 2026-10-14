@@ -408,6 +408,39 @@ forbidden_modules = [
 allow_indirect_imports = true
 broken_contract_guidance = "AR-D-06: BinanceAdapter reaches HTTP only through the HttpTransport interface in trader.adapters.base.transport. The two implementations (httpx2, stdlib http.client) and every HTTP library are imported by that package alone; the composition root picks the implementation (create_transport)."
 
+# --- the market-data path: ARCHITECTURE.md AR-L-01, AR-D-06, AR-T-05 (added in Phase 3, AR-P-03) ---
+# Two contracts rather than a wider AR-D-06-SEAM, whose name, options and fixture are pinned.
+
+[[tool.importlinter.contracts]]
+id = "AR-D-08-MD"
+name = "AR-D-08: market data imports L0 ports, never adapters, admin or config"
+type = "forbidden"
+source_modules = ["trader.marketdata"]
+forbidden_modules = [
+    "trader.adapters", "trader.admin", "trader.config", "trader.store", "trader.bus", "trader.sys",
+    "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent",
+    "trader.tools", "trader.learn",
+]
+# Indirect imports are checked on purpose (false, and pinned to false by the test): a later engine
+# that imports trader.marketdata must not reach trader.adapters through it, or AR-R-01-ENG would be
+# broken by the back door.
+allow_indirect_imports = false
+broken_contract_guidance = "AR-L-01 / MI: trader.marketdata depends on the L0 ports of trader_domain (stream seam, market ports, order book, quality model) and on no other package of the process core (adapters, admin, config, store, bus, sys, intel, the engines, agent, tools, learn). The composition root (trader.admin.ctl) builds the Binance codec, REST client and WebSocket transport and hands them in; the settings are passed in as values, never read from the registry here."
+
+[[tool.importlinter.contracts]]
+id = "AR-D-06-WS"
+name = "AR-D-06: only the transport package speaks WebSocket"
+type = "forbidden"
+source_modules = ["trader.adapters.binance", "trader.marketdata"]
+forbidden_modules = [
+    "websockets", "socket", "ssl", "trader.adapters.base.transport.ws_transport",
+    "_socket", "_ssl", "anyio", "sniffio", "wsproto", "trio", "selectors", "ctypes",
+]
+# Direct imports only, like AR-D-06-SEAM: the codec and the hub may import the L0 stream seam and the
+# package trader.adapters.base.transport (models, settings); only ws_transport itself imports websockets.
+allow_indirect_imports = true
+broken_contract_guidance = "AR-D-06 / AR-T-05: websockets, sockets and TLS belong to trader.adapters.base.transport (ws_transport.py is the only module that imports websockets). The Binance stream codec and the market-data hub talk to the StreamTransport / StreamSession Protocols of trader_domain.stream_seam; the composition root picks the implementation (create_stream_transport)."
+
 # --- libraries the stack documents rule out: ARCHITECTURE.md section 7 ---
 
 [[tool.importlinter.contracts]]

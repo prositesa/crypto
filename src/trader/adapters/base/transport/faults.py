@@ -24,6 +24,8 @@ import ssl
 from enum import StrEnum
 from typing import Final
 
+from trader_domain.stream_seam import StreamFaultClass, StreamFaultReason
+
 _CHAIN_DEPTH: Final = 8
 
 
@@ -150,3 +152,77 @@ def classify_connect_error(exc: BaseException) -> tuple[FaultClass, FaultReason]
 def classify_stream_error(exc: BaseException) -> tuple[FaultClass, FaultReason]:
     """Class and reason of an error raised after the connection was established."""
     return _first_match(exc, _STREAM_RULES, (FaultClass.RESET, FaultReason.CONNECTION_RESET))
+
+
+# --- the stream transport (Phase 3, AR-P-03): the same chain walk, the stream seam's vocabulary ---
+
+_STREAM_OPEN_RULES: Final[
+    tuple[tuple[type[BaseException], StreamFaultClass, StreamFaultReason, str], ...]
+] = (
+    (
+        ssl.SSLCertVerificationError,
+        StreamFaultClass.TLS,
+        StreamFaultReason.TLS_VERIFY,
+        "TLS certificate rejected",
+    ),
+    (ssl.SSLEOFError, StreamFaultClass.RESET, StreamFaultReason.PEER_EOF, "TLS ended early"),
+    (
+        ssl.SSLZeroReturnError,
+        StreamFaultClass.RESET,
+        StreamFaultReason.PEER_EOF,
+        "TLS ended early",
+    ),
+    (ssl.SSLError, StreamFaultClass.TLS, StreamFaultReason.TLS_VERIFY, "TLS handshake failed"),
+    (
+        ConnectionRefusedError,
+        StreamFaultClass.RESET,
+        StreamFaultReason.TCP_REFUSED,
+        "connection refused",
+    ),
+    (
+        ConnectionResetError,
+        StreamFaultClass.RESET,
+        StreamFaultReason.PEER_RESET,
+        "connection reset",
+    ),
+    (
+        ConnectionAbortedError,
+        StreamFaultClass.RESET,
+        StreamFaultReason.PEER_RESET,
+        "connection aborted",
+    ),
+    (
+        socket.gaierror,
+        StreamFaultClass.RESET,
+        StreamFaultReason.TCP_REFUSED,
+        "name resolution failed",
+    ),
+)
+_STREAM_OPEN_DEFAULT: Final = (
+    StreamFaultClass.RESET,
+    StreamFaultReason.TCP_REFUSED,
+    "connection could not be made",
+)
+_RESET_TYPES: Final = (ConnectionResetError, ConnectionAbortedError)
+
+
+def classify_stream_open_error(
+    exc: BaseException,
+) -> tuple[StreamFaultClass, StreamFaultReason, str]:
+    """Class, reason and a fixed ASCII text for an error raised while a stream connection was
+    being set up (DNS, TCP, TLS). The text never carries the library message, which can hold a URL.
+
+    An error of the connection after the upgrade is not classified here: see ``is_peer_reset``.
+    """
+    for item in exception_chain(exc):
+        for kind, fault_class, reason, text in _STREAM_OPEN_RULES:
+            if isinstance(item, kind):
+                return fault_class, reason, text
+    return _STREAM_OPEN_DEFAULT
+
+
+def is_peer_reset(exc: BaseException) -> bool:
+    """True if ``exc`` or one of its causes is a reset or abort of the connection by the peer or
+    the network (never judged by the Windows error number: it is 64 on one event loop and 10054 on
+    the other)."""
+    return any(isinstance(item, _RESET_TYPES) for item in exception_chain(exc))

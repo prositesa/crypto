@@ -15,16 +15,20 @@ from trader.config import keys as k
 from trader.config.posture import CODE_CONSTANTS, START_POSTURE
 from trader.config.registry import DefaultKind
 from trader.config.vocab import (
+    BookSnapshotLimit,
     ConfirmPolicy,
+    DepthSpeed,
     ExchangeEnv,
     HoldAwake,
     IsolationLevel,
+    MarkPriceSpeed,
     PlanClass,
     PositionPolicy,
     ProviderId,
     Rung,
 )
 from trader_domain.key_model import ExchangeKeyModel
+from trader_domain.market_models import StreamHost
 
 
 @pytest.fixture(scope="module")
@@ -111,6 +115,120 @@ EXCHANGE_READ_DEFAULTS: Mapping[str, object] = {
 }
 
 
+# The data quality thresholds (Phase 3, task T9): typed in from the Phase 3 design of 2026-10-10
+# (Appendix A) and MARKET_INTELLIGENCE section 11, not read back from keys.py. Each number is a LIVE
+# weekend reading or a document value (the sources are in keys.py); a changed default fails here.
+MARKET_DATA_DEFAULTS: Mapping[str, object] = {
+    "data.max_age_ms.book_top": 2000,  # MI-Q01, now the silence floor of a real-time top (D10)
+    "data.max_age_ms.book_top_throttled": 12_000,  # D10: the throttled !bookTicker floor
+    "data.max_age_ms.mark": 4000,  # D9: 4000 for the 1 s push (MI-Q01 had 7000 for the 3 s push)
+    "data.max_age_ms.mark_rest": 6000,  # MD-10: a REST fallback row is up to 2.03 s old
+    "data.max_age_ms.bar_close": 8000,  # MI-Q01 had 5000; LIVE closes arrive up to 3.0 s late
+    "data.max_msg_age_ms": 10_000,
+    "data.conn_silence_ms": 3000,
+    "data.first_msg_deadline_ms": 10_000,
+    "data.reconnect_storm_n": 5,
+    "data.reconnect_storm_window_s": 600,
+    "data.lag_window_s": 30,
+    "data.lag_warn_ms": 1500,
+    "data.max_lag_ms": 3000,
+    "data.enter_hold_ms.lag": 5000,
+    "data.lag_baseline_s": 600,
+    "data.lag_excess_warn_ms": 800,
+    "data.lag_excess_fail_ms": 2500,
+    "data.rest_rtt_warn_ms": 1000,
+    "data.rest_rtt_fail_ms": 4000,
+    "data.loop_lag_warn_ms": 500,
+    "data.loop_lag_fail_ms": 2000,
+    "data.silence_k": 12,
+    "data.silence_cap_s": 180,
+    "data.activity_window_s": 300,
+    "data.verify_interval_s": 60,
+    "data.verify_max_age_s": 180,
+    "data.verify_grace_ms": 2000,
+    "data.verify_grace_throttled_ms": 8000,
+    "data.warn_dev_bps": 50,
+    "data.max_dev_bps": 100,  # MI-Q02 had 50 as the one limit; 50 is now the WARN limit (D14)
+    "data.enter_hold_ms.dev": 3000,
+    "data.clear_hold_s": 30,  # the paragraph after MI-Q09
+    "data.global_warn_frac": 0.2,
+    "data.global_stale_frac": 0.5,  # MI-Q08
+    "data.candle_vol_tol_frac": 0.001,
+    "data.backfill_deadline_s": 30,
+}
+
+
+@pytest.mark.parametrize("name", sorted(MARKET_DATA_DEFAULTS))
+def test_market_data_defaults_equal_the_phase_3_design(settings: Settings, name: str) -> None:
+    assert settings.values[name] == MARKET_DATA_DEFAULTS[name]
+    assert type(settings.values[name]) is type(MARKET_DATA_DEFAULTS[name])
+    assert settings.versions[name] == 0
+
+
+def test_the_market_data_table_names_exactly_the_phase_3_keys() -> None:
+    assert set(MARKET_DATA_DEFAULTS) == {key.name for key in k.PHASE_3_KEYS}
+    assert len(MARKET_DATA_DEFAULTS) == len(k.PHASE_3_KEYS) == 36
+
+
+# The keys of the market data hub (Phase 3, tasks T10 and T11): typed in from the Phase 3 design
+# (decisions D5 to D9 and D15, Appendix A), not read back from keys.py. The book.* keys of task T12
+# are in it as well.
+MARKET_HUB_DEFAULTS: Mapping[str, object] = {
+    "data.exchange_info.refresh_s": 300,  # D15: BX-CFG-17 had 900 under another name
+    "stream.coinm_host": StreamHost.DSTREAM,  # D7: the only pairing proven end to end
+    "stream.markprice_speed_s": MarkPriceSpeed.ONE_SECOND,  # D9: LIVE max gap 1.10 s
+    "stream.depth_speed_ms": DepthSpeed.MS_100,  # plan 1.2: 250 is silent by name
+    "stream.compression": True,  # D5: 28.6 KB/s instead of 163 KB/s
+    "stream.rotate_after_h": 23,  # BX-CFG-09; the exchange limit is 24 hours
+    "stream.reconnect.backoff_initial_ms": 1000,  # task T11
+    "stream.reconnect.backoff_max_ms": 60_000,  # task T11
+    "stream.reconnect.max_per_h": 30,  # BX-RL-06: repeated disconnects can lead to an IP ban
+    "stream.silence_abort_s": 15,  # D6: the library keepalive is off, the canary watchdog aborts
+    "book.snapshot_limit": BookSnapshotLimit.LEVELS_1000,  # 20 weight, about 16 bps of BTCUSDT
+    "book.max_symbols": 25,  # task T12: 25 books cost 500 weight to build
+    "book.max_resyncs_per_hour": 6,  # MI-Q03: the seventh rebuild in an hour leaves the book out
+    "book.resync_cooloff_s": 600,
+    "book.align_deadline_s": 30,
+    "book.verify_max_age_s": 180,  # MD-35
+    "book.min_levels": 10,
+    "book.watch_symbols": "",  # empty: the reference set found by role
+}
+
+
+@pytest.mark.parametrize("name", sorted(MARKET_HUB_DEFAULTS))
+def test_market_hub_defaults_equal_the_phase_3_design(settings: Settings, name: str) -> None:
+    assert settings.values[name] == MARKET_HUB_DEFAULTS[name]
+    assert type(settings.values[name]) is type(MARKET_HUB_DEFAULTS[name])
+    assert settings.versions[name] == 0
+
+
+def test_the_market_hub_table_names_exactly_the_phase_3_hub_keys() -> None:
+    assert set(MARKET_HUB_DEFAULTS) == {key.name for key in k.PHASE_3_HUB_KEYS}
+    assert not set(MARKET_HUB_DEFAULTS) & set(MARKET_DATA_DEFAULTS)
+
+
+# The keys of the candle history (Phase 3, task T14): typed in from the Phase 3 design (task T14,
+# MARKET_INTELLIGENCE section 5.1), not read back from keys.py.
+MARKET_HISTORY_DEFAULTS: Mapping[str, object] = {
+    "intel.history.min_days": 30,  # MI-D15: 30 days of closed bars on the decision frames
+    "intel.history.weight_per_min": 600,  # a quarter of the 2400 pool; the universe takes 8.2 min
+    "intel.history.concurrency": 4,  # series read at the same time
+}
+
+
+@pytest.mark.parametrize("name", sorted(MARKET_HISTORY_DEFAULTS))
+def test_market_history_defaults_equal_the_phase_3_design(settings: Settings, name: str) -> None:
+    assert settings.values[name] == MARKET_HISTORY_DEFAULTS[name]
+    assert type(settings.values[name]) is type(MARKET_HISTORY_DEFAULTS[name])
+    assert settings.versions[name] == 0
+
+
+def test_the_market_history_table_names_exactly_the_phase_3_history_keys() -> None:
+    assert set(MARKET_HISTORY_DEFAULTS) == {key.name for key in k.PHASE_3_HISTORY_KEYS}
+    assert not set(MARKET_HISTORY_DEFAULTS) & set(MARKET_HUB_DEFAULTS)
+    assert not set(MARKET_HISTORY_DEFAULTS) & set(MARKET_DATA_DEFAULTS)
+
+
 @pytest.mark.parametrize("name", sorted(EXCHANGE_READ_DEFAULTS))
 def test_exchange_read_defaults_equal_the_documents(settings: Settings, name: str) -> None:
     assert settings.values[name] == EXCHANGE_READ_DEFAULTS[name]
@@ -151,6 +269,9 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     """A new key must come with a row in this file, so its default is a reviewed decision."""
     covered = set(USER_DECISION_DEFAULTS) | set(SECURITY_TABLE_DEFAULTS)
     covered |= set(EXCHANGE_READ_DEFAULTS)
+    covered |= set(MARKET_DATA_DEFAULTS)
+    covered |= set(MARKET_HUB_DEFAULTS)
+    covered |= set(MARKET_HISTORY_DEFAULTS)
     covered |= {  # operational numbers of other documents, checked in test_other_defaults
         k.RUNTIME_DB_BUSY_TIMEOUT_MS.name,
         k.RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES.name,

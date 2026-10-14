@@ -56,6 +56,7 @@ from trader.adapters.base.transport import (
     RequestRefusedError,
     RequestSigner,
     SigningRefusedError,
+    TransportClosedError,
     TransportFault,
     extract_rate_limit_headers,
 )
@@ -187,6 +188,11 @@ class ReadClient:
         self._on_clock_refused = on_clock_refused
         self._deadlines: Deadlines = settings.deadlines()
 
+    @property
+    def budgets(self) -> Mapping[HostKind, WeightBudget]:
+        """The budgets this client charges: one per host, the objects of the shared pool."""
+        return self._budgets
+
     async def get(
         self,
         endpoint: ReadEndpoint,
@@ -293,6 +299,11 @@ class ReadClient:
             raise ExchangeReadError(
                 operation, local_outcome(OutcomeClass.REJECTED, RULE_REQUEST_REFUSED)
             ) from None
+        except TransportClosedError:
+            # The transport (or the session) was closed: nothing was sent, so nothing is charged
+            # (T8 review F1). The error is the caller's to handle; it is not an exchange answer.
+            budget.refund(ticket)
+            raise
 
     def _interpret(
         self,

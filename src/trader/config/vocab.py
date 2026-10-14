@@ -1,8 +1,10 @@
 """Enumerations the configuration layer needs.
 
 Owner document: GLOSSARY.md 2.14 (key classes and AI reach), 2.3 (rungs), 2.5 (provider ids),
-    SECURITY.md SC-14.2 (isolation levels, confirm policy), DEPLOYMENT_DESKTOP.md section 6.
-Filled in: Phase 1 (AR-P-01, Step 1b).
+    SECURITY.md SC-14.2 (isolation levels, confirm policy), DEPLOYMENT_DESKTOP.md section 6,
+    MARKET_INTELLIGENCE.md section 11 (the stream speeds).
+Filled in: Phase 1 (AR-P-01, Step 1b); Phase 3 (AR-P-03, task T11) added ``MarkPriceSpeed`` and
+    ``DepthSpeed``; task T12 added ``BookSnapshotLimit``.
 
 These names are GL-owned vocabulary. L0 (``trader_domain``) is their natural home; they are kept
 here only because Step 1b gives the configuration package its own vocabulary file and no other
@@ -99,6 +101,47 @@ class ExchangeEnv(StrEnum):
     """``exchange.env`` (GL 2.3 Rules). ``demo`` does not exist: no demo account (RD-Q-29)."""
 
     LIVE = "live"
+
+
+class MarkPriceSpeed(StrEnum):
+    """``stream.markprice_speed_s``: seconds between two mark price pushes (Phase 3, task T11).
+
+    The exchange offers exactly these two speeds; the value is the text of the number so that the
+    key reads ``"1"`` or ``"3"`` in a configuration row (research/binance.md BX-ENV-02, LIVE
+    2026-10-10: the ``@3s`` name suffix is acknowledged and silent, the default has no suffix).
+    """
+
+    ONE_SECOND = "1"
+    THREE_SECONDS = "3"
+
+
+class DepthSpeed(StrEnum):
+    """``stream.depth_speed_ms``: milliseconds between two diff depth pushes (Phase 3, task T11).
+
+    The exchange offers exactly these three speeds (LIVE 2026-10-10: ``250`` is the default and has
+    no name suffix); the value is the text of the number.
+    """
+
+    MS_100 = "100"
+    MS_250 = "250"
+    MS_500 = "500"
+
+
+class BookSnapshotLimit(StrEnum):
+    """``book.snapshot_limit``: levels per side of a REST depth snapshot (Phase 3, task T12).
+
+    The exchange accepts exactly these limits for ``/fapi/v1/depth`` and ``/dapi/v1/depth`` (weight
+    2 for 5 to 50, 5 for 100, 10 for 500, 20 for 1000; LIVE 2026-10-10 equal to the documents); the
+    value is the text of the number, as for the speeds.
+    """
+
+    LEVELS_5 = "5"
+    LEVELS_10 = "10"
+    LEVELS_20 = "20"
+    LEVELS_50 = "50"
+    LEVELS_100 = "100"
+    LEVELS_500 = "500"
+    LEVELS_1000 = "1000"
 
 
 class Rung(StrEnum):

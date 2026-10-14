@@ -25,11 +25,13 @@ What the parser decides and why:
   It is a fixed stamp: 9.3 hours behind on 2026-10-09 and 17.5 hours behind on 2026-10-10, while
   the symbols were current. It is shown as an observation and proves nothing about freshness.
 * ``bookTicker`` without a symbol is an array with one object per symbol: ``symbol``, ``bidPrice``,
-  ``bidQty``, ``askPrice``, ``askQty`` (decimal strings) and ``time`` (integer ms). Fields the
-  parser does not know are ignored. A row that cannot be parsed (not an object, a bad symbol, a
-  missing or malformed number, a second row of a symbol already seen) is LEFT OUT and named in
-  ``skipped``, never a crash and never a guess; the listing is cross-checked against the rows that
-  did parse. An answer that is not an array, or that has no usable row, is a ``ParseFailure``.
+  ``bidQty``, ``askPrice``, ``askQty`` (decimal strings) and ``time`` (integer ms), and, in the
+  answers of 2026-10-10 on both hosts, ``lastUpdateId`` (an integer, kept when present; the
+  Phase 3 market parsers require it, ``parse_market_rest``). Fields the parser does not know are
+  ignored. A row that cannot be parsed (not an object, a bad symbol, a missing or malformed
+  number, a second row of a symbol already seen) is LEFT OUT and named in ``skipped``, never a
+  crash and never a guess; the listing is cross-checked against the rows that did parse. An answer
+  that is not an array, or that has no usable row, is a ``ParseFailure``.
 """
 
 from collections.abc import Mapping
@@ -252,6 +254,7 @@ def _book_row(raw: object, index: int) -> BookTicker:
             "ask_price": required(obj, "askPrice"),
             "ask_quantity": required(obj, "askQty"),
             "time_ms": required(obj, "time"),
+            "last_update_id": optional(obj, "lastUpdateId"),
         },
         "bookTicker",
     )

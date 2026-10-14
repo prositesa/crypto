@@ -55,6 +55,14 @@ DOCUMENTED_WEIGHTS: Final = {
     "/sapi/v1/account/apiRestrictions": (1, 1),
     "/dapi/v1/positionRisk": (5, 5),  # MEASURED 2026-10-10; the connector's docstring says 1
     "/dapi/v1/openOrders": (1, 40),
+    # Phase 3 market reads (plan Appendix B) whose weight does not depend on a limit. The weights of
+    # depth (2, 5, 10, 20 by limit) and klines (1, 2, 5, 10 by limit) are tables of their own:
+    # tests/unit/binance_market/test_market_endpoints.py.
+    "/dapi/v1/exchangeInfo": (1, 1),
+    "/dapi/v1/ticker/bookTicker": (2, 5),
+    "/fapi/v1/premiumIndex": (1, 10),
+    "/dapi/v1/premiumIndex": (10, 10),  # DOC 10 flat; LIVE with a symbol 1 (DOC cost charged)
+    "/fapi/v1/tradingSchedule": (5, 5),
 }
 """path -> (weight with a symbol, weight without one)."""
 

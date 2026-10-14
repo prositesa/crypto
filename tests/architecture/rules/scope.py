@@ -20,18 +20,51 @@ grant names fails the scope test, and a grant that matches no finding fails too 
 would silently allow the next breach). Nothing that places, cancels or modifies an order, moves
 funds, opens a stream or reads an AI provider is granted.
 
+Phase 3 (AR-P-03, market data from PUBLIC streams and REST, read only, approved 2026-10-10) uses
+the same mechanism: ``PHASE_3_PACKAGES`` names the two packages that may now hold code and
+``PHASE_3_GRANTS`` starts empty; each later task of the phase appends the exact finding that it
+owns (the one module that imports ``websockets``, the production stream hosts of the composition
+root). The rule SCOPE-STREAM below is new and has no grant at all: nothing in Phase 3 may name a
+listenKey, a user-data stream, a private stream path, an order method of the WebSocket API or an
+HTTP write verb. A standing test in tests/architecture/test_tripwires.py refuses any NEW grant of
+SCOPE-TRADE, SCOPE-CRED, SCOPE-PROC, SCOPE-LATER or SCOPE-STREAM.
+
 Rules:
     SCOPE-NET     import of a network client or server library, or a network call by name
     SCOPE-URL     a string literal naming a non-loopback URL or an exchange / AI provider host
     SCOPE-CRED    import of a credential or key-handling library, or a secret read from the
                   environment
     SCOPE-PROC    a way to start another process (provider CLIs are processes)
-    SCOPE-TRADE   a function or class that names an order, position or trade operation, or a
-                  withdrawal or transfer (INV-03, INV-15)
+    SCOPE-TRADE   a function, class, imported or called name, or ``getattr`` name
+                  that names an order, position or trade operation (a trade verb followed by an
+                  order, position, trade or intent noun anywhere within four words, or the other
+                  way round: ``place_limit_order``, ``new_market_order``, ``order_place``), a bulk
+                  write (``cancel_all``, ``close_all_positions``, ``flatten_all``,
+                  ``cancel_everything``), a change of leverage, margin type or position mode
+                  (``set_leverage``, ``change_margin_type``), or a withdrawal or transfer
+                  (INV-03, INV-15)
     SCOPE-LATER   a class named after a component that a later phase owns
-    SCOPE-EMPTY   a package whose owner phase is not Phase 1 or Phase 2 (PHASE_2_PACKAGES)
-                  contains more than its docstring
-    SCOPE-DYNAMIC an import that cannot be analysed statically
+    SCOPE-STREAM  a string or bytes constant without whitespace (a ``+`` chain of constants is
+                  folded first) that names a private or order-capable surface (listenKey,
+                  user-data stream, /private path, ws-fapi host, an order.* / algoOrder.* /
+                  account.position / session.logon method, a REST write path such as
+                  ``v1/order``, ``v1/allOpenOrders``, ``v1/leverage``, ``v1/marginType``, or a
+                  write name such as ``newOrder``, ``cancelAllOpenOrders``) or is exactly an HTTP
+                  write verb; an identifier that names a listenKey or user-data stream, or an
+                  HTTP write verb in upper case (``HttpMethod.POST``); a ``post``, ``put``,
+                  ``patch`` or ``delete`` call on a receiver named like an HTTP client, session
+                  or connection; a write verb in any case handed to ``request`` or ``send``
+                  (Phase 2 report: the src-wide scanner was blind to these; review of 2026-10-10:
+                  to lower case verbs, bytes, folded strings and write paths; docstrings are prose
+                  and are not scanned; a Phase 3 review added f-strings, whose constant pieces
+                  are glued with empty replacement fields, ``case C(listen_key=x)`` attribute
+                  names and the separators ``-``, ``_`` and ``.`` inside listen-key and
+                  user-data-stream)
+    SCOPE-EMPTY   a package whose owner phase is not Phase 1, 2 or 3 (PHASE_2_PACKAGES,
+                  PHASE_3_PACKAGES) contains more than its docstring
+    SCOPE-DYNAMIC an import that cannot be analysed statically, or a call of importlib or
+                  ``__import__`` that names a module of this project by string (the import
+                  contracts cannot see it; Phase 3 review, scope finding F7)
 """
 
 import ast
@@ -40,7 +73,13 @@ from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
 
-from tests.architecture.rules.imports import ImportRef, collect_imports
+from tests.architecture.rules.imports import (
+    DYNAMIC_IMPORTERS,
+    PROJECT_PACKAGES,
+    ImportRef,
+    collect_imports,
+    top_level,
+)
 from tests.architecture.rules.sources import (
     Resolver,
     Violation,
@@ -55,6 +94,11 @@ NETWORK_MODULES = frozenset(
         "websocket", "grpc", "h11", "h2", "ccxt", "binance", "anthropic", "openai", "ollama",
         "socket", "ssl", "socketserver", "ftplib", "smtplib", "imaplib", "poplib", "telnetlib",
         "xmlrpc", "http.client", "http.server", "urllib.request", "urllib.error", "wsgiref",
+        # the lower doors to the same network (Phase 3 review, scope finding F6): the C modules
+        # behind socket and ssl, the async stacks that open sockets for their own sake, the other
+        # WebSocket libraries, the selector loop and the stream layers of asyncio itself
+        "_socket", "_ssl", "anyio", "sniffio", "wsproto", "trio", "selectors", "asyncio.sslproto",
+        "asyncio.streams",
         # servers and protocol frameworks (dashboard, MCP shim): later phases
         "fastapi", "starlette", "uvicorn", "flask", "django", "tornado", "mcp", "sse_starlette",
         # optional UI shell
@@ -65,8 +109,17 @@ NETWORK_CALL_NAMES = frozenset(
     {
         "open_connection", "start_server", "create_connection", "create_server",
         "create_datagram_endpoint", "getaddrinfo", "gethostbyname", "urlopen",
+        # the event loop's own socket calls (Phase 3 review, scope finding F6)
+        "sock_connect", "sock_sendall", "sock_recv", "sock_recv_into", "sock_accept",
+        "create_unix_connection", "create_unix_server", "open_unix_connection",
+        "start_unix_server", "connect_accepted_socket",
     }
 )  # fmt: skip
+# Modules that only the Phase 3 packages may not import (other packages of src/ use them for good
+# reasons: ``ctypes`` reads the console mode in the Vault and the volume flags in the Store). The
+# import contract AR-D-06-WS bars the same module from ``trader.adapters.binance`` as well.
+PHASE_3_BARRED_MODULES = frozenset({"ctypes"})
+PHASE_3_PATH_PREFIXES = ("src/trader/marketdata/", "src/trader/sys/marketcheck/")
 CREDENTIAL_MODULES = frozenset(
     {
         "win32cred", "win32crypt", "keyring", "cryptography", "jwt", "nacl", "Crypto",
@@ -97,11 +150,42 @@ _PROVIDER_HOST = re.compile(
 TRADE_VERBS = frozenset(
     {
         "place", "submit", "send", "create", "new", "cancel", "replace", "amend", "modify",
-        "close", "open", "flatten", "liquidate", "enter", "exit",
+        "close", "open", "flatten", "liquidate", "enter", "exit", "post", "put", "execute",
     }
 )  # fmt: skip
 TRADE_NOUNS = frozenset({"order", "orders", "position", "positions", "trade", "trades", "intent"})
 FUNDS_MOVEMENT = frozenset({"withdraw", "withdrawal", "withdrawals", "withdrawing"})
+# A trade verb makes a trade name when a noun follows it within this many words
+# (``place_limit_order`` is 2, ``create_stop_limit_order`` 3, ``send_reduce_only_market_order`` 4).
+TRADE_NOUN_WINDOW = 4
+# The other way round (``order_place``, ``orders_cancel``): a noun, then a write verb at most two
+# words on. ``open`` and ``close`` are left out here on purpose: ``position_open`` and
+# ``trade_closed_at`` are the usual spellings of a READ of state, and ``close_position`` is found
+# the normal way.
+NOUN_FIRST_WINDOW = 2
+NOUN_FIRST_VERBS = frozenset(
+    {
+        "place", "submit", "send", "create", "new", "cancel", "replace", "amend", "modify",
+        "flatten", "liquidate",
+    }
+)  # fmt: skip
+# A bulk write has no noun: ``cancel_all`` is "cancel every order", ``close_all`` is "close every
+# position". A plain ``cancel_task`` or ``close_session`` stays clean (the hub cancels tasks).
+BULK_VERBS = frozenset({"cancel", "close", "flatten", "liquidate", "amend"})
+BULK_WORDS = frozenset({"all", "everything"})
+# A change of the account configuration that an order path owns: ``set_leverage``,
+# ``change_margin_type``, ``switch_position_mode``. Reads (``fetch_leverage``) are not named here.
+SETTING_VERBS = frozenset(
+    {"set", "change", "adjust", "modify", "update", "switch", "toggle", "enable", "disable"}
+)
+SETTING_PHRASES = (
+    ("leverage",), ("margin", "type"), ("margin", "mode"), ("position", "mode"),
+    ("position", "side"), ("multi", "assets"),
+)  # fmt: skip
+# Names under which a string argument is used as an attribute name (``getattr(client, 'x')``).
+ATTRIBUTE_BY_NAME = frozenset(
+    {"getattr", "hasattr", "setattr", "delattr", "attrgetter", "methodcaller"}
+)
 # Components that later phases own (ARCHITECTURE section 9, GLOSSARY 2.2). Step 1b has none.
 LATER_PHASE_CLASSES = frozenset(
     {
@@ -112,6 +196,68 @@ LATER_PHASE_CLASSES = frozenset(
     }
 )  # fmt: skip
 _FILLED_IN = re.compile(r"Filled in:(?P<text>.*?)(?:\n(?=\S)|\Z)", re.DOTALL)
+
+# SCOPE-STREAM (Phase 3, AR-P-03). Phase 3 reads PUBLIC market data only, so no src file may even
+# NAME the private side of the exchange: a listenKey, the user-data stream, a /private stream
+# path, the ws-fapi order host, the order-capable methods of the WebSocket API, or an HTTP write
+# verb. The scan covers string constants WITHOUT whitespace (a path, a host, a method name or an
+# HTTP verb is one token; a sentence is prose) and identifiers. The whitespace restriction is
+# deliberate: with it src/ has no finding, without it the probe sentences of
+# src/trader/sys/preflight/report.py that say "listenKey" are five (LIVE 2026-10-10). Docstrings
+# are never scanned. Patterns are case-insensitive except the verbs, which are compared whole.
+_STREAM_STRING = re.compile(
+    r"(?i)listen[-_.]?key|user[-_.]?data[-_.]?stream|/private\b|ws-fapi"
+    r"|\border\.(place|modify|cancel|status)\b|\balgoorder\.|account\.position|\bsession\.logon"
+)
+_STREAM_WRITE_VERBS = frozenset({"POST", "PUT", "DELETE", "PATCH"})
+_STREAM_IDENTIFIER = re.compile(r"(?i)listen_?key|user_?data_?stream")
+# The REST write paths of the exchange (review of 2026-10-10: none of them was caught outside the
+# transport package). Only the path forms are named, never a bare ``leverage`` or ``marginType``,
+# which are field names of the READ models (``symbolConfig``); ``v1/leverageBracket``,
+# ``v1/openOrders``, ``v1/orderAmendment`` and ``v1/positionMargin/history`` are reads and clear.
+_STREAM_WRITE_PATH = re.compile(
+    r"(?i)\bv\d+/(?:order|batchorders|allopenorders|leverage|margintype|countdowncancelall"
+    r"|algoorder|positionmargin(?!/history))\b"
+)
+_STREAM_WRITE_NAME = re.compile(
+    r"(?i)cancelallopenorders|allopenorders|countdowncancelall|neworder|batchorders"
+)
+# Calls whose receiver is named like an HTTP client, session or connection and whose method is a
+# write verb (``client.post(url)``, ``self._http.delete(url)``). ``put`` is included for these
+# receivers only: ``queue.put`` is legitimate in the hub. ``Vault.delete`` and ``Store`` calls
+# have other receivers.
+_HTTP_WRITE_METHODS = frozenset({"post", "put", "patch", "delete"})
+_HTTP_RECEIVER_WORDS = frozenset(
+    {"client", "session", "http", "https", "conn", "connection", "transport", "api", "rest"}
+)
+# Calls that take the HTTP method as a plain string, whatever its case (``request('post', url)``).
+_HTTP_REQUEST_CALLS = frozenset({"request", "send", "stream", "urlopen", "fetch"})
+_WHITESPACE = re.compile(r"\s")
+# What a replacement field of an f-string stands for when the constant pieces are glued together:
+# one character that is not white space (a URL host) for the URL rule, nothing for the stream rule
+# (``f'listen{x}Key'`` with an empty field is ``listenKey``).
+_FIELD_PLACEHOLDER = "\x00"
+_TOKEN_SPLIT = re.compile(r"_|(?<=[a-z0-9])(?=[A-Z])")
+# AST node types that bind or use an identifier, and the fields that hold it (Global and Nonlocal
+# hold a list and are handled apart).
+_IDENTIFIER_FIELDS: tuple[tuple[type[ast.AST], tuple[str, ...]], ...] = (
+    (ast.FunctionDef, ("name",)),
+    (ast.AsyncFunctionDef, ("name",)),
+    (ast.ClassDef, ("name",)),
+    (ast.Name, ("id",)),
+    (ast.Attribute, ("attr",)),
+    (ast.arg, ("arg",)),
+    (ast.keyword, ("arg",)),
+    (ast.alias, ("name", "asname")),
+    (ast.ImportFrom, ("module",)),
+    (ast.ExceptHandler, ("name",)),
+    (ast.MatchAs, ("name",)),
+    (ast.MatchStar, ("name",)),
+    (ast.MatchMapping, ("rest",)),
+    (ast.TypeVar, ("name",)),
+    (ast.ParamSpec, ("name",)),
+    (ast.TypeVarTuple, ("name",)),
+)
 
 
 @dataclass(frozen=True, slots=True, order=True)
@@ -260,6 +406,42 @@ PHASE_2_PACKAGES = frozenset(
     }
 )
 
+_PHASE_3 = "ARCHITECTURE AR-P-03"
+
+# Phase 3 (AR-P-03, market data: PUBLIC streams and REST, READ ONLY), approved by the user on
+# 2026-10-10. Each task of the phase appends the exact findings its own files produce, with the
+# finding text taken from the scanner, ``_PHASE_3`` and the owning document ids in the ``document``
+# field. Today: the single module that imports websockets (task T3) and the two production
+# stream hosts of the market composition root (task T16). SCOPE-TRADE, SCOPE-CRED,
+# SCOPE-PROC, SCOPE-LATER and SCOPE-STREAM are never granted in this phase
+# (tests/architecture/test_tripwires.py pins it for every grant that is not a Phase 2 row).
+PHASE_3_GRANTS: tuple[Grant, ...] = (
+    # --- the WebSocket stream transport: the only module that imports websockets (AR-D-06) ---
+    Grant(
+        f"{_TRANSPORT}/ws_transport.py", "SCOPE-NET", "imports websockets",
+        f"{_PHASE_3}; AR-D-06; AR-T-05",
+        "the only module that speaks WebSocket; read-only public streams",
+    ),
+    # --- the production stream hosts: fixed in code, in the market composition root ---
+    Grant(
+        "src/trader/admin/ctl/market_real_wiring.py", "SCOPE-URL",
+        "literal 'wss://fstream.binance.com'",
+        f"{_PHASE_3}; BX-ENV-01; AR-D-06",
+        "the production USD-M stream host (BX-CFG-01: composition root only, no option)",
+    ),
+    Grant(
+        "src/trader/admin/ctl/market_real_wiring.py", "SCOPE-URL",
+        "literal 'wss://dstream.binance.com'",
+        f"{_PHASE_3}; BX-ENV-01; AR-D-06",
+        "the production COIN-M stream host (BX-CFG-01: composition root only, no option)",
+    ),
+)  # fmt: skip
+
+# Packages whose docstring names Phase 3 as the owner and that may therefore hold code now.
+# `trader.sys` itself stays docstring-only; `trader.sys.marketcheck` does not exist yet (the task
+# that creates it gives it a docstring that names Phase 3, which the tripwire tests then check).
+PHASE_3_PACKAGES = frozenset({"trader.marketdata", "trader.sys.marketcheck"})
+
 
 def apply_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Violation]:
     """The findings that no grant names exactly. Order is kept."""
@@ -269,6 +451,27 @@ def apply_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[V
 def unused_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Grant]:
     """The grants that match no finding: a stale grant is a hole waiting for a breach."""
     return [grant for grant in grants if not any(grant.matches(finding) for finding in findings)]
+
+
+# Rules whose findings Phase 3 never grants: an order or position name, a credential or key
+# library, another process, a component of a later phase, and the private side of the exchange.
+# The Phase 2 rows of these rules (read of working orders, the Vault, the signer, the interfaces)
+# are the only ones that exist; a test pins them one by one (tests/architecture/test_tripwires.py).
+RESTRICTED_GRANT_RULES = frozenset(
+    {"SCOPE-TRADE", "SCOPE-CRED", "SCOPE-PROC", "SCOPE-LATER", "SCOPE-STREAM"}
+)
+
+
+def new_restricted_grants(earlier: tuple[Grant, ...], grants: tuple[Grant, ...]) -> list[Grant]:
+    """The restricted-rule rows of ``grants`` that are not (by identity) a row of ``earlier``.
+
+    Identity, not equality, so that a copy of an old row pasted into a new table is still new.
+    """
+    return [
+        grant
+        for grant in grants
+        if grant.rule in RESTRICTED_GRANT_RULES and not any(grant is old for old in earlier)
+    ]
 
 
 def _matches(module: str, banned: frozenset[str]) -> str | None:
@@ -287,15 +490,43 @@ def _import_findings(
         Violation(label, line, "SCOPE-DYNAMIC", "import name is not a literal")
         for line in unanalysable
     ]
+    tables = [
+        ("SCOPE-NET", NETWORK_MODULES),
+        ("SCOPE-CRED", CREDENTIAL_MODULES),
+        ("SCOPE-PROC", PROCESS_MODULES),
+    ]
+    if label.startswith(PHASE_3_PATH_PREFIXES):
+        tables.append(("SCOPE-NET", PHASE_3_BARRED_MODULES))
     for ref in imports:
-        for rule, banned in (
-            ("SCOPE-NET", NETWORK_MODULES),
-            ("SCOPE-CRED", CREDENTIAL_MODULES),
-            ("SCOPE-PROC", PROCESS_MODULES),
-        ):
+        for rule, banned in tables:
             hit = _matches(ref.module, banned)
             if hit is not None:
                 findings.append(Violation(label, ref.line, rule, f"imports {hit}"))
+    return findings
+
+
+def _dynamic_project_findings(tree: ast.Module, resolver: Resolver, label: str) -> list[Violation]:
+    """``importlib.import_module('trader.config')``: grimp and the import contracts cannot see it.
+
+    A literal that names a module of this project is as good as an import statement for the
+    boundary, and is not seen by the contracts (Phase 3 review, scope finding F7). Nothing in
+    ``src/`` imports a project module by name, so any such call is a finding.
+    """
+    findings: list[Violation] = []
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and resolver.qualified(node.func) in DYNAMIC_IMPORTERS):
+            continue
+        first = node.args[0] if node.args else None
+        if (
+            isinstance(first, ast.Constant)
+            and isinstance(first.value, str)
+            and top_level(first.value) in PROJECT_PACKAGES
+        ):
+            findings.append(
+                Violation(
+                    label, node.lineno, "SCOPE-DYNAMIC", f"imports {first.value[:60]!r} by name"
+                )
+            )
     return findings
 
 
@@ -322,17 +553,69 @@ def _literal_findings(tree: ast.Module, label: str) -> list[Violation]:
             and (_URL.search(node.value) or _PROVIDER_HOST.search(node.value))
         )
     )
+    # A URL assembled in an f-string: the pieces ('wss://' and '/ws') are harmless, the whole is
+    # not. A replacement field becomes one non-space character, so the host of 'wss://{host}/ws'
+    # is not loopback (Phase 3 review, scope finding F8); a loopback host is still clean.
+    for node in ast.walk(tree):
+        if isinstance(node, ast.JoinedStr):
+            whole = _joined(node, _FIELD_PLACEHOLDER)
+            if _URL.search(whole) or _PROVIDER_HOST.search(whole):
+                findings.append(
+                    Violation(label, node.lineno, "SCOPE-URL", f"literal {whole[:60]!r}")
+                )
     return findings
 
 
-def _is_trade_name(name: str) -> bool:
-    tokens = name.replace("-", "_")
-    parts = [part for part in re.split(r"_|(?<=[a-z0-9])(?=[A-Z])", tokens) if part]
-    lowered = [part.lower() for part in parts]
-    if FUNDS_MOVEMENT.intersection(lowered):
-        return True
+def _words(name: str) -> list[str]:
+    """The lower case words of a snake_case, kebab-case or camelCase name."""
+    spaced = name.replace("-", "_")
+    return [part.lower() for part in _TOKEN_SPLIT.split(spaced) if part]
+
+
+def _verb_then_noun(words: list[str]) -> bool:
+    """A trade verb with a trade noun within ``TRADE_NOUN_WINDOW`` words after it."""
     return any(
-        first in TRADE_VERBS and second in TRADE_NOUNS for first, second in pairwise(lowered)
+        word in TRADE_VERBS
+        and not TRADE_NOUNS.isdisjoint(words[index + 1 : index + 1 + TRADE_NOUN_WINDOW])
+        for index, word in enumerate(words)
+    )
+
+
+def _noun_then_verb(words: list[str]) -> bool:
+    """A trade noun with a write verb within ``NOUN_FIRST_WINDOW`` words after it."""
+    return any(
+        word in TRADE_NOUNS
+        and not NOUN_FIRST_VERBS.isdisjoint(words[index + 1 : index + 1 + NOUN_FIRST_WINDOW])
+        for index, word in enumerate(words)
+    )
+
+
+def _bulk_write(words: list[str]) -> bool:
+    """``cancel_all``, ``close_all_positions``, ``flatten_all``, ``cancel_everything``."""
+    return any(first in BULK_VERBS and second in BULK_WORDS for first, second in pairwise(words))
+
+
+def _setting_write(words: list[str]) -> bool:
+    """``set_leverage``, ``change_margin_type``, ``switch_position_mode`` (one filler word ok)."""
+    for index, word in enumerate(words):
+        if word not in SETTING_VERBS:
+            continue
+        for start in (index + 1, index + 2):
+            if any(
+                tuple(words[start : start + len(phrase)]) == phrase for phrase in SETTING_PHRASES
+            ):
+                return True
+    return False
+
+
+def _is_trade_name(name: str) -> bool:
+    words = _words(name)
+    return (
+        not FUNDS_MOVEMENT.isdisjoint(words)
+        or _verb_then_noun(words)
+        or _noun_then_verb(words)
+        or _bulk_write(words)
+        or _setting_write(words)
     )
 
 
@@ -348,12 +631,22 @@ def _name_findings(tree: ast.Module, resolver: Resolver, label: str) -> list[Vio
                 findings.append(Violation(label, node.lineno, "SCOPE-LATER", f"class {node.name}"))
         elif isinstance(node, ast.Call):
             findings.extend(_call_findings(node, resolver, label))
+        elif isinstance(node, ast.ImportFrom | ast.Import):
+            # ``from x import cancel_order as c`` hides the name from the call; an upper case name
+            # is a constant (the READ endpoint name ``COIN_M_OPEN_ORDERS``), never a function
+            leaves = (alias.name.rsplit(".", 1)[-1] for alias in node.names)
+            findings.extend(
+                Violation(label, node.lineno, "SCOPE-TRADE", f"imports {leaf}")
+                for leaf in leaves
+                if not leaf.isupper() and _is_trade_name(leaf)
+            )
     return findings
 
 
 def _call_findings(call: ast.Call, resolver: Resolver, label: str) -> list[Violation]:
     name = resolver.qualified(call.func)
     attribute = call.func.attr if isinstance(call.func, ast.Attribute) else None
+    plain = call.func.id if isinstance(call.func, ast.Name) else None
     findings: list[Violation] = []
     if attribute in NETWORK_CALL_NAMES or (name and name.rsplit(".", 1)[-1] in NETWORK_CALL_NAMES):
         findings.append(Violation(label, call.lineno, "SCOPE-NET", f"calls {attribute or name}"))
@@ -369,8 +662,17 @@ def _call_findings(call: ast.Call, resolver: Resolver, label: str) -> list[Viola
             findings.append(
                 Violation(label, call.lineno, "SCOPE-CRED", f"reads environment {key.value!r}")
             )
-    if attribute is not None and _is_trade_name(attribute):
-        findings.append(Violation(label, call.lineno, "SCOPE-TRADE", f"calls {attribute}"))
+    called = attribute or plain
+    if called is not None and _is_trade_name(called):
+        findings.append(Violation(label, call.lineno, "SCOPE-TRADE", f"calls {called}"))
+    if name is not None and name.rsplit(".", 1)[-1] in ATTRIBUTE_BY_NAME:
+        # ``getattr(client, "cancel_order")`` reaches the method by its name as a string
+        findings.extend(
+            Violation(label, call.lineno, "SCOPE-TRADE", f"calls {arg.value}")
+            for arg in call.args
+            if isinstance(arg, ast.Constant) and isinstance(arg.value, str)
+            if _is_trade_name(arg.value)
+        )
     return findings
 
 
@@ -390,14 +692,133 @@ def _environment_subscripts(tree: ast.Module, resolver: Resolver, label: str) ->
     return findings
 
 
+def _identifiers(node: ast.AST) -> list[str]:
+    """The identifiers that ``node`` binds or uses (see ``_IDENTIFIER_FIELDS``)."""
+    found: list[str] = []
+    for kind, fields in _IDENTIFIER_FIELDS:
+        if isinstance(node, kind):
+            values = (getattr(node, field) for field in fields)
+            found.extend(value for value in values if isinstance(value, str))
+    if isinstance(node, ast.Global | ast.Nonlocal):
+        found.extend(node.names)
+    if isinstance(node, ast.MatchClass):  # ``case Event(listen_key=x)`` names the attribute
+        found.extend(node.kwd_attrs)
+    return found
+
+
+def _joined(node: ast.JoinedStr, field: str) -> str:
+    """The constant pieces of an f-string glued together, each replacement field as ``field``."""
+    return "".join(
+        part.value if isinstance(part, ast.Constant) and isinstance(part.value, str) else field
+        for part in node.values
+    )
+
+
+def _folded(node: ast.expr) -> str | bytes | None:
+    """The value of a string or bytes constant, or of a ``+`` chain of them; else None."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str | bytes):
+        return node.value
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left, right = _folded(node.left), _folded(node.right)
+        if isinstance(left, str) and isinstance(right, str):
+            return left + right
+        if isinstance(left, bytes) and isinstance(right, bytes):
+            return left + right
+    return None
+
+
+def _stream_literal_hit(value: str | bytes) -> bool:
+    """True if a constant without whitespace names the private or order side of the exchange."""
+    text = value if isinstance(value, str) else value.decode("latin-1")
+    return not _WHITESPACE.search(text) and bool(
+        _STREAM_STRING.search(text)
+        or _STREAM_WRITE_PATH.search(text)
+        or _STREAM_WRITE_NAME.search(text)
+        or text in _STREAM_WRITE_VERBS
+    )
+
+
+def _receiver_words(node: ast.expr) -> list[str]:
+    """The words of the name a call is made on: ``self._http_client`` gives http and client."""
+    while isinstance(node, ast.Await | ast.Call | ast.Subscript):
+        node = node.func if isinstance(node, ast.Call) else node.value
+    if isinstance(node, ast.Name):
+        return _words(node.id)
+    if isinstance(node, ast.Attribute):
+        return _words(node.attr)
+    return []
+
+
+def _http_call_findings(call: ast.Call, label: str) -> list[Violation]:
+    """``client.post(url)`` and ``request('post', url)``: an HTTP write that no constant names."""
+    findings: list[Violation] = []
+    func = call.func
+    if (
+        isinstance(func, ast.Attribute)
+        and func.attr.lower() in _HTTP_WRITE_METHODS
+        and not _HTTP_RECEIVER_WORDS.isdisjoint(_receiver_words(func.value))
+    ):
+        findings.append(
+            Violation(label, call.lineno, "SCOPE-STREAM", f"http write call {func.attr}")
+        )
+    called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+    if called in _HTTP_REQUEST_CALLS:
+        arguments = [*call.args, *(keyword.value for keyword in call.keywords)]
+        for argument in arguments:
+            value = _folded(argument)
+            if value is None:
+                continue
+            text = value if isinstance(value, str) else value.decode("latin-1")
+            if text.upper() in _STREAM_WRITE_VERBS:
+                findings.append(
+                    Violation(label, argument.lineno, "SCOPE-STREAM", f"literal {value[:60]!r}")
+                )
+    return findings
+
+
+def _stream_findings(tree: ast.Module, label: str) -> list[Violation]:
+    """SCOPE-STREAM: no string token and no identifier names the private side of the exchange."""
+    skip = _docstring_ids(tree)
+    folded_children = {
+        id(child)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.BinOp) and _folded(node) is not None
+        for child in (node.left, node.right)
+    }
+    findings: list[Violation] = []
+    for node in ast.walk(tree):
+        line = getattr(node, "lineno", 0)
+        value = None
+        if isinstance(node, ast.Constant) and id(node) not in skip:
+            value = _folded(node)
+        elif isinstance(node, ast.BinOp) and id(node) not in folded_children:
+            value = _folded(node)  # 'PO' + 'ST': the pieces are harmless, the whole is not
+        if value is not None and _stream_literal_hit(value):
+            findings.append(Violation(label, line, "SCOPE-STREAM", f"literal {value[:60]!r}"))
+        if isinstance(node, ast.JoinedStr):
+            glued = _joined(node, "")
+            if _stream_literal_hit(glued):
+                findings.append(Violation(label, line, "SCOPE-STREAM", f"literal {glued[:60]!r}"))
+        if isinstance(node, ast.Call):
+            findings.extend(_http_call_findings(node, label))
+        findings.extend(
+            Violation(label, line, "SCOPE-STREAM", f"identifier {name}")
+            for name in _identifiers(node)
+            if _STREAM_IDENTIFIER.search(name) or name in _STREAM_WRITE_VERBS
+        )
+    return findings
+
+
 def scan_scope_law(tree: ast.Module, label: str) -> list[Violation]:
-    """Flag every Step 1b scope-law breach in one module of ``src/``."""
+    """Flag every scope-law breach in one module of ``src/`` (Step 1b rules plus SCOPE-STREAM)."""
     resolver = Resolver(tree)
     imports, unanalysable = collect_imports(tree)
     findings = _import_findings(imports, unanalysable, label)
+    findings += _dynamic_project_findings(tree, resolver, label)
     findings += _literal_findings(tree, label)
     findings += _name_findings(tree, resolver, label)
     findings += _environment_subscripts(tree, resolver, label)
+    findings += _stream_findings(tree, label)
     return sorted(set(findings))
 
 

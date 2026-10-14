@@ -127,3 +127,35 @@ def test_deferred_rules_each_name_a_document_and_an_owning_phase() -> None:
         assert deferred.document.strip()
         assert "Phase" in deferred.owning_phase or "single_writer_test" in deferred.owning_phase
         assert deferred.why_not_now.strip()
+
+
+# Phase 3 review, scope findings F6 and F9: the two market-data contracts are also broken by the
+# packages and modules their first lists left open. One mini tree each; only the named contract may
+# break (the fixture of each contract in CONTRACTS stays the single pinned one).
+EXTRA_BREAKS: list[tuple[str, str, str, str]] = [
+    ("the store", "trader/marketdata/leak.py", "import trader.store\n", "AR-D-08-MD"),
+    ("the bus", "trader/marketdata/leak.py", "import trader.bus\n", "AR-D-08-MD"),
+    ("Sys", "trader/marketdata/leak.py", "import trader.sys\n", "AR-D-08-MD"),
+    ("the risk engine", "trader/marketdata/leak.py", "import trader.risk\n", "AR-D-08-MD"),
+    ("the learner", "trader/marketdata/leak.py", "import trader.learn\n", "AR-D-08-MD"),
+    ("ctypes in the hub", "trader/marketdata/leak.py", "import ctypes\n", "AR-D-06-WS"),
+    ("ctypes in the codec", "trader/adapters/binance/leak.py", "import ctypes\n", "AR-D-06-WS"),
+    ("selectors", "trader/marketdata/leak.py", "import selectors\n", "AR-D-06-WS"),
+    ("the C socket module", "trader/marketdata/leak.py", "import _socket\n", "AR-D-06-WS"),
+    ("anyio", "trader/adapters/binance/leak.py", "import anyio\n", "AR-D-06-WS"),
+    ("trio", "trader/marketdata/leak.py", "import trio\n", "AR-D-06-WS"),
+    ("wsproto", "trader/marketdata/leak.py", "import wsproto\n", "AR-D-06-WS"),
+]
+
+
+@pytest.mark.parametrize(
+    ("path", "source", "contract_id"),
+    [case[1:] for case in EXTRA_BREAKS],
+    ids=[case[0] for case in EXTRA_BREAKS],
+)
+def test_the_market_data_contracts_close_the_doors_their_first_lists_left_open(
+    path: str, source: str, contract_id: str, tmp_path: Path
+) -> None:
+    spec = next(spec for spec in CONTRACTS if spec.contract_id == contract_id)
+    run = run_import_linter(build_fixture_project(tmp_path, {path: source}))
+    assert run.broken() == {spec.name}, run.output

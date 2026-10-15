@@ -205,6 +205,7 @@ C:/Users/NSDAA/CRYPTO/
   deps/                   per-process lock files (locks/), lock manifest, release ages: lock evidence (AR-R-02)
   config/settings/        defaults.export.toml: generated documentation of the registry defaults; the application never reads it (AR-R-02)
   scripts/                lock.py (generate and verify the locks), vp08_import_check.py: project tooling (AR-R-02)
+  deploy/                 router/: the linux/arm64 container image (Dockerfile, entrypoint, sshd_config) of the SSH box on the user's MikroTik router, and to_docker_archive.py (fallback archive layout); the program itself is not deployed yet
   src/trader_domain/      L0: ids, Decimal money, events, reason codes, schemas, state enums, table metadata
   src/trader/             process core
     store/ bus/ sys/      Store, migrations, audit chain; Bus, Timers; Sys, Power, preflight

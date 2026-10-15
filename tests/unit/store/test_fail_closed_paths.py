@@ -9,14 +9,12 @@ Each test fails if the code under test is changed to accept the faulty state (th
 pass checked that by mutation on a scratch copy; see docs/evidence/step-1b/gates.md).
 """
 
-import msvcrt
-import os
+import fcntl
 from pathlib import Path
 
 import pytest
 
 from tests.unit.store.damage import run_unfenced
-from tests.unit.store.support import windows_only
 from trader.store import (
     DatabaseSettings,
     InvariantStatus,
@@ -27,10 +25,7 @@ from trader.store import (
     WriterLock,
 )
 from trader.store import store as store_module
-from trader.store.constants import LOCK_REGION_LENGTH, LOCK_REGION_OFFSET
 from trader_domain.clock import ManualClock
-
-pytestmark = windows_only
 
 AFFECTED_RELEASE = "3.50.4"  # the release this PC bundles (AR-T-04); affected by the WAL-reset bug
 
@@ -46,8 +41,7 @@ def test_a_lock_that_was_really_lost_is_reported_and_the_probe_does_not_keep_it(
     assert held_fd is not None
     assert lock.verify_still_held() is True
     # Take the OS lock away behind the object's back (what a lost lock looks like to the object).
-    os.lseek(held_fd, LOCK_REGION_OFFSET, os.SEEK_SET)
-    msvcrt.locking(held_fd, msvcrt.LK_UNLCK, LOCK_REGION_LENGTH)
+    fcntl.flock(held_fd, fcntl.LOCK_UN)
 
     assert lock.verify_still_held() is False
 

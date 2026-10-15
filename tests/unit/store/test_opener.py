@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 from tests.unit.store.damage import run_unfenced
-from tests.unit.store.support import windows_only
 from trader.store import (
     CheckpointMode,
     DatabaseSettings,
@@ -26,11 +25,7 @@ from trader.store import (
 )
 from trader.store import connection as connection_module
 from trader.store import store as store_module
-from trader.store import volume as volume_module
-from trader.store.constants import DRIVE_FIXED, DRIVE_REMOTE, DRIVE_REMOVABLE, DRIVE_UNKNOWN
 from trader_domain.clock import ManualClock
-
-pytestmark = windows_only
 
 CREATE_PARENT_CHILD = (
     "CREATE TABLE parent (id INTEGER PRIMARY KEY) STRICT",
@@ -248,47 +243,7 @@ def test_a_directory_named_like_the_database_is_refused(clock: ManualClock, data
     assert refused.value.refusal is StoreRefusal.PATH_INVALID
 
 
-@pytest.mark.parametrize("kind", [DRIVE_REMOTE, DRIVE_REMOVABLE, DRIVE_UNKNOWN])
-def test_database_off_a_local_fixed_disk_is_refused_before_any_file_is_touched(
-    clock: ManualClock,
-    core_settings: DatabaseSettings,
-    data_dir: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    kind: int,
-) -> None:
-    """DB-01, DB-09, DB-10: no network share, no removable media."""
-    monkeypatch.setattr(volume_module, "_get_drive_type", lambda _root: kind)
-    with Store(clock) as store:
-        with pytest.raises(StoreError) as refused:
-            store.open_writer(core_settings)
-        assert refused.value.refusal is StoreRefusal.VOLUME_NOT_LOCAL_FIXED
-        with pytest.raises(StoreError):
-            store.open_reader(core_settings)
-    assert list(data_dir.iterdir()) == []
-
-
-def test_a_fixed_disk_is_accepted(
-    clock: ManualClock, core_settings: DatabaseSettings, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(volume_module, "_get_drive_type", lambda _root: DRIVE_FIXED)
-    with Store(clock) as store:
-        assert not store.open_writer(core_settings).closed
-
-
-@pytest.mark.parametrize(
-    ("path", "root"),
-    [
-        (r"C:\Users\x\core.db", "C:\\"),
-        (r"\\?\C:\Users\x\core.db", "C:\\"),
-        (r"\\server\share\dir\core.db", "\\\\server\\share\\"),
-        (r"\\?\UNC\server\share\dir\core.db", "\\\\server\\share\\"),
-    ],
-)
-def test_volume_root_understands_drive_unc_and_extended_paths(
-    monkeypatch: pytest.MonkeyPatch, path: str, root: str
-) -> None:
-    monkeypatch.setattr("os.path.realpath", str)
-    assert volume_module.volume_root_of(Path(path)) == root
+# The volume refusals (DB-01, DB-09, DB-10: the mount table, Linux port L2) are in test_volume.py.
 
 
 def test_unreadable_sqlite_version_is_a_blocker_and_nothing_is_created(

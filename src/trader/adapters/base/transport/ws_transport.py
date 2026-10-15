@@ -8,27 +8,33 @@ Filled in: Phase 3 (AR-P-03), READ SIDE ONLY. Public streams only: a connection 
     receive text frames and send three kinds of control message (subscribe, unsubscribe, list). No
     private route, no key, no signature, no user-data stream exists here.
 
-What this module decides, and why (LIVE 2026-10-10, Windows 11, CPython 3.14.6, the default
-Proactor loop):
+What this module decides, and why (LIVE 2026-10-10 on Windows 11 and CPython 3.14.6; the facts
+that depend on the operating system re-measured on 2026-10-15 on Linux, the product's only
+platform: kernel 6.6, CPython 3.14.8, the default selector loop, in the x86_64 runner):
 
 * EVERY option of ``connect`` is explicit. ``proxy=None`` because the library otherwise reads
-  ``HTTPS_PROXY`` and the Windows proxy settings silently; ``ssl`` is the project context of
+  ``HTTPS_PROXY`` and the other proxy variables silently; ``ssl`` is the project context of
   ``tls.build_tls_context`` (this module imports no TLS module); no extra header, origin or
   sub-protocol; ``compression`` follows the settings; ``ping_interval=None`` and
   ``ping_timeout=None`` because the library closes with 1011 when OUR consumer is slow and does not
   count data as a pong (decision D6): a silent peer is found by the canary watchdog of the market
   data hub, not here; ``max_size`` bounds the inflated message (a zip bomb ends the session);
-  ``max_queue`` is bounded (a stalled consumer buffered 100 MB in a second with ``None``);
+  ``max_queue`` is bounded (a stalled consumer buffered 100 MB in a second with ``None``; with
+  ``MAX_QUEUE_HIGH`` the library stops reading at 65 to 74 queued 16 KiB messages on Linux);
   ``happy_eyeballs_delay=None``: the addresses of a name are tried one after the other, never
-  raced (CPython 3.14.6, ``asyncio.staggered``: when a raced connect is cancelled, or the open
-  timeout fires, a few loop turns after a TCP connection was made, the connected socket is
-  dropped without being closed and the peer keeps an idle connection; reproduced at 4 of 10
-  cancel points, and by a loop stall of 150 ms or more under a 100 ms open timeout; none with
-  ``None``). The price: a dead first address of a name costs the OS refusal (2.03 s on Windows)
-  before the next address is tried. The reconnect supervisor backs off anyway and the production
-  hosts are single names that answer; ``proto`` is the TCP protocol number, because asyncio sets
-  ``TCP_NODELAY`` only when the address carries it and Windows ``getaddrinfo`` answers 0 for a
-  name (LIVE: no-delay 0 without it, 1 with it).
+  raced (``asyncio.staggered``: when a raced connect is cancelled, or the open timeout fires, a few
+  loop turns after a TCP connection was made, the connected socket is dropped without being
+  closed and the peer keeps an idle connection; on Windows reproduced at 4 of 10 cancel points and
+  by a loop stall of 150 ms or more under a 100 ms open timeout; on Linux at the cancel turns 5 to
+  8 of test_ws_transport_cancel.py, 12 of 12 for ws and for wss, but not by a loop stall; none
+  with ``None``). The price: a dead first address of a name costs the OS refusal before the next
+  address is tried, on Linux 0.03 to 0.16 ms for a closed loopback port (0.4 to 1.1 ms through
+  this transport for ``localhost``, whose ::1 is refused first; Windows took 2.03 s). The
+  reconnect supervisor backs off anyway and the production hosts are single names that answer;
+  ``proto`` is the TCP protocol number, because asyncio sets ``TCP_NODELAY`` only when the address
+  carries it: glibc ``getaddrinfo`` answers 6 for a name (Linux: no-delay 1 with and without
+  it), but a resolver that answers 0 (Windows did: no-delay 0 without it, 1 with it) would leave
+  no-delay off.
 * A redirect is never followed: ``process_redirect`` hands the 3xx answer back as the error, which
   becomes the fault REDIRECT_REFUSED. The library's own redirect rules would follow it.
 * A frame is stamped with the injected clock right after ``recv`` returns, public API only
@@ -58,13 +64,15 @@ Known limits.
   2026-10-10); the hub's canary watchdog aborts a session that is silent for longer than its limit,
   which ends it at once. The watchdog must cover "Close frame received, TCP kept open, no data".
 * A ping flood (LIVE-style test: 200,000 empty pings, 400 KB on the wire, sent in 0.09 s) kept the
-  event loop busy for up to 2.8 s, because the library parses every ping and writes a pong inside
-  its ``data_received`` callback. Nothing in this module can bound it through the public API. It is
-  an accepted limit of a peer that is already authenticated by TLS; the loop-lag monitor of the hub
-  reports a multi-second lag as a feed fault (rule MD-08).
+  event loop busy for up to 2.8 s on Windows and 0.95 s in the Linux x86_64 runner (the router's
+  cores are slower; not measured there), because the library parses every ping and writes a pong
+  inside its ``data_received`` callback. Nothing in this module can bound it through the public
+  API. It is an accepted limit of a peer that is already authenticated by TLS; the loop-lag
+  monitor of the hub reports a multi-second lag as a feed fault (rule MD-08).
 * ``send_control`` has no deadline of its own and a cancelled call is indeterminate: with a peer
-  that stops reading it blocked after about 245 KB unread, and when the blocked call is cancelled
-  the frame is nevertheless delivered in full. The caller wraps it in ``asyncio.timeout`` and aborts
+  that stops reading it blocked after about 245 KB unread on Windows and 4.2 MB on Linux (the
+  loopback buffers of the kernel grow to several MB), and when the blocked call is cancelled the
+  frame is nevertheless delivered in full. The caller wraps it in ``asyncio.timeout`` and aborts
   the session or repeats the request idempotently.
 * A fragmented message is held as a list of fragments until it is complete: 1-byte continuation
   frames cost about 65 times the size cap of client memory per session (tracemalloc, review of
@@ -505,7 +513,7 @@ class WebSocketStreamTransport:
         """Create the transport. Call it from inside the event loop that will use it.
 
         ``clock`` stamps the frames and times the control rate. The TLS context is built on the
-        first ``wss`` connect, not here, so a loopback-only setup never reads the Windows stores.
+        first ``wss`` connect, not here, so a loopback-only setup never reads the CA bundle.
         The settings are validated again: a copy made with ``model_copy(update=...)`` or
         ``model_construct`` skips the validators, and a ceiling that was never checked (100
         sessions, 100 control frames a second) must not reach the connect code (review finding F4).

@@ -1,14 +1,17 @@
 """Cross-key rules: combinations of valid values that cannot hold together.
 
-Owner document: DEPLOYMENT_DESKTOP.md section 6 (``runtime.harness.*``: empty at L1, set at L2/L3),
-    SECURITY.md section 5 (isolation levels), GLOSSARY.md 2.7 and UD-03 (optional session filter),
-    MARKET_INTELLIGENCE.md section 11 (the ``data.*`` thresholds of the data-quality model).
+Owner document: GLOSSARY.md 2.7 and UD-03 (optional session filter), MARKET_INTELLIGENCE.md
+    section 11 (the ``data.*`` thresholds of the data-quality model).
 Filled in: Phase 1 (AR-P-01, Step 1b); Phase 3 (AR-P-03, task T9) added the rules between the
     ``data.*`` keys; task T11 added the rules of the ``stream.*`` keys; task T12 added the rules of
     the ``book.*`` keys; the Phase 3 close-out (task T19) added the rule between
     ``book.verify_max_age_s`` and the REST proof cadence; the hardening fix of 2026-10-15 (finding
     H6-F1) added the rule that the pace of the history bootstrap leaves the reserve of the hub's
-    urgent reads free. Later phases add the rules between keys they introduce.
+    urgent reads free. The Linux port (task L5, 2026-10-15) removed the Step 1b rule between
+    ``sec.isolation.level`` and ``runtime.harness.*`` (empty at L1, set at L2 and L3): on the router
+    the AI tools always run under their own Linux account, so both keys are always set and each is
+    checked by its own value rule (``trader.config.keys``). Later phases add the rules between keys
+    they introduce.
 
 Every rule is evaluated only when all the keys it reads are present, so a registry that lacks a
 key (a test registry, or a later phase not yet merged) does not trip an unrelated rule.
@@ -21,7 +24,6 @@ from typing import Final
 
 from trader.config import keys
 from trader.config.errors import ConfigIssue, IssueKind
-from trader.config.vocab import IsolationLevel
 from trader_domain.market_ports import (
     DEPTH_SNAPSHOT_WEIGHTS,
     SHARED_POOL_WEIGHT_PER_MINUTE,
@@ -57,7 +59,6 @@ MS_PER_S: Final = 1000
 def check_consistency(values: Mapping[str, object]) -> list[ConfigIssue]:
     """Return one issue per violated cross-key rule; an empty list means consistent."""
     issues: list[ConfigIssue] = []
-    issues += _isolation_vs_harness(values)
     issues += _session_filter(values)
     issues += _market_data_thresholds(values)
     issues += _slow_mark_push(values)
@@ -65,35 +66,6 @@ def check_consistency(values: Mapping[str, object]) -> list[ConfigIssue]:
     issues += _book_keys(values)
     issues += _history_pace(values)
     return issues
-
-
-def _isolation_vs_harness(values: Mapping[str, object]) -> list[ConfigIssue]:
-    level = values.get(keys.SEC_ISOLATION_LEVEL.name)
-    identity = values.get(keys.RUNTIME_HARNESS_IDENTITY.name)
-    root = values.get(keys.RUNTIME_HARNESS_ROOT.name)
-    if level is None or identity is None or root is None:
-        return []
-    name = keys.SEC_ISOLATION_LEVEL.name
-    if level == IsolationLevel.L1:
-        if identity != "" or root != "":
-            return [
-                ConfigIssue(
-                    IssueKind.CONTRADICTION,
-                    name,
-                    "L1 runs the harness as the same Windows account: runtime.harness.identity "
-                    "and runtime.harness.root must stay empty (DP section 6)",
-                )
-            ]
-        return []
-    if identity == "" or root == "":
-        return [
-            ConfigIssue(
-                IssueKind.CONTRADICTION,
-                name,
-                "L2 and L3 need runtime.harness.identity and runtime.harness.root (DP section 6)",
-            )
-        ]
-    return []
 
 
 def _session_filter(values: Mapping[str, object]) -> list[ConfigIssue]:

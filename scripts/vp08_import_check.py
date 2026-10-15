@@ -5,12 +5,13 @@ AR-RV-01 and AR-P-01 gate key ``vp08_pass``. Standard library only, so it can ru
 It imports modules and reads package metadata; it creates no key, opens no file or socket and
 reads no credential.
 
-Run::
+Run (on Linux; the arm64 spot check of ``scripts/linux_gate.py arm64`` runs both forms)::
 
-    .venv/Scripts/python.exe scripts/vp08_import_check.py [--dev] [--optional]
+    python -I scripts/vp08_import_check.py [--dev]
 
-``--dev`` adds the test and analysis tools, ``--optional`` adds PySide6 (AR-T-11). The exit code is
-1 if anything failed to import. Output is one JSON object.
+``--dev`` adds the test and analysis tools. The exit code is 1 if anything failed to import.
+Output is one JSON object. The pywin32 targets and the optional PySide6 targets left on
+2026-10-15 with Windows (readme-answers "Windows dropped"; the ui-shell group was dropped).
 """
 
 import argparse
@@ -48,9 +49,6 @@ RUNTIME_TARGETS = (
     Target("websockets", "websockets"),
     Target("httpx2", "httpx2"),
     Target("mcp", "mcp"),
-    Target("pywintypes", "pywin32"),
-    Target("win32api", "pywin32"),
-    Target("win32cred", "pywin32"),
     Target("cryptography", "cryptography"),
     Target("cryptography.hazmat.primitives.asymmetric.ed25519", "cryptography"),
     Target("cryptography.hazmat.primitives.asymmetric.rsa", "cryptography"),
@@ -65,11 +63,6 @@ DEV_TARGETS = (
     Target("importlinter", "import-linter"),
     Target("grimp", "grimp"),
     Target("setuptools", "setuptools"),
-)
-OPTIONAL_TARGETS = (
-    Target("PySide6", "PySide6"),
-    Target("PySide6.QtCore", "PySide6-Essentials"),
-    Target("shiboken6", "shiboken6"),
 )
 
 
@@ -103,13 +96,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Command line entry point."""
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", maxsplit=1)[0])
     parser.add_argument("--dev", action="store_true", help="also import the dev tools")
-    parser.add_argument("--optional", action="store_true", help="also import PySide6")
     args = parser.parse_args(argv)
-    targets = [
-        *RUNTIME_TARGETS,
-        *(DEV_TARGETS if args.dev else ()),
-        *(OPTIONAL_TARGETS if args.optional else ()),
-    ]
+    targets = [*RUNTIME_TARGETS, *(DEV_TARGETS if args.dev else ())]
     report = run(targets)
     print(json.dumps(report, indent=2))
     return 0 if report["all_ok"] else EXIT_FAILED

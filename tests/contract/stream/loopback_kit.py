@@ -9,11 +9,13 @@ a leaked socket or a never-awaited coroutine fails whichever test the collector 
 import asyncio
 import contextlib
 import gc
+import socket
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
 import pytest
+from websockets.asyncio.server import ServerConnection
 
 from tests.contract.stream.scripted_server import ScriptedWsServer
 from trader.adapters.base.transport import StreamSettings
@@ -189,6 +191,25 @@ def library_keepalive(session: WebSocketStreamSession) -> tuple[float | None, fl
     """The library's ping interval, ping timeout and whether a keepalive task is running."""
     connection = session._connection
     return connection.ping_interval, connection.ping_timeout, connection.keepalive_task is not None
+
+
+def library_queue(session: WebSocketStreamSession) -> tuple[int, bool]:
+    """Messages the library holds unread, and whether it has stopped reading the socket."""
+    assembler = session._connection.recv_messages
+    return len(assembler.frames), bool(assembler.paused)
+
+
+def pin_kernel_buffers(
+    session: WebSocketStreamSession, server_side: ServerConnection, size: int
+) -> None:
+    """Fix the client's receive buffer and the server's send buffer at ``size`` bytes. Linux
+    doubles the number for its bookkeeping and no longer grows a buffer that was set."""
+    client = raw_socket(session)
+    server = server_side.transport.get_extra_info("socket")
+    if client is None or server is None:
+        raise AssertionError("both ends must have a socket")
+    client.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, size)
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, size)
 
 
 def library_limits(

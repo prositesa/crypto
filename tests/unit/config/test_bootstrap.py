@@ -1,12 +1,21 @@
-"""``bootstrap.toml``: the one configuration file (DEPLOYMENT_DESKTOP.md section 6, DP-05)."""
+"""``bootstrap.toml``: the one configuration file (DEPLOYMENT_DESKTOP.md section 6, DP-05).
+
+The Linux port (task L5, 2026-10-15) replaced the Windows path and port rules: the directories are
+absolute POSIX paths in canonical spelling, compared exactly and never in ``/home/trader``; the
+port is judged against the kernel's ephemeral range read from /proc. The Windows tests left with
+their code; each property has its Linux test here (drive letters, UNC and extended prefixes ->
+absolute and canonical spelling; device names, 8.3 aliases and trailing dots -> NUL, control
+characters, NAME_MAX and dot segments; MAX_PATH -> PATH_MAX; the sync-folder rule -> the AI home
+rule; netsh excluded ranges -> ip_local_port_range and ip_local_reserved_ports).
+"""
 
 import json
-import ntpath
 import os
 import re
 import subprocess
 import sys
-from pathlib import Path, PureWindowsPath
+import unicodedata
+from pathlib import Path, PurePosixPath
 
 import pytest
 from hypothesis import given
@@ -18,17 +27,29 @@ from trader.config import ConfigError, IssueKind, load_bootstrap, parse_bootstra
 from trader.config.bootstrap import (
     DASHBOARD_PORT_MAX,
     DASHBOARD_PORT_MIN,
+    HARNESS_HOME,
+    IPC_SOCKET_NAME,
+    LOCAL_PORT_RANGE_PATH,
+    LONGEST_FILE_NAME_CHARS,
     MAX_BOOTSTRAP_BYTES,
-    MAX_DIRECTORY_CHARS,
+    MAX_DIRECTORY_BYTES,
+    NAME_MAX,
+    PATH_MAX,
+    RESERVED_PORTS_PATH,
+    SUN_PATH_MAX,
     TCP_PORT_MAX,
     BootstrapConfig,
     DashboardSection,
+    EphemeralPorts,
     IpcSection,
     PathsSection,
     ReleaseSection,
     check_directory,
-    parse_excluded_port_ranges,
-    refuse_excluded_port,
+    is_within,
+    parse_local_port_range,
+    parse_reserved_ports,
+    read_ephemeral_ports,
+    refuse_ephemeral_port,
 )
 from trader.config.secret_scan import MAX_TREE_DEPTH
 from trader.config.vocab import IpcKind
@@ -49,7 +70,7 @@ def test_a_valid_file_is_parsed() -> None:
     config = parse_bootstrap(bootstrap_text())
     assert config.paths.data_dir == VALID_PATHS["data_dir"]
     assert config.dashboard.port == 8765
-    assert config.ipc.kind is IpcKind.NAMED_PIPE
+    assert config.ipc.kind is IpcKind.UNIX_SOCKET
     assert config.release.current == "0.0.0.dev0"
     assert config.data_path() == Path(VALID_PATHS["data_dir"])
 
@@ -64,8 +85,16 @@ def test_the_schema_holds_paths_port_ipc_kind_and_release_and_nothing_else() -> 
 
 
 def test_both_ipc_kinds_are_accepted() -> None:
-    for kind in ("named_pipe", "loopback_tcp"):
+    for kind in ("unix_socket", "loopback_tcp"):
         assert parse_bootstrap(bootstrap_text(kind=f'"{kind}"')).ipc.kind.value == kind
+
+
+def test_the_unix_socket_lives_in_the_run_directory() -> None:
+    """Plan L5: "[ipc] kind unix_socket takes a path under run_dir" (run_dir/core.sock, L8)."""
+    config = parse_bootstrap(bootstrap_text(kind='"unix_socket"'))
+    assert IPC_SOCKET_NAME == "core.sock"
+    assert config.ipc_socket_path() == Path(VALID_PATHS["run_dir"]) / "core.sock"
+    assert parse_bootstrap(bootstrap_text(kind='"loopback_tcp"')).ipc_socket_path() is None
 
 
 def test_the_validated_object_is_frozen() -> None:
@@ -178,14 +207,18 @@ def test_the_port_range_is_the_rfc_6335_user_range() -> None:
 
 @pytest.mark.parametrize("port", ["49152", "50000", "52000", "65535"])
 def test_the_dynamic_port_range_is_refused(port: str) -> None:
-    """SWSC-11: 49152-65535 is the OS ephemeral range; a fixed dashboard port must not sit in it."""
+    """SWSC-11: 49152-65535 is the IANA dynamic range (RFC 6335); a fixed dashboard port must not
+    sit in it. The kernel's own ephemeral range is judged against /proc (section below)."""
     error = refused(bootstrap_text(port=port))
     assert error.kinds == {IssueKind.INVALID_VALUE}
     assert [issue.key for issue in error.issues] == ["dashboard.port"]
 
 
-@pytest.mark.parametrize("kind", ['"tcp"', '"NAMED_PIPE"', '"named_pipe "', '""', "1", "true"])
+@pytest.mark.parametrize(
+    "kind", ['"tcp"', '"UNIX_SOCKET"', '"unix_socket "', '""', "1", "true", '"named_pipe"']
+)
 def test_an_unknown_ipc_kind_refuses_the_start(kind: str) -> None:
+    """The Windows named pipe is gone with Windows (Linux port, task L5)."""
     assert refused(bootstrap_text(kind=kind)).kinds <= {
         IssueKind.INVALID_VALUE,
         IssueKind.WRONG_TYPE,
@@ -211,98 +244,87 @@ def test_a_plain_version_label_is_accepted(release: str) -> None:
     assert parse_bootstrap(bootstrap_text(release=release)).release.current == release.strip('"')
 
 
-@pytest.mark.parametrize(
-    "release",
-    [
-        "con",
-        "CON",
-        "nul",
-        "aux",
-        "prn",
-        "COM1",
-        "com9",
-        "lpt1",
-        "COM1.x",
-        "nul.txt",
-        "com0",
-        "1.",
-        "a..",
-        "v1.2.",
-        "1.2.3.",
-    ],
-)
-def test_a_release_label_is_a_safe_path_segment(release: str) -> None:
-    """SWSC-11: the label becomes ``releases/<label>/``. Windows maps a device name to the device
-    and strips a trailing dot, so ``1.`` and ``1`` would be the same directory."""
+@pytest.mark.parametrize("release", ["..", ".", "/", "a/..", "-1", "_x", "a\\u0000b"])
+def test_a_release_label_is_one_safe_path_segment(release: str) -> None:
+    """SWSC-11: the label becomes ``releases/<label>/``: never a parent, a separator or a NUL."""
     error = refused(bootstrap_text(release=f'"{release}"'))
     assert error.kinds == {IssueKind.INVALID_VALUE}
     assert [issue.key for issue in error.issues] == ["release.current"]
 
 
+@pytest.mark.parametrize("release", ["con", "NUL", "com1", "1.", "a..", "v1.2."])
+def test_a_label_windows_refused_is_a_plain_directory_name_on_linux(release: str) -> None:
+    """Device names and trailing dots were Windows rules; on Linux each is its own name."""
+    assert parse_bootstrap(bootstrap_text(release=f'"{release}"')).release.current == release
+
+
 # --- directories ---------------------------------------------------------------------------------
 def path_of_length(length: int) -> str:
-    """A plausible directory of exactly ``length`` characters (short segments)."""
-    base = "C:/" + "dir/" * ((length - 3) // 4)
+    """A plausible absolute directory of exactly ``length`` bytes (short ASCII segments)."""
+    base = "/data" + "/dir" * ((length - 5) // 4)
     return base + "x" * (length - len(base))
 
 
+def filler(length: int) -> str:
+    """``length`` ASCII characters without a 40-character alphanumeric run, which the secret scan
+    would refuse first (EB-11): short words joined by '-'."""
+    return ("abc-" * length)[:length]
+
+
 GOOD_DIRECTORIES = [
-    "C:/Users/test/AppData/Local/trader/data",
-    "C:\\\\Users\\\\test\\\\AppData\\\\Local\\\\trader\\\\data",  # TOML-escaped backslashes
-    "D:/trader/data",
-    "c:/trader/data",
-    "C:/trader data/with space",
-    "C:/Users/\u0645\u062d\u0645\u062f/AppData/Local/trader/data",  # an Arabic profile name
-    "\\\\\\\\?\\\\C:\\\\trader\\\\data",  # \\?\C:\trader\data (extended-length prefix)
+    "/data/state",
+    "/srv/trader/state",
+    "/data/trader data/with space",
+    "/data/\u0645\u062d\u0645\u062f/state",  # an Arabic directory name
+    "/data/con/state",  # a Windows device name is an ordinary name here
+    "/data/state.",  # so is a trailing dot
+    "/data/PROGRA~1",  # and an 8.3-looking name
+    "/data/a:b",
+    "/data/" + filler(NAME_MAX),
+    "/data/" + "\u0645" * (NAME_MAX // 2),  # 254 bytes in 127 characters
+    "/home/trader2/data",  # a prefix of /home/trader is not in it
+    "/home/Trader/data",  # another name: the comparison is case-sensitive
+    "/srv/home/trader/data",
 ]
 
 
 @pytest.mark.parametrize("path", GOOD_DIRECTORIES)
-def test_an_absolute_local_directory_is_accepted(path: str) -> None:
-    assert parse_bootstrap(with_data_dir(path)).paths.data_dir
+def test_an_absolute_canonical_directory_is_accepted(path: str) -> None:
+    assert parse_bootstrap(with_data_dir(path)).paths.data_dir == path
 
 
 BAD_DIRECTORIES = [
     ("", "empty"),
     (" ", "whitespace"),
-    (" C:/trader/data", "leading space"),
-    ("C:/trader/data ", "trailing space"),
+    (" /data/state", "leading space"),
+    ("/data/state ", "trailing space"),
     ("data", "relative"),
     ("./data", "relative"),
     ("../data", "relative"),
-    ("/data", "no drive"),
-    ("C:data", "drive-relative"),
-    ("C:", "drive only"),
-    ("C:/trader/../data", "dot-dot"),
-    ("C:/trader/./data", "dot"),
-    ("C:/trader/data.", "trailing dot"),
-    ("C:/trader/con", "reserved device"),
-    ("C:/trader/NUL.txt", "reserved device with extension"),
-    ("C:/trader/com1", "reserved device"),
-    ("C:/trader/LPT9", "reserved device"),
-    ("C:/trader/COM0", "reserved device COM0"),
-    ("C:/trader/lpt0", "reserved device LPT0"),
-    ("C:/trader/CONIN$", "reserved device CONIN$"),
-    ("C:/trader/conout$.txt", "reserved device CONOUT$ with extension"),
-    ("C:/trader/COM\u00b9", "reserved device with a superscript digit"),
-    ("C:/trader/com\u00b2.log", "reserved device with a superscript digit and extension"),
-    ("C:/trader/LPT\u00b3", "reserved device with a superscript digit"),
-    ("C:/trader/nul .txt", "reserved device with a space before the extension"),
-    ("C:/PROGRA~1/trader", "8.3 short name"),
-    ("C:/Users/NSDAA~1/AppData/Local/trader/data", "8.3 short name of a profile"),
-    ("C:/trader/DOCUME~2.TXT", "8.3 short name with an extension"),
-    ("C:/trader/a|b", "illegal char"),
-    ("C:/trader/a?b", "illegal char"),
-    ("C:/trader/a*b", "illegal char"),
-    ("C:/trader/a:b", "alternate data stream syntax"),
-    ("C:/trader/%LOCALAPPDATA%/data", "unexpanded variable"),
-    ("%LOCALAPPDATA%/trader/data", "unexpanded variable"),
-    ("\\\\\\\\server\\\\share\\\\data", "UNC path"),
-    ("//server/share/data", "UNC path"),
-    ("\\\\\\\\?\\\\UNC\\\\server\\\\share", "extended UNC"),
-    ("1:/trader/data", "digit drive"),
-    ("CC:/trader/data", "two-letter drive"),
-    (path_of_length(MAX_DIRECTORY_CHARS + 1), "too long"),
+    ("~/data", "relative home"),
+    ("C:/trader/data", "a Windows drive path"),
+    ("\\\\\\\\server\\\\share\\\\data", "a UNC path"),
+    ("/data\\\\state", "a backslash"),
+    ("/", "the root directory"),
+    ("//data/state", "a leading doubled slash"),
+    ("//server/share/data", "a network-looking doubled slash"),
+    ("/data//state", "a doubled slash"),
+    ("/data/state/", "a trailing slash"),
+    ("/data/../state", "dot-dot"),
+    ("/data/..", "dot-dot at the end"),
+    ("/data/./state", "dot"),
+    ("/data/.", "dot at the end"),
+    ("/data/a\\u0000b", "NUL"),
+    ("/data/a\\u0007b", "a C0 control character"),
+    ("/data/a\\u007fb", "DEL"),
+    ("/data/a\\u0085b", "a C1 control character"),
+    ("/data/a\\nb", "a line feed"),
+    ("/data/" + filler(NAME_MAX + 1), "a segment longer than NAME_MAX"),
+    ("/data/" + "\u0645" * (NAME_MAX // 2 + 1), "256 bytes in 128 characters"),
+    (path_of_length(MAX_DIRECTORY_BYTES + 1), "too long"),
+    (HARNESS_HOME, "the home of the AI tools"),
+    ("/home/trader/data", "inside the home of the AI tools"),
+    ("/home/trader/.local/share/trader", "deep inside the home of the AI tools"),
 ]
 
 
@@ -313,164 +335,101 @@ def test_an_unsafe_directory_refuses_the_start(path: str, why: str) -> None:
     assert [i.key for i in error.issues if i.kind is IssueKind.INVALID_VALUE] == ["paths.data_dir"]
 
 
-BACKSLASH_BAD = [
-    r"C:\\trader\\.\\data",  # C:\trader\.\data (TOML-escaped)
-    r"C:\\trader\\..\\data",
-    r"C:\\.\\data",
-    "C:/trader\\\\.\\\\data",  # mixed separators
-]
+def test_a_refusal_never_echoes_the_directory() -> None:
+    for path in ("/data/SENTINEL..x/..", "relative/SENTINEL", "/home/trader/SENTINEL"):
+        assert "SENTINEL" not in str(refused(with_data_dir(path)))
 
 
-@pytest.mark.parametrize("path", BACKSLASH_BAD)
-def test_dot_segments_are_refused_whatever_the_separator(path: str) -> None:
-    assert refused(with_data_dir(path)).kinds == {IssueKind.INVALID_VALUE}
+def test_a_lone_surrogate_is_refused_without_a_crash_or_an_echo() -> None:
+    with pytest.raises(ValueError, match="lone surrogate") as caught:
+        check_directory("/data/\ud800")
+    assert "\ud800" not in str(caught.value)
 
 
-@pytest.mark.parametrize(
-    "path",
-    [r"\\\\server\\share\\data", "//server/share/data", r"\\\\?\\UNC\\server\\share"],
-)
-def test_network_paths_are_named_as_such(path: str) -> None:
-    error = refused(with_data_dir(path))
-    assert "network (UNC)" in str(error)
-
-
-def test_a_control_character_in_a_path_refuses_the_start() -> None:
-    assert refused(with_data_dir(r"C:/a\u0007b")).kinds == {IssueKind.INVALID_VALUE}
-
-
-def test_the_longest_accepted_directory_leaves_room_for_the_database_sidecars() -> None:
-    directory = path_of_length(MAX_DIRECTORY_CHARS)
-    assert len(directory) == MAX_DIRECTORY_CHARS
-    assert parse_bootstrap(with_data_dir(directory)).paths.data_dir == directory
-    # core.db-wal and market.db-shm must fit under Windows MAX_PATH (260) behind the directory
-    assert len(directory) + len("\\market.db-shm") < 260
-
-
-@pytest.mark.parametrize(
-    "folder",
-    [
-        "OneDrive",
-        "OneDrive - Contoso",
-        "Documents",
-        "documents",
-        "Desktop",
-        "Dropbox",
-        "Dropbox (Personal)",
-        "Dropbox (Business)",
-        "Google Drive",
-        "My Drive",
-        "Shared drives",
-        "iCloudDrive",
-        "iCloud Drive",
-        "Box",
-        "Box Sync",
-        "MEGA",
-        "MEGAsync",
-        "pCloudDrive",
-        "pCloud Drive",
-        "Nextcloud",
-        "ownCloud",
-        "OneDrive - Personal",
-    ],
-)
-def test_the_database_directory_may_not_be_in_a_synchronised_or_user_folder(folder: str) -> None:
-    error = refused(with_data_dir(f"C:/Users/test/{folder}/trader/data"))
-    assert error.kinds == {IssueKind.INVALID_VALUE}
-    assert "non-synchronised" in str(error)
-
-
-def test_the_run_directory_may_not_be_in_a_synchronised_folder_either() -> None:
-    """SWSC-11: ``run_dir`` holds the single-instance lock, the heartbeat and the launch token; a
-    sync client that recalls or locks those files breaks the single-writer discipline."""
-    paths = {**VALID_PATHS, "run_dir": "C:/Users/test/OneDrive/trader/run"}
-    error = refused(bootstrap_text(paths=paths))
-    assert error.kinds == {IssueKind.INVALID_VALUE}
-    assert [issue.key for issue in error.issues] == ["paths.run_dir"]
-    assert "non-synchronised" in str(error)
-
-
-@pytest.mark.parametrize("field", ["backups_dir", "logs_dir"])
-def test_backups_and_logs_may_sit_in_a_user_folder(field: str) -> None:
-    """Only the directories with database files and locks are held to the sync-folder rule."""
-    paths = {**VALID_PATHS, field: f"C:/Users/test/Documents/{field}"}
-    assert getattr(parse_bootstrap(bootstrap_text(paths=paths)).paths, field).endswith(field)
-
-
-@pytest.mark.parametrize(
-    "folder", ["MyDocumentsArchive", "Boxes", "Megabytes", "Mymega", "Sync", "cloud", "drive"]
-)
-def test_a_folder_name_that_merely_contains_the_word_is_not_a_sync_folder(folder: str) -> None:
-    config = parse_bootstrap(with_data_dir(f"C:/Users/test/{folder}/trader/data"))
-    assert config.paths.data_dir.endswith(f"{folder}/trader/data")
-
-
-# --- Windows name rules: the standard library's own list is the oracle ---------------------------
-DEVICE_DIGITS = "0123456789¹²³"
-NAME_STEMS = [
-    "con", "prn", "aux", "nul", "conin$", "conout$",
-    "console", "com", "com10", "comx", "lpt", "auxiliary", "nu", "co",
-    *(f"com{digit}" for digit in DEVICE_DIGITS),
-    *(f"lpt{digit}" for digit in DEVICE_DIGITS),
-]  # fmt: skip
-
-
-def mixed_case(stem: str) -> st.SearchStrategy[str]:
-    return st.tuples(*[st.sampled_from([char.lower(), char.upper()]) for char in stem]).map("".join)
-
-
-EXTENSIONS = st.one_of(
-    st.just(""),
-    st.text(st.sampled_from(list("abc .$")), max_size=4).map(lambda tail: "." + tail),
-)
-RESERVED_LOOKING_NAMES = st.builds(
-    "".join,
-    st.tuples(
-        st.sampled_from(NAME_STEMS).flatmap(mixed_case),
-        st.sampled_from(["", " ", "  "]),
-        EXTENSIONS,
-    ),
-)
-
-
-@given(RESERVED_LOOKING_NAMES)
-def test_every_name_the_standard_library_calls_reserved_is_refused(name: str) -> None:
-    """``ntpath.isreserved`` is Python's list of the Win32 naming rules (CONIN$, COM with a
-    superscript digit, trailing dots and spaces, device name plus extension). This module must
-    refuse at least everything it refuses; it may refuse more (COM0, LPT0, 8.3 aliases)."""
-    path = f"C:/x/{name}/y"  # a trailing "/y" keeps the padding check out of the way
-    if ntpath.isreserved(path):
-        with pytest.raises(ValueError, match="segment"):
-            check_directory(path)
-
-
-@given(
-    st.text(
-        st.sampled_from([*"abcnulopxCONULPRMXAUcomlpt0123456789", ".", " ", "$", "~"]),
-        min_size=1,
-        max_size=9,
-    )
-)
-def test_every_name_windows_would_rewrite_or_redirect_is_refused_for_any_short_text(
-    name: str,
+@pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+@pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+    field: str, path: str
 ) -> None:
-    if name in {".", ".."}:
-        return
-    path = f"C:/x/{name}/y"
-    if ntpath.isreserved(path):
-        with pytest.raises(ValueError, match="segment"):
-            check_directory(path)
+    """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+    can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+    control socket. This rule replaced the Windows sync-folder rule."""
+    error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+    assert error.kinds == {IssueKind.INVALID_VALUE}
+    assert [issue.key for issue in error.issues] == [f"paths.{field}"]
+    assert "home of the account that runs the AI tools" in str(error)
+
+
+def test_the_home_of_the_ai_tools_is_the_one_of_the_plan() -> None:
+    assert HARNESS_HOME == "/home/trader"
+
+
+def test_the_longest_accepted_directory_leaves_room_for_a_file_name_and_the_nul() -> None:
+    directory = path_of_length(MAX_DIRECTORY_BYTES)
+    assert len(directory.encode("utf-8")) == MAX_DIRECTORY_BYTES
+    assert parse_bootstrap(with_data_dir(directory)).paths.data_dir == directory
+    # separator, the longest file name the program writes there, and the terminating NUL
+    assert len(directory) + 1 + LONGEST_FILE_NAME_CHARS + 1 <= PATH_MAX
+
+
+def test_the_path_limits_are_the_kernel_values_the_store_uses() -> None:
+    """<linux/limits.h> in two homes: config does not import the Store, so this test ties them."""
+    from trader.store import constants  # noqa: PLC0415 - keeps a Store change local to this test
+
+    assert (PATH_MAX, NAME_MAX) == (constants.PATH_MAX, constants.NAME_MAX) == (4096, 255)
+
+
+# --- the canonical spelling: PurePosixPath is the oracle ------------------------------------------
+PATH_CHARACTERS = st.sampled_from(
+    ["/", "/", "a", "b", ".", " ", "\\", "\x00", "\x1f", "\x7f", "\u0085", "\u0645", "~", "-"]
+)
+
+
+def is_canonical_absolute(text: str) -> bool:
+    """The oracle: what ``PurePosixPath`` itself would spell the same way, absolute, without a
+    parent segment, a backslash, a control character or padding, and not the root."""
+    if text != text.strip() or "\\" in text:
+        return False
+    if any(unicodedata.category(char) == "Cc" for char in text):
+        return False
+    path = PurePosixPath(text)
+    return (
+        path.is_absolute()
+        and str(path) == text
+        and not text.startswith("//")
+        and ".." not in path.parts
+        and text != "/"
+    )
+
+
+@given(st.text(PATH_CHARACTERS, max_size=14))
+def test_a_directory_is_accepted_exactly_when_it_is_canonical_and_absolute(text: str) -> None:
+    try:
+        check_directory(text)
+    except ValueError:
+        accepted = False
+    else:
+        accepted = True
+    assert accepted is is_canonical_absolute(text)
 
 
 def test_the_oracle_itself_can_fail() -> None:
-    """The property above is not vacuous: the oracle flags the names the tests rely on, and
-    this module refuses each of them."""
-    for name in ("CONIN$", "COM\u00b9", "nul .txt", "abc.", "aux.tar.gz"):
-        assert ntpath.isreserved(f"C:/x/{name}/y"), name
-        with pytest.raises(ValueError, match="segment"):
-            check_directory(f"C:/x/{name}/y")
-    assert not ntpath.isreserved("C:/x/console/y")
-    assert check_directory("C:/x/console/y") == "C:/x/console/y"
+    """The property above is not vacuous: the oracle refuses each spelling the module refuses."""
+    for text in ("/a/", "/a//b", "//a", "/a/./b", "/a/../b", "a", "/", " /a", "/a\\b", "/a\x00"):
+        assert not is_canonical_absolute(text), text
+        with pytest.raises(ValueError, match=r"\S"):  # every refusal says which rule failed
+            check_directory(text)
+    for text in ("/a", "/a/b", "/a b/c", "/.a", "/a..", "/\u0645"):
+        assert is_canonical_absolute(text), text
+        assert check_directory(text) == text
+
+
+@given(st.text(PATH_CHARACTERS, max_size=10), st.text(PATH_CHARACTERS, max_size=10))
+def test_within_is_the_segment_wise_prefix(one: str, two: str) -> None:
+    if not (is_canonical_absolute(one) and is_canonical_absolute(two)):
+        return
+    expected = one == two or one.startswith(two + "/")
+    assert is_within(one, two) is expected
 
 
 # --- the four directories are siblings --------------------------------------------------------
@@ -491,9 +450,10 @@ def test_two_equal_directories_refuse_the_start(first: str, second: str) -> None
     assert error.kinds == {IssueKind.CONTRADICTION}
 
 
-def test_equality_ignores_case_and_separator_style() -> None:
-    paths = {**VALID_PATHS, "logs_dir": VALID_PATHS["data_dir"].upper().replace("/", "\\\\")}
-    assert refused(bootstrap_text(paths=paths)).kinds == {IssueKind.CONTRADICTION}
+def test_names_that_differ_only_in_case_are_two_directories() -> None:
+    """The kernel compares names exactly: ``/data/State`` is not ``/data/state``."""
+    paths = {**VALID_PATHS, "logs_dir": VALID_PATHS["data_dir"].upper()}
+    assert parse_bootstrap(bootstrap_text(paths=paths)).paths.logs_dir == "/DATA/STATE"
 
 
 @pytest.mark.parametrize(("outer", "inner"), [("backups_dir", "data_dir"), ("logs_dir", "run_dir")])
@@ -502,22 +462,53 @@ def test_a_directory_inside_another_refuses_the_start(outer: str, inner: str) ->
     assert refused(bootstrap_text(paths=paths)).kinds == {IssueKind.CONTRADICTION}
 
 
-def test_the_extended_length_prefix_does_not_hide_an_overlap() -> None:
-    """SWSC-11: ``\\\\?\\C:\\x`` and ``C:\\x`` are one directory."""
-    prefix = "\\\\\\\\?\\\\"  # TOML-escaped \\?\
-    same = VALID_PATHS["data_dir"].replace("/", "\\\\")
-    assert refused(bootstrap_text(paths={**VALID_PATHS, "logs_dir": prefix + same})).kinds == {
-        IssueKind.CONTRADICTION
-    }
-    inside = VALID_PATHS["run_dir"].replace("/", "\\\\") + "\\\\sub"
-    assert refused(bootstrap_text(paths={**VALID_PATHS, "backups_dir": prefix + inside})).kinds == {
-        IssueKind.CONTRADICTION
-    }
+def test_a_name_that_extends_another_is_a_sibling_not_a_child() -> None:
+    paths = {**VALID_PATHS, "backups_dir": VALID_PATHS["data_dir"] + "2"}
+    assert parse_bootstrap(bootstrap_text(paths=paths)).paths.backups_dir == "/data/state2"
+
+
+def test_a_second_spelling_cannot_hide_an_overlap() -> None:
+    """SWSC-11: ``/data/state/`` or ``/data//state`` would be the data directory again; the
+    canonical-spelling rule refuses them before the overlap rule runs."""
+    for spelling in ("/data/state/", "/data//state", "/data/./state", "/data/run/../state"):
+        error = refused(bootstrap_text(paths={**VALID_PATHS, "logs_dir": spelling}))
+        assert error.kinds == {IssueKind.INVALID_VALUE}
 
 
 def test_sibling_directories_are_the_layout() -> None:
-    parents = {PureWindowsPath(value).parent for value in VALID_PATHS.values()}
+    parents = {PurePosixPath(value).parent for value in VALID_PATHS.values()}
     assert len(parents) == 1
+
+
+# --- the Unix socket fits sun_path ------------------------------------------------------------
+def run_dir_of_length(length: int) -> str:
+    """A run directory of exactly ``length`` bytes that overlaps none of VALID_PATHS."""
+    base = "/run/trader/"
+    return base + filler(length - len(base))
+
+
+def test_the_longest_run_directory_still_fits_the_socket_path() -> None:
+    longest = SUN_PATH_MAX - 1 - len("/" + IPC_SOCKET_NAME)  # 97: the socket path is 107 bytes
+    run_dir = run_dir_of_length(longest)
+    config = parse_bootstrap(bootstrap_text(paths={**VALID_PATHS, "run_dir": run_dir}))
+    socket = config.ipc_socket_path()
+    assert socket is not None
+    assert len(str(socket).encode("utf-8")) == SUN_PATH_MAX - 1
+
+
+def test_a_run_directory_too_long_for_the_socket_refuses_the_start() -> None:
+    """unix(7): 108 bytes of sun_path, NUL included; bind() would fail later and less clearly."""
+    run_dir = run_dir_of_length(SUN_PATH_MAX - len("/" + IPC_SOCKET_NAME))
+    error = refused(bootstrap_text(paths={**VALID_PATHS, "run_dir": run_dir}))
+    assert error.kinds == {IssueKind.CONTRADICTION}
+    assert [issue.key for issue in error.issues] == ["paths.run_dir"]
+    assert "sun_path" in str(error)
+
+
+def test_the_socket_bound_does_not_apply_to_loopback_tcp() -> None:
+    run_dir = run_dir_of_length(SUN_PATH_MAX)
+    text = bootstrap_text(paths={**VALID_PATHS, "run_dir": run_dir}, kind='"loopback_tcp"')
+    assert parse_bootstrap(text).paths.run_dir == run_dir
 
 
 # --- secrets never enter the file ----------------------------------------------------------------
@@ -528,7 +519,7 @@ def test_a_secret_looking_string_anywhere_refuses_the_start_and_is_not_echoed(se
     for text in (
         bootstrap_text(release=f'"{secret}"'),
         bootstrap_text(extra=f'[x]\ny = "{secret}"\n'),
-        with_data_dir(f"C:/{secret}"),
+        with_data_dir(f"/data/{secret}"),
     ):
         error = refused(text)
         assert IssueKind.CREDENTIAL_SHAPED in error.kinds
@@ -603,89 +594,158 @@ def test_a_hostile_nesting_depth_is_a_config_error_never_a_recursion_error(depth
         assert error.kinds <= {IssueKind.PARSE, IssueKind.UNKNOWN_KEY}
 
 
-# --- the port against the ranges the OS excluded ----------------------------------------------
-# What `netsh int ipv4 show excludedportrange protocol=tcp` printed on this PC on 2026-10-09
-# (an English Windows 11 build; the parser reads digits and the rule of dashes only).
-NETSH_OUTPUT = """
-Protocol tcp Port Exclusion Ranges
-
-Start Port    End Port
-----------    --------
-        80          80
-      5357        5357
-      8443        8443
-     28385       28385
-     28390       28390
-     49729       49828
-     50000       50059     *
-     50160       50259
-
-* - Administered port exclusions.
-"""
-NETSH_RANGES = ((80, 80), (5357, 5357), (8443, 8443), (28385, 28385), (28390, 28390),
-                (49729, 49828), (50000, 50059), (50160, 50259))  # fmt: skip
+# --- the port against the kernel's ephemeral range (ip(7), /proc) ------------------------------
+KERNEL_RANGE = "32768\t60999\n"  # the Linux default, exactly as the kernel prints it
+DEFAULT_PORTS = EphemeralPorts(local_range=(32768, 60999), reserved=())
 
 
-def test_the_netsh_table_is_parsed_with_its_administered_mark() -> None:
-    assert parse_excluded_port_ranges(NETSH_OUTPUT) == NETSH_RANGES
+def test_the_two_proc_files_are_the_ones_of_ip_7() -> None:
+    assert LOCAL_PORT_RANGE_PATH == "/proc/sys/net/ipv4/ip_local_port_range"
+    assert RESERVED_PORTS_PATH == "/proc/sys/net/ipv4/ip_local_reserved_ports"
 
 
-def test_a_netsh_table_without_rows_means_no_exclusion() -> None:
-    empty = "Start Port    End Port\n----------    --------\n\n* - Administered port exclusions.\n"
-    assert parse_excluded_port_ranges(empty) == ()
-
-
-def test_another_language_header_is_read_the_same_way() -> None:
-    localised = NETSH_OUTPUT.replace("Start Port    End Port", "من   إلى")
-    assert parse_excluded_port_ranges(localised) == NETSH_RANGES
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (KERNEL_RANGE, (32768, 60999)),
+        ("32768 60999", (32768, 60999)),
+        ("  1024 \t 65535 \n", (1024, 65535)),
+        ("40000\t40000\n", (40000, 40000)),
+    ],
+)
+def test_the_local_port_range_is_read_as_the_kernel_prints_it(
+    text: str, expected: tuple[int, int]
+) -> None:
+    assert parse_local_port_range(text) == expected
 
 
 @pytest.mark.parametrize(
     "text",
     [
         "",
+        "\n",
+        "32768\n",
+        "60999\t32768\n",  # backwards
+        "1 70000\n",  # above the largest TCP port
+        "a b\n",
+        "1 2 3\n",
+        "-1 5\n",
+        "32768\t60999\n\n",
+        "0x10 20\n",
+        "\u0661\u0662 13\n",  # Arabic-Indic digits are not the kernel's
         "The requested operation requires elevation.",
-        "Start Port End Port\n 8000 8001\n",  # no rule of dashes: not the table
-        "----- -----\n 9000 8000\n",  # runs backwards
-        f"----- -----\n 70000 70001\n 1 {TCP_PORT_MAX + 1}\n",
     ],
 )
-def test_text_that_is_not_the_table_is_refused_not_read_as_no_exclusion(text: str) -> None:
+def test_text_that_is_not_the_range_is_refused_not_read_as_no_range(text: str) -> None:
     with pytest.raises(ConfigError) as caught:
-        parse_excluded_port_ranges(text)
+        parse_local_port_range(text)
     assert caught.value.kinds == {IssueKind.PARSE}
 
 
-@pytest.mark.parametrize("port", [8443, 49729, 49828, 5357, 28390])
-def test_a_port_inside_an_excluded_range_is_refused_without_naming_it(port: int) -> None:
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("\n", ()),
+        ("", ()),
+        ("8443\n", ((8443, 8443),)),
+        ("8080,9000-9100\n", ((8080, 8080), (9000, 9100))),
+        ("40000-40000", ((40000, 40000),)),
+    ],
+)
+def test_the_reserved_ports_are_read_as_the_kernel_prints_them(
+    text: str, expected: tuple[tuple[int, int], ...]
+) -> None:
+    assert parse_reserved_ports(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["8443,\n", ",8443\n", "9100-9000\n", "70000\n", "a\n", "8443 9000\n", "1-2-3\n", "80, 90\n"],
+)
+def test_text_that_is_not_a_port_list_is_refused(text: str) -> None:
     with pytest.raises(ConfigError) as caught:
-        refuse_excluded_port(port, NETSH_RANGES)
+        parse_reserved_ports(text)
+    assert caught.value.kinds == {IssueKind.PARSE}
+
+
+def test_both_files_are_read_through_the_injected_reader() -> None:
+    texts = {LOCAL_PORT_RANGE_PATH: KERNEL_RANGE, RESERVED_PORTS_PATH: "8443,40000-40010\n"}
+    asked: list[str] = []
+
+    def reader(path: str) -> str:
+        asked.append(path)
+        return texts[path]
+
+    ports = read_ephemeral_ports(reader)
+    assert asked == [LOCAL_PORT_RANGE_PATH, RESERVED_PORTS_PATH]
+    assert ports == EphemeralPorts((32768, 60999), ((8443, 8443), (40000, 40010)))
+
+
+@pytest.mark.parametrize("failure", [FileNotFoundError, PermissionError, OSError])
+def test_a_file_that_cannot_be_read_is_unreadable_never_no_range(
+    failure: type[OSError],
+) -> None:
+    def reader(path: str) -> str:
+        raise failure(f"secret-looking detail of {path}")
+
+    with pytest.raises(ConfigError) as caught:
+        read_ephemeral_ports(reader)
+    assert caught.value.kinds == {IssueKind.UNREADABLE}
+    assert LOCAL_PORT_RANGE_PATH in str(caught.value)
+    assert failure.__name__ in str(caught.value)
+    assert "secret-looking" not in str(caught.value)
+
+
+def test_the_running_kernel_is_read_and_parsed() -> None:
+    """The real /proc of the Linux runner (and of the router): the parser reads what the kernel
+    prints, so the preflight's reader is one line."""
+    ports = read_ephemeral_ports(lambda path: Path(path).read_text(encoding="utf-8"))
+    low, high = ports.local_range
+    assert 1 <= low <= high <= TCP_PORT_MAX
+
+
+@pytest.mark.parametrize("port", [32768, 40000, 60999, 49151])
+def test_a_port_the_kernel_hands_out_is_refused_without_naming_it(port: int) -> None:
+    with pytest.raises(ConfigError) as caught:
+        refuse_ephemeral_port(port, DEFAULT_PORTS)
     assert caught.value.kinds == {IssueKind.INVALID_VALUE}
     assert [issue.key for issue in caught.value.issues] == ["dashboard.port"]
     assert str(port) not in str(caught.value)
 
 
-@pytest.mark.parametrize("port", [8442, 8444, 8765, 28386, 28389, 49728, 49829, 1024])
-def test_a_port_outside_every_excluded_range_passes(port: int) -> None:
-    refuse_excluded_port(port, NETSH_RANGES)
-    refuse_excluded_port(port, ())
+@pytest.mark.parametrize("port", [1024, 8443, 8765, 32767, 61000])
+def test_a_port_outside_the_ephemeral_range_passes(port: int) -> None:
+    refuse_ephemeral_port(port, DEFAULT_PORTS)
+
+
+def test_a_reserved_port_inside_the_range_passes_and_its_neighbour_does_not() -> None:
+    ports = EphemeralPorts(local_range=(32768, 60999), reserved=((40000, 40000), (41000, 41010)))
+    for port in (40000, 41000, 41005, 41010):
+        refuse_ephemeral_port(port, ports)
+    for port in (39999, 40001, 40999, 41011):
+        with pytest.raises(ConfigError):
+            refuse_ephemeral_port(port, ports)
 
 
 @given(
     st.integers(min_value=DASHBOARD_PORT_MIN, max_value=DASHBOARD_PORT_MAX),
+    st.tuples(st.integers(1, TCP_PORT_MAX), st.integers(1, TCP_PORT_MAX)),
     st.lists(st.tuples(st.integers(0, TCP_PORT_MAX), st.integers(0, TCP_PORT_MAX)), max_size=6),
 )
-def test_a_port_is_refused_exactly_when_it_lies_in_a_range(
-    port: int, pairs: list[tuple[int, int]]
+def test_a_port_is_refused_exactly_when_the_kernel_may_hand_it_out(
+    port: int, local: tuple[int, int], pairs: list[tuple[int, int]]
 ) -> None:
-    ranges = [(min(pair), max(pair)) for pair in pairs]
-    inside = any(start <= port <= end for start, end in ranges)
+    reserved = tuple((min(pair), max(pair)) for pair in pairs)
+    ports = EphemeralPorts(local_range=(min(local), max(local)), reserved=reserved)
+    inside = min(local) <= port <= max(local)
+    kept = any(low <= port <= high for low, high in reserved)
     try:
-        refuse_excluded_port(port, ranges)
+        refuse_ephemeral_port(port, ports)
     except ConfigError:
         assert inside
+        assert not kept
     else:
-        assert not inside
+        assert not inside or kept
 
 
 # --- TOML has no implicit typing (the "YAML decision") --------------------------------------------
@@ -787,7 +847,7 @@ def test_an_empty_file_is_refused_with_every_required_table_named(tmp_path: Path
 @pytest.mark.parametrize(
     "data",
     [
-        "\u0645\u062d\u0645\u062f".encode("cp1256"),  # Arabic in the Windows default code page
+        "\u0645\u062d\u0645\u062f".encode("cp1256"),  # Arabic in a legacy single-byte code page
         bootstrap_text().encode("utf-16"),
         b"\xff\xfe\x00",
         b"x = '\xc3\x28'",
@@ -800,7 +860,7 @@ def test_a_file_that_is_not_utf8_refuses_the_start(tmp_path: Path, data: bytes) 
     assert caught.value.kinds == {IssueKind.PARSE}
 
 
-# --- encoding is explicit: the result must not depend on the Windows default code page ----------
+# --- encoding is explicit: the result must not depend on the locale ----------------------------
 ARABIC_NAME = "\u0645\u062d\u0645\u062f"
 CHILD = (
     "import json, locale, sys\n"
@@ -817,8 +877,9 @@ CHILD = (
 def test_loading_gives_the_same_result_in_and_out_of_utf8_mode(
     tmp_path: Path, utf8_flag: str
 ) -> None:
-    """``python -X utf8=0`` uses the locale code page (cp1256 on this PC) for open() defaults."""
-    data_dir = f"C:/Users/{ARABIC_NAME}/AppData/Local/trader/data"
+    """``python -X utf8=0`` uses the locale's encoding for open() defaults: ASCII under leg A of
+    the Linux gate (``LC_ALL=C``)."""
+    data_dir = f"/data/{ARABIC_NAME}/state"
     path = write(tmp_path / "bootstrap.toml", with_data_dir(data_dir).encode("utf-8"))
     env = {
         name: value
@@ -870,11 +931,18 @@ def test_the_example_file_names_exactly_the_keys_of_the_schema() -> None:
 
 
 def test_the_example_file_as_shipped_is_not_a_valid_configuration() -> None:
-    """Every value is commented out on purpose: the installer chooses them (Phase 20)."""
+    """Every value is commented out on purpose: the image chooses them."""
     with pytest.raises(ConfigError) as caught:
         load_bootstrap(PROJECT_ROOT / "bootstrap.example.toml")
     assert caught.value.kinds == {IssueKind.MISSING_REQUIRED}
     assert {i.key for i in caught.value.issues} == set(REQUIRED)
+
+
+def test_the_example_file_names_both_ipc_kinds_and_no_windows_path() -> None:
+    text = (PROJECT_ROOT / "bootstrap.example.toml").read_text(encoding="utf-8")
+    assert {kind.value for kind in IpcKind} <= set(re.findall(r"[a-z_]+", text))
+    for windows in ("%LOCALAPPDATA%", "named pipe", "Credential Manager", "releases\\"):
+        assert windows not in text
 
 
 def test_an_os_error_while_reading_refuses_the_start(

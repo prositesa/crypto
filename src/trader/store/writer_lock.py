@@ -6,32 +6,55 @@ read-write open goes through ``WriterLock.acquire`` first, in ``core`` and in ``
 restore`` and by-hand migrations run only while ``core`` is stopped, because they cannot get this
 lock while it runs).
 
-Mechanism: one byte at ``LOCK_REGION_OFFSET`` of the sidecar file ``<database>.writer-lock`` is
-locked with ``msvcrt.locking`` (Win32 ``LockFile``). Windows owns the truth:
+Mechanism (Linux, the only platform since the decision of 2026-10-15; Linux port task L3):
+``fcntl.flock(LOCK_EX | LOCK_NB)`` on the sidecar file ``<database>.writer-lock``. The kernel owns
+the truth:
 
-* the lock belongs to the open file handle, so a second acquisition is refused even from the same
-  process (a second ``WriterLock`` object for the same file cannot succeed while the first holds
-  it);
-* the OS releases it when the holder dies, however it dies (kill, crash, power loss): a stale lock
-  file never blocks the next start. Measured (docs/evidence/step-1b/ar-vp-experiments.md): once
-  the dead process object is signalled, the next attempt succeeds at once (200 of 200 in one
-  experiment; 143 of 200 in another, see below). The Win32 documentation of ``LockFile`` says the
-  unlock time "depends upon available system resources", which is why ``wait_for_dead_holder``
-  exists;
-* the lock byte lies far beyond the diagnostic record, so other processes can read the record
-  while the byte is locked.
+* a ``flock`` lock belongs to the open file description, so a second acquisition is refused even
+  from the same process: a second ``WriterLock`` object opens the sidecar again, gets a
+  description of its own, and the kernel refuses it while the first one holds the lock;
+* the kernel releases it when the last descriptor of that description is closed. That is part of
+  the holder's death however it dies (SIGKILL, a crash, the OOM killer) and happens before the
+  death is reported to anyone, so a stale lock file never blocks the next start. The descriptor
+  is opened ``O_CLOEXEC``: a program the holder starts would otherwise inherit it and keep the
+  lock after the holder has died;
+* the lock is advisory and covers the whole file, so the diagnostic record can be read while the
+  lock is held.
 
-The sidecar is named after the CANONICAL path of the database file, not after the spelling the
-caller used (``database_file.resolve_database_file``): ``core.db.``, ``CORE.DB``, the 8.3 short
-name and a path through a junction all reach the same sidecar, and a file with a second name (an
-NTFS hard link) is refused, because a second name would otherwise get its own lock.
+Never ``fcntl.lockf`` or ``F_SETLK``: those POSIX record locks belong to the PROCESS. A second
+``WriterLock`` of the same process would be granted, and closing ANY descriptor of the file in
+that process drops them all, so the probe of ``verify_still_held`` would silently give away the
+lock it checks. For the same reason only the sidecar is ever opened here, never the database
+file: SQLite holds POSIX record locks on the database file, and closing any descriptor of that
+file in this process would drop them (sqlite.org "How To Corrupt An SQLite Database File", 2.2).
 
-Restarts and the emergency path. A process that was killed a moment ago may still hold the byte for
-a short time (review finding SWSC-15: after a hard kill of the launcher process the first attempt
-was refused in 7 of 100 runs and the lock was free again within 57 ms). Every restart and
-``core --emergency`` path must therefore call ``open_writer(wait_for_dead_holder=True)``; the wait
-is bounded (ten attempts one second apart) and ends in ``WriterLockHeldError`` when the holder is
-alive. Only a refusal that survives the wait means "another instance is running".
+The sidecar is the SIBLING of the database file, in the same directory: a directory bind mount
+that gives the directory a second path reaches the same sidecar (one inode, one lock). It is named
+after the CANONICAL path of the database file (``database_file.resolve_database_file``, which
+refuses a symbolic link, a ``..`` segment, a hard link and a file bind mount, because a second
+name of the file would otherwise get its own lock). The sidecar itself is opened ``O_NOFOLLOW``
+(a symbolic link planted on its name is refused), must be a regular file with exactly ONE name,
+is created owner-only (``WRITER_LOCK_FILE_MODE``: an account that could open it could take the
+lock and keep ``core`` from starting), and must still be the file under its name once the lock is
+held: a sidecar replaced in between would leave this process holding the lock of a file that
+nobody else opens.
+
+One name, because ``O_NOFOLLOW`` stops only a symbolic link: a hard link of ANOTHER file planted on
+the sidecar name (``os.link(market.db, core.db.writer-lock)`` needs nothing but write access to
+the directory) opens as a regular file, and taking the lock writes the record into it, so the
+first open would truncate that other file (review finding SA-1: ``market.db`` lost every row). A
+sidecar with ``st_nlink != 1`` is therefore refused before it is locked, read or truncated, a link
+made while it is being locked is refused once the lock is held, one made later makes
+``verify_still_held`` answer False (the lock no longer provably guards only this database), and
+``release`` never truncates a file that has another name.
+
+Restarts and the emergency path. The kernel frees the lock of a dead holder at once, but a holder
+that is still dying (blocked in uninterruptible I/O on the disk, it ends only when that I/O does)
+still holds it. Every restart and ``core --emergency`` path must therefore call
+``open_writer(wait_for_dead_holder=True)``: at most ``WRITER_LOCK_ATTEMPTS`` attempts,
+``WRITER_LOCK_RETRY_INTERVAL_NS`` apart on the injected ``LockWaiter`` (never ``time.sleep``),
+ending in ``WriterLockHeldError`` when the holder is alive. Only a refusal that survives the wait
+means "another instance is running".
 
 The diagnostic record (pid, acquisition time) is written after the lock is held and blanked on a
 clean release. A record found while the lock is free means the previous holder did not release
@@ -42,31 +65,62 @@ record). Recovery after a start must run unconditionally, whatever ``previous_ex
 
 import contextlib
 import errno
+import fcntl
 import json
 import os
-import sys
+import stat
+import threading
 from pathlib import Path
 from types import TracebackType
-from typing import Self
+from typing import Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from trader.store.constants import (
     HOLDER_RECORD_MAX_BYTES,
-    LOCK_REGION_LENGTH,
-    LOCK_REGION_OFFSET,
+    WRITER_LOCK_ATTEMPTS,
+    WRITER_LOCK_FILE_MODE,
+    WRITER_LOCK_RETRY_INTERVAL_NS,
     WRITER_LOCK_SUFFIX,
 )
 from trader.store.database_file import DatabaseFile, resolve_database_file
 from trader.store.errors import StoreError, StoreRefusal, WriterLockHeldError
-from trader_domain.clock import Clock
+from trader_domain.clock import NS_PER_S, Clock
 
-if sys.platform == "win32":
-    import msvcrt
-
-_CONTENTION_ERRNOS = frozenset({errno.EACCES, errno.EDEADLOCK, errno.EAGAIN})
+# flock(2): a lock held through another open file description is EWOULDBLOCK (EAGAIN on Linux).
+# Any other error proves nothing about the holder.
+_CONTENTION_ERRNOS = frozenset({errno.EWOULDBLOCK, errno.EAGAIN})
+_EXCLUSIVE = fcntl.LOCK_EX | fcntl.LOCK_NB
+# The sidecar: read-write (the record is written into it), created when missing, never through a
+# symbolic link, never inherited by a program this process starts.
+_SIDECAR_FLAGS = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC
+# A second look at the sidecar (the probe, the holder record): flock needs no write access, and a
+# look never creates the file.
+_LOOK_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC
 # What a lock file holds when nobody wrote a record: nothing, or padding (NUL, white space).
 _BLANK_RECORD_BYTES = b"\x00 \r\n\t"
+
+
+class LockWaiter(Protocol):
+    """The pause between two attempts of a waiting ``acquire``. Injected, so that a test decides
+    what happens during the wait and no logic of the lock ever sleeps."""
+
+    def wait_ns(self, duration_ns: int) -> None:
+        """Return after ``duration_ns`` nanoseconds (a test double may return at once)."""
+        ...
+
+
+class EventLockWaiter:
+    """The real pause: a timed wait on an event that nobody sets. The timeout alone bounds it
+    (the clock rule bans ``time.sleep``; ruff TID251)."""
+
+    def __init__(self) -> None:
+        """Create the private event."""
+        self._never_set = threading.Event()
+
+    def wait_ns(self, duration_ns: int) -> None:
+        """Wait ``duration_ns`` nanoseconds."""
+        self._never_set.wait(duration_ns / NS_PER_S)
 
 
 class HolderInfo(BaseModel):
@@ -115,21 +169,89 @@ def _parse_record(raw: bytes) -> HolderInfo | None:
 def _read_holder(path: Path) -> HolderInfo | None:
     """Read the diagnostic record of the lock file at ``path``; None when unreadable."""
     try:
-        with path.open("rb") as handle:
-            raw = handle.read(HOLDER_RECORD_MAX_BYTES)
+        fd = os.open(path, _LOOK_FLAGS)
     except OSError:
         return None
+    try:
+        raw = os.read(fd, HOLDER_RECORD_MAX_BYTES)
+    except OSError:
+        return None
+    finally:
+        os.close(fd)
     return _parse_record(raw)
+
+
+def _names_problem(count: int) -> str:
+    return (
+        f"has {count} names (a hard link): it may be another file under a second name, so it is "
+        "never locked, read or truncated as a lock file (SW-1)"
+    )
+
+
+def _sidecar_problem(status: os.stat_result) -> str | None:
+    """Why the file behind a sidecar descriptor cannot be the lock file, or None."""
+    if not stat.S_ISREG(status.st_mode):
+        return "is not a regular file"
+    if status.st_nlink != 1:
+        return _names_problem(status.st_nlink)
+    return None
+
+
+def _open_sidecar(path: Path) -> int:
+    """Open (create when missing) the sidecar at ``path``: a regular file with exactly one name,
+    checked before anything locks, reads or truncates it (module docstring)."""
+    try:
+        fd = os.open(path, _SIDECAR_FLAGS, WRITER_LOCK_FILE_MODE)
+    except OSError as exc:
+        raise StoreError(StoreRefusal.OPEN_FAILED, f"cannot open lock file {path}: {exc}") from exc
+    try:
+        status = os.fstat(fd)
+    except OSError as exc:
+        os.close(fd)
+        raise StoreError(
+            StoreRefusal.OPEN_FAILED, f"cannot examine lock file {path}: {exc}"
+        ) from exc
+    problem = _sidecar_problem(status)
+    if problem is not None:
+        os.close(fd)
+        raise StoreError(StoreRefusal.PATH_INVALID, f"lock file {path} {problem}")
+    return fd
+
+
+def _require_name_leads_to(fd: int, path: Path) -> None:
+    """With the lock held: ``path`` must still name the locked file (no swap in between), and
+    that file must still have one name (no hard link made in between)."""
+    try:
+        locked = os.fstat(fd)
+        named = path.lstat()
+    except OSError as exc:
+        raise StoreError(
+            StoreRefusal.OPEN_FAILED, f"cannot examine lock file {path}: {exc}"
+        ) from exc
+    if (named.st_dev, named.st_ino) != (locked.st_dev, locked.st_ino):
+        raise StoreError(
+            StoreRefusal.PATH_INVALID, f"lock file {path} was replaced while it was being locked"
+        )
+    if locked.st_nlink != 1:
+        raise StoreError(
+            StoreRefusal.PATH_INVALID,
+            f"lock file {path} {_names_problem(locked.st_nlink)}; the link was made while it was "
+            "being locked",
+        )
 
 
 class WriterLock:
     """The exclusive writer lock of one database file. Not thread-safe; one owner."""
 
-    def __init__(self, database_path: Path, clock: Clock) -> None:
-        """Prepare the lock of ``database_path``; nothing is touched until ``acquire``."""
+    def __init__(self, database_path: Path, clock: Clock, waiter: LockWaiter | None = None) -> None:
+        """Prepare the lock of ``database_path``; nothing is touched until ``acquire``.
+
+        ``waiter`` makes the pause of a waiting ``acquire`` (``EventLockWaiter`` when None).
+        """
         self._database_path = database_path
         self._path = lock_path_for(database_path)
         self._clock = clock
+        self._waiter: LockWaiter = EventLockWaiter() if waiter is None else waiter
         self._fd: int | None = None
         self._database: DatabaseFile | None = None
 
@@ -160,40 +282,23 @@ class WriterLock:
         sidecar is the one of its canonical path, so every accepted spelling of the file reaches
         the same lock.
 
-        ``wait_for_dead_holder`` blocks inside the C runtime (``LK_LOCK``: up to ten attempts one
-        second apart, then it gives up) so that a holder that was killed a moment ago has time to
-        be reaped by the OS (the Win32 documentation of ``LockFile`` gives no bound). Without it
-        the call never waits. Every restart and emergency path passes True (module docstring).
+        Without ``wait_for_dead_holder`` the lock is tried once and the call never waits. With it
+        the lock is tried up to ``WRITER_LOCK_ATTEMPTS`` times, ``WRITER_LOCK_RETRY_INTERVAL_NS``
+        apart on the injected waiter, so that a holder that is still dying has time to end. Every
+        restart and emergency path passes True (module docstring).
         """
-        if sys.platform != "win32":
-            raise StoreError(
-                StoreRefusal.PLATFORM_UNSUPPORTED,
-                "the writer lock is implemented for Windows only (the Store runs in core on "
-                "Windows 11)",
-            )
         if self._fd is not None:
             raise StoreError(StoreRefusal.WRITER_ALREADY_OPEN, f"{self._path} is already held")
         database = resolve_database_file(self._database_path, create=True)
         path = lock_path_for(database.path)
+        fd = _open_sidecar(path)
         try:
-            fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_BINARY)
-        except OSError as exc:
-            raise StoreError(
-                StoreRefusal.OPEN_FAILED, f"cannot open lock file {path}: {exc}"
-            ) from exc
-        try:
-            os.lseek(fd, LOCK_REGION_OFFSET, os.SEEK_SET)
-            mode = msvcrt.LK_LOCK if wait_for_dead_holder else msvcrt.LK_NBLCK
-            msvcrt.locking(fd, mode, LOCK_REGION_LENGTH)
-        except OSError as exc:
+            self._lock(fd, path, attempts=WRITER_LOCK_ATTEMPTS if wait_for_dead_holder else 1)
+        except BaseException:
             os.close(fd)
-            if exc.errno in _CONTENTION_ERRNOS:
-                holder = _read_holder(path)
-                raise WriterLockHeldError(
-                    f"{path} is locked by another handle (holder record: {holder})", holder
-                ) from exc
-            raise StoreError(StoreRefusal.OPEN_FAILED, f"cannot lock {path}: {exc}") from exc
+            raise
         try:
+            _require_name_leads_to(fd, path)
             self._require_file_unchanged(database)
             previous = self._take_over_record(fd)
         except BaseException:
@@ -204,25 +309,55 @@ class WriterLock:
         self._database = database
         return previous
 
+    def _lock(self, fd: int, path: Path, *, attempts: int) -> None:
+        """``flock`` the sidecar: ``attempts`` tries at most, the injected pause between two."""
+        contention: OSError | None = None
+        for attempt in range(attempts):
+            if attempt:
+                self._waiter.wait_ns(WRITER_LOCK_RETRY_INTERVAL_NS)
+            try:
+                fcntl.flock(fd, _EXCLUSIVE)
+            except OSError as exc:
+                if exc.errno not in _CONTENTION_ERRNOS:
+                    raise StoreError(
+                        StoreRefusal.OPEN_FAILED, f"cannot lock {path}: {exc}"
+                    ) from exc
+                contention = exc
+            else:
+                return
+        holder = _read_holder(path)
+        raise WriterLockHeldError(
+            f"{path} is locked by another handle (holder record: {holder})", holder
+        ) from contention
+
     @staticmethod
     def _require_file_unchanged(database: DatabaseFile) -> None:
-        """With the byte locked: the file must still be the one that was resolved (no race)."""
+        """With the lock held: the file must still be the one that was resolved (no race)."""
         problems = database.problems()
         if problems:
             raise StoreError(StoreRefusal.PATH_INVALID, f"{database.path}: " + "; ".join(problems))
 
     def database_problems(self) -> list[str]:
-        """Differences between the database file now and the file this lock was taken for.
+        """Differences between the database file now and the file this lock was taken for, and
+        a lock file that has gained a second name.
 
         A hard link made while the lock is held is the case this exists for: the lock is still
-        held, but a second name now reaches the file past it (SW-1).
+        held, but a second name now reaches the file past it (SW-1). The ``-wal`` and ``-shm``
+        files are judged with the database file (``DatabaseFile.problems``).
         """
-        if self._database is None:
+        if self._database is None or self._fd is None:
             return ["the writer lock is not held, so the database file is not guarded"]
-        return self._database.problems()
+        found = self._database.problems()
+        try:
+            names = os.fstat(self._fd).st_nlink
+        except OSError as exc:
+            return [*found, f"lock file {self._path} cannot be examined ({exc})"]
+        if names != 1:
+            found.append(f"lock file {self._path.name} {_names_problem(names)}")
+        return found
 
     def _take_over_record(self, fd: int) -> LockAcquisition:
-        """Read the previous record, then write ours. Called with the byte locked."""
+        """Read the previous record, then write ours. Called with the lock held."""
         os.lseek(fd, 0, os.SEEK_SET)
         raw = os.read(fd, HOLDER_RECORD_MAX_BYTES)
         previous = _parse_record(raw)
@@ -236,55 +371,72 @@ class WriterLock:
         return LockAcquisition(previous_exit_unclean=unclean, previous_holder=previous)
 
     def verify_still_held(self) -> bool:
-        """Try to take the same lock through a second handle; True only when that is refused.
+        """Try to take the same lock through a second open of the sidecar; True only when the
+        kernel refuses it.
 
-        A refusal because of contention proves the lock is still held (by this object). If the
-        second handle gets the lock, ours was lost: the probe lock is dropped again and False is
-        returned. Any other error of the probe proves nothing, so the answer is False as well (fail
-        closed: an unverified lock is not reported as held).
+        A refusal because of contention proves the lock is still held (by this object). The probe
+        opens the SIDECAR only, never the database file (module docstring), and it must reach the
+        very file this object locked: a sidecar replaced under its name, or one that has gained a
+        second name (hard link), means the lock no longer provably guards this database alone,
+        and False is returned without probing. If the probe gets the lock, ours was lost: the
+        probe lock is dropped again and False is returned. Any other error of the probe proves
+        nothing, so the answer is False as well (fail closed: an unverified lock is not reported
+        as held).
         """
-        if self._fd is None or sys.platform != "win32":
+        if self._fd is None:
             return False
         try:
-            probe = os.open(self._path, os.O_RDWR | os.O_BINARY)
+            probe = os.open(self._path, _LOOK_FLAGS)
         except OSError:
             return False
         try:
-            return self._probe_is_refused(probe)
+            return self._reaches_the_sidecar(probe) and self._probe_is_refused(probe)
         except OSError:
             return False
         finally:
             os.close(probe)
 
+    def _reaches_the_sidecar(self, probe: int) -> bool:
+        """The probe opened the very file this object locked, and that file has one name."""
+        if self._fd is None:
+            return False
+        held = os.fstat(self._fd)
+        seen = os.fstat(probe)
+        same = (seen.st_dev, seen.st_ino) == (held.st_dev, held.st_ino)
+        return same and held.st_nlink == 1
+
     @staticmethod
     def _probe_is_refused(probe: int) -> bool:
-        """Lock the byte through ``probe``: True when refused for contention, else False."""
-        os.lseek(probe, LOCK_REGION_OFFSET, os.SEEK_SET)
+        """``flock`` through ``probe``: True when refused for contention, else False."""
         try:
-            msvcrt.locking(probe, msvcrt.LK_NBLCK, LOCK_REGION_LENGTH)
+            fcntl.flock(probe, _EXCLUSIVE)
         except OSError as exc:
             return exc.errno in _CONTENTION_ERRNOS
-        os.lseek(probe, LOCK_REGION_OFFSET, os.SEEK_SET)
-        msvcrt.locking(probe, msvcrt.LK_UNLCK, LOCK_REGION_LENGTH)
+        fcntl.flock(probe, fcntl.LOCK_UN)
         return False
 
     def release(self) -> None:
-        """Blank the record, unlock and close. Idempotent."""
+        """Blank the record, unlock and close. Idempotent.
+
+        The record is blanked only while the sidecar still has one name: a file that has gained
+        another name is never truncated (module docstring); its record then stays, which the next
+        start reads as an unclean exit (diagnostic only).
+        """
         fd, self._fd = self._fd, None
         if fd is None:
             return
         try:
-            os.ftruncate(fd, 0)
+            if os.fstat(fd).st_nlink == 1:
+                os.ftruncate(fd, 0)
         finally:
             self._unlock_and_close(fd)
 
     @staticmethod
     def _unlock_and_close(fd: int) -> None:
-        """Unlock the byte (best effort, closing the handle releases it anyway) and close."""
+        """Unlock (best effort: closing the last descriptor releases it anyway) and close."""
         try:
             with contextlib.suppress(OSError):
-                os.lseek(fd, LOCK_REGION_OFFSET, os.SEEK_SET)
-                msvcrt.locking(fd, msvcrt.LK_UNLCK, LOCK_REGION_LENGTH)
+                fcntl.flock(fd, fcntl.LOCK_UN)
         finally:
             os.close(fd)
 

@@ -11,7 +11,7 @@ Scripted response bodies are SYNTHETIC, worded after the documented error texts 
 none was captured from the exchange.
 """
 
-import sys
+from pathlib import Path
 
 import pytest
 
@@ -39,7 +39,7 @@ from tests.contract.transport.fake_server import (
     silence,
     trickle,
 )
-from tests.contract.transport.tls_material import TlsMaterial
+from tests.contract.transport.tls_material import TlsMaterial, hashed_ca_directory
 from trader.adapters.base.transport import (
     FaultClass,
     FaultPhase,
@@ -528,13 +528,20 @@ def test_a_plaintext_server_on_a_tls_origin_is_a_connect_tls_fault(
     assert caught.value.request_may_have_been_sent is False
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="the product trusts the Windows stores")
 def test_the_ssl_cert_file_variable_adds_no_trust_anchor(
-    harness: Harness, tls_materials: dict[str, TlsMaterial], monkeypatch: pytest.MonkeyPatch
+    harness: Harness,
+    tls_materials: dict[str, TlsMaterial],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
+    """The system trust is the Debian CA bundle only (tls.py): SSL_CERT_FILE and SSL_CERT_DIR,
+    pointed at the CA of the server, add nothing. The directory holds that CA under its
+    subject-hash name, so OpenSSL's default paths WOULD find it there (tests/unit/transport/
+    test_wire_and_tls.py proves both variables work on a default-paths context)."""
     server = harness.server(respond(), tls=tls_materials["good"])
-    monkeypatch.setenv("SSL_CERT_FILE", str(tls_materials["good"].ca_file))
-    monkeypatch.setenv("SSL_CERT_DIR", str(tls_materials["good"].ca_file.parent))
+    ca_file = tls_materials["good"].ca_file
+    monkeypatch.setenv("SSL_CERT_FILE", str(ca_file))
+    monkeypatch.setenv("SSL_CERT_DIR", str(hashed_ca_directory(tmp_path / "hashed", ca_file)))
 
     async def go() -> None:
         transport = harness.transport(settings_for(server.origin))  # system trust, no anchor

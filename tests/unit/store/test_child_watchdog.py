@@ -10,9 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.unit.store.support import CHILD_SCRIPT, Child, spawn, windows_only
-
-pytestmark = windows_only
+from tests.unit.store.support import CHILD_SCRIPT, Child, spawn
 
 # Lifetimes handed to the helper in these tests, in seconds as the helper takes them. The short
 # one is long enough for an ``idle`` helper to print READY (it opens nothing) and short enough to

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.unit.store.support import sha256_of, windows_only
+from tests.unit.store.support import sha256_of
 from trader.store import (
     DatabaseSettings,
     ReaderConnection,
@@ -17,8 +17,6 @@ from trader.store import (
     core_database_settings,
 )
 from trader_domain.clock import ManualClock
-
-pytestmark = windows_only
 
 # Statements a read-only handle must refuse. Each could write, checkpoint or change state.
 REFUSED_STATEMENTS = [

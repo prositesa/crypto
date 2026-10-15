@@ -18,7 +18,7 @@ from trader.store.constants import (
     DEFAULT_WAL_AUTOCHECKPOINT_PAGES,
     MARKET_DB_FILENAME,
 )
-from trader.store.database_file import database_name_problem, path_length_problem
+from trader.store.database_file import database_name_problem, database_path_problem
 
 
 class SynchronousMode(StrEnum):
@@ -37,7 +37,7 @@ class DatabaseSettings(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    path: Path = Field(description="Absolute path of the database file on a local fixed disk.")
+    path: Path = Field(description="Absolute path of the database file on a local disk.")
     synchronous: SynchronousMode
     busy_timeout_ms: int = Field(default=DEFAULT_BUSY_TIMEOUT_MS, gt=0)
     wal_autocheckpoint_pages: int = Field(default=DEFAULT_WAL_AUTOCHECKPOINT_PAGES, gt=0)
@@ -45,14 +45,14 @@ class DatabaseSettings(BaseModel):
     @field_validator("path")
     @classmethod
     def _path_is_usable(cls, value: Path) -> Path:
-        """Refuse relative paths, SQLite pseudo names, paths too long for the sidecars and file
-        names that are a second spelling of another file (trailing dot or space, ``:`` streams,
-        8.3 short names, device names; SW-1: one file, one name, one lock)."""
+        """Refuse relative paths, SQLite pseudo names, names and paths that do not fit NAME_MAX
+        and PATH_MAX with the sidecars, NUL and control characters, and ``..`` segments (a
+        second spelling of the path; SW-1: one file, one name, one lock)."""
         if not value.is_absolute():
             raise ValueError("database path must be absolute")
         if value.name in {"", ".", ".."}:
             raise ValueError("database path must name a file")
-        problem = database_name_problem(value.name) or path_length_problem(value)
+        problem = database_name_problem(value.name) or database_path_problem(value)
         if problem is not None:
             raise ValueError(problem)
         return value

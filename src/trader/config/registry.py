@@ -112,7 +112,7 @@ class Key[T]:
     short type label stored in the ``type`` column of a ``config`` row and compared on load.
     ``restrictable`` marks a class C key that a human may only narrow (GL 2.14
     ``universe.eligible.*``: "C with H restriction"). ``secret_reference`` marks a key whose
-    value is a Credential Manager target NAME (SECURITY.md section 4).
+    value is the NAME of a vault entry (SECURITY.md section 4).
     """
 
     name: str

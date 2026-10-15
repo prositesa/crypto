@@ -111,19 +111,25 @@ def test_hypothesis_storage_stays_under_the_cache_directory() -> None:
     assert Path(resolved).is_relative_to(HYPOTHESIS_HOME)
 
 
-def run_under_seed(files: list[Path], seed: int, *, cwd: Path) -> subprocess.CompletedProcess[str]:
+def run_under_seed(
+    files: list[Path], seed: int, *, cwd: Path, basetemp: Path
+) -> subprocess.CompletedProcess[str]:
     """Run ``files`` in a nested pytest with ``--hypothesis-seed=seed``.
 
     An explicit seed overrides the random choice (and the profile's ``derandomize``) and keeps the
     run away from the example database. The profile is forced to ``dev`` so that an outer
     ``thorough`` run does not nest 10000 examples, and UTF-8 is forced so that the captured output
-    decodes whatever the default Windows code page is.
+    decodes whatever the locale is.
+
+    ``basetemp`` keeps the nested run's temporary directories under the outer run's own (a
+    ``tmp_path``): the Store refuses a database off a local disk, and pytest's default, ``/tmp``,
+    is the container's overlay root in the Linux gate and often a tmpfs elsewhere.
     """
     environment = {**os.environ, HYPOTHESIS_PROFILE_ENV: DEFAULT_PROFILE, "PYTHONUTF8": "1"}
     return subprocess.run(
         [
             sys.executable, "-m", "pytest", *(str(path) for path in files),
-            "-p", "no:cacheprovider", "-q", f"--hypothesis-seed={seed}",
+            "-p", "no:cacheprovider", "-q", f"--hypothesis-seed={seed}", f"--basetemp={basetemp}",
         ],
         capture_output=True,
         text=True,
@@ -136,10 +142,10 @@ def run_under_seed(files: list[Path], seed: int, *, cwd: Path) -> subprocess.Com
 
 
 @pytest.mark.parametrize("seed", SEEDS)
-def test_every_property_test_passes_under_a_fixed_seed(seed: int) -> None:
+def test_every_property_test_passes_under_a_fixed_seed(seed: int, tmp_path: Path) -> None:
     files = property_test_files()
     assert files
-    done = run_under_seed(files, seed, cwd=PROJECT_ROOT)
+    done = run_under_seed(files, seed, cwd=PROJECT_ROOT, basetemp=tmp_path / "nested")
     assert done.returncode == 0, f"seed {seed}:\n{done.stdout[-6000:]}\n{done.stderr[-2000:]}"
 
 
@@ -153,6 +159,6 @@ def test_the_seeded_run_reports_a_failing_property(tmp_path: Path) -> None:
         "    assert value != 2\n",
         encoding="utf-8",
     )
-    done = run_under_seed([planted], SEEDS[0], cwd=tmp_path)
+    done = run_under_seed([planted], SEEDS[0], cwd=tmp_path, basetemp=tmp_path / "nested")
     assert done.returncode != 0
     assert "value=2" in done.stdout

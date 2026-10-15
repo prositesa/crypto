@@ -14,7 +14,6 @@ import sqlite3
 import pytest
 
 from tests.unit.store.damage import raw_connection
-from tests.unit.store.support import windows_only
 from trader.store import (
     DatabaseSettings,
     InvariantStatus,
@@ -27,8 +26,6 @@ from trader.store import connection as connection_module
 from trader.store import store as store_module
 from trader.store.authorizer import read_only_authorizer
 from trader_domain.clock import ManualClock
-
-pytestmark = windows_only
 
 FIXED_RELEASE = "3.51.3"  # carries the WAL-reset fix: the grade is PASS whatever the invariants say
 

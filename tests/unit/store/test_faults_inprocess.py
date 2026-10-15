@@ -6,13 +6,13 @@ everything.
 """
 
 import errno
-import msvcrt
+import fcntl
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from tests.unit.store.support import windows_only
+from tests.unit.store.support import RecordingWaiter
 from trader.store import (
     DatabaseSettings,
     InvariantStatus,
@@ -25,13 +25,13 @@ from trader.store import (
     lock_path_for,
 )
 from trader.store import connection as connection_module
+from trader.store.constants import WRITER_LOCK_ATTEMPTS
 from trader_domain.clock import ManualClock
 
 if TYPE_CHECKING:
     import sqlite3
 
-pytestmark = windows_only
-
+FLOCK = "trader.store.writer_lock.fcntl.flock"
 NOT_A_DATABASE = b"this is not a SQLite database file, it is 64 bytes of plain text....\n"
 
 
@@ -123,32 +123,43 @@ def test_latest_grade_is_recorded_by_every_open(
 # -- the lock under OS errors ---------------------------------------------------------------
 
 
-def test_lock_is_refused_on_a_platform_without_it(
-    db_path_in: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    "code", [errno.ENOLCK, errno.EINVAL, errno.EOPNOTSUPP], ids=["ENOLCK", "EINVAL", "EOPNOTSUPP"]
+)
+def test_a_file_system_that_cannot_lock_is_a_refusal_not_a_free_lock(
+    db_path_in: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, code: int
 ) -> None:
+    """Where ``flock`` is not available (the Linux successor of the old "platform without the
+    lock" refusal): the open is refused with ``OPEN_FAILED``, never treated as a free lock."""
+
+    def cannot_lock(_fd: int, _operation: int) -> None:
+        raise OSError(code, "simulated: no flock here")
+
     lock = WriterLock(db_path_in, clock)
     with monkeypatch.context() as patch:
-        patch.setattr("trader.store.writer_lock.sys.platform", "linux")
+        patch.setattr(FLOCK, cannot_lock)
         with pytest.raises(StoreError) as refused:
             lock.acquire()
-    assert refused.value.refusal is StoreRefusal.PLATFORM_UNSUPPORTED
+    assert refused.value.refusal is StoreRefusal.OPEN_FAILED
     assert not lock.held
+    with WriterLock(db_path_in, clock) as again:  # no leaked descriptor keeps it locked
+        assert again.held
 
 
 def test_an_unexpected_os_error_while_locking_is_a_refusal_not_a_free_lock(
     db_path_in: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def failing_locking(_fd: int, _mode: int, _nbytes: int) -> None:
+    def failing_flock(_fd: int, _operation: int) -> None:
         raise OSError(errno.EIO, "simulated I/O error")
 
     lock = WriterLock(db_path_in, clock)
     with monkeypatch.context() as patch:
-        patch.setattr("trader.store.writer_lock.msvcrt.locking", failing_locking)
+        patch.setattr(FLOCK, failing_flock)
         with pytest.raises(StoreError) as refused:
             lock.acquire()
     assert refused.value.refusal is StoreRefusal.OPEN_FAILED
     assert not lock.held
-    with WriterLock(db_path_in, clock) as again:  # no leaked handle keeps it locked
+    with WriterLock(db_path_in, clock) as again:  # no leaked descriptor keeps it locked
         assert again.held
 
 
@@ -175,20 +186,26 @@ def db_path_in(tmp_path: Path) -> Path:
     return tmp_path / "core.db"
 
 
-def test_waiting_uses_the_blocking_crt_mode_and_giving_up_is_a_held_refusal(
+def test_waiting_is_a_bounded_number_of_attempts_and_giving_up_is_a_held_refusal(
     db_path_in: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Waiting asks for LK_LOCK; when the C runtime gives up (EDEADLOCK) the lock is refused."""
-    modes: list[int] = []
+    """Waiting tries ``WRITER_LOCK_ATTEMPTS`` times with a pause on the injected waiter between
+    two tries; when the holder never goes away the lock is refused. Without waiting: one try."""
+    operations: list[int] = []
 
-    def gives_up(_fd: int, mode: int, _nbytes: int) -> None:
-        modes.append(mode)
-        raise OSError(errno.EDEADLOCK, "simulated: the C runtime gave up after its retries")
+    def always_held(_fd: int, operation: int) -> None:
+        operations.append(operation)
+        raise OSError(errno.EWOULDBLOCK, "simulated: another description holds it")
 
+    waiter = RecordingWaiter()
     with monkeypatch.context() as patch:
-        patch.setattr("trader.store.writer_lock.msvcrt.locking", gives_up)
+        patch.setattr(FLOCK, always_held)
         with pytest.raises(WriterLockHeldError):
-            WriterLock(db_path_in, clock).acquire(wait_for_dead_holder=True)
+            WriterLock(db_path_in, clock, waiter).acquire(wait_for_dead_holder=True)
+        tries_waiting, pauses_waiting = len(operations), len(waiter.waits)
         with pytest.raises(WriterLockHeldError):
-            WriterLock(db_path_in, clock).acquire()
-    assert modes == [msvcrt.LK_LOCK, msvcrt.LK_NBLCK]
+            WriterLock(db_path_in, clock, waiter).acquire()
+    assert (tries_waiting, pauses_waiting) == (WRITER_LOCK_ATTEMPTS, WRITER_LOCK_ATTEMPTS - 1)
+    assert len(operations) == WRITER_LOCK_ATTEMPTS + 1
+    assert len(waiter.waits) == WRITER_LOCK_ATTEMPTS - 1
+    assert set(operations) == {fcntl.LOCK_EX | fcntl.LOCK_NB}  # never a blocking flock

@@ -1,22 +1,24 @@
-"""Plain helpers shared by the Store tests (Step 1b): hashing and helper processes.
+"""Plain helpers shared by the Store tests (Step 1b): hashing, helper processes, the mount-table
+seam of the volume check (``FakeMounts``, Linux port task L2) and a recording ``LockWaiter``.
 
 Nothing here sleeps to synchronise, and no wait is unbounded: every wait on a helper process or on
-one of its pipes ends after ``CHILD_TIMEOUT_S``, so a wedged helper (an antivirus scan, a lock that
-never frees) fails the test instead of hanging the run.
+one of its pipes ends after ``CHILD_TIMEOUT_S``, so a wedged helper (a disk that stalls, a lock
+that never frees) fails the test instead of hanging the run. Helper processes are signalled and
+awaited through a pidfd (Linux port task L3: ``pidfd_open``, ``pidfd_send_signal`` and ``poll``).
 """
 
 import contextlib
-import ctypes
 import hashlib
+import os
 import queue
+import select
+import signal
 import subprocess
 import sys
 import threading
-from ctypes import wintypes
+from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import IO, Final
-
-import pytest
 
 from trader_domain.clock import NS_PER_S
 
@@ -24,10 +26,6 @@ from trader_domain.clock import NS_PER_S
 STEP_1B_NS = 1_791_504_000 * NS_PER_S
 
 CHILD_SCRIPT = Path(__file__).resolve().parent / "child_writer.py"
-
-windows_only = pytest.mark.skipif(
-    sys.platform != "win32", reason="the writer lock and volume checks are Windows-only (Step 1b)"
-)
 
 # The longest any single wait on a helper process or its pipes may last. A helper answers within a
 # few seconds (it imports the Store and opens one file); this bound only turns a wedged helper into
@@ -37,11 +35,6 @@ windows_only = pytest.mark.skipif(
 CHILD_TIMEOUT_S: Final = 60.0
 MS_PER_S: Final = 1000
 
-PROCESS_TERMINATE = 0x0001
-SYNCHRONIZE = 0x00100000
-WAIT_OBJECT_0 = 0
-WAIT_TIMEOUT = 0x00000102
-KILLED_EXIT_CODE = 1
 READY_FIELDS = 2
 
 
@@ -50,54 +43,147 @@ def timeout_s() -> float:
     return CHILD_TIMEOUT_S
 
 
-class ProcessHandle:
-    """An open handle on one process. While it is open the pid cannot be reused by a stranger.
+# -- the mount-table seam (src/trader/store/volume.py) ---------------------------------------------
 
-    The venv's ``python.exe`` is a launcher that starts the real interpreter as a child, so
-    ``Popen.pid`` is not the process that holds the lock, and killing the launcher does not stop
-    the interpreter: it keeps the lock and the pipes. The child reports its own pid (``READY``).
+# sysfs device paths as the kernel shows them: a disk on a USB bus, and a disk on a PCI (NVMe or
+# SATA) or a virtual (Hyper-V, measured in the gate's runner) bus.
+USB_DEVICE_PATH: Final = (
+    "/sys/devices/platform/soc/f10f0000.usb3/usb2/2-1/2-1:1.0/host0/target0:0:0/0:0:0:0"
+    "/block/sda/sda1"
+)
+NVME_DEVICE_PATH: Final = (
+    "/sys/devices/pci0000:00/0000:00:1d.0/0000:3d:00.0/nvme/nvme0/nvme0n1/nvme0n1p2"
+)
+VIRTUAL_DEVICE_PATH: Final = (
+    "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/fd1d2cbd/host0"
+    "/target0:0:0/0:0:0:3/block/sdd"
+)
+_ESCAPED: Final = {" ": "\\040", "\t": "\\011", "\n": "\\012", "\\": "\\134"}
+
+
+def escape_mount_field(text: str) -> str:
+    """``text`` the way the kernel writes a path into mountinfo (``mangle``: octal escapes)."""
+    return "".join(_ESCAPED.get(char, char) for char in text)
+
+
+def mount_line(
+    mount_point: str,
+    file_system: str,
+    *,
+    device: str = "8:1",
+    source: str = "/dev/sda1",
+    root: str = "/",
+    optional: str = "shared:1",
+    mount_id: int = 30,
+) -> str:
+    """One ``/proc/self/mountinfo`` line in the proc(5) shape (mount point and root escaped)."""
+    fields = [
+        str(mount_id),
+        "1",
+        device,
+        escape_mount_field(root),
+        escape_mount_field(mount_point),
+        "rw,relatime",
+        *([optional] if optional else []),
+        "-",
+        file_system,
+        escape_mount_field(source),
+        "rw",
+    ]
+    return " ".join(fields)
+
+
+class FakeMounts:
+    """A fixed mount table and fixed sysfs links in place of the kernel's (the volume seam)."""
+
+    def __init__(
+        self,
+        lines: Iterable[str] | bytes,
+        devices: Mapping[str, str] | None = None,
+        *,
+        unreadable: OSError | None = None,
+    ) -> None:
+        """``lines`` are mountinfo lines (or the raw table); ``devices`` maps a sysfs link such as
+        ``/sys/dev/block/8:1`` to its resolved target; ``unreadable`` is raised on every read."""
+        self.table = lines if isinstance(lines, bytes) else "\n".join(lines).encode("utf-8") + b"\n"
+        self.devices = dict(devices or {})
+        self.unreadable = unreadable
+        self.links_asked: list[str] = []
+
+    def read_mount_table(self) -> bytes:
+        """The fixed table (or the configured error)."""
+        if self.unreadable is not None:
+            raise self.unreadable
+        return self.table
+
+    def resolve_device_link(self, link: str) -> str | None:
+        """The configured target of ``link``; None for a link that does not exist."""
+        self.links_asked.append(link)
+        return self.devices.get(link)
+
+
+def local_disk_mounts(
+    data_dir: Path,
+    file_system: str = "ext4",
+    *,
+    device_path: str | None = NVME_DEVICE_PATH,
+    device: str = "259:2",
+    source: str = "/dev/nvme0n1p2",
+) -> FakeMounts:
+    """A container-like table: the root is an overlay, ``data_dir`` a mount of ``file_system`` on
+    the block device ``device`` (its sysfs path ``device_path``, None for no sysfs entry)."""
+    lines = [
+        mount_line("/", "overlay", device="0:84", source="overlay", mount_id=446),
+        mount_line(str(data_dir), file_system, device=device, source=source, mount_id=456),
+    ]
+    devices = {} if device_path is None else {f"/sys/dev/block/{device}": device_path}
+    return FakeMounts(lines, devices)
+
+
+class ProcessHandle:
+    """A pidfd on one process (pidfd_open(2)). It names that process and no other: once the
+    process is gone, a new process that the kernel gives the same pid is never signalled or
+    awaited through this handle.
+
+    The helper reports its own pid (``READY <pid>``) and the tests act on that pid, not on
+    ``Popen.pid``. On Linux the venv's ``python`` is a symbolic link to the interpreter, so the two
+    are the same process today; the helpers do not depend on how the interpreter is started.
     """
 
     def __init__(self, pid: int) -> None:
-        """Open ``pid`` for termination and waiting; raise ``OSError`` when that is not possible."""
+        """Open a pidfd on ``pid``; raise ``OSError`` when there is no such process."""
         self.pid = pid
-        self._kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-        self._kernel32.OpenProcess.restype = wintypes.HANDLE
-        self._kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
-        self._kernel32.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
-        self._kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
-        self._kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
-        handle = self._kernel32.OpenProcess(
-            PROCESS_TERMINATE | SYNCHRONIZE,
-            False,  # noqa: FBT003
-            pid,
-        )
-        if not handle:
-            message = f"OpenProcess({pid}) failed: {ctypes.get_last_error()}"
-            raise OSError(message)
-        self._handle: int | None = handle
+        self._pidfd: int | None = os.pidfd_open(pid)
 
     def _open_handle(self) -> int:
-        if self._handle is None:
+        if self._pidfd is None:
             message = f"the handle of process {self.pid} is closed"
             raise ValueError(message)
-        return self._handle
+        return self._pidfd
 
     def has_exited(self, timeout_ms: int = 0) -> bool:
-        """True when the process has ended; waits up to ``timeout_ms`` for it (0: just ask)."""
-        result = self._kernel32.WaitForSingleObject(self._open_handle(), timeout_ms)
-        if result == WAIT_OBJECT_0:
-            return True
-        if result == WAIT_TIMEOUT:
+        """True when the process has ended; waits up to ``timeout_ms`` for it (0: just ask).
+
+        A pidfd becomes readable when its process has ended (pidfd_open(2)), and by then the
+        kernel has closed every descriptor of the process and released its ``flock`` locks. The
+        wait is a ``poll`` with a timeout, not a sleep, and it does not reap the process
+        (``Popen.wait`` does, so ``Popen.returncode`` stays the real exit status).
+        """
+        poller = select.poll()
+        poller.register(self._open_handle(), select.POLLIN)
+        events = poller.poll(timeout_ms)
+        if not events:
             return False
-        message = f"waiting for process {self.pid} failed: {ctypes.get_last_error()}"
+        mask = events[0][1]
+        if mask & select.POLLIN:
+            return True
+        message = f"waiting for process {self.pid} failed: poll answered {mask:#x}"
         raise OSError(message)
 
     def terminate(self) -> None:
-        """``TerminateProcess``: no ``finally``, no ``atexit``, no cleanup runs in the process."""
-        if not self._kernel32.TerminateProcess(self._open_handle(), KILLED_EXIT_CODE):
-            message = f"TerminateProcess({self.pid}) failed: {ctypes.get_last_error()}"
-            raise OSError(message)
+        """SIGKILL through the pidfd: no ``finally``, no ``atexit``, no cleanup runs in the
+        process (a process that has already ended answers ``ProcessLookupError``)."""
+        signal.pidfd_send_signal(self._open_handle(), signal.SIGKILL)
 
     def wait(self) -> None:
         """Block until the process has ended, but no longer than ``timeout_s()``."""
@@ -106,14 +192,14 @@ class ProcessHandle:
             raise TimeoutError(message)
 
     def close(self) -> None:
-        """Release the handle; calling it again does nothing."""
-        if self._handle is not None:
-            self._kernel32.CloseHandle(self._handle)
-            self._handle = None
+        """Close the pidfd; calling it again does nothing."""
+        if self._pidfd is not None:
+            os.close(self._pidfd)
+            self._pidfd = None
 
 
 def terminate_and_wait(pid: int) -> None:
-    """``TerminateProcess`` on ``pid`` and block (at most ``timeout_s()``) until it has ended."""
+    """SIGKILL ``pid`` and block (at most ``timeout_s()``) until it has ended."""
     process = ProcessHandle(pid)
     try:
         process.terminate()
@@ -130,8 +216,8 @@ def sha256_of(path: Path) -> str:
 class PipeReader:
     """Reads the lines of one child pipe on a daemon thread, so that every wait has a deadline.
 
-    ``readline()`` on a pipe cannot be interrupted on Windows (``select`` works on sockets only)
-    and never returns while a wedged child keeps the pipe open. A queue read can time out.
+    ``readline()`` on a pipe never returns while a wedged child keeps the pipe open and silent. A
+    queue read can time out.
     """
 
     def __init__(self, stream: IO[str]) -> None:
@@ -231,7 +317,7 @@ class Child:
         return self.real_pid
 
     def kill(self) -> None:
-        """Terminate the real interpreter the hard way (no cleanup runs in it) and wait for it."""
+        """SIGKILL the real interpreter (no cleanup runs in it), wait for it, then reap it."""
         if self._real is not None:
             self._real.terminate()
             self._real.wait()
@@ -248,10 +334,10 @@ class Child:
     def dispose(self) -> None:
         """Make sure no process, pipe or thread remains. Every wait in it is bounded.
 
-        The real interpreter is stopped through its handle (killing the launcher does not reach
-        it). Only once nothing holds the pipes any more do the reader threads end, and only then
-        is it safe to close the streams: ``close()`` would block behind a reader still in
-        ``readline()``.
+        The real interpreter (the pid it reported) is stopped through its pidfd, then the process
+        ``Popen`` started is killed if it is still there and reaped. Only once nothing holds the
+        pipes any more do the reader threads end, and only then is it safe to close the streams:
+        ``close()`` would block behind a reader still in ``readline()``.
         """
         if self.process.stdin is not None and not self.process.stdin.closed:
             self.process.stdin.close()  # a helper that waits on stdin ends by itself
@@ -273,8 +359,12 @@ class Child:
                 stream.close()
 
 
-def spawn(argv: list[str]) -> Child:
-    """Start ``argv`` with all three standard streams piped (UTF-8 text) and wrap it."""
+def spawn(argv: list[str], *, close_fds: bool = True) -> Child:
+    """Start ``argv`` with all three standard streams piped (UTF-8 text) and wrap it.
+
+    ``close_fds=False`` starts it the careless way: every INHERITABLE descriptor of this process
+    stays open in the child (a descriptor opened ``O_CLOEXEC`` is closed by the ``exec`` anyway).
+    """
     process = subprocess.Popen(
         argv,
         stdin=subprocess.PIPE,
@@ -282,6 +372,7 @@ def spawn(argv: list[str]) -> Child:
         stderr=subprocess.PIPE,
         text=True,
         encoding="utf-8",
+        close_fds=close_fds,
     )
     return Child(process)
 
@@ -289,3 +380,22 @@ def spawn(argv: list[str]) -> Child:
 def start_child(mode: str, data_dir: Path) -> Child:
     """Start ``child_writer.py MODE DATA_DIR`` in an isolated interpreter (``-I``)."""
     return spawn([sys.executable, "-I", str(CHILD_SCRIPT), mode, str(data_dir)])
+
+
+class RecordingWaiter:
+    """A ``LockWaiter`` that returns at once and records every pause it was asked for.
+
+    ``on_wait`` (optional) runs inside each pause with the number of pauses so far: a test lets a
+    holder go away during the wait that way.
+    """
+
+    def __init__(self, on_wait: Callable[[int], None] | None = None) -> None:
+        """Record from now on; call ``on_wait`` inside each pause."""
+        self.waits: list[int] = []
+        self._on_wait = on_wait
+
+    def wait_ns(self, duration_ns: int) -> None:
+        """Record ``duration_ns``; no time passes."""
+        self.waits.append(duration_ns)
+        if self._on_wait is not None:
+            self._on_wait(len(self.waits))

@@ -19,7 +19,6 @@ from trader.config.vocab import (
     ConfirmPolicy,
     DepthSpeed,
     ExchangeEnv,
-    HoldAwake,
     IsolationLevel,
     MarkPriceSpeed,
     PlanClass,
@@ -72,9 +71,6 @@ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
     "notify.telegram.enabled": (False, "RD-Q-44"),
     "notify.email.enabled": (False, "RD-Q-44"),
     "notify.offpc.accepted": (False, "DP section 6 (false until recorded at DP-W9)"),
-    # RD-Q-42: real entries only on AC power; kept awake on AC
-    "runtime.power.hold_awake": (HoldAwake.AC_ALWAYS, "RD-Q-42, DP-10"),
-    "runtime.power.live_requires_ac": (True, "RD-Q-42"),
     # RD-Q-37 and D-31: the universe gates
     "universe.eligible.contract_types": (("PERPETUAL",), "RD-Q-37, BX-CFG-16"),
     "universe.eligible.quote_assets": (("USDT",), "RD-Q-37, BX-CFG-16"),
@@ -277,7 +273,6 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
         k.RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES.name,
         k.RUNTIME_HARNESS_IDENTITY.name,
         k.RUNTIME_HARNESS_ROOT.name,
-        k.RUNTIME_HARNESS_WSL_MEMORY_GIB.name,
     }
     optional = {
         key.name for key in default_registry().keys if key.default.kind is not DefaultKind.VALUE
@@ -289,9 +284,35 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
 def test_other_defaults(settings: Settings) -> None:
     assert settings.values["runtime.db.busy_timeout_ms"] == 5000  # runtime.md 9.2
     assert settings.values["runtime.db.wal_autocheckpoint_pages"] == 1000  # runtime.md 9.2, DB-03
-    assert settings.values["runtime.harness.identity"] == ""  # empty at L1 (DP section 6)
-    assert settings.values["runtime.harness.root"] == ""
-    assert settings.values["runtime.harness.wsl_memory_gib"] == 6  # DP section 6
+    # Linux port plan, section 0: the AI tools run as trader (uid 1000) with home /home/trader.
+    assert settings.values["runtime.harness.identity"] == "trader"
+    assert settings.values["runtime.harness.root"] == "/home/trader"
+
+
+# The Linux port (task L5, 2026-10-15; the user dropped Windows) removed these keys: the laptop's
+# power plan and AC state (RD-Q-42, DP-10) and the WSL memory cap (L3 only). Typed in again here,
+# so a key that comes back without a decision fails.
+REMOVED_BY_THE_LINUX_PORT = (
+    "runtime.power.hold_awake",
+    "runtime.power.live_requires_ac",
+    "runtime.harness.wsl_memory_gib",
+)
+
+
+@pytest.mark.parametrize("name", REMOVED_BY_THE_LINUX_PORT)
+def test_a_key_the_linux_port_removed_is_refused_as_unknown(settings: Settings, name: str) -> None:
+    assert name not in settings.values
+    with pytest.raises(ConfigError) as caught:
+        default_registry().resolve(name)
+    assert caught.value.kinds == {IssueKind.UNKNOWN_KEY}
+
+
+def test_the_harness_defaults_are_the_single_definition_of_the_bootstrap_rule() -> None:
+    """The bootstrap refuses /home/trader; the key's default names the same directory, once."""
+    from trader.config.bootstrap import HARNESS_ACCOUNT, HARNESS_HOME  # noqa: PLC0415
+
+    assert k.RUNTIME_HARNESS_IDENTITY.default.value == HARNESS_ACCOUNT == "trader"
+    assert k.RUNTIME_HARNESS_ROOT.default.value == HARNESS_HOME == "/home/trader"
 
 
 def test_database_defaults_equal_the_store_constants(settings: Settings) -> None:

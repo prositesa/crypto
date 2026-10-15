@@ -7,6 +7,7 @@
 * ``test_tripwires``: static tripwires for the Step 1b scope law and the code rules.
 * ``rules/``: the rule implementations (proven able to fail by ``tests/unit/boundary``).
 
-Run ``.venv/Scripts/python.exe -m pytest tests/architecture tests/unit/boundary`` (add
-``-p no:cacheprovider``) and ``.venv/Scripts/lint-imports.exe --cache-dir .cache/import-linter-X``.
+Run them in the Linux runner (the product is Linux only since 2026-10-15):
+``python -I scripts/linux_gate.py pytest -- tests/architecture tests/unit/boundary`` and
+``python -I scripts/linux_gate.py tool lint-imports``.
 """

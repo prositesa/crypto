@@ -7,9 +7,10 @@ of each connection (``ScriptedPeer``): send text, send binary, write raw bytes (
 close with a code, end the TCP connection with a FIN without a Close frame, abort it.
 
 ``RawWsServer`` is a blocking-socket server in a thread, for what the library server cannot do: a
-real TCP reset (``SO_LINGER`` 0; ``transport.abort()`` gives only a FIN on the Proactor loop that
-Windows uses), a peer that completes the handshake and then never answers a Close frame, and
-upgrade answers that are broken in different ways.
+real TCP reset (``SO_LINGER`` 0; ``transport.abort()`` gives only a FIN, on the Linux selector loop
+as on the Windows Proactor loop: 10 of 10 aborts read as PEER_EOF on 2026-10-15, and Linux sends a
+reset only when unread data waits in the receive queue), a peer that completes the handshake and
+then never answers a Close frame, and upgrade answers that are broken in different ways.
 
 Rules learned the hard way (G5 of the Phase 3 plan): a handler ends when its connection ends (a
 handler that sleeps hangs ``serve()`` shutdown for a minute), teardown is ``server.close()`` then
@@ -44,6 +45,8 @@ RAW_SOCKET_TIMEOUT_S = 5.0
 RAW_PAUSE_S = 0.1
 THREAD_JOIN_S = 10.0
 RSV1_BIT = 4
+LINGER_RESET = struct.pack("ii", 1, 0)
+"""``struct linger`` of Linux, on and 0 seconds: ``close`` then sends a reset."""
 
 UpgradeScript = Callable[[ServerConnection, Request], Response | None]
 
@@ -377,8 +380,10 @@ class RawWsServer:
         if self._mode is RawMode.RESET_AFTER_FRAME:
             connection.sendall(raw_frame(OP_TEXT, b"hello"))
             self._pause.wait(RAW_PAUSE_S)
-            # Close with SO_LINGER 0: the peer sees a TCP reset, not an orderly FIN.
-            connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh", 1, 0))
+            # Close with SO_LINGER 0: the peer sees a TCP reset, not an orderly FIN. Linux's struct
+            # linger is two ints (the Windows layout of two shorts is refused with EINVAL, and
+            # the close was then an orderly FIN).
+            connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, LINGER_RESET)
             return
         if self._mode is RawMode.NEVER_ANSWER_CLOSE:
             self._read_until_eof(connection)

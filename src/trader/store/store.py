@@ -5,10 +5,14 @@ process and enforces the single-writer invariants:
 
 * SW-1: ``open_writer`` takes the OS-level writer lock of the file first, then opens exactly one
   read-write connection per file. A second writer, in this process or another one, is refused.
-  The file is identified by its canonical path and its identity (volume serial number and file
-  index), not by the spelling of the path: ``core.db.``, ``CORE.DB``, the 8.3 short name and a
-  junction reach the same lock, and a file with a second name (NTFS hard link) is refused at open
-  and reported VIOLATED by ``verify_handles`` if the link appears while the writer runs.
+  The file is identified by its resolved path and its identity ``(st_dev, st_ino)``, not by the
+  spelling of the path: a symbolic link, a ``..`` segment and a file bind mount are refused
+  (database_file.py), and a file with a second name (hard link) is refused at open and reported
+  VIOLATED by ``verify_handles`` if the link appears while the writer runs. The same goes for the
+  ``-wal`` and ``-shm`` files SQLite finds by name beside the database (review finding SA-2): a
+  symbolic link, a hard link (a WAL shared with another database), another device or a file bind
+  mount there is refused with the writer lock held, before SQLite opens anything, and reported
+  VIOLATED when it appears later.
   The writer connection is fenced by ``WriterAuthorizer``: no ATTACH, no ``load_extension``, no
   change of the journal mode, locking mode, ``synchronous``, ``query_only`` or automatic
   checkpoint, no checkpoint except ``WriterConnection.checkpoint``.
@@ -20,6 +24,12 @@ process and enforces the single-writer invariants:
 * SW-5: a maintenance tool that wants to write needs the same lock, which it cannot get while
   ``core`` runs.
 
+Before any file is touched the volume is judged from the kernel's mount table (volume.py): a
+database off a local disk, or on a block device attached through USB (DB-10; readme-answers "USB
+HDD dropped" of 2026-10-15 withdrew decision D4), is refused; one whose block device cannot be
+identified is opened with the WARN grade ``VOLUME_DEVICE_UNKNOWN``, which ``volume_assessments``
+reports.
+
 ``verify_handles`` is the "start-time check of core's own handles" of AR-D-07: it re-checks the
 pragmas, the lock and the read-only state of every open handle. ``grade`` turns that, the measured
 SQLite release and the number of planned writers into the PASS, WARN or BLOCKER record of
@@ -28,6 +38,7 @@ the grade is BLOCKER, so a process never keeps a handle it should not have.
 """
 
 import sqlite3
+from pathlib import Path
 from types import TracebackType
 from typing import Self
 
@@ -35,7 +46,7 @@ from pydantic import ValidationError
 
 from trader.store.connection import ReaderConnection, WriterConnection
 from trader.store.constants import MIN_STRICT_RELEASE, SINGLE_WRITER_COUNT
-from trader.store.database_file import DatabaseFile, resolve_database_file
+from trader.store.database_file import DatabaseFile, resolve_database_file, sqlite_sidecar_paths
 from trader.store.errors import SqliteGradeBlockerError, StoreError, StoreRefusal
 from trader.store.grade import (
     InvariantResult,
@@ -46,8 +57,14 @@ from trader.store.grade import (
     parse_sqlite_version,
 )
 from trader.store.settings import DatabaseSettings
-from trader.store.volume import require_local_fixed_volume
-from trader.store.writer_lock import WriterLock
+from trader.store.volume import (
+    MountSource,
+    SystemMounts,
+    VolumeAssessment,
+    mount_point_problems,
+    require_local_disk,
+)
+from trader.store.writer_lock import LockWaiter, WriterLock
 from trader_domain.clock import Clock
 
 _SW3_EVIDENCE = (
@@ -86,12 +103,20 @@ class Store:
     """Owner of every database handle of one process. Use from the thread that opens handles."""
 
     def __init__(
-        self, clock: Clock, *, planned_writers_per_file: int = SINGLE_WRITER_COUNT
+        self,
+        clock: Clock,
+        *,
+        planned_writers_per_file: int = SINGLE_WRITER_COUNT,
+        mounts: MountSource | None = None,
+        lock_waiter: LockWaiter | None = None,
     ) -> None:
         """Create an empty Store.
 
         ``planned_writers_per_file`` is the design's number of writers or checkpointers per file.
-        Anything but one grades BLOCKER on an affected release (AR-D-07, AR-DB-02).
+        Anything but one grades BLOCKER on an affected release (AR-D-07, AR-DB-02). ``mounts`` is
+        where the volume check reads the mount table (the kernel's when None). ``lock_waiter``
+        makes the pause between two attempts of ``open_writer(wait_for_dead_holder=True)`` (the
+        writer lock's ``EventLockWaiter`` when None).
         """
         if planned_writers_per_file < 1:
             raise StoreError(
@@ -99,8 +124,11 @@ class Store:
             )
         self._clock = clock
         self._planned_writers = planned_writers_per_file
+        self._mounts: MountSource = SystemMounts() if mounts is None else mounts
+        self._lock_waiter = lock_waiter
         self._writers: dict[tuple[int, int], WriterConnection] = {}
         self._readers: list[ReaderConnection] = []
+        self._volumes: dict[tuple[int, int], VolumeAssessment] = {}
         self._closed = False
         self._latest_grade: SqliteGradeRecord | None = None
 
@@ -108,6 +136,15 @@ class Store:
     def latest_grade(self) -> SqliteGradeRecord | None:
         """The grade computed by the most recent open or ``grade`` call, or None."""
         return self._latest_grade
+
+    @property
+    def volume_assessments(self) -> tuple[VolumeAssessment, ...]:
+        """The volume grade of each database file this Store opened (the latest one per file).
+
+        A WARN here (``VOLUME_DEVICE_UNKNOWN``) is for the health check; a volume that is not a
+        local disk, or one attached through USB, never gets this far (the open is refused).
+        """
+        return tuple(self._volumes.values())
 
     @property
     def closed(self) -> bool:
@@ -120,22 +157,22 @@ class Store:
         """Open the one read-write connection of ``settings.path``, creating the file if new.
 
         The file is created empty first when it is missing (the lock is derived from a file that
-        exists), then identified (canonical path, volume serial number, file index). Any name of
-        a file this Store already holds, and any file with a second name, is refused.
+        exists), then identified (resolved path, ``st_dev`` and ``st_ino``). Any name of a file
+        this Store already holds, and any file with a second name, is refused.
 
         ``wait_for_dead_holder`` must be True on every restart and emergency path: a writer that
-        was killed a moment ago can still hold the lock for a few milliseconds, and only a refusal
-        that survives the bounded wait means "another instance is running". Whatever
+        is still dying (blocked in I/O on the disk) still holds the lock, and only a refusal that
+        survives the bounded wait (writer_lock.py) means "another instance is running". Whatever
         ``previous_exit_unclean`` says, recovery after the open runs unconditionally: the flag is
         diagnostic only.
 
         Raises:
             WriterLockHeldError: another handle holds the writer lock of this file.
             SqliteGradeBlockerError: the grade is BLOCKER (AR-D-07); nothing stays open.
-            StoreError: any other refusal (path, volume, pragmas, platform).
+            StoreError: any other refusal (path, volume, pragmas, lock file).
         """
         self._require_open()
-        self._precheck(settings)
+        volume = self._precheck(settings)
         database = resolve_database_file(settings.path, create=True)
         key = database.key
         if key in self._writers:
@@ -145,9 +182,10 @@ class Store:
                 f"(opened as {settings.path})",
             )
         bound = _bound_settings(settings, database)
-        lock = WriterLock(bound.path, self._clock)
+        lock = WriterLock(bound.path, self._clock, self._lock_waiter)
         acquisition = lock.acquire(wait_for_dead_holder=wait_for_dead_holder)
         try:
+            self._require_no_mounted_sqlite_file(bound.path)
             writer = WriterConnection.open(bound, lock, acquisition)
         except BaseException:
             lock.release()
@@ -159,6 +197,7 @@ class Store:
             del self._writers[key]
             writer.close()
             raise
+        self._volumes[key] = volume
         return writer
 
     def open_reader(self, settings: DatabaseSettings) -> ReaderConnection:
@@ -169,8 +208,9 @@ class Store:
             SqliteGradeBlockerError: the grade is BLOCKER; the handle is closed again.
         """
         self._require_open()
-        self._precheck(settings)
+        volume = self._precheck(settings)
         database = resolve_database_file(settings.path, create=False)
+        self._require_no_mounted_sqlite_file(database.path)
         reader = ReaderConnection.open(_bound_settings(settings, database))
         self._readers.append(reader)
         try:
@@ -179,6 +219,7 @@ class Store:
             self._readers.remove(reader)
             reader.close()
             raise
+        self._volumes[database.key] = volume
         return reader
 
     def verify_handles(self) -> tuple[InvariantResult, ...]:
@@ -248,8 +289,8 @@ class Store:
         if self._closed:
             raise StoreError(StoreRefusal.STORE_CLOSED, "the Store is closed")
 
-    def _precheck(self, settings: DatabaseSettings) -> None:
-        """Refusals that need no file handle: release, path, volume."""
+    def _precheck(self, settings: DatabaseSettings) -> VolumeAssessment:
+        """Refusals that need no file handle: release, path, volume. Returns the volume grade."""
         version_text = measured_sqlite_version()
         parsed = parse_sqlite_version(version_text)
         if parsed is None:
@@ -272,7 +313,17 @@ class Store:
             raise StoreError(StoreRefusal.PATH_INVALID, f"{path} is a directory")
         if not path.parent.is_dir():
             raise StoreError(StoreRefusal.PATH_INVALID, f"directory {path.parent} does not exist")
-        require_local_fixed_volume(path)
+        return require_local_disk(path, self._mounts)
+
+    def _mounted_sqlite_files(self, database_path: Path) -> list[str]:
+        """The ``-wal`` and ``-shm`` names of the database that are mount points of their own."""
+        return mount_point_problems(sqlite_sidecar_paths(database_path), self._mounts)
+
+    def _require_no_mounted_sqlite_file(self, database_path: Path) -> None:
+        """Refuse a file bind mount on the ``-wal`` or ``-shm`` name (volume.py)."""
+        problems = self._mounted_sqlite_files(database_path)
+        if problems:
+            raise StoreError(StoreRefusal.PATH_INVALID, "; ".join(problems))
 
     def _enforce_grade(self) -> None:
         record = self.grade()
@@ -290,6 +341,8 @@ class Store:
             try:
                 problems.extend(f"{name}: {item}" for item in writer.pragma_problems())
                 problems.extend(f"{name}: {item}" for item in writer.file_problems())
+                mounted = self._mounted_sqlite_files(writer.settings.path)
+                problems.extend(f"{name}: {item}" for item in mounted)
                 if not writer.lock_still_held():
                     lock_problems.append(f"{name}: writer lock is no longer held")
             except (sqlite3.Error, StoreError) as exc:

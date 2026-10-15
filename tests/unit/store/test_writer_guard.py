@@ -13,7 +13,6 @@ from pathlib import Path
 import pytest
 
 from tests.unit.store.damage import raw_connection
-from tests.unit.store.support import windows_only
 from trader.store import (
     CheckpointMode,
     DatabaseSettings,
@@ -134,7 +133,6 @@ def test_the_read_only_authorizer_denies_load_extension(function: str) -> None:
 # -- load_extension on live connections (the engine has it switched on in these tests) -------
 
 
-@windows_only
 def test_the_reader_refuses_load_extension_even_when_the_engine_would_load(
     clock: ManualClock, core_settings: DatabaseSettings
 ) -> None:
@@ -152,7 +150,6 @@ def test_the_reader_refuses_load_extension_even_when_the_engine_would_load(
             reader.query("SELECT load_extension('no-such-extension')")
 
 
-@windows_only
 def test_the_writer_refuses_load_extension_even_when_the_engine_would_load(
     clock: ManualClock, core_settings: DatabaseSettings
 ) -> None:
@@ -185,7 +182,6 @@ WRITER_REFUSALS = [
 ]
 
 
-@windows_only
 @pytest.mark.parametrize("statement", WRITER_REFUSALS)
 def test_the_writer_refuses_every_statement_that_would_step_around_sw1(
     clock: ManualClock, core_settings: DatabaseSettings, data_dir: Path, statement: str
@@ -208,7 +204,6 @@ def test_the_writer_refuses_every_statement_that_would_step_around_sw1(
         assert writer.query("PRAGMA journal_mode") == [("wal",)]
 
 
-@windows_only
 def test_the_attach_attempt_of_the_review_leaves_no_second_database(
     clock: ManualClock, core_settings: DatabaseSettings, data_dir: Path
 ) -> None:
@@ -223,7 +218,6 @@ def test_the_attach_attempt_of_the_review_leaves_no_second_database(
     assert sorted(entry.name for entry in data_dir.iterdir()) == ["core.db", "core.db.writer-lock"]
 
 
-@windows_only
 def test_executemany_is_fenced_too(
     clock: ManualClock, core_settings: DatabaseSettings, data_dir: Path
 ) -> None:
@@ -241,7 +235,6 @@ def insert_then_step_around_sw1(writer: WriterConnection) -> None:
         writer.execute("PRAGMA journal_mode=DELETE")
 
 
-@windows_only
 def test_a_refusal_inside_a_transaction_rolls_the_transaction_back(
     clock: ManualClock, core_settings: DatabaseSettings
 ) -> None:
@@ -256,7 +249,6 @@ def test_a_refusal_inside_a_transaction_rolls_the_transaction_back(
         assert writer.query("SELECT v FROM t") == [("kept",)]
 
 
-@windows_only
 def test_the_writer_still_does_everything_the_store_needs(
     clock: ManualClock, core_settings: DatabaseSettings
 ) -> None:
@@ -296,7 +288,6 @@ def test_the_writer_still_does_everything_the_store_needs(
         assert writer.pragma_problems() == []
 
 
-@windows_only
 def test_a_refused_statement_changes_nothing_so_the_grade_stays_warn(
     clock: ManualClock, core_settings: DatabaseSettings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -309,7 +300,6 @@ def test_a_refused_statement_changes_nothing_so_the_grade_stays_warn(
         assert store.grade().grade.value == "WARN"
 
 
-@windows_only
 def test_ordinary_sql_errors_are_not_turned_into_refusals(
     clock: ManualClock, core_settings: DatabaseSettings
 ) -> None:

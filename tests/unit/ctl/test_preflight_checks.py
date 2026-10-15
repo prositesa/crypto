@@ -24,7 +24,7 @@ from tests.unit.exchange_core.support import (
 )
 from trader.store.grade import SqliteGrade
 from trader.sys.preflight import checks
-from trader.sys.preflight.facts import PublicFacts, StatusOptions
+from trader.sys.preflight.facts import REFUSAL_HINTS, PublicFacts, StatusOptions
 from trader.sys.preflight.model import MAX_TEXT_CHARS, PASSING_STATUSES, CheckResult, CheckStatus
 from trader_domain.clock import (
     NS_PER_MS,
@@ -94,6 +94,18 @@ def test_clock_over_the_alarm_fails_with_the_fix() -> None:
     assert "OFFSET_ALARM" in result.detail
     assert "+600 ms" in result.observed
     assert "Fix" in result.detail
+    # The product runs in a container on the router (Linux port, task L5): the container shares
+    # the router's clock, so the fix is the router's NTP client, never a Windows service.
+    assert "sync the router's clock (RouterOS /system/ntp/client, BX-TIME-04)" in result.detail
+    assert "Windows" not in result.detail
+
+
+def test_the_clock_refusal_hint_names_the_router_ntp_client() -> None:
+    """BX-SEC-07 and BX-TIME-02: -1021 means the clock; the fix is where the clock is kept."""
+    hint = REFUSAL_HINTS[-1021]
+    assert "RouterOS /system/ntp/client" in hint
+    assert "BX-TIME-02, BX-TIME-04" in hint
+    assert "Windows" not in hint
 
 
 def test_clock_unresolved_alarm_is_unknown_and_never_a_pass() -> None:
@@ -112,7 +124,7 @@ def test_clock_unresolved_alarm_is_unknown_and_never_a_pass() -> None:
     assert "525 ms" in result.detail  # |offset| + uncertainty
     # 300 - 225 = 75 ms is proven: the PC clock is off, and the fix is named (review F1).
     assert "at least 75 ms off the exchange clock" in result.detail
-    assert "Windows Time" in result.detail
+    assert "RouterOS /system/ntp/client" in result.detail
     assert "BX-TIME-04" in result.detail
 
 
@@ -137,7 +149,7 @@ def test_clock_unresolved_names_the_round_trip_as_the_limit_with_the_report_numb
     # The PC is proven at least 380 - 146 = 234 ms off: no "not a fault of this PC" (review F1),
     # the proven figure and the fix instead.
     assert "at least 234 ms off the exchange clock" in detail
-    assert "start the Windows Time service and sync (BX-TIME-04)" in detail
+    assert "sync the router's clock (RouterOS /system/ntp/client, BX-TIME-04)" in detail
     assert "not a fault of this PC" not in detail
     # The old text blamed a connection set-up; nothing here is about a connection any more.
     assert "connection" not in detail
@@ -174,7 +186,7 @@ def test_clock_unresolved_with_nothing_proven_is_the_distance_to_the_exchange() 
     assert "520 ms" in detail
     assert "That is the distance to the exchange" in detail
     assert "does not show a fault of this PC" in detail
-    assert "Windows Time" not in detail
+    assert "RouterOS" not in detail
     assert "at least" not in detail
 
 
@@ -243,7 +255,7 @@ def test_a_real_round_on_the_slow_link_with_the_pc_380_ms_off_names_the_proof_an
         assert result.status is CheckStatus.UNKNOWN
         assert "OFFSET_UNRESOLVED" in result.detail
         assert "The PC clock is at least 234 ms off the exchange clock" in result.detail
-        assert "start the Windows Time service" in result.detail
+        assert "sync the router's clock (RouterOS /system/ntp/client" in result.detail
         assert "not a fault of this PC" not in result.detail
 
 

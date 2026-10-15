@@ -1,16 +1,17 @@
 """Faults: a writer killed without cleanup (AR-D-07 SW-1, DB-01, DB-09).
 
 The helper process (``child_writer.py``) opens ``core.db`` through the Store, commits rows and
-leaves one more row in an open transaction. The test kills the real interpreter with
-``TerminateProcess``: no ``finally``, no ``atexit``, no WAL checkpoint, no lock release runs in it.
-Nothing here sleeps: the parent reads a line from the child and waits on the dead process object.
+leaves one more row in an open transaction. The test kills the real interpreter with SIGKILL
+through a pidfd: no ``finally``, no ``atexit``, no WAL checkpoint, no lock release runs in it.
+Nothing here sleeps: the parent reads a line from the child and waits on the pidfd of the dead
+process (support.py).
 """
 
 from pathlib import Path
 
 import pytest
 
-from tests.unit.store.support import Child, sha256_of, start_child, windows_only
+from tests.unit.store.support import Child, sha256_of, start_child
 from trader.store import (
     DatabaseSettings,
     HolderInfo,
@@ -20,8 +21,6 @@ from trader.store import (
     lock_path_for,
 )
 from trader_domain.clock import ManualClock
-
-pytestmark = windows_only
 
 COMMITTED = [(f"committed-{index}",) for index in range(3)]
 SELECT_ROWS = "SELECT v FROM kv ORDER BY id"

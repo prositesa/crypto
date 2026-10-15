@@ -327,9 +327,9 @@ def _unresolved_cause(offset: OffsetEstimate) -> str:
             "of this PC. Repeat; a shorter round trip narrows it."
         )
     return (
-        f"The PC clock is at least {proven} ms off the exchange clock. Fix: start the Windows "
-        f"Time service and sync (BX-TIME-04), then repeat. {limit} That part is the distance to "
-        "the exchange."
+        f"The PC clock is at least {proven} ms off the exchange clock. Fix: sync the router's "
+        f"clock (RouterOS /system/ntp/client, BX-TIME-04), then repeat. {limit} That part is the "
+        "distance to the exchange."
     )
 
 
@@ -403,7 +403,10 @@ def check_clock(offset: OffsetEstimate | None, failure: ReadFailure | None) -> C
         detail=(
             f"the offset could not be measured ({reasons}); fix the network, then repeat"
             if only_no_sample
-            else f"{reasons}. Fix: start the Windows Time service and sync (BX-TIME-04), repeat"
+            else (
+                f"{reasons}. Fix: sync the router's clock (RouterOS /system/ntp/client, "
+                "BX-TIME-04), repeat"
+            )
         ),
         sources=sources,
     )

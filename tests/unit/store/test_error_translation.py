@@ -10,7 +10,6 @@ from typing import cast
 
 import pytest
 
-from tests.unit.store.support import windows_only
 from trader.store import (
     DatabaseSettings,
     ReaderConnection,
@@ -21,8 +20,6 @@ from trader.store import (
 )
 from trader.store import connection as connection_module
 from trader_domain.clock import ManualClock
-
-pytestmark = windows_only
 
 PYTHON_LEVEL_ERRORS = [
     ("SELECT 1; SELECT 2", ()),  # several statements in one string

@@ -32,7 +32,7 @@ _HEADER: Final = (
     "# Nothing here states that a phase gate passed. Gate results are not configuration:\n"
     "# they are `phase_gate` rows (ARCHITECTURE.md AR-P-00) and a fresh start has none.\n"
     "# `phase.live_requires` is a required phase count, not a result.\n"
-    "# Regenerate: .venv/Scripts/python.exe -m trader.config.export\n"
+    "# Regenerate: python -m trader.config.export (Linux; see config/README.md)\n"
 )
 
 

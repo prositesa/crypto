@@ -64,7 +64,7 @@ LABEL org.opencontainers.image.title="trader-vps" \
       org.opencontainers.image.base.digest="sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604"
 
 EXPOSE 22
-# Persistent paths (mount them from the usb1 disk on the router):
+# Persistent paths (mount them from the nvme1 disk on the router):
 #   /home/trader   the user's home: AI CLI logins, npm tools in ~/.local, shell history
 #   /data          the program's data (empty until the program is deployed)
 #   /etc/ssh/keys  the SSH host key, so the fingerprint never changes on an image update

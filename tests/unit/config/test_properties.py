@@ -26,7 +26,6 @@ from trader.config.vocab import (
     ConfirmPolicy,
     DepthSpeed,
     ExchangeEnv,
-    HoldAwake,
     IsolationLevel,
     MarkPriceSpeed,
     PlanClass,
@@ -65,7 +64,6 @@ _BOOL_KEYS: Final = (
     "notify.offpc.accepted",
     "setup.complete",
     "trigger.session_filter.enabled",
-    "runtime.power.live_requires_ac",
     "stream.compression",  # Phase 3 hub (task T11), decision D5
 )
 _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, DP section 6)
@@ -83,7 +81,6 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "setup.step",
     "runtime.db.busy_timeout_ms",
     "runtime.db.wal_autocheckpoint_pages",
-    "runtime.harness.wsl_memory_gib",
     "exec.recv_window_ms",  # BX-CFG-02, BX-TIME-01 (milliseconds)
     "time.offset_alarm_ms",  # BX-CFG-03 (milliseconds)
     "time.resync_interval_s",  # BX-CFG-03 (seconds)
@@ -166,7 +163,6 @@ _ENUM_KEYS: Final[Mapping[str, type[StrEnum]]] = MappingProxyType(
         "ai.plan_class.agy_cli": PlanClass,
         "ai_outage.position_policy": PositionPolicy,
         "exchange.env": ExchangeEnv,
-        "runtime.power.hold_awake": HoldAwake,
         "stream.coinm_host": StreamHost,  # Phase 3 task T11, decision D7
         "stream.markprice_speed_s": MarkPriceSpeed,  # decision D9
         "stream.depth_speed_ms": DepthSpeed,
@@ -369,7 +365,7 @@ def test_an_int_key_accepts_only_json_integers_in_range(value: object) -> None:
 @given(st.integers(min_value=-5, max_value=70_000))
 def test_the_port_is_accepted_exactly_inside_the_user_range(port: int) -> None:
     _, error = outcome(lambda: parse_bootstrap(bootstrap_text(port=str(port))))
-    # RFC 6335 user ports; 49152-65535 is the Windows ephemeral range (DP-01), 0 means "any port".
+    # RFC 6335 user ports; 49152-65535 is the IANA dynamic range, 0 means "any port".
     assert (error is None) == (1024 <= port <= 49_151)
 
 

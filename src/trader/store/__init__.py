@@ -5,10 +5,10 @@ Filled in: Phase 1 (AR-P-01, Step 1b: opener, grade, guard); repositories and mi
     from Phase 2.
 
 Step 1b content: ``Store`` (opens ``core.db`` and ``market.db``), ``WriterConnection`` and
-``ReaderConnection``, the OS-level ``WriterLock`` keyed on the canonical identity of the database
-file (``DatabaseFile``), the release grade (PASS, WARN, BLOCKER) with its invariant report, and the
-VP-07 measurement. No schema, repository, migration, audit chain or
-backup exists yet.
+``ReaderConnection``, the OS-level ``WriterLock`` keyed on the identity of the database file
+(``DatabaseFile``), the volume grade (``VolumeAssessment``), the release grade (PASS, WARN,
+BLOCKER) with its invariant report, and the VP-07 measurement. No schema, repository, migration,
+audit chain or backup exists yet.
 """
 
 from trader.store.connection import (
@@ -46,17 +46,27 @@ from trader.store.settings import (
     market_database_settings,
 )
 from trader.store.store import Store, measured_sqlite_version
-from trader.store.writer_lock import HolderInfo, LockAcquisition, WriterLock, lock_path_for
+from trader.store.volume import VolumeAssessment, VolumeGrade
+from trader.store.writer_lock import (
+    EventLockWaiter,
+    HolderInfo,
+    LockAcquisition,
+    LockWaiter,
+    WriterLock,
+    lock_path_for,
+)
 
 __all__ = [
     "CheckpointMode",
     "CheckpointResult",
     "DatabaseFile",
     "DatabaseSettings",
+    "EventLockWaiter",
     "HolderInfo",
     "InvariantResult",
     "InvariantStatus",
     "LockAcquisition",
+    "LockWaiter",
     "ReadOnlyViolationError",
     "ReaderConnection",
     "Row",
@@ -70,6 +80,8 @@ __all__ = [
     "StoreError",
     "StoreRefusal",
     "SynchronousMode",
+    "VolumeAssessment",
+    "VolumeGrade",
     "WriteResult",
     "WriterConnection",
     "WriterLock",

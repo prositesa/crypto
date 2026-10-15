@@ -15,9 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 from tests.unit.store import support
-from tests.unit.store.support import Child, ProcessHandle, spawn, windows_only
-
-pytestmark = windows_only
+from tests.unit.store.support import Child, ProcessHandle, spawn
 
 # The bound the code under test is given, and the (much longer) guard that catches a missing bound.
 SHORT_BOUND_S = 0.5
@@ -136,7 +134,9 @@ def test_kill_ends_the_real_interpreter_and_returns(children: list[Child]) -> No
 def test_dispose_ends_the_real_interpreter_that_killing_the_launcher_does_not_reach(
     children: list[Child],
 ) -> None:
-    """Before F12 ``dispose`` killed only the launcher: the interpreter kept its lock and pipes."""
+    """Before F12 ``dispose`` killed only the Windows venv launcher, and the interpreter kept its
+    lock and pipes. On Linux there is no launcher; ``dispose`` must still end the interpreter it
+    was told about, close the pipes and be safe to repeat."""
     child = program(IGNORES_STDIN, children)
     probe = ProcessHandle(child.read_ready())
     try:

@@ -5,6 +5,7 @@ a credential, and no private key leaves the temporary directory. Validity dates 
 clock rule forbids reading the host clock outside the clock module): 2020-01-01 to 2100-01-01.
 """
 
+import hashlib
 import ipaddress
 import ssl
 from dataclasses import dataclass
@@ -109,6 +110,37 @@ def make_server_certificate(
         )
     )
     return TlsMaterial(ca_file, cert_file, key_file)
+
+
+DER_SEQUENCE = 0x30
+DER_LONG_LENGTH = 0x80
+SUBJECT_HASH_BYTES = 4
+
+
+def subject_hash_name(certificate: x509.Certificate) -> str:
+    """The file name under which OpenSSL looks a CA up in a directory (``SSL_CERT_DIR``).
+
+    OpenSSL's subject hash is the first four bytes, read little-endian, of SHA-1 over the canonical
+    encoding of the subject name. For the names made here (one lower-case UTF8String common name
+    without spaces) that encoding is the DER of the name without its outer SEQUENCE header; the
+    result matched ``openssl x509 -subject_hash`` in the Linux runner on 2026-10-15, and the tests
+    that use it prove with a default-paths context that OpenSSL finds the file.
+    """
+    der = certificate.subject.public_bytes()
+    if der[0] != DER_SEQUENCE:
+        raise ValueError("a name is a DER SEQUENCE")
+    header = 2 if der[1] < DER_LONG_LENGTH else 2 + (der[1] & 0x7F)
+    digest = hashlib.sha1(der[header:], usedforsecurity=False).digest()
+    return f"{int.from_bytes(digest[:SUBJECT_HASH_BYTES], 'little'):08x}.0"
+
+
+def hashed_ca_directory(directory: Path, ca_file: Path) -> Path:
+    """A new directory that holds the CA certificate of ``ca_file`` (from ``make_ca``) under its
+    subject-hash name, the layout OpenSSL reads for ``SSL_CERT_DIR``."""
+    pem = ca_file.read_bytes()
+    directory.mkdir(parents=True)
+    (directory / subject_hash_name(x509.load_pem_x509_certificate(pem))).write_bytes(pem)
+    return directory
 
 
 def loopback_names() -> list[x509.GeneralName]:

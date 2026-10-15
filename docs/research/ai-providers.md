@@ -170,7 +170,7 @@ The read-only phase is also where each model's accuracy is measured. Connecting 
 
 | Provider | Actions |
 |---|---|
-| All | - Approve each download into the container image; the host and size are named before each one.<br>- Keep every CLI's login folder on usb1.<br>- Type tokens only into the local hidden prompt.<br>- Never put an API key in the environment. |
+| All | - Approve each download into the container image; the host and size are named before each one.<br>- Keep every CLI's login folder on the persistent disk (the router's NVMe since 2026-10-15; the USB HDD was dropped).<br>- Type tokens only into the local hidden prompt.<br>- Never put an API key in the environment. |
 | Local models | - Approve downloading Ollama (arm64 tarball, 1.56 GB) or llama.cpp (13.9 MB).<br>- Approve one model, for example qwen3.5:4b (3.3-4.0 GB).<br>- No account is needed. |
 | GitHub Copilot | - Use his own personal GitHub account; accounts registered by bots are banned.<br>- Run `copilot login --device-code` once and enter the code at github.com/login/device.<br>- Accept plain-text token storage in the container.<br>- Switch off "Allow GitHub to use my data for AI model training".<br>- Choose Pro ($10) later if the free test is good.<br>- Keep the extra spending budget off. |
 | xAI Grok | - Sign up on grok.com; this also checks availability in Saudi Arabia.<br>- Run `grok login --device-auth` once and approve the code.<br>- Switch off "Improve the model" and run `/privacy` once.<br>- Buy Plus ($8) when ready, and keep Auto Top Up off.<br>- Optional: ask support@x.ai in writing about personal trading use. |

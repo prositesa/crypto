@@ -13,7 +13,6 @@ from pathlib import Path
 
 import pytest
 
-from tests.unit.store.support import windows_only
 from trader.store import (
     InvariantStatus,
     SqliteGrade,
@@ -74,7 +73,6 @@ def test_vp07_facts_describe_this_interpreter() -> None:
     assert facts.compile_options
 
 
-@windows_only
 def test_vp07_the_recorded_grade_follows_the_measured_release(tmp_path: Path) -> None:
     """The grade the Store records at start is PASS on a fixed release and WARN otherwise."""
     parsed = parse_sqlite_version(measured_sqlite_version())

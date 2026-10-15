@@ -8,7 +8,8 @@ proxy environment, TLS and a refused or failed upgrade. How a live connection en
 control and logging are in test_ws_transport_live.py.
 
 Every server is on 127.0.0.1; every scenario runs in a fresh event loop; a refused connect to a
-closed port is never made (it costs two seconds on Windows). Texts are SYNTHETIC.
+closed port is never made (it would test the operating system: Linux refuses one on loopback in
+0.03 to 0.16 ms, measured 2026-10-15; Windows took two seconds). Texts are SYNTHETIC.
 """
 
 import asyncio
@@ -460,18 +461,23 @@ def test_tcp_nodelay_is_on_when_the_host_is_a_name(monkeypatch: pytest.MonkeyPat
         loop = asyncio.get_running_loop()
         resolve = loop.getaddrinfo
 
-        async def ipv4_only(*args: Any, **kwargs: Any) -> Any:
-            # ``localhost`` answers ::1 first, which nobody serves, and the addresses of a name are
-            # tried in turn (never raced, see test_ws_transport_cancel.py): the refused ::1 would
-            # cost the 2 s that Windows needs to refuse a connection. The protocol number of the
-            # answer is still the real one, which is what this test is about.
+        async def ipv4_with_the_asked_protocol(*args: Any, **kwargs: Any) -> Any:
+            # Two changes to the real answer. ``localhost`` answers ::1 first, which nobody serves,
+            # and the addresses of a name are tried in turn (never raced, see
+            # test_ws_transport_cancel.py): ::1 is dropped so the test does not depend on IPv6 in
+            # the runner (Linux refuses it in about 0.3 ms; Windows needed 2 s). And the protocol
+            # number is the one the caller asked for, 0 if it asked for none, as the Windows
+            # resolver answered: glibc answers 6 either way (measured 2026-10-15), which would hide
+            # a transport that no longer asks for TCP, and asyncio sets TCP_NODELAY only for 6.
             found = await resolve(*args, **kwargs)
-            return [info for info in found if info[0] == socket.AF_INET] or found
+            asked = kwargs.get("proto", 0)
+            ipv4 = [info for info in found if info[0] == socket.AF_INET] or found
+            return [(family, kind, asked, name, address) for family, kind, _, name, address in ipv4]
 
-        monkeypatch.setattr(loop, "getaddrinfo", ipv4_only)
+        monkeypatch.setattr(loop, "getaddrinfo", ipv4_with_the_asked_protocol)
         server = ScriptedWsServer()
         await server.start()
-        origin = f"ws://localhost:{server.port}"  # a name: Windows getaddrinfo answers protocol 0
+        origin = f"ws://localhost:{server.port}"  # a name, so the resolver's answer is used
         async with loopback(server, origin=origin, start=False) as kit:
             session = await kit.connect(origin=origin)
             sock = raw_socket(session)

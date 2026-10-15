@@ -25,8 +25,9 @@ from trader.adapters.base.transport import (
 )
 from trader_domain.clock import SystemClock
 
-# Deadlines used by the suite: generous for connect and total (a closed loopback port on Windows
-# takes about two seconds to be refused), short for read so the silence cases end quickly.
+# Deadlines used by the suite: generous for connect and total, short for read so the silence cases
+# end quickly. Linux refuses a closed loopback port in 0.03 to 0.16 ms (measured 2026-10-15 in the
+# runner; Windows took about two seconds), so the connect margin is for a loaded or emulated host.
 CONNECT_MS = 8_000
 WRITE_MS = 2_000
 READ_MS = 400

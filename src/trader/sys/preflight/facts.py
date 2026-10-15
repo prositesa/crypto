@@ -43,8 +43,8 @@ from trader_domain.outcomes import (
 REFUSAL_HINTS: Final = MappingProxyType(
     {
         -1002: "not authorized: the key cannot be used for this call",
-        -1021: "the timestamp is outside the receive window: the clock; start the Windows Time "
-        "service, sync, repeat (BX-TIME-02, BX-TIME-04)",
+        -1021: "the timestamp is outside the receive window: the clock; sync the router's clock "
+        "(RouterOS /system/ntp/client), repeat (BX-TIME-02, BX-TIME-04)",
         -1022: "invalid signature: the exchange does not accept this signature scheme for this "
         "endpoint, or the signature does not match the registered public key",
         -2014: "the API key id has the wrong format: store it again with: key set-id",

@@ -131,7 +131,7 @@ arm64 emulation with Docker (RouterOS 7.24.5 gave all of them, see "On RouterOS"
 | CAP_NET_BIND_SERVICE, only if unprivileged ports start above 22 | sshd cannot listen; the container exits |
 | CAP_KILL (optional) | none: the stop then signals trader's programs as trader |
 | a devpts mount on /dev/pts | SSH sessions get no terminal |
-| the three paths below on the ext4 usb1 disk (exFAT, FAT, NTFS cannot keep owners) | warning, wrong owners |
+| the three paths below on the ext4 nvme1 disk, the router's internal NVMe (exFAT, FAT, NTFS cannot keep owners) | warning, wrong owners |
 | a uid map that covers 0 (root), 999 (sshd) and 1000 (trader) | logins or volume owners fail |
 
 The smallest working set is the seven capabilities above: CapEff `00000000200404c9`.
@@ -162,7 +162,7 @@ signals, so sshd's last lines still reach the log.
 | `AUTHORIZED_KEY` | The ONE public key that may log in as `trader`: `ssh-ed25519 <base64> [comment]` or `ecdsa-sha2-nistp256/384/521 ...`. No options, no second key, no line break, at most 1024 characters; the comment may hold letters, digits and `@ . _ : + / = -`. Checked on every start, then written by root to `/etc/ssh/authorized_keys/trader` (outside the home, so `trader` cannot add keys). Unset or refused: the container still runs, the log says why and that NOBODY CAN LOG IN; a key from an earlier start never survives. |
 | `TZ`, `LANG`, `PYTHONUTF8` | Preset to `UTC`, `C.UTF-8`, `1` (image and every SSH session). Nothing to set. |
 
-## Persistent paths (mount them from the usb1 disk)
+## Persistent paths (mount them from the nvme1 disk)
 
 | Path | Holds | Owner |
 |---|---|---|

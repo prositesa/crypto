@@ -11,7 +11,11 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     added ``PHASE_3_HUB_KEYS`` (``data.exchange_info.refresh_s``; task T11 added the nine
     ``stream.*`` keys of the connection supervisor; task T12 added the eight ``book.*`` keys of the
     local order books); task T14 added ``PHASE_3_HISTORY_KEYS`` (the three ``intel.history.*`` keys
-    of the candle history bootstrap). A later phase adds the keys it owns here
+    of the candle history bootstrap). The Linux port (task L5, 2026-10-15; the user dropped
+    Windows) removed ``runtime.power.hold_awake``, ``runtime.power.live_requires_ac`` and
+    ``runtime.harness.wsl_memory_gib`` and redefined ``runtime.harness.identity`` and
+    ``runtime.harness.root`` as the Linux account and directory of the AI tools (GLOSSARY 2.14,
+    the Linux port line). A later phase adds the keys it owns here
     and nowhere else (GL 4.1 single-definition rule), and removes their rows from
     ``trader.config.deferred`` in the same change. Keys of a later phase are NOT registered yet, so
     they are refused as unknown until their phase adds them. The documented keys of EXECUTION
@@ -33,6 +37,7 @@ from typing import Annotated, Final, Literal
 
 from pydantic import BeforeValidator, Field
 
+from trader.config.bootstrap import HARNESS_ACCOUNT, HARNESS_HOME, check_directory
 from trader.config.registry import (
     AnyKey,
     Key,
@@ -47,7 +52,6 @@ from trader.config.vocab import (
     ConfirmPolicy,
     DepthSpeed,
     ExchangeEnv,
-    HoldAwake,
     IsolationLevel,
     KeyClass,
     MarkPriceSpeed,
@@ -201,6 +205,7 @@ def text_key(
     default: str,
     source: str,
     max_length: int = MAX_TEXT_CHARS,
+    check: ValueCheck | None = None,
 ) -> Key[str]:
     """A class H free-text key (identifiers and paths), bounded in length."""
     return Key(
@@ -210,6 +215,7 @@ def text_key(
         type_name="str",
         default=with_default(default),
         source=source,
+        check=check,
     )
 
 
@@ -343,7 +349,7 @@ PRIVACY_EXTERNAL_ABSOLUTE_VALUES: Final = bool_key(
     source="SC-14.2, SC 12, GL D-28; RD-Q-21: Claude and ChatGPT see fractions and R only",
 )
 
-# sec.target.<name>: Credential Manager target NAMES, never values (SC 4). No concrete name is
+# sec.target.<name>: the NAMES of vault entries, never values (SC 4). No concrete name is
 # registered in Step 1b: the Vault (Phase 2) owns them.
 TARGET_NAME_PREFIX: Final = "sec.target."
 
@@ -539,30 +545,55 @@ RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES: Final = int_key(
     le=SQLITE_INT_MAX,
     source="research/runtime.md 9.2, DB-03 (SQLite default)",
 )
-RUNTIME_POWER_HOLD_AWAKE: Final = enum_key(
-    "runtime.power.hold_awake",
-    HoldAwake,
-    default=HoldAwake.AC_ALWAYS,
-    source="DP-10, GL D-24; RD-Q-42 (default adopted)",
-)
-RUNTIME_POWER_LIVE_REQUIRES_AC: Final = bool_key(
-    "runtime.power.live_requires_ac", default=True, source="DP section 6, GL D-24; RD-Q-42"
-)
+# The harness (the AI command-line tools) runs under its own Linux account on the router, never as
+# root and never as an account of the program: core holds the vault key, portal serves the web
+# page, deploy installs releases (Linux port plan, section 0: trader 1000, core 1001, portal 1002,
+# deploy 1003). The portable user name of useradd(8): a lower-case letter or "_", then lower-case
+# letters, digits, "_" or "-"; at most 32 characters, the user field of utmp (UT_NAMESIZE of glibc).
+_LINUX_ACCOUNT: Final = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
+_PROGRAM_ACCOUNTS: Final = frozenset({"root", "core", "portal", "deploy"})
+
+
+def _harness_account(value: object) -> str | None:
+    if not isinstance(value, str) or _LINUX_ACCOUNT.fullmatch(value) is None:
+        return (
+            "a Linux account name: a lower-case letter or '_', then lower-case letters, digits, "
+            "'_' or '-', at most 32 characters"
+        )
+    if value in _PROGRAM_ACCOUNTS:
+        return (
+            "the AI tools never run as root or as an account of the program (core, portal, deploy)"
+        )
+    return None
+
+
+def _harness_directory(value: object) -> str | None:
+    if not isinstance(value, str):
+        return "an absolute directory"
+    try:
+        check_directory(value)
+    except ValueError as exc:
+        return f"an absolute directory in canonical spelling: {exc}"
+    return None
+
+
 RUNTIME_HARNESS_IDENTITY: Final = text_key(
     "runtime.harness.identity",
-    default="",
-    source="DP section 6: L2 account name and SID (never the password), L3 distro, empty at L1",
+    default=HARNESS_ACCOUNT,
+    source=(
+        "DP section 6, redefined by the Linux port (2026-10-15): the Linux account that runs the "
+        "AI tools on the router (trader, uid 1000; never root, core, portal or deploy)"
+    ),
+    check=_harness_account,
 )
 RUNTIME_HARNESS_ROOT: Final = text_key(
     "runtime.harness.root",
-    default="",
-    source="DP section 6: L2 harness directory, L3 path inside the distro, empty at L1",
-)
-WSL_MEMORY_GIB_DEFAULT: Final = 6
-RUNTIME_HARNESS_WSL_MEMORY_GIB: Final = int_key(
-    "runtime.harness.wsl_memory_gib",
-    default=WSL_MEMORY_GIB_DEFAULT,
-    source="DP section 6 (L3 only; memory= of .wslconfig)",
+    default=HARNESS_HOME,
+    source=(
+        "DP section 6, redefined by the Linux port (2026-10-15): the directory the AI tools can "
+        "write (the home of their account); no directory of bootstrap.toml may lie in it"
+    ),
+    check=_harness_directory,
 )
 
 # --- the exchange read path (Phase 2, AR-P-02) -----------------------------------------------
@@ -1197,11 +1228,8 @@ STEP_1B_KEYS: Final[tuple[AnyKey, ...]] = (
     UNIVERSE_ACTIVE_SET,
     RUNTIME_DB_BUSY_TIMEOUT_MS,
     RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES,
-    RUNTIME_POWER_HOLD_AWAKE,
-    RUNTIME_POWER_LIVE_REQUIRES_AC,
     RUNTIME_HARNESS_IDENTITY,
     RUNTIME_HARNESS_ROOT,
-    RUNTIME_HARNESS_WSL_MEMORY_GIB,
 )
 
 STEP_1B_FAMILIES: Final = (

@@ -11,7 +11,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from tests.unit.store.support import STEP_1B_NS, windows_only
+from tests.unit.store.support import STEP_1B_NS
 from trader.store import (
     DatabaseSettings,
     InvariantStatus,
@@ -20,8 +20,6 @@ from trader.store import (
     WriterConnection,
 )
 from trader_domain.clock import ManualClock
-
-pytestmark = windows_only
 
 # One transaction: the values it inserts and whether it ends in COMMIT (True) or ROLLBACK.
 transactions = st.lists(

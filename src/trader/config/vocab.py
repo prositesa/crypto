@@ -4,7 +4,8 @@ Owner document: GLOSSARY.md 2.14 (key classes and AI reach), 2.3 (rungs), 2.5 (p
     SECURITY.md SC-14.2 (isolation levels, confirm policy), DEPLOYMENT_DESKTOP.md section 6,
     MARKET_INTELLIGENCE.md section 11 (the stream speeds).
 Filled in: Phase 1 (AR-P-01, Step 1b); Phase 3 (AR-P-03, task T11) added ``MarkPriceSpeed`` and
-    ``DepthSpeed``; task T12 added ``BookSnapshotLimit``.
+    ``DepthSpeed``; task T12 added ``BookSnapshotLimit``. The Linux port (task L5, 2026-10-15)
+    removed ``HoldAwake`` with the Windows power keys and replaced the named pipe of ``IpcKind``.
 
 These names are GL-owned vocabulary. L0 (``trader_domain``) is their natural home; they are kept
 here only because Step 1b gives the configuration package its own vocabulary file and no other
@@ -63,13 +64,6 @@ class PositionPolicy(StrEnum):
     FLATTEN_AFTER = "FLATTEN_AFTER"
 
 
-class HoldAwake(StrEnum):
-    """``runtime.power.hold_awake`` (DEPLOYMENT_DESKTOP.md section 6, DP-10)."""
-
-    AC_ALWAYS = "AC_ALWAYS"
-    LIVE_OR_POSITION = "LIVE_OR_POSITION"
-
-
 class PlanClass(StrEnum):
     """``ai.plan_class.<provider_id>`` (AI_AGENT.md AG-15, CB-5). UNKNOWN counts as ENTRY."""
 
@@ -91,9 +85,13 @@ class ProviderId(StrEnum):
 
 
 class IpcKind(StrEnum):
-    """``bootstrap.toml`` ``[ipc] kind`` (DEPLOYMENT_DESKTOP.md section 6, SECURITY.md SC-D01)."""
+    """``bootstrap.toml`` ``[ipc] kind`` (DEPLOYMENT_DESKTOP.md section 6, SECURITY.md SC-D01).
 
-    NAMED_PIPE = "named_pipe"
+    The Linux port (task L5, 2026-10-15) replaced the Windows named pipe by a Unix socket, which
+    lives in ``run_dir`` (``trader.config.bootstrap.IPC_SOCKET_NAME``).
+    """
+
+    UNIX_SOCKET = "unix_socket"
     LOOPBACK_TCP = "loopback_tcp"
 
 

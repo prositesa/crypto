@@ -24,7 +24,7 @@ EXAMPLE = PROJECT_ROOT / "config" / "settings" / "defaults.export.toml"
 
 # --- the exported defaults ---------------------------------------------------------------------
 def test_the_committed_example_equals_the_rendering_of_the_registry() -> None:
-    """Drift tripwire. Regenerate with: .venv/Scripts/python.exe -m trader.config.export"""
+    """Drift tripwire. Regenerate with: python -m trader.config.export (config/README.md)"""
     assert EXAMPLE.read_text(encoding="utf-8") == render_defaults_toml()
 
 

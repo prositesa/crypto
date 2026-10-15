@@ -10,11 +10,13 @@ from trader.config.registry import AnyKey, Key, required_no_default
 from trader.config.rows import ActorRef
 from trader.config.vocab import ActorKind, KeyClass
 
+# The router layout of the Linux port (plan section 0 and task L9): siblings under /data, never in
+# /home/trader.
 VALID_PATHS = {
-    "data_dir": "C:/Users/test/AppData/Local/trader/data",
-    "backups_dir": "C:/Users/test/AppData/Local/trader/backups",
-    "logs_dir": "C:/Users/test/AppData/Local/trader/logs",
-    "run_dir": "C:/Users/test/AppData/Local/trader/run",
+    "data_dir": "/data/state",
+    "backups_dir": "/data/backups",
+    "logs_dir": "/data/logs",
+    "run_dir": "/data/run",
 }
 
 
@@ -22,7 +24,7 @@ def bootstrap_text(
     *,
     paths: Mapping[str, str] | None = None,
     port: str = "8765",
-    kind: str = '"named_pipe"',
+    kind: str = '"unix_socket"',
     release: str = '"0.0.0.dev0"',
     extra: str = "",
 ) -> str:

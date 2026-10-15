@@ -19,7 +19,9 @@ from tests.contract.stream.loopback_kit import (
     fault_of_receive,
     holds_within,
     library_debug_logging,
+    library_queue,
     loopback,
+    pin_kernel_buffers,
     run,
     settings_for,
     settled_value,
@@ -42,7 +44,7 @@ from trader.adapters.base.transport.ws_logger import (
     LIBRARY_LOGGER_NAME,
     library_logger,
 )
-from trader.adapters.base.transport.ws_transport import WebSocketStreamTransport
+from trader.adapters.base.transport.ws_transport import MAX_QUEUE_HIGH, WebSocketStreamTransport
 from trader_domain.clock import ManualClock
 from trader_domain.stream_seam import (
     CloseInfo,
@@ -58,6 +60,10 @@ from trader_domain.stream_seam import (
 
 SIXTEEN_KIB = 16 * 1024
 TWO_MIB = 2 * 1024 * 1024
+PINNED_BUFFER_BYTES = 64 * 1024
+READ_CHUNK_BYTES = 256 * 1024
+"""The most asyncio's selector transport reads per ``data_received``: after the library asks to stop
+reading it can still queue the rest of that chunk."""
 FLOW_CONTROL_WAIT_S = 0.1
 CLOSE_ELAPSED_MIN_S = 0.25
 CLOSE_ELAPSED_MAX_S = 3.0
@@ -339,12 +345,24 @@ def test_receive_cancelled_over_and_over_loses_and_duplicates_nothing_in_200_mes
 
 
 def test_a_stalled_consumer_is_bounded_and_nothing_is_lost_when_it_starts_reading() -> None:
-    frames = 200  # 3.2 MB in all: more than the library queue and the socket buffers can hold
+    """The library stops reading at its queue mark, TCP holds the server back, and every frame
+    arrives in order once the consumer reads again.
+
+    The kernel's share is pinned, so the bound is our queue and not the tuning of the kernel that
+    runs the test. Linux grows its loopback buffers on its own (measured on 2026-10-15 in the
+    runner, kernel 6.6 with tcp_rmem and tcp_wmem maxima of 6 MiB and 4 MiB): the client's receive
+    buffer reached 5.7 MB and the server's send buffer 4 MiB, so the server was held back only after
+    600 to 650 frames (about 10 MB) and all 200 frames of this test were taken by the kernel. With
+    both buffers fixed at ``PINNED_BUFFER_BYTES`` the server is held back at 82 frames (1.3 MB), 65
+    of them in the library's queue.
+    """
+    frames = 200  # 3.2 MB in all: more than the library queue and the pinned buffers can hold
 
     async def scenario() -> None:
         async with loopback() as kit:
             session = await kit.connect()
             peer = kit.server.latest
+            pin_kernel_buffers(session, peer.connection, PINNED_BUFFER_BYTES)
             sent = 0
 
             async def blast() -> None:
@@ -356,6 +374,9 @@ def test_a_stalled_consumer_is_bounded_and_nothing_is_lost_when_it_starts_readin
             blaster = asyncio.create_task(blast())
             blocked_at = await settled_value(lambda: sent)  # nobody reads: the count stops growing
             assert not blaster.done()  # the server is held back by flow control, not buffered
+            queued, paused = library_queue(session)
+            assert paused  # the library stopped reading the socket ...
+            assert queued <= MAX_QUEUE_HIGH + READ_CHUNK_BYTES // SIXTEEN_KIB  # ... at its mark
             assert blocked_at * SIXTEEN_KIB < TWO_MIB
             await asyncio.sleep(FLOW_CONTROL_WAIT_S)
             assert sent == blocked_at  # and it stays held back

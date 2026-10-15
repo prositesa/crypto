@@ -4,7 +4,9 @@ Owner document: DEPLOYMENT_DESKTOP.md section 6 (Database: key, class, type, val
     version, ``ts_utc_ns``, actor, rationale and evidence; "unknown keys rejected; an AI write to
     H or C gives ``SYS.CLASS_VIOLATION``"), GLOSSARY.md 2.14, AR-DB-01 and SC-D09.
 Filled in: Phase 1 (AR-P-01, Step 1b). Phase 5 (``Sys``/``Config``) wires it to ``core.db``, to
-    the audit-before-effect rule (INV-20) and to ``AuthorityState``; none of that exists yet.
+    the audit-before-effect rule (INV-20) and to ``AuthorityState``; none of that exists yet. The
+    Linux port (task L5, 2026-10-15) added the rule that no bootstrap directory lies in
+    ``runtime.harness.root``, the directory the AI tools can write.
 
 Fail closed: every problem found is collected and raised together as one ``ConfigError``; the
 function returns settings only if there is none. Environment variables and files other than the
@@ -17,10 +19,10 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import cast
 
-from trader.config.bootstrap import BootstrapConfig, load_bootstrap
+from trader.config.bootstrap import BootstrapConfig, directories_within, load_bootstrap
 from trader.config.consistency import check_consistency
 from trader.config.errors import ConfigError, ConfigIssue, IssueKind, single_issue
-from trader.config.keys import default_registry
+from trader.config.keys import RUNTIME_HARNESS_ROOT, default_registry
 from trader.config.posture import CODE_CONSTANTS, START_POSTURE, CodeConstants, Posture
 from trader.config.registry import AnyKey, DefaultKind, Key, NamespaceRule, Registry
 from trader.config.rows import ConfigRow
@@ -28,6 +30,9 @@ from trader.config.vocab import ActorKind, KeyClass
 
 DEFAULT_VERSION = 0
 """Version reported for a value that comes from the registry default (no row exists)."""
+HARNESS_ROOT_KEY = RUNTIME_HARNESS_ROOT.name
+"""The directory the AI tools can write; no bootstrap directory may lie in it (a registry without
+the key, a test registry, skips the rule, as the cross-key rules do)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,6 +235,9 @@ def build_settings(
     _apply_defaults(reg, values, versions, issues, groups.keys())
     if not issues:
         issues.extend(check_consistency(values))
+        # The bootstrap directories against the AI tools' directory as configured (Linux port,
+        # task L5): the bootstrap rule names /home/trader, the key may name another directory.
+        issues.extend(directories_within(bootstrap, values.get(HARNESS_ROOT_KEY)))
     if issues:
         raise ConfigError(issues)
     return Settings(bootstrap, MappingProxyType(dict(values)), MappingProxyType(dict(versions)))

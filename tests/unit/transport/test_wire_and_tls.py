@@ -1,12 +1,17 @@
 """Shared wire rules (framing, encoding, size cap, origin policy) and the TLS policy."""
 
 import ssl
-import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from tests.contract.transport.tls_material import loopback_names, make_ca, make_server_certificate
+from tests.contract.transport.tls_material import (
+    hashed_ca_directory,
+    loopback_names,
+    make_ca,
+    make_server_certificate,
+)
 from trader.adapters.base.transport import (
     FaultClass,
     FaultPhase,
@@ -16,8 +21,9 @@ from trader.adapters.base.transport import (
     Secret,
     TransportFault,
     TransportSettings,
+    tls,
 )
-from trader.adapters.base.transport.tls import build_tls_context
+from trader.adapters.base.transport.tls import SYSTEM_CA_BUNDLE, build_tls_context
 from trader.adapters.base.transport.wire import (
     ResponseHead,
     ascii_reason,
@@ -380,6 +386,47 @@ def test_wire_headers_are_a_pure_function_of_request_and_user_agent() -> None:
 # --- TLS policy ------------------------------------------------------------------------------
 
 
+def roots(context: ssl.SSLContext) -> set[bytes]:
+    """The DER of every CA certificate a context trusts."""
+    return {bytes(cert) for cert in context.get_ca_certs(binary_form=True)}
+
+
+def der_of(ca: tuple[object, object, Path]) -> bytes:
+    """The DER of the CA certificate that ``make_ca`` wrote."""
+    return ssl.PEM_cert_to_DER_cert(ca[2].read_text(encoding="utf-8"))
+
+
+HANDSHAKE_ROUNDS = 10
+
+
+def handshake(client: ssl.SSLContext, server: ssl.SSLContext) -> None:
+    """A TLS handshake for 127.0.0.1 over memory BIOs; raises what the client raises (a
+    certificate the client does not trust is ``ssl.SSLCertVerificationError``)."""
+    client_bio_in, client_bio_out = ssl.MemoryBIO(), ssl.MemoryBIO()
+    server_bio_in, server_bio_out = ssl.MemoryBIO(), ssl.MemoryBIO()
+    client_obj = client.wrap_bio(client_bio_in, client_bio_out, server_hostname="127.0.0.1")
+    server_obj = server.wrap_bio(server_bio_in, server_bio_out, server_side=True)
+    done = {"client": False, "server": False}
+    for _ in range(HANDSHAKE_ROUNDS):
+        for name, obj, bio_in, peer_out in (
+            ("client", client_obj, client_bio_in, server_bio_out),
+            ("server", server_obj, server_bio_in, client_bio_out),
+        ):
+            if done[name]:
+                continue
+            pending = peer_out.read()
+            if pending:
+                bio_in.write(pending)
+            try:
+                obj.do_handshake()
+                done[name] = True
+            except ssl.SSLWantReadError:
+                continue
+        if all(done.values()):
+            return
+    raise AssertionError("the handshake did not finish")
+
+
 def test_the_context_verifies_certificates_and_names_and_needs_tls_1_2() -> None:
     context = build_tls_context(None)
     assert context.verify_mode is ssl.CERT_REQUIRED
@@ -388,114 +435,126 @@ def test_the_context_verifies_certificates_and_names_and_needs_tls_1_2() -> None
     assert context.verify_flags & ssl.VERIFY_X509_STRICT
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="the product trusts the Windows stores")
-def test_the_default_context_holds_the_same_roots_as_the_stdlib_default_context(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    for name in ("SSL_CERT_FILE", "SSL_CERT_DIR"):
-        monkeypatch.delenv(name, raising=False)
-    ours = {bytes(cert) for cert in build_tls_context(None).get_ca_certs(binary_form=True)}
-    stdlib = {bytes(cert) for cert in ssl.create_default_context().get_ca_certs(binary_form=True)}
+# Trust on Linux (user decision of 2026-10-15): the Debian CA bundle, one file, nothing else.
+
+
+def test_the_default_context_trusts_exactly_the_debian_ca_bundle() -> None:
+    assert Path("/etc/ssl/certs/ca-certificates.crt") == SYSTEM_CA_BUNDLE
+    bundle = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    bundle.load_verify_locations(cafile=str(SYSTEM_CA_BUNDLE))
+    ours = roots(build_tls_context(None))
     assert len(ours) > 10
-    assert ours == stdlib
+    assert ours == roots(bundle)
 
 
-# The Windows-store path, driven by a replaced ``ssl.enum_certificates`` (an empty or unusable
-# store cannot be arranged on a real PC). The certificate is the test CA of this suite.
-
-CLIENT_AUTH_OID = "1.3.6.1.5.5.7.3.2"
-windows_only = pytest.mark.skipif(
-    sys.platform != "win32", reason="the product trusts the Windows stores"
-)
+def test_a_missing_ca_bundle_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(RequestRefusedError, match="system CA bundle cannot be loaded"):
+        build_tls_context(None, ca_bundle=tmp_path / "absent.crt")
 
 
-def _fake_windows_store(
-    monkeypatch: pytest.MonkeyPatch, rows: list[tuple[bytes, str, object]]
-) -> list[str]:
-    """Make ``ssl.enum_certificates`` return ``rows`` for every store; return the stores asked."""
-    asked: list[str] = []
-
-    def enum_certificates(store: str) -> list[tuple[bytes, str, object]]:
-        asked.append(store)
-        return rows
-
-    monkeypatch.setattr(ssl, "enum_certificates", enum_certificates, raising=False)
-    return asked
-
-
-def _der_of_a_test_ca(tmp_path: Path) -> bytes:
-    _, _, ca_file = make_ca(tmp_path, "store")
-    return ssl.PEM_cert_to_DER_cert(ca_file.read_text(encoding="utf-8"))
-
-
-@windows_only
-def test_a_windows_store_that_holds_nothing_is_refused_not_trusted_by_default(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    asked = _fake_windows_store(monkeypatch, [])
-    with pytest.raises(RequestRefusedError, match="no server-authentication root"):
-        build_tls_context(None)
-    assert asked == ["ROOT", "CA"]  # both stores were read, and nothing else
-
-
-@windows_only
 @pytest.mark.parametrize(
-    "unusable",
+    ("content", "message"),
     [
-        pytest.param(("der", "pkcs_7_asn", True), id="not-an-x509-entry"),
-        pytest.param(("der", "x509_asn", False), id="trust-is-false"),
-        pytest.param(("der", "x509_asn", frozenset()), id="trusted-for-nothing"),
-        pytest.param(("der", "x509_asn", frozenset({CLIENT_AUTH_OID})), id="client-auth-only"),
-        pytest.param(("junk", "x509_asn", True), id="unreadable-certificate"),
+        pytest.param("empty", "system CA bundle cannot be loaded", id="empty-file"),
+        pytest.param("junk", "system CA bundle cannot be loaded", id="not-pem"),
+        pytest.param("leaf", "system CA bundle holds no CA certificate", id="no-ca-certificate"),
     ],
 )
-def test_a_store_without_a_usable_server_root_is_refused(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, unusable: tuple[str, str, object]
+def test_a_ca_bundle_that_holds_no_ca_certificate_is_refused(
+    tmp_path: Path, content: str, message: str
 ) -> None:
-    kind, encoding, trust = unusable
-    certificate = _der_of_a_test_ca(tmp_path) if kind == "der" else b"not a certificate"
-    _fake_windows_store(monkeypatch, [(certificate, encoding, trust)])
-    with pytest.raises(RequestRefusedError, match="no server-authentication root"):
-        build_tls_context(None)
+    bundle = tmp_path / "bundle.crt"
+    if content == "leaf":  # a certificate, but a server's, not a CA's: nothing could verify
+        material = make_server_certificate(
+            tmp_path, "leaf", make_ca(tmp_path, "leaf"), loopback_names()
+        )
+        bundle.write_bytes(material.cert_file.read_bytes())
+    else:
+        bundle.write_text("" if content == "empty" else "not a certificate", encoding="utf-8")
+    with pytest.raises(RequestRefusedError, match=message):
+        build_tls_context(None, ca_bundle=bundle)
 
 
-@windows_only
-@pytest.mark.parametrize(
-    "trust", [True, frozenset({ssl.Purpose.SERVER_AUTH.oid}), {ssl.Purpose.SERVER_AUTH.oid}]
-)
-def test_a_server_authentication_root_in_the_store_is_trusted_and_nothing_else_is(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, trust: object
+def test_a_valid_ca_bundle_is_trusted_and_nothing_else_is(tmp_path: Path) -> None:
+    ca = make_ca(tmp_path, "bundle")
+    trusted = make_server_certificate(tmp_path, "bundle", ca, loopback_names())
+    stranger = make_server_certificate(
+        tmp_path, "stranger", make_ca(tmp_path, "stranger"), loopback_names()
+    )
+    context = build_tls_context(None, ca_bundle=ca[2])
+    assert roots(context) == {der_of(ca)}
+    handshake(context, trusted.server_context())
+    with pytest.raises(ssl.SSLCertVerificationError):
+        handshake(context, stranger.server_context())
+
+
+@pytest.mark.parametrize("variable", ["SSL_CERT_FILE", "SSL_CERT_DIR"])
+def test_ssl_cert_file_and_ssl_cert_dir_pointed_at_a_bogus_ca_add_no_trust(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, variable: str
 ) -> None:
-    good = _der_of_a_test_ca(tmp_path)
-    _fake_windows_store(monkeypatch, [(good, "x509_asn", trust), (b"junk", "x509_asn", True)])
-    context = build_tls_context(None)
-    assert len(context.get_ca_certs(binary_form=True)) == 1
-    assert context.verify_mode is ssl.CERT_REQUIRED
+    bogus = make_ca(tmp_path, "bogus")
+    server = make_server_certificate(tmp_path, "bogus", bogus, loopback_names()).server_context()
+    for name in ("SSL_CERT_FILE", "SSL_CERT_DIR"):
+        monkeypatch.delenv(name, raising=False)
+    if variable == "SSL_CERT_FILE":
+        monkeypatch.setenv(variable, str(bogus[2]))
+    else:  # a directory in the layout OpenSSL reads: the CA under its subject-hash name
+        monkeypatch.setenv(variable, str(hashed_ca_directory(tmp_path / "hashed", bogus[2])))
+    # The variable works: OpenSSL's default paths (what load_default_certs and
+    # create_default_context use) trust the bogus CA through it ...
+    defaults = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    defaults.set_default_verify_paths()
+    handshake(defaults, server)
+    # ... and the product's context does not.
+    ours = build_tls_context(None)
+    assert der_of(bogus) not in roots(ours)
+    with pytest.raises(ssl.SSLCertVerificationError):
+        handshake(ours, server)
 
 
-def test_the_policy_is_asserted_not_inherited_from_the_library_defaults(
+def test_openssl_default_paths_and_the_stdlib_default_context_are_never_used(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """A library whose defaults were lax would still give a verifying, host-checking TLS 1.2+
-    context: ``build_tls_context`` sets each part itself."""
-    real_create = ssl.create_default_context
+    def forbidden(*args: object, **kwargs: object) -> None:
+        del args, kwargs
+        raise AssertionError("the trust must come from one file, never from the default paths")
 
-    def lax_create(
-        purpose: ssl.Purpose = ssl.Purpose.SERVER_AUTH, *, cafile: str | None = None
-    ) -> ssl.SSLContext:
-        context = real_create(purpose, cafile=cafile)
+    monkeypatch.setattr(ssl, "create_default_context", forbidden)
+    monkeypatch.setattr(ssl.SSLContext, "load_default_certs", forbidden)
+    monkeypatch.setattr(ssl.SSLContext, "set_default_verify_paths", forbidden)
+    _, _, ca_file = make_ca(tmp_path, "spy")
+    assert len(build_tls_context(None).get_ca_certs()) > 1
+    assert len(build_tls_context(ca_file).get_ca_certs()) == 1
+
+
+@pytest.mark.parametrize("lax_mode", [ssl.CERT_NONE, ssl.CERT_OPTIONAL], ids=["none", "optional"])
+def test_the_policy_is_asserted_not_inherited_from_the_library_defaults(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, lax_mode: ssl.VerifyMode
+) -> None:
+    """A library whose new contexts were lax would still give a verifying, host-checking TLS 1.2+
+    context with the strict X.509 checks: ``build_tls_context`` sets each part itself. (Turning
+    the host check on lifts CERT_NONE to CERT_REQUIRED by itself, but not CERT_OPTIONAL: the second
+    case shows that the verification mode is set too.)"""
+    real_context = ssl.SSLContext
+
+    def lax_context(protocol: int) -> ssl.SSLContext:
+        context = real_context(protocol)
         context.check_hostname = False
-        context.verify_mode = ssl.CERT_NONE
+        context.verify_mode = lax_mode
         context.minimum_version = ssl.TLSVersion.MINIMUM_SUPPORTED
+        context.verify_flags = ssl.VERIFY_DEFAULT
         return context
 
-    monkeypatch.setattr(ssl, "create_default_context", lax_create)
+    # The ssl module as tls.py sees it, except that a new context starts out lax (replacing
+    # ssl.SSLContext itself would break the property setters of the class).
+    monkeypatch.setattr(tls, "ssl", SimpleNamespace(**{**vars(ssl), "SSLContext": lax_context}))
     _, _, ca_file = make_ca(tmp_path, "lax")
-    context = build_tls_context(ca_file)
-    assert context.verify_mode is ssl.CERT_REQUIRED
-    assert context.check_hostname is True
-    assert context.minimum_version >= ssl.TLSVersion.TLSv1_2
-    assert context.verify_flags & ssl.VERIFY_X509_STRICT
+    for anchor in (ca_file, None):
+        context = build_tls_context(anchor)
+        assert context.verify_mode is ssl.CERT_REQUIRED
+        assert context.check_hostname is True
+        assert context.minimum_version >= ssl.TLSVersion.TLSv1_2
+        assert context.verify_flags & ssl.VERIFY_X509_STRICT
 
 
 def test_tls_session_secrets_are_never_written_to_a_key_log(
@@ -528,32 +587,14 @@ def test_a_missing_or_empty_trust_anchor_file_is_refused(tmp_path: Path) -> None
         build_tls_context(junk)
 
 
+def test_a_trust_anchor_file_without_a_ca_certificate_is_refused(tmp_path: Path) -> None:
+    material = make_server_certificate(tmp_path, "pin", make_ca(tmp_path, "pin"), loopback_names())
+    with pytest.raises(RequestRefusedError, match="trust anchor file holds no CA certificate"):
+        build_tls_context(material.cert_file)
+
+
 def test_the_helper_certificates_really_chain_to_their_authority(tmp_path: Path) -> None:
     """Guards the contract suite: its 'good' certificate verifies, so its failures mean it."""
     ca = make_ca(tmp_path, "chain")
     material = make_server_certificate(tmp_path, "chain", ca, loopback_names())
-    client = build_tls_context(material.ca_file)
-    server = material.server_context()
-    client_bio_in, client_bio_out = ssl.MemoryBIO(), ssl.MemoryBIO()
-    server_bio_in, server_bio_out = ssl.MemoryBIO(), ssl.MemoryBIO()
-    client_obj = client.wrap_bio(client_bio_in, client_bio_out, server_hostname="127.0.0.1")
-    server_obj = server.wrap_bio(server_bio_in, server_bio_out, server_side=True)
-    done = {"client": False, "server": False}
-    for _ in range(10):
-        for name, obj, bio_in, peer_out in (
-            ("client", client_obj, client_bio_in, server_bio_out),
-            ("server", server_obj, server_bio_in, client_bio_out),
-        ):
-            if done[name]:
-                continue
-            pending = peer_out.read()
-            if pending:
-                bio_in.write(pending)
-            try:
-                obj.do_handshake()
-                done[name] = True
-            except ssl.SSLWantReadError:
-                continue
-        if all(done.values()):
-            break
-    assert all(done.values())
+    handshake(build_tls_context(material.ca_file), material.server_context())

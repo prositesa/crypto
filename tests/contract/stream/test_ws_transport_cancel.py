@@ -6,8 +6,14 @@ the TCP connection was made, or letting the open timeout fire after a stall of t
 connected socket without closing it: the exchange would keep an idle connection until the garbage
 collector found the socket, and ``-W error`` fails whichever test the collector interrupts. The
 transport therefore tries the addresses one after the other. No other test cancels a connect at an
-arbitrary step, so these tests do it at every one of the first twelve loop turns (the window is
-turns 3 to 6 on a plain connection) and under a stalled loop.
+arbitrary step, so these tests do it at every one of the first twelve loop turns and under a
+stalled loop. The window was turns 3 to 6 on a plain connection on Windows. Re-measured on Linux
+(2026-10-15, CPython 3.14.8, the selector loop, counted as in the first test below): the upgrade
+request reaches the server at turn 7 (ws) or 9 (wss) and ``connect`` returns at turn 14 (ws) or
+after 15 (wss); a raced connect (delay 0.25 s) leaked its socket at turns 5 to 8 on ws and on wss,
+3 of 3 runs at each, and the sequential connect at none of turns 0 to 15. With the raced connect
+put back into the transport, the first test fails at exactly turns 5 to 8 (ws and wss); the
+loop-stall test does not reproduce the leak on Linux, so the turn sweep is what guards it there.
 
 Detection: the server counts the TCP connections it has accepted and not seen end
 (``ScriptedWsServer.open_connections``), including a connection that never sent its upgrade
@@ -31,7 +37,8 @@ from trader_domain.stream_seam import StreamDeadlines, StreamFault, StreamFaultR
 
 CANCEL_TURNS = range(12)
 ACCEPTED_TURNS = range(8)
-"""Loop turns after the server accepted the upgrade (the reviewer saw the leak at turn 3)."""
+"""Loop turns after the server accepted the upgrade (the reviewer saw the leak at turn 3; on Linux,
+without the fix of H3-F2, turn 3 leaks on ws and on wss as well, 2026-10-15)."""
 SETTLE_S = 0.1
 """Idle time that lets the loop see an accepted connection before the server is asked (the accept
 completes within a loop turn or two; a count read earlier could be zero for the wrong reason)."""

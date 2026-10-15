@@ -4,6 +4,7 @@ Each ``pytest.raises(ConfigError)`` also checks the issue kind, so a refusal for
 fails. Where a value is involved the test checks that the message does not repeat it.
 """
 
+import json
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated
@@ -435,32 +436,79 @@ def test_no_configuration_value_in_the_defaults_looks_like_a_secret() -> None:
 
 
 # --- contradictions between valid values ---------------------------------------------------------
-def test_isolation_l1_with_a_harness_identity_is_a_contradiction() -> None:
-    rows = [row(k.RUNTIME_HARNESS_IDENTITY, '"trader-harness"')]
-    assert refused(rows).kinds == {IssueKind.CONTRADICTION}
-
-
-@pytest.mark.parametrize("level", ['"L2"', '"L3"'])
-def test_isolation_l2_or_l3_without_a_harness_identity_and_root_is_a_contradiction(
-    level: str,
-) -> None:
-    assert refused([row(k.SEC_ISOLATION_LEVEL, level)]).kinds == {IssueKind.CONTRADICTION}
-    only_identity = [
-        row(k.SEC_ISOLATION_LEVEL, level),
-        row(k.RUNTIME_HARNESS_IDENTITY, '"harness"'),
-    ]
-    assert refused(only_identity).kinds == {IssueKind.CONTRADICTION}
-
-
-@pytest.mark.parametrize("level", ['"L2"', '"L3"'])
-def test_isolation_l2_or_l3_with_identity_and_root_is_accepted(level: str) -> None:
+# The Linux port (task L5, 2026-10-15): the AI tools always run under their own Linux account on
+# the router, so the Step 1b rule "empty at L1, set at L2 and L3" left; both keys are always set
+# and each has its own value rule. These tests replace the three isolation tests of Step 1b.
+@pytest.mark.parametrize("level", ['"L1"', '"L2"', '"L3"'])
+def test_every_isolation_level_takes_the_harness_account_and_directory(level: str) -> None:
     rows = [
         row(k.SEC_ISOLATION_LEVEL, level),
         row(k.RUNTIME_HARNESS_IDENTITY, '"harness"'),
-        row(k.RUNTIME_HARNESS_ROOT, '"/home/harness/trader"'),
+        row(k.RUNTIME_HARNESS_ROOT, '"/srv/harness"'),
     ]
     settings = build_settings(valid_bootstrap(), rows)
     assert settings.get(k.SEC_ISOLATION_LEVEL).value == level.strip('"')
+    assert settings.get(k.RUNTIME_HARNESS_IDENTITY) == "harness"
+
+
+@pytest.mark.parametrize("level", ['"L1"', '"L2"', '"L3"'])
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [(k.RUNTIME_HARNESS_IDENTITY, '""'), (k.RUNTIME_HARNESS_ROOT, '""')],
+    ids=["identity", "root"],
+)
+def test_an_empty_harness_account_or_directory_is_refused_at_every_level(
+    level: str, key: Key[str], value: str
+) -> None:
+    error = refused([row(k.SEC_ISOLATION_LEVEL, level), row(key, value)])
+    assert error.kinds == {IssueKind.INVALID_VALUE}
+    assert [issue.key for issue in error.issues] == [key.name]
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["root", "core", "portal", "deploy", "Trader", "1trader", "tr ader", "a" * 33, "trader$", "-x"],
+)
+def test_the_harness_account_is_a_linux_name_and_never_an_account_of_the_program(
+    name: str,
+) -> None:
+    error = refused([row(k.RUNTIME_HARNESS_IDENTITY, json.dumps(name))])
+    assert error.kinds == {IssueKind.INVALID_VALUE}
+    assert [issue.key for issue in error.issues] == [k.RUNTIME_HARNESS_IDENTITY.name]
+
+
+@pytest.mark.parametrize("name", ["trader", "ai", "_harness", "harness-2", "a" * 32])
+def test_a_portable_linux_account_name_is_accepted(name: str) -> None:
+    settings = build_settings(
+        valid_bootstrap(), [row(k.RUNTIME_HARNESS_IDENTITY, json.dumps(name))]
+    )
+    assert settings.get(k.RUNTIME_HARNESS_IDENTITY) == name
+
+
+@pytest.mark.parametrize(
+    "root", ["home/trader", "/home/trader/", "/home//trader", "/home/../trader", "/", "C:/x"]
+)
+def test_the_harness_root_is_an_absolute_canonical_directory(root: str) -> None:
+    error = refused([row(k.RUNTIME_HARNESS_ROOT, json.dumps(root))])
+    assert error.kinds == {IssueKind.INVALID_VALUE}
+    assert [issue.key for issue in error.issues] == [k.RUNTIME_HARNESS_ROOT.name]
+
+
+def test_no_bootstrap_directory_may_lie_in_the_configured_harness_root() -> None:
+    """The bootstrap rule names /home/trader; the key may move the AI tools elsewhere, and the
+    loader then holds the four directories out of that directory as well (Linux port, task L5)."""
+    error = refused([row(k.RUNTIME_HARNESS_ROOT, '"/data"')])
+    assert error.kinds == {IssueKind.CONTRADICTION}
+    assert {issue.key for issue in error.issues} == {
+        "paths.data_dir",
+        "paths.backups_dir",
+        "paths.logs_dir",
+        "paths.run_dir",
+    }
+    one = refused([row(k.RUNTIME_HARNESS_ROOT, '"/data/logs"')])
+    assert [issue.key for issue in one.issues] == ["paths.logs_dir"]
+    elsewhere = build_settings(valid_bootstrap(), [row(k.RUNTIME_HARNESS_ROOT, '"/data2"')])
+    assert elsewhere.get(k.RUNTIME_HARNESS_ROOT) == "/data2"  # a sibling name is not a parent
 
 
 def test_a_session_filter_that_is_on_needs_a_window() -> None:

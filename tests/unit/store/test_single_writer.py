@@ -27,7 +27,6 @@ from tests.unit.store.support import (
     Child,
     sha256_of,
     start_child,
-    windows_only,
 )
 from trader.store import (
     DatabaseSettings,
@@ -163,7 +162,6 @@ def test_a_read_only_opener_file_must_spell_out_the_rules() -> None:
 # -- runtime enforcement (SW-1, SW-5) ---------------------------------------------------
 
 
-@windows_only
 def test_second_writer_is_refused_in_the_same_process(
     clock: ManualClock, core_settings: DatabaseSettings
 ) -> None:
@@ -178,7 +176,6 @@ def test_second_writer_is_refused_in_the_same_process(
         third.open_writer(core_settings)
 
 
-@windows_only
 def test_second_writer_is_refused_in_another_process(
     clock: ManualClock,
     core_settings: DatabaseSettings,
@@ -195,7 +192,6 @@ def test_second_writer_is_refused_in_another_process(
         assert child.process.returncode == 0
 
 
-@windows_only
 def test_this_process_is_refused_while_another_process_writes(
     clock: ManualClock,
     core_settings: DatabaseSettings,
@@ -217,7 +213,6 @@ def test_this_process_is_refused_while_another_process_writes(
         assert writer.query("SELECT count(*) FROM kv") == [(3,)]
 
 
-@windows_only
 def test_a_maintenance_tool_cannot_write_while_core_runs(
     clock: ManualClock, core_settings: DatabaseSettings
 ) -> None:
@@ -232,7 +227,6 @@ def test_a_maintenance_tool_cannot_write_while_core_runs(
         assert tool_lock.held
 
 
-@windows_only
 def test_writers_of_different_files_do_not_exclude_each_other(
     clock: ManualClock, core_settings: DatabaseSettings, market_settings: DatabaseSettings
 ) -> None:
@@ -248,7 +242,6 @@ def test_writers_of_different_files_do_not_exclude_each_other(
 # -- start-time check of core's own handles ---------------------------------------------
 
 
-@windows_only
 def test_verify_handles_is_green_on_a_sound_store_and_graded(
     clock: ManualClock, core_settings: DatabaseSettings, market_settings: DatabaseSettings
 ) -> None:
@@ -265,7 +258,6 @@ def test_verify_handles_is_green_on_a_sound_store_and_graded(
         assert store.grade().grade in {SqliteGrade.PASS, SqliteGrade.WARN}
 
 
-@windows_only
 def test_verify_handles_reports_a_lost_writer_lock(
     clock: ManualClock, core_settings: DatabaseSettings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -280,7 +272,6 @@ def test_verify_handles_reports_a_lost_writer_lock(
         assert all(row.status is not InvariantStatus.VIOLATED for row in store.verify_handles())
 
 
-@windows_only
 def test_verify_handles_reports_a_reader_that_could_checkpoint(
     clock: ManualClock, core_settings: DatabaseSettings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -294,7 +285,6 @@ def test_verify_handles_reports_a_reader_that_could_checkpoint(
         assert "wal_checkpoint is not refused" in sw2.evidence
 
 
-@windows_only
 def test_an_affected_release_with_a_violated_invariant_is_refused_at_open(
     clock: ManualClock,
     core_settings: DatabaseSettings,
@@ -317,7 +307,6 @@ def test_an_affected_release_with_a_violated_invariant_is_refused_at_open(
 # -- "a read-write open from dash fails" (AR-D-07 Enforcement) --------------------------
 
 
-@windows_only
 def test_a_read_only_open_the_way_dash_does_it_cannot_write_or_checkpoint(
     clock: ManualClock, core_settings: DatabaseSettings
 ) -> None:

@@ -22,14 +22,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "trader-desktop"
 version = "0.0.0.dev0"
-description = "Autonomous multi-AI crypto trading desktop for Windows 11 (Phase 1b skeleton; no trading code)."
+description = "Autonomous multi-AI crypto trading program for Linux (runs in a container on the user's router; read side only, no trading code)."
 # AR-T-01 / DEPLOYMENT_DESKTOP section 2: CPython 3.14.x. The code itself is kept
 # 3.13-compatible (tool target below), but only 3.14 wheels are locked and tested.
 requires-python = ">=3.14,<3.15"
 license = "LicenseRef-Proprietary"
 classifiers = [
   "Private :: Do Not Upload",
-  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3.14",
   "Typing :: Typed",
 ]
@@ -49,7 +49,6 @@ core = [
   "httpx2==2.13.1",
   "websockets==17.2",
   "cryptography==50.0.2",
-  "pywin32==312",
 ]
 # dash: local web UI on 127.0.0.1, read-only queries, no keys (AR-T-06).
 # starlette: DEPLOYMENT_DESKTOP section 2 names a floor (">= 0.48.0"); every requirement here is an
@@ -65,10 +64,9 @@ dash = [
 shim = [
   "mcp==2.3.0",
 ]
-# harness: provider gateway, Job Object supervisor, Ollama loopback bridge.
+# harness: provider gateway, process supervisor, Ollama loopback bridge.
 harness = [
   "httpx2==2.13.1",
-  "pywin32==312",
 ]
 # ctl: command line, talks to AdminApi only; nothing beyond the base set yet.
 ctl = []
@@ -76,11 +74,9 @@ ctl = []
 lab = [
   "numpy==2.5.3",
 ]
-# ui-shell: OPTIONAL tray and toast shell from Phase 17 (AR-T-11, RD-Q-40).
-# Not part of requirements.lock; locked separately in deps/locks/ui-shell.lock.
-ui-shell = [
-  "PySide6==6.11.2",
-]
+# The ui-shell group (PySide6 tray and toast shell, AR-T-11) and pywin32 (AR-T-08) left on
+# 2026-10-15: the product is Linux only and the GUI toolkit follows the dashboard decision, a web
+# portal (readme-answers "Windows dropped"; RULES-PRECEDENCE.md amendment of M§61).
 # dev: test and analysis tools. setuptools is the build backend of the editable install.
 dev = [
   "pytest==9.1.1",
@@ -126,8 +122,9 @@ select = [
   "C4", "DTZ", "T10", "EM", "EXE", "FA", "ISC", "ICN", "LOG", "G", "INP", "PIE",
   "T20", "PYI", "PT", "Q", "RSE", "RET", "SLF", "SLOT", "SIM", "TID", "TC", "ARG",
   "PTH", "ERA", "PGH", "PL", "TRY", "FLY", "NPY", "PERF", "FURB", "RUF", "C90",
-  # Explicit file encoding on every open()/read_text()/write_text() (Windows default is
-  # cp1256 and PYTHONUTF8 is unset). Spelled out so it stays on if the family changes.
+  # Explicit file encoding on every open()/read_text()/write_text(): leg A of the Linux gate
+  # runs with an ASCII locale and PYTHONUTF8=0 (scripts/linux_gate.py, the successor of the old
+  # cp1256 leg). Spelled out so it stays on if the family changes.
   "PLW1514",
   # Timezone-aware datetimes (DTZ family above) and the host-clock bans below.
 ]
@@ -200,6 +197,8 @@ ban-relative-imports = "all"
 # ---------------------------------------------------------------------------
 [tool.mypy]
 python_version = "3.13"
+# The product is Linux only (2026-10-15): branches for other platforms are checked as unreachable.
+platform = "linux"
 strict = true
 plugins = ["pydantic.mypy"]
 mypy_path = "src"
@@ -282,7 +281,8 @@ exclude_also = [
 directory = ".cache/coverage/html"
 
 # ---------------------------------------------------------------------------
-# import-linter. Run: .venv/Scripts/lint-imports.exe --cache-dir .cache/import-linter-<area>
+# import-linter. Run: lint-imports --cache-dir .cache/import-linter-<area>, in the Linux runner:
+#   python -I scripts/linux_gate.py tool lint-imports
 # (the cache directory is a command line option only; see deps/README.md).
 # The two seed contracts below are true rules of ARCHITECTURE section 6 and hold on
 # the empty skeleton. The boundary agent owns everything between the BEGIN and END

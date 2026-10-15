@@ -9,7 +9,7 @@
 # Nothing here states that a phase gate passed. Gate results are not configuration:
 # they are `phase_gate` rows (ARCHITECTURE.md AR-P-00) and a fresh start has none.
 # `phase.live_requires` is a required phase count, not a result.
-# Regenerate: .venv/Scripts/python.exe -m trader.config.export
+# Regenerate: python -m trader.config.export (Linux; see config/README.md)
 
 [config]
 
@@ -109,16 +109,10 @@
 "runtime.db.busy_timeout_ms" = 5000
 # runtime.db.wal_autocheckpoint_pages: class H, AI reach NEVER; research/runtime.md 9.2, DB-03 (SQLite default)
 "runtime.db.wal_autocheckpoint_pages" = 1000
-# runtime.power.hold_awake: class H, AI reach NEVER; DP-10, GL D-24; RD-Q-42 (default adopted)
-"runtime.power.hold_awake" = "AC_ALWAYS"
-# runtime.power.live_requires_ac: class H, AI reach NEVER; DP section 6, GL D-24; RD-Q-42
-"runtime.power.live_requires_ac" = true
-# runtime.harness.identity: class H, AI reach NEVER; DP section 6: L2 account name and SID (never the password), L3 distro, empty at L1
-"runtime.harness.identity" = ""
-# runtime.harness.root: class H, AI reach NEVER; DP section 6: L2 harness directory, L3 path inside the distro, empty at L1
-"runtime.harness.root" = ""
-# runtime.harness.wsl_memory_gib: class H, AI reach NEVER; DP section 6 (L3 only; memory= of .wslconfig)
-"runtime.harness.wsl_memory_gib" = 6
+# runtime.harness.identity: class H, AI reach NEVER; DP section 6, redefined by the Linux port (2026-10-15): the Linux account that runs the AI tools on the router (trader, uid 1000; never root, core, portal or deploy)
+"runtime.harness.identity" = "trader"
+# runtime.harness.root: class H, AI reach NEVER; DP section 6, redefined by the Linux port (2026-10-15): the directory the AI tools can write (the home of their account); no directory of bootstrap.toml may lie in it
+"runtime.harness.root" = "/home/trader"
 
 # exec.recv_window_ms: class H, AI reach NEVER; EX section 13, BX-CFG-02, BX-TIME-01: Binance recommends 5000 or less
 "exec.recv_window_ms" = 5000

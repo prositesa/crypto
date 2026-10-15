@@ -7,16 +7,22 @@ Owner document: MARKET_INTELLIGENCE.md section 3 (the hub and its view) and sect
     commands are thin diagnostic clients that compose the same hub, parse arguments and print).
 Filled in: Phase 3 (AR-P-03), READ SIDE ONLY. These commands send public GET requests and read
     public WebSocket streams. They hold no key, build no Vault, place no order and change nothing.
+    The Linux port (task L5, 2026-10-15) rewrote the instructions for the router container.
 
-WHAT YOU RUN (the USER, in PowerShell, from ``C:\\Users\\NSDAA\\CRYPTO``). Nothing here needs a key
-or a console guard; an agent may run them within the limits the task sets (G7)::
+WHAT YOU RUN (the USER, inside the router container at RouterOS ``/container/shell``, through the
+image's wrapper ``trader-ctl``, Linux port task L9; the product is Linux only since 2026-10-15).
+Nothing here needs a key or a console guard, and the market group never builds a vault. On the
+development laptop an agent may run the same commands in the Linux runner, which has network and
+no secret (``python -I scripts/linux_gate.py run -- python -I -m trader.admin.ctl market ...``;
+from Linux port task L6 on, which stops the command line importing the Windows vault), within the
+limits the task sets (G7)::
 
     # The four futures families as the exchange lists them: counts per family and status, the
     # margin assets, the quarterly expiries, the COIN-M list, rows that are not what they seem,
     # and the checks MD.listing.*. Five GET requests (weight 13), no WebSocket. Nothing is printed
     # before the sentence that says so.
-    .venv\\Scripts\\python.exe -m trader.admin.ctl market universe
-    .venv\\Scripts\\python.exe -m trader.admin.ctl market universe --family coinm
+    trader-ctl market universe
+    trader-ctl market universe --family coinm
 
     # Run the market data hub for N seconds (default 60), watching the reference symbols (or the
     # symbols you name, or the reference symbols of some families), and judge it: the clock, the
@@ -24,28 +30,28 @@ or a console guard; an agent may run them within the limits the task sets (G7)::
     # check of the market check. The default set of six symbols makes about 106 requests (weight
     # 324) in its first half minute; naming two symbols makes about 46 (weight 132). The command
     # says what it will ask for before it sends the first request.
-    .venv\\Scripts\\python.exe -m trader.admin.ctl market check
-    .venv\\Scripts\\python.exe -m trader.admin.ctl market check --seconds 90 --symbols BTCUSDT
-    .venv\\Scripts\\python.exe -m trader.admin.ctl market check --families coinm --all
+    trader-ctl market check
+    trader-ctl market check --seconds 90 --symbols BTCUSDT
+    trader-ctl market check --families coinm --all
 
     # The same hub, watched for a long time: a block of lines every few seconds, then the verdict of
     # the whole window. Ctrl+C is the normal way to stop it and still gives the verdict.
-    .venv\\Scripts\\python.exe -m trader.admin.ctl market watch --seconds 900 --interval-s 10
+    trader-ctl market watch --seconds 900 --interval-s 10
 
     # One symbol's local order book: how it was joined to its REST snapshot (buffered events,
     # dropped events, the joining event and the rule that matched), the touch, the levels, the
     # depth bands, the update id chain and the cross-check against bookTicker.
-    .venv\\Scripts\\python.exe -m trader.admin.ctl market book BTCUSDT --seconds 30 --levels 5
-    .venv\\Scripts\\python.exe -m trader.admin.ctl market book BTCUSD_PERP --host fstream
+    trader-ctl market book BTCUSDT --seconds 30 --levels 5
+    trader-ctl market book BTCUSD_PERP --host fstream
 
     # Closed bars by REST (the forming bar is left out and said so, holes are reported); with
     # --verify the 1m stream is followed for a short window and what it built is compared with REST.
-    .venv\\Scripts\\python.exe -m trader.admin.ctl market candles BTCUSDT --tf 1h --verify
+    trader-ctl market candles BTCUSDT --tf 1h --verify
 
     # The plan of the history reads (pages, weight, minutes at the pace); --run executes it into
     # memory and checks one series against REST.
-    .venv\\Scripts\\python.exe -m trader.admin.ctl market bootstrap
-    .venv\\Scripts\\python.exe -m trader.admin.ctl market bootstrap --run --scope watch
+    trader-ctl market bootstrap
+    trader-ctl market bootstrap --run --scope watch
 
 Exit codes (``trader.admin.ctl.exit_codes``, unchanged): 0 every check is PASS or WARN; 1 a check
 FAILED; 2 usage (nothing was sent and nothing typed is echoed); 3 nothing failed but a check is

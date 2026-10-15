@@ -14,7 +14,8 @@ from trader.store import (
 from trader.store.constants import (
     DEFAULT_BUSY_TIMEOUT_MS,
     DEFAULT_WAL_AUTOCHECKPOINT_PAGES,
-    WINDOWS_MAX_PATH,
+    NAME_MAX,
+    PATH_MAX,
 )
 
 
@@ -50,9 +51,16 @@ def test_a_path_without_a_file_name_is_refused(tmp_path: Path) -> None:
 
 
 def test_path_too_long_for_the_sidecars_is_refused(tmp_path: Path) -> None:
-    padding = "x" * WINDOWS_MAX_PATH
+    """PATH_MAX of <linux/limits.h> (exact boundary in test_database_names.py)."""
+    padding = Path(*(["x" * NAME_MAX] * (PATH_MAX // NAME_MAX)))
     with pytest.raises(ValidationError, match="too long"):
         DatabaseSettings(path=tmp_path / padding / "core.db", synchronous=SynchronousMode.FULL)
+
+
+def test_a_name_too_long_for_the_sidecars_is_refused(tmp_path: Path) -> None:
+    """NAME_MAX of <linux/limits.h>: the name plus ``.writer-lock`` must fit."""
+    with pytest.raises(ValidationError, match="too long"):
+        DatabaseSettings(path=tmp_path / ("x" * NAME_MAX), synchronous=SynchronousMode.FULL)
 
 
 @pytest.mark.parametrize("field", ["busy_timeout_ms", "wal_autocheckpoint_pages"])

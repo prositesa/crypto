@@ -5,18 +5,23 @@ Owner document: research/binance.md BX-DC-13 and BX-DC-14 (what the preflight ch
     value and fix), SECURITY.md SC-D03 and section 12 (hidden prompt; nothing secret is printed),
     ARCHITECTURE.md AR-P-02 and AR-R-01.
 Filled in: Phase 2 (AR-P-02); the key model wording was added in the Phase 2 follow-up of
-    2026-10-10 (answer "Key model 2026-10-10").
+    2026-10-10 (answer "Key model 2026-10-10"); the Linux port (task L5, 2026-10-15) rewrote the
+    instructions for the router container.
 
-WHAT YOU RUN (the USER, in PowerShell, from ``C:\\Users\\NSDAA\\CRYPTO``). An agent has no key and
-makes no authenticated call; every command below that touches your key is yours to run::
+WHAT YOU RUN (the USER, inside the router container, as root at RouterOS ``/container/shell``;
+the product is Linux only since 2026-10-15). ``trader-vault`` and ``trader-ctl`` are the root-only
+wrappers of the image (Linux port plan, section 0 and task L9): they run
+``python -I -m trader.admin.vault`` and ``python -I -m trader.admin.ctl`` of the current release as
+the core account and hand them the vault key, so the key never reaches the trader account where
+the AI tools run. The encrypted vault and the wrappers arrive with Linux port tasks L6 and L9;
+until then no command below runs with a key. An agent has no key and makes no authenticated call;
+every command below that touches your key is yours to run::
 
-    # 1. Make a key pair here. The private key goes into the Windows Credential Manager and is
-    #    never shown; the PUBLIC key is printed. Copy it from the window (or "key public
-    #    binance_read | clip"); do not save it with ">" in Windows PowerShell, which writes a
-    #    byte-order mark or UTF-16 and the file no longer starts with "-----BEGIN".
-    #    The label "binance_read" is only the default name; with a single-key model it names
-    #    the one key.
-    .venv\\Scripts\\python.exe -m trader.admin.ctl key generate binance_read
+    # 1. Make a key pair here. The private key goes into the encrypted vault and is never shown;
+    #    the PUBLIC key is printed (it is not a secret). Copy it from the terminal window. The
+    #    label "binance_read" is only the default name; with a single-key model it names the
+    #    one key.
+    trader-vault key generate binance_read
 
     # 2. In Binance (API Management) create a self-generated (Ed25519) API key and paste the
     #    public key. Which permissions to tick depends on the key model, the configuration key
@@ -42,10 +47,10 @@ makes no authenticated call; every command below that touches your key is yours 
     #    portfolio margin permission that is on is a FAIL.
 
     # 3. Store that id with the key pair. It is typed at a hidden prompt (twice) and never shown.
-    .venv\\Scripts\\python.exe -m trader.admin.ctl key set-id binance_read
+    trader-vault key set-id binance_read
 
     # 4. Check what you have stored (labels, status, public-key fingerprints; no secret is read).
-    .venv\\Scripts\\python.exe -m trader.admin.ctl key list
+    trader-vault key list
 
     # 5. Public ping: server time, clock offset, exchange info checked against the live order
     #    books. Sends no key, signs nothing. About 12 GET requests: 1 time, a clock round of 1
@@ -53,7 +58,7 @@ makes no authenticated call; every command below that touches your key is yours 
     #    exchangeInfo (about 1.1 MB) and 1 bookTicker for all symbols (weight 5). The listing is
     #    judged by the book, not by the stamp inside it (check PING.exchange_info).
     #    "--clock-samples N" lowers the probes of the clock round.
-    .venv\\Scripts\\python.exe -m trader.admin.ctl exchange ping
+    trader-ctl exchange ping
 
     # 6. Read-only status with your stored key: clock, account modes, balances, positions, working
     #    orders of both stores, margin type (information only, CROSSED or ISOLATED, nothing to
@@ -67,7 +72,7 @@ makes no authenticated call; every command below that touches your key is yours 
     #    apiTradingStatus 10, apiRestrictions 1, then the public listing check: time 1,
     #    exchangeInfo 1, bookTicker 5, then the COIN-M side: openOrders 40 and positionRisk 5); run
     #    it by hand, not in a loop.
-    .venv\\Scripts\\python.exe -m trader.admin.ctl exchange status --symbols BTCUSDT,ETHUSDT
+    trader-ctl exchange status --symbols BTCUSDT,ETHUSDT
 
 ``exchange status`` reads the key ``binance_read`` unless ``--key LABEL`` names another. The key
 model in force is printed at the top of the report and decides how the permission flags are judged
@@ -83,9 +88,10 @@ WHO MAY RUN IT. ``exchange status`` signs with your key and calls the real excha
 only at an interactive console: standard input and output must both be a terminal, or it exits 4
 before it looks at the key. The typed confirmations of ``key delete`` and ``secret delete`` need the
 same. This is a guard against an accidental run (an agent's shell, a script, a pipe), NOT a
-security boundary: code that runs as your Windows user can read the Credential Manager itself, and
-anything with a pseudo-terminal passes the test (SAFE-01). ``exchange ping`` sends no key and needs
-no console. To keep a report, copy it from the window.
+security boundary: anything with a pseudo-terminal passes the test (SAFE-01). The boundary is the
+account: the vault key reaches only root and the core account, and the trader account, where the
+AI tools run, can run neither wrapper. ``exchange ping`` sends no key and needs no console. To keep
+a report, copy it from the terminal window.
 
 Exit codes (``trader.admin.ctl.exit_codes``): 0 only when every check is PASS or WARN; 1 a check
 FAILED; 2 usage; 3 nothing failed but a check is UNKNOWN; 4 the command could not run (key not

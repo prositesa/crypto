@@ -1,7 +1,7 @@
 {
- "read_on": "2026-10-09",
- "provenance": "Two reads of the PyPI simple index (PEP 691 JSON, https://pypi.org/simple/<name>/), both on 2026-10-09, both with urllib by throwaway scripts that are not part of the tree. Read 1: 65 requests, one per wheel of the first lock (.cache/lockwork/ages.py; the time of day was not recorded). Read 2: 11 requests, one per wheel that the release-age re-lock (decision D2, cutoff 2026-10-06T00:00:00Z) introduced, between 13:32:38Z and 13:32:45Z (.cache/lockwork/ages_refresh.py); the 13 records of wheels that left the locks were dropped, the other 52 records are those of read 1. 76 index requests in all; no other index metadata was read.",
- "scope_status": "RATIFIED 2026-10-09. The Step 1b scope law allows one network use: installing wheels from PyPI. Reading index metadata with urllib is a different use and went beyond it (review findings F9 and SWSC-04, deviation D1). The user ratified it on 2026-10-09 (Step 1b closing answer D1: the one-off read of the PyPI index is RATIFIED and this file is kept). The ratified use is public release metadata (upload time, yanked flag, file hash) of the exact wheels that are locked. Read 2 (11 requests, the same kind of data) was made for the release-age re-lock (closing answer D2) under the close-out task text, which lists reading PyPI index metadata among the allowed network uses; the closing answers do not mention it separately. Whether a reader belongs in scripts/ is not decided; the tree still has none.",
+ "read_on": "2026-10-15",
+ "provenance": "Two reads of the PyPI simple index (PEP 691 JSON, https://pypi.org/simple/<name>/), both on 2026-10-09, both with urllib by throwaway scripts that are not part of the tree. Read 1: 65 requests, one per wheel of the first lock (.cache/lockwork/ages.py; the time of day was not recorded). Read 2: 11 requests, one per wheel that the release-age re-lock (decision D2, cutoff 2026-10-06T00:00:00Z) introduced, between 13:32:38Z and 13:32:45Z (.cache/lockwork/ages_refresh.py); the 13 records of wheels that left the locks were dropped, the other 52 records are those of read 1. 76 index requests in all; no other index metadata was read. Read 3 (2026-10-15, the Linux re-lock of task L1, decision D1/D2 of the Linux port): 15 requests with urllib, one per project with a Linux wheel file that had no record (.cache/linux-l1/ages_linux.py, a throwaway script not part of the tree), for 30 manylinux wheel files (x86_64 and aarch64); the 21 records of the Windows wheels, pywin32, colorama and the PySide6 family were dropped; the records of the pure wheels (the same files on every platform) are those of reads 1 and 2. One record per wheel file.",
+ "scope_status": "RATIFIED 2026-10-09. The Step 1b scope law allows one network use: installing wheels from PyPI. Reading index metadata with urllib is a different use and went beyond it (review findings F9 and SWSC-04, deviation D1). The user ratified it on 2026-10-09 (Step 1b closing answer D1: the one-off read of the PyPI index is RATIFIED and this file is kept). The ratified use is public release metadata (upload time, yanked flag, file hash) of the exact wheels that are locked. Read 2 (11 requests, the same kind of data) was made for the release-age re-lock (closing answer D2) under the close-out task text, which lists reading PyPI index metadata among the allowed network uses; the closing answers do not mention it separately. Whether a reader belongs in scripts/ is not decided; the tree still has none. Read 3 (2026-10-15) was approved by the user in advance: Linux port decision D1/D2 (readme-answers 'Linux port decisions D1-D5'): reading package upload times from the official PyPI JSON index, the cooldown reference moved to the read date, every version held.",
  "wheels": [
   {
    "name": "alembic",
@@ -42,9 +42,18 @@
   {
    "name": "ast-serialize",
    "version": "0.12.1",
-   "wheel": "ast_serialize-0.12.1-cp39-abi3-win_amd64.whl",
-   "sha256": "3d6ed63d4fc1ec867b8cb522d58c36df0e8f05e487bea0ffd102043a37636d72",
-   "upload_time": "2026-10-03T12:24:57.052442Z",
+   "wheel": "ast_serialize-0.12.1-cp39-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+   "sha256": "e62126ac2be2d9340ac1b3ee7a0466a883ecbed634cff0929c88ca0b671483b7",
+   "upload_time": "2026-10-03T12:24:32.450145Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "ast-serialize",
+   "version": "0.12.1",
+   "wheel": "ast_serialize-0.12.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "50a9eaedf1db4857dad7cc47dd757ed70bfcc40b89d44d516c4a2f0d5033bd76",
+   "upload_time": "2026-10-03T12:24:39.306087Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -60,9 +69,18 @@
   {
    "name": "cffi",
    "version": "2.1.1",
-   "wheel": "cffi-2.1.1-cp314-cp314-win_amd64.whl",
-   "sha256": "3222ba5d678f80a030e6afbcc33dc1ae5cb45facabb61cee2c7016b8432fde48",
-   "upload_time": "2026-08-03T21:20:45.623108Z",
+   "wheel": "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "sha256": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+   "upload_time": "2026-08-03T21:20:22.118064Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "cffi",
+   "version": "2.1.1",
+   "wheel": "cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "sha256": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96",
+   "upload_time": "2026-08-03T21:20:25.758239Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -76,29 +94,38 @@
    "index_sha256_matches_lock": true
   },
   {
-   "name": "colorama",
-   "version": "0.4.6",
-   "wheel": "colorama-0.4.6-py2.py3-none-any.whl",
-   "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
-   "upload_time": "2022-10-25T02:36:20.889702Z",
+   "name": "coverage",
+   "version": "7.16.2",
+   "wheel": "coverage-7.16.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+   "sha256": "35f37886699cb9abd29958247d718628d5bc6f39e623dff66a09e546c42a7e03",
+   "upload_time": "2026-09-27T12:27:09.927102Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
   {
    "name": "coverage",
    "version": "7.16.2",
-   "wheel": "coverage-7.16.2-cp314-cp314-win_amd64.whl",
-   "sha256": "5a27b731c171e43dc8b5f32b76a5051dde2ec9b9366c87028f08a7088ebc2c7b",
-   "upload_time": "2026-09-27T12:27:26.907742Z",
+   "wheel": "coverage-7.16.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "0fd7a86fdda7cb6d616d178654bd0ad6bc0f3f33c2e478aa598500a1a9e34eda",
+   "upload_time": "2026-09-27T12:27:11.550426Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
   {
    "name": "cryptography",
    "version": "50.0.2",
-   "wheel": "cryptography-50.0.2-cp311-abi3-win_amd64.whl",
-   "sha256": "7afa5a6602a9f29af1f3a2965f831bae7c9d5d597b7cbb716d41ab3b7d89879c",
-   "upload_time": "2026-09-30T14:44:11.671809Z",
+   "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+   "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+   "upload_time": "2026-09-30T14:43:59.541693Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "cryptography",
+   "version": "50.0.2",
+   "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
+   "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+   "upload_time": "2026-09-30T14:44:04.545137Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -114,9 +141,18 @@
   {
    "name": "grimp",
    "version": "3.17",
-   "wheel": "grimp-3.17-cp314-cp314-win_amd64.whl",
-   "sha256": "0b97dc29bdca523932bbbcb425fc3df3547cf970396b293bfa960b910f3932d1",
-   "upload_time": "2026-09-04T11:29:11.832819Z",
+   "wheel": "grimp-3.17-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+   "sha256": "baa385915a4c17948bfb25f77509cbbfb33795f321d1c5ca7cc602e34ed58e99",
+   "upload_time": "2026-09-04T11:27:03.075223Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "grimp",
+   "version": "3.17",
+   "wheel": "grimp-3.17-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "566411d1ac97e1f3a3f00a13ae33aebb9abda9787d3d9914f62f73b589d84fe2",
+   "upload_time": "2026-09-04T11:27:53.889394Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -150,9 +186,18 @@
   {
    "name": "hypothesis",
    "version": "6.168.5",
-   "wheel": "hypothesis-6.168.5-cp314-cp314-win_amd64.whl",
-   "sha256": "71ce0599e806ce3a68f9f118edf450bf091e11b134f6bcc5f8dd706b42c91ebc",
-   "upload_time": "2026-10-05T23:25:00.757743Z",
+   "wheel": "hypothesis-6.168.5-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+   "sha256": "09debb7f7f0f229da5f7e2ad515a5be7a8dc607ec204074775f8ab6731a447f0",
+   "upload_time": "2026-10-05T23:24:27.350298Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "hypothesis",
+   "version": "6.168.5",
+   "wheel": "hypothesis-6.168.5-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "d227f8ac497eca0bde4e8562d32dd4e82fc9566526020bbd567f76b833b923b0",
+   "upload_time": "2026-10-05T23:24:35.211781Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -204,9 +249,18 @@
   {
    "name": "librt",
    "version": "0.16.0",
-   "wheel": "librt-0.16.0-cp314-cp314-win_amd64.whl",
-   "sha256": "3f0b8114c44b2ac06ff5dacd08e07e8e807ff4f46083f2a1602685122559be41",
-   "upload_time": "2026-09-29T00:53:53.495431Z",
+   "wheel": "librt-0.16.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "877698bf6bca5721d8be345f2fe09778e40ecadea8b58c73075f2b1a53666bf2",
+   "upload_time": "2026-09-29T00:53:34.466590Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "librt",
+   "version": "0.16.0",
+   "wheel": "librt-0.16.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "ca8052401c55d7511dda6760719fda7618067e83535d7d0010096d216c34b667",
+   "upload_time": "2026-09-29T00:53:39.301071Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -231,9 +285,18 @@
   {
    "name": "markupsafe",
    "version": "3.0.4",
-   "wheel": "markupsafe-3.0.4-cp314-cp314-win_amd64.whl",
-   "sha256": "c1bc67752d5f21013cfe430df4062441714eab79f65a6a05e01505957e9c35fe",
-   "upload_time": "2026-10-02T23:05:50.788834Z",
+   "wheel": "markupsafe-3.0.4-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "1caa2fa5a6184fb233153b35f654e6687bd555476f6170f29d8ee9be1a8b0af9",
+   "upload_time": "2026-10-02T23:05:38.407076Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "markupsafe",
+   "version": "3.0.4",
+   "wheel": "markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "a8e9f292fcda89b324f2f5c91d13f1424a153e40fc2756f38ee23b15835ff300",
+   "upload_time": "2026-10-02T23:05:41.864507Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -267,9 +330,18 @@
   {
    "name": "mypy",
    "version": "2.4.0",
-   "wheel": "mypy-2.4.0-cp314-cp314-win_amd64.whl",
-   "sha256": "2106b55105ba5ea9be4f53a24517fc5fa927ff1585edc9bc1a975abb72caef89",
-   "upload_time": "2026-10-01T20:39:41.553924Z",
+   "wheel": "mypy-2.4.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "9fa247e02b505a45a2775f69df38d360d197e3790bc60f717595db9eda358b6e",
+   "upload_time": "2026-10-01T20:40:05.780044Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "mypy",
+   "version": "2.4.0",
+   "wheel": "mypy-2.4.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "20e9a5cd875837520c43db98dea0b6d0c2197833d95c30127d8f570fb9b1f00b",
+   "upload_time": "2026-10-01T20:40:32.412892Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -285,9 +357,18 @@
   {
    "name": "numpy",
    "version": "2.5.3",
-   "wheel": "numpy-2.5.3-cp314-cp314-win_amd64.whl",
-   "sha256": "2c25dfa72943e4336ddb6b0ee4277b47a0c85bede0807530ec68103bf58e2c10",
-   "upload_time": "2026-09-06T16:26:00.789283Z",
+   "wheel": "numpy-2.5.3-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "be5a8381859b6da607c84f4f7d6847725f1cf1853ef8a2c9e115b7d58bef47dc",
+   "upload_time": "2026-09-06T16:25:45.135803Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "numpy",
+   "version": "2.5.3",
+   "wheel": "numpy-2.5.3-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "b0521d0f4aebb6e06189451025fa17a913287b13c03d5fe05c017333b654ea5b",
+   "upload_time": "2026-09-06T16:25:48.461222Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -348,9 +429,18 @@
   {
    "name": "pydantic-core",
    "version": "2.46.5",
-   "wheel": "pydantic_core-2.46.5-cp314-cp314-win_amd64.whl",
-   "sha256": "fa10ef4112775900e7a0661068635eb67b2ab824fbde764de6e0e21982a93db0",
-   "upload_time": "2026-08-28T09:59:41.792342Z",
+   "wheel": "pydantic_core-2.46.5-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+   "sha256": "5086029a57366b8cf81b130a43908738095c270c21a8d7f0e8bdfdb89718e2f3",
+   "upload_time": "2026-08-28T09:59:20.476367Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "pydantic-core",
+   "version": "2.46.5",
+   "wheel": "pydantic_core-2.46.5-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "54d510bac3ee52247af28ed4bb18a1e799f040ac60fd2bf5ccd4c92f1fbe786f",
+   "upload_time": "2026-08-28T09:59:29.044262Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -369,33 +459,6 @@
    "wheel": "pyjwt-2.15.1-py3-none-any.whl",
    "sha256": "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193",
    "upload_time": "2026-09-28T18:40:41.429003Z",
-   "yanked": false,
-   "index_sha256_matches_lock": true
-  },
-  {
-   "name": "pyside6",
-   "version": "6.11.2",
-   "wheel": "pyside6-6.11.2-cp310-abi3-win_amd64.whl",
-   "sha256": "3201d67e3c10be2eaedd3910ff0f02351eca7e88c95a291cde5e7f2f55ef207f",
-   "upload_time": "2026-08-18T06:37:34.385342Z",
-   "yanked": false,
-   "index_sha256_matches_lock": true
-  },
-  {
-   "name": "pyside6-addons",
-   "version": "6.11.2",
-   "wheel": "pyside6_addons-6.11.2-cp310-abi3-win_amd64.whl",
-   "sha256": "f449ea4431da20e7b86752cca8d166f93434516fe417f981c27e5f8e1b554407",
-   "upload_time": "2026-08-18T06:36:07.295071Z",
-   "yanked": false,
-   "index_sha256_matches_lock": true
-  },
-  {
-   "name": "pyside6-essentials",
-   "version": "6.11.2",
-   "wheel": "pyside6_essentials-6.11.2-cp310-abi3-win_amd64.whl",
-   "sha256": "c8a29def77032773a30879f7f24415b5395ad08592d147c170824ef4c735dfc1",
-   "upload_time": "2026-08-18T06:36:54.038925Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -427,15 +490,6 @@
    "index_sha256_matches_lock": true
   },
   {
-   "name": "pywin32",
-   "version": "312",
-   "wheel": "pywin32-312-cp314-cp314-win_amd64.whl",
-   "sha256": "a4dd3a848290ef724347b19f301045831d8e802fa4464f491b98b1e0a081432e",
-   "upload_time": "2026-06-04T07:49:45.340062Z",
-   "yanked": false,
-   "index_sha256_matches_lock": true
-  },
-  {
    "name": "referencing",
    "version": "0.37.0",
    "wheel": "referencing-0.37.0-py3-none-any.whl",
@@ -456,18 +510,36 @@
   {
    "name": "rpds-py",
    "version": "2026.9.1",
-   "wheel": "rpds_py-2026.9.1-cp314-cp314-win_amd64.whl",
-   "sha256": "837c6b305e26fe0f75b15c92cf3b2ba29e0ae19dc40b1c557b026cb426347d0c",
-   "upload_time": "2026-10-04T16:30:21.604411Z",
+   "wheel": "rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+   "sha256": "07deecbfce94c78473018bc7d10b337cc651d12df87a1eb2cb3e4024bc9c33d0",
+   "upload_time": "2026-10-04T16:30:04.026929Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "rpds-py",
+   "version": "2026.9.1",
+   "wheel": "rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd",
+   "upload_time": "2026-10-04T16:30:10.501356Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
   {
    "name": "ruff",
    "version": "0.16.10",
-   "wheel": "ruff-0.16.10-py3-none-win_amd64.whl",
-   "sha256": "97f2015c92aa97105b0eab19eb5d224884399281cfc5da86a92db4ab5e7fb2ca",
-   "upload_time": "2026-10-01T18:03:16.006921Z",
+   "wheel": "ruff-0.16.10-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+   "sha256": "494401c86df4c4c25f69b9419605d944467ee98c42fb6ad405ef4fa40b8fb67d",
+   "upload_time": "2026-10-01T18:02:44.458800Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "ruff",
+   "version": "0.16.10",
+   "wheel": "ruff-0.16.10-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "f33f43a864a8483eebd160e713336c8bab02c934feaff0a33cf5ccb41546d09a",
+   "upload_time": "2026-10-01T18:02:57.497797Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -477,15 +549,6 @@
    "wheel": "setuptools-84.0.0-py3-none-any.whl",
    "sha256": "51a52592b3b99e102b609654876bd65f19f999935166d1352678931132b0c670",
    "upload_time": "2026-08-08T18:27:56.719708Z",
-   "yanked": false,
-   "index_sha256_matches_lock": true
-  },
-  {
-   "name": "shiboken6",
-   "version": "6.11.2",
-   "wheel": "shiboken6-6.11.2-cp310-abi3-win_amd64.whl",
-   "sha256": "6ab0eba1c904455df621f9a6df3ca2bb896bab8670572d2bc4e37804ae91f19a",
-   "upload_time": "2026-08-18T06:37:18.002960Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -501,9 +564,18 @@
   {
    "name": "sqlalchemy",
    "version": "2.1.3",
-   "wheel": "sqlalchemy-2.1.3-cp314-cp314-win_amd64.whl",
-   "sha256": "0560458a775917bcd7a47eccf4f9e0b135fd9b72d7b819cb1bd60581de946f9a",
-   "upload_time": "2026-10-03T02:49:29.481193Z",
+   "wheel": "sqlalchemy-2.1.3-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "7277ba31ffb636666ed207d2aaf74de3cd2ee78436da7552bd4eeadf1f67740a",
+   "upload_time": "2026-10-02T23:38:31.943458Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "sqlalchemy",
+   "version": "2.1.3",
+   "wheel": "sqlalchemy-2.1.3-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "b728c406b1b202e8998e8f9adacb56773bfeea67da74252ad3025bcb8f5863f1",
+   "upload_time": "2026-10-03T02:46:19.291500Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   },
@@ -564,9 +636,18 @@
   {
    "name": "websockets",
    "version": "17.2",
-   "wheel": "websockets-17.2-cp314-cp314-win_amd64.whl",
-   "sha256": "dac93bf7a9beb215be3282b8441173cd50806c41c007b8be9bb24e03c60ad563",
-   "upload_time": "2026-10-03T14:54:55.845713Z",
+   "wheel": "websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+   "sha256": "42cbca10f82a8b2fb1536e8a0830ca6ceeb6bb3d8d64b766e0795369135654a8",
+   "upload_time": "2026-10-03T14:54:32.917093Z",
+   "yanked": false,
+   "index_sha256_matches_lock": true
+  },
+  {
+   "name": "websockets",
+   "version": "17.2",
+   "wheel": "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af",
+   "upload_time": "2026-10-03T14:54:34.833536Z",
    "yanked": false,
    "index_sha256_matches_lock": true
   }

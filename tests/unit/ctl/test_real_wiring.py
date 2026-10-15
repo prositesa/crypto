@@ -365,6 +365,7 @@ def _config_with(**rows: str) -> Settings:
         "ip_fraction": k.RATE_IP_WEIGHT_FRACTION,
         "alarm": k.TIME_OFFSET_ALARM_MS,
         "resync": k.TIME_RESYNC_INTERVAL_S,
+        "history_pace": k.INTEL_HISTORY_WEIGHT_PER_MIN,
     }
     return build_settings(
         valid_bootstrap(), [config_row(by_name[name], text) for name, text in rows.items()]
@@ -380,7 +381,10 @@ def test_the_production_settings_take_their_numbers_from_the_registry_defaults()
 
 
 def test_a_configured_value_reaches_the_read_settings() -> None:
-    config = _config_with(recv_window="7000", ip_fraction="0.25", alarm="200", resync="120")
+    # a quarter of the pool leaves 600 - 590 of reserve for the history pace (hardening H6-F1)
+    config = _config_with(
+        recv_window="7000", ip_fraction="0.25", alarm="200", resync="120", history_pace="10"
+    )
     settings = production_settings(config)
     assert settings.recv_window_ms == 7000
     assert settings.ip_weight_fraction == 0.25
@@ -391,7 +395,7 @@ def test_a_configured_value_reaches_the_read_settings() -> None:
 
 def test_a_configured_value_changes_what_the_adapter_signs_and_spends() -> None:
     """The point of F9: editing the configuration has an effect on the request and the budget."""
-    config = _config_with(recv_window="7000", ip_fraction="0.25")
+    config = _config_with(recv_window="7000", ip_fraction="0.25", history_pace="10")
     rig = scripted_rig()
     settings = production_settings(config).model_copy(
         update={"futures_origin": SCRIPTED_ORIGIN, "spot_origin": SCRIPTED_SPOT_ORIGIN}

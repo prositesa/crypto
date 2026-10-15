@@ -42,7 +42,7 @@ from trader.admin.ctl.market_checks import (
     candles_report,
 )
 from trader.admin.ctl.market_observe import find_record
-from trader.admin.ctl.market_plan import verify_limit
+from trader.admin.ctl.market_plan import bootstrap_first_plan, cross_check_weight, verify_limit
 from trader.admin.ctl.market_render import limit_notice_lines, verdict_lines
 from trader.admin.ctl.market_render_history import (
     ProgressPrinter,
@@ -340,6 +340,8 @@ async def run_candles(out: Emitter, runtime: MarketRuntime, arguments: CandlesAr
         sentences,
         pool=runtime.hub.health().rest_pool,
         skipped=not facts.page_read.attempted,
+        created_utc_ns=facts.created_utc_ns,
+        reads=(facts.page_read,),
     )
     lines = [candles_title_line(facts.created_utc_ns), ""]
     lines += candles_lines(facts)
@@ -566,6 +568,7 @@ async def run_bootstrap(
     exchange time is read too, the plan is printed before any page is read, and then it is run.
     """
     reader = RestReader()
+    first = bootstrap_first_plan(run=arguments.run)
     listings, failures = await _listings(runtime, reader)
     host_ms = runtime.clock.now_utc_ns() // NS_PER_MS
     now_ms = host_ms
@@ -584,7 +587,13 @@ async def run_bootstrap(
     head = [
         bootstrap_title_line(facts.created_utc_ns),
         "",
-        *plan_lines(facts.plans, history.weight_per_min, run=arguments.run),
+        *plan_lines(
+            facts.plans,
+            history.weight_per_min,
+            run=arguments.run,
+            first=(first.requests, first.weight),
+            check_weight=cross_check_weight(),
+        ),
     ]
     runnable = arguments.run and not failures and len(facts.plans) == 1
     if runnable:
@@ -598,6 +607,8 @@ async def run_bootstrap(
         [*facts.listing_failures, *_run_failures(facts)],
         pool=runtime.hub.health().rest_pool,
         skipped=False,
+        created_utc_ns=facts.created_utc_ns,
+        reads=reader.failed,
     )
     _emit(out, [*body, *verdict_lines(report, notice)])
     return exit_code_for(report)

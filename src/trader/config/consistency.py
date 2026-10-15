@@ -6,19 +6,27 @@ Owner document: DEPLOYMENT_DESKTOP.md section 6 (``runtime.harness.*``: empty at
 Filled in: Phase 1 (AR-P-01, Step 1b); Phase 3 (AR-P-03, task T9) added the rules between the
     ``data.*`` keys; task T11 added the rules of the ``stream.*`` keys; task T12 added the rules of
     the ``book.*`` keys; the Phase 3 close-out (task T19) added the rule between
-    ``book.verify_max_age_s`` and the REST proof cadence. Later phases add the rules between keys
-    they introduce.
+    ``book.verify_max_age_s`` and the REST proof cadence; the hardening fix of 2026-10-15 (finding
+    H6-F1) added the rule that the pace of the history bootstrap leaves the reserve of the hub's
+    urgent reads free. Later phases add the rules between keys they introduce.
 
 Every rule is evaluated only when all the keys it reads are present, so a registry that lacks a
 key (a test registry, or a later phase not yet merged) does not trip an unrelated rule.
 """
 
+import math
 from collections.abc import Mapping
+from decimal import Decimal
 from typing import Final
 
 from trader.config import keys
 from trader.config.errors import ConfigIssue, IssueKind
 from trader.config.vocab import IsolationLevel
+from trader_domain.market_ports import (
+    DEPTH_SNAPSHOT_WEIGHTS,
+    SHARED_POOL_WEIGHT_PER_MINUTE,
+    urgent_weight_reserve,
+)
 from trader_domain.market_quality import (
     MARK_AGE_MIN_FOR_3S_PUSH_MS,
     POLICY_KEYS,
@@ -55,6 +63,7 @@ def check_consistency(values: Mapping[str, object]) -> list[ConfigIssue]:
     issues += _slow_mark_push(values)
     issues += _stream_timings(values)
     issues += _book_keys(values)
+    issues += _history_pace(values)
     return issues
 
 
@@ -226,6 +235,40 @@ def _book_proof_cadence(values: Mapping[str, object]) -> list[ConfigIssue]:
             "book.verify_max_age_s must be longer than data.verify_interval_s plus "
             "data.rest_rtt_fail_ms and one verdict period: a quiet book is verified only by the "
             "REST proof, and would be UNKNOWN between two proofs",
+        )
+    ]
+
+
+def _history_pace(values: Mapping[str, object]) -> list[ConfigIssue]:
+    """``intel.history.weight_per_min`` leaves the reserve of the hub's urgent reads free.
+
+    The share of the pool this process may use (``rate.ip_weight_fraction`` of 2400, 1200 at the
+    default) minus the reserve (every book snapshot at once, ``book.max_symbols`` of
+    ``book.snapshot_limit`` levels, and the other urgent reads of a minute: 590 at the defaults)
+    must hold the pace of the history bootstrap (600 at the default). Hardening finding H6-F1: the
+    registry allowed a pace up to the whole pool, and the book snapshots were the reads refused.
+    """
+    pace = _as_int(values.get(keys.INTEL_HISTORY_WEIGHT_PER_MIN.name))
+    books = _as_int(values.get(MAX_SYMBOLS_KEY))
+    limit = _as_int(values.get(SNAPSHOT_LIMIT_KEY))
+    fraction = values.get(keys.RATE_IP_WEIGHT_FRACTION.name)
+    if pace is None or books is None or limit is None or limit not in DEPTH_SNAPSHOT_WEIGHTS:
+        return []
+    if not isinstance(fraction, float | int) or isinstance(fraction, bool):
+        return []
+    if not math.isfinite(fraction):
+        return []
+    share = int(Decimal(SHARED_POOL_WEIGHT_PER_MINUTE) * Decimal(str(fraction)))
+    room = share - urgent_weight_reserve(books, limit)
+    if pace <= room:
+        return []
+    return [
+        ConfigIssue(
+            IssueKind.CONTRADICTION,
+            keys.INTEL_HISTORY_WEIGHT_PER_MIN.name,
+            f"intel.history.weight_per_min must be at most {room}: the share of the weight pool "
+            "(rate.ip_weight_fraction of 2400) less the reserve of the hub's urgent reads "
+            "(book.max_symbols snapshots of book.snapshot_limit levels and 90 more)",
         )
     ]
 

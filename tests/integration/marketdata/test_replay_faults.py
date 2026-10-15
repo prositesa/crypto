@@ -255,13 +255,15 @@ def test_a_symbol_whose_streams_stop_is_a_gap_found_through_the_exchange() -> No
 
 
 STOP_ONSET_MS = 10_000
-STOP_UNTIL_MS = 34_000
+STOP_UNTIL_MS = 40_000
 SILENCE_CAP_S = 12
 """The least the registry allows (the floor of the throttled stream): 12 s instead of 180 s."""
 SLOW_PROOFS = {"verify_interval_s": 30, "silence_cap_s": SILENCE_CAP_S}
-"""A proof every 30 s: the one before the silence is the only one for 17 s after it began."""
-PROOF_WAIT_MS = 10_000
-"""From the first STALE of the silence to the GAP shown by the proof that follows it."""
+"""A proof every 30 s: the one before the silence is the only regular one for 17 s after it
+began."""
+EARLY_PROOF_MS = 20_000 + PROOF_GRACE_MS + 3_000
+"""From the silence passing its limit to the GAP: the early proof it asks for comes within 20 s
+(``EARLY_PROOF_WAIT_NS``), is judged after its grace, and three publisher passes show it."""
 
 
 @cache
@@ -281,6 +283,9 @@ def busy_stop() -> tuple[Fault, ReplayResult]:
 def test_a_symbol_that_falls_silent_is_not_quiet_on_a_proof_that_is_older_than_its_silence() -> (
     None
 ):
+    """The silence of a real-time top asks for an early proof (decision D10, hardening finding
+    H4-F1): the top stays FRESH while it comes, and the proof shows the exchange ahead (a GAP).
+    The regular proof taken before the silence never makes it QUIET."""
     fault, result = busy_stop()
     onset = fault.facts["onset_ms"]
     tops = [
@@ -288,16 +293,15 @@ def test_a_symbol_that_falls_silent_is_not_quiet_on_a_proof_that_is_older_than_i
         for when, verdict in result.trace.of("NVDAUSDT", onset)
     ]
     assert all(top.state is not DataState.QUIET for _, top in tops)
-    unverified = next(
-        when
-        for when, top in tops
-        if top.state is DataState.STALE and Reason.UNVERIFIED_SILENCE in top.reasons
-    )
+    waiting = next(when for when, top in tops if top.number("proof_pending") == 1)
     gap, top = next((when, top) for when, top in tops if top.state is DataState.GAP)
-    assert onset + SILENCE_CAP_S * 1_000 <= unverified < gap <= unverified + PROOF_WAIT_MS
+    assert onset < waiting < gap <= onset + SILENCE_CAP_S * 1_000 + EARLY_PROOF_MS
+    before = [top for when, top in tops if when < gap]
+    assert all(top.state in (DataState.FRESH, DataState.STALE) for top in before)
     assert Reason.REST_AHEAD in top.reasons
     assert dict(top.evidence)["proof_age_ms"] >= PROOF_GRACE_MS
-    assert not result.trace.symbols[unverified]["NVDAUSDT"].gate_open
+    assert not result.trace.symbols[gap]["NVDAUSDT"].gate_open
+    assert result.diagnostics.reconcile.early_proofs_asked >= 1
 
 
 def test_a_cut_socket_is_disconnected_then_the_link_and_its_book_come_back() -> None:

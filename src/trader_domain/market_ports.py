@@ -42,7 +42,8 @@ types (``SymbolVerdict``, ``GlobalVerdict``) are defined by the data-quality mod
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Protocol
+from types import MappingProxyType
+from typing import Final, Protocol
 
 from trader_domain.contract_family import ContractFamily, ContractRecord, ContractVenue
 from trader_domain.market_models import (
@@ -383,9 +384,11 @@ class MarketRestError(Exception):
     """A REST read of ``MarketRest`` failed. A failed call is still CHARGED to the budget.
 
     ``retry_after_ns`` is a lower bound on the wait before the next request to the same pool (from
-    ``Retry-After`` or from the budget's refusal), always in nanoseconds; ``exchange_code`` is the
-    exchange's own error code when there was one. The message is short, printable and never carries
-    a response body or a URL.
+    ``Retry-After`` or from the budget's refusal), always in nanoseconds; ``asked_wait_s`` is the
+    wait the exchange's own ``Retry-After`` asked for (seconds, as the budget bounded it), None when
+    the answer carried none, so that a person can be told whether the exchange named the wait
+    (SAFE-03, hardening finding H6-F2); ``exchange_code`` is the exchange's own error code when
+    there was one. The message is short, printable and never carries a response body or a URL.
     """
 
     def __init__(
@@ -395,6 +398,7 @@ class MarketRestError(Exception):
         *,
         http_status: int | None = None,
         retry_after_ns: int | None = None,
+        asked_wait_s: int | None = None,
         exchange_code: int | None = None,
     ) -> None:
         """Create the error; ``message`` must not contain a body, a URL or a secret."""
@@ -402,7 +406,45 @@ class MarketRestError(Exception):
         self.fault = fault
         self.http_status = http_status
         self.retry_after_ns = retry_after_ns
+        self.asked_wait_s = asked_wait_s
         self.exchange_code = exchange_code
+
+
+SHARED_POOL_WEIGHT_PER_MINUTE: Final = 2400
+"""research/binance.md BX-RL-01: the one IP weight pool of ``fapi`` and ``dapi`` (the adapter's
+``DEFAULT_IP_WEIGHT_LIMIT_PER_MINUTE``; a test pins them equal). This process may use the share
+``rate.ip_weight_fraction`` of it outside the PROTECT lane."""
+
+DEPTH_SNAPSHOT_WEIGHTS: Final[Mapping[int, int]] = MappingProxyType(
+    {5: 2, 10: 2, 20: 2, 50: 2, 100: 5, 500: 10, 1000: 20}
+)
+"""Plan Appendix B (DOC equals LIVE): the weight of a REST depth snapshot by its ``limit`` (the
+adapter's ``DEPTH_WEIGHT_BY_LIMIT``; a test pins them equal)."""
+
+URGENT_READS_WEIGHT: Final = 90
+"""Engineering bound, no document id: the weight of the urgent reads of the hub in one minute
+besides its book snapshots: the proof reads with early proofs (at most six a minute per host,
+weight 5: 60), a round of clock probes (8), the mark price fallback (20) and the two listings
+(2)."""
+
+
+def urgent_weight_reserve(max_books: int, snapshot_limit: int) -> int:
+    """The weight of the shared pool that the hub's urgent reads may need in one minute.
+
+    Every book snapshot at once (a reconnect of every link rebuilds every book: ``book.max_symbols``
+    snapshots of ``book.snapshot_limit`` levels) plus ``URGENT_READS_WEIGHT``: 590 at the defaults
+    (25 snapshots of weight 20, and 90). The history bootstrap keeps this much of the pool free, so
+    that the least urgent reads are never the ones admitted while a book rebuild is refused
+    (hardening finding H6-F1).
+
+    Raises:
+        ValueError: ``max_books`` is negative or ``snapshot_limit`` is no depth limit.
+    """
+    if type(max_books) is not int or max_books < 0:
+        raise ValueError("max_books must be an int from 0")
+    if type(snapshot_limit) is not int or snapshot_limit not in DEPTH_SNAPSHOT_WEIGHTS:
+        raise ValueError("snapshot_limit must be one of the depth limits")
+    return max_books * DEPTH_SNAPSHOT_WEIGHTS[snapshot_limit] + URGENT_READS_WEIGHT
 
 
 class MarketRest(Protocol):

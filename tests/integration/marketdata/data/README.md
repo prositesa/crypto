@@ -45,6 +45,7 @@ proved against a captured snapshot (`test_recordings.py`).
 | `exchange_info_fapi.json.gz` | the real `exchangeInfo` body of USD-M with 72 of its 924 symbols (every key and filter of a row as sent), see below |
 | `exchange_info_dapi.json.gz` | the real `exchangeInfo` body of COIN-M with 25 of its 30 symbols (`tests/unit/binance_market/rest_data/exchange_info_dapi.json` is the whole answer) |
 | `klines_btcusdt.json.gz` | the 124 `btcusdt@kline_1m` messages (two of them closing a minute), moved back by five minutes so that the first bar, 08:00, follows the last CLOSED bar of the REST page `tests/unit/domain/data/klines_btcusdt_1m.json` (fetched 08:00:31; its forming row is left out) |
+| `throttled_w1.json.gz` | CAPTURED, not SYNTHETIC: of `ws-streams/w1_public_ctl` (08:02:59 to 08:04:13 UTC 2026-10-10, the one connection that carried both the `!bookTicker` of the universe and the real-time `bookTicker` of nine symbols), the 609 `!bookTicker` rows of the 76 symbols that are TRADING in the two listings above and the 929 real-time rows of TSLAUSDT, XAUUSDT and BTCUSD_PERP, unedited, each with its arrival in ms after the first frame of the capture; `tests/integration/marketdata/throttled.py` lays it on the weekend axis for the throttled-grace replays of the hardening fix H1-01 (the exchange answers those three symbols from their real-time rows, which the hub never receives) |
 
 ## The universe and the trimming
 

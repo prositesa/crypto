@@ -9,7 +9,9 @@ from the UNFAULTED recording ("the truth"), at the moment the exchange would hav
 * ``bookTicker`` rows: of each symbol the newest recorded row (stream ``u`` equals the REST
   ``lastUpdateId``, LIVE 2026-10-10, plan decision D12) whose event time is not after the moment; a
   symbol with no row yet (or none in the whole recording) has the captured REST row of the last read
-  before the window.
+  before the window. For a symbol of ``Recording.rest_tracks`` only its real-time track counts:
+  the exchange answers with its newest change, which the throttled ``!bookTicker`` delivers seconds
+  later (hardening finding H1-01).
 * ``premiumIndex`` rows: the newest recorded mark row.
 * ``depth``: the book of the exchange, kept by a ``TruthBook``: the first captured snapshot of the
   symbol joined to the recorded events by the plain Futures rule, as a perfect hub would keep it.
@@ -225,7 +227,10 @@ class Truth:
                 self._put(self._mark_times, self._mark_rows, row["s"], row["E"], premium_row(row))
         elif frame.stream.endswith(DEPTH_SUFFIX):
             self._depth.setdefault(data["s"], []).append(frame)
-        elif frame.stream == ALL_BOOK_TICKER or frame.stream.endswith(TICKER_SUFFIX):
+        elif frame.stream.endswith(TICKER_SUFFIX) or (
+            # a symbol of ``rest_tracks`` is answered from its real-time track only
+            frame.stream == ALL_BOOK_TICKER and data["s"] not in self.recording.rest_tracks
+        ):
             record = self._records.get(data["s"])
             pair = None if record is None or record.venue is ContractVenue.USD_M else record.pair
             self._put(self._top_times, self._top_rows, data["s"], data["E"], rest_row(data, pair))

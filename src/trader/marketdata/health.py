@@ -160,7 +160,14 @@ class StreamHealth:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RestPoolHealth:
-    """The shared REST weight pool (one pool of 2400 per minute pays for fapi and dapi)."""
+    """The shared REST weight pool (one pool of 2400 per minute pays for fapi and dapi).
+
+    ``ban_remaining_s`` and ``throttle_remaining_s`` are the whole seconds (rounded up) for which
+    the pool still refuses requests after a 418 or a 429 (the exchange's ``Retry-After`` or the
+    documented minimum); None when the pool holds no such wait or the budget does not say. A new
+    process starts with no memory of the wait, so the notice of a command prints it (SAFE-03,
+    hardening finding H6-F2).
+    """
 
     used_estimate: int
     limit_per_minute: int | None
@@ -168,6 +175,8 @@ class RestPoolHealth:
     own_in_window: int
     banned: bool
     throttled: bool
+    ban_remaining_s: int | None = None
+    throttle_remaining_s: int | None = None
 
     def __post_init__(self) -> None:
         """Refuse a value that no budget could report."""
@@ -176,6 +185,8 @@ class RestPoolHealth:
         for label, value in (
             ("limit_per_minute", self.limit_per_minute),
             ("cap_non_protect", self.cap_non_protect),
+            ("ban_remaining_s", self.ban_remaining_s),
+            ("throttle_remaining_s", self.throttle_remaining_s),
         ):
             if value is not None:
                 _check_count(label, value)

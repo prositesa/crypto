@@ -334,6 +334,35 @@ def test_scaled_the_proofs_were_taken_and_agreed_with_the_stream() -> None:
     assert counters.seeded == 93  # every scored symbol was seeded by the first read
 
 
+WARM_RATE = {"activity_window_s": 10}
+"""The rate average of ``data.activity_window_s`` (300 s) is only about a quarter warm after the
+78 s of the recording, so the adaptive silence limits are about four times too long; with 10 s it
+is warm inside the recording, as the shipped one is after about ten minutes of a real day."""
+
+
+@cache
+def warm() -> ReplayResult:
+    """The recording with the activity rate warm (hardening finding H4-F1)."""
+    return Replay(load_recording("weekend"), policy_overrides=WARM_RATE).run()
+
+
+def test_with_a_warm_activity_rate_no_book_top_is_stale_and_no_gate_closes() -> None:
+    """Hardening finding H4-F1: real-time tops arrive in bursts. With a warm rate the limit of
+    rule MD-11 is short and a burst's pause passes it; before the fix BTCUSD_PERP showed its book
+    top STALE and its gate closed for 28 of 59 s of this recording. A silence beyond the limit
+    now asks for an early proof (decision D10) and stays FRESH while it comes."""
+    result = warm()
+    judged = 0
+    for second, symbol, verdict in states_after_warm_up(result):
+        top = input_of(verdict, InputKind.BOOK_TOP)
+        assert top.state not in FORBIDDEN, (second, symbol, top.state, top.evidence)
+        assert verdict.gate_open, (second, symbol)
+        judged += symbol == "BTCUSD_PERP"
+    assert judged >= 60
+    assert result.diagnostics.reconcile.early_proofs_asked >= 1  # the bursts did ask
+    assert result.diagnostics.reconcile.gaps == 0
+
+
 # --- (b) the same recording with the proofs removed ----------------------------------------------
 
 

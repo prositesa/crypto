@@ -85,11 +85,12 @@ RECONNECT_MS: Final = 6_000
 """A cut link is live again and its book rebuilt within this long."""
 MARK_STALE_MS: Final = 4_000
 """``data.max_age_ms.mark`` at the registry default."""
-PROOF_WINDOW_MS: Final = 10_000 + 8_000 + 3_000
-"""The next REST read (10 s) + the grace of the throttled stream (8 s) + three publisher passes."""
+PROOF_WINDOW_MS: Final = 10_000 + 30_000 + 3_000
+"""The next REST read (10 s) + the grace of the throttled stream (30 s since the hardening findings
+H1-01 and H4-F2: the captures show it catching up after up to 14.4 s) + three publisher passes."""
 PROOF_GRACE_MS: Final = 2_000
 """``data.verify_grace_ms`` at the registry default: a REST row ahead of a real-time stream."""
-PROOF_GRACE_THROTTLED_MS: Final = 8_000
+PROOF_GRACE_THROTTLED_MS: Final = 30_000
 """``data.verify_grace_throttled_ms``: the same for the all-symbol ``!bookTicker`` stream."""
 PRICE_HOLD_MS: Final = 3_000
 """``data.enter_hold_ms.dev`` at the registry default."""
@@ -129,7 +130,7 @@ CASES: Final = (
     ),
     FaultCase("crossed_book/NVDAUSDT", "crossed_book", "weekend", "NVDAUSDT", 9_000, 15_000),
     FaultCase("crossed_ticker/NVDAUSDT", "crossed_ticker", "weekend", "NVDAUSDT", 9_000, 15_000),
-    FaultCase("stop/ETHUSDT", "stop", "weekend", "ETHUSDT", 10_000, 32_000),
+    FaultCase("stop/ETHUSDT", "stop", "weekend", "ETHUSDT", 10_000, 56_000),
     FaultCase(
         "cut/BTCUSD_PERP", "cut", "weekend", "BTCUSD_PERP", 10_000, 22_000, link=DSTREAM_PUBLIC
     ),

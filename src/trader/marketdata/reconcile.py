@@ -20,15 +20,20 @@ What a row means (LIVE 2026-10-10):
   as the stream's ``u`` (28 of 28 comparable cases of one capture). The stream may legitimately
   be BEHIND a REST row for a moment: the all-symbol ``!bookTicker`` sends a symbol at most every
   5 s, so a row is judged only after the GRACE of decision D12: ``data.verify_grace_ms`` (2 s) for
-  a real-time stream, ``data.verify_grace_throttled_ms`` (8 s) for the throttled one. Before that
-  it is not evidence of anything.
+  a real-time stream, ``data.verify_grace_throttled_ms`` (30 s) for the throttled one. Before that
+  it is not evidence of anything. (The captures of 2026-10-10 show the throttled stream catching up
+  with a change after up to 14.4 s, ETHUSDT_270326, and 9.05 s for TSLAUSDT: the 8 s of D12 were
+  too short, hardening findings H1-01 and H4-F2.)
 * REST NEWER than the local state after the grace is a GAP; the SAME id with a different top is a
   DESYNC; REST OLDER than the local state is fine. Rows of symbols that are not in the listing (the
   expired delivery contracts, five on COIN-M, two on USD-M with a bid of 0) and rows of symbols that
   are not TRADING are counted and ignored.
 * A symbol that has no book top at all (32 of 217 TradFi perpetuals sent nothing on ``!bookTicker``
   in 90 s) is SEEDED from the row, so that it can become FRESH and later QUIET (the model says "the
-  reconciler seeds it from REST").
+  reconciler seeds it from REST"). A seeded or reseeded top carries the class of the stream that
+  will feed it next: REALTIME for a watched symbol (it has a per-symbol ``bookTicker``), THROTTLED
+  for every other one, so that its grace is the throttled one (hardening finding H4-F2: a REST row
+  stored as REALTIME gave a ``!bookTicker``-only symbol the 2 s grace, and a false GAP).
 
 What is done about a GAP. The verdict side needs no help: the model compares the proofs with the
 local state itself (``TopFacts.proofs``). The reconciler only acts, once, one publisher period
@@ -38,6 +43,18 @@ symbol or, if the hub cannot, demands a resync of its book. A row where the book
 the top is current (a dead depth stream) is handled the same way, and a mismatch demands a resync
 of the book. Every recovery is rationed: ``book.max_resyncs_per_hour`` per symbol per hour, then
 only counted (the verdict stays as it is: fail closed).
+
+Early proofs (decision D10: "silence beyond an adaptive timeout triggers a REST proof instead of a
+verdict"; hardening finding H4-F1). Real-time book tops arrive in bursts, so a silence longer than
+the limit of rule MD-11 is common on a healthy symbol, and a proof every 60 s left busy watched
+symbols STALE most of the time. When the verdict publisher finds a REAL-TIME top silent beyond its
+limit with no proof to cover it, it asks for an early read of the symbol's host (``ask_proof``);
+the read comes at once or, at the latest, ``EARLY_PROOF_SPACING_NS`` after the previous read of
+that host, never inside the wait a failure or a 429/418 imposed, and the top stays FRESH while it is
+on its way (bounded by ``EARLY_PROOF_WAIT_NS``). One all-symbol read proves every symbol of the
+host, so the cost is at most six extra reads a minute per host (weight 30 a minute each, 2.5
+percent of the 1200 the pool allows this process). Throttled tops never ask: the regular proof
+covers them (their limit is a minute or more).
 
 A REST failure is not a proof and is not hidden: the proofs simply age out after
 ``data.verify_max_age_s`` and the QUIET symbols turn STALE (intended). A 429, a 418 or a refusal of
@@ -98,8 +115,17 @@ RECOVERY_WINDOW_NS: Final = 3600 * NS_PER_S
 """The sliding hour of ``book.max_resyncs_per_hour``."""
 
 ROWS_PER_SYMBOL: Final = 2
-"""Engineering bound, no document id: REST rows kept per symbol (the model uses the newest one that
-is past its grace and no older than ``data.verify_max_age_s``)."""
+"""Engineering bound, no document id: the least number of REST rows kept per symbol (the model uses
+the newest one that is past its grace and no older than ``data.verify_max_age_s``). The reconciler
+keeps more when early proofs can come faster than the longer grace (``rows_for``)."""
+
+EARLY_PROOF_SPACING_NS: Final = 10 * NS_PER_S
+"""Engineering bound, no document id: an early read of a host comes at least this long after the
+previous read of that host (at most six a minute, weight 5 each; hardening finding H4-F1)."""
+
+EARLY_PROOF_WAIT_NS: Final = 2 * EARLY_PROOF_SPACING_NS
+"""Engineering bound, no document id: how long an early proof may be on its way (the spacing, then
+the read itself) before the silence it was asked for is STALE after all."""
 
 RESEED_STREAM: Final = "rest/bookTicker"
 """The name under which a REST row enters the state store (printable, no whitespace)."""
@@ -304,6 +330,8 @@ class ReconcileCounters:
 
     passes: int = 0
     passes_failed: int = 0
+    early_proofs_asked: int = 0
+    early_proofs_refused: int = 0
     rows: int = 0
     rows_rejected: int = 0
     rows_unlisted: int = 0
@@ -330,6 +358,13 @@ class _Followup:
 
     symbol: str
     verified_at_mono_ns: int
+
+
+def rows_for(settings: ReconcileSettings) -> int:
+    """Rows kept per symbol: enough that one is past the longer grace while early proofs come
+    every ``EARLY_PROOF_SPACING_NS`` (5 at the defaults: 30 s of grace, a read every 10 s)."""
+    grace = max(settings.grace_ns, settings.grace_throttled_ns)
+    return max(ROWS_PER_SYMBOL, -(-grace // EARLY_PROOF_SPACING_NS) + 2)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -359,10 +394,14 @@ class Reconciler:
         self._books = books
         self._settings = settings
         self._resubscribe: Callable[[str], bool] | None = None
-        self._ledger = ProofLedger()
+        self._ledger = ProofLedger(rows_for(settings))
         self._pending: list[tuple[int, int, _Followup]] = []
         self._sequence = 0
         self._next_at: dict[ContractVenue, int] = {}
+        self._blocked_until: dict[ContractVenue, int] = {}
+        self._last_attempt: dict[ContractVenue, int] = {}
+        self._asked_at: dict[ContractVenue, int] = {}
+        self._failed_last: set[ContractVenue] = set()
         self._last_success: dict[ContractVenue, int] = {}
         self._recoveries: dict[str, deque[int]] = {}
         self._counters = ReconcileCounters()
@@ -445,6 +484,39 @@ class Reconciler:
         self._pending.clear()
         self._last_success.clear()
         self._next_at.clear()
+        self._asked_at.clear()
+        self._failed_last.clear()
+
+    def ask_proof(self, venue: ContractVenue, now_mono_ns: int) -> bool:
+        """An early proof of ``venue`` is wanted (a real-time top is silent with no proof).
+
+        True while one is on its way: asked now (the read is due at once, or
+        ``EARLY_PROOF_SPACING_NS`` after the previous read of the host), or asked earlier and not
+        yet answered, for at most ``EARLY_PROOF_WAIT_NS``. False when none can come in time: the
+        host has no listing yet, its last read failed (a REST outage must not keep a silence
+        FRESH by asking again and again: fail closed), a failure or a 429/418 holds its reads back
+        longer than the spacing, or the one asked for is overdue. The verdict publisher keeps the
+        top FRESH only while this says True (hardening finding H4-F1).
+        """
+        asked = self._asked_at.get(venue)
+        if asked is not None:
+            return now_mono_ns - asked <= EARLY_PROOF_WAIT_NS
+        if not self._listings.listing(venue) or venue in self._failed_last:
+            self._counters.early_proofs_refused += 1
+            return False
+        last = self._last_attempt.get(venue)
+        due = max(
+            now_mono_ns,
+            self._blocked_until.get(venue, 0),
+            now_mono_ns if last is None else last + EARLY_PROOF_SPACING_NS,
+        )
+        if due - now_mono_ns > EARLY_PROOF_SPACING_NS:
+            self._counters.early_proofs_refused += 1
+            return False
+        self._asked_at[venue] = now_mono_ns
+        self._next_at[venue] = min(self._next_at.get(venue, due), due)
+        self._counters.early_proofs_asked += 1
+        return True
 
     # -- reading REST -------------------------------------------------------------------------
 
@@ -473,11 +545,17 @@ class Reconciler:
         (chunk B concurrency review F3). The next pass reads again at once.
         """
         epoch = self._store.epoch
+        started = self._clock.monotonic_ns()
+        self._last_attempt[venue] = started
         try:
             batch = await self._rest.fetch_book_tickers(venue)
         except MarketRestError as error:
+            self._asked_at.pop(venue, None)  # no early proof comes from a failing host: fail closed
+            self._failed_last.add(venue)
             self._note_failure(venue, error)
             return False
+        self._answered(venue, started)
+        self._failed_last.discard(venue)
         if self._store.epoch != epoch:
             self._counters.stale_epoch_batches += 1
             return False
@@ -485,8 +563,20 @@ class Reconciler:
         self._take(venue, batch, now)
         self._last_success[venue] = now
         self._next_at[venue] = now + self._settings.interval_ns
+        if venue in self._asked_at:  # asked while this read was out: the next read answers it
+            self._next_at[venue] = min(self._next_at[venue], started + EARLY_PROOF_SPACING_NS)
         self._counters.passes += 1
         return True
+
+    def _answered(self, venue: ContractVenue, started: int) -> None:
+        """A read that began at ``started`` answered: it answers an early proof asked before it.
+
+        An ask made while the read was already out stays on its way (the rows were not read for
+        it) and the next read is kept due ``EARLY_PROOF_SPACING_NS`` after this one began.
+        """
+        asked = self._asked_at.get(venue)
+        if asked is not None and asked <= started:
+            del self._asked_at[venue]
 
     def _note_failure(self, venue: ContractVenue, error: MarketRestError) -> None:
         now = self._clock.monotonic_ns()
@@ -502,10 +592,13 @@ class Reconciler:
             counters.throttled += 1
             for each in VENUES:  # one pool pays for both hosts
                 self._next_at[each] = max(self._next_at.get(each, 0), now + wait)
+                self._blocked_until[each] = self._next_at[each]  # an early proof waits too
         elif fault is MarketRestFault.REJECTED:
             self._next_at[venue] = now + self._settings.interval_ns
+            self._blocked_until[venue] = self._next_at[venue]
         else:
             self._next_at[venue] = now + FAILURE_RETRY_NS
+            self._blocked_until[venue] = self._next_at[venue]
 
     # -- taking the rows ----------------------------------------------------------------------
 
@@ -547,12 +640,19 @@ class Reconciler:
             self._books.note_verified(symbol, now)
 
     def _reseed(self, top: BookTop, now: int) -> None:
-        """Give the store the REST row as its book top (the stream is behind, or sent nothing)."""
+        """Give the store the REST row as its book top (the stream is behind, or sent nothing).
+
+        The row is stored with the class of the stream that feeds the symbol: REALTIME when it is
+        watched (a per-symbol ``bookTicker`` stream, the symbols that keep a book), else
+        THROTTLED (only the all-symbol ``!bookTicker``), so that the grace of decision D12 that
+        applies to it is the right one (hardening finding H4-F2).
+        """
         receipt = Receipt(mono_ns=now, utc_ns=self._clock.now_utc_ns())
+        realtime = self._books.has_target(top.symbol)
         self._store.apply_book_top(
             BookTopEvent(stream=RESEED_STREAM, top=top),
             receipt,
-            source_class=SourceClass.REALTIME,
+            source_class=SourceClass.REALTIME if realtime else SourceClass.THROTTLED,
             connection=None,
         )
 
@@ -573,18 +673,33 @@ class Reconciler:
         )
 
     def follow_up(self, now_mono_ns: int) -> int:
-        """Look again at every row whose grace has elapsed; return how many were looked at."""
-        looked = 0
+        """Look again at every row whose grace has elapsed; return how many were looked at.
+
+        Of the rows of one symbol that are due together only the newest is judged (it replaces
+        the look at an older one). A row that is due while a NEWER row of its symbol is still
+        inside its grace is judged all the same, against the local state now: with early proofs
+        every 10 s and the throttled grace of 30 s the newest row is never past its grace, and a
+        stream that is really behind would never be repaired (hardening findings H1-01, H4-F1).
+        """
+        due: dict[str, _Followup] = {}
         while self._pending and self._pending[0][0] <= now_mono_ns:
             _, _, item = heapq.heappop(self._pending)
-            row = self._ledger.latest(item.symbol)
+            held = due.get(item.symbol)
+            if held is None or item.verified_at_mono_ns > held.verified_at_mono_ns:
+                due[item.symbol] = item
+        looked = 0
+        for item in due.values():
+            row = next(
+                (
+                    kept
+                    for kept in self._ledger.rows(item.symbol)
+                    if kept.verified_at_mono_ns == item.verified_at_mono_ns
+                ),
+                None,
+            )
             snapshot = self._store.snapshot(item.symbol)
-            if (
-                row is None
-                or snapshot is None
-                or row.verified_at_mono_ns != item.verified_at_mono_ns
-            ):
-                continue  # replaced by a newer row (that one is judged), expired, or gone
+            if row is None or snapshot is None:
+                continue  # expired or gone
             looked += 1
             self._counters.followed_up += 1
             self._judge(item.symbol, snapshot, row.top, now_mono_ns)

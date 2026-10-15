@@ -61,6 +61,11 @@ BIDS: Final = tuple((Decimal(100 - step), Decimal(1)) for step in range(5))
 ASKS: Final = tuple((Decimal(101 + step), Decimal(1)) for step in range(5))
 
 
+def depth_stream_of(symbol: str) -> str:
+    """The diff depth stream of a symbol, as depth_event names it (the catalog's form)."""
+    return f"{symbol.lower()}@depth@100ms"
+
+
 def delta(
     symbol: str,
     first: int,
@@ -95,7 +100,7 @@ def depth_event(
 ) -> DepthEvent:
     """The decoded frame of a depth event."""
     return DepthEvent(
-        stream=f"{symbol.lower()}@depth@100ms",
+        stream=depth_stream_of(symbol),
         delta=delta(symbol, first, last, prev, bids=bids, asks=asks),
         venue_tag=venue_tag,
     )
@@ -335,6 +340,7 @@ def make_sync_world(
         settings,
         policy,
         fault_sink=lambda link, generation, symbols: faults.append((link, generation, symbols)),
+        depth_stream_of=depth_stream_of,
     )
     chosen = targets or [(BTC, ContractVenue.USD_M, PUBLIC), (ETH, ContractVenue.USD_M, PUBLIC)]
     sync.set_targets(

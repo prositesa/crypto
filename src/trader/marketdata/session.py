@@ -118,6 +118,7 @@ from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, ClockOffsetEstimator
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import Listing, StreamHost, StreamKind, stream_host_for
 from trader_domain.market_ports import (
+    DEPTH_SNAPSHOT_WEIGHTS,
     MarketRest,
     MarketRestError,
     MarketRestFault,
@@ -125,6 +126,7 @@ from trader_domain.market_ports import (
     StreamCatalog,
     StreamDecoder,
     Waiter,
+    urgent_weight_reserve,
 )
 from trader_domain.market_quality import (
     BookFacts,
@@ -545,6 +547,10 @@ class MarketHub:
         self._catalog = parts.catalog
         self._estimator = parts.estimator
         self._rest_pool = parts.rest_pool
+        self._urgent_reserve = urgent_weight_reserve(
+            settings.book_max_symbols, settings.book_snapshot_limit
+        )
+        self._snapshot_weight = DEPTH_SNAPSHOT_WEIGHTS[settings.book_snapshot_limit]
         self._candles = parts.candles
         self._lag = LagMonitor(policy)
         self._store = MarketStateStore(parts.clock, policy, self._lag)
@@ -553,7 +559,14 @@ class MarketHub:
         self._manager = SubscriptionManager(parts.catalog, settings)
         self._rtt = RestRttWindow()
         self._rest = MeteredRest(parts.rest, parts.clock, self._rtt)
-        self._sync = BookSynchroniser(parts.clock, self._store, settings, policy)
+        catalog, depth_speed_ms = parts.catalog, settings.depth_speed_ms
+        self._sync = BookSynchroniser(
+            parts.clock,
+            self._store,
+            settings,
+            policy,
+            depth_stream_of=lambda symbol: catalog.build_depth(symbol, depth_speed_ms),
+        )
         self._link_listeners = _FanOut(self._sync)
         hook = BookGenerationHook(
             self._sync, parts.clock, parts.waiter, settings.book_align_deadline_s * NS_PER_S
@@ -573,6 +586,7 @@ class MarketHub:
                 depth_sink=self._sync.on_depth,
                 book_top_sink=self._sync.on_book_top,
                 sink_failure=self._sync.on_sink_failure,
+                malformed_sink=self._sync.on_malformed,
             ),
             SupervisorConfig(settings=settings, policy=policy, origins=config.origins),
         )
@@ -614,6 +628,7 @@ class MarketHub:
                 books=self._books,
                 links=self._supervisor,
                 proofs=self._reconciler.proofs,
+                ask_proof=self._reconciler.ask_proof,
                 estimate=self._estimate,
                 resume=self._resume_pending,
                 watched=lambda: self._tracker.watched,
@@ -742,13 +757,37 @@ class MarketHub:
             self._exchange_now,
         )
         keeper = CandleKeeper(
-            store, self._rest, parts.clock, parts.waiter, self._exchange_now, history
+            store,
+            self._rest,
+            parts.clock,
+            parts.waiter,
+            self._exchange_now,
+            history,
+            room=self._pool_room,
         )
         links = _CandleLinks(store)
         self._link_listeners.add(links)
         self._store.set_kline_handler(store.on_kline)
         self._candles = store
         return store, keeper, links
+
+    def _pool_room(self, weight: int) -> bool:
+        """True when the shared pool has room for a history page of ``weight`` beside the reserve.
+
+        The reserve stays free for the reads that keep the gate honest, and the history bootstrap
+        waits for relief instead (hardening finding H6-F1): ``urgent_weight_reserve`` (a whole new
+        round of book snapshots, as a reconnect of every link asks for, and the other urgent reads
+        of a minute) plus one snapshot for every book that is not usable now (at a cold start the
+        first round is still to come, and history must not take its room before it is read). A
+        pool that is not reported leaves the pace of ``intel.history.weight_per_min`` (and the
+        budget) alone in charge.
+        """
+        pool = self._rest_pool()
+        if pool is None or pool.cap_non_protect is None:
+            return True
+        pending = sum(1 for state in self._sync.book_states().values() if state not in _BOOK_USABLE)
+        reserve = self._urgent_reserve + pending * self._snapshot_weight
+        return pool.used_estimate + weight <= pool.cap_non_protect - reserve
 
     async def _run_universe(self) -> None:
         """Read the listings; start the connections once the listings are in (or have waited)."""

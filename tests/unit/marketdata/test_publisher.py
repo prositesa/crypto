@@ -9,7 +9,7 @@ captured contracts: BTCUSDT, ETHUSDT, XAUUSDT (TradFi, commodity), TSLAUSDT (Tra
 BTCUSD_PERP (COIN-M) and OMGUSDT (SETTLING, never scored).
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
 import pytest
@@ -294,7 +294,12 @@ def subset(listing: Listing, symbols: Sequence[str]) -> Listing:
     )
 
 
-def make_world(*, candles: CandleFactsSource | None = None, usable_clock: bool = True) -> World:
+def make_world(
+    *,
+    candles: CandleFactsSource | None = None,
+    usable_clock: bool = True,
+    ask: Callable[[ContractVenue, int], bool] | None = None,
+) -> World:
     clock = make_clock()
     policy = make_policy()
     settings = make_settings()
@@ -337,6 +342,7 @@ def make_world(*, candles: CandleFactsSource | None = None, usable_clock: bool =
             resume=lambda _now: bool(state["resume"]),
             watched=lambda: tuple(watched),
             candles=lambda: candles,
+            **({} if ask is None else {"ask_proof": ask}),
         )
     )
     return World(
@@ -643,9 +649,9 @@ def test_a_session_that_is_closed_never_turns_a_stale_symbol_into_a_quiet_one() 
 # --- quiet symbols and the proofs --------------------------------------------------------------
 
 
-def silent_world() -> World:
+def silent_world(ask: Callable[[ContractVenue, int], bool] | None = None) -> World:
     """A healthy world in which nothing has changed for longer than the silence limit."""
-    world = make_world()
+    world = make_world(ask=ask)
     world.healthy()
     world.pass_()
     world.advance(SILENCE_CAP_S + 20)
@@ -718,19 +724,96 @@ def test_a_proof_covers_a_silence_only_while_it_is_young_enough(
 
 
 @pytest.mark.parametrize(
-    ("age_s", "state"),
+    ("age_s", "rest_id", "state"),
     [
-        (0.5, DataState.STALE),
-        (1.9, DataState.STALE),
-        (2.0, DataState.QUIET),  # data.verify_grace_ms
-        (3.0, DataState.QUIET),
+        (0.5, 100, DataState.QUIET),  # level with the local state: no grace to wait for (H1-01)
+        (1.9, 100, DataState.QUIET),
+        (0.5, 500, DataState.STALE),  # ahead, inside data.verify_grace_ms: not evidence yet
+        (1.9, 500, DataState.STALE),
+        (2.0, 500, DataState.GAP),
     ],
 )
-def test_a_proof_inside_the_grace_is_not_evidence_yet(age_s: float, state: DataState) -> None:
+def test_a_proof_ahead_is_evidence_only_after_its_grace_one_level_at_once(
+    age_s: float, rest_id: int, state: DataState
+) -> None:
     assert make_policy().verify_grace_ms == 2000
     world = silent_world()
-    world.proof(ETH, 100, age_s=age_s)
+    world.proof(ETH, rest_id, age_s=age_s)
     assert top_input(world, ETH).state is state
+
+
+@dataclass
+class EarlyProofs:
+    """A fake of the reconciler's ``ask_proof``: records the asks, answers ``answer``."""
+
+    answer: bool = True
+    asked: list[tuple[ContractVenue, int]] = field(default_factory=list)
+
+    def __call__(self, venue: ContractVenue, now_mono_ns: int) -> bool:
+        self.asked.append((venue, now_mono_ns))
+        return self.answer
+
+
+def test_a_silent_real_time_top_without_a_proof_asks_for_one_and_is_fresh_while_it_comes() -> None:
+    """Hardening finding H4-F1 (decision D10): the silence triggers a proof, not a verdict."""
+    early = EarlyProofs()
+    world = silent_world(early)
+    del world.proofs[ETH]
+    top = top_input(world, ETH)
+    assert (top.state, top.reasons) == (DataState.FRESH, ())
+    assert top.number("proof_pending") == 1
+    assert (ContractVenue.USD_M, world.now) in early.asked
+    assert all(venue is not ContractVenue.COIN_M for venue, _ in early.asked)  # all proven there
+
+
+def test_a_silent_top_whose_proof_cannot_come_is_stale() -> None:
+    early = EarlyProofs(answer=False)
+    world = silent_world(early)
+    del world.proofs[ETH]
+    top = top_input(world, ETH)
+    assert (top.state, top.reasons) == (DataState.STALE, (Reason.UNVERIFIED_SILENCE,))
+    assert early.asked
+
+
+def test_a_covered_silence_and_a_throttled_top_ask_for_no_early_proof() -> None:
+    early = EarlyProofs()
+    world = silent_world(early)
+    assert top_input(world, ETH).state is DataState.QUIET
+    assert early.asked == []
+    del world.proofs[ETH]
+    record = world.record(ETH)
+    now_ms = world.clock.now_utc_ns() // MS
+    world.store.apply_book_top(
+        BookTopEvent(
+            stream="!bookTicker",
+            top=BookTop(
+                symbol=ETH,
+                bid=bid_of(record),
+                bid_qty=BID_QTY,
+                ask=ask_of(record),
+                ask_qty=ASK_QTY,
+                update_id=101,  # a change: the same id would not replace the top
+                event_ms=now_ms,
+                tx_ms=now_ms,
+                source=DataSource.STREAM,
+                venue_tag=1,
+            ),
+        ),
+        world.receipt(),
+        source_class=SourceClass.THROTTLED,
+        connection=PUBLIC,
+    )
+    world.advance(SILENCE_CAP_S + 20)
+    world.live()
+    for symbol in TRADING:
+        world.mark(symbol)
+        world.proof(symbol, 100)  # every other silent top is covered again: only ETH could ask
+    world.proofs.pop(ETH, None)
+    snapshot = world.store.snapshot(ETH)
+    assert snapshot is not None
+    assert snapshot.top_throttled
+    assert top_input(world, ETH).state is DataState.STALE  # the regular proof must cover it
+    assert early.asked == []
 
 
 def test_a_proof_taken_before_the_silence_began_does_not_cover_it() -> None:

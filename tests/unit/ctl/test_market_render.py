@@ -20,14 +20,16 @@ from tests.unit.marketcheck.support import (
     top_of,
 )
 from tests.unit.marketdata.support import estimate
+from trader.adapters.binance.budget import BAN_MAXIMUM_S
 from trader.admin.ctl import market_render as render
 from trader.admin.ctl.market import universe_report
-from trader.admin.ctl.render import LINE_WIDTH, MAX_ROWS
+from trader.admin.ctl.render import LINE_WIDTH, MAX_ROWS, TIME_FORMAT
 from trader.sys.marketcheck.facts import MarketFacts, RestRead
 from trader.sys.marketcheck.report import evaluate_market_check
 from trader.sys.preflight.model import CheckResult, CheckStatus, PreflightReport
-from trader_domain.clock import OffsetEstimate
+from trader_domain.clock import NS_PER_S, OffsetEstimate, utc_datetime_from_ns
 from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.market_models import BookTopBatch
 from trader_domain.market_ports import MarketRestFault
 from trader_domain.market_quality import DataState, InputKind, SymbolVerdict
 
@@ -337,8 +339,56 @@ def test_the_notice_says_what_happened_and_for_how_long_not_to_run_again(
     text = " ".join("\n".join(render.hold_off_lines(facts)).split())
     assert "WAIT BEFORE RUNNING AGAIN" in text
     assert f"The exchange {word} this IP address ({status})" in text
-    assert f"for at least {seconds} s" in text
+    assert f"(a wait of {seconds} s)" in text
+    assert f"{seconds} s is only a minimum" in text  # no Retry-After came in these cases
     assert "does not remember the wait between runs" in text
+
+
+def limited_facts(
+    read: RestRead[BookTopBatch], *, ban_remaining_s: int | None = None
+) -> MarketFacts:
+    facts = healthy_facts()
+    pool = facts.health.rest_pool
+    assert pool is not None
+    changed = replace(pool, banned=ban_remaining_s is not None, ban_remaining_s=ban_remaining_s)
+    return replace(facts, usdm_book=read, health=replace(facts.health, rest_pool=changed))
+
+
+def test_the_notice_names_the_wait_the_exchange_asked_for_and_the_moment_it_ends() -> None:
+    """Hardening finding H6-F2: a 418 with Retry-After 777 printed 'at least 120 s'."""
+    read = RestRead[BookTopBatch](
+        failure=f"{MarketRestFault.BANNED.value}: banned",
+        retry_after_ns=777 * NS_PER_S,
+        asked_wait_s=777,
+    )
+    facts = limited_facts(read)
+    text = " ".join("\n".join(render.hold_off_lines(facts)).split())
+    until = utc_datetime_from_ns(facts.created_utc_ns + 777 * NS_PER_S).strftime(TIME_FORMAT)
+    assert f"again before {until} (a wait of 777 s)" in text
+    assert "The exchange asked for a wait of 777 s (its Retry-After)." in text
+    assert "only a minimum" not in text
+
+
+def test_the_notice_prints_the_longest_wait_it_knows_of() -> None:
+    """A ban the pool still holds (a 418 seen by a read of the hub) outlasts the minimum."""
+    no_header = RestRead[BookTopBatch](failure=f"{MarketRestFault.BANNED.value}: banned")
+    text = " ".join(
+        "\n".join(render.hold_off_lines(limited_facts(no_header, ban_remaining_s=500))).split()
+    )
+    assert "(a wait of 500 s)" in text
+    assert "still refuses every request for that long" in text
+    asked_less = RestRead[BookTopBatch](
+        failure=f"{MarketRestFault.BANNED.value}: banned", asked_wait_s=200
+    )
+    facts = limited_facts(asked_less, ban_remaining_s=900)
+    text = " ".join("\n".join(render.hold_off_lines(facts)).split())
+    assert "(a wait of 900 s)" in text  # the pool holds longer than this read was asked to wait
+    assert "The exchange asked for a wait of 200 s (its Retry-After)." in text
+    capped = RestRead[BookTopBatch](
+        failure=f"{MarketRestFault.BANNED.value}: banned", asked_wait_s=BAN_MAXIMUM_S + 1
+    )
+    text = " ".join("\n".join(render.hold_off_lines(limited_facts(capped))).split())
+    assert f"(a wait of {BAN_MAXIMUM_S} s)" in text
 
 
 def test_a_read_that_failed_for_another_reason_is_not_a_wait_notice() -> None:

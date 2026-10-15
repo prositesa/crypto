@@ -818,8 +818,12 @@ DATA_VERIFY_GRACE_MS: Final = int_key(
 )
 DATA_VERIFY_GRACE_THROTTLED_MS: Final = int_key(
     "data.verify_grace_throttled_ms",
-    default=8000,
-    source="Phase 3 decision D12: the same grace for the throttled !bookTicker stream",
+    default=30000,
+    source=(
+        "Phase 3 decision D12: the same grace for the throttled !bookTicker stream; 8000 until "
+        "2026-10-15, raised to twice the longest catch-up of the captures (14.4 s, hardening "
+        "H1-01 and H4-F2)"
+    ),
 )
 DATA_WARN_DEV_BPS: Final = int_key(
     "data.warn_dev_bps",

@@ -48,7 +48,9 @@ from trader_domain.market_ports import MarketRestError, MarketRestFault
 PACKAGE = Path(__file__).resolve().parent
 LINKS = {FSTREAM_PUBLIC, FSTREAM_MARKET, DSTREAM_PUBLIC, DSTREAM_MARKET}
 DATA_LIMIT_BYTES = 330_000
-"""The plan allows about 300 KB of fixtures for a task (G8)."""
+"""The plan allows about 300 KB of fixtures for a task (G8): the files of task T18."""
+HARDENING_FILES = {"throttled_w1.json.gz": 40_000}
+"""Files added by a later task, each with its own bound (the hardening fix H1-01)."""
 LAG_LIMIT_MS = 1_500
 GHOSTS = {
     "AERGOUSDT",
@@ -75,7 +77,12 @@ def test_the_data_is_small_and_described() -> None:
         "exchange_info_dapi.json.gz",
         "klines_btcusdt.json.gz",
     } <= names
-    assert sum(path.stat().st_size for path in files) < DATA_LIMIT_BYTES
+    assert set(HARDENING_FILES) <= names
+    task_files = [path for path in files if path.name not in HARDENING_FILES]
+    assert sum(path.stat().st_size for path in task_files) < DATA_LIMIT_BYTES
+    for path in files:
+        if path.name in HARDENING_FILES:
+            assert path.stat().st_size < HARDENING_FILES[path.name], path.name
     readme = (DATA_DIR / "README.md").read_text(encoding="utf-8")
     for path in files:
         assert path.name == "README.md" or path.name in readme, f"{path.name} is not described"

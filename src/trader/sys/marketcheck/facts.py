@@ -239,16 +239,24 @@ class RestRead[T]:
 
     Exactly one of ``value`` and ``failure`` is set. ``attempted`` is False when the read was not
     sent at all (the exchange had limited this IP address, 429 or 418: nothing more is asked).
+    ``retry_after_ns`` and ``asked_wait_s`` are those of the failure (``MarketRestError``): the wait
+    the budget applied, and the wait the exchange's own ``Retry-After`` asked for, so that the
+    notice of a 429 or a 418 can name the real wait (SAFE-03, hardening finding H6-F2).
     """
 
     value: T | None = None
     failure: str = ""
     attempted: bool = True
+    retry_after_ns: int | None = None
+    asked_wait_s: int | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a read that has both an answer and a failure, or neither."""
+        """Refuse a read that has both an answer and a failure, or neither, or a negative wait."""
         if (self.value is None) == (not self.failure):
             raise ValueError("a read has a value or a failure sentence, not both and not neither")
+        for wait in (self.retry_after_ns, self.asked_wait_s):
+            if wait is not None and (self.value is not None or wait < 0):
+                raise ValueError("a wait belongs to a failed read and is never negative")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -256,9 +264,12 @@ class WatchFacts:
     """The watch set of the run: what was asked for, what the hub took, what it refused.
 
     ``requested`` is the list the user gave (empty: the default reference set was used);
-    ``refused`` are requested symbols the hub did not take, by reason (``unknown``, ``not_trading``,
-    ``over_limit``). ``missing_roles`` and ``ambiguous_roles`` are reference roles the listings did
-    not fill (only meaningful for the default set).
+    ``refused`` are requested symbols the hub did not take, by reason (``unknown``: in neither
+    listing although both were read; ``not_trading``; ``over_limit``). ``unread`` are requested
+    symbols the hub did not know while a listing was NOT read: whether they are listed is not known
+    (M§73: a fact that was not read is never stated; hardening finding H7-F1), so they are not
+    refusals. ``missing_roles`` and ``ambiguous_roles`` are reference roles the listings did not
+    fill (only meaningful for the default set).
     """
 
     requested: tuple[str, ...]
@@ -266,6 +277,7 @@ class WatchFacts:
     unknown: tuple[str, ...] = ()
     not_trading: tuple[str, ...] = ()
     over_limit: tuple[str, ...] = ()
+    unread: tuple[str, ...] = ()
     missing_roles: tuple[str, ...] = ()
     ambiguous_roles: tuple[str, ...] = ()
 

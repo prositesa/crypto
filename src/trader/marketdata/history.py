@@ -113,6 +113,14 @@ THROTTLE_DEFAULT_NS: Final = 30 * NS_PER_S
 BAN_DEFAULT_NS: Final = 120 * NS_PER_S
 """Engineering bound, no document id: reported after a 418 that names no wait."""
 
+POOL_RELIEF_NS: Final = 1 * NS_PER_S
+"""Engineering bound, no document id: how long a page waits before it asks the shared pool again
+when the pool has no room for it beside the reserve of the hub's urgent reads."""
+
+type PoolRoom = Callable[[int], bool]
+"""True when the shared weight pool has room for a request of this weight while keeping the reserve
+of the hub's urgent reads free (hardening finding H6-F1)."""
+
 HISTORY_SETTINGS_KEYS: Final = MappingProxyType(
     {
         "intel.history.min_days": "min_days",
@@ -188,14 +196,23 @@ class WeightPacer:
     window. A request that is heavier than a whole minute is admitted alone, when nothing else is
     in the window. ``refund`` takes a charge back (a request the local budget refused was never
     sent). Not thread safe: one owner, the asyncio loop.
+
+    ``room`` (optional) asks the SHARED pool too: a request whose weight does not fit beside the
+    reserve of the hub's urgent reads waits ``POOL_RELIEF_NS`` and asks again. Without it the pace
+    alone admitted a whole minute at once, and with 25 watched symbols the book snapshots of a
+    reconnect were the reads the pool refused (hardening finding H6-F1).
     """
 
-    def __init__(self, clock: Clock, waiter: Waiter, per_minute: int) -> None:
-        """Create a pacer that admits ``per_minute`` weight a minute."""
+    def __init__(
+        self, clock: Clock, waiter: Waiter, per_minute: int, room: PoolRoom | None = None
+    ) -> None:
+        """Create a pacer that admits ``per_minute`` weight a minute (and asks ``room``)."""
         if type(per_minute) is not int or per_minute < 1:
             raise ValueError("per_minute must be an int of at least 1")
         self._clock = clock
         self._waiter = waiter
+        self._room = room
+        self._pool_waits = 0
         self._limit = per_minute
         self._charges: deque[tuple[int, int, int]] = deque()
         self._used = 0
@@ -213,6 +230,11 @@ class WeightPacer:
         """The most weight the window of one minute ever held."""
         return self._peak
 
+    @property
+    def pool_waits(self) -> int:
+        """How often a request waited because the shared pool had no room beside the reserve."""
+        return self._pool_waits
+
     async def acquire(self, weight: int) -> int:
         """Wait until ``weight`` fits in the minute, charge it, and return the charge's number."""
         if type(weight) is not int or weight < 1:
@@ -220,14 +242,19 @@ class WeightPacer:
         while True:
             now = self._clock.monotonic_ns()
             self._expire(now)
-            if self._used == 0 or self._used + weight <= self._limit:
-                self._sequence += 1
-                self._charges.append((self._sequence, now, weight))
-                self._used += weight
-                self._charged += weight
-                self._peak = max(self._peak, self._used)
-                return self._sequence
-            await self._waiter.wait_until(self._charges[0][1] + WINDOW_NS)
+            if self._used and self._used + weight > self._limit:
+                await self._waiter.wait_until(self._charges[0][1] + WINDOW_NS)
+                continue
+            if self._room is not None and not self._room(weight):
+                self._pool_waits += 1
+                await self._waiter.wait_until(now + POOL_RELIEF_NS)
+                continue
+            self._sequence += 1
+            self._charges.append((self._sequence, now, weight))
+            self._used += weight
+            self._charged += weight
+            self._peak = max(self._peak, self._used)
+            return self._sequence
 
     def refund(self, charge: int) -> None:
         """Take a charge back (nothing was sent). A charge that has left the window is gone."""
@@ -670,13 +697,19 @@ class HistoryBootstrap:
         clock: Clock,
         waiter: Waiter,
         settings: HistorySettings,
+        room: PoolRoom | None = None,
     ) -> None:
-        """Create a bootstrap; nothing is read before ``run``."""
+        """Create a bootstrap; nothing is read before ``run``.
+
+        ``room`` keeps the reserve of the hub's urgent reads free in the shared pool (see
+        ``WeightPacer``); the hub passes it, a command that runs no hub need not.
+        """
         self._rest = rest
         self._store = store
         self._clock = clock
         self._waiter = waiter
         self._settings = settings
+        self._room = room
 
     async def run(
         self,
@@ -691,7 +724,7 @@ class HistoryBootstrap:
         or a 418 stops it, or when it is cancelled (a cancelled run leaves no task behind). The
         report says what was read and what was not.
         """
-        pacer = WeightPacer(self._clock, self._waiter, self._settings.weight_per_min)
+        pacer = WeightPacer(self._clock, self._waiter, self._settings.weight_per_min, self._room)
         jobs = split_plan(plan, venues)
         run = RunState(
             pacer=pacer,

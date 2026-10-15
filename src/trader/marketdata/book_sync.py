@@ -31,12 +31,18 @@ How a book is kept: every depth event goes to the SERVING book; GAP, CROSSED, TH
 its own findings. The hub adds two: the top cross-check (two mismatches with the ``bookTicker``
 stream in a row, module ``topcheck``) and NO PROGRESS (twenty events in a row ignored as old on a
 synced book, or a seeded book that only ever ignores events for ``book.align_deadline_s``: chunk A
-hand-off H2-F3). The serving book is withdrawn (DESYNC) and rebuilt after the wait the policy gives.
-A rebuild is a second book, the BUILD, fed with the same events; when it is usable it REPLACES the
-serving book at once. The same mechanism refreshes a healthy book PROACTIVELY (hand-off H2-F1): the
-known depth range of a book erodes with price drift, and when a censored side holds fewer than
-twice ``book.min_levels`` levels the hub builds a new one before the side turns THIN (counted, at
-most once a minute per book).
+hand-off H2-F3). Two more guard the case where NO event reaches the book at all (hardening finding
+H2-1: a diff depth frame the decoder refused left the book SYNCED and wrong until the next event, 46
+s on a healthy quiet stream, or forever when every frame was refused): DEPTH_LOST (the ingest path
+names the stream of a frame it could not decode, ``on_malformed``) and TICKER_AHEAD (a real-time
+``bookTicker`` row of the same connection carried an update id beyond the book's, and the connection
+went on delivering for longer than ``data.verify_grace_ms`` without the book reaching it; LIVE
+2026-10-10 the depth batch follows its ticker by at most 501 ms). The serving book is withdrawn
+(DESYNC) and rebuilt after the wait the policy gives. A rebuild is a second book, the BUILD, fed
+with the same events; when it is usable it REPLACES the serving book at once. The same mechanism
+refreshes a healthy book PROACTIVELY (hand-off H2-F1): the known depth range of a book erodes with
+price drift, and when a censored side holds fewer than twice ``book.min_levels`` levels the hub
+builds a new one before the side turns THIN (counted, at most once a minute per book).
 
 Generations: a connection is a generation of its link (the supervisor numbers them). The books of
 the ACTIVE generation are the ones the store shows. A rotation builds a STANDBY generation in
@@ -49,6 +55,7 @@ Not thread safe: one owner, the asyncio loop of the hub. The clock is read only 
 injected ``Clock`` (and the receipt stamps of the frames).
 """
 
+from collections import deque
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
@@ -125,6 +132,10 @@ REFUSAL_DEFAULT_WAIT_NS: Final = 30 * NS_PER_S
 """Engineering bound, no document id: the wait after a 429, a 418 or a budget refusal that carries
 no ``Retry-After`` (the same default the connection links use)."""
 
+MAX_AHEAD_TICKERS: Final = 4096
+"""Engineering bound, no document id: real-time ``bookTicker`` ids kept per book while they are
+ahead of it (the OLDEST is the one that matters; a full list takes no newer one). LIVE 2026-10-10
+BTCUSDT sent up to 3,834 rows in one second, and a depth batch follows within 0.5 s."""
 MAX_CONSECUTIVE_IGNORED: Final = 20
 """Engineering bound, no document id (hand-off H2-F3): events in a row ignored as old on a SYNCED
 book before it is called stuck. A duplicate is rare; twenty in a row (about 2 s at 100 ms) means the
@@ -180,6 +191,10 @@ class SyncReason(StrEnum):
     """Snapshots kept coming back older than the buffered events, or the deadline passed."""
     REST_AHEAD = "REST_AHEAD"
     """A REST proof is newer than the book (the reconciler, task T13)."""
+    DEPTH_LOST = "DEPTH_LOST"
+    """A frame of the book's diff depth stream could not be decoded: an event is lost (H2-1)."""
+    TICKER_AHEAD = "TICKER_AHEAD"
+    """A real-time ``bookTicker`` row stayed ahead of the book past the grace (H2-1)."""
     REQUESTED = "REQUESTED"
     """Somebody outside asked for a resync."""
 
@@ -342,6 +357,7 @@ class SyncCounters:
     generations_discarded: int = 0
     attach_refused: int = 0
     books_restarted: int = 0
+    depth_frames_lost: int = 0
 
     def copy(self) -> "SyncCounters":
         """An independent copy (changing it changes nothing in the synchroniser)."""
@@ -399,16 +415,31 @@ class _Build:
 class _Generation:
     """The books of one connection (a generation of a link)."""
 
-    __slots__ = ("created_ns", "entries", "fault_reported", "link", "live", "number", "standby")
+    __slots__ = (
+        "created_ns",
+        "entries",
+        "fault_reported",
+        "last_frame_ns",
+        "link",
+        "live",
+        "number",
+        "standby",
+    )
 
     def __init__(self, link: str, number: int, *, standby: bool, created_ns: int) -> None:
-        """Create the generation ``number`` of ``link``; it holds no book until entries are made."""
+        """Create the generation ``number`` of ``link``; it holds no book until entries are made.
+
+        ``last_frame_ns`` is the receipt stamp of the newest depth or ``bookTicker`` frame of the
+        connection (its canary included): a ticker ahead of a book is judged against the frames the
+        connection went on to deliver, never against a clock that a stalled loop moved on.
+        """
         self.link = link
         self.number = number
         self.standby = standby
         self.live = False
         self.created_ns = created_ns
         self.fault_reported = False
+        self.last_frame_ns = created_ns
         self.entries: dict[str, _Entry] = {}
 
 
@@ -416,6 +447,7 @@ class _Entry:
     """One symbol's book in one generation: what serves, what is being built, what is pending."""
 
     __slots__ = (
+        "ahead",
         "build",
         "generation",
         "ignored_streak",
@@ -448,6 +480,9 @@ class _Entry:
         self.last_refresh_ns: int | None = None
         self.seeded_since_ns: int | None = None
         self.seeded_ignored = 0
+        self.ahead: deque[tuple[int, int]] = deque()
+        """``(update id, receipt)`` of the real-time tickers ahead of the serving book, oldest
+        first."""
 
     def reported(self) -> LocalOrderBook | None:
         """The book whose state is the state of this symbol: the serving one, else the build."""
@@ -472,13 +507,21 @@ class BookSynchroniser:
         policy: QualityPolicy,
         *,
         fault_sink: LinkFaultSink | None = None,
+        depth_stream_of: Callable[[str], str] | None = None,
     ) -> None:
-        """Create a synchroniser with no targets; it does nothing until ``set_targets``."""
+        """Create a synchroniser with no targets; it does nothing until ``set_targets``.
+
+        ``depth_stream_of`` names the diff depth stream of a symbol (the catalog of the hub, at the
+        configured speed) so that ``on_malformed`` can tell which book lost an event; without it
+        only the ticker guard sees a lost event.
+        """
         self._clock = clock
         self._store = store
         self._settings = settings
         self._policy = policy
         self._fault_sink = fault_sink
+        self._depth_stream_of = depth_stream_of
+        self._depth_symbols: dict[str, str] = {}
         self._resync = ResyncPolicy(
             ResyncSettings(
                 max_per_hour=settings.book_max_resyncs_per_hour,
@@ -540,12 +583,26 @@ class BookSynchroniser:
         self._by_link = {}
         for item in wanted:
             self._by_link.setdefault(item.link, {})[item.symbol] = item
+        self._depth_symbols = self._depth_names(wanted)
         now = self._clock.monotonic_ns()
         for symbol in added:
             item = fresh[symbol]
             for generation in self._generations_of(item.link):
                 self._make_entry(generation, item, now)
         return TargetsApplied(added=tuple(added), removed=tuple(removed))
+
+    def _depth_names(self, targets: Sequence[BookTarget]) -> dict[str, str]:
+        """The diff depth stream name of every target, to the symbol (empty without a namer)."""
+        namer = self._depth_stream_of
+        if namer is None:
+            return {}
+        names: dict[str, str] = {}
+        for item in targets:
+            try:
+                names[namer(item.symbol)] = item.symbol
+            except ValueError:  # a name no stream can carry: the ticker guard still watches it
+                continue
+        return names
 
     def _remove_symbol(self, symbol: str) -> None:
         for generation in self._generations.values():
@@ -726,6 +783,7 @@ class BookSynchroniser:
             return
         entry.build = None
         entry.serving = build.book
+        entry.ahead.clear()
         entry.topcheck = TopCrossCheck(self._grace_ns)
         entry.verified_ns = now
         entry.ignored_streak = 0
@@ -825,6 +883,7 @@ class BookSynchroniser:
         if serving.is_usable:
             serving.mark_desync(f"withdrawn: {reason.value}")
         entry.topcheck = None
+        entry.ahead.clear()
         self._count_desync(reason)
         self._refresh_store(entry)
         self._schedule_rebuild(entry, reason, now)
@@ -845,6 +904,7 @@ class BookSynchroniser:
             if generation is None:
                 counters.depth_stale_generation += 1
                 return
+        generation.last_frame_ns = max(generation.last_frame_ns, now)
         delta = event.delta
         entry = generation.entries.get(delta.symbol)
         if entry is None:
@@ -872,6 +932,7 @@ class BookSynchroniser:
             counters.events_applied += 1
             entry.ignored_streak = 0
             entry.seeded_since_ns = None
+            _settle_ahead(entry.ahead, serving.last_update_id)
             top = serving.top()
             if entry.topcheck is not None and top is not None:
                 entry.topcheck.record_book(delta.last_id, top, now)
@@ -939,21 +1000,27 @@ class BookSynchroniser:
         """One ``bookTicker`` row: it checks the top of the book at the same update id.
 
         This is the ``BookTopSink`` of the ingest path. Rows of the throttled all-symbol stream
-        prove nothing about ordering and are ignored; so are rows of a connection that has no book
-        for the symbol.
+        prove nothing about ordering and are ignored (they only show that the connection
+        delivers); so are rows of a connection that has no book for the symbol. A real-time row
+        whose update id is beyond the book's is remembered until the book reaches it (the ticker
+        guard of ``_watch_serving``).
         """
-        if event.stream in source.throttled:
-            return
         generation = self._generations.get((source.name, source.generation))
         if generation is None:
             return
+        now = receipt.mono_ns
+        generation.last_frame_ns = max(generation.last_frame_ns, now)
+        if event.stream in source.throttled:
+            return
         entry = generation.entries.get(event.top.symbol)
-        if entry is None or entry.topcheck is None:
+        if entry is None:
             return
         tag = event.top.venue_tag
         if tag is not None and tag != _VENUE_TAGS[entry.target.venue]:
             return
-        now = receipt.mono_ns
+        _note_ahead(entry, event.top.update_id, now)
+        if entry.topcheck is None:
+            return
         results = entry.topcheck.record_ticker(event.top, now)
         if not results:
             return
@@ -1037,6 +1104,10 @@ class BookSynchroniser:
     def _watch_serving(self, entry: _Entry, now: int) -> None:
         serving = entry.serving
         if serving is None or not serving.is_usable:
+            return
+        ahead = entry.ahead
+        if ahead and entry.generation.last_frame_ns - ahead[0][1] > self._grace_ns:
+            self._pull_book(entry, SyncReason.TICKER_AHEAD, now)
             return
         if (
             serving.state is BookState.SEEDED
@@ -1159,6 +1230,27 @@ class BookSynchroniser:
         del kind  # the same repair for both: the book is no longer known to be right
         self.demand_resync(symbol, SyncReason.INVALID)
 
+    def on_malformed(self, stream: str, receipt: Receipt, source: IngestSource) -> None:
+        """A frame of ``stream`` on a connection could not be decoded (the ``MalformedSink``).
+
+        When it is the diff depth stream of a book of that connection, an event of the book is
+        LOST: the serving book is withdrawn (DEPTH_LOST) and rebuilt like any other book the chain
+        no longer proves (hardening finding H2-1). Other streams change nothing here.
+        """
+        symbol = self._depth_symbols.get(stream)
+        if symbol is None:
+            return
+        generation = self._generations.get((source.name, source.generation))
+        if generation is None:
+            return
+        entry = generation.entries.get(symbol)
+        if entry is None:
+            return
+        self._counters.depth_frames_lost += 1
+        serving = entry.serving
+        if serving is not None and serving.is_usable:
+            self._pull_book(entry, SyncReason.DEPTH_LOST, receipt.mono_ns)
+
     def demand_resync(self, symbol: str, reason: SyncReason) -> bool:
         """Withdraw and rebuild the book of ``symbol`` (the reconciler found it behind, task T13).
 
@@ -1275,6 +1367,27 @@ class BookSynchroniser:
             book = None if entry is None else entry.reported()
             found[symbol] = BookState.EMPTY if book is None else book.state
         return found
+
+
+def _note_ahead(entry: _Entry, update_id: int, now: int) -> None:
+    """Remember a real-time ticker whose update id the serving book has not reached yet."""
+    serving = entry.serving
+    if serving is None or not serving.is_usable:
+        return
+    book_id = serving.last_update_id
+    ahead = entry.ahead
+    if book_id is None or update_id <= book_id or (ahead and update_id <= ahead[-1][0]):
+        return
+    if len(ahead) < MAX_AHEAD_TICKERS:
+        ahead.append((update_id, now))
+
+
+def _settle_ahead(ahead: deque[tuple[int, int]], book_id: int | None) -> None:
+    """Forget the tickers the book has now reached."""
+    if book_id is None:
+        return
+    while ahead and ahead[0][0] <= book_id:
+        ahead.popleft()
 
 
 def _anomaly_text(book: LocalOrderBook) -> str | None:

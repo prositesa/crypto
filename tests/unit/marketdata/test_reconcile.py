@@ -33,15 +33,19 @@ from trader.marketdata.book_sync import SyncReason
 from trader.marketdata.loopmon import LagMonitor
 from trader.marketdata.reconcile import (
     BAN_DEFAULT_WAIT_NS,
+    EARLY_PROOF_SPACING_NS,
+    EARLY_PROOF_WAIT_NS,
     FAILURE_RETRY_NS,
     FOLLOW_UP_SLACK_NS,
     RECOVERY_WINDOW_NS,
+    ROWS_PER_SYMBOL,
     THROTTLE_DEFAULT_WAIT_NS,
     ProofLedger,
     Reconciler,
     ReconcileSettings,
     RestRow,
     Standing,
+    rows_for,
     same_top,
     standing_of,
 )
@@ -377,7 +381,7 @@ def test_the_settings_follow_the_policy() -> None:
     assert settings.interval_ns == 60 * S
     assert settings.max_age_ns == 180 * S
     assert settings.grace_ns == 2 * S
-    assert settings.grace_throttled_ns == 8 * S
+    assert settings.grace_throttled_ns == 30 * S
     assert settings.max_recoveries_per_hour == 6
 
 
@@ -458,7 +462,7 @@ def test_a_symbol_without_a_top_is_seeded_from_its_row_and_a_symbol_with_one_is_
     assert snapshot.top is not None
     assert snapshot.top.source is DataSource.REST
     assert snapshot.top_received_mono_ns is not None
-    assert not snapshot.top_throttled
+    assert snapshot.top_throttled  # not watched: only the throttled !bookTicker will feed it
     assert rig.top_id(SYMBOL) == 5_000  # the stream top stays
     seeded = len([r for r in rig.world.rest.records(USD) if r.is_trading]) - 1
     assert rig.reconciler.counters.seeded == seeded
@@ -533,9 +537,9 @@ def test_a_throttled_stream_gets_the_longer_grace() -> None:
         await behind(rig, source_class=SourceClass.THROTTLED)
 
     run_async(main())
-    rig.at(8.9)
+    rig.at(30.9)
     assert rig.reconciler.follow_up(rig.now) == 0  # 2 s would have been enough for a real-time one
-    rig.at(9)
+    rig.at(31)  # 30 s of grace (the captured catch-up took up to 14.4 s) and 1 s of slack
     assert rig.reconciler.follow_up(rig.now) == 1
     assert rig.top_id(SYMBOL) == 900
 
@@ -748,6 +752,7 @@ def test_ten_rows_that_are_behind_are_all_followed_up() -> None:
 def test_the_recovery_allowance_is_per_hour_and_not_per_six_minutes() -> None:
     """Review B-13 (T13-24): a recovery 361 s after the second is refused, an hour later allowed."""
     rig = make_rig(max_recoveries=2)
+    rig.books.targets.add(SYMBOL)  # watched: its reseeded top stays real-time (grace 2 s)
 
     async def one_gap(rest_id: int) -> None:
         rig.world.rest.set_top(SYMBOL, rest_id)
@@ -808,6 +813,7 @@ def test_a_row_with_the_id_of_the_book_verifies_the_book_of_a_quiet_symbol() -> 
 
 def test_the_recoveries_of_a_symbol_are_limited_per_hour_and_the_hour_slides() -> None:
     rig = make_rig(max_recoveries=2)
+    rig.books.targets.add(SYMBOL)  # watched: its reseeded top stays real-time (grace 2 s)
 
     async def one_gap(rest_id: int) -> None:
         rig.world.rest.set_top(SYMBOL, rest_id)
@@ -1076,3 +1082,201 @@ def test_a_failed_read_after_an_invalidation_is_a_failure_and_not_a_stale_batch(
     assert run_async(main()) is False
     assert rig.reconciler.counters.stale_epoch_batches == 0
     assert rig.reconciler.counters.passes_failed == 1
+
+
+# --- the class of a seeded top, early proofs, rows past a newer one (hardening H1-01, H4-F1/F2) --
+
+
+def test_a_watched_symbol_is_seeded_real_time_and_any_other_throttled() -> None:
+    """Hardening finding H4-F2: a REST row stored as REALTIME gave a !bookTicker-only symbol the
+    2 s grace (and a false GAP when the throttled stream caught up after 3 s)."""
+    rig = make_rig()
+    rig.books.targets.add(SYMBOL)
+
+    async def main() -> None:
+        await rig.read(USD)
+
+    run_async(main())
+    watched, other = rig.store.snapshot(SYMBOL), rig.store.snapshot(OTHER)
+    assert watched is not None
+    assert other is not None
+    assert watched.top is not None
+    assert other.top is not None
+    assert (watched.top_throttled, other.top_throttled) == (False, True)
+
+
+def test_a_reseeded_top_takes_the_class_of_the_stream_that_feeds_the_symbol() -> None:
+    rig = make_rig()
+
+    async def main() -> None:
+        await behind(rig, source_class=SourceClass.REALTIME)  # a top stored real-time, not watched
+
+    run_async(main())
+    rig.at(3)
+    assert rig.reconciler.follow_up(rig.now) == 1
+    snapshot = rig.store.snapshot(SYMBOL)
+    assert snapshot is not None
+    assert snapshot.top_throttled  # reseeded as THROTTLED: the next row gets the 30 s grace
+
+
+def test_rows_enough_for_the_longer_grace_are_kept() -> None:
+    settings = ReconcileSettings.from_policy(make_policy(), 6)
+    assert rows_for(settings) == 5  # 30 s of grace, a read every 10 s: one row past the grace
+    assert rows_for(replace(settings, grace_throttled_ns=8 * S)) == 3  # one spacing and a spare
+    assert rows_for(replace(settings, grace_throttled_ns=S, grace_ns=S)) == 3
+    assert rows_for(replace(settings, grace_throttled_ns=31 * S)) == 6
+    assert rows_for(settings) >= ROWS_PER_SYMBOL
+
+
+def test_a_due_row_is_judged_while_a_newer_one_is_still_inside_its_grace() -> None:
+    """With early proofs every 10 s and a 30 s throttled grace the newest row is never past its
+    grace; judging only the newest would never repair a throttled stream that is really behind."""
+    rig = make_rig()
+
+    first: list[int] = []
+
+    async def main() -> None:
+        await behind(rig, rest_id=900, source_class=SourceClass.THROTTLED)
+        first.append(rig.answered_at)
+        for _ in range(3):  # early proofs every 10 s: three newer rows, all still 900
+            rig.advance(9)
+            await rig.read(USD)
+
+    run_async(main())
+    rig.world.clock.advance_ns(first[0] + 31 * S - rig.now)  # the first row's look is due
+    graced = [
+        proof
+        for proof in rig.reconciler.proofs(SYMBOL)
+        if rig.now - proof.verified_at_mono_ns >= 30 * S
+    ]
+    assert graced  # the model still holds a row past the throttled grace (rows_for keeps it)
+    assert rig.reconciler.follow_up(rig.now) == 1
+    assert rig.reconciler.counters.gaps == 1
+    assert rig.top_id(SYMBOL) == 900
+
+
+def test_an_early_proof_is_read_at_once_or_ten_seconds_after_the_last_read() -> None:
+    """Hardening finding H4-F1 (decision D10): a silent real-time top asks for a proof."""
+    rig = make_rig()
+    assert rig.reconciler.ask_proof(USD, rig.now)  # never read: due at once
+    assert rig.reconciler.next_pass_mono_ns(USD) <= rig.now
+
+    async def main() -> None:
+        await rig.read(USD)
+
+    run_async(main())
+    assert rig.reconciler.next_pass_mono_ns(USD) == rig.answered_at + 60 * S
+    rig.at(2)
+    started = rig.answered_at - round(0.1 * S)  # the read began a round trip before its answer
+    assert rig.reconciler.ask_proof(USD, rig.now)
+    due = rig.reconciler.next_pass_mono_ns(USD)
+    assert started + EARLY_PROOF_SPACING_NS - S <= due <= started + EARLY_PROOF_SPACING_NS
+    rig.at(2 + EARLY_PROOF_WAIT_NS / S)
+    assert rig.reconciler.ask_proof(USD, rig.now)  # still on its way, at the very bound
+    rig.advance(0.001)
+    assert not rig.reconciler.ask_proof(USD, rig.now)  # overdue: the silence is STALE after all
+    counters = rig.reconciler.counters
+    assert (counters.early_proofs_asked, counters.early_proofs_refused) == (2, 0)
+
+
+def test_a_read_that_began_after_the_ask_answers_it() -> None:
+    rig = make_rig()
+
+    async def main() -> None:
+        assert rig.reconciler.ask_proof(USD, rig.now)
+        await rig.read(USD)
+        assert rig.reconciler.ask_proof(USD, rig.now)  # a new ask: the old one was answered
+        assert rig.reconciler.counters.early_proofs_asked == 2
+
+    run_async(main())
+
+
+def test_a_read_that_was_already_under_way_does_not_answer_a_later_ask() -> None:
+    """The ask stays on its way until a read that BEGAN after it ends: the rows of a read sent
+    before the silence was found were not asked for it (and the next read is the one due)."""
+    rig = make_rig()
+
+    async def main() -> None:
+        await rig.read(USD)
+        rig.advance(EARLY_PROOF_SPACING_NS / S)  # the next early read may come at once
+        under_way = asyncio.ensure_future(rig.reconciler.reconcile_once(USD))
+        await rig.world.driver.seconds(0.05)  # half the round trip of 0.1 s: the read is out
+        asked_at = rig.now
+        assert rig.reconciler.ask_proof(USD, asked_at)
+        await rig.world.driver.seconds(0.1)
+        assert await under_way
+        assert rig.reconciler.ask_proof(USD, rig.now)  # the same ask, still on its way
+        assert rig.reconciler.counters.early_proofs_asked == 1
+        # and the read that answers it is not pushed back to the regular interval
+        assert rig.reconciler.next_pass_mono_ns(USD) <= asked_at + EARLY_PROOF_SPACING_NS
+
+    run_async(main())
+
+
+def test_an_ask_made_while_a_read_was_out_ends_when_that_read_fails() -> None:
+    """Fail closed: no early proof comes from a host whose read just failed."""
+    rig = make_rig()
+    rig.world.rest.failures["book_tickers"] = [error(MarketRestFault.TIMEOUT)]
+
+    async def main() -> None:
+        under_way = asyncio.ensure_future(rig.reconciler.reconcile_once(USD))
+        await rig.world.driver.seconds(0.05)
+        assert rig.reconciler.ask_proof(USD, rig.now)
+        await rig.world.driver.seconds(0.1)
+        assert not await under_way
+        assert not rig.reconciler.ask_proof(USD, rig.now)
+
+    run_async(main())
+    assert rig.reconciler.counters.early_proofs_refused == 1
+
+
+def test_no_early_proof_after_a_failed_read_or_inside_a_rate_limit_wait() -> None:
+    """A REST outage must not keep a silence FRESH by asking again and again: fail closed."""
+    rig = make_rig()
+    rig.world.rest.failures["book_tickers"] = [
+        error(MarketRestFault.TIMEOUT),
+        error(MarketRestFault.THROTTLED, 45),
+    ]
+
+    async def main() -> None:
+        assert rig.reconciler.ask_proof(USD, rig.now)
+        assert not await rig.read(USD)
+        assert not rig.reconciler.ask_proof(USD, rig.now)  # the last read failed
+        rig.advance(10)
+        assert not await rig.read(USD)  # 429 with a wait of 45 s
+        assert not rig.reconciler.ask_proof(USD, rig.now)
+        assert not rig.reconciler.ask_proof(COIN, rig.now)  # one pool: both hosts wait
+        rig.advance(45)
+        assert await rig.read(USD)
+        assert rig.reconciler.ask_proof(USD, rig.now)  # a success opens it again
+
+    run_async(main())
+    assert rig.reconciler.counters.early_proofs_refused == 3
+
+
+def test_no_early_proof_for_a_host_without_a_listing() -> None:
+    rig = make_rig()
+    empty = Reconciler(
+        rig.world.rest,
+        rig.world.clock,
+        rig.world.waiter,
+        rig.store,
+        _NoListings(),
+        rig.books,
+        ReconcileSettings.from_policy(make_policy(), 6),
+    )
+    assert not empty.ask_proof(USD, rig.now)
+    assert empty.counters.early_proofs_refused == 1
+
+
+class _NoListings:
+    """A ``ListingSource`` that has read nothing yet."""
+
+    def listing(self, venue: ContractVenue) -> None:
+        del venue
+
+    def record(self, symbol: str) -> None:
+        del symbol
+
+    def fetched_mono_ns(self, venue: ContractVenue) -> None:
+        del venue

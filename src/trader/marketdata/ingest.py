@@ -9,7 +9,9 @@ frame look fresh), a depth diff goes to the depth sink of the order books (task 
 event goes on to the book top sink (the top cross-check of the order books, task T12) after the
 store has seen it, and a control reply is handed back to the connection, which owns the ledger of
 its requests. A frame the decoder
-does not understand is counted and one of three samples is kept; nothing is skipped silently.
+does not understand is counted and one of three samples is kept; nothing is skipped silently. When
+such a frame names its stream, the malformed sink is told (hardening finding H2-1: a refused diff
+depth frame is a LOST event, and the book of that stream must not go on as if nothing happened).
 
 Owner document: MARKET_INTELLIGENCE.md section 3 (the data flow) and section 11 (MD-01, MD-02, MD-10
     and MD-11: the canary frames, ghost rows, the throttled book top); the Phase 3 design of
@@ -133,6 +135,10 @@ it. ``kind`` is ``depth`` or ``book_top``. It must not raise; if it does, that i
 SINK_KIND_DEPTH = "depth"
 SINK_KIND_BOOK_TOP = "book_top"
 
+type MalformedSink = Callable[[str, Receipt, IngestSource], None]
+"""Told the stream name of a frame that names its stream but could not be decoded (the order books
+withdraw the book whose diff depth stream it was). An exception it raises is counted, never more."""
+
 type BookTopSink = Callable[[BookTopEvent, Receipt, IngestSource], None]
 """Where a book top event goes after the store has seen it (the top cross-check of task T12). The
 sink gets EVERY ``bookTicker`` event, the throttled rows of ``!bookTicker`` too, and decides which
@@ -149,6 +155,7 @@ class FrameIngest:
         depth_sink: DepthSink | None = None,
         book_top_sink: BookTopSink | None = None,
         sink_failure: SinkFailureHook | None = None,
+        malformed_sink: MalformedSink | None = None,
     ) -> None:
         """Create the ingest path over a decoder and a store; the sinks may be set later."""
         self._decoder = decoder
@@ -156,6 +163,7 @@ class FrameIngest:
         self._depth_sink = depth_sink
         self._book_top_sink = book_top_sink
         self._sink_failure = sink_failure
+        self._malformed_sink = malformed_sink
 
     def set_depth_sink(self, sink: DepthSink | None) -> None:
         """Choose where diff depth events go; None: nowhere (they are counted as unhandled)."""
@@ -168,6 +176,10 @@ class FrameIngest:
     def set_sink_failure_hook(self, hook: SinkFailureHook | None) -> None:
         """Choose who is told when a sink raised; None: nobody (the error is still counted)."""
         self._sink_failure = hook
+
+    def set_malformed_sink(self, sink: MalformedSink | None) -> None:
+        """Choose who is told the stream of an undecodable frame; None: nobody (still counted)."""
+        self._malformed_sink = sink
 
     def handle(self, frame: StreamFrame, source: IngestSource) -> Handled:
         """Count, decode and dispatch one frame; return what it was (never raises on bad input)."""
@@ -205,6 +217,7 @@ class FrameIngest:
             case MalformedFrame():
                 counters.malformed += 1
                 self._store.note_malformed(decoded.reason, decoded.sample)
+                self._malformed(decoded, frame, source)
                 handled = Handled(FrameKind.MALFORMED)
             case _:
                 assert_never(decoded)
@@ -240,6 +253,16 @@ class FrameIngest:
                 SINK_KIND_DEPTH, event.delta.symbol, source, lambda: sink(event, receipt, source)
             )
         return _data(FrameKind.DEPTH, event.stream, source)
+
+    def _malformed(self, decoded: MalformedFrame, frame: StreamFrame, source: IngestSource) -> None:
+        """Tell the malformed sink the stream of a frame that names one; a bug there is counted."""
+        sink, stream = self._malformed_sink, decoded.stream
+        if sink is None or stream is None:
+            return
+        try:
+            sink(stream, Receipt.from_frame(frame), source)
+        except Exception:  # noqa: BLE001 - the reader must live on; counted like any sink bug
+            source.counters.sink_errors += 1
 
     def _call_sink(
         self, kind: str, symbol: str, source: IngestSource, call: Callable[[], None]

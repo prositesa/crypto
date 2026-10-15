@@ -668,6 +668,64 @@ def test_a_replacement_watch_does_not_touch_the_state_of_the_link() -> None:
     assert link.phase is LinkPhase.LIVE
 
 
+@pytest.mark.parametrize(
+    ("kind", "status", "retry_after_s", "delay_ns", "flag", "report", "ban"),
+    [
+        (LinkFailureKind.BANNED, 418, 7200, 7200 * S, HealthFlag.RATE_LIMITED, 418, True),
+        (
+            LinkFailureKind.BANNED,
+            418,
+            None,
+            BAN_DEFAULT_WAIT_NS,
+            HealthFlag.RATE_LIMITED,
+            418,
+            True,
+        ),
+        (LinkFailureKind.THROTTLED, 429, 300, 300 * S, HealthFlag.RATE_LIMITED, 429, False),
+        (
+            LinkFailureKind.REFUSED,
+            403,
+            None,
+            HARD_FAULT_WAIT_NS,
+            HealthFlag.HANDSHAKE_REFUSED,
+            None,
+            False,
+        ),
+        (LinkFailureKind.TLS, None, None, HARD_FAULT_WAIT_NS, HealthFlag.TLS_FAILED, None, False),
+        (LinkFailureKind.TIMEOUT, None, None, 0, None, None, False),
+    ],
+)
+def test_a_failed_replacement_is_judged_but_counts_nothing(
+    kind: LinkFailureKind,
+    status: int | None,
+    retry_after_s: int | None,
+    delay_ns: int,
+    flag: HealthFlag | None,
+    report: int | None,
+    ban: bool,
+) -> None:
+    """Hardening finding H3-F1: the failure of a rotation's replacement used to be dropped. It is
+    judged like ``fail`` (the wait, the flag, the report, the ban of every host) without counting a
+    reconnect, without touching the backoff and without leaving LIVE: the old connection serves."""
+    link, _ = policy(jitter=1.0)
+    old = link.begin_attempt(T0)
+    old.connected()
+    link.listed(T0)
+    link.replacement(T0 + HOUR_NS)
+    decision = link.replacement_failed(
+        failure(kind, http_status=status, retry_after_s=retry_after_s)
+    )
+    assert decision.delay_ns == delay_ns
+    assert (decision.flag, decision.report_status, decision.ban_all_hosts) == (flag, report, ban)
+    assert decision.report_retry_after_s == (retry_after_s if report is not None else None)
+    assert link.flags == (frozenset() if flag is None else {flag})
+    assert (link.phase, link.failures, link.active) == (LinkPhase.LIVE, 0, old)
+    assert link.reconnect_times(T0 + 2 * HOUR_NS) == ()
+    assert link.last_failure is None
+    link.begin_attempt(T0 + 2 * HOUR_NS)  # the backoff was not touched: the first wait is 1 s
+    assert link.fail(T0 + 2 * HOUR_NS, failure()).delay_ns == 1 * S
+
+
 def test_the_unplanned_reconnects_of_the_last_hour_are_listed() -> None:
     link, _ = policy()
     for index in range(3):

@@ -361,26 +361,75 @@ def test_the_proof_lifetime_is_the_policys() -> None:
     assert quiet.state is QUIET
 
 
-@pytest.mark.parametrize(
-    ("age_ns", "throttled", "state"),
-    [
-        (1999 * MS, False, STALE),  # the grace has not elapsed: the proof is not read yet
-        (2000 * MS, False, QUIET),
-        (3000 * MS, False, QUIET),
-        (3000 * MS, True, STALE),  # throttled: 3 s is inside the 8 s grace
-        (7999 * MS, True, STALE),
-        (8000 * MS, True, QUIET),
-    ],
-)
-def test_a_proof_is_read_only_after_the_grace_of_its_stream(
-    age_ns: int, throttled: bool, state: DataState
+@pytest.mark.parametrize("throttled", [False, True])
+@pytest.mark.parametrize("age_ns", [0, 1999 * MS, 2000 * MS, 7999 * MS, 29_999 * MS, 30_000 * MS])
+def test_a_proof_that_is_not_ahead_covers_a_silence_at_once_whatever_its_grace(
+    age_ns: int, throttled: bool
 ) -> None:
+    """Hardening finding H1-01: the grace of D12 waits for a stream that may lag a REST row that is
+    AHEAD; a row that is not ahead has nothing to wait for. Waiting for the 30 s throttled grace
+    would have opened a STALE window on every quiet throttled symbol."""
     result = judge(
         last_change_mono_ns=NOW - 60 * S,
         throttled=throttled,
         proofs=(proof(verified_at_mono_ns=NOW - age_ns),),
     )
-    assert result.state is state
+    assert result.state is QUIET
+    assert result.number("cover_age_ms") == age_ns // MS
+
+
+def test_the_cover_shown_is_the_newest_proof_that_covers_the_silence() -> None:
+    """Of several proofs taken during the silence the evidence names the youngest that covers it;
+    a younger one that does not cover it (ahead, inside its grace) is passed over."""
+    proofs = (
+        proof(verified_at_mono_ns=NOW - 40 * S),
+        proof(verified_at_mono_ns=NOW - 25 * S),
+        proof(verified_at_mono_ns=NOW - 1 * S, rest_update_id=1001),
+    )
+    result = judge(last_change_mono_ns=NOW - 60 * S, proofs=proofs)
+    assert result.state is QUIET
+    assert result.number("cover_age_ms") == 25_000
+
+
+@pytest.mark.parametrize(("rest_update_id", "top_matches"), [(1001, True), (1000, False)])
+def test_a_proof_inside_its_grace_that_is_ahead_or_differs_neither_covers_nor_faults(
+    rest_update_id: int, top_matches: bool
+) -> None:
+    young = proof(
+        verified_at_mono_ns=NOW - 1999 * MS,
+        rest_update_id=rest_update_id,
+        top_matches=top_matches,
+    )
+    result = judge(last_change_mono_ns=NOW - 60 * S, proofs=(young,))
+    assert (result.state, result.reasons) == (STALE, (Reason.UNVERIFIED_SILENCE,))
+
+
+def test_an_early_proof_on_its_way_keeps_a_silence_fresh_and_nothing_else() -> None:
+    """Hardening finding H4-F1: a silence beyond the limit asks for a proof (decision D10);
+    while it is on its way the top stays FRESH (with the evidence), never QUIET, and a fault still
+    wins."""
+    silent = {"last_change_mono_ns": NOW - 60 * S}
+    waiting = judge(proof_pending=True, **silent)
+    assert (waiting.state, waiting.reasons) == (FRESH, ())
+    assert waiting.status is VerdictStatus.PASS
+    assert waiting.number("proof_pending") == 1
+    assert judge(**silent).state is STALE  # nothing on its way: fail closed
+    young_ahead = proof(verified_at_mono_ns=NOW - 1999 * MS, rest_update_id=1001)
+    assert judge(proof_pending=True, proofs=(young_ahead,), **silent).state is FRESH
+    graced_ahead = proof(verified_at_mono_ns=NOW - 2 * S, rest_update_id=1001)
+    gap = judge(proof_pending=True, proofs=(graced_ahead,), **silent)
+    assert (gap.state, gap.reasons) == (GAP, (Reason.REST_AHEAD,))
+    covered = judge(proof_pending=True, proofs=(proof(verified_at_mono_ns=NOW - S),), **silent)
+    assert covered.state is QUIET
+    unproven = judge(proof_pending=True, connection=DataState.UNKNOWN, **silent)
+    assert unproven.state is DataState.UNKNOWN  # a pending proof never lifts a dependency
+    within = judge(proof_pending=True, last_change_mono_ns=NOW - S)
+    assert within.number("proof_pending") is None  # inside the limit it is not consulted
+
+
+def test_proof_pending_is_a_bool() -> None:
+    with pytest.raises(TypeError, match="proof_pending"):
+        top_facts(proof_pending=1)
 
 
 @pytest.mark.parametrize(
@@ -388,9 +437,10 @@ def test_a_proof_is_read_only_after_the_grace_of_its_stream(
     [
         (1999 * MS, False, FRESH),  # REST newer than local, but inside the grace: no gap yet
         (2000 * MS, False, GAP),
-        (3000 * MS, True, FRESH),  # throttled streams get 8 s (the row may be one throttle behind)
-        (7999 * MS, True, FRESH),
-        (8000 * MS, True, GAP),
+        (3000 * MS, True, FRESH),  # throttled streams get 30 s (catch-up seen up to 14.4 s)
+        (14_400 * MS, True, FRESH),  # the longest catch-up of the captures (H1-01, H4-F2)
+        (29_999 * MS, True, FRESH),
+        (30_000 * MS, True, GAP),
     ],
 )
 def test_a_rest_row_ahead_of_the_local_state_is_a_gap_only_after_the_grace(

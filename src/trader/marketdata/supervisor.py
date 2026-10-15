@@ -63,6 +63,7 @@ from trader.marketdata.ingest import (
     FrameIngest,
     IngestSource,
     LinkCounters,
+    MalformedSink,
     SinkFailureHook,
 )
 from trader.marketdata.link import (
@@ -241,6 +242,7 @@ class SupervisorParts:
     depth_sink: DepthSink | None = None
     book_top_sink: BookTopSink | None = None
     sink_failure: SinkFailureHook | None = None
+    malformed_sink: MalformedSink | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -795,6 +797,7 @@ class _LinkRunner:
         parts = self._s.parts
         cycle = self.schedule.start(self._clock.monotonic_ns())
         switched = False
+        retry_after_ns = 0
         try:
             if not await self._reserve_slot(cycle):
                 return False
@@ -811,8 +814,27 @@ class _LinkRunner:
                     lambda: parts.generations.discard(self.name, new.generation),
                 )
                 if new.task is not None:
+                    ended_unopened = new.task.done() and new.session is None
                     await self._reap([new.task])
-            self.schedule.finished(cycle, self._clock.monotonic_ns())
+                    if ended_unopened:
+                        retry_after_ns = self._replacement_wait(new.task)
+            self.schedule.finished(cycle, self._clock.monotonic_ns(), retry_after_ns)
+
+    def _replacement_wait(self, task: asyncio.Task[LinkFailure]) -> int:
+        """Obey the failure of a replacement that was never opened; the wait it asks for (ns).
+
+        A 429 or a 418 answered to the upgrade of a replacement is the exchange limiting this IP
+        address exactly as on a reconnect: it is reported to the rate limit sink (so REST stops
+        too), a 418 blocks every host of the reconnect budget, and the flag is raised; nothing is
+        counted as a reconnect (hardening finding H3-F1).
+        """
+        decision = self.policy.replacement_failed(self._failure_of(task))
+        wait = decision.delay_ns
+        if decision.report_status is not None:
+            wait = max(wait, self._report_throttle(decision) * NS_PER_S)
+        if decision.ban_all_hosts:
+            self._s.budget.block_all_until(self._clock.monotonic_ns() + wait)
+        return wait
 
     async def _reserve_slot(self, cycle: RotationCycle) -> bool:
         """A rotation is a connection attempt like any other: it takes its turn at the host.
@@ -976,6 +998,7 @@ class ConnectionSupervisor:
                 parts.depth_sink,
                 parts.book_top_sink,
                 parts.sink_failure,
+                parts.malformed_sink,
             ),
             budget=ReconnectBudget(link_settings.reconnect_max_per_hour),
             spawn=self._spawn,

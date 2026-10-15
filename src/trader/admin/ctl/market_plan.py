@@ -14,7 +14,8 @@ What it counts, in the order of a run:
 
 * the listing of each host at the start and again every ``data.exchange_info.refresh_s``;
 * the all-symbol ``bookTicker`` of each host: once by the check itself, and once per reconciler
-  pass (at the start and every ``data.verify_interval_s``);
+  pass (at the start and every ``data.verify_interval_s``, or as often as an early proof may come,
+  every ``EARLY_PROOF_SPACING_NS``, when a silent real-time top asks for one: hardening H4-F1);
 * ``/fapi/v1/time``: once by the check, one clock round of ``sample_count`` probes at the start (and
   again every ``time.resync_interval_s``) and one probe every ``data.verify_interval_s`` in between;
 * ``tradingSchedule`` at the start and every 30 minutes;
@@ -41,11 +42,15 @@ from trader.adapters.binance.market_endpoints import (
 from trader.admin.ctl.market_wiring import MarketConfig
 from trader.admin.ctl.render import LINE_WIDTH
 from trader.marketdata.history import watch_tier
+from trader.marketdata.reconcile import EARLY_PROOF_SPACING_NS
 from trader.marketdata.universe import ReferenceRole
 from trader_domain.candles import PAGE_LIMIT, Timeframe, kline_weight
+from trader_domain.clock import NS_PER_S
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.market_models import StreamHost
 
+CROSS_CHECK_PAGES: Final = 1
+"""Klines pages ``market bootstrap --run`` reads after its plan, to check one stored series."""
 VERIFY_MARGIN_BARS: Final = 5
 """Engineering bound, no document id: bars the verification of ``market candles --verify`` reads
 beyond the bars of its window, so that the newest closed bar and a late one are in the read."""
@@ -194,7 +199,8 @@ def check_plan(
     time_weight = SERVER_TIME.weight(symbol_given=False)
     schedule_weight = TRADING_SCHEDULE.weight(symbol_given=False)
     refreshes = _passes(seconds, settings.exchange_info_refresh_s)
-    reconciles = _passes(seconds, policy.verify_interval_s)
+    early_spacing_s = EARLY_PROOF_SPACING_NS // NS_PER_S  # silent real-time tops ask (H4-F1)
+    reconciles = _passes(seconds, min(policy.verify_interval_s, early_spacing_s))
     rounds = _passes(seconds, clock_policy.resync_interval_s)
     probes = max(0, (seconds - 1) // policy.verify_interval_s - (rounds - 1))
     schedules = _passes(seconds, SCHEDULE_REFRESH_S)
@@ -283,3 +289,30 @@ def bootstrap_first_plan(*, run: bool) -> RequestPlan:
     return RequestPlan(
         requests=requests, weight=weight, connections_least=0, connections_most=0, seconds=0
     )
+
+
+def cross_check_weight() -> int:
+    """Weight of the one klines page ``market bootstrap --run`` reads after its plan to lay one
+    stored series against REST (a page of ``PAGE_LIMIT`` bars, like every page of the plan)."""
+    return kline_weight(PAGE_LIMIT)
+
+
+def bootstrap_first_lines(*, run: bool) -> list[str]:
+    """The first lines of ``market bootstrap``, printed before anything is sent.
+
+    Without ``--run`` the two listings are all the command reads, so the plain sentence of
+    ``bootstrap_first_plan`` is exact. With ``--run`` the pages are known only once the listings
+    are read, so the sentence says what is known (the three first requests) and points at the plan
+    printed below, which states the total of the run (hardening finding H7-F2: the old line said
+    "3 REST requests" before a run of thousands).
+    """
+    first = bootstrap_first_plan(run=run)
+    if not run:
+        return first.lines()
+    sentence = (
+        f"This command first makes {first.requests} REST requests (weight {first.weight}) for "
+        "the two listings and the exchange time, then reads the pages of the plan printed below "
+        f"at intel.history.weight_per_min, plus {CROSS_CHECK_PAGES} page (weight "
+        f"{cross_check_weight()}) to check a series. No WebSocket. No key. No order."
+    )
+    return textwrap.wrap(sentence, width=LINE_WIDTH, break_on_hyphens=False)

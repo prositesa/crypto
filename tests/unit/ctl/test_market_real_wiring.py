@@ -11,12 +11,14 @@ import asyncio
 import gc
 import io
 import random
+import re
+from datetime import UTC, datetime
 from typing import Any, Final, cast
 
 import pytest
 
 from tests.unit.binance_market.rest_support import raw_body
-from tests.unit.binance_read.fake_exchange import Reply, Route
+from tests.unit.binance_read.fake_exchange import Reply, Route, error_reply
 from tests.unit.binance_read.rig import LoopbackRig, loopback_rig
 from trader.adapters.base.transport import (
     StreamSettings,
@@ -29,6 +31,7 @@ from trader.adapters.binance.endpoints import HostKind
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl import app
 from trader.admin.ctl import market_real_wiring as wiring_module
+from trader.admin.ctl.exit_codes import EXIT_UNVERIFIED
 from trader.admin.ctl.market_real_wiring import (
     PRODUCTION_COIN_M_STREAM_ORIGIN,
     PRODUCTION_FUTURES_STREAM_ORIGIN,
@@ -172,8 +175,9 @@ def test_the_system_jitter_gives_numbers_from_zero_up_to_one() -> None:
     assert isinstance(jitter._random, random.SystemRandom)
 
 
-def pool() -> WeightBudget:
-    return WeightBudget(ManualClock(0, NS_PER_S), limit_per_minute=2400, non_protect_fraction=0.5)
+def pool(clock: ManualClock | None = None) -> WeightBudget:
+    used = ManualClock(0, NS_PER_S) if clock is None else clock
+    return WeightBudget(used, limit_per_minute=2400, non_protect_fraction=0.5)
 
 
 def test_the_rate_sink_applies_a_429_and_a_418_to_the_one_pool() -> None:
@@ -194,12 +198,14 @@ def test_a_ban_announced_by_another_host_bans_the_pool() -> None:
 
 
 def test_the_pool_probe_shows_what_the_budget_shows() -> None:
-    budget = pool()
-    probe = rest_pool_probe(budget)
+    clock = ManualClock(0, NS_PER_S)
+    budget = pool(clock)
+    probe = rest_pool_probe(budget, clock)
     idle = probe()
     assert idle is not None
     assert (idle.used_estimate, idle.own_in_window) == (0, 0)
     assert (idle.banned, idle.throttled) == (False, False)
+    assert (idle.ban_remaining_s, idle.throttle_remaining_s) == (None, None)
     assert (idle.limit_per_minute, idle.cap_non_protect) == (2400, 1200)
     budget.admit(Lane.DATA, 20)
     used = probe()
@@ -210,10 +216,33 @@ def test_the_pool_probe_shows_what_the_budget_shows() -> None:
     assert throttled is not None
     assert throttled.throttled
     assert not throttled.banned
-    budget.ban(60)
+    assert (throttled.throttle_remaining_s, throttled.ban_remaining_s) == (5, None)
+    budget.ban(777)
     banned = probe()
     assert banned is not None
     assert banned.banned
+    assert banned.ban_remaining_s == 777
+
+
+def test_the_pool_probe_rounds_the_remaining_wait_up_and_forgets_it_when_it_is_over() -> None:
+    """Hardening finding H6-F2: the notice prints the wait the pool still holds; a fraction of a
+    second left counts as a whole one (a wait shown too short sends a rerun into the ban)."""
+    clock = ManualClock(0, NS_PER_S)
+    budget = pool(clock)
+    probe = rest_pool_probe(budget, clock)
+    budget.ban(777)
+    clock.advance_ns(NS_PER_S // 2)
+    half = probe()
+    assert half is not None
+    assert half.ban_remaining_s == 777  # 776.5 s left
+    clock.advance_ns(776 * NS_PER_S)
+    last = probe()
+    assert last is not None
+    assert last.ban_remaining_s == 1  # 0.5 s left
+    clock.advance_ns(NS_PER_S // 2)
+    over = probe()
+    assert over is not None
+    assert (over.banned, over.ban_remaining_s) == (False, None)
 
 
 # --- the waiter -----------------------------------------------------------------------------------
@@ -390,9 +419,9 @@ def test_the_rest_client_the_rate_sink_and_the_pool_probe_share_one_budget(
             sinks.append(budget)
             super().__init__(budget)
 
-    def spy_probe(budget: WeightBudget) -> Any:
+    def spy_probe(budget: WeightBudget, clock: Any) -> Any:
         probes.append(budget)
-        return real_probe(budget)
+        return real_probe(budget, clock)
 
     monkeypatch.setattr(wiring_module, "BudgetRateSink", SpySink)
     monkeypatch.setattr(wiring_module, "rest_pool_probe", spy_probe)
@@ -528,6 +557,44 @@ def test_the_universe_runs_on_the_real_wiring_and_the_fake_hosts_see_plain_publi
     assert "outside ASCII" in text  # the captured listing holds the five Chinese-named symbols
     assert code in {0, 3}
     assert "exit code" in text
+
+
+@pytest.mark.parametrize(
+    ("status", "retry_after", "word"),
+    [(418, "777", "banned"), (429, "300", "limited")],
+)
+def test_the_wait_notice_carries_the_retry_after_of_the_exchange(
+    status: int, retry_after: str, word: str
+) -> None:
+    """Hardening finding H6-F2 (SAFE-03): over the production transport, a 418 with Retry-After 777
+    (a 429 with 300) used to print the documented minimum (120 s, 60 s), shorter than the wait the
+    exchange asked for. The notice now names the exchange's wait and a moment before which nothing
+    may run again."""
+    out, err = io.StringIO(), io.StringIO()
+    with loopback_rig() as rig:
+        serve_the_captured_bodies(rig)
+        rig.futures.fail(
+            "/fapi/v1/exchangeInfo",
+            error_reply(status, -1003, "SYNTHETIC", headers=(("Retry-After", retry_after),)),
+        )
+        clock = SystemClock()
+        context = MarketContext.create(clock, out, err)
+        before_ns = clock.now_utc_ns()
+        code = app.run_market(
+            context, loopback_wiring(rig, kind=TransportKind.HTTPX2), ["market", "universe"]
+        )
+        gc.collect()
+    text = " ".join(out.getvalue().split())
+    assert code == EXIT_UNVERIFIED
+    assert "WAIT BEFORE RUNNING AGAIN" in text
+    assert f"The exchange {word} this IP address (HTTP {status})" in text
+    assert f"(a wait of {retry_after} s)" in text
+    assert f"The exchange asked for a wait of {retry_after} s (its Retry-After)." in text
+    assert "only a minimum" not in text
+    [moment] = re.findall(r"again before (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)", text)
+    earliest = before_ns // NS_PER_S + int(retry_after)
+    shown = int(datetime.strptime(moment, "%Y-%m-%d %H:%M:%S").replace(tzinfo=UTC).timestamp())
+    assert shown >= earliest  # never too early
 
 
 def test_the_captured_bodies_hold_the_expired_rows_the_universe_must_note() -> None:

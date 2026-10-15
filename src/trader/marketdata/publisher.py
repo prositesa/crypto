@@ -38,7 +38,7 @@ loop of the hub.
 """
 
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Final, Protocol
 
@@ -47,6 +47,7 @@ from trader.marketdata.state import MarketStateStore
 from trader.marketdata.subscriptions import ConnectionKey
 from trader.marketdata.universe import UniverseTracker
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
+from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import DataSource, MarkPriceTick, StreamHost, SymbolSnapshot
 from trader_domain.market_quality import (
     Admission,
@@ -156,6 +157,16 @@ class CandleFactsSource(Protocol):
 type ProofSource = Callable[[str], tuple[RestProof, ...]]
 """The REST proofs of one symbol (the reconciler's ``proofs`` fits)."""
 
+type ProofRequest = Callable[[ContractVenue, int], bool]
+"""Ask for an early REST proof of a host; True while one is on its way (the reconciler's
+``ask_proof`` fits; hardening finding H4-F1)."""
+
+
+def _no_early_proof(venue: ContractVenue, now_mono_ns: int) -> bool:
+    """The default: no early proof can be asked for, so a silence without a proof is STALE."""
+    del venue, now_mono_ns
+    return False
+
 
 def local_update_id(snapshot: SymbolSnapshot) -> int | None:
     """The newest update id the hub holds for a symbol: the top's or, if newer, the book's.
@@ -183,7 +194,8 @@ class PublisherParts:
     ``estimate`` returns the current clock estimate (None before the first one); ``resume`` says
     whether a resume, a clock step or an invalidation is still being repaired (rule MD-04);
     ``watched`` is the watch set (the symbols that must keep a book); ``candles`` is None when the
-    hub keeps no candles.
+    hub keeps no candles; ``ask_proof`` asks for an early REST proof when a REAL-TIME book top is
+    silent beyond its limit with no proof (decision D10, hardening finding H4-F1).
     """
 
     clock: Clock
@@ -201,6 +213,7 @@ class PublisherParts:
     resume: Callable[[int], bool]
     watched: Callable[[], Collection[str]]
     candles: Callable[[], CandleFactsSource | None]
+    ask_proof: ProofRequest = _no_early_proof
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -281,6 +294,7 @@ class VerdictPublisher:
         self._resume = parts.resume
         self._watched = parts.watched
         self._candles = parts.candles
+        self._ask_proof = parts.ask_proof
         self._hysteresis = VerdictHysteresis(parts.policy)
         self._shown: dict[str, tuple[DataState, bool]] = {}
         self._seen: set[tuple[str, InputKind]] = set()
@@ -466,13 +480,24 @@ class VerdictPublisher:
             policy,
             now,
         )
+        top_facts = self._top_facts(snapshot, context)
+        connection = context.link_verdict(top_link).state
+        heartbeat_ok = mark.state.rank <= DataState.LAGGING.rank
         top = evaluate_book_top(
-            self._top_facts(snapshot, context),
-            connection=context.link_verdict(top_link).state,
-            heartbeat_ok=mark.state.rank <= DataState.LAGGING.rank,
+            top_facts,
+            connection=connection,
+            heartbeat_ok=heartbeat_ok,
             policy=policy,
             now_mono_ns=now,
         )
+        if _wants_early_proof(top, top_facts) and self._ask_proof(record.venue, now):
+            top = evaluate_book_top(
+                replace(top_facts, proof_pending=True),
+                connection=connection,
+                heartbeat_ok=heartbeat_ok,
+                policy=policy,
+                now_mono_ns=now,
+            )
         inputs = [
             worst_input(context.link_verdict(name) for name in dict.fromkeys(dependencies)),
             mark,
@@ -530,6 +555,20 @@ class VerdictPublisher:
         return aggregate_global(
             shown, connections, None if estimate is None else estimate.state, now
         )
+
+
+def _wants_early_proof(verdict: InputVerdict, facts: TopFacts) -> bool:
+    """True for a real-time book top that is STALE only because no proof covers its silence.
+
+    Such a silence is common on a healthy symbol (real-time tops arrive in bursts) and decision D10
+    makes it the trigger of a proof, not a verdict; a throttled top waits for the regular proof
+    (its limit is a minute or more). Hardening finding H4-F1.
+    """
+    return (
+        not facts.throttled
+        and verdict.state is DataState.STALE
+        and verdict.reasons == (Reason.UNVERIFIED_SILENCE,)
+    )
 
 
 def _nothing_proven(verdicts: Collection[SymbolVerdict]) -> InputVerdict | None:

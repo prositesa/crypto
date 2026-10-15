@@ -200,13 +200,20 @@ class RotationSchedule:
         self.counters.started += 1
         return self._active
 
-    def finished(self, cycle: RotationCycle, now_mono_ns: int) -> None:
-        """The rotation ended: count it, and after an abandoned one set the retry wait."""
+    def finished(self, cycle: RotationCycle, now_mono_ns: int, retry_after_ns: int = 0) -> None:
+        """The rotation ended: count it, and after an abandoned one set the retry wait.
+
+        The wait is ``ROTATION_RETRY_NS`` or ``retry_after_ns`` when that is longer: the wait that
+        the failure of the replacement asked for (a 429 or a 418 with its ``Retry-After``; hardening
+        finding H3-F1: a fixed 300 s sent an upgrade every 5 minutes into a two-hour ban).
+        """
         if cycle is not self._active or not cycle.finished:
             raise RotationOrderError("only the active, finished rotation can be recorded")
+        if retry_after_ns < 0:
+            raise ValueError("a retry wait is never negative")
         if cycle.stage is RotationStage.DONE:
             self.counters.switched += 1
         else:
             self.counters.abandoned += 1
-            self._not_before_ns = now_mono_ns + ROTATION_RETRY_NS
+            self._not_before_ns = now_mono_ns + max(ROTATION_RETRY_NS, retry_after_ns)
         self._active = None

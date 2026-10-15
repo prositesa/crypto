@@ -10,6 +10,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 
 from tests.unit.marketdata.hubkit import (
+    ALL_KEYS,
     FSTREAM_MARKET,
     FSTREAM_PUBLIC,
     RecordingHook,
@@ -19,7 +20,7 @@ from tests.unit.marketdata.hubkit import (
     make_rig,
 )
 from tests.unit.marketdata.support import run_async
-from trader.marketdata.link import LinkFailure, LinkFailureKind
+from trader.marketdata.link import HealthFlag, LinkFailure, LinkFailureKind
 from trader.marketdata.rotation import ROTATION_DEADLINE_NS, ROTATION_RETRY_NS
 from trader_domain.market_models import StreamHost
 from trader_domain.market_quality import DataState, LinkPhase, evaluate_connection
@@ -187,6 +188,77 @@ def test_after_an_abandoned_rotation_the_link_tries_again_five_minutes_later_and
     assert rig.supervisor.reconnect_times() == ()
     attempts = rig.transport.attempts(FSTREAM_MARKET)
     assert len(attempts) == 3  # the first connection, the refused replacement, the good one
+
+
+BAN_S = 7200
+
+
+def refused_upgrades_during_a_limit(status: int) -> tuple[Rig, int, list[int]]:
+    """From three seconds before the rotations, every host answers every upgrade ``status`` with a
+    Retry-After of two hours; the old connections keep serving. The upgrade attempts of every link
+    in the two hours (seconds after the limit began) are returned."""
+    rig = rotating_rig()
+    began: list[int] = []
+
+    async def scenario() -> None:
+        await until_rotation_starts(rig)
+        for key in ALL_KEYS:
+            rig.endpoint(key).refuse_handshake(status, retry_after_s=BAN_S, times=None)
+        began.append(rig.clock.monotonic_ns())
+        await rig.hold(BAN_S - 60, step_s=5)
+        for key in (FSTREAM_PUBLIC, FSTREAM_MARKET):
+            assert rig.status(key).phase is LinkPhase.LIVE  # the old connections serve throughout
+
+    run(rig, scenario)
+    offsets = sorted(
+        (stamp - began[0]) // S
+        for key in ALL_KEYS
+        for stamp in rig.transport.attempts(key)
+        if stamp >= began[0]
+    )
+    return rig, began[0], offsets
+
+
+def test_a_ban_answered_to_a_replacement_stops_every_upgrade_until_it_ends() -> None:
+    """Hardening finding H3-F1: a 418 with Retry-After 7200 answered to the replacement of a
+    rotation was dropped; every link sent an upgrade every 300 s into the ban (48 in two hours),
+    the rate limit sink was never told (so REST did not stop) and no flag was raised."""
+    rig, began, offsets = refused_upgrades_during_a_limit(418)
+    assert offsets, "the rotations never tried"
+    assert len(offsets) <= len(ALL_KEYS)  # at most the attempts under way before the first 418
+    assert offsets[-1] - offsets[0] <= 2, offsets  # and nothing at all after it, for two hours
+    assert rig.sink.throttles
+    assert len(rig.sink.throttles) == len(offsets)  # every refused upgrade is reported, once
+    assert {(status, after) for _, status, after in rig.sink.throttles} == {(418, BAN_S)}
+    assert HealthFlag.RATE_LIMITED in rig.supervisor.flags()
+    budget = rig.supervisor._shared.budget
+    assert budget.earliest(StreamHost.FSTREAM, began).at_mono_ns >= began + BAN_S * S
+    assert budget.earliest(StreamHost.DSTREAM, began).at_mono_ns >= began + BAN_S * S
+    assert rig.supervisor.reconnect_times() == ()  # a rotation is not a reconnect
+
+
+def test_a_429_answered_to_a_replacement_waits_its_retry_after_not_five_minutes() -> None:
+    rig, _, offsets = refused_upgrades_during_a_limit(429)
+    assert 0 < len(offsets) <= len(ALL_KEYS)  # one try per link, then the Retry-After holds
+    assert offsets[-1] - offsets[0] <= 2 * len(ALL_KEYS), offsets
+    assert len(rig.sink.throttles) == len(offsets)
+    assert {(status, after) for _, status, after in rig.sink.throttles} == {(429, BAN_S)}
+    assert HealthFlag.RATE_LIMITED in rig.supervisor.flags()
+
+
+def test_a_replacement_refused_with_403_raises_the_hard_flag_and_counts_no_reconnect() -> None:
+    rig = rotating_rig()
+
+    async def scenario() -> None:
+        await until_rotation_starts(rig)
+        rig.endpoint(FSTREAM_MARKET).refuse_handshake(403, times=1)
+        await rig.hold(60)
+        assert rig.status(FSTREAM_MARKET).rotations.abandoned == 1
+        assert HealthFlag.HANDSHAKE_REFUSED in rig.supervisor.flags()
+
+    run(rig, scenario)
+    assert rig.sink.throttles == []  # a 403 on the upgrade is a refusal, not a rate limit
+    assert rig.supervisor.reconnect_times() == ()
 
 
 def test_a_rotation_takes_its_turn_at_the_host_and_gives_up_when_the_cap_says_an_hour() -> None:

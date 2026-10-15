@@ -8,6 +8,7 @@ called healthy, and a silence is QUIET only when REST says so.
 """
 
 from collections.abc import Awaitable, Callable
+from decimal import Decimal
 
 from tests.unit.marketdata.bookrig import depth_frame
 from tests.unit.marketdata.hubkit import FSTREAM_PUBLIC
@@ -181,7 +182,7 @@ def test_a_symbol_with_a_book_that_the_exchange_contradicts_is_rebuilt() -> None
         rig.push_top(BTC, 777_777)  # the stream top at id 777777
         await rig.hold(2)
         rig.rest.set_top(BTC, 777_777, shift_ticks=7)
-        await rig.hold(75)
+        await rig.hold(100)  # the next read, then the throttled grace (30 s) and the slack
         counters = rig.hub.diagnostics().reconcile
         assert counters.mismatches == 1
         assert counters.resyncs_demanded == 1
@@ -363,6 +364,44 @@ def test_the_feed_is_not_proven_again_while_the_exchange_cannot_be_asked() -> No
         await rig.hold(70)
         assert global_input(rig, InputKind.RESUME).state is DataState.FRESH
         assert rig.hub.view.verdict(BTC).gate_open
+
+    run(rig, main)
+
+
+def test_a_depth_frame_the_decoder_refuses_withdraws_its_book_through_the_hub() -> None:
+    """Hardening finding H2-1, the wiring: decoder, ingest, the hub's depth namer, the books."""
+    rig = make_hub()
+
+    async def main() -> None:
+        await rig.hold(15)
+        rig.push(FSTREAM_PUBLIC, depth_frame(BTC, 1990, 2005, 1980))
+        await rig.hold(2)
+        assert verdict_input(rig, BTC, InputKind.BOOK).state is DataState.FRESH
+        good = depth_frame(BTC, 2006, 2010, 2005, bids=[(Decimal(1), Decimal(1))])
+        twice = good.replace('[["1","1"]]', '[["1","1"],["1","2"]]')  # one price twice
+        assert twice != good
+        rig.push(FSTREAM_PUBLIC, twice)
+        await rig.hold(1)
+        assert rig.hub.diagnostics().sync.desyncs.get("DEPTH_LOST") == 1
+        assert verdict_input(rig, BTC, InputKind.BOOK).state is not DataState.FRESH
+
+    run(rig, main)
+
+
+def test_a_book_ticker_the_book_never_reaches_withdraws_the_book_through_the_hub() -> None:
+    """Hardening finding H2-1, the general guard: the depth event that would carry the ticker's
+    update never arrives (a dead depth stream behind a live bookTicker), the canary flows on."""
+    rig = make_hub()
+
+    async def main() -> None:
+        await rig.hold(15)
+        rig.push(FSTREAM_PUBLIC, depth_frame(BTC, 1990, 2005, 1980))
+        await rig.hold(2)
+        assert verdict_input(rig, BTC, InputKind.BOOK).state is DataState.FRESH
+        rig.push_top(BTC, 2100, stream="btcusdt@bookTicker")
+        await rig.hold(4)
+        assert rig.hub.diagnostics().sync.desyncs.get("TICKER_AHEAD") == 1
+        assert verdict_input(rig, BTC, InputKind.BOOK).state is not DataState.FRESH
 
     run(rig, main)
 

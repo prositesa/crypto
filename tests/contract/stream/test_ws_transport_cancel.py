@@ -20,6 +20,8 @@ import threading
 from typing import Any
 
 import pytest
+from websockets.asyncio.server import ServerConnection
+from websockets.http11 import Request, Response
 
 from tests.contract.stream.loopback_kit import loopback, run
 from tests.contract.stream.scripted_server import ScriptedWsServer
@@ -28,6 +30,8 @@ from trader.adapters.base.transport import ws_transport
 from trader_domain.stream_seam import StreamDeadlines, StreamFault, StreamFaultReason
 
 CANCEL_TURNS = range(12)
+ACCEPTED_TURNS = range(8)
+"""Loop turns after the server accepted the upgrade (the reviewer saw the leak at turn 3)."""
 SETTLE_S = 0.1
 """Idle time that lets the loop see an accepted connection before the server is asked (the accept
 completes within a loop turn or two; a count read earlier could be zero for the wrong reason)."""
@@ -69,6 +73,49 @@ def test_a_connect_cancelled_after_n_loop_turns_leaves_no_connection_open(
             except asyncio.CancelledError:
                 assert kit.transport.live_session_count == 0
             else:  # the connect was already over when the cancel arrived: an ordinary session
+                await session.close()
+            await every_server_connection_ends(server)
+
+    run(scenario())
+
+
+@pytest.mark.parametrize("secure", [False, True], ids=["ws", "wss"])
+@pytest.mark.parametrize("turns", ACCEPTED_TURNS)
+def test_a_cancel_n_turns_after_the_server_accepted_the_upgrade_leaves_no_connection(
+    turns: int, secure: bool, tls_materials: dict[str, TlsMaterial]
+) -> None:
+    """Hardening finding H3-F2: the cancel is timed from the SERVER side, ``turns`` loop turns after
+    it accepted the upgrade. In one of these turns the handshake task of the transport has finished
+    while its caller has not resumed yet; the cancel then cannot reach that task, and before the fix
+    its open connection was dropped with no owner (turn 3 leaked on ws and wss). The test above
+    times its cancel from the connect call and never reaches that turn."""
+    good = tls_materials["good"]
+
+    async def scenario() -> None:
+        loop = asyncio.get_running_loop()
+        callers: list[asyncio.Task[object]] = []
+
+        def hop(remaining: int) -> None:
+            if remaining:
+                loop.call_soon(hop, remaining - 1)
+            else:
+                callers[0].cancel()
+
+        def accept_then_cancel(connection: ServerConnection, request: Request) -> Response | None:
+            del connection, request
+            loop.call_soon(hop, turns)
+            return None  # the upgrade is accepted
+
+        server = ScriptedWsServer(tls=good if secure else None, script=accept_then_cancel)
+        options: dict[str, Any] = {"trust_anchor_file": good.ca_file} if secure else {}
+        async with loopback(server, **options) as kit:
+            callers.append(asyncio.create_task(kit.connect()))
+            try:
+                session = await callers[0]
+            except asyncio.CancelledError:
+                assert kit.transport.live_session_count == 0
+            else:  # the connect had already resumed when the cancel arrived
+                assert isinstance(session, ws_transport.WebSocketStreamSession)
                 await session.close()
             await every_server_connection_ends(server)
 

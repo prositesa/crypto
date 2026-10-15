@@ -391,7 +391,12 @@ def test_the_book_numbers_are_positive_integers_inside_their_range(
     key: AnyKey, good: list[str], bad: list[str]
 ) -> None:
     for value in good:
-        build_settings(valid_bootstrap(), [row(key, value)])
+        rows = [row(key, value)]
+        if key is k.BOOK_MAX_SYMBOLS and value == "100":
+            # 100 snapshots of 1000 levels (weight 20) are more than the share of the pool: the
+            # reserve of the urgent reads needs the lighter snapshots (hardening finding H6-F1)
+            rows.append(row(k.BOOK_SNAPSHOT_LIMIT, '"100"'))
+        build_settings(valid_bootstrap(), rows)
     for value in bad:
         assert refused([row(key, value)]).kinds, value
 

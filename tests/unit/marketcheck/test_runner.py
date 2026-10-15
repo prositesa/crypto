@@ -20,7 +20,7 @@ from tests.unit.marketdata.hubkit import FSTREAM_MARKET
 from tests.unit.marketdata.hubrig import HubRig, dumps, make_hub
 from tests.unit.marketdata.support import run_async
 from trader.marketdata.session import MarketHub
-from trader.sys.marketcheck.facts import MarketFacts
+from trader.sys.marketcheck.facts import MarketFacts, RestRead
 from trader.sys.marketcheck.report import evaluate_market_check
 from trader.sys.marketcheck.runner import (
     MAX_WINDOW_S,
@@ -33,7 +33,7 @@ from trader.sys.marketcheck.runner import (
     run_market_check,
 )
 from trader.sys.preflight.model import CheckStatus, PreflightReport
-from trader_domain.clock import Clock
+from trader_domain.clock import NS_PER_S, Clock
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.market_models import (
     BookTopBatch,
@@ -450,6 +450,37 @@ def test_a_reader_returns_a_value_or_the_sentence_of_the_failure_and_remembers_a
         assert "not attempted" in later.failure
 
     run_async(main())
+
+
+def test_a_failed_read_keeps_the_waits_of_its_error_for_the_notice() -> None:
+    """Hardening finding H6-F2: the Retry-After of a 418 reaches the notice of the command."""
+    reader = RestReader()
+
+    async def banned() -> int:
+        raise MarketRestError(
+            MarketRestFault.BANNED,
+            "banned",
+            http_status=418,
+            retry_after_ns=777 * NS_PER_S,
+            asked_wait_s=777,
+        )
+
+    async def main() -> None:
+        hit = await reader.read(banned)
+        assert (hit.retry_after_ns, hit.asked_wait_s) == (777 * NS_PER_S, 777)
+        skipped = await reader.read(banned)
+        assert skipped.attempted is False
+        assert (skipped.retry_after_ns, skipped.asked_wait_s) == (None, None)
+        assert reader.failed == (hit,)
+
+    run_async(main())
+
+
+def test_a_wait_belongs_to_a_failed_read_only() -> None:
+    with pytest.raises(ValueError, match="wait"):
+        RestRead(value=1, retry_after_ns=NS_PER_S)
+    with pytest.raises(ValueError, match="wait"):
+        RestRead[int](failure="BANNED: x", asked_wait_s=-1)
 
 
 def test_a_bug_in_a_read_is_not_swallowed() -> None:

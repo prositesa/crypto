@@ -146,7 +146,7 @@ MARKET_DATA_DEFAULTS: Mapping[str, object] = {
     "data.verify_interval_s": 60,
     "data.verify_max_age_s": 180,
     "data.verify_grace_ms": 2000,
-    "data.verify_grace_throttled_ms": 8000,
+    "data.verify_grace_throttled_ms": 30000,  # D12 had 8000; captured catch-up up to 14.4 s (H1-01)
     "data.warn_dev_bps": 50,
     "data.max_dev_bps": 100,  # MI-Q02 had 50 as the one limit; 50 is now the WARN limit (D14)
     "data.enter_hold_ms.dev": 3000,

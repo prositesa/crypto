@@ -415,9 +415,9 @@ def test_a_top_is_quiet_only_when_a_proof_in_time_covers_its_silence(
     limit = silence_limit_ms(rate, throttled=throttled, policy=POLICY) * 1_000_000
     grace = (POLICY.verify_grace_throttled_ms if throttled else POLICY.verify_grace_ms) * 1_000_000
     graced = proof_age_s is not None and proof_age_s * S >= grace
-    covering = (
-        graced
-        and proof_age_s is not None
+    covering = (  # a proof that is not ahead covers at once, graced or not (H1-01)
+        proof_age_s is not None
+        and not ahead
         and proof_age_s <= POLICY.verify_max_age_s
         and NOW - proof_age_s * S >= last_change
     )

@@ -177,8 +177,38 @@ def _scope_sentence(item: ScopePlan, weight_per_min: int) -> str:
     )
 
 
-def plan_lines(plans: Sequence[ScopePlan], weight_per_min: int, *, run: bool) -> list[str]:
-    """The plan of every scope printed: symbols, frames, requests, weight, time at the pace."""
+def _run_total_sentence(item: ScopePlan, first: tuple[int, int], check_weight: int) -> str:
+    """The total of a run: the requests made first, the pages, the page that checks a series."""
+    first_requests, first_weight = first
+    checks = 1 if item.symbols and item.frames else 0
+    requests = first_requests + len(item.plan.pages) + checks
+    weight = first_weight + item.plan.total_weight + checks * check_weight
+    check = (
+        f" and {checks} page (weight {check_weight}) that checks one stored series against REST"
+        if checks
+        else ""
+    )
+    return (
+        f"the run: {first_requests} requests first (weight {first_weight}), the "
+        f"{len(item.plan.pages)} pages{check}: {requests} REST requests, weight {weight} in all"
+    )
+
+
+def plan_lines(
+    plans: Sequence[ScopePlan],
+    weight_per_min: int,
+    *,
+    run: bool,
+    first: tuple[int, int] = (0, 0),
+    check_weight: int = 0,
+) -> list[str]:
+    """The plan of every scope printed: symbols, frames, requests, weight, time at the pace.
+
+    For a run of one scope, ``first`` (requests, weight already made before the plan: the
+    listings and the exchange time) and ``check_weight`` (the one page that checks a stored series
+    afterwards) give the total of the whole run, so no printed number is below what the run asks
+    for (hardening finding H7-F2).
+    """
     lines = labelled(
         "PLAN",
         f"pages of {PAGE_LIMIT} bars, weight 2 each; the pace is intel.history.weight_per_min = "
@@ -193,6 +223,7 @@ def plan_lines(plans: Sequence[ScopePlan], weight_per_min: int, *, run: bool) ->
                 indent=INDENT * 3,
             )
     if run and len(plans) == 1:
+        lines += wrapped(_run_total_sentence(plans[0], first, check_weight), indent=INDENT)
         held = len(plans[0].plan.pages) * PAGE_LIMIT * BYTES_PER_BAR // BYTES_PER_MEGABYTE
         lines += wrapped(
             f"At most about {held} MB of bars are held in memory until the command ends.",

@@ -40,6 +40,7 @@ from trader.marketdata.history import (
     HistoryReport,
     HistorySettings,
     KlineReader,
+    PoolRoom,
     watch_tier,
 )
 from trader_domain.candles import plan_history
@@ -109,15 +110,20 @@ class CandleKeeper:
         waiter: Waiter,
         exchange: ExchangeClock,
         settings: HistorySettings,
+        room: PoolRoom | None = None,
     ) -> None:
-        """Create a keeper over a store; nothing runs before ``run``."""
+        """Create a keeper over a store; nothing runs before ``run``.
+
+        ``room`` is handed to the bootstrap: its pages keep the reserve of the hub's urgent reads
+        free in the shared pool (hardening finding H6-F1).
+        """
         self._store = store
         self._rest = rest
         self._clock = clock
         self._waiter = waiter
         self._exchange = exchange
         self._settings = settings
-        self._bootstrap = HistoryBootstrap(rest, store, clock, waiter, settings)
+        self._bootstrap = HistoryBootstrap(rest, store, clock, waiter, settings, room)
         self._reads: set[asyncio.Task[None]] = set()
         self._boot_task: asyncio.Task[HistoryReport] | None = None
         self._boot_symbols: tuple[str, ...] = ()

@@ -442,6 +442,7 @@ class BinanceMarketClient:
         *,
         http_status: int | None = None,
         retry_after_ns: int | None = None,
+        asked_wait_s: int | None = None,
         exchange_code: int | None = None,
     ) -> MarketRestError:
         """Count one failed call and build its error (short, printable, no body, no URL)."""
@@ -453,6 +454,7 @@ class BinanceMarketClient:
             message,
             http_status=http_status,
             retry_after_ns=retry_after_ns,
+            asked_wait_s=asked_wait_s,
             exchange_code=exchange_code,
         )
 
@@ -505,9 +507,10 @@ class BinanceMarketClient:
     ) -> MarketRestError:
         outcome = error.outcome
         fault = _fault_of(outcome.outcome_class, outcome.rule, outcome.http_status)
+        waiting = fault in _WAITING_FAULTS
         wait_ns = (
             self._wait_ns(endpoint, outcome.retry_after_s, symbol_given=symbol_given)
-            if fault in _WAITING_FAULTS
+            if waiting
             else None
         )
         return self._fail(
@@ -516,6 +519,7 @@ class BinanceMarketClient:
             outcome.rule,
             http_status=outcome.http_status,
             retry_after_ns=wait_ns,
+            asked_wait_s=outcome.retry_after_s if waiting else None,
             exchange_code=outcome.exchange_code,
         )
 

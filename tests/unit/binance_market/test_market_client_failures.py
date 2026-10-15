@@ -86,6 +86,7 @@ def test_a_429_with_retry_after_is_throttled_for_that_long_and_is_charged() -> N
     assert error.fault is MarketRestFault.THROTTLED
     assert error.http_status == 429
     assert error.retry_after_ns == 7 * NS_PER_S
+    assert error.asked_wait_s == 7  # the exchange named the wait (H6-F2)
     assert rig.used() == 1  # a failed call is charged and never refunded
 
 
@@ -95,6 +96,7 @@ def test_a_429_without_retry_after_still_has_the_default_wait() -> None:
     error = failure_of(time_call(rig))
     assert error.fault is MarketRestFault.THROTTLED
     assert error.retry_after_ns == THROTTLE_DEFAULT_S * NS_PER_S
+    assert error.asked_wait_s is None  # the default is the program's, not the exchange's
 
 
 def test_a_403_waf_limit_is_throttled_like_a_429() -> None:
@@ -113,6 +115,7 @@ def test_a_418_is_a_ban_with_its_retry_after() -> None:
     assert error.fault is MarketRestFault.BANNED
     assert error.http_status == 418
     assert error.retry_after_ns == 300 * NS_PER_S
+    assert error.asked_wait_s == 300
     assert rig.used() == 5
 
 
@@ -122,6 +125,7 @@ def test_a_418_without_retry_after_waits_the_documented_minimum() -> None:
     error = failure_of(book_call(rig, ContractVenue.USD_M))
     assert error.fault is MarketRestFault.BANNED
     assert error.retry_after_ns == BAN_MINIMUM_S * NS_PER_S
+    assert error.asked_wait_s is None
 
 
 def test_a_ban_seen_on_fapi_stops_dapi_and_the_spot_pool_too() -> None:

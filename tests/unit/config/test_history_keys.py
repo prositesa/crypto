@@ -81,10 +81,45 @@ def test_the_decision_frames_stay_a_documented_constant_as_the_registry_has_no_l
 def test_the_bounds_of_a_history_key_are_the_ones_the_settings_check(name: str) -> None:
     key, low, high = BOUNDS[name]
     for good in (low, high):
+        if key is k.INTEL_HISTORY_WEIGHT_PER_MIN and good == high:
+            # in range, but no share of the pool can hold the whole pool beside the reserve of
+            # the hub's urgent reads (the rule below): refused as a contradiction, not a range
+            assert refused([row(key, str(good))]).kinds == {IssueKind.CONTRADICTION}
+            continue
         settings = build_settings(valid_bootstrap(), [row(key, str(good))])
         assert settings.values[name] == good
     for bad in (low - 1, high + 1):
         assert refused([row(key, str(bad))]).kinds == {IssueKind.INVALID_VALUE}
+
+
+@pytest.mark.parametrize(
+    ("pace", "fraction", "books", "accepted"),
+    [
+        (610, "0.5", "25", True),  # 1200 of the pool, less 25 x 20 + 90 = 590
+        (611, "0.5", "25", False),
+        (1210, "0.75", "25", True),  # 1800 less 590
+        (1211, "0.75", "25", False),
+        (1010, "0.5", "5", True),  # 1200 less 5 x 20 + 90 = 190
+        (1011, "0.5", "5", False),
+    ],
+)
+def test_the_pace_of_the_history_leaves_the_reserve_of_the_urgent_reads_free(
+    pace: int, fraction: str, books: str, accepted: bool
+) -> None:
+    """Hardening finding H6-F1: the history pace and the book snapshots of a reconnect cannot
+    both fit in the share of the pool when the pace is above it less the reserve."""
+    rows = [
+        row(k.INTEL_HISTORY_WEIGHT_PER_MIN, str(pace)),
+        row(k.RATE_IP_WEIGHT_FRACTION, fraction),
+        row(k.BOOK_MAX_SYMBOLS, books),
+    ]
+    if accepted:
+        settings = build_settings(valid_bootstrap(), rows)
+        assert settings.values["intel.history.weight_per_min"] == pace
+    else:
+        error = refused(rows)
+        assert error.kinds == {IssueKind.CONTRADICTION}
+        assert {issue.key for issue in error.issues} == {"intel.history.weight_per_min"}
 
 
 @pytest.mark.parametrize("name", NAMES)

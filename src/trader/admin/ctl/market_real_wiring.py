@@ -209,8 +209,18 @@ class BudgetRateSink:
         self._budget.ban(retry_after_s)
 
 
-def rest_pool_probe(budget: WeightBudget) -> Callable[[], RestPoolHealth | None]:
-    """The probe that shows the shared weight pool in the hub's health picture."""
+def rest_pool_probe(budget: WeightBudget, clock: Clock) -> Callable[[], RestPoolHealth | None]:
+    """The probe that shows the shared weight pool in the hub's health picture.
+
+    ``clock`` must be the budget's own clock: the remaining ban and throttle are measured on its
+    monotonic time (rounded up to whole seconds, so a printed wait is never too short).
+    """
+
+    def remaining_s(until_mono_ns: int | None) -> int | None:
+        if until_mono_ns is None:
+            return None
+        left_ns = until_mono_ns - clock.monotonic_ns()
+        return -(-left_ns // NS_PER_S) if left_ns > 0 else None
 
     def probe() -> RestPoolHealth | None:
         snapshot = budget.snapshot()
@@ -221,6 +231,8 @@ def rest_pool_probe(budget: WeightBudget) -> Callable[[], RestPoolHealth | None]
             own_in_window=snapshot.own_in_window,
             banned=snapshot.banned_until_mono_ns is not None,
             throttled=snapshot.throttled_until_mono_ns is not None,
+            ban_remaining_s=remaining_s(snapshot.banned_until_mono_ns),
+            throttle_remaining_s=remaining_s(snapshot.throttled_until_mono_ns),
         )
 
     return probe
@@ -324,7 +336,7 @@ class BinanceMarketWiring:
                 waiter=waiter,
                 jitter=SystemJitter(),
                 rate_sink=BudgetRateSink(pool),
-                rest_pool=rest_pool_probe(pool),
+                rest_pool=rest_pool_probe(pool, clock),
             ),
             HubConfig(
                 settings=config.settings,

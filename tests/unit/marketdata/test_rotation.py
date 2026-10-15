@@ -189,6 +189,40 @@ def test_after_an_abandoned_rotation_the_link_waits_before_it_tries_again() -> N
     assert schedule.counters.switched == 0
 
 
+@pytest.mark.parametrize(
+    ("retry_after_s", "wait_s"),
+    [(7200, 7200), (301, 301), (300, 300), (299, 300), (0, 300)],
+)
+def test_the_wait_after_an_abandoned_rotation_is_the_longer_of_five_minutes_and_its_retry_after(
+    retry_after_s: int, wait_s: int
+) -> None:
+    """Hardening finding H3-F1: a ban answered to the replacement must hold the next try off."""
+    schedule = RotationSchedule()
+    cycle = schedule.start(T0)
+    cycle.abandon(AbandonReason.CONNECT_FAILED)
+    schedule.finished(cycle, T0, retry_after_s * NS_PER_S)
+    assert not schedule.may_start(T0 + wait_s * NS_PER_S - 1)
+    assert schedule.may_start(T0 + wait_s * NS_PER_S)
+
+
+def test_a_switched_rotation_ignores_a_retry_wait_and_a_negative_one_is_refused() -> None:
+    schedule = RotationSchedule()
+    cycle = schedule.start(T0)
+    for step in (
+        cycle.replacement_live,
+        cycle.canary_delivered,
+        cycle.handover_ready,
+        cycle.old_retired,
+    ):
+        step()
+    schedule.finished(cycle, T0, 7200 * NS_PER_S)
+    assert schedule.may_start(T0)
+    cycle = schedule.start(T0)
+    cycle.abandon(AbandonReason.STOPPED)
+    with pytest.raises(ValueError, match="negative"):
+        schedule.finished(cycle, T0, -1)
+
+
 def test_only_the_active_finished_rotation_can_be_recorded() -> None:
     schedule = RotationSchedule()
     cycle = schedule.start(T0)

@@ -105,8 +105,9 @@ def default_of(key: Any) -> int:
 
 
 # T9 review F5: a proof must stay usable between two proofs, so the verify interval has to leave
-# room below the proof lifetime: 8 s throttled grace + 4 s REST round trip + 1 s verdict period.
-CADENCE_ROOM_S = {"data.verify_interval_s": 13}
+# room below the proof lifetime: 30 s throttled grace (8 s until the hardening findings H1-01 and
+# H4-F2) + 4 s REST round trip + 1 s verdict period.
+CADENCE_ROOM_S = {"data.verify_interval_s": 35}
 
 
 def room_of(key: Any) -> int:
@@ -174,7 +175,7 @@ def test_the_throttled_grace_must_fit_inside_the_proof_lifetime_with_the_cadence
 
 
 @pytest.mark.parametrize(
-    ("interval", "accepted"), [(166, True), (167, False), (179, False), (100, True)]
+    ("interval", "accepted"), [(144, True), (145, False), (179, False), (100, True)]
 )
 def test_the_verify_interval_leaves_room_for_the_grace_the_round_trip_and_the_verdict_period(
     interval: int, accepted: bool
@@ -197,19 +198,19 @@ def test_the_verify_interval_leaves_room_for_the_grace_the_round_trip_and_the_ve
 def test_a_longer_proof_lifetime_makes_room_again() -> None:
     rows = [
         int_row(k.DATA_VERIFY_INTERVAL_S, 179),
-        int_row(k.DATA_VERIFY_MAX_AGE_S, 200),
-        int_row(k.BOOK_VERIFY_MAX_AGE_S, 200),  # and the books outlive the proofs too
+        int_row(k.DATA_VERIFY_MAX_AGE_S, 215),  # 179 + 30 + 4 + 1 = 214 s
+        int_row(k.BOOK_VERIFY_MAX_AGE_S, 215),  # and the books outlive the proofs too
     ]
     assert build_settings(valid_bootstrap(), rows).values["data.verify_interval_s"] == 179
 
 
 def test_the_round_trip_limit_counts_in_the_cadence() -> None:
     near = [
-        int_row(k.DATA_VERIFY_INTERVAL_S, 160),
+        int_row(k.DATA_VERIFY_INTERVAL_S, 140),
         int_row(k.DATA_REST_RTT_FAIL_MS, 4000),
     ]
-    assert build_settings(valid_bootstrap(), near).values["data.verify_interval_s"] == 160
-    slow = [int_row(k.DATA_VERIFY_INTERVAL_S, 160), int_row(k.DATA_REST_RTT_FAIL_MS, 12_000)]
+    assert build_settings(valid_bootstrap(), near).values["data.verify_interval_s"] == 140
+    slow = [int_row(k.DATA_VERIFY_INTERVAL_S, 140), int_row(k.DATA_REST_RTT_FAIL_MS, 12_000)]
     assert refused(slow).kinds == {IssueKind.CONTRADICTION}
 
 

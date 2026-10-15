@@ -210,6 +210,7 @@ def watch_header_lines(
     )
     for reason, names in (
         ("refused, not listed", watch.unknown),
+        ("not watched, listing not read", watch.unread),
         ("refused, not TRADING", watch.not_trading),
         ("refused, over the limit", watch.over_limit),
     ):
@@ -385,10 +386,13 @@ def _book_head(
     *,
     snapshot_limit: int,
     seconds: int,
+    listings_read: bool,
 ) -> list[str]:
     name = safe_text(symbol)
     if record is None:
-        return labelled("BOOK", f"{name}  not listed  window {seconds} s")
+        # "not listed" only when both listings were read (M§73, hardening finding H7-F1)
+        found = "not listed" if listings_read else "listing not read"
+        return labelled("BOOK", f"{name}  {found}  window {seconds} s")
     host = _REST_HOST[record.venue]
     where = NOT_READ if book is None else book.link
     text = (
@@ -422,7 +426,14 @@ def book_block_lines(
         (item for item in facts.diagnostics.books if item.symbol == symbol and not item.standby),
         None,
     )
-    lines = _book_head(symbol, record, book, snapshot_limit=snapshot_limit, seconds=seconds)
+    lines = _book_head(
+        symbol,
+        record,
+        book,
+        snapshot_limit=snapshot_limit,
+        seconds=seconds,
+        listings_read=all(facts.listing_of(venue) is not None for venue in ContractVenue),
+    )
     lines += [
         "",
         *sync_lines(

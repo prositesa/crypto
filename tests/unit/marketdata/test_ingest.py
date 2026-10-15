@@ -309,6 +309,46 @@ def test_a_frame_that_is_not_json_or_not_a_known_shape_is_counted_with_three_sam
     assert src.counters.malformed == 4
 
 
+def test_a_refused_frame_that_names_its_stream_is_told_to_the_malformed_sink() -> None:
+    """Hardening finding H2-1: a refused depth frame is a lost event; its book must hear of it."""
+    told: list[tuple[str, int, str]] = []
+    world = make_world()
+    ingest = FrameIngest(
+        BinanceStreamDecoder(),
+        world.store,
+        malformed_sink=lambda stream, receipt, src: told.append(
+            (stream, receipt.mono_ns, src.name)
+        ),
+    )
+    depth = depth_text(
+        "BTCUSDT", EVENT_MS, first_id=1, last_id=2, prev_id=0, stream="btcusdt@depth@100ms"
+    )
+    twice = depth.replace('"b":[["82784.3","1"]]', '"b":[["82784.3","1"],["82784.3","2"]]')
+    assert twice != depth
+    handled = ingest.handle(frame(twice, mono=NOW + 7), source())
+    assert handled.kind is FrameKind.MALFORMED
+    assert told == [("btcusdt@depth@100ms", NOW + 7, "fstream/public")]
+    ingest.handle(frame("not json", 2), source())  # no stream named: nobody to tell
+    assert len(told) == 1
+
+
+def test_a_malformed_sink_that_raises_is_counted_and_the_link_lives_on() -> None:
+    def broken(stream: str, receipt: object, src: object) -> None:
+        del receipt, src
+        raise RuntimeError(stream)
+
+    world = make_world()
+    ingest = FrameIngest(BinanceStreamDecoder(), world.store)
+    ingest.set_malformed_sink(broken)
+    src = source()
+    text = book_ticker_text("BTCUSDT", 1, EVENT_MS).replace('"b":"82784.30"', '"b":"NaN"')
+    assert ingest.handle(frame(text), src).kind is FrameKind.MALFORMED
+    assert src.counters.sink_errors == 1
+    ingest.set_malformed_sink(None)
+    ingest.handle(frame(text, 2), src)
+    assert src.counters.sink_errors == 1
+
+
 def test_a_malformed_frame_on_the_canary_stream_does_not_prove_the_link() -> None:
     ingest, _ = ingest_over()
     text = book_ticker_text("BTCUSDT", 1, EVENT_MS, stream="!bookTicker").replace(

@@ -23,9 +23,9 @@ import textwrap
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from types import MappingProxyType
-from typing import Final
+from typing import Any, Final
 
-from trader.adapters.binance.budget import BAN_MINIMUM_S, THROTTLE_DEFAULT_S
+from trader.adapters.binance.budget import BAN_MAXIMUM_S, BAN_MINIMUM_S, THROTTLE_DEFAULT_S
 from trader.admin.ctl.exit_codes import EXIT_OK, EXIT_UNVERIFIED, exit_code_for
 from trader.admin.ctl.render import (
     INDENT,
@@ -49,7 +49,7 @@ from trader.sys.marketcheck.common import input_of
 from trader.sys.marketcheck.facts import ConnectionFacts, MarketFacts, RestRead
 from trader.sys.preflight.checks import cross_check_listing
 from trader.sys.preflight.model import CheckStatus, PreflightReport
-from trader_domain.clock import NS_PER_MS, OffsetEstimate, utc_datetime_from_ns
+from trader_domain.clock import NS_PER_MS, NS_PER_S, OffsetEstimate, utc_datetime_from_ns
 from trader_domain.contract_family import ContractFamily, ContractRecord, ContractVenue
 from trader_domain.market_models import BookTopBatch, Listing
 from trader_domain.market_ports import MarketRestFault
@@ -224,6 +224,7 @@ def watch_block(facts: MarketFacts) -> list[str]:
     lines = labelled("WATCH", f"{len(watch.watched)} symbols: {names_text(watch.watched)}")
     refusals = (
         ("refused, not listed", watch.unknown),
+        ("not watched, listing not read", watch.unread),
         ("refused, not TRADING", watch.not_trading),
         ("refused, over the limit", watch.over_limit),
         ("no symbol found for", watch.missing_roles),
@@ -412,40 +413,77 @@ def symbols_block(facts: MarketFacts, *, show_all: bool) -> list[str]:
 
 
 def hold_off_lines(
-    facts: MarketFacts, reads: Sequence[str] = (), *, limited: bool = False
+    facts: MarketFacts, reads: Sequence[RestRead[Any]] = (), *, limited: bool = False
 ) -> list[str]:
     """Tell the person how long to hold off when the exchange limited or banned this IP (SAFE-03).
 
     A new run starts with no memory of a ban, so the only protection is this notice. It appears when
-    a read of the command (``reads`` are the sentences of its failed reads) or of the hub was
-    answered 429 or 418, when a read was not made because of that (``limited``, or a book that was
-    not attempted), or when the shared pool says it is throttled or banned.
+    a read of the command (``reads`` are its failed reads, beside the two books of ``facts``) or of
+    the hub was answered 429 or 418, when a read was not made because of that (``limited``, or a
+    book that was not attempted), or when the shared pool says it is throttled or banned.
     """
     sentences = [
-        *reads,
-        facts.usdm_book.failure,
-        facts.coinm_book.failure,
         *facts.diagnostics.universe.failures,
         *facts.diagnostics.reconcile.failures,
     ]
     skipped = limited or not (facts.usdm_book.attempted and facts.coinm_book.attempted)
-    return limit_notice_lines(sentences, pool=facts.health.rest_pool, skipped=skipped)
+    return limit_notice_lines(
+        sentences,
+        pool=facts.health.rest_pool,
+        skipped=skipped,
+        created_utc_ns=facts.created_utc_ns,
+        reads=(*reads, facts.usdm_book, facts.coinm_book),
+    )
+
+
+def _is_limit(sentence: str) -> bool:
+    """True for the failure sentence of a read the exchange answered 429 or 418."""
+    return sentence.startswith((MarketRestFault.BANNED.value, MarketRestFault.THROTTLED.value))
+
+
+def _hold_off_s(
+    reads: Sequence[RestRead[Any]], pool: RestPoolHealth | None, minimum: int
+) -> tuple[int, int | None]:
+    """The wait to print (seconds) and the wait the exchange's own ``Retry-After`` asked for.
+
+    The longest of: the ``Retry-After`` of a limited read (else the documented ``minimum``), the
+    wait the budget applied to such a read, and what the shared pool still holds. Bounded to the
+    longest documented ban (BX-RL-03), like the Phase 2 notice.
+    """
+    limiting = [read for read in reads if _is_limit(read.failure)]
+    asked = max((r.asked_wait_s for r in limiting if r.asked_wait_s is not None), default=None)
+    known = [-(-r.retry_after_ns // NS_PER_S) for r in limiting if r.retry_after_ns is not None]
+    if pool is not None:
+        known += [w for w in (pool.ban_remaining_s, pool.throttle_remaining_s) if w is not None]
+    seconds = max([minimum if asked is None else asked, *known])
+    return min(seconds, BAN_MAXIMUM_S), asked
 
 
 def limit_notice_lines(
-    sentences: Sequence[str], *, pool: RestPoolHealth | None, skipped: bool
+    sentences: Sequence[str],
+    *,
+    pool: RestPoolHealth | None,
+    skipped: bool,
+    created_utc_ns: int,
+    reads: Sequence[RestRead[Any]] = (),
 ) -> list[str]:
-    """The notice of ``hold_off_lines`` from the failure ``sentences`` of the reads of a run.
+    """The notice of ``hold_off_lines`` from the failures of the reads of a run.
 
-    A sentence that starts with ``THROTTLED`` or ``BANNED`` means the exchange limited this IP
-    address; ``skipped`` says that a read was not made because of that; ``pool`` is the shared
-    weight pool as the hub shows it (None: not reported). Empty when nothing was limited.
+    A sentence (of ``sentences`` or of a failed read of ``reads``) that starts with ``THROTTLED``
+    or ``BANNED`` means the exchange limited this IP address; ``skipped`` says that a read was not
+    made because of that; ``pool`` is the shared weight pool as the hub shows it (None: not
+    reported). Empty when nothing was limited. Like the Phase 2 notice (``render.wait_lines``) it
+    names a UTC moment, the exchange's ``Retry-After`` when one came, and the documented minimum
+    only when none did (hardening finding H6-F2: the wait used to be the minimum always). The
+    moment is ``created_utc_ns`` (the report's own, never earlier than the answers) plus the wait,
+    so it is never too early.
     """
+    every = [*sentences, *(read.failure for read in reads)]
     banned = bool(pool and pool.banned) or any(
-        text.startswith(MarketRestFault.BANNED.value) for text in sentences
+        text.startswith(MarketRestFault.BANNED.value) for text in every
     )
     throttled = bool(pool and pool.throttled) or any(
-        text.startswith(MarketRestFault.THROTTLED.value) for text in sentences
+        text.startswith(MarketRestFault.THROTTLED.value) for text in every
     )
     if not (banned or throttled or skipped):
         return []
@@ -457,17 +495,29 @@ def limit_notice_lines(
         what, status = "limited or banned", f"HTTP {HTTP_THROTTLED} or {HTTP_BANNED}"
     window = throttled and not banned
     minimum = THROTTLE_DEFAULT_S if window else BAN_MINIMUM_S
-    reason = (
-        "the request-weight window is 60 s, BX-RL-01"
-        if window
-        else "a ban lasts from 2 minutes to 3 days, BX-RL-03"
-    )
+    seconds, asked = _hold_off_s(reads, pool, minimum)
+    until = utc_datetime_from_ns(created_utc_ns + seconds * NS_PER_S).strftime(TIME_FORMAT)
     lines = ["", "WAIT BEFORE RUNNING AGAIN"]
     lines += wrapped(
         f"The exchange {what} this IP address ({status}). Do not run any command that contacts "
-        f"the exchange again for at least {minimum} s ({reason}). If the next run is refused too, "
-        "wait longer."
+        f"the exchange again before {until} (a wait of {seconds} s)."
     )
+    if asked is not None:
+        lines += wrapped(f"The exchange asked for a wait of {asked} s (its Retry-After).")
+    elif seconds > minimum:
+        lines += wrapped(
+            "The shared weight pool of this run still refuses every request for that long."
+        )
+    else:
+        reason = (
+            "the request-weight window is 60 s, BX-RL-01"
+            if window
+            else "a ban lasts from 2 minutes to 3 days, BX-RL-03"
+        )
+        lines += wrapped(
+            f"No Retry-After of the exchange asks for longer, so {seconds} s is only a minimum "
+            f"({reason}). If the next run is refused too, wait longer."
+        )
     lines += wrapped(
         "This program does not remember the wait between runs: a new run starts with no ban in "
         "memory and would send requests into it."
@@ -716,8 +766,13 @@ def universe_report_lines(
     families: frozenset[ContractFamily],
     failures: Sequence[tuple[str, str]] = (),
     limited: bool = False,
+    reads: Sequence[RestRead[Any]] = (),
 ) -> list[str]:
-    """The full ``market universe`` output after the request plan line."""
+    """The full ``market universe`` output after the request plan line.
+
+    ``failures`` name the reads that failed (for the notes); ``reads`` are the same failed reads
+    with their waits, for the notice of a 429 or a 418.
+    """
     listing_usdm = facts.listing_of(ContractVenue.USD_M)
     listing_coinm = facts.listing_of(ContractVenue.COIN_M)
     listings = [item for item in (listing_usdm, listing_coinm) if item is not None]
@@ -739,6 +794,7 @@ def universe_report_lines(
     lines += ["", "CHECKS"]
     for check in report.checks:
         lines += check_lines(check)
-    lines += hold_off_lines(facts, [sentence for _, sentence in failures], limited=limited)
+    named = [RestRead[Any](failure=sentence) for _, sentence in failures if sentence]
+    lines += hold_off_lines(facts, [*reads, *named], limited=limited)
     lines += verdict_block(report)
     return finish(lines)

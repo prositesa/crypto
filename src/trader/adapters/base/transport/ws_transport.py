@@ -155,6 +155,22 @@ class _NoRedirectConnect(connect):
         return exc
 
 
+def _abort_when_opened(task: asyncio.Task[ClientConnection]) -> None:
+    """Abort the connection of a connect task whose caller went away (hardening finding H3-F2).
+
+    A finished task that opened a connection has it aborted now; a task that is still running gets
+    a callback that does the same when it ends. A task that failed or was cancelled has nothing to
+    close: its error is read so that asyncio does not report it as never retrieved.
+    """
+    if not task.done():
+        task.add_done_callback(_abort_when_opened)
+        return
+    if task.cancelled() or task.exception() is not None:
+        return
+    with contextlib.suppress(OSError, RuntimeError):
+        task.result().transport.abort()
+
+
 class _FaultBuilder:
     """Builds the faults of the transport; every text goes through the scrubber first."""
 
@@ -566,6 +582,12 @@ class WebSocketStreamTransport:
         A caller that is cancelled cancels the task with it (awaiting a task passes the
         cancellation on). A task that ``aclose`` cancelled ends the connect with
         ``StreamClosedError``, not with a late open timeout (review finding F2).
+
+        A cancel that reaches the caller in the loop turn in which the handshake task finished
+        cannot cancel that task any more: its connection is open and would be dropped with no
+        owner, receiving data until the peer gave up (hardening finding H3-F2). The connection of
+        such a task is aborted here, and a task that is still running when its caller goes away is
+        given a callback that does the same if it opens after all.
         """
         task = asyncio.create_task(self._open(target, deadlines, tls))
         self._connects.add(task)
@@ -573,6 +595,7 @@ class WebSocketStreamTransport:
         try:
             return await task
         except asyncio.CancelledError:
+            _abort_when_opened(task)
             current = asyncio.current_task()
             if self._is_closed() and current is not None and current.cancelling() == 0:
                 raise StreamClosedError("the transport is closed") from None

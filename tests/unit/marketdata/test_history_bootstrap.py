@@ -34,6 +34,7 @@ from trader.marketdata.history import (
     BAN_DEFAULT_NS,
     MAX_ATTEMPTS_PER_PAGE,
     MAX_REFUSALS_PER_PAGE,
+    POOL_RELIEF_NS,
     REFUSAL_DEFAULT_NS,
     REFUSAL_FLOOR_NS,
     RETRY_INITIAL_NS,
@@ -793,6 +794,68 @@ def test_a_request_heavier_than_the_whole_limit_is_admitted_alone() -> None:
         await asyncio.gather(*tasks)
 
     run_async(main())
+
+
+def test_a_page_waits_while_the_shared_pool_has_no_room_beside_the_reserve() -> None:
+    """Hardening finding H6-F1: the pace alone admitted a whole minute at once, and the book
+    snapshots of a reconnect were then the reads the pool refused. The pacer asks the pool."""
+    rig = make_rig(start_ms=T0)
+    waiter = VirtualWaiter(rig.clock)
+    room = {"free": False}
+    asked: list[int] = []
+
+    def has_room(weight: int) -> bool:
+        asked.append(weight)
+        return room["free"]
+
+    pacer = WeightPacer(rig.clock, waiter, 600, has_room)
+    driver = Driver(rig.clock, waiter)
+    started = rig.clock.monotonic_ns()
+    stamps: list[int] = []
+
+    async def take() -> None:
+        await pacer.acquire(2)
+        stamps.append(rig.clock.monotonic_ns() - started)
+
+    async def main() -> None:
+        task = asyncio.ensure_future(take())
+        await driver.advance(3 * POOL_RELIEF_NS - 1)
+        assert stamps == []  # the pool has no room: it asks again once a second
+        room["free"] = True
+        await driver.advance(1)
+        assert stamps == [3 * POOL_RELIEF_NS]
+        await task
+
+    run_async(main())
+    assert asked == [2, 2, 2, 2]
+    assert pacer.pool_waits == 3
+    assert pacer.charged == 2
+    assert POOL_RELIEF_NS == S
+
+
+def test_a_pool_without_room_does_not_hold_back_a_page_the_minute_has_no_room_for_either() -> None:
+    """The minute of the pace is asked first: the pool is asked only for a page that fits it."""
+    rig = make_rig(start_ms=T0)
+    waiter = VirtualWaiter(rig.clock)
+    asked: list[int] = []
+
+    def has_room(weight: int) -> bool:
+        asked.append(weight)
+        return True
+
+    pacer = WeightPacer(rig.clock, waiter, 2, has_room)
+    driver = Driver(rig.clock, waiter)
+
+    async def main() -> None:
+        await pacer.acquire(2)
+        task = asyncio.ensure_future(pacer.acquire(2))
+        await driver.seconds(30)
+        assert asked == [2]  # the second page waits for the minute, not for the pool
+        await driver.advance(WINDOW_NS)
+        await task
+
+    run_async(main())
+    assert asked == [2, 2]
 
 
 def test_a_refund_gives_the_weight_back() -> None:

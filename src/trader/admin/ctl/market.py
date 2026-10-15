@@ -165,6 +165,8 @@ class UniverseRun:
     facts: MarketFacts
     failures: tuple[tuple[str, str], ...]
     limited: bool
+    reads: tuple[RestRead[Any], ...] = ()
+    """The failed reads with their waits (the notice of a 429 or a 418 prints the real wait)."""
 
 
 async def collect_universe_facts(runtime: MarketRuntime, clock: Clock) -> UniverseRun:
@@ -212,6 +214,7 @@ async def collect_universe_facts(runtime: MarketRuntime, clock: Clock) -> Univer
         facts=facts,
         failures=tuple((what, read.failure) for what, read in reads if read.value is None),
         limited=reader.limited,
+        reads=reader.failed,
     )
 
 
@@ -242,6 +245,7 @@ def _universe(ctx: MarketContext, wiring: MarketWiring, arguments: UniverseArgum
             families=arguments.families,
             failures=run.failures,
             limited=run.limited,
+            reads=run.reads,
         ):
             ctx.out.line(line)
         return exit_code_for(report)
@@ -340,7 +344,8 @@ def _candles(ctx: MarketContext, wiring: MarketWiring, arguments: CandlesArgumen
 
 def _bootstrap(ctx: MarketContext, wiring: MarketWiring, arguments: BootstrapArguments) -> int:
     config = wiring.market_settings()
-    _print_plan(ctx, market_plan.bootstrap_first_plan(run=arguments.run))
+    for line in finish(market_plan.bootstrap_first_lines(run=arguments.run)):
+        ctx.out.line(line)
 
     async def go() -> int:
         async with wiring.runtime(ctx.clock) as runtime:

@@ -657,7 +657,23 @@ class LinkPolicy:
         ):
             self._failures = 0
         self._live_since = None
-        ordinary = self._next_backoff_ns()
+        return self._judge(failure, self._next_backoff_ns())
+
+    def replacement_failed(self, failure: LinkFailure) -> RetryDecision:
+        """The replacement connection of a rotation ended before it was opened: what does it ask?
+
+        The same judgement as ``fail`` (a 429 or a 418 asks for its ``Retry-After`` or the
+        default, is reported and raises ``RATE_LIMITED``, a 418 bans every host; a refused
+        upgrade or a TLS failure raises its hard flag) but NOTHING is counted: the active
+        connection still serves, so the link stays as it is, no reconnect is counted and the
+        backoff is untouched (a rotation is not a reconnect). Hardening finding H3-F1: the
+        rotation used to drop this failure, so a ban answered to a replacement was never obeyed.
+        An ordinary failure asks for no wait of its own (``delay_ns`` 0).
+        """
+        return self._judge(failure, 0)
+
+    def _judge(self, failure: LinkFailure, ordinary_ns: int) -> RetryDecision:
+        """The wait, the flag and the report of ``failure``; ``ordinary_ns`` is the plain wait."""
         retry_class = failure.retry_class
         flag = _HARD_FLAGS.get(failure.kind)
         report: int | None = None
@@ -670,12 +686,12 @@ class LinkPolicy:
                 if retry_class is RetryClass.THROTTLED
                 else BAN_DEFAULT_WAIT_NS
             )
-            delay = max(_retry_after_ns(failure.retry_after_s, default), ordinary)
+            delay = max(_retry_after_ns(failure.retry_after_s, default), ordinary_ns)
             flag = HealthFlag.RATE_LIMITED
             report = failure.http_status
             report_after = failure.retry_after_s
         else:
-            delay = ordinary
+            delay = ordinary_ns
         if flag is not None:
             self._flags.add(flag)
         return RetryDecision(

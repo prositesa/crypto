@@ -33,7 +33,7 @@ import math
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Final, Protocol
+from typing import Any, Final, Protocol
 
 from trader.marketdata.session import MarketHub
 from trader.marketdata.universe import ReferenceRole
@@ -168,11 +168,17 @@ class RestReader:
     def __init__(self) -> None:
         """Create a reader that has not been limited."""
         self._limited = False
+        self._failed: list[RestRead[Any]] = []
 
     @property
     def limited(self) -> bool:
         """True after the exchange answered 429 or 418."""
         return self._limited
+
+    @property
+    def failed(self) -> tuple[RestRead[Any], ...]:
+        """Every read that was sent and failed, in order (their waits feed the 429/418 notice)."""
+        return tuple(self._failed)
 
     async def read[T](self, call: Callable[[], Awaitable[T]]) -> RestRead[T]:
         """Make one read, or report that it was not made."""
@@ -182,7 +188,13 @@ class RestReader:
             value = await call()
         except MarketRestError as error:
             self._limited = error.fault in _LIMITING
-            return RestRead(failure=_failure_text(error))
+            read: RestRead[T] = RestRead(
+                failure=_failure_text(error),
+                retry_after_ns=error.retry_after_ns,
+                asked_wait_s=error.asked_wait_s,
+            )
+            self._failed.append(read)
+            return read
         return RestRead(value=value)
 
 
@@ -213,8 +225,9 @@ def apply_watch(hub: MarketHub, plan: CheckPlan) -> WatchFacts:
     """Make the watch set what the plan asks and say what the hub took and refused.
 
     No symbols and no families: the hub's automatic set (the reference symbols) stands. Families
-    only: the reference symbols of those families. Symbols: exactly those. The hub must have its
-    listings (a symbol it does not know is refused as ``unknown``).
+    only: the reference symbols of those families. Symbols: exactly those. A symbol the hub does
+    not know is ``unknown`` (not listed) only when both listings were read; while one was not, it
+    is ``unread``: whether it is listed is not known (hardening finding H7-F1).
     """
     reference = hub.reference_symbols()
     missing = _roles_text(reference.missing, plan.families)
@@ -234,10 +247,12 @@ def apply_watch(hub: MarketHub, plan: CheckPlan) -> WatchFacts:
         )
     hub.unwatch([symbol for symbol in hub.watched if symbol not in wanted])
     result = hub.watch(wanted)
+    every_listing_read = all(hub.listing(venue) is not None for venue in VENUES)
     return WatchFacts(
         requested=plan.symbols,
         watched=hub.watched,
-        unknown=result.unknown,
+        unknown=result.unknown if every_listing_read else (),
+        unread=() if every_listing_read else result.unknown,
         not_trading=result.not_trading,
         over_limit=result.over_limit,
         missing_roles=missing if not plan.symbols else (),

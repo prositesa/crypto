@@ -140,6 +140,10 @@ class Recording:
     """Symbols that have a depth track (the hub keeps a book for each)."""
     universe: frozenset[str] | None = None
     """The symbols that are listed (None: all of both hosts); see ``restricted``."""
+    rest_tracks: frozenset[str] = field(default_factory=frozenset)
+    """Symbols whose REST ``bookTicker`` rows come from their per-symbol real-time track although
+    the hub gets only their rows of the throttled ``!bookTicker`` (the REST ``lastUpdateId`` is the
+    real-time ``u``, decision D12; ``throttled.py``)."""
 
     def restricted(self, symbols: Collection[str]) -> "Recording":
         """The same session for fewer symbols: only they are listed, only their rows are kept.

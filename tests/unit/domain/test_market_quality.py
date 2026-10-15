@@ -405,7 +405,7 @@ def test_the_policy_carries_the_documented_numbers() -> None:
     assert policy.silence_cap_s == 180
     assert policy.verify_max_age_s == 180
     assert policy.verify_grace_ms == 2000
-    assert policy.verify_grace_throttled_ms == 8000
+    assert policy.verify_grace_throttled_ms == 30000
     assert policy.clear_hold_s == 30
     assert (policy.global_warn_frac, policy.global_stale_frac) == (0.2, 0.5)
     assert policy.clear_hold_ns == 30 * S
@@ -446,8 +446,9 @@ def test_an_unknown_field_is_refused_and_the_policy_is_frozen() -> None:
 
 
 # T9 review F5: the verify interval leaves room below the proof lifetime for the throttled grace
-# (8 s), the REST round trip limit (4 s) and one verdict period (1 s) of the defaults.
-CADENCE_ROOM_S = {"verify_interval_s": 13}
+# (30 s since the hardening findings H1-01 and H4-F2), the REST round trip limit (4 s) and one
+# verdict period (1 s) of the defaults.
+CADENCE_ROOM_S = {"verify_interval_s": 35}
 
 STRICT_ORDERINGS = [
     ("lag_warn_ms", "max_lag_ms"),

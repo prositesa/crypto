@@ -23,7 +23,7 @@ from tests.unit.ctl.market_support import (
 )
 from tests.unit.marketdata.candlekit import DAY_START_MS, HOUR, MINUTE
 from trader.admin.ctl.exit_codes import EXIT_CHECK_FAILED, EXIT_OK, EXIT_UNVERIFIED, EXIT_USAGE
-from trader.admin.ctl.market_plan import bootstrap_first_plan
+from trader.admin.ctl.market_plan import bootstrap_first_lines, bootstrap_first_plan
 from trader.marketdata.history import tier_of
 from trader_domain.candles import HistoryPlan, HistoryScope, Timeframe, plan_history
 from trader_domain.clock import NS_PER_S
@@ -213,12 +213,38 @@ def test_run_without_a_scope_runs_the_watch_scope_and_reads_every_page_of_the_pl
 
 def test_the_plan_is_printed_before_the_first_page_is_read() -> None:
     result, wiring = bootstrap("--run")
-    assert wiring.stdout_at_runtime == "\n".join(bootstrap_first_plan(run=True).lines()) + "\n"
+    assert wiring.stdout_at_runtime == "\n".join(bootstrap_first_lines(run=True)) + "\n"
     assert bootstrap_first_plan(run=True).requests == 3
     head, tail = result.stdout.split("Reading 84 pages", 1)
     assert "scope watch: 6 symbols x 8 frames = 84 requests, weight 168" in head
     assert "progress " not in head
     assert "progress 1/84 pages" in tail
+
+
+TOTAL: Final = re.compile(r"(\d+) REST requests, weight (\d+) in all")
+STATED: Final = re.compile(r"makes (\d+) REST requests \(weight (\d+)\)")
+
+
+@pytest.mark.parametrize("scope", ["watch", "universe"])
+def test_no_printed_number_is_below_what_the_run_asks_for(scope: str) -> None:
+    """Hardening finding H7-F2: line 1 of ``--run`` said '3 REST requests (weight 3)' and then
+    the run read every page of the plan plus one cross-check page. Now line 1 states only the
+    three first requests as such, points at the plan, and the plan states the exact total."""
+    result, wiring = bootstrap("--run", "--scope", scope)
+    assert result.code == EXIT_OK, result.stdout
+    made = len(wiring.rig.rest.calls)
+    first_line = " ".join(result.stdout.split("\n\n", 1)[0].split())
+    assert first_line.startswith(
+        "This command first makes 3 REST requests (weight 3) for the two listings and the "
+        "exchange time, then reads the pages of the plan printed below"
+    )
+    assert "plus 1 page (weight 2) to check a series" in first_line
+    for stated in STATED.findall(first_line):  # no sentence of line 1 claims a smaller total
+        assert stated == ("3", "3")
+    [(requests, weight)] = TOTAL.findall(flat(result))
+    pages = klines_calls(wiring) - 1
+    assert int(requests) == made == 3 + pages + 1
+    assert int(weight) == 3 + 2 * pages + 2
 
 
 def test_the_pages_are_the_pages_of_the_plan_newest_first_with_an_end_time() -> None:

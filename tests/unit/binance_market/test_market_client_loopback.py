@@ -28,6 +28,7 @@ from trader.adapters.binance.endpoints import HostKind
 from trader_domain.clock import NS_PER_S
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_ports import MarketRestError, MarketRestFault
+from trader_domain.venues import BINANCE_SEGMENTS
 
 LATE = FORMING_CLOSE_MS + 600_000
 HTML = raw_body("html_404_cloudfront.html")
@@ -94,7 +95,7 @@ def respond_all(rig: LoopbackRig) -> None:
 async def read_everything(market: LoopbackMarket) -> None:
     client = market.client
     await client.fetch_server_time()
-    for venue in ContractVenue:
+    for venue in BINANCE_SEGMENTS:
         await client.fetch_listing(venue)
         await client.fetch_book_tickers(venue)
         await client.fetch_mark_prices(venue)

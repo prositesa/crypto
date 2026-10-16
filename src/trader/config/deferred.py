@@ -6,7 +6,9 @@ Owner document: GLOSSARY.md 4.1 (single definition: the registry in ``keys.py`` 
     SC-14.2); the user's answers in ``spec/readme-answers.md`` bind the rows that carry an answer.
 Filled in: Phase 1 (AR-P-01, Step 1b), review finding F6. Each row names the phase that registers
     the key in ``keys.py`` (PROPOSED from the AR-P deliverable column of ARCHITECTURE.md section 9;
-    that phase's Design step confirms it).
+    that phase's Design step confirms it). Phase 4 (AR-P-04, task R1) registered
+    ``exec.intent.ttl_s`` and ``exec.risk.max_verdict_age_ms`` (the risk engine reads them) and
+    removed their rows.
 
 Why this table exists: ``keys.py`` registers the Step 1b subset, and an unregistered key is refused
 as unknown (fail closed). Without a list, a default fixed by a user answer, such as
@@ -80,16 +82,16 @@ _DP6: Final = "DP section 6"
 
 DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
     # --- EXECUTION.md section 13 (class H, AI reach NEVER) ---------------------------------
+    # Phase 4 (task R1) registered exec.intent.ttl_s (60) and exec.risk.max_verdict_age_ms (5000)
+    # with these defaults and removed their rows (GL 4.1).
     *_rows(
         _PHASE_EXEC,
         f"{_EX13}, GL 2.11",
-        ("exec.intent.ttl_s", 60),
         ("exec.intent.max_revisions", 3),
     ),
     *_rows(
         _PHASE_EXEC,
         f"{_EX13}, EX-03 (the report wait stays below the shim deadline)",
-        ("exec.risk.max_verdict_age_ms", 5000),
         ("exec.report_wait_ms", 8000),
     ),
     *_rows(_PHASE_EXEC, f"{_EX13}, BX-CFG-02", ("exec.http.write_timeout_ms", 10_000)),

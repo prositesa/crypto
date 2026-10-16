@@ -13,7 +13,9 @@ samples.
 Owner document: MARKET_INTELLIGENCE.md section 11 (MD-07); research/binance.md BX-RL (the shared
     weight pool and the sizes of the answers); the Phase 3 design of 2026-10-10 (rule MD-07,
     decision D20 on the sizes of the bodies and task T13).
-Filled in: Phase 3 (AR-P-03), READ SIDE ONLY.
+Filled in: Phase 3 (AR-P-03), READ SIDE ONLY. The multi-venue task MV0 (2026-10-16) makes every
+    read refuse a Bybit or OKX segment before it starts (``venues.require_binance_segment``): this
+    wrapper knows the two Binance hosts only.
 
 Which reads are small (LIVE 2026-10-10, raw body sizes, D20): ``fetch_server_time`` (a few bytes),
 ``fetch_depth`` (at most about 42 KB at 1000 levels), ``fetch_trading_schedule`` (a few KB), and the
@@ -36,6 +38,7 @@ from trader_domain.market_models import (
 from trader_domain.market_ports import MarketRest
 from trader_domain.market_quality import RestRttWindow
 from trader_domain.order_book import DepthSnapshot
+from trader_domain.venues import require_binance_segment
 
 HOST_FAPI: Final = "fapi"
 """The name of the USD-M REST host in the round trip window."""
@@ -46,8 +49,12 @@ _HOSTS: Final = {ContractVenue.USD_M: HOST_FAPI, ContractVenue.COIN_M: HOST_DAPI
 
 
 def host_name(venue: ContractVenue) -> str:
-    """The name of the REST host that serves ``venue``."""
-    return _HOSTS[venue]
+    """The name of the REST host that serves ``venue``.
+
+    Raises:
+        ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+    """
+    return _HOSTS[require_binance_segment(venue)]
 
 
 class MeteredRest:
@@ -73,10 +80,11 @@ class MeteredRest:
 
     async def fetch_listing(self, venue: ContractVenue) -> Listing:
         """``exchangeInfo`` of one host (large: not timed)."""
-        return await self._inner.fetch_listing(venue)
+        return await self._inner.fetch_listing(require_binance_segment(venue))
 
     async def fetch_depth(self, venue: ContractVenue, symbol: str, limit: int) -> DepthSnapshot:
         """A depth snapshot (small: timed)."""
+        require_binance_segment(venue)
         began = self._clock.monotonic_ns()
         snapshot = await self._inner.fetch_depth(venue, symbol, limit)
         self._note(host_name(venue), began)
@@ -86,10 +94,13 @@ class MeteredRest:
         self, venue: ContractVenue, symbol: str, timeframe: str, limit: int, end_ms: int | None
     ) -> KlinePage:
         """One page of klines (over the bound: not timed)."""
-        return await self._inner.fetch_klines(venue, symbol, timeframe, limit, end_ms)
+        return await self._inner.fetch_klines(
+            require_binance_segment(venue), symbol, timeframe, limit, end_ms
+        )
 
     async def fetch_book_tickers(self, venue: ContractVenue) -> BookTopBatch:
         """The best bid and ask of every symbol of a host (timed for COIN-M only)."""
+        require_binance_segment(venue)  # before the read; a third segment is not COIN-M
         began = self._clock.monotonic_ns()
         batch = await self._inner.fetch_book_tickers(venue)
         if venue is ContractVenue.COIN_M:
@@ -98,6 +109,7 @@ class MeteredRest:
 
     async def fetch_mark_prices(self, venue: ContractVenue) -> MarkPriceBatch:
         """The mark price of every symbol of a host (timed for COIN-M only)."""
+        require_binance_segment(venue)  # before the read; a third segment is not COIN-M
         began = self._clock.monotonic_ns()
         batch = await self._inner.fetch_mark_prices(venue)
         if venue is ContractVenue.COIN_M:

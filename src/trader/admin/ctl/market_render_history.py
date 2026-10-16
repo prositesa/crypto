@@ -29,6 +29,7 @@ from trader.marketdata.history import HistoryProgress
 from trader_domain.candles import PAGE_LIMIT, Candle, kline_weight
 from trader_domain.clock import NS_PER_MS, NS_PER_S, utc_datetime_from_ns
 from trader_domain.contract_family import ContractVenue
+from trader_domain.venues import require_binance_segment
 
 LAST_BARS_SHOWN: Final = 5
 """Newest closed bars ``market candles`` lists."""
@@ -97,9 +98,15 @@ def _verify_lines(verify: VerifyFacts) -> list[str]:
 
 
 def candles_lines(facts: CandlesFacts) -> list[str]:
-    """What ``market candles`` shows before the checks: the symbol, the bars, the holes, MD-42."""
+    """What ``market candles`` shows before the checks: the symbol, the bars, the holes, MD-42.
+
+    Raises:
+        ValueError: the record is of a Bybit or OKX segment (``venues.require_binance_segment``).
+    """
     name = safe_text(facts.symbol)
     record = facts.record
+    if record is not None:
+        require_binance_segment(record.venue)
     where = (
         "not listed"
         if record is None

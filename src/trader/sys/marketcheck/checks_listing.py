@@ -48,6 +48,7 @@ from trader_domain.exchange_models import (
     SymbolStatus,
 )
 from trader_domain.market_models import BookTopBatch, Listing
+from trader_domain.venues import require_binance_segment
 
 CHECK_LISTING_PARSE: Final = "MD.listing.parse"
 CHECK_LISTING_FAMILIES: Final = "MD.listing.families"
@@ -286,7 +287,11 @@ def check_listing_cross(facts: MarketFacts, venue: ContractVenue) -> CheckResult
     TRADING symbol without a live row or a live row that is neither listed nor expired; UNKNOWN for
     a book that is missing, empty or not live; FAIL for an empty listing), under the id of this
     check.
+
+    Raises:
+        ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
     """
+    require_binance_segment(venue)
     source = listing_source(facts, facts.listing_of(venue), facts.book_of(venue))
     check_id = CHECK_LISTING_CROSS if venue is ContractVenue.USD_M else CHECK_LISTING_CROSS_COINM
     inner = preflight_checks.check_listing(source, check_id)

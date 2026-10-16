@@ -544,6 +544,9 @@ def test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
         "fetch_mark_prices",
         "fetch_trading_schedule",
         "fetch_server_time",
+        # Phase 4 plan, task R3: the one read the risk engine adds beside the port, on the same
+        # exchangeInfo row (tests/unit/adapters/binance/test_parse_instrument_risk.py)
+        "fetch_instrument_risk",
         "diagnostics",
     }
     assert not write_names(public_surface(BinanceMarketClient))

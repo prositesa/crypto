@@ -34,8 +34,18 @@ by the contract type and the underlying, never by the quote asset, and the recor
 the underlying kind from it, so a record cannot disagree with itself. Changes of the delivery
 contract at a quarter end (the ``CURRENT_QUARTER`` contract leaves the listing and the
 ``NEXT_QUARTER`` one is relabelled) are inferred from onboard dates and are UNVERIFIED.
+
+Multi-venue (the multi-venue plan of 2026-10-16, .cache/mv-design/PLAN.md section 4.1 and task
+MV0): ``ContractVenue`` is the LISTING SEGMENT, one host family of one venue, and gains
+``BYBIT_LINEAR`` (Bybit USDT linear perpetuals) and ``OKX_SWAP`` (OKX USDT-margined swaps),
+appended. What a quantity means is a TOTAL table per segment (``quantity_unit_of``): the base
+coin on USD-M and Bybit, contracts of ``contract_size`` USD on COIN-M, contracts of
+``contract_value`` coin on OKX (``ctVal x ctMult``; LIVE 2026-10-15: ``ctMult`` 1 on every SWAP
+row, BTC-USDT-SWAP ``ctVal`` 0.01). Every USD-M and COIN-M result is unchanged. The venue
+identity, the instrument key and the other venue words live in ``trader_domain.venues``.
 """
 
+from dataclasses import dataclass
 from decimal import ROUND_DOWN, Context, Decimal
 from enum import StrEnum
 from types import MappingProxyType
@@ -65,6 +75,11 @@ _ARITHMETIC_MARGIN: Final = 20
 _ARITHMETIC: Final = Context(prec=2 * DECIMAL_MAX_DIGITS + _ARITHMETIC_MARGIN, rounding=ROUND_DOWN)
 """Engineering bound, no document id: a product of two numbers of at most ``DECIMAL_MAX_DIGITS``
 digits is exact, and a quotient keeps more digits than the 8 decimals that are cut from it."""
+_TRIPLE_ARITHMETIC: Final = Context(
+    prec=3 * DECIMAL_MAX_DIGITS + _ARITHMETIC_MARGIN, rounding=ROUND_DOWN
+)
+"""Engineering bound, no document id: a product of three such numbers (the OKX notional, quantity x
+contract value x price) is exact."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -73,10 +88,58 @@ digits is exact, and a quotient keeps more digits than the 8 decimals that are c
 
 
 class ContractVenue(StrEnum):
-    """Which exchange host family a contract is listed on: USD-M (``fapi``) or COIN-M (``dapi``)."""
+    """The LISTING SEGMENT of a contract: one host family of one venue (multi-venue plan 4.1).
+
+    USD_M (Binance ``fapi``) and COIN_M (Binance ``dapi``), then, appended by the multi-venue task
+    MV0, BYBIT_LINEAR (Bybit V5 ``category=linear``, the USDT perpetuals) and OKX_SWAP (OKX V5
+    ``instType=SWAP``, the USDT-margined swaps). ``trader_domain.venues.venue_of`` names the
+    account of each. Members are appended only and never renamed. A branch written for the two
+    Binance members must not send a third member to its second arm: every Binance-only path calls
+    ``trader_domain.venues.require_binance_segment`` first (tests/architecture/test_venue_static.py
+    keeps it so).
+    """
 
     USD_M = "USD_M"
     COIN_M = "COIN_M"
+    BYBIT_LINEAR = "BYBIT_LINEAR"
+    OKX_SWAP = "OKX_SWAP"
+
+
+class QuantityUnit(StrEnum):
+    """What one unit of an order quantity is on a listing segment (multi-venue plan 4.1).
+
+    BASE: the base coin (USD-M and Bybit linear); notional = quantity x price.
+    CONTRACT_INVERSE: contracts of ``contract_size`` USD each (COIN-M); notional = quantity x
+        contract size, whatever the price.
+    CONTRACT_LINEAR: contracts of ``contract_value`` coin each (OKX swap: ``ctVal x ctMult``);
+        notional = quantity x contract value x price.
+    """
+
+    BASE = "BASE"
+    CONTRACT_INVERSE = "CONTRACT_INVERSE"
+    CONTRACT_LINEAR = "CONTRACT_LINEAR"
+
+
+_QUANTITY_UNITS: Final = MappingProxyType(
+    {
+        ContractVenue.USD_M: QuantityUnit.BASE,
+        ContractVenue.COIN_M: QuantityUnit.CONTRACT_INVERSE,
+        ContractVenue.BYBIT_LINEAR: QuantityUnit.BASE,
+        ContractVenue.OKX_SWAP: QuantityUnit.CONTRACT_LINEAR,
+    }
+)
+
+
+def quantity_unit_of(segment: ContractVenue) -> QuantityUnit:
+    """The unit of an order quantity on ``segment`` (a total table).
+
+    Raises:
+        TypeError: ``segment`` is not a ``ContractVenue``.
+    """
+    value: object = segment
+    if not isinstance(value, ContractVenue):
+        raise TypeError("not a listing segment")
+    return _QUANTITY_UNITS[value]
 
 
 class ContractFamily(StrEnum):
@@ -269,11 +332,27 @@ _RULES: Final = MappingProxyType(
             ContractFamily.COIN_M_DELIVERY,
             _COIN_ONLY,
         ),
+        (ContractVenue.BYBIT_LINEAR, ContractType.PERPETUAL): (
+            ContractFamily.CRYPTO_PERPETUAL,
+            _COIN_ONLY,
+        ),
+        (ContractVenue.OKX_SWAP, ContractType.PERPETUAL): (
+            ContractFamily.CRYPTO_PERPETUAL,
+            _COIN_ONLY,
+        ),
     }
 )
 """(venue, contract type) -> (family, underlyings allowed). Every other combination is UNKNOWN,
 among them the monthly and ``PERPETUAL_DELIVERING`` types (not seen on either host, LIVE
-2026-10-10) and a TradFi type on a coin underlying."""
+2026-10-10) and a TradFi type on a coin underlying.
+
+The Bybit and OKX rows (multi-venue task MV0): crypto only on those venues (the user's answer Q1
+of the multi-venue plan, 2026-10-16), so the one row of each segment is a perpetual on a COIN
+underlying and everything else there (their stock, ETF, commodity and forex perpetuals, a dated
+future) is UNKNOWN and never traded. Their adapters (tasks MV7 and MV8) write the words of this
+vocabulary: ``PERPETUAL`` for Bybit ``LinearPerpetual`` and for an OKX ``SWAP`` of ``ctType``
+linear, ``COIN`` for a crypto underlying, and the symbol itself as the ``pair`` (neither venue has
+a separate pair field, and a perpetual is its own pair here as on USD-M)."""
 
 _NAME_SAME_AS_PAIR: Final = frozenset(
     {
@@ -337,7 +416,48 @@ def _above_zero(value: Decimal) -> Decimal:
 PositiveDecimal = Annotated[
     Decimal, BeforeValidator(to_decimal), AfterValidator(_above_zero), Field(allow_inf_nan=False)
 ]
-"""A finite Decimal above zero (a contract size)."""
+"""A finite Decimal above zero (a contract size, a contract value)."""
+
+
+@dataclass(frozen=True, slots=True)
+class _SegmentSizes:
+    """Which size fields a record of one listing segment carries (each one exactly or never)."""
+
+    label: str
+    """The start of a sentence about such a contract: "a USD-M", "an OKX swap"."""
+    contract_size: bool
+    contract_value: bool
+
+
+_SEGMENT_SIZES: Final = MappingProxyType(
+    {
+        ContractVenue.USD_M: _SegmentSizes("a USD-M", contract_size=False, contract_value=False),
+        ContractVenue.COIN_M: _SegmentSizes("a COIN-M", contract_size=True, contract_value=False),
+        ContractVenue.BYBIT_LINEAR: _SegmentSizes(
+            "a Bybit linear", contract_size=False, contract_value=False
+        ),
+        ContractVenue.OKX_SWAP: _SegmentSizes(
+            "an OKX swap", contract_size=False, contract_value=True
+        ),
+    }
+)
+"""The TOTAL per-segment rule of ``ContractRecord`` (multi-venue task MV0): USD-M and Bybit linear
+carry neither size, COIN-M carries its contract size (USD per contract), OKX swap its contract
+value (coin per contract). A test pins that it agrees with ``quantity_unit_of``."""
+
+
+def _size_problem(record: "ContractRecord") -> str | None:
+    """The first size field that ``record`` has against the rule of its segment, as a sentence."""
+    sizes = _SEGMENT_SIZES[record.venue]
+    for name, required, value in (
+        ("contract size", sizes.contract_size, record.contract_size),
+        ("contract value", sizes.contract_value, record.contract_value),
+    ):
+        if required and value is None:
+            return f"{sizes.label} contract needs its {name}"
+        if not required and value is not None:
+            return f"{sizes.label} contract has no {name}"
+    return None
 
 
 def decimal_text(value: Decimal) -> str:
@@ -367,9 +487,10 @@ class ContractRecord(ExchangeModel):
     The raw texts are stored; ``family``, ``status``, ``underlying`` and ``contract_type`` are
     derived from them on access, so a record cannot disagree with itself and an unknown text is
     ``UNKNOWN``. A zero filter value means the rule is disabled (BX-FLT-02) and is kept as zero.
-    ``contract_size`` is set for COIN-M and only for COIN-M. ``delivery_ms`` of a live perpetual is
-    a far-future sentinel (LIVE: 4133404800000); a SETTLING perpetual carries its real settlement
-    time.
+    ``contract_size`` is set for COIN-M and only for COIN-M; ``contract_value`` (coin per contract,
+    ``ctVal x ctMult``) for OKX swap and only for it (``_SEGMENT_SIZES``, a total table). ``venue``
+    is the listing segment. ``delivery_ms`` of a live perpetual is a far-future sentinel (LIVE:
+    4133404800000); a SETTLING perpetual carries its real settlement time.
     """
 
     symbol: Symbol
@@ -391,13 +512,13 @@ class ContractRecord(ExchangeModel):
     percent_price_up: NonNegative | None = None
     percent_price_down: NonNegative | None = None
     min_notional: NonNegative | None = None
+    contract_value: PositiveDecimal | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> "ContractRecord":
-        if self.venue is ContractVenue.COIN_M and self.contract_size is None:
-            raise ValueError("a COIN-M contract needs its contract size")
-        if self.venue is ContractVenue.USD_M and self.contract_size is not None:
-            raise ValueError("a USD-M contract has no contract size")
+        problem = _size_problem(self)
+        if problem is not None:
+            raise ValueError(problem)
         if self.max_price > 0 and self.min_price > self.max_price:
             raise ValueError("min_price is above max_price")
         up, down = self.percent_price_up, self.percent_price_down
@@ -442,9 +563,14 @@ class ContractRecord(ExchangeModel):
         return self.status is SymbolStatus.TRADING
 
     @property
+    def quantity_unit(self) -> QuantityUnit:
+        """What one unit of quantity is on this record's segment (``quantity_unit_of``)."""
+        return quantity_unit_of(self.venue)
+
+    @property
     def is_inverse(self) -> bool:
         """True for a COIN-M contract: quoted in USD, sized in contracts, margined in the coin."""
-        return self.venue is ContractVenue.COIN_M
+        return self.quantity_unit is QuantityUnit.CONTRACT_INVERSE
 
     @property
     def is_delivery(self) -> bool:
@@ -456,31 +582,42 @@ class ContractRecord(ExchangeModel):
     def notional(self, price: Decimal, qty: Decimal) -> Decimal:
         """The size of ``qty`` at ``price``: quote currency (linear) or USD (inverse).
 
-        A linear contract (USD-M): ``price x qty`` in the QUOTE asset (USDT, USDC, USD1, U or BTC).
-        An inverse contract (COIN-M): ``qty`` is a number of contracts and the size in USD is
-        ``qty x contract_size``, whatever the price. The price is still required to be positive.
+        Per ``quantity_unit``. BASE (USD-M, Bybit linear): ``price x qty`` in the QUOTE asset
+        (USDT, USDC, USD1, U or BTC). CONTRACT_INVERSE (COIN-M): ``qty`` is a number of contracts
+        and the size in USD is ``qty x contract_size``, whatever the price. CONTRACT_LINEAR (OKX
+        swap): ``qty`` is a number of contracts of ``contract_value`` coin each, so the size is
+        ``qty x contract_value x price`` in the quote asset, exact. The price is always required
+        to be positive.
 
         Raises:
             ValueError: ``price`` is not a finite positive Decimal or ``qty`` is not a finite
                 non-negative Decimal.
         """
         _check_price_and_quantity(price, qty)
-        if self.contract_size is not None:
+        unit = self.quantity_unit
+        if unit is QuantityUnit.CONTRACT_INVERSE and self.contract_size is not None:
             return _ARITHMETIC.multiply(qty, self.contract_size)
+        if unit is QuantityUnit.CONTRACT_LINEAR and self.contract_value is not None:
+            coins = _ARITHMETIC.multiply(qty, self.contract_value)
+            return _TRIPLE_ARITHMETIC.multiply(coins, price)
         return _ARITHMETIC.multiply(price, qty)
 
     def coin_value(self, price: Decimal, qty: Decimal) -> Decimal:
         """The size of ``qty`` at ``price`` in the BASE coin.
 
-        A linear contract: ``qty`` already is a base quantity. An inverse contract: ``qty x
-        contract_size / price`` cut (not rounded) at the 8th decimal, as the exchange does (LIVE:
-        257 contracts at 82714.4 with contract size 100 is 0.31070768).
+        BASE: ``qty`` already is a base quantity. CONTRACT_INVERSE: ``qty x contract_size / price``
+        cut (not rounded) at the 8th decimal, as the exchange does (LIVE: 257 contracts at 82714.4
+        with contract size 100 is 0.31070768). CONTRACT_LINEAR: ``qty x contract_value``, exact
+        (no division: 0.01 contracts of 0.01 BTC are 0.0001 BTC).
 
         Raises:
             ValueError: as for ``notional``.
         """
         _check_price_and_quantity(price, qty)
-        if self.contract_size is None:
+        unit = self.quantity_unit
+        if unit is QuantityUnit.CONTRACT_LINEAR and self.contract_value is not None:
+            return _ARITHMETIC.multiply(qty, self.contract_value)
+        if unit is not QuantityUnit.CONTRACT_INVERSE or self.contract_size is None:
             return qty
         quotient = _ARITHMETIC.divide(_ARITHMETIC.multiply(qty, self.contract_size), price)
         return quotient.quantize(COIN_VALUE_QUANTUM, rounding=ROUND_DOWN, context=_ARITHMETIC)
@@ -509,6 +646,7 @@ class ContractRecord(ExchangeModel):
             "percent_price_up": self.percent_price_up,
             "percent_price_down": self.percent_price_down,
             "min_notional": self.min_notional,
+            "contract_value": self.contract_value,
         }
         record.update(
             {

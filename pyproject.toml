@@ -453,4 +453,62 @@ source_modules = [
 ]
 forbidden_modules = ["keyring"]
 broken_contract_guidance = "ARCHITECTURE section 7 'Not used': keyring (CRED-04). Credential Manager is called through win32cred in trader.admin only."
+
+# --- the risk engine: ARCHITECTURE.md AR-P-04, AR-R-01, AR-D-01 (added in Phase 4, task R0) ---
+
+[[tool.importlinter.contracts]]
+id = "AR-P-04-RISK"
+name = "AR-P-04: the risk engine imports no other core package and no satellite"
+type = "forbidden"
+source_modules = ["trader.risk"]
+forbidden_modules = [
+    "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata",
+    "trader.intel", "trader.execution", "trader.recon", "trader.adapters", "trader.agent",
+    "trader.tools", "trader.learn", "trader.admin",
+    "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab",
+]
+# Indirect imports are checked on purpose (false, and pinned to false by the test): trader.risk
+# may not reach another core package through a third module either.
+allow_indirect_imports = false
+broken_contract_guidance = "AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports."
+# --- the venue adapters of the multi-venue build (.cache/mv-design/PLAN.md, task MV0) ---
+# Two new contracts rather than wider AR-D-06-SEAM and AR-D-06-WS, whose names, options and
+# fixtures are pinned; their forbidden lists are the same (tests/architecture/rules/contracts.py).
+
+[[tool.importlinter.contracts]]
+id = "AR-D-06-SEAM-MV"
+name = "AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam"
+type = "forbidden"
+source_modules = ["trader.adapters.bybit", "trader.adapters.okx"]
+forbidden_modules = [
+  "httpx2", "httpcore2", "h11", "http", "socket", "ssl", "requests", "aiohttp", "urllib3",
+  "websockets",
+  "trader.adapters.base.transport.httpx2_transport",
+  "trader.adapters.base.transport.stdlib_transport",
+]
+# Direct imports only, as AR-D-06-SEAM: an adapter imports the transport package (the interface,
+# the models, the signers), whose own modules import the libraries.
+allow_indirect_imports = true
+broken_contract_guidance = "AR-D-06 (multi-venue plan, task MV0): the Bybit and OKX adapters reach HTTP only through the HttpTransport interface of trader.adapters.base.transport, exactly as the Binance adapter does (AR-D-06-SEAM). The two implementations and every HTTP library are imported by that package alone; the composition root picks the implementation."
+
+[[tool.importlinter.contracts]]
+id = "AR-D-06-WS-MV"
+name = "AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves"
+type = "forbidden"
+source_modules = ["trader.adapters.bybit", "trader.adapters.okx"]
+forbidden_modules = [
+    "websockets", "socket", "ssl", "trader.adapters.base.transport.ws_transport",
+    "_socket", "_ssl", "anyio", "sniffio", "wsproto", "trio", "selectors", "ctypes",
+]
+# Direct imports only, as AR-D-06-WS: the venue stream codecs talk to the StreamTransport and
+# StreamSession Protocols of trader_domain.stream_seam; only ws_transport imports websockets.
+allow_indirect_imports = true
+broken_contract_guidance = "AR-D-06 / AR-T-05 (multi-venue plan, task MV0): websockets, sockets and TLS belong to trader.adapters.base.transport (ws_transport.py is the only module that imports websockets), for the Bybit and OKX stream codecs exactly as for the Binance one (AR-D-06-WS)."
+
+[[tool.importlinter.contracts]]
+id = "AR-MV-INDEP"
+name = "AR-MV: the three venue adapters do not import each other"
+type = "independence"
+modules = ["trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx"]
+broken_contract_guidance = "Multi-venue plan (task MV0, section 4.2): each venue adapter stands alone. What two venues share lives in trader.adapters.base (transport, signing, licence) or in trader_domain (the venue vocabulary), never in another venue's adapter, directly or through a third module."
 # END IMPORT-LINTER CONTRACTS

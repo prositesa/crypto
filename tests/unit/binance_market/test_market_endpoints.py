@@ -38,6 +38,7 @@ from trader.adapters.binance.market_endpoints import (
 )
 from trader_domain.candles import PAGE_LIMIT
 from trader_domain.contract_family import ContractVenue
+from trader_domain.venues import BINANCE_SEGMENTS
 
 VENUES = [
     pytest.param(ContractVenue.USD_M, HostKind.FUTURES, "/fapi/v1", id="fapi"),
@@ -86,7 +87,7 @@ def test_the_depth_row_of_a_limit_has_the_documented_weight(
 
 @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
 def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
-    for venue in ContractVenue:
+    for venue in BINANCE_SEGMENTS:
         with pytest.raises(ValueError, match="depth limit"):
             depth_endpoint(venue, limit)
     with pytest.raises(ValueError, match="depth limit"):
@@ -118,20 +119,20 @@ def test_the_klines_row_of_a_limit_has_the_doc_weight(
 def test_the_phase_3_page_limit_costs_two_on_both_hosts() -> None:
     """Decision D1: limit 499 costs 2 under the DOC table and under the live readings."""
     assert PAGE_LIMIT == 499
-    for venue in ContractVenue:
+    for venue in BINANCE_SEGMENTS:
         assert klines_endpoint(venue, PAGE_LIMIT).weight(symbol_given=True) == 2
 
 
 def test_the_two_limits_on_which_the_tables_disagree_are_charged_the_doc_cost() -> None:
     """LIVE charged 100 as 1 and 500 as 2; the DOC costs 2 and 5 are never lower."""
-    for venue in ContractVenue:
+    for venue in BINANCE_SEGMENTS:
         assert klines_endpoint(venue, 100).weight(symbol_given=True) == 2
         assert klines_endpoint(venue, 500).weight(symbol_given=True) == 5
 
 
 @pytest.mark.parametrize("limit", [-1, 0, 1501, 2000])
 def test_a_klines_limit_outside_one_to_1500_is_refused(limit: int) -> None:
-    for venue in ContractVenue:
+    for venue in BINANCE_SEGMENTS:
         with pytest.raises(ValueError, match="limit"):
             klines_endpoint(venue, limit)
 

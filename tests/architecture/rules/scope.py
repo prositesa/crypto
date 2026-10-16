@@ -29,6 +29,14 @@ listenKey, a user-data stream, a private stream path, an order method of the Web
 HTTP write verb. A standing test in tests/architecture/test_tripwires.py refuses any NEW grant of
 SCOPE-TRADE, SCOPE-CRED, SCOPE-PROC, SCOPE-LATER or SCOPE-STREAM.
 
+Phase 4 (AR-P-04, the risk engine: decision logic only, taken on 2026-10-15) uses it once more:
+``PHASE_4_PACKAGES`` opens ``trader.risk`` and ``PHASE_4_GRANTS`` starts empty; the only rows it
+may ever hold are the two SCOPE-LATER rows of the classes RiskEngine and Portfolio (task R11),
+which tests/architecture/test_tripwires.py pins. SCOPE-EMPTY below therefore lets the packages of
+``PHASE_4_PACKAGES`` hold code as well (Phase 4 appends; the lines the Linux port tasks cite stay
+as they are). The risk code has stricter tripwires of its own as well
+(tests/architecture/test_risk_static.py).
+
 Rules:
     SCOPE-NET     import of a network client or server library, or a network call by name
     SCOPE-URL     a string literal naming a non-loopback URL or an exchange / AI provider host
@@ -59,7 +67,10 @@ Rules:
                   and are not scanned; a Phase 3 review added f-strings, whose constant pieces
                   are glued with empty replacement fields, ``case C(listen_key=x)`` attribute
                   names and the separators ``-``, ``_`` and ``.`` inside listen-key and
-                  user-data-stream)
+                  user-data-stream); and, DENY BY DEFAULT, every path of the Bybit or OKX V5 API
+                  (``v5/...``, ``api/v5/...``, ``ws/v5/...``) that is not a named public or
+                  account READ of ``VENUE_READ_GROUPS`` or ``VENUE_READS`` (multi-venue plan,
+                  task MV0; mutation review MUT-MV-01)
     SCOPE-EMPTY   a package whose owner phase is not Phase 1, 2 or 3 (PHASE_2_PACKAGES,
                   PHASE_3_PACKAGES) contains more than its docstring
     SCOPE-DYNAMIC an import that cannot be analysed statically, or a call of importlib or
@@ -69,9 +80,11 @@ Rules:
 
 import ast
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
+from types import MappingProxyType
 
 from tests.architecture.rules.imports import (
     DYNAMIC_IMPORTERS,
@@ -145,7 +158,10 @@ SECRET_NAME = re.compile(r"(?i)(key|secret|token|passw|passphrase|credential)")
 _URL = re.compile(r"(?i)\b(?:https?|wss?)://(?!(?:127\.0\.0\.1|localhost|\[::1\])(?:[:/]|$))\S")
 _PROVIDER_HOST = re.compile(
     r"(?i)\b[\w.-]*(binance|anthropic|openai|googleapis|ollama|coingecko|llama\.fi|coinmetrics"
-    r"|stlouisfed|alternative\.me)\.(?:com|vision|org|ai|me|io|fi)\b"
+    r"|stlouisfed|alternative\.me"
+    # the multi-venue plan (.cache/mv-design/PLAN.md, task MV0, check K5): api.bybit.com,
+    # api.bytick.com, stream.bybit.com, openapi.okx.com, www.okx.com and ws.okx.com
+    r"|bybit|bytick|okx)\.(?:com|vision|org|ai|me|io|fi)\b"
 )
 TRADE_VERBS = frozenset(
     {
@@ -193,6 +209,9 @@ LATER_PHASE_CLASSES = frozenset(
         "ExecEngine", "OMS", "Guard", "RiskEngine", "Portfolio", "ToolGateway", "Gateway",
         "Vault", "Audit", "AdminApi", "Notify", "Scheduler", "Evidence", "Router", "ProvMgr",
         "Learn", "LabCtl", "Promo", "OppEngine", "Recon", "EmergencyJournal", "Timers", "Bus",
+        # the multi-venue build (.cache/mv-design/PLAN.md, task MV0): reserved for MV12 to MV23
+        "VenueRouter", "VenueRegistry", "VenueSupervisor", "LinearVenueHub", "BybitTradeFace",
+        "OkxTradeFace", "TwoLegCoordinator", "VenueEventReader",
     }
 )  # fmt: skip
 _FILLED_IN = re.compile(r"Filled in:(?P<text>.*?)(?:\n(?=\S)|\Z)", re.DOTALL)
@@ -208,6 +227,8 @@ _FILLED_IN = re.compile(r"Filled in:(?P<text>.*?)(?:\n(?=\S)|\Z)", re.DOTALL)
 _STREAM_STRING = re.compile(
     r"(?i)listen[-_.]?key|user[-_.]?data[-_.]?stream|/private\b|ws-fapi"
     r"|\border\.(place|modify|cancel|status)\b|\balgoorder\.|account\.position|\bsession\.logon"
+    # the Bybit trade WebSocket operations (multi-venue plan, task MV0, check K5)
+    r"|\border\.(create|amend|create-batch|amend-batch|cancel-batch)\b"
 )
 _STREAM_WRITE_VERBS = frozenset({"POST", "PUT", "DELETE", "PATCH"})
 _STREAM_IDENTIFIER = re.compile(r"(?i)listen_?key|user_?data_?stream")
@@ -219,8 +240,76 @@ _STREAM_WRITE_PATH = re.compile(
     r"(?i)\bv\d+/(?:order|batchorders|allopenorders|leverage|margintype|countdowncancelall"
     r"|algoorder|positionmargin(?!/history))\b"
 )
+# The Bybit V5 and OKX V5 APIs (multi-venue plan, task MV0, check K5), DENY BY DEFAULT. Task MV0
+# first listed the venue write paths one by one; the mutation review MUT-MV-01 then ran the rules
+# over the 142 "POST /api/v5/..." paths of the saved OKX doc copy and 117 of them (sub-account
+# transfers, fiat withdrawals, convert, loans, spread and bot orders, API key changes) were caught
+# by no rule. So every path of these APIs is a finding unless it is a named READ below: a group
+# that holds only public reads, or one exact read endpoint. A path is found in any constant without
+# white space (a bare path, a full URL, upper case, with a query string); a path with a ``..``
+# segment, the bare base path (``/api/v5``, ``/v5/``) and a ``ws/v5`` route other than the public
+# one are findings too. The reads that share their path with a write (Bybit v5/order/realtime and
+# v5/order/history, the OKX GET api/v5/trade/order) are NOT listed: each needs an exact grant of
+# the task that owns it. A row is added here only by the task of the plan that names that read
+# (plan section 5.1, law 9); tests/unit/boundary/test_scope_mv_rule.py pins these tables and
+# checks every one of the 142 OKX POST paths against them.
+_VENUE_PATH = re.compile(r"(?i)(?<![\w.-])(?P<prefix>(?:api|ws)/)?v5(?P<rest>(?:/[\w.-]*)*)")
+VENUE_READ_GROUPS: Mapping[str, frozenset[str]] = MappingProxyType(
+    {
+        # Bybit V5 REST and WebSocket (``/v5/...``): market data and the public stream routes
+        "": frozenset({"market", "public"}),
+        # OKX V5 REST (``/api/v5/...``): public data, market data and the announcements
+        "api/": frozenset({"public", "market", "support"}),
+        # OKX V5 WebSocket (``/ws/v5/...``): the public route only (``business`` carries the
+        # private algo-order channels as well, ``private`` the account)
+        "ws/": frozenset({"public"}),
+    }
+)
+VENUE_READS: Mapping[str, frozenset[str]] = MappingProxyType(
+    {
+        "": frozenset(
+            {
+                "announcements/index", "system/status", "position/list",
+                "account/wallet-balance", "account/fee-rate", "account/info", "user/query-api",
+            }
+        ),
+        "api/": frozenset(
+            {
+                "system/status", "account/balance", "account/positions", "account/config",
+                "account/trade-fee", "trade/orders-pending", "trade/orders-history",
+                "trade/orders-algo-pending", "trade/fills", "asset/balances",
+            }
+        ),
+        "ws/": frozenset(),
+    }
+)  # fmt: skip
+
+
+def venue_path_denied(text: str) -> bool:
+    """True if ``text`` names a path of the Bybit or OKX V5 API that is not a listed READ.
+
+    A bare word ``v5`` (no slash before or after it) is not a path.
+    """
+    for match in _VENUE_PATH.finditer(text):
+        prefix = (match["prefix"] or "").lower()
+        rest = match["rest"]
+        slash_before = match.start() > 0 and text[match.start() - 1] == "/"
+        if not prefix and not rest and not slash_before:
+            continue
+        segments = [part.lower() for part in rest.split("/") if part not in {"", "."}]
+        if ".." in segments or not segments:
+            return True
+        if segments[0] in VENUE_READ_GROUPS[prefix]:
+            continue
+        if "/".join(segments) not in VENUE_READS[prefix]:
+            return True
+    return False
+
+
 _STREAM_WRITE_NAME = re.compile(
     r"(?i)cancelallopenorders|allopenorders|countdowncancelall|neworder|batchorders"
+    # the bulk and batch names of Bybit and OKX (multi-venue plan, task MV0)
+    r"|cancel-all|mass-cancel|cancel-all-after|disconnected-cancel-all|create-batch|batch-orders"
 )
 # Calls whose receiver is named like an HTTP client, session or connection and whose method is a
 # write verb (``client.post(url)``, ``self._http.delete(url)``). ``put`` is included for these
@@ -441,6 +530,21 @@ PHASE_3_GRANTS: tuple[Grant, ...] = (
 # `trader.sys` itself stays docstring-only; `trader.sys.marketcheck` does not exist yet (the task
 # that creates it gives it a docstring that names Phase 3, which the tripwire tests then check).
 PHASE_3_PACKAGES = frozenset({"trader.marketdata", "trader.sys.marketcheck"})
+
+# Phase 4 (AR-P-04, the risk engine: decision logic only, no order, no network, no new signed
+# request), taken on 2026-10-15 (docs/spec/readme-answers.md, row "Phase 4 plan and its
+# defaults"). The table starts empty (Phase 4 plan, task R0). Task R11 appends exactly two
+# SCOPE-LATER rows, each with "ARCHITECTURE AR-P-04" in the document field: class RiskEngine in
+# src/trader/risk/engine.py and class Portfolio in src/trader/risk/portfolio.py. No SCOPE-TRADE,
+# SCOPE-CRED, SCOPE-PROC, SCOPE-NET, SCOPE-URL or SCOPE-STREAM row is ever granted in this phase
+# (tests/architecture/test_tripwires.py pins both: the restricted rows by identity and the rules
+# of every row). A row for a file that does not exist yet fails the stale-grant test.
+PHASE_4_GRANTS: tuple[Grant, ...] = ()
+
+# The package whose docstring names Phase 4 as the owner and that may therefore hold code now.
+# The L0 risk modules live in trader_domain (a Step 1b package) as src/trader_domain/risk_*.py;
+# tests/architecture/test_risk_static.py scans both places.
+PHASE_4_PACKAGES = frozenset({"trader.risk"})
 
 
 def apply_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Violation]:
@@ -735,6 +839,7 @@ def _stream_literal_hit(value: str | bytes) -> bool:
         or _STREAM_WRITE_PATH.search(text)
         or _STREAM_WRITE_NAME.search(text)
         or text in _STREAM_WRITE_VERBS
+        or venue_path_denied(text)
     )
 
 

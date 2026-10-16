@@ -3,12 +3,13 @@
 Owner document: GLOSSARY.md 2.14 (namespaces, key classes, AI reach), DEPLOYMENT_DESKTOP.md
     section 6 and DP-05 (``config`` rows, unknown keys rejected), ARCHITECTURE.md AR-P-01.
 Filled in: Phase 1 (AR-P-01, Step 1b) for the mechanism and the Step 1b keys (``keys.py``); every
-    later phase adds the keys it owns, through its own entry in ``keys.py``.
+    later phase adds the keys it owns, through its own entry in ``keys.py``. Phase 4 (AR-P-04,
+    task R1) made the ``risk.limits.*`` row class H with AI reach NEVER and no tool.
 
 Design rules (all fail closed):
 
 * A key is known only if it is registered. A namespace of GL 2.14 whose concrete keys no phase has
-  added yet (for example ``risk.limits.*``) therefore refuses every key.
+  added yet (for example ``promo.*``) therefore refuses every key.
 * One key has one class and one AI reach, both fixed by its namespace row. A key whose class
   differs from its namespace row, or an AI-owned key that carries a seed value (GL 0.1 rule 4), is
   a defect of the registry itself and the registry refuses to be built.
@@ -206,15 +207,15 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
         write_tool="set_active_universe",
         write_roles=_RISK_GOVERNOR,
     ),
+    # Phase 4 (task R1, 2026-10-15): the hard limits are the user's, not the AI's (the AI-owned
+    # limits of UD-17, RD-Q-06 and RD-Q-10 are void, RULES-PRECEDENCE). No tool reads or writes
+    # them, and the loader accepts their rows from a HUMAN actor only (``settings.py``).
     NamespaceRule(
         "risk.limits.",
-        KeyClass.A,
-        AiReach.WRITE,
+        KeyClass.H,
+        AiReach.NEVER,
         "RISK_PORTFOLIO",
-        write_tool="set_risk_limits",
-        write_roles=_RISK_GOVERNOR,
-        read_tools=frozenset({"get_risk_limits"}),
-        note="no seed values (GL 0.1 rule 4)",
+        note="user-owned hard limits: M§10, M§25, M§38; RULES-PRECEDENCE resolved 2",
     ),
     NamespaceRule("risk.inv.", KeyClass.C, AiReach.READ, "RISK_PORTFOLIO"),
     NamespaceRule("inv.", KeyClass.C, AiReach.NEVER, "any", note="never writable"),

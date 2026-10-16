@@ -10,6 +10,7 @@ from collections.abc import Mapping
 import pytest
 
 from tests.unit.config.support import valid_bootstrap
+from tests.unit.config.test_risk_keys import PHASE_4_DEFAULTS
 from trader.config import ConfigError, IssueKind, Settings, build_settings, default_registry
 from trader.config import keys as k
 from trader.config.posture import CODE_CONSTANTS, START_POSTURE
@@ -268,6 +269,7 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     covered |= set(MARKET_DATA_DEFAULTS)
     covered |= set(MARKET_HUB_DEFAULTS)
     covered |= set(MARKET_HISTORY_DEFAULTS)
+    covered |= set(PHASE_4_DEFAULTS)  # Phase 4 task R1: typed in from the plan in test_risk_keys.py
     covered |= {  # operational numbers of other documents, checked in test_other_defaults
         k.RUNTIME_DB_BUSY_TIMEOUT_MS.name,
         k.RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES.name,

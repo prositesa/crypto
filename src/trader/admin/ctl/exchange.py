@@ -146,7 +146,10 @@ FLAG_CLOCK_SAMPLES: Final = "--clock-samples"
 _STATUS_FLAGS: Final = frozenset({FLAG_KEY, FLAG_SYMBOLS, FLAG_MAX_LEVERAGE})
 _PING_FLAGS: Final = frozenset({FLAG_CLOCK_SAMPLES})
 _CLOCK_SAMPLES_PATTERN: Final = r"[0-9]{1,3}"
-_SYMBOL_PATTERN: Final = r"[A-Z0-9_]{2,40}"
+# Upper case ASCII letters, digits, underscore and the CJK ideographs U+3400-U+4DBF and
+# U+4E00-U+9FFF: Binance lists USD-M perpetuals named in Chinese (BX-ENV-07; the multi-venue
+# plan's ADDENDUM on non-ASCII symbols, task MV0: accepted, never silently refused).
+_SYMBOL_PATTERN: Final = r"[A-Z0-9_\u3400-\u4DBF\u4E00-\u9FFF]{2,40}"
 _LEVERAGE_PATTERN: Final = r"[0-9]{1,4}"
 _SYMBOL_SEPARATOR: Final = ","
 USAGE_COLUMN: Final = 28

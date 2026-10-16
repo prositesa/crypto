@@ -15,7 +15,12 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     Windows) removed ``runtime.power.hold_awake``, ``runtime.power.live_requires_ac`` and
     ``runtime.harness.wsl_memory_gib`` and redefined ``runtime.harness.identity`` and
     ``runtime.harness.root`` as the Linux account and directory of the AI tools (GLOSSARY 2.14,
-    the Linux port line). A later phase adds the keys it owns here
+    the Linux port line). Phase 4 (AR-P-04, task R1, 2026-10-15) added ``PHASE_4_KEYS``: the
+    user-owned hard limits ``risk.limits.*`` (class H, AI reach NEVER, HUMAN rows only), the method
+    constants ``risk.inv.*`` (class C) and the paper, data, reconciliation and execution keys the
+    risk engine reads, all with the proposed defaults of section 5 of the Phase 4 plan; it moved
+    ``exec.intent.ttl_s`` and ``exec.risk.max_verdict_age_ms`` here from the deferred table with
+    their documented defaults. A later phase adds the keys it owns here
     and nowhere else (GL 4.1 single-definition rule), and removes their rows from
     ``trader.config.deferred`` in the same change. Keys of a later phase are NOT registered yet, so
     they are refused as unknown until their phase adds them. The documented keys of EXECUTION
@@ -64,8 +69,11 @@ from trader_domain.clock import (
     DEFAULT_OFFSET_ALARM_MS,
     DEFAULT_RESYNC_INTERVAL_S,
 )
+from trader_domain.contract_family import ContractFamily
+from trader_domain.exchange_models import MarginType
 from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.market_models import StreamHost
+from trader_domain.risk_limits import DrawdownAction
 
 # --- shared bounds ---------------------------------------------------------------------------
 # The largest integer every JSON implementation reads back exactly (I-JSON, RFC 7493). GL 0.5 keeps
@@ -138,11 +146,12 @@ def int_key(
     source: str,
     ge: int = 1,
     le: int = MAX_SAFE_INT,
+    cls: KeyClass = KeyClass.H,
 ) -> Key[int]:
-    """A class H strict integer, positive by default (durations and counts)."""
+    """A strict integer, positive by default (durations and counts); class H unless ``cls``."""
     return Key(
         name=name,
-        cls=KeyClass.H,
+        cls=cls,
         annotation=Annotated[int, Field(strict=True, ge=ge, le=le)],
         type_name="int",
         default=with_default(default),
@@ -178,12 +187,16 @@ def decimal_key(
     default: Decimal,
     source: str,
     ge: Decimal | None = None,
+    gt: Decimal | None = None,
+    le: Decimal | None = None,
     cls: KeyClass = KeyClass.H,
 ) -> Key[Decimal]:
-    """A strict ``Decimal`` key for money and quantities (code rule: never a float).
+    """A strict ``Decimal`` key for money, quantities and hard limits (code rule: never a float).
 
     The JSON form is a decimal STRING (GL 0.5). No Step 1b key is money; the mechanism exists so
     that the phase that owns the first money key (for example ``bench.*``) cannot use a float.
+    Phase 4 (task R1) added the optional ``gt`` and ``le`` bounds: the hard limits are compared
+    exactly in the clip chain, so they are decimals with a technical range (plan decision D-21).
     """
     return Key(
         name=name,
@@ -191,7 +204,7 @@ def decimal_key(
         annotation=Annotated[
             Decimal,
             BeforeValidator(_decimal_from_text),
-            Field(strict=True, ge=ge, allow_inf_nan=False),
+            Field(strict=True, ge=ge, gt=gt, le=le, allow_inf_nan=False),
         ],
         type_name="decimal",
         default=with_default(default),
@@ -1193,6 +1206,841 @@ PHASE_3_HISTORY_KEYS: Final[tuple[AnyKey, ...]] = (
     INTEL_HISTORY_CONCURRENCY,
 )
 
+# --- the risk engine (Phase 4, AR-P-04, task R1) --------------------------------------------------
+# The hard limits are the user's (master prompt M§10, M§25, M§38; RULES-PRECEDENCE void row 1 and
+# resolved item 2): ``risk.limits.*`` is class H with AI reach NEVER and no governance tool, and the
+# loader accepts its rows from a HUMAN actor only (``trader.config.settings``, plan decision D-23).
+# The user delegated the STARTING numbers to the assistant; they are the proposed defaults of
+# section 5 of the Phase 4 plan (2026-10-15), every one labelled as below and valid for BACKTEST,
+# SIMULATION and PAPER only: real money uses a limit set only after the user's M§77 LIVE TRADING
+# CONFIRMATION binds its hash. The hard limits are decimals compared exactly in the clip chain (plan
+# decision D-21); the ranges below are technical only (plan task R1): the user owns the values.
+# The engine (L0, ``trader_domain``) holds no default of its own: it receives these values from the
+# composition root. Cross-key rules are in ``trader.config.consistency``.
+PROPOSED_LIMIT_LABEL: Final = (
+    "proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only "
+    "(RULES-PRECEDENCE resolved 2)"
+)
+"""The source text that every Phase 4 key starts with (lower case: an upper-case PROPOSED would
+mean a name that no document defines, ``test_documented_names.py``)."""
+_ZERO: Final = Decimal(0)
+_ONE: Final = Decimal(1)
+LEVERAGE_MAX: Final = 125
+"""Phase 4 plan, task R1: leverage is an integer from 1 to 125, an exposure fraction lies in
+(0, 125]."""
+EXPOSURE_MAX: Final = Decimal(LEVERAGE_MAX)
+KELLY_FRACTION_MAX: Final = Decimal("0.5")
+"""Phase 4 plan, task R1: the Kelly fraction lies in (0, 0.5]; full Kelly is forbidden."""
+LIQ_BUFFER_RATIO_FLOOR: Final = Decimal(1)
+"""Phase 4 plan, task R1: the liquidation buffer ratio is greater than 1 (the liquidation price lies
+beyond the stop)."""
+
+
+def _labelled(reason: str) -> str:
+    """The source of a Phase 4 key: the label, then why the number is what it is."""
+    return f"{PROPOSED_LIMIT_LABEL}. {reason}"
+
+
+def _share_key(name: str, *, default: str, reason: str, cls: KeyClass = KeyClass.H) -> Key[Decimal]:
+    """A decimal in (0, 1]: a share of equity or of a market quantity, a probability, a factor."""
+    return decimal_key(
+        name, default=Decimal(default), source=_labelled(reason), gt=_ZERO, le=_ONE, cls=cls
+    )
+
+
+def _exposure_key(name: str, *, default: str, reason: str) -> Key[Decimal]:
+    """A notional as a fraction of equity, in (0, 125]."""
+    return decimal_key(
+        name, default=Decimal(default), source=_labelled(reason), gt=_ZERO, le=EXPOSURE_MAX
+    )
+
+
+def _positive_decimal_key(
+    name: str, *, default: str, reason: str, cls: KeyClass = KeyClass.H
+) -> Key[Decimal]:
+    """A decimal greater than zero (a multiple, an amount, a spread in basis points)."""
+    return decimal_key(name, default=Decimal(default), source=_labelled(reason), gt=_ZERO, cls=cls)
+
+
+def _positive_int_key(
+    name: str, *, default: int, reason: str, cls: KeyClass = KeyClass.H
+) -> Key[int]:
+    """An integer of at least 1 (a count, seconds, milliseconds, bars, days)."""
+    return int_key(name, default=default, source=_labelled(reason), cls=cls)
+
+
+def _leverage_key(name: str, *, default: int, reason: str) -> Key[int]:
+    """A leverage cap: an integer from 1 to 125."""
+    return int_key(name, default=default, source=_labelled(reason), ge=1, le=LEVERAGE_MAX)
+
+
+def _member_list_check(allowed: frozenset[str]) -> ValueCheck:
+    """A list key: at least one entry, no duplicate, every entry one of ``allowed``."""
+
+    def check(value: object) -> str | None:
+        if not isinstance(value, tuple) or not value:
+            return "the list must keep at least one entry"
+        if len(set(value)) != len(value):
+            return "duplicate entry"
+        if not set(value) <= allowed:
+            return "an entry is not one of the members this list may hold"
+        return None
+
+    return check
+
+
+# The five families of ``ContractFamily`` (the user's four groups: COIN-M has a perpetual and a
+# delivery member); UNKNOWN is never a family a limit can allow.
+RISK_FAMILIES: Final[tuple[ContractFamily, ...]] = tuple(
+    family for family in ContractFamily if family.is_known
+)
+RISK_MARGIN_TYPES: Final[tuple[MarginType, ...]] = (MarginType.ISOLATED, MarginType.CROSSED)
+
+
+def family_limit_name(family: ContractFamily, limit: str) -> str:
+    """``risk.limits.family.<family>.<limit>``, the family in lower case (``tradifi_perpetual``)."""
+    return f"risk.limits.family.{family.value.lower()}.{limit}"
+
+
+# Per trade (plan section 5).
+RISK_MAX_RISK_PER_TRADE_FRACTION: Final = _share_key(
+    "risk.limits.max_risk_per_trade_fraction",
+    default="0.005",
+    reason="Ten full losses cost about 5%, half the drawdown limit",
+)
+RISK_INITIAL_RISK_FRACTION: Final = _share_key(
+    "risk.limits.initial_risk_fraction",
+    default="0.0025",
+    reason=(
+        "The bootstrap size until 50 closed trades show a positive 90% lower-bound edge (M44); "
+        "the 10% drawdown is then 40R"
+    ),
+)
+RISK_PROBE_RISK_FRACTION: Final = _share_key(
+    "risk.limits.probe_risk_fraction",
+    default="0.001",
+    reason=(
+        "The NO_EDGE size in SIMULATION and PAPER only, so learning continues (M52); LIVE uses 0"
+    ),
+)
+RISK_KELLY_FRACTION: Final = decimal_key(
+    "risk.limits.kelly_fraction",
+    default=Decimal("0.25"),
+    source=_labelled(
+        "Quarter Kelly on the lower bound of the edge; at most 0.5 (full Kelly is forbidden): "
+        "naive full Kelly exceeded twice the true Kelly in 14-39% of simulated samples"
+    ),
+    gt=_ZERO,
+    le=KELLY_FRACTION_MAX,
+)
+RISK_VOL_MULTIPLIER_FLOOR: Final = _share_key(
+    "risk.limits.vol_multiplier_floor",
+    default="0.25",
+    reason="Four times normal volatility cuts the risk to a quarter, never lower",
+)
+
+# Exposure.
+RISK_MAX_POSITION_NOTIONAL_FRACTION: Final = _exposure_key(
+    "risk.limits.max_position_notional_fraction",
+    default="0.25",
+    reason="The smaller of the two analysts' proposals",
+)
+RISK_MAX_UNDERLYING_NOTIONAL_FRACTION: Final = _exposure_key(
+    "risk.limits.max_underlying_notional_fraction",
+    default="0.25",
+    reason="One underlying across the families is one position (M43)",
+)
+RISK_MAX_GROSS_EXPOSURE_FRACTION: Final = _exposure_key(
+    "risk.limits.max_gross_exposure_fraction",
+    default="1.5",
+    reason="Both analysts",
+)
+RISK_MAX_NET_EXPOSURE_FRACTION: Final = _exposure_key(
+    "risk.limits.max_net_exposure_fraction",
+    default="1.0",
+    reason="Directional exposure never above equity",
+)
+RISK_MAX_OPEN_RISK_FRACTION: Final = _share_key(
+    "risk.limits.max_open_risk_fraction",
+    default="0.015",
+    reason="Below the 2% daily limit, so stops filling as planned cannot trip the latch",
+)
+RISK_MAX_CLUSTER_RISK_FRACTION: Final = _share_key(
+    "risk.limits.max_cluster_risk_fraction",
+    default="0.010",
+    reason="LIVE crypto correlations 0.66-0.91; four equal longs have 1.18 effective bets",
+)
+RISK_MAX_SECTOR_RISK_FRACTION: Final = _share_key(
+    "risk.limits.max_sector_risk_fraction",
+    default="0.0075",
+    reason="Half the open risk in one sector",
+)
+RISK_ALLOWED_FAMILIES: Final[Key[tuple[ContractFamily, ...]]] = Key(
+    name="risk.limits.allowed_families",
+    cls=KeyClass.H,
+    annotation=Annotated[tuple[ContractFamily, ...], Field(strict=True, min_length=1)],
+    type_name="list[enum:ContractFamily]",
+    default=with_default(RISK_FAMILIES),
+    source=_labelled(
+        "All the families: the bot trades every pair of the four groups (user decisions of "
+        "2026-10-10 and 2026-10-15); a non-empty subset, never UNKNOWN"
+    ),
+    check=_member_list_check(frozenset(RISK_FAMILIES)),
+)
+RISK_MAX_OPEN_POSITIONS: Final = _positive_int_key(
+    "risk.limits.max_open_positions",
+    default=6,
+    reason="The open risk divided by the bootstrap risk",
+)
+RISK_MAX_PORTFOLIO_CVAR_FRACTION: Final = _share_key(
+    "risk.limits.max_portfolio_cvar_fraction",
+    default="0.04",
+    reason="alpha 0.975, one day, filtered historical simulation over up to 499 days",
+)
+RISK_MAX_STRESS_LOSS_FRACTION: Final = _share_key(
+    "risk.limits.max_stress_loss_fraction",
+    default="0.12",
+    reason=(
+        "If every stop failed on a 2025-10-10-type day the book loses at most 12%: beyond the "
+        "drawdown trip, far from ruin"
+    ),
+)
+RISK_MAX_POSITION_STRESS_FRACTION: Final = _share_key(
+    "risk.limits.max_position_stress_fraction",
+    default="0.03",
+    reason="One failed stop costs at most 6R at full size",
+)
+RISK_MAX_MARGIN_FRACTION: Final = _share_key(
+    "risk.limits.max_margin_fraction",
+    default="0.60",
+    reason="At least 40% of equity stays free",
+)
+
+# The family caps.
+_FAMILY_RISK: Final = MappingProxyType(
+    {
+        ContractFamily.CRYPTO_PERPETUAL: ("0.015", "Equals the open risk"),
+        ContractFamily.QUARTERLY_DELIVERY: ("0.005", "BTC and ETH only; delivery mechanics"),
+        ContractFamily.TRADIFI_PERPETUAL: (
+            "0.0075",
+            "48 h weekend NO_TRADING; LIVE worst one-day moves of 11.9-12.9%",
+        ),
+        ContractFamily.COIN_M_PERPETUAL: (
+            "0.0075",
+            "The inverse liquidation formula is UNVERIFIED; the coin collateral is itself long",
+        ),
+        ContractFamily.COIN_M_DELIVERY: ("0.005", "Inverse and delivery mechanics together"),
+    }
+)
+_GLOBAL_CAP_REASON: Final = "The global leverage cap"
+_COIN_M_LEVERAGE_REASON: Final = (
+    "The COIN-M inverse liquidation lies nearer and its formula is derived"
+)
+_FAMILY_LEVERAGE: Final = MappingProxyType(
+    {
+        ContractFamily.CRYPTO_PERPETUAL: (5, _GLOBAL_CAP_REASON),
+        ContractFamily.QUARTERLY_DELIVERY: (5, _GLOBAL_CAP_REASON),
+        ContractFamily.TRADIFI_PERPETUAL: (
+            3,
+            "TradFi reopening gaps and the EWMA mark price of a closed session",
+        ),
+        ContractFamily.COIN_M_PERPETUAL: (3, _COIN_M_LEVERAGE_REASON),
+        ContractFamily.COIN_M_DELIVERY: (3, _COIN_M_LEVERAGE_REASON),
+    }
+)
+# Plan amendment 1 (the bot trades every pair): no entry above the spread of the family group.
+_FAMILY_SPREAD_BPS: Final = MappingProxyType(
+    {
+        ContractFamily.CRYPTO_PERPETUAL: "15",
+        ContractFamily.QUARTERLY_DELIVERY: "25",
+        ContractFamily.TRADIFI_PERPETUAL: "30",
+        ContractFamily.COIN_M_PERPETUAL: "20",
+        ContractFamily.COIN_M_DELIVERY: "20",
+    }
+)
+FAMILY_MAX_RISK_KEYS: Final[tuple[Key[Decimal], ...]] = tuple(
+    _share_key(
+        family_limit_name(family, "max_risk_fraction"),
+        default=_FAMILY_RISK[family][0],
+        reason=_FAMILY_RISK[family][1],
+    )
+    for family in RISK_FAMILIES
+)
+FAMILY_MAX_LEVERAGE_KEYS: Final[tuple[Key[int], ...]] = tuple(
+    _leverage_key(
+        family_limit_name(family, "max_leverage"),
+        default=_FAMILY_LEVERAGE[family][0],
+        reason=_FAMILY_LEVERAGE[family][1],
+    )
+    for family in RISK_FAMILIES
+)
+FAMILY_MAX_SPREAD_KEYS: Final[tuple[Key[Decimal], ...]] = tuple(
+    _positive_decimal_key(
+        family_limit_name(family, "max_spread_bps"),
+        default=_FAMILY_SPREAD_BPS[family],
+        reason=(
+            "Plan amendment 1: no entry above this best bid and ask spread (15 crypto "
+            "perpetuals, 25 quarterly, 30 TradFi, 20 COIN-M)"
+        ),
+    )
+    for family in RISK_FAMILIES
+)
+
+# Leverage and liquidation.
+RISK_MAX_LEVERAGE: Final = _leverage_key(
+    "risk.limits.max_leverage",
+    default=5,
+    reason=(
+        "A 5x linear long liquidates about 19.7% away; M45 asks for sustainable compounding, not "
+        "the most leverage; the engine chooses the leverage below this cap (plan decision D-04)"
+    ),
+)
+RISK_MIN_LIQ_BUFFER_RATIO: Final = decimal_key(
+    "risk.limits.min_liq_buffer_ratio",
+    default=Decimal("3.0"),
+    source=_labelled("Liquidation at least 3 stop distances away, slippage included"),
+    gt=LIQ_BUFFER_RATIO_FLOOR,
+)
+RISK_MIN_LIQ_SIGMA_MULTIPLE: Final = _positive_decimal_key(
+    "risk.limits.min_liq_sigma_multiple",
+    default="4.0",
+    reason="Liquidation at least 4 daily sigmas away (BTC about 7.2%)",
+)
+RISK_MIN_LIQ_DISTANCE_FRACTION: Final = _share_key(
+    "risk.limits.min_liq_distance_fraction",
+    default="0.08",
+    reason="Liquidation at least 8% of the price away",
+)
+RISK_ALLOWED_MARGIN_TYPES: Final[Key[tuple[MarginType, ...]]] = Key(
+    name="risk.limits.allowed_margin_types",
+    cls=KeyClass.H,
+    annotation=Annotated[tuple[MarginType, ...], Field(strict=True, min_length=1)],
+    type_name="list[enum:MarginType]",
+    default=with_default((MarginType.ISOLATED,)),
+    source=_labelled(
+        "A liquidated isolated position loses only its margin; CROSSED lets one wick drain the "
+        "pool. The user may widen it (readme-answers 'Phase 4 plan and its defaults')"
+    ),
+    check=_member_list_check(frozenset(RISK_MARGIN_TYPES)),
+)
+
+# Loss limits and the kill switch.
+RISK_DAILY_LOSS_FRACTION: Final = _share_key(
+    "risk.limits.daily_loss_fraction",
+    default="0.02",
+    reason="4R at full size, 8R at bootstrap; a latch released at 00:00 UTC (plan decision D-06)",
+)
+RISK_MAX_DRAWDOWN_FRACTION: Final = _share_key(
+    "risk.limits.max_drawdown_fraction",
+    default="0.10",
+    reason="Measured from the high-water mark of the marked equity",
+)
+RISK_DRAWDOWN_BREACH_ACTION: Final = enum_key(
+    "risk.limits.drawdown_breach_action",
+    DrawdownAction,
+    default=DrawdownAction.FLATTEN,
+    source=_labelled(
+        "Survival first; the user may choose BLOCK_ONLY (readme-answers 'Phase 4 plan and its "
+        "defaults')"
+    ),
+)
+RISK_LOSS_VELOCITY_FRACTION: Final = _share_key(
+    "risk.limits.loss_velocity_fraction",
+    default="0.015",
+    reason="Within risk.limits.loss_velocity_window_s; catches a cascade before the daily limit",
+)
+RISK_LOSS_VELOCITY_WINDOW_S: Final = _positive_int_key(
+    "risk.limits.loss_velocity_window_s",
+    default=3600,
+    reason="The window of the loss velocity trip",
+)
+RISK_MAX_CONSECUTIVE_LOSSES: Final = _positive_int_key(
+    "risk.limits.max_consecutive_losses",
+    default=10,
+    reason=(
+        "A run of 10 or more in 100 trades has a chance of 0.04-0.10 at a 50-55% loss rate; 8 "
+        "would trip falsely 31% of the time"
+    ),
+)
+RISK_DATA_OUTAGE_TRIP_S: Final = _positive_int_key(
+    "risk.limits.data_outage_trip_s",
+    default=1800,
+    reason="Global NO_TRADE or UNKNOWN market data this long with positions open trips",
+)
+RISK_DATA_OUTAGE_TRIP_EPISODES: Final = _positive_int_key(
+    "risk.limits.data_outage_trip_episodes",
+    default=6,
+    reason="Data outage episodes per 24 h that trip",
+)
+RISK_AI_INVALID_TRIP_COUNT: Final = _positive_int_key(
+    "risk.limits.ai_invalid_trip_count",
+    default=5,
+    reason="Technically invalid intents per hour that trip (limit rejections do not count)",
+)
+RISK_AI_MALFORMED_TRIP_COUNT: Final = _positive_int_key(
+    "risk.limits.ai_malformed_trip_count",
+    default=3,
+    reason="Malformed AI responses in a row that trip",
+)
+RISK_ENGINE_FAULT_TRIP_COUNT: Final = _positive_int_key(
+    "risk.limits.engine_fault_trip_count",
+    default=20,
+    reason="Calculation or verifier failures per 600 s that trip",
+)
+
+# Families and time.
+RISK_MIN_TIME_TO_DELIVERY_S: Final = _positive_int_key(
+    "risk.limits.min_time_to_delivery_s",
+    default=172_800,
+    reason=(
+        "No entry within 48 h of delivery: the last 10 minutes are reduce-only and settlement is "
+        "the 07:30-08:00 UTC index average"
+    ),
+)
+RISK_TRADFI_CLOSED_SESSION_ENTRIES: Final = bool_key(
+    "risk.limits.tradfi_closed_session_entries",
+    default=False,
+    source=_labelled(
+        "No TradFi entry while the underlying market is closed or its session is unknown "
+        "(readme-answers 'Phase 4 plan and its defaults')"
+    ),
+)
+RISK_TRADFI_PRE_CLOSE_CUTOFF_S: Final = _positive_int_key(
+    "risk.limits.tradfi_pre_close_cutoff_s",
+    default=1800,
+    reason="No TradFi entry within 30 minutes of the close (readme-answers, Phase 4 defaults)",
+)
+RISK_CONTROLLED_LIVE_CAPITAL_FRACTION: Final = _share_key(
+    "risk.limits.controlled_live_capital_fraction",
+    default="0.10",
+    reason="Used only after the M77 confirmation: CONTROLLED LIVE sizes on at most 10% of equity",
+)
+
+# Liquidity (plan amendment 1: the bot trades every pair, so thin pairs and sudden pumps are in
+# scope; an unknown input never passes for an entry).
+RISK_MIN_QUOTE_VOLUME_24H: Final = _positive_decimal_key(
+    "risk.limits.min_quote_volume_24h",
+    default="5000000",
+    reason=(
+        "Plan amendment 1: no new entry below this 24 h quote volume (quote currency of the pair; "
+        "COIN-M converted to USD)"
+    ),
+)
+RISK_MAX_NOTIONAL_SHARE_OF_VOLUME_24H: Final = _share_key(
+    "risk.limits.max_notional_share_of_volume_24h",
+    default="0.001",
+    reason="Plan amendment 1: a position's notional is at most 0.1% of the pair's 24 h volume",
+)
+RISK_MAX_NOTIONAL_SHARE_OF_DEPTH: Final = _share_key(
+    "risk.limits.max_notional_share_of_depth",
+    default="0.10",
+    reason=(
+        "Plan amendment 1: an entry's notional is at most 10% of the visible depth on its side "
+        "within 0.5% of the mid price"
+    ),
+)
+RISK_NEW_LISTING_COOLDOWN_HOURS: Final = _positive_int_key(
+    "risk.limits.new_listing_cooldown_hours",
+    default=72,
+    reason="Plan amendment 1: no entry earlier after the exchange's onboard date",
+)
+
+RISK_LIMIT_KEYS: Final[tuple[AnyKey, ...]] = (
+    RISK_MAX_RISK_PER_TRADE_FRACTION,
+    RISK_INITIAL_RISK_FRACTION,
+    RISK_PROBE_RISK_FRACTION,
+    RISK_KELLY_FRACTION,
+    RISK_VOL_MULTIPLIER_FLOOR,
+    RISK_MAX_POSITION_NOTIONAL_FRACTION,
+    RISK_MAX_UNDERLYING_NOTIONAL_FRACTION,
+    RISK_MAX_GROSS_EXPOSURE_FRACTION,
+    RISK_MAX_NET_EXPOSURE_FRACTION,
+    RISK_MAX_OPEN_RISK_FRACTION,
+    RISK_MAX_CLUSTER_RISK_FRACTION,
+    RISK_MAX_SECTOR_RISK_FRACTION,
+    RISK_ALLOWED_FAMILIES,
+    RISK_MAX_OPEN_POSITIONS,
+    RISK_MAX_PORTFOLIO_CVAR_FRACTION,
+    RISK_MAX_STRESS_LOSS_FRACTION,
+    RISK_MAX_POSITION_STRESS_FRACTION,
+    RISK_MAX_MARGIN_FRACTION,
+    *FAMILY_MAX_RISK_KEYS,
+    *FAMILY_MAX_LEVERAGE_KEYS,
+    *FAMILY_MAX_SPREAD_KEYS,
+    RISK_MAX_LEVERAGE,
+    RISK_MIN_LIQ_BUFFER_RATIO,
+    RISK_MIN_LIQ_SIGMA_MULTIPLE,
+    RISK_MIN_LIQ_DISTANCE_FRACTION,
+    RISK_ALLOWED_MARGIN_TYPES,
+    RISK_DAILY_LOSS_FRACTION,
+    RISK_MAX_DRAWDOWN_FRACTION,
+    RISK_DRAWDOWN_BREACH_ACTION,
+    RISK_LOSS_VELOCITY_FRACTION,
+    RISK_LOSS_VELOCITY_WINDOW_S,
+    RISK_MAX_CONSECUTIVE_LOSSES,
+    RISK_DATA_OUTAGE_TRIP_S,
+    RISK_DATA_OUTAGE_TRIP_EPISODES,
+    RISK_AI_INVALID_TRIP_COUNT,
+    RISK_AI_MALFORMED_TRIP_COUNT,
+    RISK_ENGINE_FAULT_TRIP_COUNT,
+    RISK_MIN_TIME_TO_DELIVERY_S,
+    RISK_TRADFI_CLOSED_SESSION_ENTRIES,
+    RISK_TRADFI_PRE_CLOSE_CUTOFF_S,
+    RISK_CONTROLLED_LIVE_CAPITAL_FRACTION,
+    RISK_MIN_QUOTE_VOLUME_24H,
+    RISK_MAX_NOTIONAL_SHARE_OF_VOLUME_24H,
+    RISK_MAX_NOTIONAL_SHARE_OF_DEPTH,
+    RISK_NEW_LISTING_COOLDOWN_HOURS,
+)
+
+# The method constants (plan section 5): class C (a code constant, changed only by a software
+# release), AI reach READ (the ``risk.inv.`` row of GL 2.14). Numbers that are not whole are
+# decimals here; the statistics turn them into floats once (plan decision D-21).
+_C: Final = KeyClass.C
+RISK_INV_STATS_TIMEFRAME: Final[Key[str]] = Key(
+    name="risk.inv.stats_timeframe",
+    cls=_C,
+    annotation=Literal["1h"],
+    type_name="str",
+    default=with_default("1h"),
+    source=_labelled("The statistics run on closed 1h bars (and 1d bars for the daily views)"),
+)
+RISK_INV_KEYS: Final[tuple[AnyKey, ...]] = (
+    RISK_INV_STATS_TIMEFRAME,
+    # Volatility.
+    _positive_int_key(
+        "risk.inv.vol_half_life_bars", default=24, reason="EWMA half-life in 1h bars", cls=_C
+    ),
+    _positive_int_key(
+        "risk.inv.vol_reference_days",
+        default=30,
+        reason="The reference volatility is the median of the last 30 daily readings",
+        cls=_C,
+    ),
+    _positive_int_key(
+        "risk.inv.min_1h_bars",
+        default=720,
+        reason="Fewer complete 1h bars give no sigma (STATS_UNAVAILABLE)",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.max_zero_range_share",
+        default="0.20",
+        reason="At most this share of zero-range bars among the last 168",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.sigma_floor.crypto",
+        default="0.005",
+        reason="The daily volatility floor of a crypto underlying",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.sigma_floor.tradfi",
+        default="0.003",
+        reason="The daily volatility floor of a TradFi underlying",
+        cls=_C,
+    ),
+    # Correlation.
+    _positive_int_key(
+        "risk.inv.corr_1h_bars", default=720, reason="The 1h correlation window", cls=_C
+    ),
+    _positive_int_key(
+        "risk.inv.corr_1h_min_bars",
+        default=500,
+        reason="The fewest 1h bars of a usable correlation",
+        cls=_C,
+    ),
+    _positive_int_key(
+        "risk.inv.corr_1d_bars", default=180, reason="The 1d correlation window", cls=_C
+    ),
+    _positive_int_key(
+        "risk.inv.corr_1d_min_bars",
+        default=120,
+        reason="The fewest 1d bars of a usable correlation",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.cluster_rho",
+        default="0.60",
+        reason="Two symbols are one cluster at this absolute correlation (LIVE AVAX-BTC 0.66)",
+        cls=_C,
+    ),
+    # CVaR.
+    _share_key("risk.inv.cvar_alpha", default="0.975", reason="The CVaR confidence level", cls=_C),
+    _positive_int_key(
+        "risk.inv.cvar_max_days",
+        default=499,
+        reason="The most aligned days of the scenario window",
+        cls=_C,
+    ),
+    _positive_int_key(
+        "risk.inv.cvar_min_days",
+        default=250,
+        reason="Fewer aligned days add the no-diversification charge (plan decision D-18)",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.lambda_d",
+        default="0.94",
+        reason="The EWMA factor of the daily returns",
+        cls=_C,
+    ),
+    _positive_decimal_key(
+        "risk.inv.cvar_tail_multiplier",
+        default="1.4",
+        reason="The CVaR is at least this multiple of the normal CVaR",
+        cls=_C,
+    ),
+    # Stress floors by underlying.
+    _share_key(
+        "risk.inv.stress_floor.crypto",
+        default="0.30",
+        reason="The adverse one-day move a crypto position is stressed with at least",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.stress_floor.equity",
+        default="0.12",
+        reason="The same for a TradFi equity (HK, KR and CN included)",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.stress_floor.commodity",
+        default="0.10",
+        reason="The same for a commodity",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.stress_floor.fx",
+        default="0.10",
+        reason="The same for FX (UNVERIFIED, no measurement)",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.stress_floor.premarket",
+        default="0.30",
+        reason="The same for a PREMARKET symbol",
+        cls=_C,
+    ),
+    # Costs.
+    _positive_decimal_key(
+        "risk.inv.slippage_k",
+        default="2.0",
+        reason="The stop fill is moved by this multiple of the stop slippage to the loss side",
+        cls=_C,
+    ),
+    _positive_int_key(
+        "risk.inv.funding_intervals",
+        default=3,
+        reason="Adverse funding intervals counted in the loss per unit",
+        cls=_C,
+    ),
+    # Stop sanity.
+    _positive_decimal_key(
+        "risk.inv.stop_min_atr_multiple",
+        default="0.5",
+        reason="A stop nearer than this multiple of ATR14 is STOP_TOO_TIGHT",
+        cls=_C,
+    ),
+    _positive_decimal_key(
+        "risk.inv.stop_min_cost_multiple",
+        default="4",
+        reason="A stop nearer than this multiple of the round-trip cost is STOP_TOO_TIGHT",
+        cls=_C,
+    ),
+    # Kelly.
+    _positive_int_key(
+        "risk.inv.kelly_n_min",
+        default=50,
+        reason="Closed trades before the Kelly cap replaces the bootstrap size",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.kelly_confidence",
+        default="0.90",
+        reason="The confidence of the lower bound of the edge",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.kelly_step_up_fraction",
+        default="0.25",
+        reason="The largest rise of the Kelly cap per step-up period",
+        cls=_C,
+    ),
+    _positive_int_key(
+        "risk.inv.kelly_step_up_period_s",
+        default=604_800,
+        reason="The Kelly cap may rise once per week",
+        cls=_C,
+    ),
+    _positive_int_key(
+        "risk.inv.kelly_recent_trades",
+        default=100,
+        reason="The recent window of the Kelly decay",
+        cls=_C,
+    ),
+    _positive_int_key(
+        "risk.inv.martingale_window_s",
+        default=86_400,
+        reason="A re-entry after a loss on the same symbol within this window is clipped",
+        cls=_C,
+    ),
+    _positive_int_key(
+        "risk.inv.verdict_max_age_ms",
+        default=3000,
+        reason="The oldest market data verdict an entry may rely on (plan decision D-16)",
+        cls=_C,
+    ),
+    # Brakes (each only lowers the size).
+    _share_key(
+        "risk.inv.brake.drawdown_start",
+        default="0.03",
+        reason="The drawdown brake starts at this drawdown",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.brake.drawdown_floor",
+        default="0.25",
+        reason="The drawdown brake falls linearly to this factor at the limit",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.brake.day_multiplier",
+        default="0.5",
+        reason="The factor once the day has lost the trigger share of the daily limit",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.brake.day_trigger_share",
+        default="0.5",
+        reason="The share of the daily limit that starts the day brake",
+        cls=_C,
+    ),
+    _positive_int_key(
+        "risk.inv.brake.streak_losses",
+        default=5,
+        reason="Consecutive losses that start the streak brake",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.brake.streak_multiplier",
+        default="0.5",
+        reason="The factor of the streak brake",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.brake.resume_multiplier",
+        default="0.5",
+        reason="The factor after a release of the latch or a resume",
+        cls=_C,
+    ),
+    _positive_int_key(
+        "risk.inv.brake.resume_trades",
+        default=5,
+        reason="Closed trades the resume factor applies to",
+        cls=_C,
+    ),
+    _share_key(
+        "risk.inv.brake.session_multiplier",
+        default="0.5",
+        reason="The factor near a TradFi session transition",
+        cls=_C,
+    ),
+    _positive_int_key(
+        "risk.inv.brake.session_window_s",
+        default=3600,
+        reason="The time around a TradFi session transition the session factor applies",
+        cls=_C,
+    ),
+    # Trip windows.
+    _positive_int_key(
+        "risk.inv.trip.ai_window_s",
+        default=3600,
+        reason="The window of risk.limits.ai_invalid_trip_count",
+        cls=_C,
+    ),
+    _positive_int_key(
+        "risk.inv.trip.engine_window_s",
+        default=600,
+        reason="The window of risk.limits.engine_fault_trip_count",
+        cls=_C,
+    ),
+)
+
+# Other namespaces the engine reads (plan section 5): class H, AI reach NEVER (the rows paper.,
+# data., recon. and exec. of GL 2.14).
+PAPER_STARTING_EQUITY_USD: Final = _positive_decimal_key(
+    "paper.starting_equity_usd",
+    default="10000",
+    reason="The equity of a new virtual account (readme-answers 'Phase 4 plan and its defaults')",
+)
+_FEE_REASON: Final = (
+    "The example rate of the exchange FAQ; the real tier comes from commissionRate in Phase 5; no "
+    "BNB discount is assumed"
+)
+PAPER_FEE_TAKER_RATE: Final = decimal_key(
+    "paper.fee.taker_rate",
+    default=Decimal("0.0005"),
+    source=_labelled(_FEE_REASON),
+    ge=_ZERO,
+    le=_ONE,
+)
+PAPER_FEE_MAKER_RATE: Final = decimal_key(
+    "paper.fee.maker_rate",
+    default=Decimal("0.0002"),
+    source=_labelled(_FEE_REASON),
+    ge=_ZERO,
+    le=_ONE,
+)
+DATA_MAX_AGE_DEPTH_SNAPSHOT_MS: Final = _positive_int_key(
+    "data.max_age_ms.depth_snapshot",
+    default=5000,
+    reason=(
+        "A depth sample an entry relies on when the book is not judged is at most this old, not "
+        "older than a verdict's life (plan decision D-16)"
+    ),
+)
+DATA_MAX_AGE_INSTRUMENT_SPEC_MS: Final = _positive_int_key(
+    "data.max_age_ms.instrument_spec",
+    default=3_600_000,
+    reason="An instrument's filters are at most this old for an entry",
+)
+RECON_ACCOUNT_MAX_AGE_MS: Final = _positive_int_key(
+    "recon.account_max_age_ms",
+    default=10_000,
+    reason="An account state older than this gives CALC_FAILURE for an entry",
+)
+EXEC_RISK_MAX_VERDICT_AGE_MS: Final = _positive_int_key(
+    "exec.risk.max_verdict_age_ms",
+    default=5000,
+    reason=(
+        "Moved unchanged from the deferred table: EX section 13, EX-03 (the report wait stays "
+        "below the shim deadline); a risk verdict is valid this long"
+    ),
+)
+EXEC_INTENT_TTL_S: Final = _positive_int_key(
+    "exec.intent.ttl_s",
+    default=60,
+    reason=(
+        "Moved unchanged from the deferred table: EX section 13, GL 2.11; an older intent is "
+        "STALE_INTENT"
+    ),
+)
+
+PHASE_4_KEYS: Final[tuple[AnyKey, ...]] = (
+    *RISK_LIMIT_KEYS,
+    *RISK_INV_KEYS,
+    PAPER_STARTING_EQUITY_USD,
+    PAPER_FEE_TAKER_RATE,
+    PAPER_FEE_MAKER_RATE,
+    DATA_MAX_AGE_DEPTH_SNAPSHOT_MS,
+    DATA_MAX_AGE_INSTRUMENT_SPEC_MS,
+    RECON_ACCOUNT_MAX_AGE_MS,
+    EXEC_RISK_MAX_VERDICT_AGE_MS,
+    EXEC_INTENT_TTL_S,
+)
+
 STEP_1B_KEYS: Final[tuple[AnyKey, ...]] = (
     PHASE_LIVE_REQUIRES,
     SEC_ISOLATION_LEVEL,
@@ -1247,6 +2095,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_3_KEYS,
     *PHASE_3_HUB_KEYS,
     *PHASE_3_HISTORY_KEYS,
+    *PHASE_4_KEYS,
 )
 
 

@@ -17,6 +17,7 @@ from hypothesis import example, given
 from hypothesis import strategies as st
 
 from tests.unit.config.support import bootstrap_text, raw_row, row, valid_bootstrap
+from tests.unit.config.test_risk_keys import PHASE_4_DEFAULTS
 from trader.config import ConfigError, IssueKind, build_settings, default_registry, parse_bootstrap
 from trader.config import keys as k
 from trader.config.keys import decimal_key
@@ -169,6 +170,12 @@ _ENUM_KEYS: Final[Mapping[str, type[StrEnum]]] = MappingProxyType(
         "book.snapshot_limit": BookSnapshotLimit,  # task T12
     }
 )
+# Phase 4 (task R1): the type of each typed-in default of section 5 of the Phase 4 plan (Decimal for
+# the hard limits and the fractional method constants, int, bool, a tuple for the two lists, the
+# DrawdownAction member, the literal "1h"); typed in there, not read back from ``key.default``.
+_PHASE_4_TYPES: Final[Mapping[str, type]] = MappingProxyType(
+    {name: type(value) for name, value in PHASE_4_DEFAULTS.items()}
+)
 # Exactly one Python type per key. The check is ``type(x) is T``: a bool is not an int here.
 EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
     {
@@ -178,6 +185,7 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
         **dict.fromkeys(_STR_KEYS, str),
         **dict.fromkeys(_LIST_KEYS, tuple),
         **_ENUM_KEYS,
+        **_PHASE_4_TYPES,
     }
 )
 

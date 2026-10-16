@@ -104,3 +104,17 @@ Facts the tests rest on (LIVE 2026-10-10, plan task T6 and decision D1): `closeT
 interval - 1` ms in every row; every minute has a bar; an unbounded answer ends in the forming bar;
 1m, 1h and 1d bars open on the epoch grid. UNVERIFIED on the wire (no captured sample, MARKET_INTELLIGENCE
 MI-P01): that 3m and 4h bars open on the epoch grid.
+
+# Bybit and OKX instrument rows (multi-venue plan, task MV0)
+
+`venue_instruments_mv0.json` holds TRIMMED copies of the LA-MV1 captures of 2026-10-15 (keyless,
+unsigned public `GET`s from the user's PC, 23:06-23:10 UTC; the unedited answers are
+`.cache/mv-design/fixtures/<source>`, which tests never read). Each row names its `source` file and
+keeps only the fields the MV0 tests use, values unedited: OKX `GET /api/v5/public/instruments
+?instType=SWAP` (BTC-USDT-SWAP from `okx/instruments_swap_btc.json`; ETH, PEPE and YFI from
+`okx/instruments_swap_all_selected.json`: `ctVal` 0.1, 10000000 and 0.0001, the extremes) and Bybit
+`GET /v5/market/instruments-info?category=linear` (BTCUSDT and SHIB1000USDT, a suffix multiplier,
+from `bybit/instruments_linear_all_selected.json`). `.cache/mv-impl/MV0/trim_fixtures.py` wrote it.
+What they prove (tests/unit/domain/test_contract_segments.py): an OKX quantity is a number of
+contracts of `ctVal x ctMult` coin (`ctMult` is 1 on every row), so its notional is quantity x
+contract value x price; a Bybit linear quantity is in the base coin.

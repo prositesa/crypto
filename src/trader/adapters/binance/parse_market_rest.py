@@ -88,6 +88,7 @@ from trader_domain.market_models import (
     safe_sample,
 )
 from trader_domain.order_book import DepthSnapshot, Level
+from trader_domain.venues import require_binance_segment
 
 MAX_DECIMAL_CHARS: Final = 64
 """Engineering bound, no document id: characters of one number text (LIVE 2026-10-10 the longest
@@ -235,6 +236,7 @@ def _filter_value(
 
 def _status_text(venue: ContractVenue, obj: Mapping[str, object]) -> object:
     """``status`` on ``fapi`` and ``contractStatus`` on ``dapi``; the other key is a fallback."""
+    require_binance_segment(venue)
     primary = optional(obj, _STATUS_KEYS[venue])
     if primary is not None:
         return primary
@@ -242,6 +244,7 @@ def _status_text(venue: ContractVenue, obj: Mapping[str, object]) -> object:
 
 
 def _contract_record(venue: ContractVenue, raw: object, index: int) -> ContractRecord:
+    require_binance_segment(venue)  # a Bybit or OKX segment is never read as a COIN-M row
     where = f"symbols[{index}]"
     obj = as_object(raw, where)
     filters = _filters_by_type(obj)
@@ -296,9 +299,11 @@ def parse_listing(venue: ContractVenue, body: object, fetched_utc_ns: int) -> Pa
     the body is a frozen stamp and is never used.
 
     Raises:
+        ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
         ParseFailure: the answer has no ``symbols`` array, an entry has no readable symbol name,
             no symbol at all could be read, or the listing is inconsistent (a duplicate symbol).
     """
+    require_binance_segment(venue)
     obj = as_object(body, "exchangeInfo")
     records: list[ContractRecord] = []
     skipped: list[str] = []
@@ -456,8 +461,10 @@ def parse_book_tickers_all(
     read, and a second row of a symbol already seen, is counted and left out.
 
     Raises:
+        ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
         ParseFailure: the answer is neither an array nor a row, or no row could be read.
     """
+    require_binance_segment(venue)
     tops: list[BookTop] = []
     seen: set[str] = set()
     rejections = _Rejections()
@@ -521,8 +528,10 @@ def parse_mark_prices(
     left out.
 
     Raises:
+        ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
         ParseFailure: the answer is neither an array nor a row, or no row could be read.
     """
+    require_binance_segment(venue)
     ticks: list[MarkPriceTick] = []
     seen: set[str] = set()
     rejections = _Rejections()

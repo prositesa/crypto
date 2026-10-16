@@ -17,6 +17,8 @@ from tests.architecture.rules.scope import (
     PHASE_2_PACKAGES,
     PHASE_3_GRANTS,
     PHASE_3_PACKAGES,
+    PHASE_4_GRANTS,
+    PHASE_4_PACKAGES,
     apply_grants,
     names_phase,
     new_restricted_grants,
@@ -24,6 +26,7 @@ from tests.architecture.rules.scope import (
     scan_scope_law,
     unused_grants,
 )
+from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
 from tests.architecture.rules.sources import (
     CODE_ROOTS,
     SRC_ROOT,
@@ -47,6 +50,25 @@ STEP_1B_PACKAGES = frozenset({"trader_domain", "trader.config", "trader.store"})
 CODE_PACKAGES = STEP_1B_PACKAGES | PHASE_2_PACKAGES | PHASE_3_PACKAGES
 # Every grant of every phase: the scope scan and the stale-grant scan use the whole table.
 ALL_GRANTS = PHASE_2_GRANTS + PHASE_3_GRANTS
+# Phase 4 (AR-P-04, the risk engine) opens trader.risk and adds its own grant table, both from
+# tests/architecture/rules/scope.py (Phase 4 plan task R0; appended, so that the lines above stay
+# as the Linux port tasks cite them).
+CODE_PACKAGES |= PHASE_4_PACKAGES
+ALL_GRANTS += PHASE_4_GRANTS
+# The restricted rows (tests/architecture/rules/scope.py RESTRICTED_GRANT_RULES) that Phase 4 may
+# add, as (path, rule, detail). Empty until task R11 of the Phase 4 plan, which adds exactly the
+# two classes the phase delivers: ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine")
+# and ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio").
+PHASE_4_LATER_ROWS: tuple[tuple[str, str, str], ...] = ()
+# The only rule a Phase 4 grant may name (Phase 4 plan section 3: no SCOPE-TRADE, CRED, PROC, NET,
+# URL or STREAM grant in the whole phase).
+PHASE_4_GRANT_RULES = frozenset({"SCOPE-LATER"})
+# The multi-venue build (.cache/mv-design/PLAN.md, task MV0) opens the Bybit and OKX adapter
+# packages and adds its own grant table, empty after MV0, both from
+# tests/architecture/rules/scope_mv.py (appended, so that the lines above stay as cited).
+EARLIER_PHASE_PACKAGES = CODE_PACKAGES
+CODE_PACKAGES |= MV_PACKAGES
+ALL_GRANTS += MV_GRANTS
 # `trader` itself says "Phases 1 to 19, per sub-package": it names Phase 1 but holds no code.
 ROOT_PACKAGE = "trader"
 
@@ -207,7 +229,7 @@ def test_nothing_that_trades_is_granted() -> None:
 
 
 def _may_hold_code(name: str) -> bool:
-    """True for a Step 1b, Phase 2 or Phase 3 package and for anything nested inside one."""
+    """True for a Step 1b, Phase 2, 3 or 4 package and for anything nested inside one."""
     return any(name == package or name.startswith(f"{package}.") for package in CODE_PACKAGES)
 
 
@@ -241,6 +263,84 @@ def test_phase_3_packages_are_new_and_the_market_data_package_exists() -> None:
     assert not _may_hold_code("trader.sys")
     assert _may_hold_code("trader.sys.marketcheck")
     assert _may_hold_code("trader.marketdata.hub")
+
+
+# --- Phase 4 (AR-P-04, the risk engine): its package and its grants -------------------------
+
+
+def test_phase_4_grants_name_a_file_that_exists_and_a_document() -> None:
+    """Vacuously true while PHASE_4_GRANTS is empty; binds the two rows that task R11 appends."""
+    for grant in PHASE_4_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert "AR-P-04" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes() -> None:
+    """The risk engine decides and never trades (Phase 4 plan section 3).
+
+    The restricted rows that Phase 4 adds (by identity against the Phase 2 and Phase 3 tables)
+    are exactly PHASE_4_LATER_ROWS, counted with repeats, and every Phase 4 row names
+    SCOPE-LATER: no order, credential, process, network, URL or private-stream grant.
+    """
+    added = new_restricted_grants(PHASE_2_GRANTS + PHASE_3_GRANTS, PHASE_4_GRANTS)
+    rows = sorted((grant.path, grant.rule, grant.detail) for grant in added)
+    assert rows == sorted(PHASE_4_LATER_ROWS)
+    assert {grant.rule for grant in PHASE_4_GRANTS} <= PHASE_4_GRANT_RULES
+
+
+def test_the_phase_4_package_names_phase_4_in_its_docstring() -> None:
+    sources = {
+        name: (directory / "__init__.py").read_text(encoding="utf-8")
+        for name, directory in _packages().items()
+    }
+    phase_four = {name for name, text in sources.items() if names_phase(text, 4)}
+    assert phase_four >= PHASE_4_PACKAGES
+    assert names_phase(sources["trader.risk"], 4)
+
+
+def test_phase_4_packages_are_new_and_the_risk_package_exists() -> None:
+    assert set(_packages()) >= PHASE_4_PACKAGES
+    assert not PHASE_4_PACKAGES & (STEP_1B_PACKAGES | PHASE_2_PACKAGES | PHASE_3_PACKAGES)
+    assert _may_hold_code("trader.risk")
+    # the engines of later phases stay docstring-only
+    assert not _may_hold_code("trader.execution")
+    assert not _may_hold_code("trader.recon")
+
+
+# --- the multi-venue build (.cache/mv-design/PLAN.md, task MV0): its packages and grants ------
+
+
+def test_the_multi_venue_grants_name_a_file_that_exists_and_the_plan() -> None:
+    """Vacuously true while MV_GRANTS is empty; binds every row that a later MV task appends."""
+    for grant in MV_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert ".cache/mv-design" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_the_multi_venue_build_adds_exactly_its_pinned_restricted_grants() -> None:
+    """The restricted rows MV_GRANTS adds (by identity against every earlier table) are exactly
+    PINNED_MV_RESTRICTED, in order: none after MV0, so nothing that trades is granted."""
+    earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS
+    added = new_restricted_grants(earlier, MV_GRANTS)
+    assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_MV_RESTRICTED)
+
+
+def test_the_multi_venue_packages_are_new_and_exist() -> None:
+    assert not MV_PACKAGES & EARLIER_PHASE_PACKAGES
+    assert set(_packages()) >= MV_PACKAGES
+    assert all(_may_hold_code(name) for name in MV_PACKAGES)
+    # the parent package and the two engines of later phases stay docstring-only
+    assert not _may_hold_code("trader.adapters")
+    assert not _may_hold_code("trader.execution")
+
+
+def test_the_multi_venue_package_docstrings_name_the_plan() -> None:
+    for name in MV_PACKAGES:
+        text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
+        assert MV_PLAN in text, name
+        assert not names_phase(text, 1), name
 
 
 def test_packages_that_a_later_phase_owns_are_empty() -> None:

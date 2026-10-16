@@ -64,6 +64,7 @@ from trader_domain.exchange_models import (
     RawText,
 )
 from trader_domain.order_book import BookState
+from trader_domain.venues import require_binance_segment
 
 MAX_INT64: Final = 2**63 - 1
 """Engineering bound, no document id: the largest id, time or count (a signed 64-bit integer; LIVE
@@ -146,7 +147,11 @@ def stream_host_for(venue: ContractVenue, coinm_host: StreamHost) -> StreamHost:
 
     USD-M symbols always go to ``fstream``; COIN-M symbols go to ``coinm_host`` (key
     ``stream.coinm_host``, default ``dstream``).
+
+    Raises:
+        ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
     """
+    require_binance_segment(venue)
     return StreamHost.FSTREAM if venue is ContractVenue.USD_M else coinm_host
 
 

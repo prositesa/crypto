@@ -1,5 +1,9 @@
 """The market REST client: the seven public reads of ``MarketRest`` for both Binance futures hosts.
 
+Phase 4 (AR-P-04, task R3) adds ONE read beside the port, ``fetch_instrument_risk``: the same
+``exchangeInfo`` row, budget and error mapping, parsed into the instrument filters of the risk
+engine (``parse_instrument_risk``). No row, no endpoint and no signed read is added.
+
 "Ask the exchange for public market data, pay for it from the one shared pool, and say exactly what
 went wrong if it did not work." ``BinanceMarketClient`` implements the L0 port
 ``trader_domain.market_ports.MarketRest`` over the read pipeline of Phase 2 (``ReadClient``): it
@@ -81,6 +85,7 @@ from trader.adapters.binance.market_endpoints import (
     klines_endpoint,
     premium_index_endpoint,
 )
+from trader.adapters.binance.parse_instrument_risk import parse_instrument_risk
 from trader.adapters.binance.parse_market import parse_server_time
 from trader.adapters.binance.parse_market_rest import (
     Parsed,
@@ -115,6 +120,7 @@ from trader_domain.market_models import (
 from trader_domain.market_ports import MarketRestError, MarketRestFault
 from trader_domain.order_book import DepthSnapshot
 from trader_domain.outcomes import HTTP_TEAPOT_BAN, ExchangeReadError, OutcomeClass
+from trader_domain.risk_inputs import InstrumentRiskListing
 
 HTTP_SERVER_ERROR_FIRST: Final = 500
 """The first HTTP status that is a server error (5XX)."""
@@ -416,6 +422,21 @@ class BinanceMarketClient:
         """The exchange clock in milliseconds (``GET /fapi/v1/time``, weight 1)."""
         payload = await self._get(SERVER_TIME)
         return self._whole(SERVER_TIME, lambda: parse_server_time(payload))
+
+    # -- the risk engine's read (Phase 4, not part of the MarketRest port) --------------------
+
+    async def fetch_instrument_risk(self, venue: ContractVenue) -> InstrumentRiskListing:
+        """``exchangeInfo`` of one host as the instrument filters of the risk engine (weight 1).
+
+        The same row, budget and error mapping as ``fetch_listing`` (Phase 4 plan, task R3,
+        decision D-12): only the parser differs (``parse_instrument_risk``, both hosts, the
+        quantity limits included). A row that cannot be read is named in ``skipped_symbols`` and
+        counted in the diagnostics.
+        """
+        endpoint = self._local("exchange_info", lambda: exchange_info_endpoint(_venue(venue)))
+        payload = await self._get(endpoint)
+        fetched_utc_ns = self._clock.now_utc_ns()
+        return self._rows(endpoint, lambda: parse_instrument_risk(venue, payload, fetched_utc_ns))
 
     # -- what the reads noticed ----------------------------------------------------------------
 

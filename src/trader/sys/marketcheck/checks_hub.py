@@ -42,9 +42,9 @@ from trader.sys.marketcheck.facts import MarketFacts
 from trader.sys.preflight import checks as preflight_checks
 from trader.sys.preflight.model import CheckResult
 from trader_domain.clock import NS_PER_MS
-from trader_domain.contract_family import ContractVenue
 from trader_domain.market_ports import MarketRestFault
 from trader_domain.market_quality import InputKind
+from trader_domain.venues import BINANCE_SEGMENTS
 
 CHECK_READY: Final = "MD.hub.ready"
 CHECK_WATCH: Final = "MD.watch"
@@ -123,7 +123,7 @@ def check_watch(facts: MarketFacts) -> CheckResult:
             fail("symbols that were asked for and refused: " + "; ".join(reasons) + ".")
         )
     if watch.unread:
-        venues = [venue.value for venue in ContractVenue if facts.listing_of(venue) is None]
+        venues = [venue.value for venue in BINANCE_SEGMENTS if facts.listing_of(venue) is None]
         findings.append(
             unknown(
                 f"the {' and '.join(venues) or 'a'} listing was not read, so whether "

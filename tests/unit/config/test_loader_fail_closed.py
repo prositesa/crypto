@@ -79,7 +79,7 @@ def test_a_system_actor_may_write_a_class_h_key() -> None:
 
 # --- unknown key ---------------------------------------------------------------------------
 @pytest.mark.parametrize(
-    "name", ["sec.isolation.levl", "mystery.key", "risk.limits.max_leverage", "provider.x.enabled"]
+    "name", ["sec.isolation.levl", "mystery.key", "risk.limits.max_leverag", "provider.x.enabled"]
 )
 def test_an_unknown_key_refuses_the_start(name: str) -> None:
     assert refused([raw_row(name, "1")]).kinds == {IssueKind.UNKNOWN_KEY}

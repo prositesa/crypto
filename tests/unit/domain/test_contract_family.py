@@ -409,7 +409,14 @@ def test_the_family_enum_has_exactly_the_six_members_of_the_plan() -> None:
         "COIN_M_DELIVERY",
         "UNKNOWN",
     ]
-    assert [member.name for member in ContractVenue] == ["USD_M", "COIN_M"]
+    # the listing segments: the two Binance hosts, then (multi-venue task MV0, appended)
+    # Bybit linear and OKX swap
+    assert [member.name for member in ContractVenue] == [
+        "USD_M",
+        "COIN_M",
+        "BYBIT_LINEAR",
+        "OKX_SWAP",
+    ]
     assert [member.name for member in SessionGroup] == [
         "EQUITY",
         "COMMODITY",

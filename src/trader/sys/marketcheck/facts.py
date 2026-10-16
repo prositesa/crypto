@@ -35,6 +35,7 @@ from trader_domain.clock import OffsetEstimate
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import BookTopBatch, Listing
 from trader_domain.market_quality import GlobalVerdict, InputVerdict, LinkPhase, SymbolVerdict
+from trader_domain.venues import require_binance_segment
 
 FSTREAM: Final = "fstream"
 DSTREAM: Final = "dstream"
@@ -332,11 +333,21 @@ class MarketFacts:
             raise ValueError("a link is given twice")
 
     def listing_of(self, venue: ContractVenue) -> Listing | None:
-        """The listing of one host, or None."""
+        """The listing of one host, or None.
+
+        Raises:
+            ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+        """
+        require_binance_segment(venue)
         return self.usdm_listing if venue is ContractVenue.USD_M else self.coinm_listing
 
     def book_of(self, venue: ContractVenue) -> RestRead[BookTopBatch]:
-        """The all-symbol book tickers the check read for one host."""
+        """The all-symbol book tickers the check read for one host.
+
+        Raises:
+            ValueError: ``venue`` is not a Binance segment (``venues.require_binance_segment``).
+        """
+        require_binance_segment(venue)
         return self.usdm_book if venue is ContractVenue.USD_M else self.coinm_book
 
     @property

@@ -144,7 +144,7 @@ def test_the_key_is_in_the_security_namespace_which_no_ai_path_reaches() -> None
         registry.check_ai_read(NAME)
     assert read.value.kinds == {IssueKind.CLASS_VIOLATION}
     with pytest.raises(ConfigError) as write:
-        registry.check_ai_write(NAME, tool="set_risk_limits", role="RISK_GOVERNOR")
+        registry.check_ai_write(NAME, tool="set_promotion_policy", role="RISK_GOVERNOR")
     assert write.value.kinds == {IssueKind.CLASS_VIOLATION}
 
 

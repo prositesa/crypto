@@ -568,7 +568,10 @@ def test_the_store_reports_an_unknown_device_warning_once_per_file(
     with Store(clock, mounts=mounts) as store:
         store.open_reader(wal_database)
         (assessment,) = store.volume_assessments
-        assert (assessment.grade, assessment.label) == (VolumeGrade.WARN, VOLUME_DEVICE_UNKNOWN_LABEL)
+        assert (assessment.grade, assessment.label) == (
+            VolumeGrade.WARN,
+            VOLUME_DEVICE_UNKNOWN_LABEL,
+        )
         store.open_reader(wal_database)
         assert len(store.volume_assessments) == 1
 

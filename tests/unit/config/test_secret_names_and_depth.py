@@ -145,7 +145,7 @@ def test_ai_access_checks_do_not_echo_an_unknown_name(secret: str) -> None:
     with pytest.raises(ConfigError) as read:
         registry.check_ai_read(secret)
     with pytest.raises(ConfigError) as write:
-        registry.check_ai_write(secret, tool="set_risk_limits", role="RISK_GOVERNOR")
+        registry.check_ai_write(secret, tool="set_promotion_policy", role="RISK_GOVERNOR")
     assert secret not in str(read.value)
     assert secret not in str(write.value)
 

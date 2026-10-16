@@ -60,6 +60,7 @@ from trader.adapters.binance.endpoints import (
 )
 from trader_domain.candles import KLINE_MAX_LIMIT, kline_weight
 from trader_domain.contract_family import ContractVenue
+from trader_domain.venues import require_binance_segment
 
 INTERVAL_PARAM: Final = "interval"
 LIMIT_PARAM: Final = "limit"
@@ -250,6 +251,7 @@ MARKET_PATHS: Final = frozenset(endpoint.path for endpoint in MARKET_ENDPOINTS.v
 
 
 def _host_of(venue: ContractVenue) -> HostKind:
+    require_binance_segment(venue)  # a Bybit or OKX segment never reaches the COIN-M arm
     return HostKind.FUTURES if venue is ContractVenue.USD_M else HostKind.COIN_M
 
 
@@ -268,7 +270,7 @@ def depth_endpoint(venue: ContractVenue, limit: int) -> ReadEndpoint:
     """The depth row of ``venue`` whose weight is the cost of ``limit``.
 
     Raises:
-        ValueError: ``limit`` is not an allowed depth limit.
+        ValueError: ``venue`` is not a Binance segment, or ``limit`` is not an allowed depth limit.
     """
     return DEPTH_ROWS[(_host_of(venue), depth_weight(limit))]
 
@@ -277,23 +279,39 @@ def klines_endpoint(venue: ContractVenue, limit: int) -> ReadEndpoint:
     """The klines row of ``venue`` whose weight is the DOC cost of ``limit`` (1 to 1500).
 
     Raises:
-        ValueError: ``limit`` is not an int from 1 to ``KLINE_MAX_LIMIT``.
+        ValueError: ``venue`` is not a Binance segment, or ``limit`` is not an int from 1 to
+            ``KLINE_MAX_LIMIT``.
     """
     return KLINES_ROWS[(_host_of(venue), kline_weight(limit))]
 
 
 def exchange_info_endpoint(venue: ContractVenue) -> ReadEndpoint:
-    """The ``exchangeInfo`` row of ``venue``."""
+    """The ``exchangeInfo`` row of ``venue``.
+
+    Raises:
+        ValueError: ``venue`` is not a Binance segment (``require_binance_segment``).
+    """
+    require_binance_segment(venue)
     return EXCHANGE_INFO if venue is ContractVenue.USD_M else COIN_M_EXCHANGE_INFO
 
 
 def book_ticker_endpoint(venue: ContractVenue) -> ReadEndpoint:
-    """The ``bookTicker`` row of ``venue``."""
+    """The ``bookTicker`` row of ``venue``.
+
+    Raises:
+        ValueError: ``venue`` is not a Binance segment (``require_binance_segment``).
+    """
+    require_binance_segment(venue)
     return BOOK_TICKER if venue is ContractVenue.USD_M else COIN_M_BOOK_TICKER
 
 
 def premium_index_endpoint(venue: ContractVenue) -> ReadEndpoint:
-    """The ``premiumIndex`` row of ``venue``."""
+    """The ``premiumIndex`` row of ``venue``.
+
+    Raises:
+        ValueError: ``venue`` is not a Binance segment (``require_binance_segment``).
+    """
+    require_binance_segment(venue)
     return PREMIUM_INDEX if venue is ContractVenue.USD_M else COIN_M_PREMIUM_INDEX
 
 

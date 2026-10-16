@@ -40,6 +40,7 @@ from trader_domain.order_book import (
     SyncOutcome,
     depth_within,
 )
+from trader_domain.venues import BINANCE_SEGMENTS, require_binance_segment
 
 DEPTH_BANDS_BPS: Final = (5, 10, 25)
 """Depth within 5, 10 and 25 basis points of the touch (MARKET_INTELLIGENCE MI-F09)."""
@@ -345,6 +346,8 @@ def _band_text(view: BookView, side: BookSide, bps: int) -> str:
 
 
 def _depth_lines(view: BookView, record: ContractRecord | None) -> list[str]:
+    if record is not None:
+        require_binance_segment(record.venue)  # the units below are those of the two Binance hosts
     unit = "contracts" if record is not None and record.venue is ContractVenue.COIN_M else "base"
     lines = labelled(
         "DEPTH",
@@ -393,7 +396,7 @@ def _book_head(
         # "not listed" only when both listings were read (M§73, hardening finding H7-F1)
         found = "not listed" if listings_read else "listing not read"
         return labelled("BOOK", f"{name}  {found}  window {seconds} s")
-    host = _REST_HOST[record.venue]
+    host = _REST_HOST[require_binance_segment(record.venue)]
     where = NOT_READ if book is None else book.link
     text = (
         f"{name}  {record.venue.value} {record.family.user_group}  window {seconds} s  "
@@ -432,7 +435,7 @@ def book_block_lines(
         book,
         snapshot_limit=snapshot_limit,
         seconds=seconds,
-        listings_read=all(facts.listing_of(venue) is not None for venue in ContractVenue),
+        listings_read=all(facts.listing_of(venue) is not None for venue in BINANCE_SEGMENTS),
     )
     lines += [
         "",

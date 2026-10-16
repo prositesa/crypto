@@ -99,6 +99,7 @@ from trader_domain.order_book import (
     LocalOrderBook,
     SyncOutcome,
 )
+from trader_domain.venues import require_binance_segment
 
 # ---------------------------------------------------------------------------------------------
 # Engineering bounds (no document id unless stated)
@@ -248,6 +249,8 @@ class BookTarget:
             raise ValueError("a book target names a link")
         if not isinstance(self.venue, ContractVenue):
             raise TypeError("a book target names a venue")
+        # the venue tags of this hub are those of the two Binance hosts (multi-venue task MV0)
+        require_binance_segment(self.venue)
 
 
 def book_targets(

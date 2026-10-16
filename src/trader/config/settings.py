@@ -6,7 +6,8 @@ Owner document: DEPLOYMENT_DESKTOP.md section 6 (Database: key, class, type, val
 Filled in: Phase 1 (AR-P-01, Step 1b). Phase 5 (``Sys``/``Config``) wires it to ``core.db``, to
     the audit-before-effect rule (INV-20) and to ``AuthorityState``; none of that exists yet. The
     Linux port (task L5, 2026-10-15) added the rule that no bootstrap directory lies in
-    ``runtime.harness.root``, the directory the AI tools can write.
+    ``runtime.harness.root``, the directory the AI tools can write. Phase 4 (AR-P-04, task R1)
+    added the rule that a ``risk.limits.*`` row is written by a HUMAN actor only.
 
 Fail closed: every problem found is collected and raised together as one ``ConfigError``; the
 function returns settings only if there is none. Environment variables and files other than the
@@ -17,7 +18,7 @@ from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
-from typing import cast
+from typing import Final, cast
 
 from trader.config.bootstrap import BootstrapConfig, directories_within, load_bootstrap
 from trader.config.consistency import check_consistency
@@ -33,6 +34,10 @@ DEFAULT_VERSION = 0
 HARNESS_ROOT_KEY = RUNTIME_HARNESS_ROOT.name
 """The directory the AI tools can write; no bootstrap directory may lie in it (a registry without
 the key, a test registry, skips the rule, as the cross-key rules do)."""
+HUMAN_ONLY_PREFIXES: Final[tuple[str, ...]] = ("risk.limits.",)
+"""Namespaces whose rows only a HUMAN actor may write (Phase 4 plan decision D-23): the user-owned
+hard limits (M§10, M§25, M§38). An AI row is refused like for every class H key; a SYSTEM row,
+which other class H keys accept, is refused here too, with ``SYS.CLASS_VIOLATION``."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,6 +116,14 @@ def _check_row(key: AnyKey, rule: NamespaceRule | None, row: ConfigRow) -> list[
                 IssueKind.CLASS_VIOLATION,
                 key.name,
                 at + "an AI write to a class H or C key is refused",
+            )
+        )
+    elif key.name.startswith(HUMAN_ONLY_PREFIXES) and row.actor.kind is not ActorKind.HUMAN:
+        issues.append(
+            ConfigIssue(
+                IssueKind.CLASS_VIOLATION,
+                key.name,
+                at + "the user-owned hard limits accept a row written by a human only",
             )
         )
     return issues

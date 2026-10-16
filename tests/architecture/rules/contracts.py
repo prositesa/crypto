@@ -61,6 +61,19 @@ CORE_PACKAGES = frozenset(
 MARKETDATA_PACKAGE = "trader.marketdata"
 MARKETDATA_FORBIDDEN = CORE_PACKAGES - {MARKETDATA_PACKAGE}
 ROOT_PACKAGES = frozenset(PROJECT_PACKAGES)
+# AR-P-04-RISK (Phase 4 plan, sections 2 and task R0): trader.risk is a thin application layer over
+# the pure L0 risk modules of trader_domain. Of the project it imports trader_domain only: every
+# other package of the process core and every satellite is forbidden, indirect imports included.
+RISK_PACKAGE = "trader.risk"
+RISK_FORBIDDEN = (CORE_PACKAGES - {RISK_PACKAGE}) | SATELLITES
+# The multi-venue plan (.cache/mv-design/PLAN.md, task MV0): the Bybit and OKX adapters get the
+# forbidden lists of AR-D-06-SEAM and AR-D-06-WS in two contracts of their own (the pinned two stay
+# untouched), and the three venue adapters are independent of one another.
+BINANCE_ADAPTER = "trader.adapters.binance"
+VENUE_ADAPTERS_MV = frozenset({"trader.adapters.bybit", "trader.adapters.okx"})
+VENUE_ADAPTERS = VENUE_ADAPTERS_MV | {BINANCE_ADAPTER}
+SEAM_FORBIDDEN = HTTP_LIBRARIES | TRANSPORT_IMPLEMENTATIONS
+WS_FORBIDDEN = WEBSOCKET_LIBRARIES | {WEBSOCKET_IMPLEMENTATION}
 
 
 @dataclass(frozen=True, slots=True)
@@ -228,6 +241,46 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         options={"source_modules": ROOT_PACKAGES, "forbidden_modules": frozenset({"keyring"})},
         fixture={"trader/admin/leak.py": "import keyring\n"},
     ),
+    ContractSpec(
+        contract_id="AR-P-04-RISK",
+        name="AR-P-04: the risk engine imports no other core package and no satellite",
+        kind="forbidden",
+        document="ARCHITECTURE AR-P-04, AR-R-01, AR-D-01 (Phase 4 plan section 2, task R0)",
+        options={
+            "source_modules": frozenset({RISK_PACKAGE}),
+            "forbidden_modules": RISK_FORBIDDEN,
+        },
+        fixture={"trader/risk/leak.py": "import trader.config\n"},
+        # Indirect imports ARE checked (pinned to False, not merely absent).
+        scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
+        contract_id="AR-D-06-SEAM-MV",
+        name="AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam",
+        kind="forbidden",
+        document="ARCHITECTURE AR-D-06; multi-venue plan (.cache/mv-design/PLAN.md) task MV0",
+        options={"source_modules": VENUE_ADAPTERS_MV, "forbidden_modules": SEAM_FORBIDDEN},
+        fixture={"trader/adapters/bybit/leak.py": "import httpx2\n"},
+        scalars={"allow_indirect_imports": True},
+    ),
+    ContractSpec(
+        contract_id="AR-D-06-WS-MV",
+        name="AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves",
+        kind="forbidden",
+        document="ARCHITECTURE AR-D-06, AR-T-05; multi-venue plan task MV0",
+        options={"source_modules": VENUE_ADAPTERS_MV, "forbidden_modules": WS_FORBIDDEN},
+        # ctypes is in this list and not in the HTTP list, so this contract alone breaks
+        fixture={"trader/adapters/okx/leak.py": "import ctypes\n"},
+        scalars={"allow_indirect_imports": True},
+    ),
+    ContractSpec(
+        contract_id="AR-MV-INDEP",
+        name="AR-MV: the three venue adapters do not import each other",
+        kind="independence",
+        document="multi-venue plan (.cache/mv-design/PLAN.md) section 4.2, task MV0",
+        options={"modules": VENUE_ADAPTERS},
+        fixture={"trader/adapters/bybit/leak.py": "import trader.adapters.binance\n"},
+    ),
 )
 
 
@@ -265,10 +318,12 @@ NOT_YET_ENFORCED: tuple[Deferred, ...] = (
     Deferred(
         "RK-76 / INV-17",
         "RISK_PORTFOLIO.md RK-76",
-        "RiskEngine, Evidence, ToolGateway, Scheduler and Trigger have no import path to the "
-        "benchmark module.",
-        "Phase 4 (AR-P-04), extended in Phase 6 (AR-P-06)",
-        "Neither the benchmark module nor those components exist.",
+        "Evidence, ToolGateway, Scheduler and Trigger have no import path to the benchmark module.",
+        "Phase 6 (AR-P-06)",
+        "Neither the benchmark module nor those components exist. The RiskEngine part is enforced "
+        "from Phase 4 (task R0 of its plan): tests/architecture/test_risk_static.py refuses any "
+        "import, name or string with 'bench' in src/trader/risk and src/trader_domain/risk_*.py, "
+        "and the contract AR-P-04-RISK keeps trader.risk on trader_domain alone.",
     ),
     Deferred(
         "AR-D-01 layers",
@@ -283,12 +338,26 @@ NOT_YET_ENFORCED: tuple[Deferred, ...] = (
     Deferred(
         "AR-R-01-ENG scope",
         "EXECUTION.md (adapter interface); ARCHITECTURE AR-R-01",
-        "Whether an engine may import the ExchangeAdapter interface in trader.adapters.base.",
-        "Phase 2 (AR-P-02)",
-        "AR-R-01 says engines never import adapters/ and the contract forbids the whole "
-        "package. EXECUTION.md says ExecEngine and Guard depend on Adapter without saying where "
-        "the interface lives; if it stays in trader.adapters.base the contract needs a documented "
+        "Whether ExecEngine and Guard may import the ExchangeAdapter interface in "
+        "trader.adapters.base.",
+        "Phase 5 (AR-P-05) for execution; answered for risk in Phase 4 (AR-P-04)",
+        "Answered for the risk engine in Phase 4 (task R0 of its plan): it takes every input "
+        "through L0 ports and values of trader_domain and imports no part of trader.adapters "
+        "(AR-R-01-ENG and AR-P-04-RISK, unchanged and new). Still open for execution: AR-R-01 "
+        "says engines never import adapters/ and the contract forbids the whole package; "
+        "EXECUTION.md says ExecEngine and Guard depend on Adapter without saying where the "
+        "interface lives; if it stays in trader.adapters.base the contract needs a documented "
         "narrowing to the concrete adapters.",
+    ),
+    Deferred(
+        "Guard never imports trader.risk",
+        "RISK_PORTFOLIO.md RK-17, RK-09; Phase 4 plan hand-off H5-06",
+        "Guard (and Recon) never import trader.risk: their protective, reduce-only closes do not "
+        "pass evaluate, so that no limit, latch or data fault can stop them; they check "
+        "reduce-only validity with the L0 helper of trader_domain.",
+        "Phase 5 (AR-P-05)",
+        "Guard and Recon do not exist yet; Phase 5 creates them and turns this into a forbidden "
+        "contract with its own violating fixture.",
     ),
     Deferred(
         "AR-R-01-IND scope",

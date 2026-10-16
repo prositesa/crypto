@@ -19,6 +19,7 @@ import pytest
 from tests.architecture.rules.contracts import (
     CONTRACTS,
     NOT_YET_ENFORCED,
+    RISK_PACKAGE,
     ROOT_PACKAGES,
     ContractSpec,
 )
@@ -31,6 +32,7 @@ from tests.architecture.rules.linter import (
 )
 from tests.architecture.rules.sources import python_files
 from tests.conftest import PROJECT_ROOT
+from tests.unit.scaffold.test_layout import EXPECTED_PACKAGES
 
 
 def _configuration() -> dict[str, Any]:
@@ -145,6 +147,12 @@ EXTRA_BREAKS: list[tuple[str, str, str, str]] = [
     ("anyio", "trader/adapters/binance/leak.py", "import anyio\n", "AR-D-06-WS"),
     ("trio", "trader/marketdata/leak.py", "import trio\n", "AR-D-06-WS"),
     ("wsproto", "trader/marketdata/leak.py", "import wsproto\n", "AR-D-06-WS"),
+    # Phase 4 plan task R0: the risk engine reaches no other core package and no satellite, each
+    # door alone (trader.adapters is below: it breaks AR-R-01-ENG as well).
+    ("risk to market data", "trader/risk/leak.py", "import trader.marketdata\n", "AR-P-04-RISK"),
+    ("risk to the store", "trader/risk/leak.py", "import trader.store\n", "AR-P-04-RISK"),
+    ("risk to admin", "trader/risk/leak.py", "import trader.admin.ctl\n", "AR-P-04-RISK"),
+    ("risk to the dashboard", "trader/risk/leak.py", "import trader_dash\n", "AR-P-04-RISK"),
 ]
 
 
@@ -159,3 +167,56 @@ def test_the_market_data_contracts_close_the_doors_their_first_lists_left_open(
     spec = next(spec for spec in CONTRACTS if spec.contract_id == contract_id)
     run = run_import_linter(build_fixture_project(tmp_path, {path: source}))
     assert run.broken() == {spec.name}, run.output
+
+
+def _contract_name(contract_id: str) -> str:
+    return next(spec.name for spec in CONTRACTS if spec.contract_id == contract_id)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import trader.adapters\n",
+        "import trader.adapters.binance\n",
+        "import trader.adapters.base\n",
+    ],
+    ids=["the adapters package", "the Binance adapter", "the adapter interface"],
+)
+def test_the_risk_engine_reaching_an_adapter_breaks_both_engine_contracts(
+    source: str, tmp_path: Path
+) -> None:
+    """AR-R-01-ENG already forbade it; AR-P-04-RISK forbids it again (Phase 4 plan task R0)."""
+    run = run_import_linter(build_fixture_project(tmp_path, {"trader/risk/leak.py": source}))
+    assert run.broken() == {_contract_name("AR-R-01-ENG"), _contract_name("AR-P-04-RISK")}, (
+        run.output
+    )
+
+
+def test_the_risk_engine_reaching_a_core_package_through_a_third_module_breaks_its_contract(
+    tmp_path: Path,
+) -> None:
+    """allow_indirect_imports is false, and that is not only a pinned option: the risk engine
+    imports the root package ``trader``, which no contract forbids to it, and the root package
+    imports trader.config. Only the indirect chain risk -> trader -> trader.config is a breach."""
+    files = {
+        "trader/risk/leak.py": "import trader\n",
+        "trader/__init__.py": "import trader.config\n",
+    }
+    run = run_import_linter(build_fixture_project(tmp_path, files))
+    assert run.broken() == {_contract_name("AR-P-04-RISK")}, run.output
+
+
+def test_the_risk_contract_forbids_every_other_core_package_of_the_layout() -> None:
+    """Every first-level package of trader (tests/unit/scaffold/test_layout.py) but trader.risk,
+    and every satellite, is forbidden to trader.risk (Phase 4 plan task R0)."""
+    core = {
+        name
+        for name in EXPECTED_PACKAGES
+        if name.startswith("trader.") and name.count(".") == 1 and name != RISK_PACKAGE
+    }
+    satellites = {"trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab"}
+    assert len(core) == 13
+    spec = next(spec for spec in CONTRACTS if spec.contract_id == "AR-P-04-RISK")
+    assert spec.options["forbidden_modules"] == frozenset(core | satellites)
+    assert spec.options["source_modules"] == frozenset({RISK_PACKAGE})
+    assert spec.scalars["allow_indirect_imports"] is False

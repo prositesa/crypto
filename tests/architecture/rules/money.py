@@ -22,6 +22,13 @@ MONEY_TOKENS = frozenset(
         "price", "prices", "qty", "quantity", "quantities", "amount", "amounts", "balance",
         "balances", "equity", "notional", "fee", "fees", "commission", "commissions", "pnl",
         "margin", "cost", "costs", "capital", "collateral", "proceeds", "funds", "wallet",
+        # Phase 4 (AR-P-04, risk engine; Phase 4 plan task R0): the words of a stop, an entry, a
+        # liquidation, an exposure, a loss limit and the book's marks are money too, so that
+        # `stop: float` or `drawdown: float` is found before the first risk line is written. The
+        # whole src/ tree had no finding with these words after Linux port chunk A (re-measured
+        # for R0), so no token had to be left out.
+        "stop", "entry", "exit", "liq", "liquidation", "exposure", "loss", "losses", "profit",
+        "mark", "bid", "ask", "upnl", "drawdown", "hwm", "risk",
     }
 )  # fmt: skip
 # A name that also carries one of these tokens is a ratio, a probability or a score, and

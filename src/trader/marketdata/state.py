@@ -101,6 +101,7 @@ from trader_domain.market_quality import (
 )
 from trader_domain.order_book import BookState, BookView, LocalOrderBook
 from trader_domain.stream_seam import StreamFrame
+from trader_domain.venues import require_binance_segment
 
 USD_M_VENUE_TAG: Final = 1
 """The ``st`` field of a USD-M stream row (LIVE 2026-10-10)."""
@@ -268,7 +269,12 @@ class MarketStateStore:
 
         A removed symbol loses its snapshot, its book and its verdict at once. A symbol whose record
         changed (a status, a relabel) keeps its data. Symbols of the other host are untouched.
+
+        Raises:
+            ValueError: the listing is of a Bybit or OKX segment: this store keys its rows by the
+                bare symbol and the stream tags of the two Binance hosts (multi-venue task MV0).
         """
+        require_binance_segment(listing.venue)
         now = self._clock.monotonic_ns()
         fresh = {item.symbol: item for item in listing.records}
         gone = sorted(

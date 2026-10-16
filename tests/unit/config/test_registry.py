@@ -41,7 +41,7 @@ GL_2_14_SAMPLES = [
     ("intel.history.min_days", H, NEVER),
     ("universe.eligible.quote_assets", C, READ),
     ("universe.active_set", A, WRITE),
-    ("risk.limits.max_leverage", A, WRITE),
+    ("risk.limits.max_leverage", H, NEVER),  # Phase 4 task R1: the hard limits are the user's
     ("risk.inv.sizing_function", C, READ),
     ("inv.evidence.min_n_floor", C, NEVER),
     ("promo.gate.vs_champion", A, WRITE),
@@ -142,7 +142,7 @@ def test_key_names_are_lower_case_dotted(registry: Registry) -> None:
         "sec.isolation.levl",  # a typo of a real key
         "SEC.ISOLATION.LEVEL",  # case matters
         "sec.isolation.level ",  # trailing blank
-        "risk.limits.max_leverage",  # class A namespace with no registered key yet
+        "risk.limits.max_leverag",  # a typo of a real hard limit (Phase 4 task R1)
         "promo.gate.vs_champion",
         "strategy.version.1",
         "exec.recv_window_millis",  # a typo of a real key
@@ -256,7 +256,7 @@ def test_registry_refuses_a_key_whose_class_differs_from_its_namespace() -> None
 
 
 def test_registry_refuses_a_class_a_key_with_a_seed_value() -> None:
-    error = _build_fails(_int_key("risk.limits.test", cls=A))
+    error = _build_fails(_int_key("promo.test", cls=A))
     assert "no seed value" in str(error)
 
 
@@ -409,7 +409,7 @@ def test_an_ai_write_to_every_registered_class_h_and_c_key_is_refused(registry: 
     assert keys
     for key in keys:
         with pytest.raises(ConfigError) as caught:
-            registry.check_ai_write(key.name, tool="set_risk_limits", role="RISK_GOVERNOR")
+            registry.check_ai_write(key.name, tool="set_promotion_policy", role="RISK_GOVERNOR")
         assert caught.value.reason_codes == ("SYS.CLASS_VIOLATION",), key.name
 
 

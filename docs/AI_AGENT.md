@@ -10,6 +10,8 @@ Amended 2026-10-09 to apply the user's answers (`spec/readme-answers.md`, bindin
 
 The AI is the trader in the sense of A§1: it decides what, when, direction, requested size and exits, and (UD-17) authors its own limits in GOVERN cycles. Software is the tool layer (A§34). The AI never submits an order (INV-03), never holds a secret (INV-12), never edits prompt layers L0-L3 or a prompt bundle (AG-10, A§29).
 
+VOID 2026-10-15 (spec/RULES-PRECEDENCE.md void rows 1 and 4; brain plan B0), in AG-01 and in the RISK_GOVERNOR row of AG-02: the AI authors no limits and approves no promotion policy, so RISK_GOVERNOR's `RiskLimitSet` and `PromotionPolicy` writes (`set_risk_limits`, `set_promotion_policy`) do not exist; the hard limits are the user's (M§10, M§25, M§38; `risk.limits.*` per the Phase 4 plan) and so are the promotion criteria (`promo.*`: class H, AI reach NEVER, HUMAN rows only).
+
 ```mermaid
 flowchart LR
   EV["Event"] --> TR["Trigger: deterministic rules"]

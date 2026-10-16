@@ -6,7 +6,9 @@ Owner document: DEPLOYMENT_DESKTOP.md section 6 (Database: key, class, type, val
 Filled in: Phase 1 (AR-P-01, Step 1b). Phase 5 (``Sys``/``Config``) wires it to ``core.db``, to
     the audit-before-effect rule (INV-20) and to ``AuthorityState``; none of that exists yet. The
     Linux port (task L5, 2026-10-15) added the rule that no bootstrap directory lies in
-    ``runtime.harness.root``, the directory the AI tools can write.
+    ``runtime.harness.root``, the directory the AI tools can write. The early brain (brain plan
+    task B0, 2026-10-15) added the rule that a namespace marked ``human_rows_only`` (``promo.*``)
+    takes HUMAN rows only.
 
 Fail closed: every problem found is collected and raised together as one ``ConfigError``; the
 function returns settings only if there is none. Environment variables and files other than the
@@ -111,6 +113,14 @@ def _check_row(key: AnyKey, rule: NamespaceRule | None, row: ConfigRow) -> list[
                 IssueKind.CLASS_VIOLATION,
                 key.name,
                 at + "an AI write to a class H or C key is refused",
+            )
+        )
+    elif rule is not None and rule.human_rows_only and row.actor.kind is not ActorKind.HUMAN:
+        issues.append(
+            ConfigIssue(
+                IssueKind.CLASS_VIOLATION,
+                key.name,
+                at + "only the user sets this key; a SYSTEM row is refused",
             )
         )
     return issues

@@ -58,6 +58,11 @@ _BOOL_KEYS: Final = (
     "provider.anthropic_api.enabled",
     "provider.openai_api.enabled",
     "provider.gemini_api.enabled",
+    "provider.grok_cli.enabled",  # brain plan B0: the provider ids of 2026-10-15
+    "provider.copilot_cli.enabled",
+    "provider.kimi_cli.enabled",
+    "provider.vibe_cli.enabled",
+    "provider.dsh_cli.enabled",
     "notify.toast.enabled",
     "notify.telegram.enabled",
     "notify.email.enabled",

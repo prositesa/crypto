@@ -44,7 +44,9 @@ GL_2_14_SAMPLES = [
     ("risk.limits.max_leverage", A, WRITE),
     ("risk.inv.sizing_function", C, READ),
     ("inv.evidence.min_n_floor", C, NEVER),
-    ("promo.gate.vs_champion", A, WRITE),
+    # VOID 2026-10-15 for the AI-approved promotion policy (RULES-PRECEDENCE void rows 1 and 4;
+    # brain plan B0): the promotion criteria are the user's, class H, and no AI path reaches them.
+    ("promo.gate.vs_champion", H, NEVER),
     ("strategy.version.1", A, READ),
     ("learn.schedule", H, NEVER),
     ("lab.job_limit", H, NEVER),
@@ -451,6 +453,54 @@ def test_a_class_a_namespace_with_read_reach_is_not_writable_by_the_ai() -> None
         )
     with pytest.raises(ConfigError):
         reg.check_ai_read("strategy.test", tool="get_risk_limits")  # not its read tool
+
+
+# --- promo.*: the user's promotion criteria (brain plan B0) --------------------------------------
+PROMOTION_TOOLS = ("set_promotion_policy", "get_promotion_policy", "")
+PROMOTION_ROLES = ("RISK_GOVERNOR", "FINAL_DECISION", "")
+
+
+def test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only(
+    registry: Registry,
+) -> None:
+    rule = registry.rule_for("promo.gate.vs_champion")
+    assert rule is not None
+    assert rule.prefix == "promo."
+    assert (rule.cls, rule.ai_reach) == (H, NEVER)
+    assert (rule.write_tool, rule.write_roles, rule.read_tools) == (None, frozenset(), frozenset())
+    assert rule.human_rows_only is True
+
+
+@pytest.mark.parametrize("tool", PROMOTION_TOOLS)
+@pytest.mark.parametrize("role", PROMOTION_ROLES)
+def test_no_ai_path_reads_or_writes_a_promotion_key(tool: str, role: str) -> None:
+    reg = Registry([_int_key("promo.test.min_trades")])
+    with pytest.raises(ConfigError) as read:
+        reg.check_ai_read("promo.test.min_trades", tool=tool)
+    assert read.value.reason_codes == ("SYS.CLASS_VIOLATION",)
+    with pytest.raises(ConfigError) as write:
+        reg.check_ai_write("promo.test.min_trades", tool=tool, role=role)
+    assert write.value.reason_codes == ("SYS.CLASS_VIOLATION",)
+
+
+def test_no_namespace_rule_offers_a_promotion_policy_tool() -> None:
+    tools = {rule.write_tool for rule in NAMESPACE_RULES}
+    tools |= {tool for rule in NAMESPACE_RULES for tool in rule.read_tools}
+    assert not tools & {"set_promotion_policy", "get_promotion_policy"}
+
+
+def test_a_class_a_promotion_key_cannot_be_registered() -> None:
+    error = _build_fails(_int_key("promo.test.min_trades", cls=A, seeded=False))
+    assert "differs from the namespace row" in str(error)
+
+
+def test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai() -> None:
+    human_only = [rule for rule in NAMESPACE_RULES if rule.human_rows_only]
+    assert "promo." in {rule.prefix for rule in human_only}
+    for rule in human_only:
+        assert (rule.cls, rule.ai_reach, rule.write_tool) == (H, NEVER, None), rule.prefix
+        assert not rule.write_roles, rule.prefix
+        assert not rule.read_tools, rule.prefix
 
 
 def test_ai_access_checks_refuse_unknown_and_forbidden_names(registry: Registry) -> None:

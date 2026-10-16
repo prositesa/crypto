@@ -670,6 +670,7 @@ AI activity status for the dashboard (A§43): badge ACTIVE when the AI layer is 
 | `agy_cli` | gemini (`GeminiProvider`) | Antigravity CLI | DISABLED (policy; DISABLED in v1 by the user's acceptance, RD-Q-24) | `providers/gemini`; DISABLE_UNTIL_VERIFIED |
 | `ollama` | local (`LocalAIProvider`) | local HTTP plus bridge | DISABLED until the user enables it, then UNPROBED | `providers/local` |
 | `anthropic_api`, `openai_api`, `gemini_api` | claude, chatgpt, gemini | official API key | DISABLED (reserved) | never assumed (UD-02) |
+| `grok_cli`, `copilot_cli`, `kimi_cli`, `vibe_cli`, `dsh_cli` | grok, copilot, kimi, mistral, deepseek | Grok Build, GitHub Copilot CLI, Kimi Code, Mistral Vibe and DeepSeek Harness, each signed in with the vendor's own login | DISABLED, and refused as enabled until the task that builds its adapter (grok and copilot B13, kimi B14) or the user's opt-in (vibe and dsh B15) | added 2026-10-15 by the user's amendment of M§4 and M§80 (RULES-PRECEDENCE) and brain plan task B0, which also lets `agy_cli` be enabled (RD-Q-24 superseded); the terms chip of every provider and vendor plan is `trader_domain.brain_catalog.TERMS_REGISTER`, shown next to the switch, never a gate |
 | future providers | `FutureAIProvider` | any | DISABLED | plugin interface, M§68 |
 
 Model reference: `<provider_id>/<model>`; model names are configuration and can retire (example: `gpt-5.5` retires from Codex on 2026-10-14, CX-14 VERIFIED).
@@ -1023,7 +1024,7 @@ Classes: H = human or installer, edited through AdminApi (tightening needs one c
 | `risk.limits.*` | RISK_PORTFOLIO | A | READ: `get_risk_limits`; WRITE: `set_risk_limits`, RISK_GOVERNOR | the `RiskLimitSet`; no seed values |
 | `risk.inv.*` | RISK_PORTFOLIO | C | READ | sizing function id, clip rules for INV-05 |
 | `inv.*` | any | C | NEVER writable | statistical floors such as `inv.evidence.min_n_floor` |
-| `promo.*` | LEARNING_RESEARCH | A | READ: `get_promotion_policy`; WRITE: `set_promotion_policy`, RISK_GOVERNOR | the `PromotionPolicy`; no seed values |
+| `promo.*` | LEARNING_RESEARCH | H | NEVER | the promotion criteria, set by the user only (M§38, M§53): HUMAN rows only, an AI or SYSTEM row is `SYS.CLASS_VIOLATION`, no tool reads or writes them. VOID 2026-10-15 (RULES-PRECEDENCE void rows 1 and 4; brain plan B0): the AI-approved `PromotionPolicy` and `set_promotion_policy` |
 | `strategy.*` | LEARNING_RESEARCH | A (data) | READ: `get_playbook`, `get_strategy_report`; propose: `propose_strategy_version`, RESEARCH_ANALYST | strategy versions; promotion only by `Promo` |
 | `learn.*`, `lab.*` | LEARNING_RESEARCH | H | NEVER | schedules, compute budgets, job limits |
 | `paper.*`, `sim.*` | EXECUTION | H | NEVER | fill-model parameters |

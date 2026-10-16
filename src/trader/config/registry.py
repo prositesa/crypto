@@ -140,7 +140,11 @@ class KeyFamily:
 
 @dataclass(frozen=True, slots=True)
 class NamespaceRule:
-    """One row of GL 2.14. A ``prefix`` ending in a dot covers a namespace, otherwise one key."""
+    """One row of GL 2.14. A ``prefix`` ending in a dot covers a namespace, otherwise one key.
+
+    ``human_rows_only`` marks a class H namespace that only the user may set: a ``config`` row of
+    any other actor, SYSTEM included, is a ``CLASS_VIOLATION`` (the loader, ``settings.py``).
+    """
 
     prefix: str
     cls: KeyClass
@@ -150,6 +154,7 @@ class NamespaceRule:
     write_roles: frozenset[str] = field(default_factory=frozenset)
     read_tools: frozenset[str] = field(default_factory=frozenset)
     note: str = ""
+    human_rows_only: bool = False
 
     def matches(self, name: str) -> bool:
         """True when ``name`` falls under this row."""
@@ -218,15 +223,16 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
     ),
     NamespaceRule("risk.inv.", KeyClass.C, AiReach.READ, "RISK_PORTFOLIO"),
     NamespaceRule("inv.", KeyClass.C, AiReach.NEVER, "any", note="never writable"),
+    # The AI-approved promotion policy is void (spec/RULES-PRECEDENCE.md, void rows 1 and 4): the
+    # validation criteria of a promotion are the user's (M§53), so no AI path reads or writes them
+    # and no write tool exists (brain plan task B0, 2026-10-15).
     NamespaceRule(
         "promo.",
-        KeyClass.A,
-        AiReach.WRITE,
+        KeyClass.H,
+        AiReach.NEVER,
         "LEARNING_RESEARCH",
-        write_tool="set_promotion_policy",
-        write_roles=_RISK_GOVERNOR,
-        read_tools=frozenset({"get_promotion_policy"}),
-        note="no seed values (GL 0.1 rule 4)",
+        note="user-owned promotion criteria: M§38, M§53; RULES-PRECEDENCE void rows 1 and 4",
+        human_rows_only=True,
     ),
     NamespaceRule(
         "strategy.",

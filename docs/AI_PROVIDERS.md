@@ -470,3 +470,11 @@ Open items this pass did not decide (owners decide):
 | P-1 | The mapping of Claude Max and ChatGPT Plus to the `ai.plan_class` values (ENTRY, HIGH) and to the tier-to-model map of AI_AGENT CB-5, and a key or audit field for the exact Claude tier (5x or 20x) | The answers give the facts, not the mapping; AI_AGENT owns the key |
 | P-2 | The probe register wording of PRB-10, PRB-11 and PRB-20 in `research/providers.md` and the matching rows in README, GL Q-08 and AI_AGENT, which still describe the written replies as a precondition | Not owned here; this document now treats PRB-11 and PRB-20 as optional and PRB-10 as a required reading for Codex only, as README does |
 | P-3 | The Codex Form T write-role rule C-1 and C-2 (PRB-08 refusal evidence) | Unchanged by the answers; the acceptance does not lift it |
+
+## Amendments 2026-10-15 (the user's amendment of M§4 and M§80; brain plan task B0)
+
+| Passage | Amendment |
+|---|---|
+| AP-02, AP-07 | AMENDED: a provider is signed in through the vendor's own official login of its unmodified CLI, run in a pseudo-terminal in the trader-brain container and relayed by the portal (the user opens the link and enters the code on his phone); the program never types a password, never reads, copies or stores a credential, opens no credential file and automates no browser (`claude auth login`, never `setup-token`; brain plan C17). |
+| 6.3 | AMENDED: Gemini (`agy_cli`) is connected, not DISABLED: the user decided "connect them all ... I am responsible" (RULES-PRECEDENCE, 2026-10-15), so RD-Q-24 and DEP-04 are superseded; its terms chip is UNCLEAR, leaning NOT ALLOWED (`trader_domain.brain_catalog`), and enabling it is the user's explicit act. |
+| AP-40 | VOID (RULES-PRECEDENCE: the provider terms gate is an addition beyond the master prompt): the terms status of each provider and vendor plan is shown as a chip next to its Enable switch and gates nothing; a provider with no officially supported route shows "Subscription integration unavailable through an officially supported mechanism." (M§4). |

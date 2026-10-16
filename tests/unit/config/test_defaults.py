@@ -26,6 +26,7 @@ from trader.config.vocab import (
     ProviderId,
     Rung,
 )
+from trader_domain.brain_catalog import PLANS_OF, TermsStatus, terms_of
 from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.market_models import StreamHost
 
@@ -49,14 +50,21 @@ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
     "ai_outage.flatten_after_s": (14_400, "AI_AGENT.md (used only with FLATTEN_AFTER)"),
     # RD-Q-21: data minimisation toward external providers
     "privacy.external_absolute_values": (False, "RD-Q-21, SC 12"),
-    # RD-Q-24: Gemini DISABLED in v1; every provider starts DISABLED (GL 2.5)
-    "provider.agy_cli.enabled": (False, "RD-Q-24"),
-    "provider.gemini_api.enabled": (False, "RD-Q-24, GL 2.5"),
+    # Every provider starts DISABLED (GL 2.5) until the user enables it. Gemini may be enabled since
+    # the user's amendment of M§4 and M§80 (2026-10-15; RD-Q-24 superseded); the five providers
+    # added that day stay refused as true until their adapter task or his opt-in (brain plan B0).
+    "provider.agy_cli.enabled": (False, "GL 2.5; user amendment of M§4 and M§80, 2026-10-15"),
+    "provider.gemini_api.enabled": (False, "GL 2.5: reserved"),
     "provider.anthropic_api.enabled": (False, "GL 2.5: reserved"),
     "provider.openai_api.enabled": (False, "GL 2.5: reserved"),
     "provider.claude_cli.enabled": (False, "GL 2.5: DISABLED until the user enables it"),
     "provider.codex_cli.enabled": (False, "GL 2.5: DISABLED until the user enables it"),
     "provider.ollama.enabled": (False, "GL 2.5: DISABLED until the user enables it"),
+    "provider.grok_cli.enabled": (False, "brain plan B0: adapter in task B13"),
+    "provider.copilot_cli.enabled": (False, "brain plan B0: adapter in task B13"),
+    "provider.kimi_cli.enabled": (False, "brain plan B0: adapter in task B14"),
+    "provider.vibe_cli.enabled": (False, "brain plan B0: user decision pending, B15"),
+    "provider.dsh_cli.enabled": (False, "brain plan B0: user decision pending, B15"),
     # RD-Q-25: Claude Max is the HIGH class, ChatGPT Plus the ENTRY class
     "ai.plan_class.claude_cli": (PlanClass.HIGH, "RD-Q-25"),
     "ai.plan_class.codex_cli": (PlanClass.ENTRY, "RD-Q-25"),
@@ -397,23 +405,70 @@ def test_every_provider_id_has_an_enable_key_and_none_is_enabled_by_default(
         assert settings.values[f"provider.{provider.value}.enabled"] is False
 
 
-def test_no_setting_can_turn_gemini_or_a_reserved_adapter_on() -> None:
-    for provider in (
-        ProviderId.AGY_CLI,
-        ProviderId.GEMINI_API,
-        ProviderId.ANTHROPIC_API,
-        ProviderId.OPENAI_API,
-    ):
-        key = default_registry().resolve(f"provider.{provider.value}.enabled")
-        with pytest.raises(ConfigError) as caught:
-            default_registry().parse_value(key, "true")
-        assert caught.value.kinds == {IssueKind.INVALID_VALUE}
+# What ``true`` does to ``provider.<id>.enabled``, typed in from the brain plan (task B0): None
+# = accepted; otherwise a part of the refusal text. The reserved API-key adapters stay refused
+# (GL 2.5, UD-02; the user refuses API keys for AI); the providers added on 2026-10-15 are refused
+# until the task that builds their adapter (B13, B14) or the user's opt-in (B15); Gemini
+# (agy_cli) is accepted since the user's amendment of M§4 and M§80 (RD-Q-24 superseded).
+ENABLE_OUTCOME: Mapping[ProviderId, str | None] = {
+    ProviderId.CLAUDE_CLI: None,
+    ProviderId.CODEX_CLI: None,
+    ProviderId.AGY_CLI: None,
+    ProviderId.OLLAMA: None,
+    ProviderId.ANTHROPIC_API: "API-key adapters are reserved",
+    ProviderId.OPENAI_API: "API-key adapters are reserved",
+    ProviderId.GEMINI_API: "API-key adapters are reserved",
+    ProviderId.GROK_CLI: "arrives in task B13",
+    ProviderId.COPILOT_CLI: "arrives in task B13",
+    ProviderId.KIMI_CLI: "arrives in task B14",
+    ProviderId.VIBE_CLI: "user decision pending (B15",
+    ProviderId.DSH_CLI: "user decision pending (B15",
+}
 
 
-def test_a_human_may_enable_the_providers_that_exist_in_v1() -> None:
+def test_the_enable_table_names_every_provider_id() -> None:
+    assert set(ENABLE_OUTCOME) == set(ProviderId)
+
+
+@pytest.mark.parametrize("provider", list(ProviderId), ids=str)
+def test_true_enables_a_provider_or_is_refused_with_its_reason(provider: ProviderId) -> None:
     reg = default_registry()
-    for provider in (ProviderId.CLAUDE_CLI, ProviderId.CODEX_CLI, ProviderId.OLLAMA):
-        assert reg.parse_value(reg.resolve(f"provider.{provider.value}.enabled"), "true") is True
+    key = reg.resolve(f"provider.{provider.value}.enabled")
+    expected = ENABLE_OUTCOME[provider]
+    if expected is None:
+        assert reg.parse_value(key, "true") is True
+        return
+    with pytest.raises(ConfigError) as caught:
+        reg.parse_value(key, "true")
+    assert caught.value.kinds == {IssueKind.INVALID_VALUE}
+    assert [expected in issue.detail for issue in caught.value.issues] == [True]
+
+
+@pytest.mark.parametrize("provider", list(ProviderId), ids=str)
+def test_false_is_accepted_for_every_provider(provider: ProviderId) -> None:
+    reg = default_registry()
+    assert reg.parse_value(reg.resolve(f"provider.{provider.value}.enabled"), "false") is False
+
+
+@pytest.mark.parametrize("provider", list(ProviderId), ids=str)
+def test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable(
+    provider: ProviderId,
+) -> None:
+    """The enable checks agree with the terms register of trader_domain.brain_catalog.
+
+    A provider has a terms row on every plan it offers; a provider whose every row is UNAVAILABLE
+    (no officially supported route, M§4) is never accepted as enabled.
+    """
+    records = [terms_of(provider, plan) for plan in PLANS_OF[provider]]
+    assert None not in records, provider
+    statuses = {record.status for record in records if record is not None}
+    reg = default_registry()
+    key = reg.resolve(f"provider.{provider.value}.enabled")
+    if statuses == {TermsStatus.UNAVAILABLE}:
+        with pytest.raises(ConfigError):
+            reg.parse_value(key, "true")
+    if ENABLE_OUTCOME[provider] is None:
+        assert statuses - {TermsStatus.UNAVAILABLE}, provider
 
 
 def test_the_settings_carry_the_start_posture_and_the_code_constants(settings: Settings) -> None:

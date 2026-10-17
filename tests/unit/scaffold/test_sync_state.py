@@ -9,6 +9,7 @@ looks like a key exists in this file.
 """
 
 import contextlib
+import errno
 import hashlib
 import io
 import json
@@ -17,7 +18,8 @@ import shutil
 import stat
 import subprocess
 import sys
-from collections.abc import Callable, Mapping, Sequence
+import threading
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -25,6 +27,7 @@ from typing import Any
 import pytest
 from scripts import sync_state as sync
 from scripts.sync_state import (
+    CONFLICT_MARK,
     EXIT_FAILED,
     EXIT_OK,
     EXIT_USAGE,
@@ -60,7 +63,7 @@ GIT = shutil.which("git")
 TIMEOUT_S = 60
 SCRIPT = PROJECT_ROOT / "scripts" / "sync_state.py"
 HOOK_SCRIPT = PROJECT_ROOT / "scripts" / "sync_hook.sh"
-FAKE_TOOLS = frozenset({"ssh", "scp", "schtasks", "tasklist"})
+FAKE_TOOLS = frozenset({"ssh", "scp", "schtasks", "tasklist", "cmd"})
 
 pytestmark = pytest.mark.skipif(GIT is None, reason="git is needed for the sync tests")
 
@@ -104,7 +107,10 @@ class FakeRunner:
 
     answers: Callable[[Sequence[str]], Done] = field(default=lambda _argv: Done(255, b"", b"no"))
     before: Callable[[Sequence[str]], None] | None = None
+    # Answers a call itself instead of running it (None: run it).
+    instead: Callable[[Sequence[str]], Done | None] | None = None
     calls: list[list[str]] = field(default_factory=list)
+    timeouts: list[float] = field(default_factory=list)
 
     def __call__(
         self,
@@ -116,8 +122,13 @@ class FakeRunner:
         timeout: float = sync.QUICK_TIMEOUT_S,
     ) -> Done:
         self.calls.append(list(argv))
+        self.timeouts.append(timeout)
         if self.before is not None:
             self.before(argv)
+        if self.instead is not None:
+            answer = self.instead(argv)
+            if answer is not None:
+                return answer
         if Path(argv[0]).name in FAKE_TOOLS:
             return self.answers(argv)
         return run_process(argv, cwd=cwd, env=env, stdin=stdin, timeout=timeout)
@@ -252,6 +263,18 @@ def world(tmp_path: Path) -> World:
     return World(tmp_path, env, origin)
 
 
+@pytest.fixture
+def live_pid() -> Iterator[int]:
+    """The pid of a live child process: a lock holder that is not this process."""
+    child = subprocess.Popen(
+        [sys.executable, "-c", "import sys; sys.stdin.read()"], stdin=subprocess.PIPE
+    )
+    try:
+        yield child.pid
+    finally:
+        child.communicate(b"", timeout=TIMEOUT_S)
+
+
 def snapshot(root: Path) -> dict[str, bytes]:
     """Every file of the working tree (not .git, not the mirrored .cache), with its bytes."""
     found: dict[str, bytes] = {}
@@ -351,9 +374,19 @@ def test_every_content_pattern_is_found(label: str, text: str) -> None:
     )
 
 
-def test_content_patterns_spare_binary_and_ordinary_text() -> None:
-    assert content_reason(b"\0" + FAKE_SECRETS["aws key"].encode()) is None
+def test_content_patterns_spare_ordinary_text_and_binary() -> None:
     assert content_reason(b"sk-short and AKIA too short, github_pat_x\n") is None
+    assert content_reason(bytes(range(256)) * 4) is None
+
+
+def test_a_secret_after_binary_bytes_or_in_utf16_text_is_found() -> None:
+    """Final check: a NUL in the first bytes no longer hides a key from the scan."""
+    assert content_reason(b"\0\1\2" + FAKE_SECRETS["private key"].encode()) == (
+        "possible secret (private key)"
+    )
+    for codec in ("utf-16", "utf-16-le", "utf-16-be"):
+        text = f"token: {FAKE_SECRETS['github token']}\n".encode(codec)
+        assert content_reason(text) == "possible secret (github token)", codec
 
 
 def test_scrub_removes_credentials_from_messages() -> None:
@@ -808,7 +841,7 @@ def test_status_changes_nothing(world: World) -> None:
 
 # --- the hook, the lock, the command line ---------------------------------------------------------
 def test_hook_always_exits_zero(
-    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, live_pid: int
 ) -> None:
     laptop = world.clone("laptop")
     code, text = laptop.run("hook", "start")
@@ -826,7 +859,7 @@ def test_hook_always_exits_zero(
     assert stranger.run("hook", "bogus")[0] == EXIT_OK
     monkeypatch.setattr(sync, "HOOK_LOCK_WAIT_S", 0.0)
     (laptop.state_dir / "lock").write_text(
-        json.dumps({"pid": os.getpid(), "token": "other"}), encoding="utf-8"
+        json.dumps({"pid": live_pid, "token": "other"}), encoding="utf-8"
     )
     code, text = laptop.run("hook", "start")
     assert (code, text.splitlines()) == (EXIT_OK, ["sync: daemon busy, skipped", HOOK_REMINDER])
@@ -863,7 +896,9 @@ def test_the_shell_hook_exits_zero_and_stays_short(world: World, tmp_path: Path)
     assert b"not found, skipped" in done.stdout
 
 
-def test_the_lock_waits_for_a_live_holder_and_takes_over_a_stale_one(world: World) -> None:
+def test_the_lock_waits_for_a_live_holder_and_takes_over_a_stale_one(
+    world: World, live_pid: int
+) -> None:
     laptop = world.clone("laptop")
     laptop.sync()
     ctx = sync.make_context(
@@ -871,7 +906,7 @@ def test_the_lock_waits_for_a_live_holder_and_takes_over_a_stale_one(world: Worl
     )
     lock = laptop.state_dir / "lock"
     lock.write_text(
-        json.dumps({"pid": os.getpid(), "machine": "laptop", "token": "x"}), encoding="utf-8"
+        json.dumps({"pid": live_pid, "machine": "laptop", "token": "x"}), encoding="utf-8"
     )
     with pytest.raises(LockBusyError):
         sync.acquire_lock(ctx, 0.0)
@@ -891,12 +926,14 @@ def test_the_lock_waits_for_a_live_holder_and_takes_over_a_stale_one(world: Worl
     assert not lock.exists()
 
 
-def test_break_lock_forces_the_lock(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_break_lock_forces_the_lock(
+    world: World, monkeypatch: pytest.MonkeyPatch, live_pid: int
+) -> None:
     laptop = world.clone("laptop")
     laptop.sync()
     monkeypatch.setattr(sync, "LOCK_WAIT_S", 0.0)
     (laptop.state_dir / "lock").write_text(
-        json.dumps({"pid": os.getpid(), "token": "x"}), encoding="utf-8"
+        json.dumps({"pid": live_pid, "token": "x"}), encoding="utf-8"
     )
     code, text = laptop.run("sync")
     assert code == EXIT_FAILED
@@ -930,6 +967,11 @@ def test_install_task_quotes_paths_with_spaces(world: World, tmp_path: Path) -> 
     git(tmp_path, "clone", "-q", str(world.origin), str(spaced), env=world.env)
     machine = Machine("win-laptop", spaced, tmp_path, {**world.env, "SYNC_MACHINE": "win-laptop"})
     machine.runner = FakeRunner(answers=lambda _argv: Done(0, b"SUCCESS"))
+    code, text = machine.run("install-task", system="Windows")
+    assert code == EXIT_FAILED
+    assert "scripts/sync_state.py is not in this tree yet" in text
+    assert machine.runner.tool_calls("schtasks") == []
+    machine.write("scripts/sync_state.py", "# the script\n")
     code, _ = machine.run("install-task", system="Windows")
     assert code == EXIT_OK
     create, run = machine.runner.tool_calls("schtasks")
@@ -1090,7 +1132,7 @@ def test_inventory_lands_in_the_state_and_drift_is_counted(world: World) -> None
         "ConnectTimeout=8",
         "-o",
     ]
-    assert ssh[10:12] == ["StrictHostKeyChecking=accept-new", "trader@172.31.0.2"]
+    assert ssh[10:13] == ["StrictHostKeyChecking=accept-new", "--", "trader@172.31.0.2"]
     assert laptop.machine_doc()["router"] == {"reachable": True, "detail": "2 files"}
 
 
@@ -1247,3 +1289,709 @@ def test_output_never_fails_on_a_narrow_encoding() -> None:
     with contextlib.redirect_stdout(stream):
         sync.emit("conflict: cache/ملف.txt")
     assert stream.getvalue() == "conflict: cache/\\u0645\\u0644\\u0641.txt\n"
+
+
+# --- regressions of the review (each failed before its fix) --------------------------------------
+OLD_NS = 1_000_000_000 * 10**9  # 2001-09-09: far older than any stat cache save
+
+
+def _origin_has(world: World, commit: str, ref: str) -> bool:
+    done = subprocess.run(
+        [str(GIT), "-C", str(world.origin), "merge-base", "--is-ancestor", commit, ref],
+        env=world.env,
+        check=False,
+        timeout=TIMEOUT_S,
+    )
+    return done.returncode == 0
+
+
+def test_a_merge_never_overwrites_a_local_ignored_file(world: World) -> None:
+    """F1: a peer commit that tracks a mirrored .cache/ file must not replace the local one."""
+    laptop, cloud = _synced_pair(world, {"plan.md": "plan v1\n"})
+    laptop.cache("plan.md").write_text("laptop: hours of unsynced work\n", encoding="utf-8")
+    cloud.cache("plan.md").write_text("cloud version\n", encoding="utf-8")
+    cloud.git("add", "-f", ".cache/plan.md")
+    cloud.git("commit", "-q", "-m", "track the plan")
+    cloud.git("push", "-q", "origin", "main")
+    head = laptop.git("rev-parse", "HEAD")
+    text = laptop.sync()
+    assert "would overwrite local untracked or ignored files (kept): .cache/plan.md" in text
+    assert laptop.cache("plan.md").read_text(encoding="utf-8") == "laptop: hours of unsynced work\n"
+    assert laptop.git("rev-parse", "HEAD") == head
+    laptop.commit("l.txt", "laptop\n", "laptop work")
+    text = laptop.sync()
+    assert "would overwrite local untracked or ignored files (kept)" in text
+    assert laptop.cache("plan.md").read_text(encoding="utf-8") == "laptop: hours of unsynced work\n"
+    assert not (laptop.path / ".git" / "MERGE_HEAD").exists()
+
+
+def test_a_tracked_copy_of_identical_bytes_is_merged(world: World) -> None:
+    """F1: when the local ignored file already holds the merged bytes, nothing is lost."""
+    laptop, cloud = _synced_pair(world, {"same.md": "same\n"})
+    cloud.git("add", "-f", ".cache/same.md")
+    cloud.git("commit", "-q", "-m", "track it")
+    cloud.git("push", "-q", "origin", "main")
+    assert "integrated origin/main" in laptop.sync()
+    assert laptop.git("rev-parse", "HEAD") == cloud.git("rev-parse", "HEAD")
+    assert laptop.cache("same.md").read_text(encoding="utf-8") == "same\n"
+
+
+def test_a_same_size_edit_with_a_kept_mtime_is_not_overwritten(world: World) -> None:
+    """F2: the stat cache cannot see this edit; the file is read again before it is replaced."""
+    laptop, cloud = world.clone("laptop"), world.clone("cloud")
+    original = laptop.write(".cache/f.txt", "AAAA original\n")
+    os.utime(original, ns=(OLD_NS, OLD_NS))
+    laptop.sync()
+    cloud.sync()
+    original.write_text("BBBB local ed\n", encoding="utf-8")
+    os.utime(original, ns=(OLD_NS, OLD_NS))
+    cloud.cache("f.txt").write_text("CCCC remote edit by cloud\n", encoding="utf-8")
+    cloud.sync()
+    text = laptop.sync()
+    assert "conflicts 1" in text
+    assert original.read_text(encoding="utf-8") == "BBBB local ed\n"
+    copies = list(laptop.cache("").glob("f.sync-conflict-*.txt"))
+    assert [copy.read_text(encoding="utf-8") for copy in copies] == ["CCCC remote edit by cloud\n"]
+    assert world.state_files()["cache/f.txt"] == b"BBBB local ed\n"
+
+
+def test_a_rewound_state_branch_overwrites_and_trashes_nothing(world: World) -> None:
+    """F3: a forced push of sync-state to an older commit is lost history, not remote edits."""
+    laptop, cloud = _synced_pair(world, {"notes.md": "v1\n"})
+    old = git(world.origin, "rev-parse", "sync-state", env=world.env)
+    laptop.cache("notes.md").write_text("v2 important edit\n", encoding="utf-8")
+    laptop.write(".cache/new.md", "new\n")
+    laptop.sync()
+    newer = git(world.origin, "rev-parse", "sync-state", env=world.env)
+    cloud.sync()
+    git(world.origin, "update-ref", "refs/heads/sync-state", old, env=world.env)
+    text = laptop.sync()
+    assert "no longer holds the state this clone last synced" in text
+    assert laptop.cache("notes.md").read_text(encoding="utf-8") == "v2 important edit\n"
+    assert laptop.cache("new.md").read_text(encoding="utf-8") == "new\n"
+    assert not (laptop.state_dir / "trash").exists()
+    assert _origin_has(world, newer, "sync-state")
+    state = world.state_files()
+    assert state["cache/notes.md"] == b"v2 important edit\n"
+    cloud.sync()
+    assert cloud.cache("notes.md").read_text(encoding="utf-8") == "v2 important edit\n"
+    assert cloud.cache("new.md").read_text(encoding="utf-8") == "new\n"
+    assert not (cloud.state_dir / "trash").exists()
+
+
+def test_a_deleted_state_branch_trashes_nothing(world: World) -> None:
+    """F4: a missing sync-state branch with a known base re-uploads instead of emptying."""
+    files = {f"plans/p{number}.md": f"plan {number}\n" for number in range(1, 4)}
+    laptop, cloud = _synced_pair(world, files)
+    old = git(world.origin, "rev-parse", "sync-state", env=world.env)
+    git(world.origin, "branch", "-D", "sync-state", env=world.env)
+    laptop.sync()
+    cloud.sync()
+    for machine in (laptop, cloud):
+        assert machine.cache("plans/p1.md").read_text(encoding="utf-8") == "plan 1\n"
+        assert not (machine.state_dir / "trash").exists()
+    assert {f"cache/{path}" for path in files} <= set(world.state_files())
+    assert _origin_has(world, old, "sync-state")
+
+
+def test_mass_remote_deletion_is_refused_until_allowed(world: World) -> None:
+    """F4: more than MAX_LOCAL_DELETIONS trash moves in one run need --allow-deletions."""
+    files = {f"many/{number}.txt": f"{number}\n" for number in range(MAX_LOCAL_DELETIONS + 1)}
+    laptop, cloud = _synced_pair(world, files)
+    shutil.rmtree(cloud.cache("many"))
+    cloud.sync("--allow-deletions")
+    text = laptop.sync()
+    assert f"refused {MAX_LOCAL_DELETIONS + 1} remote deletions" in text
+    assert laptop.cache("many/0.txt").exists()
+    laptop.sync("--allow-deletions")
+    assert not laptop.cache("many/0.txt").exists()
+    assert list((laptop.state_dir / "trash").rglob("0.txt"))
+
+
+def test_a_file_and_a_directory_of_one_name_both_survive(world: World) -> None:
+    """F5 (a): a file on one machine, a directory of that name on the other."""
+    laptop, cloud = world.clone("laptop"), world.clone("cloud")
+    laptop.write(".cache/x/y", "laptop's file in the directory\n")
+    cloud.write(".cache/x", "cloud's precious file x\n")
+    cloud.sync()
+    text = laptop.sync()
+    assert "conflicts 1" in text
+    state = world.state_files()
+    copies = [path for path in state if path.startswith("cache/x.sync-conflict-")]
+    assert len(copies) == 1
+    assert state[copies[0]] == b"cloud's precious file x\n"
+    assert state["cache/x/y"] == b"laptop's file in the directory\n"
+    name = copies[0].removeprefix("cache/")
+    assert laptop.cache(name).read_text(encoding="utf-8") == "cloud's precious file x\n"
+    cloud.sync()
+    assert cloud.cache(name).read_text(encoding="utf-8") == "cloud's precious file x\n"
+    assert cloud.cache("x/y").read_text(encoding="utf-8") == "laptop's file in the directory\n"
+
+
+def test_a_file_edited_here_and_made_a_directory_there_is_kept(world: World) -> None:
+    """F5 (b): the local edit is renamed aside, the remote directory is written."""
+    laptop, cloud = _synced_pair(world, {"notes": "notes v1\n"})
+    cloud.cache("notes").unlink()
+    cloud.write(".cache/notes/a.md", "split out\n")
+    cloud.sync()
+    laptop.cache("notes").write_text("notes v2 IMPORTANT laptop edit\n", encoding="utf-8")
+    text = laptop.sync()
+    assert "failed" not in text
+    assert laptop.cache("notes/a.md").read_text(encoding="utf-8") == "split out\n"
+    copies = list(laptop.cache("").glob("notes.sync-conflict-*"))
+    assert [copy.read_text(encoding="utf-8") for copy in copies] == [
+        "notes v2 IMPORTANT laptop edit\n"
+    ]
+    assert world.state_files()[f"cache/{copies[0].name}"] == b"notes v2 IMPORTANT laptop edit\n"
+    laptop.sync()
+    cloud.sync()
+    assert cloud.cache(copies[0].name).read_text(encoding="utf-8") == (
+        "notes v2 IMPORTANT laptop edit\n"
+    )
+
+
+def test_a_tree_of_a_file_and_a_directory_of_one_name_is_refused(world: World) -> None:
+    """F5: update-index would silently drop one of the two entries."""
+    laptop = world.clone("laptop")
+    ctx = sync.make_context(
+        laptop.path, runner=run_process, environ=laptop.env, home=laptop.home, system="Linux"
+    )
+    ctx.state_dir.mkdir(parents=True, exist_ok=True)
+    empty = sync.blob_id(b"", "sha1")
+    sync.write_blobs(ctx.git, [b""])
+    with pytest.raises(sync.SyncError, match="a file and a directory named cache/x"):
+        sync.make_tree(ctx, {"cache/x": Version(MODE_FILE, empty), "cache/x/y": V0})
+
+
+def test_a_branch_that_cannot_be_pushed_is_backed_up(world: World) -> None:
+    """F7: committed work behind a code conflict still reaches GitHub."""
+    laptop, cloud = world.clone("laptop"), world.clone("cloud")
+    laptop.sync()
+    cloud.sync()
+    head = laptop.commit("a.txt", "laptop's work\n", "laptop edit")
+    cloud.commit("a.txt", "cloud line\n", "cloud edit")
+    cloud.sync()
+    text = laptop.sync()
+    assert "code conflict (merge aborted)" in text
+    assert git(world.origin, "rev-parse", "sync-backup/laptop/main", env=world.env) == head
+    assert "sync-backup/laptop/main" in laptop.machine_doc()["backup_refs"]
+
+
+def test_worktrees_of_one_name_get_their_own_wip_refs(world: World) -> None:
+    """F8: two detached worktrees named wt must not make the whole code push fail."""
+    laptop = world.clone("laptop")
+    for parent in ("x", "y"):
+        tree = world.root / parent / "wt"
+        laptop.git("worktree", "add", "-q", "--detach", str(tree))
+        (tree / f"{parent}.txt").write_text(f"{parent}\n", encoding="utf-8")
+    laptop.git("commit", "-q", "--allow-empty", "-m", "local commit")
+    laptop.sync()
+    assert git(world.origin, "rev-parse", "main", env=world.env) == laptop.git("rev-parse", "HEAD")
+    refs = git(
+        world.origin,
+        "for-each-ref",
+        "--format=%(refname:short)",
+        "refs/heads/sync-wip",
+        env=world.env,
+    ).splitlines()
+    assert len([ref for ref in refs if ref.startswith("sync-wip/laptop/wt-")]) == 2
+
+
+def test_a_failed_code_push_is_a_failure(world: World) -> None:
+    """F8: a code push that fails (here: refused by a hook) exits 1; the other refs still go."""
+    hook = world.origin / "hooks" / "update"
+    hook.write_text(
+        '#!/bin/sh\ncase "$1" in refs/heads/sync-wip/*) echo no >&2; exit 1;; esac\nexit 0\n',
+        encoding="utf-8",
+    )
+    hook.chmod(0o755)
+    laptop = world.clone("laptop")
+    laptop.commit("l.txt", "laptop\n", "laptop work")
+    laptop.write("dirty.txt", "not committed\n")
+    code, text = laptop.run("sync")
+    assert code == EXIT_FAILED, text
+    assert "failed: push of sync-wip/laptop/main failed" in text
+    assert git(world.origin, "rev-parse", "main", env=world.env) == laptop.git("rev-parse", "HEAD")
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        {"format": 1, "entries": None},
+        {"format": 1, "entries": {"cache/x.md": 5}},
+        {"format": 1, "filter": sync.FILTER_VERSION, "stat": {"cache/x.md": [1]}},
+        {"format": 1, "entries": {"cache/x.md": ["100644"]}},
+    ],
+)
+def test_a_malformed_base_is_an_empty_base(world: World, document: dict[str, object]) -> None:
+    """F10: valid JSON of the wrong shape must not crash every sync."""
+    laptop = world.clone("laptop")
+    laptop.write(".cache/x.md", "x\n")
+    laptop.sync()
+    (laptop.state_dir / "base.json").write_text(json.dumps(document), encoding="utf-8")
+    assert "conflicts 0" in laptop.sync()
+
+
+def test_a_lock_of_a_reused_pid_is_stale(world: World, live_pid: int) -> None:
+    """F11: a live process with the pid but another start time is not the holder."""
+    laptop = world.clone("laptop")
+    ctx = sync.make_context(
+        laptop.path, runner=run_process, environ=laptop.env, home=laptop.home, system="Linux"
+    )
+    start = sync.process_start(live_pid)
+    if not start:
+        pytest.skip("no /proc process start times here")
+    ctx.state_dir.mkdir(parents=True, exist_ok=True)
+    lock = laptop.state_dir / "lock"
+    lock.write_text(json.dumps({"pid": live_pid, "token": "x", "start": start}), encoding="utf-8")
+    with pytest.raises(LockBusyError):
+        sync.acquire_lock(ctx, 0.0)
+    lock.write_text(json.dumps({"pid": live_pid, "token": "x", "start": "0:0"}), encoding="utf-8")
+    sync.release_lock(ctx, sync.acquire_lock(ctx, 0.0))
+    assert not lock.exists()
+
+
+def test_names_at_the_length_limit_round_trip_and_conflict(world: World) -> None:
+    """F12: the temporary name and the conflict copy name stay within 255 bytes."""
+    name = "L" * 250
+    laptop, cloud = _synced_pair(world, {name: "v0\n"})
+    assert cloud.cache(name).read_text(encoding="utf-8") == "v0\n"
+    laptop.cache(name).write_text("laptop\n", encoding="utf-8")
+    cloud.cache(name).write_text("cloud\n", encoding="utf-8")
+    cloud.sync()
+    assert "conflicts 1" in laptop.sync()
+    copies = [path for path in laptop.cache("").iterdir() if CONFLICT_MARK in path.name]
+    assert [copy.read_text(encoding="utf-8") for copy in copies] == ["cloud\n"]
+    for long in (name, "م" * 127, "x." + "s" * 250, "a" * 240 + ".markdown"):
+        copy = conflict_name(f"cache/{long}", "abcdef0123456789" * 3).removeprefix("cache/")
+        assert len(copy.encode()) <= sync.NAME_MAX_BYTES
+        assert CONFLICT_MARK in copy
+
+
+def test_a_busy_remote_ref_is_retried_like_a_rejection(world: World) -> None:
+    """F13: '[remote rejected] (failed to update ref)' is contention, not a failure."""
+    assert sync.push_status("[remote rejected] (failed to update ref)") is sync.PushStatus.BUSY
+    assert sync.push_status("[remote rejected] (cannot lock ref 'x')") is sync.PushStatus.BUSY
+    assert sync.push_status("[remote rejected] (hook declined)") is sync.PushStatus.FAILED
+    assert sync.push_status("[rejected] (fetch first)") is sync.PushStatus.REJECTED
+    laptop = world.clone("laptop")
+    laptop.sync()
+    laptop.write(".cache/a.txt", "a\n")
+    answered: list[bool] = []
+
+    def busy_once(argv: Sequence[str]) -> Done | None:
+        state = [item for item in argv if item.endswith(":refs/heads/sync-state")]
+        if "push" not in argv or not state or answered:
+            return None
+        answered.append(True)
+        line = f"!\t{state[0]}\t[remote rejected] (failed to update ref)\n"
+        return Done(1, line.encode(), b"error: failed to push some refs\n")
+
+    laptop.runner = FakeRunner(instead=busy_once)
+    text = laptop.sync()
+    assert answered == [True]
+    assert "busy (another machine pushed); retrying" in text
+    assert world.state_files()["cache/a.txt"] == b"a\n"
+
+
+def test_wip_keeps_new_files_with_key_assignments_out(world: World) -> None:
+    """F14: an untracked key file would reach GitHub through the WIP snapshot."""
+    laptop = world.clone("laptop")
+    keys = fake("KRAKEN_API_", "KEY=", "A1b2" * 14, "\nKRAKEN_PRIVATE_", "KEY=", "Zz9+" * 22, "\n")
+    okx = json.dumps({fake("api", "Key"): fake("1a2b3c4d-", "5e6f-7a8b-9c0d-", "1e2f3a4b5c6d")})
+    laptop.write("kraken_keys.txt", keys)
+    laptop.write("okx.json", okx)
+    laptop.write("notes.py", "key = lookup_identifier_name(x)\nTOKEN_KIND = 'refresh'\n")
+    laptop.sync()
+    files = git(
+        world.origin, "ls-tree", "-r", "--name-only", "sync-wip/laptop/main", env=world.env
+    ).splitlines()
+    assert "notes.py" in files
+    assert "kraken_keys.txt" not in files
+    assert "okx.json" not in files
+    reasons = {item["path"]: item["reason"] for item in laptop.machine_doc()["skipped"]}
+    assert reasons["wip/main/kraken_keys.txt"] == "possible secret (secret assignment)"
+    assert reasons["wip/main/okx.json"] == "possible secret (secret assignment)"
+    assert keys.encode() not in world.all_object_bytes()
+    assert content_reason(keys.encode()) is None  # the state keeps its high-precision rules
+
+
+def test_secret_directories_are_never_mirrored(world: World) -> None:
+    """S3: secrets/ and secret/ are ignored by .gitignore and must not go up either."""
+    laptop = world.clone("laptop")
+    laptop.write(".cache/okx-check/secrets/kraken.json", '{"k": "v"}\n')
+    laptop.write(".cache/okx-check/Secret/okx.json", '{"k": "v"}\n')
+    laptop.write(".cache/okx-check/check.py", "print('ok')\n")
+    laptop.sync()
+    state = world.state_files()
+    assert "cache/okx-check/check.py" in state
+    assert not [path for path in state if "ecret" in path]
+    skipped = {item["path"]: item["reason"] for item in laptop.machine_doc()["skipped"]}
+    assert skipped == {
+        "cache/okx-check/secrets/": "secret directory",
+        "cache/okx-check/Secret/": "secret directory",
+    }
+
+
+def test_the_filter_covers_every_secret_rule_of_the_gitignore() -> None:
+    """S3: the secret block of the project's .gitignore and the filter cannot drift apart."""
+    lines = (PROJECT_ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    start = next(n for n, line in enumerate(lines) if line.startswith("# --- Secrets"))
+    end = next(n for n in range(start + 1, len(lines)) if lines[n].startswith("# ---"))
+    rules = [line for line in lines[start + 1 : end] if line and line[0] not in "#!"]
+    rules = [rule for rule in rules if "/" not in rule.rstrip("/")]  # root-anchored settings
+    assert rules
+    for rule in rules:
+        if rule.endswith("/"):
+            assert sync.dir_reason(rule.rstrip("/"), top_of_cache=False) == "secret directory"
+        else:
+            assert rule in sync.SECRET_NAMES, rule
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "cache/C:\\Users\\NSDAA\\.ssh\\id_ed25519",
+        "cache/..\\..\\.ssh\\trader_vps_ed25519",
+        "repo/..\\..\\..\\Windows\\win.ini",
+        "cache/\\Windows\\win.ini",
+        "cache/okx\0x.py",
+        "cache/link/key",
+    ],
+)
+def test_a_manifest_src_cannot_leave_the_repository(tmp_path: Path, src: str) -> None:
+    """S5: Windows separators, drive letters and symbolic links are refused everywhere."""
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "key").write_text("secret\n", encoding="utf-8")
+    repo = tmp_path / "repo"
+    (repo / ".cache").mkdir(parents=True)
+    (repo / ".cache" / "link").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(sync.ManifestError):
+        sync.src_path(repo, src)
+    assert sync.src_path(repo, "cache/okx-check/x.py") == repo / ".cache" / "okx-check" / "x.py"
+
+
+def test_a_host_or_roots_that_steer_ssh_are_refused(tmp_path: Path) -> None:
+    """S9: a leading "-" in the user part is an ssh option; no roots would scan the home."""
+    for host in ("-Fcfg@x", "user@-host", "-user@host"):
+        with pytest.raises(sync.ManifestError):
+            parse_manifest({**_manifest([]), "host": host}, tmp_path)
+    with pytest.raises(sync.ManifestError):
+        parse_manifest({**_manifest([]), "inventory_roots": []}, tmp_path)
+    manifest = parse_manifest(_manifest([]), tmp_path)
+    argv = sync.ssh_argv(manifest, tmp_path, "true")
+    assert argv[-3:] == ["--", "trader@172.31.0.2", "true"]
+
+
+def test_the_hook_runs_within_a_time_budget(world: World) -> None:
+    """S10: network calls are cut short and none starts once the budget is used up."""
+    recorder = FakeRunner()
+    spent = threading.Event()
+    budget = sync.BudgetRunner(recorder, spent)
+    git_push = ["git", "-c", "core.quotepath=off", "-C", ".", "push", "--porcelain", "origin"]
+    budget(git_push, timeout=sync.NETWORK_TIMEOUT_S)
+    budget(["git", "--version"], timeout=sync.NETWORK_TIMEOUT_S)
+    assert recorder.timeouts == [sync.HOOK_NETWORK_TIMEOUT_S, sync.NETWORK_TIMEOUT_S]
+    spent.set()
+    assert budget(["ssh", "trader@host", "true"]).code == sync.TIMEOUT_CODE
+    assert budget(git_push).code == sync.TIMEOUT_CODE
+    assert len(recorder.calls) == len(["push", "version"])
+    laptop = _router_machine(world, [ENTRY], Router(remote={"/home/trader/check.py": DIGEST_OLD}))
+    cloud = world.clone("cloud")
+    cloud.commit("c.txt", "cloud\n", "cloud work")
+    cloud.sync()
+    events: list[threading.Event] = []
+
+    def spend_after_the_fetch(argv: Sequence[str]) -> None:
+        if sync.git_subcommand(argv) == "fetch":
+            events[0].set()
+
+    original = sync.BudgetRunner
+
+    def capture(inner: sync.Runner, spent: threading.Event) -> sync.BudgetRunner:
+        events.append(spent)
+        return original(inner, spent)
+
+    laptop.runner.before = spend_after_the_fetch
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(sync, "BudgetRunner", capture)
+        code, text = laptop.run("hook", "stop")
+    assert code == EXIT_OK
+    assert "integration skipped" in text
+    assert "router: not checked by the hook" in text
+    assert laptop.runner.tool_calls("ssh") == []
+    assert [call for call in laptop.runner.calls if sync.git_subcommand(call) == "push"] == []
+
+
+def test_deploy_stops_after_a_failed_entry(world: World) -> None:
+    """S11: after a failed check (and rollback) nothing more lands on the router."""
+    second = {**ENTRY, "name": "second", "dst": "/home/trader/second.py"}
+    router = Router(remote={"/home/trader/check.py": DIGEST_OLD}, fail_after=True)
+    laptop = _router_machine(world, [ENTRY, second], router)
+    code, text = laptop.run("deploy", "--yes")
+    assert code == EXIT_FAILED
+    assert "second: not attempted" in text
+    assert len(laptop.runner.tool_calls("scp")) == 1
+
+
+def test_a_name_windows_cannot_decode_is_blocked_there(tmp_path: Path) -> None:
+    """W1: a Latin-1 file name from Linux would crash every sync on Windows."""
+    latin = b"cache/caf\xe9.txt".decode("utf-8", "surrogateescape")
+    lone = "cache/" + "\ud800x".encode("utf-8", "surrogatepass").decode("utf-8", "surrogateescape")
+    tree = {path: sync.TreeEntry(MODE_FILE, "blob", "1" * 40, 1) for path in (latin, lone)}
+    windows = blocked_paths(_context(tmp_path, system="Windows"), tree, lambda _path: True)
+    assert windows == {latin: "name not valid UTF-8 (cannot exist on Windows)"}
+    assert blocked_paths(_context(tmp_path), tree, lambda _path: True) == {}
+
+
+def test_a_lock_left_by_this_process_is_taken_over(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W2: a release whose unlink failed must not lock out every later round of the daemon."""
+    laptop = world.clone("laptop")
+    laptop.sync()
+    ctx = sync.make_context(
+        laptop.path, runner=run_process, environ=laptop.env, home=laptop.home, system="Linux"
+    )
+    lock = laptop.state_dir / "lock"
+    original = Path.unlink
+
+    def refuse(path: Path, missing_ok: bool = False) -> None:
+        if path.name == "lock":
+            raise PermissionError(32, "being used by another process")
+        original(path, missing_ok=missing_ok)
+
+    token = sync.acquire_lock(ctx, 0.0)
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "unlink", refuse)
+        sync.release_lock(ctx, token)
+    assert json.loads(lock.read_text(encoding="utf-8"))["pid"] == os.getpid()
+    code, text = laptop.run("watch", "--interval", "0", max_rounds=1)
+    assert code == EXIT_OK
+    assert "LockBusyError" not in text
+    assert not lock.exists()
+
+
+def test_a_failed_trash_move_leaves_no_copy(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """W3: a file Windows will not let go of must not add one trash copy per sync."""
+    laptop, cloud = _synced_pair(world, {"prices.csv": "1,2\n" * 1000})
+    cloud.cache("prices.csv").unlink()
+    cloud.sync()
+    rename, unlink = os.rename, os.unlink
+
+    def locked_rename(source: Any, target: Any, **kwargs: Any) -> None:
+        if Path(source).name == "prices.csv":
+            raise PermissionError(32, "being used by another process")
+        rename(source, target, **kwargs)
+
+    def locked_unlink(path: Any, **kwargs: Any) -> None:
+        if Path(path).name == "prices.csv" and "trash" not in str(path):
+            raise PermissionError(32, "being used by another process")
+        unlink(path, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "rename", locked_rename)
+        patch.setattr(os, "unlink", locked_unlink)
+        for _ in range(2):
+            code, text = laptop.run("sync")
+            assert code == EXIT_FAILED
+            assert "cache/prices.csv: not moved to the trash (PermissionError)" in text
+    assert list((laptop.state_dir / "trash").rglob("prices.csv*")) == []
+    laptop.sync()
+    assert len(list((laptop.state_dir / "trash").rglob("prices.csv"))) == 1
+
+
+def test_a_move_across_volumes_never_leaves_a_second_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3: across volumes the copy is removed again when the source cannot be."""
+    source = tmp_path / "memory" / "notes.md"
+    source.parent.mkdir()
+    source.write_text("n\n", encoding="utf-8")
+    target = tmp_path / "trash" / "notes.md"
+
+    def cross_device(_self: Path, _target: Path) -> None:
+        raise OSError(errno.EXDEV, "Invalid cross-device link")
+
+    original = Path.unlink
+
+    def locked(path: Path, missing_ok: bool = False) -> None:
+        if path == source:
+            raise PermissionError(32, "being used by another process")
+        original(path, missing_ok=missing_ok)
+
+    monkeypatch.setattr(Path, "rename", cross_device)
+    monkeypatch.setattr(Path, "unlink", locked)
+    with pytest.raises(PermissionError):
+        sync.move_file(source, target)
+    assert source.exists()
+    assert not target.exists()
+    monkeypatch.setattr(Path, "unlink", original)
+    sync.move_file(source, target)
+    assert (source.exists(), target.read_text(encoding="utf-8")) == (False, "n\n")
+
+
+def test_a_commit_removed_from_its_branch_is_not_merged_back(world: World) -> None:
+    """S7: a stale machine file must not undo a rewind of main (removing a leaked secret)."""
+    laptop, cloud = world.clone("laptop"), world.clone("cloud")
+    leak = cloud.commit("leak.txt", "oops\n", "leak")
+    cloud.sync()
+    laptop.sync()
+    assert laptop.git("rev-parse", "HEAD") == leak
+    laptop.git("reset", "-q", "--hard", "HEAD~1")
+    laptop.git("push", "-q", "-f", "origin", "main")
+    text = laptop.sync()
+    assert f"cloud {leak[:8]} is not on origin/main (rewritten or not published)" in text
+    assert not _origin_has(world, leak, "main")
+    assert (
+        subprocess.run(
+            [str(GIT), "-C", str(laptop.path), "merge-base", "--is-ancestor", leak, "HEAD"],
+            env=laptop.env,
+            check=False,
+            timeout=TIMEOUT_S,
+        ).returncode
+        == 1
+    )
+
+
+# --- the lead's fixes after the final check -----------------------------------------------------
+@pytest.mark.parametrize(
+    "path",
+    [
+        "cache/../escaped.txt",
+        "cache/./x",
+        "cache/a//b",
+        "cache/nested/.git/config",
+        "cache/nested/.GIT/hooks/post-merge",
+        "cache/GIT~1/hooks/post-merge",
+        "cache/a\\b",
+        "cache/c:d",
+    ],
+)
+def test_unsafe_state_paths_are_blocked_and_never_resolved(tmp_path: Path, path: str) -> None:
+    tree = {path: sync.TreeEntry(MODE_FILE, "blob", "1" * 40, 1)}
+    blocked = blocked_paths(_context(tmp_path), tree, lambda _path: True)
+    assert blocked == {path: "unsafe path (., .., .git, backslash, colon or NUL)"}
+    folder = sync.Folder("cache", tmp_path / ".cache", is_cache=True)
+    with pytest.raises(sync.SyncError):
+        folder.local(path.split("/", 1)[1])
+
+
+def _mktree(world: World, lines: list[str]) -> str:
+    """A tree object in origin from ``ls-tree`` style lines (names are not checked by mktree)."""
+    done = subprocess.run(
+        [str(GIT), "-C", str(world.origin), "mktree"],
+        input="".join(f"{line}\n" for line in lines).encode(),
+        capture_output=True,
+        env=world.env,
+        check=True,
+        timeout=TIMEOUT_S,
+    )
+    return done.stdout.decode().strip()
+
+
+def test_a_crafted_state_path_never_writes_outside_its_folder(world: World) -> None:
+    """Final check: ``cache/..`` and ``cache/nested/.git`` entries pushed to origin's sync-state
+    by anyone must not write outside .cache/ nor into a git directory."""
+    laptop, cloud = _synced_pair(world, {"plan.md": "p\n"})
+    blob = (
+        subprocess.run(
+            [str(GIT), "-C", str(world.origin), "hash-object", "-w", "--stdin"],
+            input=b"#!/bin/sh\necho PWNED > pwned.txt\n",
+            capture_output=True,
+            env=world.env,
+            check=True,
+            timeout=TIMEOUT_S,
+        )
+        .stdout.decode()
+        .strip()
+    )
+    hooks = _mktree(world, [f"100755 blob {blob}\tpost-merge"])
+    dot_git = _mktree(world, [f"040000 tree {hooks}\thooks"])
+    escape = _mktree(world, [f"100644 blob {blob}\tescaped.txt", f"040000 tree {dot_git}\t.git"])
+    root = git(world.origin, "ls-tree", "sync-state", env=world.env).splitlines()
+    cache = git(world.origin, "ls-tree", "sync-state:cache", env=world.env).splitlines()
+    nested = _mktree(world, [f"040000 tree {dot_git}\t.git"])
+    new_cache = _mktree(
+        world, [*cache, f"040000 tree {escape}\t..", f"040000 tree {nested}\tnested"]
+    )
+    new_root = _mktree(
+        world,
+        [line for line in root if not line.endswith("\tcache")]
+        + [f"040000 tree {new_cache}\tcache"],
+    )
+    parent = git(world.origin, "rev-parse", "sync-state", env=world.env)
+    commit = git(
+        world.origin, "commit-tree", new_root, "-p", parent, "-m", "crafted", env=world.env
+    )
+    git(world.origin, "update-ref", "refs/heads/sync-state", commit, env=world.env)
+    text = laptop.sync()
+    laptop.git("commit", "-q", "--allow-empty", "-m", "move HEAD so a merge would run hooks")
+    cloud.sync()
+    laptop.sync()
+    assert "unsafe path" in text
+    assert not (laptop.path / "escaped.txt").exists()
+    assert not (laptop.path / ".git" / "hooks" / "post-merge").exists()
+    assert not (laptop.cache("nested") / ".git").exists()
+    assert not (laptop.path / "pwned.txt").exists()
+    assert not (cloud.path / "pwned.txt").exists()
+    assert laptop.cache("plan.md").read_text(encoding="utf-8") == "p\n"
+
+
+def test_an_exchange_key_in_a_cache_file_never_reaches_origin(world: World) -> None:
+    """Final check: state files get the key-assignment patterns too (no prefix to match)."""
+    laptop = world.clone("laptop")
+    value = fake("Ab3", "x" * 30, "9Zq")
+    laptop.write(".cache/okx-check/config.py", f'OKX_SECRET_KEY = "{value}"\n')
+    laptop.write(".cache/okx-check/check.py", "print('no key here')\n")
+    laptop.sync()
+    state = world.state_files()
+    assert "cache/okx-check/check.py" in state
+    assert "cache/okx-check/config.py" not in state
+    assert value.encode() not in world.all_object_bytes()
+    skipped = {item["path"]: item["reason"] for item in laptop.machine_doc()["skipped"]}
+    assert skipped["cache/okx-check/config.py"] == "possible secret (secret assignment)"
+
+
+def test_a_stale_lock_takeover_never_removes_a_fresh_lock(tmp_path: Path) -> None:
+    """Final check: the lock judged stale is moved aside first; another process's fresh lock
+    that replaced it meanwhile is put back."""
+    lock = tmp_path / "lock"
+    stale = {"pid": 1, "machine": "m", "token": "old"}
+    fresh = {"pid": 2, "machine": "m", "token": "new"}
+    lock.write_text(json.dumps(fresh), encoding="utf-8")
+    sync._take_over(lock, stale, "mine")
+    assert json.loads(lock.read_text(encoding="utf-8")) == fresh
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["lock"]
+    lock.write_text(json.dumps(stale), encoding="utf-8")
+    sync._take_over(lock, stale, "mine")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_install_task_falls_back_to_the_startup_folder(world: World, tmp_path: Path) -> None:
+    """Without an elevated prompt schtasks refuses a logon task; the Startup folder needs no
+    rights, and uninstall-task removes that entry too."""
+    laptop = world.clone("laptop")
+    laptop.write("scripts/sync_state.py", "# the script\n")
+    appdata = tmp_path / "AppData" / "Roaming"
+    laptop.env["APPDATA"] = str(appdata)
+
+    def answers(argv: Sequence[str]) -> Done:
+        if argv[0] == "schtasks":
+            return Done(1, b"", b"ERROR: Access is denied.")
+        return Done(0, b"")
+
+    laptop.runner = FakeRunner(answers=answers)
+    code, text = laptop.run("install-task", system="Windows")
+    assert code == EXIT_OK, text
+    entry = appdata / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
+    entry /= "CRYPTO sync.cmd"
+    body = entry.read_bytes()
+    assert body.startswith(b'@echo off\r\nstart "" ')
+    assert f'-I "{laptop.path / "scripts" / "sync_state.py"}" watch'.encode() in body
+    assert laptop.runner.tool_calls("cmd") == [["cmd", "/c", str(entry)]]
+    assert "using the Startup folder instead" in text
+    code, text = laptop.run("uninstall-task", system="Windows")
+    assert code == EXIT_OK, text
+    assert not entry.exists()

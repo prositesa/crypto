@@ -21,17 +21,22 @@ What it does on every ``sync``:
 * Code (tracked files) moves with ordinary git: ``git fetch``, then, unless an operation is in
   progress or tracked files are modified, ``origin/<branch>``, ``origin/main`` and the published
   commit of every other machine are merged into the current branch (fast-forward, else a merge
-  commit; a conflict aborts the merge and is reported; never a rebase, a reset or a force). The
-  branch is pushed when origin's is an ancestor; every dirty worktree is snapshotted to
-  ``sync-wip/<machine>/<name>`` through a temporary index (the real index and working tree are
-  untouched) and every local-only branch to ``sync-backup/<machine>/<branch>``.
+  commit; a conflict aborts the merge and is reported; never a rebase, a reset or a force; a
+  merge that would overwrite an untracked or ignored local file is not started). The branch is
+  pushed when origin's is an ancestor (else HEAD goes to ``sync-backup/<machine>/<branch>``);
+  every dirty worktree is snapshotted to ``sync-wip/<machine>/<name>`` through a temporary index
+  (the real index and working tree are untouched) and every local-only branch to
+  ``sync-backup/<machine>/<branch>``.
 * The git-ignored working folders (``.cache/``, ``_wf/``, the Claude Code memory of the project
   and ``.cache/sync-router/``) are mirrored into the orphan branch ``sync-state`` with a per-file
   three-way merge against the state this clone last synced (``<git-common-dir>/sync-state/``).
   A conflict keeps the local file and writes the other version beside it; a remote deletion moves
-  the local file to a trash folder; nothing is overwritten that changed locally. Secrets are kept
-  out by name and by content, large and generated files by size, suffix and directory; every
-  skipped item is reported in ``machines/<machine>.json``, never silently.
+  the local file to a trash folder; nothing is overwritten that changed locally (a file is read
+  again before it is replaced). When origin's state no longer holds the commit this clone last
+  synced (rewritten or deleted), the merge runs without a base, so nothing is overwritten or
+  trashed, and the old commit stays a parent. Secrets are kept out by name, directory and
+  content, large and generated files by size, suffix and directory; every skipped item is
+  reported in ``machines/<machine>.json``, never silently.
 * Where the router answers, its file inventory (paths and hashes only) goes into the state too.
 
 Every git operation on mirrored data is byte exact (``fast-import`` blobs, a temporary index,
@@ -39,11 +44,16 @@ Every git operation on mirrored data is byte exact (``fast-import`` blobs, a tem
 injectable runner, so the tests fake ssh, scp and schtasks. No clock is read (the clock rule):
 waits use ``threading.Event().wait``.
 
+The hook runs within a time budget (no network call starts after HOOK_BUDGET_S) and skips the
+router, because an AI session waits for it.
+
 Exit codes: 0 completed (conflicts and skips are reported, not failures), 1 a step failed, 2 usage.
 """
 
 import argparse
 import contextlib
+import dataclasses
+import errno
 import fnmatch
 import hashlib
 import json
@@ -100,6 +110,8 @@ BOOT_ID_FILE: Final = "/proc/sys/kernel/random/boot_id"
 # /proc/<pid>/stat: field 22 (starttime) is index 19 of the fields after the command name.
 PROC_START_INDEX: Final = 19
 REPLACE_ATTEMPTS: Final = 5
+# Windows' ERROR_NOT_SAME_DEVICE: a rename across drives.
+NOT_SAME_DEVICE: Final = 17
 REPLACE_RETRY_S: Final = 0.2
 WATCH_INTERVAL_S: Final = 120.0
 LOG_ROTATE_BYTES: Final = MIB
@@ -175,7 +187,10 @@ OPERATION_MARKERS: Final = (
     ("BISECT_LOG", "bisect in progress"),
 )
 HOOK_REMINDER: Final = "sync: read AGENTS.md and docs/HANDOFF.md before other work"
+ROUTER_NOT_CHECKED: Final = "not checked by the hook"
 TASK_NAME: Final = "CRYPTO sync"
+STARTUP_DIR_PARTS: Final = ("Microsoft", "Windows", "Start Menu", "Programs", "Startup")
+STARTUP_FILE: Final = "CRYPTO sync.cmd"
 TASK_COMMAND_LIMIT: Final = 261
 
 # --- the selection filter -----------------------------------------------------------------------
@@ -250,6 +265,10 @@ ASSIGNED_SECRET_PATTERNS: Final = (
 CREDENTIAL_URL_RE: Final = re.compile(r"://[^/@\s]+@")
 WINDOWS_RESERVED: Final = re.compile(r"^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$", re.IGNORECASE)
 WINDOWS_BAD_CHARS: Final = re.compile(r'[<>:"|?*\x00-\x1f\\]')
+# A state path component that could lead a local write out of its mirrored folder or into a git
+# directory, on any OS: empty, "." or "..", ".git" in any case or as its 8.3 short name, and
+# anything holding a backslash, a colon (drive letter, alternate data stream) or a NUL.
+UNSAFE_PART: Final = re.compile(r"^(?:\.{0,2}|\.git|git~[0-9]+)$|[\\:\x00]", re.IGNORECASE)
 
 # --- the router -----------------------------------------------------------------------------------
 MANIFEST_PATH: Final = "router/manifest.json"
@@ -336,11 +355,6 @@ class Done:
             if lines:
                 return scrub(lines[-1])[:DETAIL_CHARS]
         return f"exit status {self.code}"
-
-    def listed(self) -> list[str]:
-        """The tab-indented lines of the error stream (the paths git lists under a message)."""
-        lines = self.err.decode("utf-8", "replace").splitlines()
-        return [line.strip() for line in lines if line.startswith("\t") and line.strip()]
 
 
 class Runner(Protocol):
@@ -738,6 +752,25 @@ def _lock_holder(path: Path) -> dict[str, object] | None:
     return document if isinstance(document, dict) else None
 
 
+def _take_over(path: Path, holder: dict[str, object] | None, token: str) -> None:
+    """Remove a stale lock without removing a fresh one another process took meanwhile: the lock
+    is renamed to a name of our own first (atomic), and put back when it is not the holder that
+    was judged stale."""
+    aside = path.with_name(f"{path.name}.stale-{token}")
+    try:
+        path.rename(aside)
+    except OSError:
+        return
+    try:
+        moved = _lock_holder(aside)
+    except FileNotFoundError:
+        return
+    if moved != holder:
+        with contextlib.suppress(OSError):
+            os.link(aside, path)
+    aside.unlink(missing_ok=True)
+
+
 def acquire_lock(ctx: Context, wait_s: float) -> str:
     """Take the clone's lock (O_CREAT|O_EXCL); a stale lock is taken over. Returns the token."""
     ctx.state_dir.mkdir(parents=True, exist_ok=True)
@@ -767,7 +800,8 @@ def acquire_lock(ctx: Context, wait_s: float) -> str:
         stale = stale or (holder is not None and not holder_alive(ctx, holder))
         if stale and retries < LOCK_RETRIES:
             retries += 1
-            path.unlink(missing_ok=True)
+            if holder != {}:  # {}: the lock vanished by itself; just try to create it again
+                _take_over(path, holder, token)
             continue
         if waits <= 0:
             break
@@ -841,8 +875,8 @@ def replace_file(source: Path, target: Path) -> None:
 
 
 def temporary_name(name: str) -> str:
-    """The short temporary sibling of a file name (``.<hash8>.sync-tmp``): a long name plus a
-    suffix could pass the file system's name limit, so the name itself is never reused."""
+    """The temporary sibling of a file name, ``.<hash8>.sync-tmp``: short, because a name near
+    the file system's limit plus a suffix would pass it (the file could never be written)."""
     digest = hashlib.sha256(name.encode("utf-8", "surrogatepass")).hexdigest()
     return f".{digest[:SHORT_SHA]}{TMP_SUFFIX}"
 
@@ -861,6 +895,27 @@ def write_atomic(target: Path, data: bytes, *, executable: bool | None, windows:
         readable = (mode & 0o444) >> 2
         temporary.chmod((mode | readable) if executable else (mode & ~EXEC_BITS))
     replace_file(temporary, target)
+
+
+def move_file(source: Path, destination: Path) -> None:
+    """Move a file by renaming it, so a failure leaves nothing behind (a copy that could not
+    remove its source would add one more copy on every retry). Only across volumes (the Claude
+    memory can be on another drive than the repository) is it copied, and the copy is removed
+    again when the source cannot be."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        source.rename(destination)
+    except OSError as exc:
+        if exc.errno != errno.EXDEV and getattr(exc, "winerror", None) != NOT_SAME_DEVICE:
+            raise
+    else:
+        return
+    shutil.copy2(source, destination)
+    try:
+        source.unlink()
+    except OSError:
+        destination.unlink(missing_ok=True)
+        raise
 
 
 def save_json(path: Path, document: object) -> None:
@@ -900,15 +955,29 @@ def name_reason(name: str, *, memory: bool = False) -> str | None:
     return None
 
 
-def content_reason(data: bytes, *, assignments: bool = False) -> str | None:
-    """``possible secret (<pattern>)`` for a text file that a secret pattern hits, else None;
-    ``assignments`` adds the key-like assignment patterns (files new in a WIP snapshot)."""
+def _scan_forms(data: bytes) -> list[bytes]:
+    """The byte forms a secret scan reads: the raw bytes always (a PEM block can follow binary
+    bytes), plus the UTF-8 form of UTF-16 text (a NUL in every other byte hides it from a byte
+    pattern)."""
+    forms = [data]
     if b"\0" in data[:TEXT_SNIFF_BYTES]:
-        return None
+        # Without a BOM either byte order decodes without error (into garbage for the wrong
+        # one), so both are scanned.
+        for codec in ("utf-16-le", "utf-16-be"):
+            with contextlib.suppress(UnicodeDecodeError):
+                forms.append(data.decode(codec).encode("utf-8", "surrogatepass"))
+    return forms
+
+
+def content_reason(data: bytes, *, assignments: bool = False) -> str | None:
+    """``possible secret (<pattern>)`` for a file that a secret pattern hits, else None;
+    ``assignments`` adds the key-like assignment patterns (state files and files new in a WIP
+    snapshot: an exchange key has no prefix a high-precision pattern could match)."""
     patterns = SECRET_PATTERNS + (ASSIGNED_SECRET_PATTERNS if assignments else ())
-    for label, pattern in patterns:
-        if pattern.search(data):
-            return f"possible secret ({label})"
+    for form in _scan_forms(data):
+        for label, pattern in patterns:
+            if pattern.search(form):
+                return f"possible secret ({label})"
     return None
 
 
@@ -944,7 +1013,10 @@ class Folder:
     memory: bool = False
 
     def local(self, relative: str) -> Path:
-        """The local path of a path relative to the folder (state spelling)."""
+        """The local path of a path relative to the folder (state spelling). A component that
+        could leave the folder or reach a git directory is refused (``unsafe_path``)."""
+        if unsafe_path(relative):
+            raise SyncError(f"refused an unsafe state path under {self.prefix}")
         return self.root.joinpath(*(local_name(part) for part in relative.split("/")))
 
 
@@ -1317,6 +1389,8 @@ class Report:
         """The router line of the report."""
         if self.router.reachable:
             return f"router: reachable, drift {self.router.drift} files"
+        if self.router.detail == ROUTER_NOT_CHECKED:
+            return f"router: {ROUTER_NOT_CHECKED}"
         return f"router: not reachable ({self.router.detail})"
 
 
@@ -1406,6 +1480,15 @@ class Act(StrEnum):
     KEEP = "keep"
     RESURRECT = "resurrect"
     CONFLICT = "conflict"
+    # The name is a file on one side and a directory on the other (see separate_names): the
+    # directory keeps the name, the file goes to its conflict name, locally (ASIDE: the local
+    # file is renamed) or from the state (DIVERT: the remote file is written under it).
+    ASIDE = "aside"
+    DIVERT = "divert"
+
+
+DISK_DIRECTORY: Final = "directory"
+DISK_OTHER: Final = "other"
 
 
 def decide(
@@ -1491,17 +1574,49 @@ def select_local(
     if store:
         absent = missing_objects(ctx.git, [sha for sha in cached.values() if sha])
         cached = {path: (None if sha in absent else sha) for path, sha in cached.items()}
+    local.cached = {path for path, sha in cached.items() if sha is not None}
+    _take(ctx, local, [(seen.path, seen) for seen in walk.seen], cached, known, store=store)
+    return local
+
+
+def rehash(
+    ctx: Context, local: Local, paths: Iterable[str], known: Mapping[str, Version], *, store: bool
+) -> None:
+    """Read again the files of ``paths`` whose version came from the stat cache.
+
+    The cache trusts size and mtime, and a rewrite of the same size that keeps (or forges) the
+    mtime is invisible to it, so no local file is overwritten or trashed on a cached version.
+    """
+    again = [(path, local.seen[path]) for path in paths if path in local.cached]
+    for path, _ in again:
+        local.cached.discard(path)
+        local.versions.pop(path, None)
+        local.stat.pop(path, None)
+        local.seen.pop(path, None)
+    _take(ctx, local, again, {}, known, store=store)
+
+
+def _take(
+    ctx: Context,
+    local: Local,
+    candidates: Sequence[tuple[str, Seen]],
+    cached: Mapping[str, str | None],
+    known: Mapping[str, Version],
+    *,
+    store: bool,
+) -> None:
+    """Add each candidate (state path, scan) to ``local``, reading it unless ``cached`` has it."""
     pending: list[bytes] = []
     pending_bytes = 0
-    for seen in walk.seen:
-        sha = cached[seen.path]
+    for path, seen in candidates:
+        sha = cached.get(path)
         if sha is None:
             try:
                 data = _read_checked(seen, windows=ctx.windows)
             except OSError as exc:
                 local.skipped.append(Skip(seen.path, seen.size, type(exc).__name__))
                 continue
-            reason = content_reason(data)
+            reason = content_reason(data, assignments=True)
             if reason is not None:
                 local.skipped.append(Skip(seen.path, seen.size, reason))
                 continue
@@ -1512,13 +1627,16 @@ def select_local(
             if pending_bytes > BLOB_BATCH_BYTES:
                 write_blobs(ctx.git, pending)
                 pending, pending_bytes = [], 0
-        mode = _local_mode(seen, ctx, known.get(seen.path))
-        local.versions[seen.path] = Version(mode, sha)
-        local.seen[seen.path] = seen
-        local.stat[seen.path] = (seen.size, seen.mtime_ns, sha)
+        local.versions[path] = Version(_local_mode(seen, ctx, known.get(path)), sha)
+        local.seen[path] = seen
+        local.stat[path] = (seen.size, seen.mtime_ns, sha)
     if store:
         write_blobs(ctx.git, pending)
-    return local
+
+
+def unsafe_path(path: str) -> bool:
+    """True when a path (state spelling) has a component that ``UNSAFE_PART`` refuses."""
+    return any(UNSAFE_PART.search(part) for part in path.split("/"))
 
 
 def windows_name_problem(path: str) -> bool:
@@ -1531,6 +1649,16 @@ def windows_name_problem(path: str) -> bool:
     return False
 
 
+def windows_spellable(path: str) -> bool:
+    """True when Windows can spell a state path: its bytes decode the way Windows decodes file
+    names (UTF-8 with lone surrogates allowed); a Latin-1 name made on Linux does not."""
+    try:
+        encode_path(path).decode("utf-8", "surrogatepass")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
 def blocked_paths(
     ctx: Context, remote: Mapping[str, TreeEntry], owned: Callable[[str], bool]
 ) -> dict[str, str]:
@@ -1540,8 +1668,12 @@ def blocked_paths(
     for path, entry in remote.items():
         if not owned(path):
             continue
-        if entry.mode not in REGULAR_MODES:
+        if unsafe_path(path):
+            blocked[path] = "unsafe path (., .., .git, backslash, colon or NUL)"
+        elif entry.mode not in REGULAR_MODES:
             blocked[path] = "not a regular file in the state"
+        elif ctx.windows and not windows_spellable(path):
+            blocked[path] = "name not valid UTF-8 (cannot exist on Windows)"
         elif ctx.windows and windows_name_problem(path):
             blocked[path] = "name not allowed on Windows"
         folded.setdefault(path.casefold(), []).append(path)
@@ -1563,6 +1695,9 @@ def fold_local_case(local: Local, known: Iterable[str]) -> None:
             local.versions[target] = local.versions.pop(path)
             local.seen[target] = local.seen.pop(path)
             local.stat[target] = local.stat.pop(path)
+            if path in local.cached:
+                local.cached.discard(path)
+                local.cached.add(target)
 
 
 @dataclass(slots=True)
@@ -1571,6 +1706,7 @@ class Plan:
 
     items: list[Item] = field(default_factory=list)
     refused_deletions: int = 0
+    refused_trash: int = 0
 
 
 def make_plan(
@@ -1579,39 +1715,99 @@ def make_plan(
     local: Local,
     remote: Mapping[str, Version],
     base: Mapping[str, Version],
+    fixed: Iterable[str] = (),
 ) -> Plan:
-    """Decide every path of L, R and B; a missing folder root is restored, never deleted."""
+    """Decide every path of L, R and B; a missing folder root is restored, never deleted.
+
+    ``fixed`` are the state paths kept unchanged (blocked here); mass deletions in either
+    direction are refused, and a name that is a file on one side and a directory on the other
+    keeps both (separate_names).
+    """
     plan = Plan()
     missing_roots = {
         folder.prefix
         for folder in folders
         if not io_path(folder.root, windows=ctx.windows).is_dir()
     }
+    local_dirs: set[str] = set()
     for path in sorted(set(local.versions) | set(remote) | set(base)):
         folder = folder_of(folders, path)
         if folder is None:
             continue
         base_version = None if folder.prefix in missing_roots else base.get(path)
-        on_disk = path not in local.versions and _exists(folder, path, windows=ctx.windows)
+        kind = None if path in local.versions else _disk_kind(folder, path, windows=ctx.windows)
+        if kind == DISK_DIRECTORY:
+            local_dirs.add(path)
+        on_disk = kind == DISK_OTHER
         act = decide(local.versions.get(path), remote.get(path), base_version, on_disk=on_disk)
         plan.items.append(Item(path, act, local.versions.get(path), remote.get(path), base_version))
-    drops = [item for item in plan.items if item.act is Act.DROP]
-    if len(drops) > MAX_LOCAL_DELETIONS and not ctx.allow_deletions:
-        plan.refused_deletions = len(drops)
-        plan.items = [
-            Item(item.path, Act.KEEP, item.local, item.remote, item.base)
-            if item.act is Act.DROP
-            else item
-            for item in plan.items
-        ]
+    if not ctx.allow_deletions:
+        plan.refused_deletions = _refuse_mass(plan, Act.DROP)
+        plan.refused_trash = _refuse_mass(plan, Act.TRASH)
+    plan.items = separate_names(plan.items, [*fixed, *(f"{path}/" for path in local_dirs)])
     return plan
 
 
-def _exists(folder: Folder, path: str, *, windows: bool) -> bool:
+def _refuse_mass(plan: Plan, act: Act) -> int:
+    """Turn more than MAX_LOCAL_DELETIONS items of ``act`` into KEEP; returns how many."""
+    count = sum(1 for item in plan.items if item.act is act)
+    if count <= MAX_LOCAL_DELETIONS:
+        return 0
+    plan.items = [
+        Item(item.path, Act.KEEP, item.local, item.remote, item.base) if item.act is act else item
+        for item in plan.items
+    ]
+    return count
+
+
+def _new_version(item: Item) -> Version | None:
+    """The version the new state holds at the item's path, as decided."""
+    if item.act in {Act.UP, Act.RESURRECT, Act.CONFLICT}:
+        return item.local
+    if item.act in {Act.SAME, Act.DOWN, Act.KEEP}:
+        return item.remote
+    return None
+
+
+def separate_names(items: Sequence[Item], fixed: Iterable[str]) -> list[Item]:
+    """Keep both sides of a name that is a file on one and a directory on the other.
+
+    A tree cannot hold both, and neither can a disk: git would silently drop the file and a
+    download into the directory would fail. The directory keeps the name; the file moves to
+    its conflict name: the local file is renamed (ASIDE), or the remote one is written there
+    (DIVERT). Every machine decides the same, so they converge.
+    """
+    named = [item.path for item in items if _new_version(item) is not None]
+    copies = [
+        conflict_name(item.path, item.remote.sha)
+        for item in items
+        if item.act is Act.CONFLICT and item.remote is not None
+    ]
+    directories = parent_dirs([*named, *copies, *fixed])
+    return [
+        Item(
+            item.path,
+            Act.ASIDE if item.local is not None else Act.DIVERT,
+            item.local,
+            item.remote,
+            item.base,
+        )
+        if item.path in directories and _new_version(item) is not None
+        else item
+        for item in items
+    ]
+
+
+def _disk_kind(folder: Folder, path: str, *, windows: bool) -> str | None:
+    """What holds the local name of a path that was not taken: a directory (the file was
+    replaced by one), something else (a file the filter refused), or nothing (None)."""
     relative = path.split("/", 1)[1] if "/" in path else ""
-    return relative != "" and io_path(folder.local(relative), windows=windows).exists(
-        follow_symlinks=False
-    )
+    if not relative:
+        return None
+    local = io_path(folder.local(relative), windows=windows)
+    if not local.exists(follow_symlinks=False):
+        return None
+    return DISK_DIRECTORY if local.is_dir(follow_symlinks=False) else DISK_OTHER
 
 
 # --- state: applying the plan ---------------------------------------------------------------------
@@ -1629,12 +1825,19 @@ class Outcome:
 
 
 def conflict_name(path: str, sha: str) -> str:
-    """``<stem>.sync-conflict-<sha8><suffix>`` beside ``path``."""
+    """``<stem>.sync-conflict-<sha8><suffix>`` beside ``path``, shortened to fit the name limit
+    (the stem loses its end; a suffix too long to keep is part of the stem)."""
     head, _, name = path.rpartition("/")
     stem, dot, suffix = name.rpartition(".")
     if not stem:
         stem, dot, suffix = name, "", ""
-    copy = f"{stem}{CONFLICT_MARK}{sha[:SHORT_SHA]}{dot}{suffix}"
+    tail = f"{CONFLICT_MARK}{sha[:SHORT_SHA]}{dot}{suffix}"
+    if len(encode_path(tail)) >= NAME_MAX_BYTES:
+        stem, tail = name, f"{CONFLICT_MARK}{sha[:SHORT_SHA]}"
+    room = NAME_MAX_BYTES - len(encode_path(tail))
+    while len(encode_path(stem)) > room:
+        stem = stem[:-1]
+    copy = f"{stem}{tail}"
     return f"{head}/{copy}" if head else copy
 
 
@@ -1692,12 +1895,33 @@ class Applier:
         source = self.target(path)
         if seen is None or not _unchanged_since_scan(source, seen, windows=self.ctx.windows):
             return "changed during the sync"
-        destination = self.trash.joinpath(*(local_name(part) for part in path.split("/")))
+        parts = [local_name(part) for part in path.split("/")]
+        # An earlier file of the same name keeps its place: the next free trash folder is used
+        # (a longer file name could pass the name limit).
+        number = 1
+        destination = self.trash.joinpath(*parts)
         while destination.exists(follow_symlinks=False):
-            destination = destination.with_name(destination.name + "~")
+            number += 1
+            destination = self.trash.with_name(f"{self.trash.name}~{number}").joinpath(*parts)
         try:
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(io_path(source, windows=self.ctx.windows), destination)
+            move_file(
+                io_path(source, windows=self.ctx.windows),
+                io_path(destination, windows=self.ctx.windows),
+            )
+        except OSError as exc:
+            return type(exc).__name__
+        return None
+
+    def aside(self, path: str, copy: str) -> str | None:
+        """Rename a local file to its conflict name; None on success, else the reason."""
+        source = self.target(path)
+        if not _unchanged_since_scan(source, self.local.seen.get(path), windows=self.ctx.windows):
+            return "changed during the sync"
+        destination = io_path(self.target(copy), windows=self.ctx.windows)
+        if destination.exists(follow_symlinks=False):
+            return f"{copy} exists"
+        try:
+            io_path(source, windows=self.ctx.windows).rename(destination)
         except OSError as exc:
             return type(exc).__name__
         return None
@@ -1713,6 +1937,8 @@ class Applier:
             Act.KEEP: self._keep,
             Act.RESURRECT: self._resurrect,
             Act.CONFLICT: self._conflict,
+            Act.ASIDE: self._aside,
+            Act.DIVERT: self._divert,
         }[item.act]
         handler(item)
 
@@ -1789,6 +2015,62 @@ class Applier:
         self.outcome.new[copy] = item.remote
         self.outcome.final[copy] = item.remote
 
+    def _aside(self, item: Item) -> None:
+        """The local file's name is a directory in the new state: rename the file to its
+        conflict name. Its version goes up under that name even when the rename fails."""
+        if item.local is None:
+            self._keep(item)
+            return
+        copy = conflict_name(item.path, item.local.sha)
+        occupied = self.local.versions.get(copy)
+        if occupied is not None and occupied != item.local:
+            self.outcome.failures.append(f"{item.path}: not renamed, {copy} holds other content")
+            self._record(item, None, item.base, item.base)
+            return
+        if occupied is None:
+            problem = self.aside(item.path, copy)
+        else:
+            # The copy already holds these bytes (the state brought an earlier rename back).
+            problem = self.to_trash(item.path, self.local.seen.get(item.path))
+        self.outcome.up += 1
+        self.outcome.conflicts.append({"path": item.path, "copy": copy})
+        self.outcome.new[copy] = item.local
+        if problem is None:
+            self._record(item, None, item.base, None)
+            self.outcome.final[copy] = item.local
+        else:
+            self.outcome.failures.append(f"{item.path}: not renamed to {copy} ({problem})")
+            self._record(item, None, item.base, item.base)
+
+    def _divert(self, item: Item) -> None:
+        """The remote file's name is a directory here: write the file under its conflict name.
+        The state keeps that version under the new name even when the write fails."""
+        if item.remote is None:
+            self._keep(item)
+            return
+        copy = conflict_name(item.path, item.remote.sha)
+        existing = self.local.versions.get(copy)
+        if existing is not None and existing.sha != item.remote.sha:
+            self.outcome.failures.append(
+                f"{item.path}: not written, {copy} holds other content (the remote version"
+                " stays in the history of the state)"
+            )
+            self._record(item, None, item.base, item.base)
+            return
+        problem = self.write(copy, item.remote, None) if existing is None else None
+        self.outcome.conflicts.append({"path": item.path, "copy": copy})
+        self.outcome.new[copy] = item.remote
+        if problem is None:
+            self.outcome.down += 1
+            self._record(item, None, item.base, None)
+            self.outcome.final[copy] = item.remote
+        else:
+            self.outcome.failures.append(f"{item.path}: not written as {copy} ({problem})")
+            self._record(item, None, item.base, item.base)
+
+
+DOWNLOADS: Final = frozenset({Act.DOWN, Act.CONFLICT, Act.DIVERT})
+
 
 def apply_plan(
     ctx: Context,
@@ -1802,12 +2084,12 @@ def apply_plan(
     needs = {
         item.remote.sha: 0
         for item in plan.items
-        if item.remote is not None and item.act in {Act.DOWN, Act.CONFLICT}
+        if item.remote is not None and item.act in DOWNLOADS
     }
     sizes = _blob_sizes(ctx.git, needs)
-    downloads = [item for item in plan.items if item.act in {Act.DOWN, Act.CONFLICT}]
+    downloads = [item for item in plan.items if item.act in DOWNLOADS]
     for item in plan.items:
-        if item.act not in {Act.DOWN, Act.CONFLICT}:
+        if item.act not in DOWNLOADS:
             applier.apply(item)
     applied: set[str] = set()
     for blobs in read_blobs_batched(ctx.git, sizes):
@@ -1876,6 +2158,31 @@ class Scan:
     local: Local
     plan: Plan
     blocked: dict[str, str]
+    # The history of origin's state no longer holds the commit this clone last synced
+    # (rewritten or deleted): the merge ran without a base.
+    lost_base: bool = False
+    # That commit, when it still exists here: a parent of the next commit, so its versions stay
+    # in the history of the state.
+    extra_parent: str | None = None
+
+
+def base_in_history(ctx: Context, base: Base, remote: Remote) -> tuple[bool, str | None]:
+    """Whether origin's state still descends from the base commit, and the base commit when it
+    does not but exists here.
+
+    A forced push to an older commit, or a deleted branch, would otherwise read as remote edits
+    and deletions: every newer local file overwritten with an older version or trashed.
+    """
+    if not base.commit:
+        return True, None
+    known = ctx.git.rev(base.commit)
+    if (
+        known is not None
+        and remote.commit is not None
+        and ctx.git.is_ancestor(known, remote.commit)
+    ):
+        return True, None
+    return False, known
 
 
 def scan_state(ctx: Context, base: Base, *, store: bool) -> Scan:
@@ -1892,16 +2199,24 @@ def scan_state(ctx: Context, base: Base, *, store: bool) -> Scan:
         if io_path(folder.root, windows=ctx.windows).is_dir():
             walk_folder(folder, walk, windows=ctx.windows)
     remote_versions = remote.versions(lambda path: owned(path) and path not in blocked)
-    base_versions = {key: value for key, value in base.entries.items() if key not in blocked}
-    known = {**base_versions, **remote_versions}
+    unblocked = {key: value for key, value in base.entries.items() if key not in blocked}
+    # A base the remote history no longer holds is not a common ancestor: without one, a
+    # difference is a conflict (both kept), never an overwrite or a trash move.
+    in_history, extra_parent = base_in_history(ctx, base, remote)
+    base_versions = unblocked if in_history else {}
+    known = {**unblocked, **remote_versions}
     local = select_local(ctx, walk, base, known, store=store)
     if ctx.case_insensitive:
         fold_local_case(local, [*remote_versions, *base_versions])
     for path in [path for path in local.versions if path in blocked]:
         local.versions.pop(path)
-    plan = make_plan(ctx, folders, local, remote_versions, base_versions)
+    plan = make_plan(ctx, folders, local, remote_versions, base_versions, blocked)
+    suspects = [item.path for item in plan.items if item.act in {Act.DOWN, Act.TRASH}]
+    if local.cached.intersection(suspects):
+        rehash(ctx, local, suspects, known, store=store)
+        plan = make_plan(ctx, folders, local, remote_versions, base_versions, blocked)
     local.skipped += [Skip(path, remote.tree[path].size, why) for path, why in blocked.items()]
-    return Scan(remote, folders, local, plan, blocked)
+    return Scan(remote, folders, local, plan, blocked, not in_history, extra_parent)
 
 
 def build_state_tree(
@@ -1964,14 +2279,10 @@ def state_round(ctx: Context, base: Base, report: Report) -> PushStatus:
     report.conflicts = outcome.conflicts
     report.skipped = [*report.skipped, *scan.local.skipped]
     report.failures += outcome.failures
-    if scan.plan.refused_deletions:
-        report.notes.append(
-            f"refused {scan.plan.refused_deletions} local deletions (more than"
-            f" {MAX_LOCAL_DELETIONS}); run sync --allow-deletions to propagate them"
-        )
+    report.notes += plan_notes(scan)
     entries = build_state_tree(ctx, scan, outcome, machine_document(ctx, report))
     remote_now = {path: Version(e.mode, e.sha) for path, e in scan.remote.tree.items()}
-    if scan.remote.commit is not None and entries == remote_now:
+    if scan.remote.commit is not None and entries == remote_now and scan.extra_parent is None:
         _finish_base(ctx, base, outcome, scan.remote.commit)
         return PushStatus.OK
     changed = sum(
@@ -1979,7 +2290,7 @@ def state_round(ctx: Context, base: Base, report: Report) -> PushStatus:
     )
     subject = f"sync-state: {ctx.machine} ({changed} changed, {len(outcome.conflicts)} conflicts)"
     tree = make_tree(ctx, entries)
-    parents = [scan.remote.commit] if scan.remote.commit else []
+    parents = [sha for sha in (scan.remote.commit, scan.extra_parent) if sha]
     commit = commit_tree(
         Git(ctx.repo, ctx.runner, identity_env(ctx)),
         tree,
@@ -1993,6 +2304,28 @@ def state_round(ctx: Context, base: Base, report: Report) -> PushStatus:
     elif status.status is PushStatus.FAILED:
         report.failures.append(f"push of {STATE_BRANCH} failed: {status.detail}")
     return status.status
+
+
+def plan_notes(scan: Scan) -> list[str]:
+    """The report lines about what the plan refused or could not trust."""
+    notes: list[str] = []
+    if scan.lost_base:
+        notes.append(
+            f"{ORIGIN}/{STATE_BRANCH} no longer holds the state this clone last synced"
+            " (history rewritten or branch deleted): merged without a base, nothing overwritten"
+            " or trashed; differing files became conflict copies"
+        )
+    refusals = (
+        (scan.plan.refused_deletions, "local deletions", "propagate"),
+        (scan.plan.refused_trash, "remote deletions", "apply"),
+    )
+    notes += [
+        f"refused {count} {what} (more than {MAX_LOCAL_DELETIONS}); run sync --allow-deletions"
+        f" to {verb} them"
+        for count, what, verb in refusals
+        if count
+    ]
+    return notes
 
 
 def _finish_base(ctx: Context, base: Base, outcome: Outcome, commit: str) -> None:
@@ -2018,9 +2351,11 @@ def sync_state(ctx: Context, report: Report) -> None:
             fetch_state(ctx)
             report.skipped = [skip for skip in report.skipped if skip.path.startswith("wip/")]
         status = state_round(ctx, base, report)
-        if status is not PushStatus.REJECTED:
+        if status not in {PushStatus.REJECTED, PushStatus.BUSY}:
             return
-        report.notes.append(f"push of {STATE_BRANCH} rejected (another machine pushed); retrying")
+        report.notes.append(
+            f"push of {STATE_BRANCH} {status.value} (another machine pushed); retrying"
+        )
     report.failures.append(f"push of {STATE_BRANCH} rejected {PUSH_ROUNDS} times")
 
 
@@ -2057,8 +2392,10 @@ class Target:
     peer: bool = False
 
 
-def other_machines(ctx: Context, remote: Remote) -> list[Target]:
-    """The published commit of every other machine whose commit object exists here."""
+def other_machines(ctx: Context, remote: Remote, notes: list[str]) -> list[Target]:
+    """The published commit of every other machine, when origin's branch of that machine holds
+    it: a commit that left that branch (history rewritten, for example to remove a leaked
+    secret) or never reached it is not merged back from a stale machine file (a note says so)."""
     shas = {
         path: entry.sha
         for path, entry in remote.tree.items()
@@ -2076,20 +2413,33 @@ def other_machines(ctx: Context, remote: Remote) -> list[Target]:
         if not isinstance(document, dict) or document.get("publish") is not True:
             continue
         commit = str(document.get("commit", ""))
-        if SHA_RE.match(commit) and ctx.git.rev(commit) is not None:
-            name = path.removeprefix(f"{MACHINES_DIR}/").removesuffix(".json")
-            targets.append(Target(sanitize_machine(name), commit, peer=True))
+        if not SHA_RE.match(commit) or ctx.git.rev(commit) is None:
+            continue
+        if ctx.git.is_ancestor(commit, "HEAD"):
+            continue
+        name = sanitize_machine(path.removeprefix(f"{MACHINES_DIR}/").removesuffix(".json"))
+        branch = str(document.get("branch", ""))
+        published = ctx.git.rev(f"refs/remotes/{ORIGIN}/{branch}") if branch else None
+        if published is None or not ctx.git.is_ancestor(commit, published):
+            notes.append(
+                f"{name} {commit[:SHORT_SHA]} is not on {ORIGIN}/{branch or '(detached)'}"
+                " (rewritten or not published): not merged"
+            )
+            continue
+        targets.append(Target(name, commit, peer=True))
     return targets
 
 
-def integration_targets(ctx: Context, branch: str, remote: Remote) -> list[Target]:
+def integration_targets(
+    ctx: Context, branch: str, remote: Remote, notes: list[str]
+) -> list[Target]:
     """origin/<branch>, origin/main and the other machines' commits, without repeats."""
     targets: list[Target] = []
     for name in (branch, "main"):
         sha = ctx.git.rev(f"refs/remotes/{ORIGIN}/{name}")
         if sha is not None:
             targets.append(Target(f"{ORIGIN}/{name}", sha))
-    targets += other_machines(ctx, remote)
+    targets += other_machines(ctx, remote, notes)
     unique: dict[str, Target] = {}
     for target in targets:
         unique.setdefault(target.sha, target)
@@ -2102,14 +2452,26 @@ def integrate(ctx: Context, branch: str, targets: Sequence[Target], report: Repo
     for target in targets:
         if git.is_ancestor(target.sha, "HEAD") or _same_content(git, target):
             continue
+        # git counts ignored files as expendable and overwrites one that a merged commit tracks
+        # (a mirrored .cache/ file another machine force-added). Its --no-overwrite-ignore
+        # guards only a fast-forward (git 2.43) and refuses identical bytes too, so the script
+        # checks every path the merge adds instead.
+        blocking = untracked_in_the_way(ctx, git, target.sha)
+        if blocking:
+            more = f" and {len(blocking) - 1} more" if len(blocking) > 1 else ""
+            report.code_conflict = (
+                f"{target.label} {target.sha[:SHORT_SHA]}: it would overwrite local untracked"
+                f" or ignored files (kept): {blocking[0]}{more}"
+            )
+            return
         if git.is_ancestor("HEAD", target.sha):
-            done = git.run("merge", "--ff-only", target.sha, timeout=NETWORK_TIMEOUT_S)
+            args = ["merge", "--ff-only"]
         else:
             subject = f"sync: merge {target.label} {target.sha[:SHORT_SHA]} into {branch}"
             args = ["merge", "--no-ff", "--no-edit", "-m", subject]
             if ctx.trailers:
                 args += ["-m", "\n".join(ctx.trailers)]
-            done = git.run(*args, target.sha, timeout=NETWORK_TIMEOUT_S)
+        done = git.run(*args, target.sha, timeout=NETWORK_TIMEOUT_S)
         if done.ok:
             report.integrated.append(f"{target.label} {target.sha[:SHORT_SHA]}")
             continue
@@ -2117,6 +2479,39 @@ def integrate(ctx: Context, branch: str, targets: Sequence[Target], report: Repo
             git.run("merge", "--abort")
         report.code_conflict = f"{target.label} {target.sha[:SHORT_SHA]}: {done.detail()}"
         return
+
+
+def untracked_in_the_way(ctx: Context, git: Git, target: str) -> list[str]:
+    """The paths a merge of ``target`` adds where this working tree has something git does not
+    track (an ignored or untracked file, or a file where the merge needs a directory), unless
+    it holds exactly the bytes the merge would write there."""
+    added = split_z(
+        git.must("diff", "--name-only", "-z", "--no-renames", "--diff-filter=A", "HEAD", target)
+    )
+    found: list[str] = []
+    for path in added:
+        parts = [local_name(part) for part in path.split("/")]
+        local = io_path(ctx.repo.joinpath(*parts), windows=ctx.windows)
+        parents = [ctx.repo.joinpath(*parts[:count]) for count in range(1, len(parts))]
+        if local.exists(follow_symlinks=False) or any(
+            parent.exists(follow_symlinks=False) and not parent.is_dir() for parent in parents
+        ):
+            found.append(path)
+    if not found:
+        return []
+    tree = list_tree(git, target)
+    return [path for path in found if not _holds(ctx, path, tree.get(path))]
+
+
+def _holds(ctx: Context, path: str, entry: TreeEntry | None) -> bool:
+    """True when the local file of a repository path has the blob of ``entry`` already."""
+    local = io_path(ctx.repo.joinpath(*map(local_name, path.split("/"))), windows=ctx.windows)
+    if entry is None or entry.mode not in REGULAR_MODES or not local.is_file(follow_symlinks=False):
+        return False
+    try:
+        return blob_id(local.read_bytes(), ctx.algo) == entry.sha
+    except OSError:
+        return False
 
 
 def _same_content(git: Git, target: Target) -> bool:
@@ -2219,10 +2614,13 @@ def screen_changes(
             skipped.append(Skip(f"{label}/{change.path}", size, reason))
         else:
             readable[change.new_sha] = size
+    # A new file (untracked, or staged but never committed) is screened for key-like
+    # assignments too: a plain push would never have published it.
+    new_files = {change.new_sha for change in candidates if change.status == "A"}
     flagged: dict[str, str] = {}
     for blobs in read_blobs_batched(git, readable):
         for sha, data in blobs.items():
-            reason = content_reason(data)
+            reason = content_reason(data, assignments=sha in new_files)
             if reason is not None:
                 flagged[sha] = reason
     for change in candidates:
@@ -2249,10 +2647,12 @@ def _revert_records(changes: Sequence[Change], algo: str) -> bytes:
     return records
 
 
-def wip_tree(ctx: Context, worktree: Worktree, paths: Sequence[str], report: Report) -> str | None:
+def wip_tree(
+    ctx: Context, worktree: Worktree, paths: Sequence[str], name: str, report: Report
+) -> str | None:
     """The tree of a worktree's files in a temporary index; None when it equals HEAD's."""
     git = Git(worktree.path, ctx.runner, ctx.env)
-    label = f"wip/{ref_name(worktree.branch or worktree.path.name)}"
+    label = f"wip/{name}"
     tracked = set(
         split_z(git.must("ls-tree", "-r", "-z", "--name-only", "--full-tree", worktree.head))
     )
@@ -2292,7 +2692,29 @@ def wip_tree(ctx: Context, worktree: Worktree, paths: Sequence[str], report: Rep
     return None if tree == git.rev(worktree.head, "tree") else tree
 
 
-def snapshot_worktree(ctx: Context, worktree: Worktree, report: Report) -> tuple[str, str] | None:
+def wip_names(ctx: Context, worktrees: Sequence[Worktree]) -> dict[Path, str]:
+    """The WIP ref name of each worktree: its branch or its directory name.
+
+    A name two worktrees share (two detached worktrees in folders of the same name) gets a
+    hash of the worktree's path, except for the main worktree: git refuses a whole push that
+    sends two commits to one ref, the current branch with it.
+    """
+    plain = {tree.path: ref_name(tree.branch or tree.path.name) for tree in worktrees}
+    counts = Counter(plain.values())
+    main = ctx.repo.resolve()
+    names: dict[Path, str] = {}
+    for tree in worktrees:
+        name = plain[tree.path]
+        if counts[name] > 1 and tree.path.resolve() != main:
+            digest = hashlib.sha256(str(tree.path).encode("utf-8", "surrogatepass")).hexdigest()
+            name = f"{name}-{digest[:SHORT_SHA]}"
+        names[tree.path] = name
+    return names
+
+
+def snapshot_worktree(
+    ctx: Context, worktree: Worktree, name: str, report: Report
+) -> tuple[str, str] | None:
     """Record one worktree in the report; the WIP snapshot commit and ref when it is dirty."""
     paths = changed_paths(Git(worktree.path, ctx.runner, ctx.env))
     report.worktrees.append(
@@ -2307,9 +2729,8 @@ def snapshot_worktree(ctx: Context, worktree: Worktree, report: Report) -> tuple
         report.dirty = bool(paths)
     if not paths:
         return None
-    name = ref_name(worktree.branch or worktree.path.name)
     destination = f"refs/heads/{WIP_PREFIX}/{ctx.machine}/{name}"
-    tree = wip_tree(ctx, worktree, paths, report)
+    tree = wip_tree(ctx, worktree, paths, name, report)
     if tree is None:
         return None
     previous = ctx.git.rev(f"refs/remotes/{ORIGIN}/{WIP_PREFIX}/{ctx.machine}/{name}")
@@ -2325,6 +2746,18 @@ def snapshot_worktree(ctx: Context, worktree: Worktree, report: Report) -> tuple
     return commit, destination
 
 
+def backup_update(ctx: Context, branch: str, sha: str) -> tuple[str, str]:
+    """``(sha, ref)``: the push of ``sha`` to ``sync-backup/<machine>/<branch>``, or to
+    ``.../<branch>-<sha8>`` when the backup there is no ancestor (never forced); the sha is ""
+    when origin holds it there already."""
+    destination = f"{BACKUP_PREFIX}/{ctx.machine}/{ref_name(branch)}"
+    previous = ctx.git.rev(f"refs/remotes/{ORIGIN}/{destination}")
+    if previous is not None and not ctx.git.is_ancestor(previous, sha):
+        destination = f"{destination}-{sha[:SHORT_SHA]}"
+        previous = ctx.git.rev(f"refs/remotes/{ORIGIN}/{destination}")
+    return ("" if previous == sha else sha), f"refs/heads/{destination}"
+
+
 def backup_updates(ctx: Context, current: str) -> list[tuple[str, str]]:
     """Every local-only branch other than the current one, to sync-backup/<machine>/<branch>."""
     out = ctx.git.must("for-each-ref", "--format=%(refname)%00%(objectname)", "refs/heads")
@@ -2336,27 +2769,31 @@ def backup_updates(ctx: Context, current: str) -> list[tuple[str, str]]:
             continue
         if ctx.git.rev(f"refs/remotes/{ORIGIN}/{name}") is not None:
             continue
-        destination = f"{BACKUP_PREFIX}/{ctx.machine}/{ref_name(name)}"
-        previous = ctx.git.rev(f"refs/remotes/{ORIGIN}/{destination}")
-        if previous is not None and not ctx.git.is_ancestor(previous, sha):
-            destination = f"{destination}-{sha[:SHORT_SHA]}"
-            previous = ctx.git.rev(f"refs/remotes/{ORIGIN}/{destination}")
-        if previous != sha:
-            updates.append((sha, f"refs/heads/{destination}"))
-        else:
-            updates.append(("", f"refs/heads/{destination}"))
+        updates.append(backup_update(ctx, name, sha))
     return updates
 
 
 def branch_update(ctx: Context, branch: str, head: str, report: Report) -> list[tuple[str, str]]:
-    """The push of the current branch when origin lacks it or is behind (never forced)."""
+    """The push of the current branch when origin lacks it or is behind (never forced).
+
+    When origin's branch has commits this one lacks and the merge did not happen (a conflict),
+    HEAD goes to the branch's sync-backup ref instead, so its commits reach GitHub anyway.
+    """
     remote = ctx.git.rev(f"refs/remotes/{ORIGIN}/{branch}")
     if remote == head:
         return []
     if remote is None or ctx.git.is_ancestor(remote, head):
         return [(head, f"refs/heads/{branch}")]
-    report.notes.append(f"{ORIGIN}/{branch} has commits this branch lacks; it is merged next round")
-    return []
+    if ctx.git.is_ancestor(head, remote):
+        report.notes.append(f"{ORIGIN}/{branch} is ahead of this branch (not merged yet)")
+        return []
+    update = backup_update(ctx, branch, head)
+    backup = update[1].removeprefix("refs/heads/")
+    report.notes.append(
+        f"{ORIGIN}/{branch} has commits this branch lacks: HEAD is kept in {backup} until they"
+        " are merged"
+    )
+    return [update]
 
 
 def publish(ctx: Context, report: Report) -> None:
@@ -2364,18 +2801,20 @@ def publish(ctx: Context, report: Report) -> None:
     updates: list[tuple[str, str]] = []
     if report.branch and not report.busy:
         updates += branch_update(ctx, report.branch, report.head, report)
-    for worktree in list_worktrees(ctx.git):
+    worktrees = list_worktrees(ctx.git)
+    names = wip_names(ctx, worktrees)
+    for worktree in worktrees:
         try:
-            update = snapshot_worktree(ctx, worktree, report)
+            update = snapshot_worktree(ctx, worktree, names[worktree.path], report)
         except SyncError as exc:
             report.failures.append(f"wip of {worktree.path}: {exc}")
             continue
         if update is not None:
             updates.append(update)
-    backups = backup_updates(ctx, report.branch)
-    report.backup_refs += [destination.removeprefix("refs/heads/") for _, destination in backups]
-    updates += [update for update in backups if update[0]]
-    _push_code(ctx, updates, report)
+    updates += backup_updates(ctx, report.branch)
+    # A backup origin already holds is listed without a push.
+    report.backup_refs += [ref.removeprefix("refs/heads/") for sha, ref in updates if not sha]
+    _push_code(ctx, [update for update in updates if update[0]], report)
 
 
 def _push_code(ctx: Context, updates: Sequence[tuple[str, str]], report: Report) -> None:
@@ -2388,23 +2827,34 @@ def _push_code(ctx: Context, updates: Sequence[tuple[str, str]], report: Report)
             _record_push(report, short)
         elif short.startswith(f"{BACKUP_PREFIX}/") and result.status is PushStatus.REJECTED:
             retry.append((sha, f"{destination}-{sha[:SHORT_SHA]}"))
-            report.backup_refs.remove(short)
         else:
-            report.notes.append(f"push of {short} {result.status.value}: {result.detail}")
+            _push_problem(report, short, result)
     for sha, destination in retry:
         result = push_refs(ctx.git, [(sha, destination)])[destination]
         short = destination.removeprefix("refs/heads/")
         if result.status is PushStatus.OK:
-            report.backup_refs.append(short)
+            _record_push(report, short)
         else:
-            report.notes.append(f"push of {short} {result.status.value}: {result.detail}")
+            _push_problem(report, short, result)
 
 
 def _record_push(report: Report, short: str) -> None:
     if short.startswith(f"{WIP_PREFIX}/"):
         report.wip_refs.append(short)
-    elif not short.startswith(f"{BACKUP_PREFIX}/"):
+    elif short.startswith(f"{BACKUP_PREFIX}/"):
+        report.backup_refs.append(short)
+    else:
         report.pushed.append(short)
+
+
+def _push_problem(report: Report, short: str, result: PushResult) -> None:
+    """A push that failed is a failed step (exit 1); a rejected or busy one waits for the next
+    round (the merge, or the other push, comes first)."""
+    line = f"push of {short} {result.status.value}: {result.detail}"
+    if result.status is PushStatus.FAILED:
+        report.failures.append(line)
+    else:
+        report.notes.append(line)
 
 
 # --- the router -----------------------------------------------------------------------------------
@@ -2460,13 +2910,22 @@ def valid_dst(dst: object) -> bool:
 
 
 def src_path(repo: Path, src: str) -> Path:
-    """The local file of a manifest ``src`` (cache/, wf/ or repo/ prefix)."""
+    """The local file of a manifest ``src`` (cache/, wf/ or repo/ prefix), inside its folder.
+
+    Every part is a plain name on every system: no backslash, drive colon or other character
+    Windows reads as a separator (``cache/..\\..\\.ssh\\key`` would leave the repository there),
+    and the resolved path (symbolic links followed) stays inside the prefix's folder.
+    """
     for prefix, base in SRC_PREFIXES.items():
         if src.startswith(prefix):
             parts = src.removeprefix(prefix).split("/")
-            if any(part in {"", ".", ".."} for part in parts):
+            if any(part in {"", ".", ".."} for part in parts) or windows_name_problem(src):
                 break
-            return repo.joinpath(*base, *parts)
+            folder = repo.joinpath(*base)
+            path = folder.joinpath(*parts)
+            if not path.resolve().is_relative_to(folder.resolve()):
+                break
+            return path
     raise ManifestError(f"src {src!r} must start with cache/, wf/ or repo/ and stay inside")
 
 
@@ -2513,8 +2972,11 @@ def parse_manifest(document: object, repo: Path) -> Manifest:
     if not isinstance(port, int) or isinstance(port, bool) or not 0 < port <= MAX_PORT:
         raise ManifestError(f"port {port!r} is not a TCP port")
     roots = document.get("inventory_roots", [])
-    if not isinstance(roots, list) or not all(valid_dst(root) for root in roots):
-        raise ManifestError("inventory_roots must be absolute paths of [A-Za-z0-9._/-]")
+    if not isinstance(roots, list) or not roots or not all(valid_dst(root) for root in roots):
+        # An empty list would make find scan the remote home directory.
+        raise ManifestError(
+            "inventory_roots must be absolute paths of [A-Za-z0-9._/-] (one or more)"
+        )
     raw_entries = document.get("entries", [])
     if not isinstance(raw_entries, list):
         raise ManifestError("entries must be a list")
@@ -2568,9 +3030,9 @@ def identity_path(manifest: Manifest, home: Path) -> Path:
 
 
 def ssh_argv(manifest: Manifest, home: Path, command: str) -> list[str]:
-    """``ssh`` with the key, the port and the batch options."""
+    """``ssh`` with the key, the port and the batch options; ``--`` ends the options."""
     key = str(identity_path(manifest, home))
-    return ["ssh", "-i", key, "-p", str(manifest.port), *SSH_OPTIONS, manifest.host, command]
+    return ["ssh", "-i", key, "-p", str(manifest.port), *SSH_OPTIONS, "--", manifest.host, command]
 
 
 def scp_argv(manifest: Manifest, home: Path, source_name: str, destination: str) -> list[str]:
@@ -2583,6 +3045,7 @@ def scp_argv(manifest: Manifest, home: Path, source_name: str, destination: str)
         "-P",
         str(manifest.port),
         *SSH_OPTIONS,
+        "--",
         f"./{source_name}",
         f"{manifest.host}:{destination}",
     ]
@@ -2795,11 +3258,26 @@ def deploy(ctx: Context, options: DeployOptions, confirm: Confirm) -> tuple[int,
     question = f"Deploy {len(plan.changed)} file(s) to {manifest.host}?"
     if not options.yes and not confirm(question):
         return EXIT_FAILED, [*lines, "deploy: not confirmed, nothing changed"]
-    results = [deploy_entry(ctx, manifest, entry) for entry in plan.changed]
+    results = deploy_entries(ctx, manifest, plan.changed)
     failed = not all(ok for ok, _ in results) or bool(plan.refused)
     report = run_sync(ctx)
     code = EXIT_FAILED if failed or report.failures else EXIT_OK
     return code, [*lines, *(line for _, line in results), *report.lines()]
+
+
+def deploy_entries(
+    ctx: Context, manifest: Manifest, entries: Sequence[Entry]
+) -> list[tuple[bool, str]]:
+    """Deploy the entries in order; the first failure stops the run (a failed check or rollback
+    may have left the router broken, and the next file must not land on top of that)."""
+    results: list[tuple[bool, str]] = []
+    for position, entry in enumerate(entries):
+        ok, line = deploy_entry(ctx, manifest, entry)
+        results.append((ok, line))
+        if not ok:
+            results += [(False, f"{rest.name}: not attempted") for rest in entries[position + 1 :]]
+            break
+    return results
 
 
 # --- commands -------------------------------------------------------------------------------------
@@ -2810,17 +3288,24 @@ def run_sync(ctx: Context) -> Report:
     remote = read_remote(ctx)
     report.branch = current_branch(ctx.git)
     report.busy = busy_reason(ctx.git, ctx.git_dir)
-    if report.branch and not report.busy:
+    if ctx.budget is not None and ctx.budget.is_set():
+        report.notes.append("the hook's time budget is used up: integration skipped")
+    elif report.branch and not report.busy:
         branch = report.branch
         _step(
             report,
             "integrate",
-            lambda: integrate(ctx, branch, integration_targets(ctx, branch, remote), report),
+            lambda: integrate(
+                ctx, branch, integration_targets(ctx, branch, remote, report.notes), report
+            ),
         )
     report.head = ctx.git.rev("HEAD") or ""
     _step(report, "publish", lambda: publish(ctx, report))
     ensure_manifest(ctx, remote, load_base(ctx))
-    report.router = router_step(ctx, write=True)
+    if ctx.budget is None:
+        report.router = router_step(ctx, write=True)
+    else:
+        report.router = RouterStatus(detail=ROUTER_NOT_CHECKED)
     _step(report, "state", lambda: sync_state(ctx, report))
     return report
 
@@ -2851,10 +3336,12 @@ def status_lines(ctx: Context) -> list[str]:
     ups = [
         item.path
         for item in scan.plan.items
-        if item.act in {Act.UP, Act.DROP, Act.RESURRECT, Act.CONFLICT}
+        if item.act in {Act.UP, Act.DROP, Act.RESURRECT, Act.CONFLICT, Act.ASIDE}
     ]
-    downs = [item.path for item in scan.plan.items if item.act in {Act.DOWN, Act.TRASH}]
-    conflicts = [item.path for item in scan.plan.items if item.act is Act.CONFLICT]
+    downs = [item.path for item in scan.plan.items if item.act in {Act.DOWN, Act.TRASH, Act.DIVERT}]
+    conflicts = [
+        item.path for item in scan.plan.items if item.act in {Act.CONFLICT, Act.ASIDE, Act.DIVERT}
+    ]
     counts = f"up {len(ups)}, down {len(downs)}, conflicts {len(conflicts)}"
     lines.append(f"state: {counts}, skipped {len(scan.local.skipped)}")
     lines += [f"  up: {path}" for path in ups[:REPORT_DETAIL_LINES]]
@@ -2865,7 +3352,18 @@ def status_lines(ctx: Context) -> list[str]:
 
 
 def hook_lines(ctx: Context, phase: str, *, break_lock: bool) -> list[str]:
-    """The hook's output: a trimmed report, at most HOOK_MAX_LINES lines."""
+    """The hook's output: a trimmed report, at most HOOK_MAX_LINES lines.
+
+    The hook runs within a time budget (HOOK_BUDGET_S, see BudgetRunner) and leaves the router
+    to ``sync`` and ``watch``: an AI session waits for it.
+    """
+    spent = threading.Event()
+    timer = threading.Timer(HOOK_BUDGET_S, spent.set)
+    timer.daemon = True
+    timer.start()
+    # Git Credential Manager would open a login window that nobody answers in a hook.
+    env = {**ctx.env, "GCM_INTERACTIVE": "never"}
+    ctx = dataclasses.replace(ctx, runner=BudgetRunner(ctx.runner, spent), budget=spent, env=env)
     try:
         with held_lock(ctx, HOOK_LOCK_WAIT_S, break_lock=break_lock):
             report = run_sync(ctx)
@@ -2875,6 +3373,8 @@ def hook_lines(ctx: Context, phase: str, *, break_lock: bool) -> list[str]:
         lines = [f"sync: failed: {exc}"]
     else:
         lines = report.lines()
+    finally:
+        timer.cancel()
     limit = HOOK_MAX_LINES - (1 if phase == "start" else 0)
     lines = lines[:limit]
     if phase == "start":
@@ -2957,8 +3457,35 @@ def task_command(ctx: Context, python: Path) -> str:
     return command
 
 
+def startup_file(ctx: Context) -> Path:
+    """The per-user Startup folder entry, the fallback when Task Scheduler refuses the task
+    (creating a logon task usually needs an elevated prompt; this needs no rights at all)."""
+    appdata = ctx.env.get("APPDATA") or str(ctx.home / "AppData" / "Roaming")
+    return Path(appdata).joinpath(*STARTUP_DIR_PARTS, STARTUP_FILE)
+
+
+def _install_startup(ctx: Context, command: str, refusal: str) -> tuple[int, list[str]]:
+    """Write the Startup entry and start the loop now through it."""
+    entry = startup_file(ctx)
+    try:
+        entry.parent.mkdir(parents=True, exist_ok=True)
+        entry.write_bytes(f'@echo off\r\nstart "" {command}\r\n'.encode())
+    except OSError as exc:
+        return EXIT_FAILED, [
+            f"install-task: schtasks /Create failed: {refusal}",
+            f"install-task: the Startup folder entry could not be written either ({exc})",
+        ]
+    started = ctx.runner(["cmd", "/c", str(entry)], env=ctx.env)
+    return (EXIT_OK if started.ok else EXIT_FAILED), [
+        f"install-task: Task Scheduler refused ({refusal}); using the Startup folder instead",
+        f"install-task: {entry} runs {command} at every logon",
+        f"install-task: start: {started.detail()}",
+    ]
+
+
 def install_task(ctx: Context, *, remove: bool) -> tuple[int, list[str]]:
-    """Create (or delete) the logon task of the current user and start it."""
+    """Create (or delete) the logon task of the current user and start it; when Task Scheduler
+    refuses (no elevated rights), a Startup folder entry does the same."""
     if not ctx.windows:
         return EXIT_USAGE, [
             "install-task works on Windows only. Elsewhere run the loop yourself, for example",
@@ -2968,7 +3495,18 @@ def install_task(ctx: Context, *, remove: bool) -> tuple[int, list[str]]:
     if remove:
         ctx.runner(["schtasks", "/End", "/TN", TASK_NAME], env=ctx.env)
         done = ctx.runner(["schtasks", "/Delete", "/F", "/TN", TASK_NAME], env=ctx.env)
-        return (EXIT_OK if done.ok else EXIT_FAILED), [f"uninstall-task: {done.detail()}"]
+        entry = startup_file(ctx)
+        removed = entry.exists()
+        entry.unlink(missing_ok=True)
+        lines = [f"uninstall-task: {done.detail()}"]
+        if removed:
+            lines.append(f"uninstall-task: removed {entry} (a running loop ends at logoff)")
+        return (EXIT_OK if done.ok or removed else EXIT_FAILED), lines
+    if not (ctx.repo / "scripts" / "sync_state.py").is_file():
+        return EXIT_FAILED, [
+            "install-task: scripts/sync_state.py is not in this tree yet (the code was not",
+            "integrated: see the sync report); run sync again once it is, then install-task.",
+        ]
     command = task_command(ctx, Path(sys.executable))
     create = [
         "schtasks",
@@ -2985,7 +3523,7 @@ def install_task(ctx: Context, *, remove: bool) -> tuple[int, list[str]]:
     ]
     done = ctx.runner(create, env=ctx.env)
     if not done.ok:
-        return EXIT_FAILED, [f"install-task: schtasks /Create failed: {done.detail()}"]
+        return _install_startup(ctx, command, done.detail())
     started = ctx.runner(["schtasks", "/Run", "/TN", TASK_NAME], env=ctx.env)
     return (EXIT_OK if started.ok else EXIT_FAILED), [
         f"install-task: {TASK_NAME!r} runs {command}",

@@ -51,7 +51,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| three-way sync, handoff docs, merge check | cloud `claude/funny-noether-sk1rnh` | in progress |
+| three-way sync, handoff docs, merge check | cloud `claude/funny-noether-sk1rnh` | done; waiting for the laptop bootstrap |
 | merge reviews (both-sides, mutation) on `697b659` | - | waiting for `.cache` |
 | Phase 4 R5-R7 | - | after the merge reviews |
 | MV lane (MV2...MV16) | - | waiting for `.cache` and the lane WIP |
@@ -64,7 +64,11 @@ also answers U-KR-4 and half of U-KR-1).
 
 The first `sync` uploads `.cache`, `_wf`, the Claude memory, WIP snapshots of every worktree and
 the local-only branches, reads the router inventory (hashes only), and brings this branch's
-commits into the laptop's `main`. `install-task` starts the background sync at every logon.
+commits into the laptop's `main`. `install-task` starts the background sync at every logon
+(Task Scheduler, or the user's Startup folder when Task Scheduler wants an elevated prompt).
+Then the laptop's loop deploys what `.cache/sync-router/manifest.json` lists (today only
+`kraken_key_check.py`, RC-KR1: its tests first, its self-check on the router after, rolled back
+if that fails).
 
 ## Closing the access when the programming is done (the user's decision, 2026-10-17)
 
@@ -77,7 +81,11 @@ never without his yes).
 
 ## Merge check (`697b659`)
 
-Filled in by the cloud session; see the commit that changes this section.
+GREEN by the gate's own verdict (cloud run of 2026-10-17, label MERGE-main): ruff check, ruff
+format, mypy (exactly the 6 ledger errors), lint-imports (17 of 17 contracts kept), lock verify;
+pytest leg A and leg B each 20340 passed, 115 skipped, and exactly the ledger's failures
+(5 failed and 3 collection errors per leg, all owned by L6 and L7: the Windows vault). Still open
+from MERGE-1: the both-sides audit and the mutation review (they need `.cache/merge-brain/PLAN.md`).
 
 ## Checks in a cloud session
 

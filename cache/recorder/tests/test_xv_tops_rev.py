@@ -243,6 +243,7 @@ class CompressionAndRouteTests(unittest.TestCase):
             return fake
 
         fake = asyncio.run(scenario())
+        sink.close(clock[0])  # the merged second frame too
         return fake, [r for r in files.lines if "bid" in r]
 
     def test_b_a_wrong_route_build_writes_no_binance_top_rows(self):
@@ -264,11 +265,15 @@ class CompressionAndRouteTests(unittest.TestCase):
         for node in stream_names:
             self.assertIn("BINANCE_WS", lines[node.lineno - 1], f"xv_tops.py:{node.lineno} builds a stream name off BINANCE_WS")
         self.assertIn("/public/stream", xv.BINANCE_WS)
-        self.assertEqual([n.value for n in literals if "/market" in n.value], [])
+        # the Binance market route (a WebSocket path; Bybit's and OKX's REST /v5/market/tickers are another thing)
+        def market_route(value):
+            return "/market" in value and ("wss://" in value or "fstream" in value or "dstream" in value)
+
+        self.assertEqual([n.value for n in literals if market_route(n.value)], [])
         tr_tree = ast.parse(tr_path.read_text(encoding="utf-8"))
         tr_doc = tr_tree.body[0].value
         market = [n.value for n in ast.walk(tr_tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)
-                  and n is not tr_doc and "/market" in n.value]
+                  and n is not tr_doc and market_route(n.value)]
         self.assertTrue(market)
         self.assertTrue(all("forceOrder" in value for value in market), market)
 
@@ -302,9 +307,12 @@ class HeapBookTests(unittest.TestCase):
             levels[price] = qty
             if rng.random() < 0.2:  # a removal deep in the book (lazy in the heap)
                 deep = rng.choice(list(levels))
-                if len(levels) > 10:
-                    book.apply(side, deep, 0.0)
-                    del levels[deep]
+                book.apply(side, deep, 0.0)
+                del levels[deep]
+            while len(levels) < 1500:  # the side stays 1,500 levels deep: a new level at its far end
+                edge = (min(levels) - 0.5) if side == "buy" else (max(levels) + 0.5)
+                book.apply(side, edge, 1.0)
+                levels[edge] = 1.0
             want = (max(mirror_b), min(mirror_a), mirror_b[max(mirror_b)], mirror_a[min(mirror_a)])
             self.assertEqual(book.top(), want)
         self.assertGreater(len(book.bids) + len(book.asks), 2_500)

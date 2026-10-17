@@ -1068,7 +1068,7 @@ class LockTests(TempCase):
                 mock.patch.object(xv, "DayFile", side_effect=AssertionError("must not open a day file")), \
                 mock.patch.object(xv, "run_venue", side_effect=AssertionError("must not start")), \
                 self.assertLogs("xv", "ERROR") as logs:
-            asyncio.run(xv.main())
+            asyncio.run(xv.main("okx"))
         self.assertIn("another xv tops recorder holds", logs.output[0])
 
 

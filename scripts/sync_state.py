@@ -70,7 +70,7 @@ EXIT_USAGE: Final = 2
 FORMAT: Final = 1
 # Bumped whenever the selection filter changes: the stat cache of an older filter is discarded,
 # so every file is scanned again under the new rules.
-FILTER_VERSION: Final = 1
+FILTER_VERSION: Final = 2
 
 MIB: Final = 1024 * 1024
 MAX_FILE_BYTES: Final = 25 * MIB
@@ -79,11 +79,15 @@ BLOB_BATCH_BYTES: Final = 64 * MIB
 PUSH_ROUNDS: Final = 3
 # A file whose mtime is this close to the last save of the stat cache is hashed again (racy git).
 RACY_MARGIN_NS: Final = 3_000_000_000
-# More local deletions than this in one run are refused unless --allow-deletions is given.
+# More deletions than this in one run (local deletions going up, or remote deletions moving local
+# files to the trash) are refused unless --allow-deletions is given.
 MAX_LOCAL_DELETIONS: Final = 100
 SHORT_SHA: Final = 8
 DETAIL_CHARS: Final = 200
 LONG_PATH_CHARS: Final = 240
+# The longest file name (one path part) in bytes on Linux; Windows counts UTF-16 units, which a
+# UTF-8 byte count never undercounts, so a name within this limit fits both.
+NAME_MAX_BYTES: Final = 255
 
 LOCK_WAIT_S: Final = 60.0
 HOOK_LOCK_WAIT_S: Final = 20.0
@@ -92,6 +96,9 @@ LOCK_POLL_S: Final = 1.0
 CORRUPT_LOCK_POLLS: Final = 3
 # Takeovers of a stale (or vanishing) lock per acquisition, so two takers cannot loop forever.
 LOCK_RETRIES: Final = 5
+BOOT_ID_FILE: Final = "/proc/sys/kernel/random/boot_id"
+# /proc/<pid>/stat: field 22 (starttime) is index 19 of the fields after the command name.
+PROC_START_INDEX: Final = 19
 REPLACE_ATTEMPTS: Final = 5
 REPLACE_RETRY_S: Final = 0.2
 WATCH_INTERVAL_S: Final = 120.0
@@ -99,6 +106,12 @@ LOG_ROTATE_BYTES: Final = MIB
 LOG_KEEP: Final = 2
 HOOK_MAX_LINES: Final = 25
 REPORT_DETAIL_LINES: Final = 12
+# The hook holds an AI session's start and every reply: after HOOK_BUDGET_S (lock wait included)
+# no further network call is started, and each one is cut after HOOK_NETWORK_TIMEOUT_S, so a
+# stalled remote costs well under a minute. Local git work is never cut short (a killed merge
+# would leave the repository half merged).
+HOOK_BUDGET_S: Final = 35.0
+HOOK_NETWORK_TIMEOUT_S: Final = 15.0
 
 QUICK_TIMEOUT_S: Final = 120.0
 NETWORK_TIMEOUT_S: Final = 600.0
@@ -106,6 +119,9 @@ SSH_TIMEOUT_S: Final = 120.0
 TEST_TIMEOUT_S: Final = 600.0
 MISSING_TOOL_CODE: Final = 127
 TIMEOUT_CODE: Final = 124
+NETWORK_TOOLS: Final = frozenset({"ssh", "scp"})
+NETWORK_GIT_COMMANDS: Final = frozenset({"fetch", "push"})
+GIT_VALUE_OPTIONS: Final = frozenset({"-c", "-C"})
 NO_WINDOW: Final = int(getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 # --- names --------------------------------------------------------------------------------------
@@ -117,6 +133,8 @@ WIP_PREFIX: Final = "sync-wip"
 BACKUP_PREFIX: Final = "sync-backup"
 SYNC_BRANCH_PREFIXES: Final = (STATE_BRANCH, f"{WIP_PREFIX}/", f"{BACKUP_PREFIX}/")
 FETCH_REFSPEC: Final = f"+refs/heads/*:refs/remotes/{ORIGIN}/*"
+# "[remote rejected]" reasons that mean another push held the ref at that moment.
+BUSY_MARKS: Final = ("failed to update ref", "cannot lock ref", "lock")
 STATE_DIR_NAME: Final = "sync-state"
 BASE_FILE: Final = "base.json"
 MACHINE_FILE: Final = "machine"
@@ -168,6 +186,8 @@ EXCLUDED_DIRS: Final = frozenset(
         ".pytest_cache", ".import_linter_cache", ".git", ".tox", ".nox",
     }
 )  # fmt: skip
+# The secret directories of the project's .gitignore (``secrets/``, ``secret/``), at any depth.
+SECRET_DIRS: Final = frozenset({"secrets", "secret"})
 # Tool caches at the top of .cache/ (mypy, ruff, import-linter, hypothesis and their variants).
 CACHE_TOP_EXCLUDED: Final = re.compile(r"^(mypy|ruff|import-linter|hypothesis)([-_].*)?$")
 ROUTER_DIR: Final = "sync-router"
@@ -205,6 +225,28 @@ SECRET_PATTERNS: Final = (
     ("google key", re.compile(rb"AIza[0-9A-Za-z_-]{35}")),
     ("slack token", re.compile(rb"xox[abprs]-[A-Za-z0-9-]{10,}")),
 )
+# Files new in a WIP snapshot (untracked, which a plain push would never publish) are also
+# screened for a key-like value assigned to a key-like name, the shape exchange keys (Kraken,
+# OKX, Binance) have: no prefix a high-precision pattern could match. A false hit only keeps
+# that file out of the snapshot, reported in skipped.
+ASSIGNED_SECRET_PATTERNS: Final = (
+    (
+        "secret assignment",
+        re.compile(
+            rb"(?:key|secret|passphrase|password|passwd|token)[\"']?\s*[:=]\s*[\"']"
+            rb"(?=[A-Za-z+/=-]*[0-9])[A-Za-z0-9+/=-]{20,}[\"']",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "secret assignment",
+        re.compile(
+            rb"^\s*(?:export\s+)?[A-Za-z0-9_]*(?:key|secret|passphrase|password|passwd|token)"
+            rb"\s*=\s*(?=[A-Za-z+/=-]*[0-9])[A-Za-z0-9+/=-]{20,}\s*$",
+            re.IGNORECASE | re.MULTILINE,
+        ),
+    ),
+)
 CREDENTIAL_URL_RE: Final = re.compile(r"://[^/@\s]+@")
 WINDOWS_RESERVED: Final = re.compile(r"^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$", re.IGNORECASE)
 WINDOWS_BAD_CHARS: Final = re.compile(r'[<>:"|?*\x00-\x1f\\]')
@@ -226,7 +268,8 @@ SSH_OPTIONS: Final = (
     "StrictHostKeyChecking=accept-new",
 )
 DST_RE: Final = re.compile(r"^/[A-Za-z0-9._/-]+$")
-HOST_RE: Final = re.compile(r"^(?:[A-Za-z0-9._-]+@)?[A-Za-z0-9][A-Za-z0-9._-]*$")
+# Neither the user nor the host may start with "-": ssh would read either as an option.
+HOST_RE: Final = re.compile(r"^(?:[A-Za-z0-9_][A-Za-z0-9._-]*@)?[A-Za-z0-9][A-Za-z0-9._-]*$")
 FILE_MODE_RE: Final = re.compile(r"^0?[0-7]{3}$")
 MAX_PORT: Final = 65535
 PYTHON_PLACEHOLDER: Final = "{python}"
@@ -294,6 +337,11 @@ class Done:
                 return scrub(lines[-1])[:DETAIL_CHARS]
         return f"exit status {self.code}"
 
+    def listed(self) -> list[str]:
+        """The tab-indented lines of the error stream (the paths git lists under a message)."""
+        lines = self.err.decode("utf-8", "replace").splitlines()
+        return [line.strip() for line in lines if line.startswith("\t") and line.strip()]
+
 
 class Runner(Protocol):
     """Runs one child process; the only way this module starts a process."""
@@ -336,6 +384,53 @@ def run_process(
     except OSError as exc:
         return Done(MISSING_TOOL_CODE, b"", f"{argv[0]}: {type(exc).__name__}: {exc}".encode())
     return Done(done.returncode, done.stdout, done.stderr)
+
+
+def git_subcommand(argv: Sequence[str]) -> str:
+    """The subcommand of a git command line ("" when none), past the global options."""
+    position = 1
+    while position < len(argv):
+        item = argv[position]
+        if item in GIT_VALUE_OPTIONS:
+            position += len(("option", "value"))
+        elif item.startswith("-"):
+            position += 1
+        else:
+            return item
+    return ""
+
+
+def is_network_call(argv: Sequence[str]) -> bool:
+    """True for a child that talks to another machine: ssh, scp, git fetch and git push."""
+    tool = Path(argv[0]).name.lower().removesuffix(".exe")
+    if tool in NETWORK_TOOLS:
+        return True
+    return tool == GIT and git_subcommand(argv) in NETWORK_GIT_COMMANDS
+
+
+@dataclass(frozen=True, slots=True)
+class BudgetRunner:
+    """The hook's runner: each network call is cut short, none starts once ``spent`` is set."""
+
+    inner: Runner
+    spent: threading.Event
+    network_timeout: float = HOOK_NETWORK_TIMEOUT_S
+
+    def __call__(
+        self,
+        argv: Sequence[str],
+        *,
+        cwd: Path | None = None,
+        env: Mapping[str, str] | None = None,
+        stdin: bytes | None = None,
+        timeout: float = QUICK_TIMEOUT_S,
+    ) -> Done:
+        """Run ``argv`` through the inner runner within the hook's time budget."""
+        if is_network_call(argv):
+            if self.spent.is_set():
+                return Done(TIMEOUT_CODE, b"", b"not started: the hook's time budget is used up")
+            timeout = min(timeout, self.network_timeout)
+        return self.inner(argv, cwd=cwd, env=env, stdin=stdin, timeout=timeout)
 
 
 def emit(line: str) -> None:
@@ -456,6 +551,8 @@ class Context:
     algo: str
     trailers: tuple[str, ...] = ()
     allow_deletions: bool = False
+    # Set (by a timer) when the hook's time budget is used up; None outside the hook.
+    budget: threading.Event | None = None
 
     @property
     def git(self) -> Git:
@@ -559,13 +656,16 @@ def commit_message(subject: str, trailers: Sequence[str]) -> bytes:
 
 
 # --- the lock -------------------------------------------------------------------------------------
-def pid_alive(ctx: Context, pid: int) -> bool:
-    """True when process ``pid`` exists; an unanswerable question counts as alive (fail safe)."""
-    if pid == os.getpid():
-        return True
+def pid_alive(ctx: Context, pid: int, image: str = "") -> bool:
+    """True when process ``pid`` exists (running ``image``, on Windows, when one is given); an
+    unanswerable question counts as alive (fail safe)."""
     if ctx.windows:
         done = ctx.runner(["tasklist", "/FI", f"PID eq {pid}", "/NH"], env=ctx.env)
-        return not done.ok or re.search(rf"\b{pid}\b", done.text()) is not None
+        if not done.ok:
+            return True
+        text = done.text()
+        found = re.search(rf"\b{pid}\b", text) is not None
+        return found and (not image or image.lower() in text.lower())
     proc = Path("/proc")
     if proc.is_dir():
         return (proc / str(pid)).exists()
@@ -576,6 +676,43 @@ def pid_alive(ctx: Context, pid: int) -> bool:
     except OSError:
         return True
     return True
+
+
+def process_start(pid: int) -> str:
+    """Linux: the boot id and the start time (in clock ticks after boot) of process ``pid``, which
+    tell a lock holder from a later process that got the same pid; "" where unknown."""
+    try:
+        boot = Path(BOOT_ID_FILE).read_text(encoding="utf-8").strip()
+        status = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    # The command name (field 2) may hold spaces and parentheses: count after its last ")".
+    fields = status.rpartition(")")[2].split()
+    if len(fields) <= PROC_START_INDEX:
+        return ""
+    return f"{boot}:{fields[PROC_START_INDEX]}"
+
+
+def holder_alive(ctx: Context, holder: Mapping[str, object]) -> bool:
+    """True while the process that wrote the lock still runs.
+
+    A lock is never nested, so one that names this very process is left over from an earlier
+    hold whose removal failed (Windows refuses to delete a file another process is reading). A
+    pid whose start time differs from the recorded one was reused after a crash or a reboot.
+    """
+    pid = holder.get("pid")
+    if not isinstance(pid, int) or isinstance(pid, bool):
+        return True
+    if pid == os.getpid():
+        return False
+    image = holder.get("image")
+    if not pid_alive(ctx, pid, image if isinstance(image, str) and ctx.windows else ""):
+        return False
+    start = holder.get("start")
+    if ctx.windows or not isinstance(start, str) or not start:
+        return True
+    now = process_start(pid)
+    return not now or now == start
 
 
 def _create_lock(path: Path, payload: bytes) -> bool:
@@ -606,7 +743,14 @@ def acquire_lock(ctx: Context, wait_s: float) -> str:
     ctx.state_dir.mkdir(parents=True, exist_ok=True)
     path = ctx.state_dir / LOCK_FILE
     token = os.urandom(SHORT_SHA).hex()
-    payload = json.dumps({"pid": os.getpid(), "machine": ctx.machine, "token": token}).encode()
+    me = {
+        "pid": os.getpid(),
+        "machine": ctx.machine,
+        "token": token,
+        "start": process_start(os.getpid()),
+        "image": Path(sys.executable).name,
+    }
+    payload = json.dumps(me).encode()
     waiter = threading.Event()
     waits = int(wait_s / LOCK_POLL_S)
     unreadable = 0
@@ -618,10 +762,9 @@ def acquire_lock(ctx: Context, wait_s: float) -> str:
             holder = _lock_holder(path)
         except FileNotFoundError:
             holder = {}
-        pid = holder.get("pid") if holder is not None else None
         unreadable = unreadable + 1 if holder is None else 0
         stale = holder == {} or unreadable >= CORRUPT_LOCK_POLLS
-        stale = stale or (isinstance(pid, int) and not pid_alive(ctx, pid))
+        stale = stale or (holder is not None and not holder_alive(ctx, holder))
         if stale and retries < LOCK_RETRIES:
             retries += 1
             path.unlink(missing_ok=True)
@@ -634,12 +777,22 @@ def acquire_lock(ctx: Context, wait_s: float) -> str:
 
 
 def release_lock(ctx: Context, token: str) -> None:
-    """Remove the lock if it is still ours."""
+    """Remove the lock if it is still ours (retried: a reader may hold it open on Windows)."""
     path = ctx.state_dir / LOCK_FILE
+    waiter = threading.Event()
     with contextlib.suppress(OSError, ValueError):
         holder = _lock_holder(path)
-        if holder is not None and holder.get("token") == token:
-            path.unlink()
+        if holder is None or holder.get("token") != token:
+            return
+        for attempt in range(REPLACE_ATTEMPTS):
+            try:
+                path.unlink(missing_ok=True)
+            except PermissionError:
+                if attempt == REPLACE_ATTEMPTS - 1:
+                    raise
+                waiter.wait(REPLACE_RETRY_S)
+            else:
+                return
 
 
 @contextlib.contextmanager
@@ -687,11 +840,18 @@ def replace_file(source: Path, target: Path) -> None:
             return
 
 
+def temporary_name(name: str) -> str:
+    """The short temporary sibling of a file name (``.<hash8>.sync-tmp``): a long name plus a
+    suffix could pass the file system's name limit, so the name itself is never reused."""
+    digest = hashlib.sha256(name.encode("utf-8", "surrogatepass")).hexdigest()
+    return f".{digest[:SHORT_SHA]}{TMP_SUFFIX}"
+
+
 def write_atomic(target: Path, data: bytes, *, executable: bool | None, windows: bool) -> None:
-    """Write ``<target>.sync-tmp`` and replace the target with it; creates the directories."""
+    """Write a temporary sibling and replace the target with it; creates the directories."""
     target = io_path(target, windows=windows)
     target.parent.mkdir(parents=True, exist_ok=True)
-    temporary = target.with_name(target.name + TMP_SUFFIX)
+    temporary = target.with_name(temporary_name(target.name))
     with temporary.open("wb") as handle:
         handle.write(data)
         handle.flush()
@@ -740,27 +900,35 @@ def name_reason(name: str, *, memory: bool = False) -> str | None:
     return None
 
 
-def content_reason(data: bytes) -> str | None:
-    """``possible secret (<pattern>)`` for a text file that a secret pattern hits, else None."""
+def content_reason(data: bytes, *, assignments: bool = False) -> str | None:
+    """``possible secret (<pattern>)`` for a text file that a secret pattern hits, else None;
+    ``assignments`` adds the key-like assignment patterns (files new in a WIP snapshot)."""
     if b"\0" in data[:TEXT_SNIFF_BYTES]:
         return None
-    for label, pattern in SECRET_PATTERNS:
+    patterns = SECRET_PATTERNS + (ASSIGNED_SECRET_PATTERNS if assignments else ())
+    for label, pattern in patterns:
         if pattern.search(data):
             return f"possible secret ({label})"
     return None
 
 
-def excluded_dir(name: str, *, top_of_cache: bool) -> bool:
-    """True for a directory that is never mirrored."""
+def dir_reason(name: str, *, top_of_cache: bool) -> str | None:
+    """Why a directory is never mirrored (a secret directory, an excluded one), or None."""
     lower = name.lower()
-    return lower in EXCLUDED_DIRS or (top_of_cache and CACHE_TOP_EXCLUDED.match(lower) is not None)
+    if lower in SECRET_DIRS:
+        return "secret directory"
+    if lower in EXCLUDED_DIRS or (top_of_cache and CACHE_TOP_EXCLUDED.match(lower) is not None):
+        return "excluded directory"
+    return None
 
 
 def path_reason(path: str) -> str | None:
     """Why a repository path (of a WIP snapshot) is not taken, by its directories and name."""
     parts = path.split("/")
-    if any(part.lower() in EXCLUDED_DIRS for part in parts[:-1]):
-        return "excluded directory"
+    for part in parts[:-1]:
+        reason = dir_reason(part, top_of_cache=False)
+        if reason is not None:
+            return reason
     if parts[-1].lower().endswith(TMP_SUFFIX):
         return "sync temporary file"
     return name_reason(parts[-1])
@@ -818,8 +986,9 @@ def _visit_directory(folder: Folder, name: str, relative: str, walk: Walk) -> st
     top = "/" not in relative
     if folder.is_cache and top and name == ROUTER_DIR:
         return None
-    if excluded_dir(name, top_of_cache=folder.is_cache and top):
-        walk.skipped.append(Skip(f"{folder.prefix}/{relative}/", 0, "excluded directory"))
+    reason = dir_reason(name, top_of_cache=folder.is_cache and top)
+    if reason is not None:
+        walk.skipped.append(Skip(f"{folder.prefix}/{relative}/", 0, reason))
         return None
     return relative
 
@@ -968,8 +1137,26 @@ def read_blobs_batched(git: Git, sizes: Mapping[str, int]) -> Iterator[dict[str,
         yield read_blobs(git, batch)
 
 
+def parent_dirs(paths: Iterable[str]) -> set[str]:
+    """Every directory that holds one of ``paths`` (``a`` and ``a/b`` for ``a/b/c``)."""
+    found: set[str] = set()
+    for path in paths:
+        head = path.rpartition("/")[0]
+        while head and head not in found:
+            found.add(head)
+            head = head.rpartition("/")[0]
+    return found
+
+
 def make_tree(ctx: Context, entries: Mapping[str, Version]) -> str:
-    """A tree object of exactly ``entries``, built in a temporary index."""
+    """A tree object of exactly ``entries``, built in a temporary index.
+
+    ``update-index --index-info`` silently drops a file when a later entry needs its name as a
+    directory (and the reverse), so such a set is refused here instead of losing a file.
+    """
+    clashes = sorted(set(entries) & parent_dirs(entries))
+    if clashes:
+        raise SyncError(f"the state would hold a file and a directory named {clashes[0]}")
     index = ctx.state_dir / f"index-{os.getpid()}.tmp"
     index.unlink(missing_ok=True)
     records = b"".join(
@@ -1007,6 +1194,9 @@ class PushStatus(StrEnum):
 
     OK = "ok"
     REJECTED = "rejected"
+    # The remote could not lock or update the ref because another push was writing it: the
+    # same as a rejection for the state (fetch and merge again), transient for code.
+    BUSY = "busy"
     FAILED = "failed"
 
 
@@ -1018,8 +1208,22 @@ class PushResult:
     detail: str = ""
 
 
+def push_status(summary: str) -> PushStatus:
+    """The status of one ``!`` line of ``git push --porcelain``."""
+    if summary.startswith("[rejected]"):
+        return PushStatus.REJECTED
+    lower = summary.lower()
+    if summary.startswith("[remote rejected]") and any(mark in lower for mark in BUSY_MARKS):
+        return PushStatus.BUSY
+    return PushStatus.FAILED
+
+
 def push_refs(git: Git, updates: Sequence[tuple[str, str]]) -> dict[str, PushResult]:
-    """Push ``(object id, destination ref)`` pairs to origin, never forced; per-ref outcome."""
+    """Push ``(object id, destination ref)`` pairs to origin, never forced; per-ref outcome.
+
+    A push that fails as a whole (git refuses it before any ref is tried) is repeated one ref
+    at a time, so one bad ref cannot hold back the others.
+    """
     if not updates:
         return {}
     specs = [f"{sha}:{destination}" for sha, destination in updates]
@@ -1033,13 +1237,23 @@ def push_refs(git: Git, updates: Sequence[tuple[str, str]]) -> dict[str, PushRes
         summary = parts[2].strip()
         if parts[0] != "!":
             results[destination] = PushResult(PushStatus.OK, summary)
-        elif summary.startswith("[rejected]"):
-            results[destination] = PushResult(PushStatus.REJECTED, summary)
         else:
-            results[destination] = PushResult(PushStatus.FAILED, scrub(summary))
+            results[destination] = PushResult(push_status(summary), scrub(summary))
+    if not results and done.code not in {0, TIMEOUT_CODE} and len(updates) > 1:
+        for update in updates:
+            results.update(push_refs(git, [update]))
+        return results
     for _, destination in updates:
-        results.setdefault(destination, PushResult(PushStatus.FAILED, done.detail()))
+        results.setdefault(destination, PushResult(PushStatus.FAILED, push_detail(done)))
     return results
+
+
+def push_detail(done: Done) -> str:
+    """Why a whole push failed: git's first error line (the last one only says it failed)."""
+    for line in done.err.decode("utf-8", "replace").splitlines():
+        if line.startswith(("error:", "fatal:")) and "failed to push some refs" not in line:
+            return scrub(line.strip())[:DETAIL_CHARS]
+    return done.detail()
 
 
 # --- the report -----------------------------------------------------------------------------------
@@ -1127,17 +1341,44 @@ def load_base(ctx: Context) -> Base:
         return Base()
     if not isinstance(document, dict) or document.get("format") != FORMAT:
         return Base()
-    entries = {
-        str(key): Version(str(value[0]), str(value[1]))
-        for key, value in dict(document.get("entries", {})).items()
-    }
-    cache: dict[str, tuple[int, int, str]] = {}
-    if document.get("filter") == FILTER_VERSION:
-        cache = {
-            str(key): (int(value[0]), int(value[1]), str(value[2]))
-            for key, value in dict(document.get("stat", {})).items()
+    try:
+        entries = {
+            str(key): Version(*_strings(value, len(("mode", "sha"))))
+            for key, value in _mapping(document.get("entries", {})).items()
         }
-    return Base(entries, cache, str(document.get("commit", "")), saved_ns)
+        cache: dict[str, tuple[int, int, str]] = {}
+        if document.get("filter") == FILTER_VERSION:
+            cache = {
+                str(key): _stat_entry(value)
+                for key, value in _mapping(document.get("stat", {})).items()
+            }
+    except (TypeError, ValueError):
+        return Base()
+    commit = document.get("commit", "")
+    return Base(entries, cache, commit if isinstance(commit, str) else "", saved_ns)
+
+
+def _mapping(value: object) -> dict[object, object]:
+    if not isinstance(value, dict):
+        raise TypeError("not an object")
+    return dict(value)
+
+
+def _strings(value: object, count: int) -> list[str]:
+    if not isinstance(value, list) or len(value) != count:
+        raise TypeError("not a list of the expected length")
+    if not all(isinstance(item, str) for item in value):
+        raise TypeError("not strings")
+    return [str(item) for item in value]
+
+
+def _stat_entry(value: object) -> tuple[int, int, str]:
+    if not isinstance(value, list) or len(value) != len(("size", "mtime", "sha")):
+        raise TypeError("not a stat entry")
+    size, mtime, sha = value
+    if not isinstance(size, int) or not isinstance(mtime, int) or not isinstance(sha, str):
+        raise TypeError("not a stat entry")
+    return (size, mtime, sha)
 
 
 def store_base(ctx: Context, base: Base) -> None:
@@ -1203,6 +1444,8 @@ class Local:
     seen: dict[str, Seen] = field(default_factory=dict)
     stat: dict[str, tuple[int, int, str]] = field(default_factory=dict)
     skipped: list[Skip] = field(default_factory=list)
+    # The paths whose version came from the stat cache, not from reading the file.
+    cached: set[str] = field(default_factory=set)
 
 
 def _local_mode(seen: Seen, ctx: Context, known: Version | None) -> str:

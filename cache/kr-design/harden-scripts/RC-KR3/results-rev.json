@@ -1141,5 +1141,15 @@
    "test_the_kraken_stream_gets_the_ready_rule_and_main_closes_the_guard"
   ],
   "seconds": 24.5
+ },
+ {
+  "mutant": "N54 the lock reopened with \"w\" (a refused start empties the holder's pid line)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=2, skipped=1)",
+  "failing": [
+   "test_a_refused_second_start_keeps_the_holders_pid_line",
+   "test_main_refused_keeps_the_holders_pid_line_and_starts_nothing"
+  ],
+  "seconds": 29.0
  }
 ]

@@ -642,7 +642,7 @@ It never reads core.db, core configuration or any number core computes.
 | G18 IP WEIGHT | ALL requests on a venue's IP pool | Every allow-list row carries its DOC weight; a read row without one is costed at the venue's highest documented read weight (Binance 200). Used weight = max(sbox's 60 s sliding sum of everything it sent on that pool, the last X-MBX-USED-WEIGHT-1M seen; Bybit: the X-Bapi-Limit headers). On Binance, fapi and dapi form ONE IP pool of 2,400 (BX-RL-01): used weight, the lanes and every threshold count both hosts together. Lanes (QR2-10, PC2-01): GUARD (its own reads, at most 240 a minute on Binance); BACKSTOP (B1-B4 and sbox's own place and cancel inside gate.replace_stop, G14 (6): costed, never refused; their weight-bearing part is a frozen constant of at most 120 a minute on Binance, and sbox exceeding it is SBOX_UNSTABLE); CORE_REDUCE (core's risk-reducing requests that carry IP weight: DELETE /fapi|dapi/v1/order and DELETE algoOrder): refused GUARD.WEIGHT (race, retry_after_ms) with zero bytes when CORE_REDUCE's own 60 s sum plus the cost exceeds a frozen 300, except a cancel of a RISK_INCREASING resting order that sbox's own view shows OPEN, which is always admitted (bounded by G8: at most 10 pending entries × 3 a minute = 30); CORE (gate.read and core's other weight-bearing writes): refused GUARD.WEIGHT with zero bytes when used + cost > rate.ip_weight_fraction 0.5 × the documented pool (Binance 1,200 of 2,400 a minute; Bybit 300 of 600 per 5 s). Core's reduce-only placements and amends cost IP weight 0 on Binance (BX-RL-04): they are bounded only by G13's reduce-only share and never refused by G18. Unfiltered reads are allowed at their DOC weight (40), since P5 recon needs them. After any 429: CORE and CORE_REDUCE (except cancels of OPEN risk-increasing resting entries) are refused until Retry-After + 10 s (60 s when none is given); the GUARD lane drops to positionRisk and openAlgoOrders of held symbols; core's weight-0 reduce-only placements and BACKSTOP continue. After a 418, or a Bybit 403: an URGENT e-mail. KRAKEN: no weight header and no public cost; its CORE lane is the G13 pool, and the after-429 rule covers a Cloudflare 429, a 1015 page or an HTTP 403 on a signed Kraken call (6.D G18). Bound by construction on Binance (fapi + dapi): CORE 1,200 + GUARD 240 + CORE_REDUCE 300 + open-entry cancels 30 + BACKSTOP 120 = 1,890 < 2,400, independent of the round-trip time and of the sender's concurrency (ATK-05) | race-prone |
 
 - **G9g GAP BUDGET** (Q23, default ON; PC2-07, QR2-14). His policy flag guard.gap_budget, held with his ceilings in CeilingView (ceilings.default.json: true). Turning it OFF loosens his protection, so only his Save on the safe-box page can do it (SG4); turning it ON applies at once. RI, race-prone, refusal GUARD.HEADROOM_GAP: Σ over all venues of (isolated margin + liquidation fee + entry fee already paid, from sbox's own position reads: Binance isolatedWallet, Bybit positionIM, OKX margin, Kraken per 6.D's margin view, plus the Kraken funding reserve) + for each pending entry (q × P / L_g + 2 f_v × q × P) ≤ T. Stale venues per GV-0: a stale venue's gap term is its snapshot's margins plus fees, plus the term of every entry signed for it since. A FOREIGN leverage change (L_g rule (c)) on a symbol with a position or pending entry triggers an immediate position read, so the margin term stays current. GuardFacts always carries gap_exposure_usd, headroom_gap_usd and gap_budget_on.
-- Risk-reducing requests face only G1, G13 (core's share; a GUARD.RATE refusal is retryable, 6.B), G14 and G18's costing (never its refusal). They are NEVER refused because of latches, authority, staleness, HALT or the canary.
+- Risk-reducing requests face only G1, G13 (core's share; a GUARD.RATE refusal is retryable, 6.B; CANCEL_TERMINAL), G14 and G18 (costing; only core's weight-bearing CORE_REDUCE requests can be refused, retryable GUARD.WEIGHT; core's weight-0 reduce-only placements and the backstops never). They are NEVER refused because of latches, authority, staleness, HALT or the canary.
 - **Categorical refusals are bugs of the requesting release.** The categorical rules are G1, G4 (STOP_SIDE), G5 (NO_BRAIN_AUTHORITY), G6, G7, G13 (CANCEL_UNKNOWN), G14 and G15 (value), plus envelope mismatches, each subject to the snapshot rule above. On such a refusal:
   - sbox marks the active program release SUSPECT (rollback trigger S1, 4.13);
   - core trips GUARD_DISAGREE on that venue (P4 AMENDMENT 8);
@@ -674,24 +674,34 @@ It never reads core.db, core configuration or any number core computes.
 
 **Backstops** (risk-reducing only; his switch, default ON, Q6). Each places only VALID_STOPs or reduce-only orders of our own positions, with client-id roles gps, gfl and gfd:
 - **B1 PROTECT_MISSING** (QR-17, ATK-03). The trigger comes from sbox's own event view (the responses to the writes it signs and its own private streams), not from the 15 s poll:
-  - (a) 10 s after a position's first fill, or after any later increase in its quantity (an ADD, a TWAP slice or a partial fill), the VALID_STOPs at or tighter than the declared stop cover less than the position quantity; or
-  - (b) at once, when the stop or stops giving that cover report CANCELED, EXPIRED, REJECTED or "triggered but not filled" while the position is open; or
+  - (a) 10 s after a position's first fill, or after any later increase in its quantity (an ADD, a TWAP slice or a partial fill), the VALID_STOPs at or tighter than S*_pos cover less than the position quantity; or
+  - (b) at once, when the stop or stops giving that cover report CANCELED, EXPIRED, REJECTED or "triggered but not filled" while the position is open (KRAKEN: a trigger event seen while the position is still open, because its triggered market order is a 1%-protected IOC whose remainder may be cancelled, U-KR-28; 6.D B1); or
   - (c) the guard's mark has been through S*_pos for 15 s with the position still open.
+  - S*_pos is read from sbox's own view, persisted in sbox.db table s_star (4.18), so trigger (a), (b) and the price below survive a restart (QR2-09).
   - Each trigger is confirmed by ONE signed read of the position and its open conditional orders. B1 does not fire while a whole-position reduce-only close signed by sbox is in flight (at most protect.verify_deadline_ms). Why 10 s: it equals G14's window and lies above core's protect.verify_deadline_ms of 5,000, so B1 never races core's normal placement.
-  - Action, covering the uncovered quantity: Binance algo STOP_MARKET closePosition=true with workingType MARK_PRICE and priceProtect false, and on a definitive -4137 or -4138 the P5 C-22 fallback reduceOnly=true with quantity = abs(positionAmt); Bybit VALID_STOP form (a) with qty = the uncovered quantity; OKX a conditional algo with reduceOnly, slOrdPx -1, slTriggerPxType mark and sz = the uncovered contracts (closeFraction 1 only when CLOSEFRACTION_RULE is VERIFIED, MV :1556); Kraken as the kr-design B1 row (stp, reduceOnly, triggerSignal mark, no limit). For trigger (c), or when the mark is already through the stop: a reduce-only close of the uncovered quantity. Overlapping reduce-only stops are harmless (P5 N5).
-- **B2 FLATTEN.** Trigger: our positions still remain 120 s after a drawdown or total latch. Action: reduce-only closes, largest notional first, role gfl, repeated every 5 s until flat: first the band-edge reduce-only IOC (Bybit and OKX as in MV18), then a reduce-only MARKET from the second attempt; never for more than the position quantity (QR-23).
-- **B3 FUNDING_GUARD** (QR-02). At T_f − 300 s (T_f − 120 s for funding intervals of 1 h or less), with A_v,price = A_v without its funding terms: if A_v,price + Σ F_next of our positions paying at T_f > min(D_v, H_v), or the summed form exceeds T, sbox sends reduce-only closes of our paying positions, largest F_next first (band-edge IOC as in B2), role gfd, until the sum fits.
-- **B4 LIQ_BUFFER** (QR-08; it replaces PF1's "core is asked to reduce"). Trigger: two sbox reads at least 10 s apart in which the venue's own liquidation price lies less than B × abs(entry − S) beyond S. Action: adds on the symbol are blocked; sbox places a VALID_STOP (role gps) at S', where abs(entry − S') = abs(entry − LP_venue) / (B + 1), rounded to the tick toward the entry; if the mark is already through S', a reduce-only close as in B1. It never adds margin and never changes leverage (Binance -4161; P5 D6; add-margin is refused by name).
+  - **The per-position protection lock** (QR2-08). gate.replace_stop, B1 and B4 placements on one (venue, symbol) hold one lock in sbox. While a replace holds it, trigger (b) does not fire for the CANCELED event of the replace's own cancel_client_id; EXPIRED, REJECTED and triggered-not-filled events of any stop still fire. When the replace ends (new stop ACKED, the gfl close sent, or max_gap_ms 2,000 passed with the placement UNKNOWN), B1 re-runs its cover check at once, with one signed read sent after the placement's response or after the UNKNOWN is resolved.
+  - Action, covering the uncovered quantity. The stop price is S*_pos, or the declared stop when S*_pos equals it or no s_star row exists (QR2-09). If the mark is already through that price, or the venue answers that the order would trigger at once (Binance -2021, Bybit and OKX trigger-direction errors, Kraken per 6.D), B1 sends a reduce-only close as for trigger (c) instead. Forms: Binance algo STOP_MARKET closePosition=true with workingType MARK_PRICE and priceProtect false, and on a definitive -4137 or -4138 the P5 C-22 fallback reduceOnly=true with quantity = abs(positionAmt); if its closePosition placement gets the U8 uniqueness error, B1 sends one read: whole cover at or tighter than S*_pos means B1 stands down (a stand-down is not a firing: no URGENT e-mail, no S1), otherwise it places the quantity form; B1 never resends the same form. Bybit VALID_STOP form (a) with qty = the uncovered quantity; OKX a conditional algo with reduceOnly, slOrdPx -1, slTriggerPxType mark and sz = the uncovered contracts (closeFraction 1 only when CLOSEFRACTION_RULE is VERIFIED, MV :1556); Kraken as the 6.D B1 row (stp, reduceOnly, triggerSignal mark, no limit; the collar ioc when the mark is through). For trigger (c): a reduce-only close of the whole open quantity, even when stops at looser prices exist. Overlapping reduce-only stops are harmless (P5 N5).
+- **B2 FLATTEN.** Trigger: our positions still remain 120 s after a drawdown or total latch. Action: reduce-only closes, largest notional first, role gfl, repeated every 5 s until flat: first the band-edge reduce-only IOC (Bybit and OKX as in MV18), then a reduce-only MARKET from the second attempt (KRAKEN: every attempt is the 6.D B2 ioc, re-priced from a fresh mark; Kraken's mkt is a 1%-protected IOC, DOC send-order, so it would reach less far); never for more than the position quantity (QR-23).
+- **B3 FUNDING_GUARD** (QR-02). At T_f − 300 s (T_f − 120 s for funding intervals of 1 h or less; KRAKEN, CONTINUOUS_HOURLY, also at each hourly publication and on every guard margin-view refresh while a Kraken position is open, 6.D B3), with A_v,price = A_v without its funding terms: if A_v,price + Σ F_next of our positions paying at T_f > min(D_v, H_v), or the summed form exceeds T, sbox trims (QR2-07). Σ F_next uses φ_s of the Notation evaluated at that moment from sbox's own funding view (QR2-01). min(D_v, H_v) is computed at the higher of the steps in force and the steps in force just before v's last reset, while any position that was open at that reset is still open (QR2-05). Action: for each paying position, largest F_next first, trim by the smallest quantity, rounded up to the step (and at least the venue minimum, or the whole position if that is smaller), that restores the fit, with the trim's own taker fee and a × mark × dq deducted from E_v in the fit; close the position whole only when no trim of it restores the fit, then continue with the next. Band-edge IOC as in B2 (KRAKEN: the 6.D B2 ioc), role gfd.
+- **B4 LIQ_BUFFER** (QR-08; it replaces PF1's "core is asked to reduce"). Trigger: two sbox reads at least 10 s apart in which the venue's own liquidation price (KRAKEN: liquidation_threshold from sbox's own open_positions feed, 6.D B4) lies less than B × abs(entry − S*_pos) beyond S*_pos (QR2-07). It never fires when S*_pos is at or beyond the entry. Action: adds on the symbol are blocked; sbox places a VALID_STOP (role gps) at S', where abs(entry − S') = abs(entry − LP_venue) / (B + 1), rounded to the tick toward the entry, only when S' is tighter than S*_pos; if the mark is already through S', a reduce-only close as in B1. It never adds margin and never changes leverage (Binance -4161; P5 D6; add-margin is refused by name).
 - Listen after protect at every start (4.4 rule 5).
 - Foreign positions (his own app trades) are never touched (P5 N11). Recon adopts gps, gfl and gfd orders as GUARD_BACKSTOP, never as a D14 durability violation (P5 E3 in 6.B).
-- Every firing sends an URGENT e-mail and counts as a safety failure of the active release (S1).
+- **Attribution** (QR2-07, PC2-23). Every firing sends an URGENT e-mail. sbox decides from its own journal whether the active release caused it:
+  - B1 (a) is S1 only when, within the 10 s, core sent no VALID_STOP request for the uncovered quantity, or sbox refused that request categorically. When core's stop was sent and the venue rejected it, or answered with a transport, busy or rate error, the firing is MARKET_BACKSTOP;
+  - B1 (b) is S1 only when the CANCELED, EXPIRED or REJECTED report follows a request core sent on that stop. "Triggered but not filled" (Kraken's 1%-protected IOC included) is MARKET_BACKSTOP;
+  - B1 (c), the mark through S*_pos while whole VALID_STOP cover existed, is MARKET_BACKSTOP;
+  - B2 is S1 only when core sent no reduce-only close for the remaining quantity within the 120 s;
+  - B3 is never S1: it is the designed handler of every funding print after the first;
+  - B4 is S1 only when the venue's leverage or margin mode for the position differs from what sbox signed. Otherwise (the leverage G7 admitted, under the bracket sha G7 cited) it is GUARD_MODEL_DRIFT: an URGENT safe-box fix candidate (4.13 card rule), never S1 of core;
+  - a liquidation of a position that had whole VALID_STOP cover at S*_pos and passed the B4 check at the last read is MARKET_BACKSTOP; the HUMAN-only stop of P4 AMENDMENT 4 is unchanged;
+  - MARKET_BACKSTOP and GUARD_MODEL_DRIFT appear in the digest; more than 3 of one kind on one venue within 7 days under one release open a T1 detector ticket. They are never SUSPECT, S1 or GUARD_DISAGREE.
 
 **Fail closed:**
 
 | Condition | Effect |
 |---|---|
 | Vault locked or key missing | nothing is signed (KEY_MISSING) |
-| Clock offset unknown for venue v (no usable sample: from sbox start until v's first time probe answers, or after the estimator drops its samples on a detected wall-clock step) | nothing is signed on v, because no timestamp v would accept can be made. sbox probes v's keyless time endpoint at once. A risk-reducing request that arrives meanwhile is held (journal state WAITING_CLOCK) for at most 2,000 ms and signed as soon as one sample makes the estimate usable. Past 2,000 ms it, and any risk-increasing request, is answered NOT_READY(CLOCK): NOT_SENT and retryable, never a GUARD refusal (QR-05). The L9 supervisor clock gate already holds every service until the wall clock is stable after a boot |
+| Clock offset unknown for venue v (no usable sample: from sbox start until v's first time probe answers, or after the estimator drops its samples on a detected wall-clock step) | nothing is signed on v, because no timestamp v would accept can be made. sbox probes v's keyless time endpoint at once. A risk-reducing request that arrives meanwhile is held (journal state WAITING_CLOCK) for at most 2,000 ms and signed as soon as one sample makes the estimate usable. Past 2,000 ms it, and any risk-increasing request, is answered NOT_READY(CLOCK): NOT_SENT and retryable, never a GUARD refusal (QR-05). The L9 supervisor clock gate already holds every service until the wall clock is stable after a boot. KRAKEN is the exception (PC2-06 (g); 6.D Clock), because its signature carries no timestamp and its Nonce is optional and only increasing (DOC exchange_guides_futures_rest: "Nonce is not required"). With no usable Kraken offset (no sample yet, the newest older than KRAKEN_CLOCK_MAX_AGE_S, or its uncertainty above KRAKEN_CLOCK_MAX_UNCERTAINTY_MS), sbox signs at once, with no WAITING_CLOCK hold and with nonce = max(hwm + 1, host now ms): every signed read (gate.read, the guard's own reads, v3/check), the private-WS challenge, every RISK_REDUCING write, gate.replace_stop and B1-B4. Kraken RISK_INCREASING and SETTING writes (KR-W4, KR-W5) are answered NOT_READY(CLOCK): NOT_SENT and retryable, never a GUARD refusal. Kraken's probe is sbox's keyless GET tickers/PF_USDTUSD, at most one every 10 s, and none during the 600 s after a Cloudflare 429, 1015 or 403 on the relay IP |
 | View of venue v stale or UNRESTORED | risk-increasing on v refused; the other venues use GV-0; reducing signed |
 | Journal unwritable | risk-increasing refused; reducing signed |
 | attest.sock down | no new authority; registered authorities live until valid_until |
@@ -712,7 +722,7 @@ The authoritative list lives in trader_safebox/data/allowlist. Core's tables are
 - PUT /fapi/v1/order (an amend of an entry is re-checked; an amend of a stop is judged by the order as it will stand).
 - POST /fapi/v1/algoOrder: algoType CONDITIONAL; types STOP_MARKET, TAKE_PROFIT_MARKET, STOP, TAKE_PROFIT or TRAILING_STOP_MARKET; closePosition=true or reduceOnly=true ONLY. Types STOP, STOP_MARKET and TRAILING_STOP_MARKET require workingType=MARK_PRICE, and priceProtect absent or false. TAKE_PROFIT types are not pinned. Only STOP_MARKET can be a VALID_STOP.
 - DELETE /fapi/v1/algoOrder (by clientAlgoId).
-- POST /fapi/v1/leverage (1..50).
+- POST /fapi/v1/leverage (1..50; SETTING, flat-only, G15).
 - POST /fapi/v1/marginType (ISOLATED only).
 - POST and PUT /fapi/v1/listenKey (sbox's own user stream only).
 - Signed reads: GET only, by prefix /fapi/v1, v2, v3 and /dapi/v1, v2 (the P5 4.5 list). On api.binance.com only GET /sapi/v1/account/apiRestrictions, the only /sapi row.
@@ -726,7 +736,7 @@ The authoritative list lives in trader_safebox/data/allowlist. Core's tables are
   - a triggerPrice implies reduceOnly; a triggerPrice on the stop-loss side requires triggerBy=MarkPrice;
   - any stopLoss requires slTriggerBy=MarkPrice and must be at or tighter than the declared stop.
 - POST /v5/order/amend and /v5/order/cancel (by orderLinkId).
-- POST /v5/position/set-leverage (buy = sell, at most 50).
+- POST /v5/position/set-leverage (buy = sell, at most 50; SETTING, flat-only, G15).
 - POST /v5/position/trading-stop: stopLoss requires slTriggerBy=MarkPrice and must be at or tighter than S*_pos; trailingStop is allowed but never counts as cover; a "0" value is a cancel (4.5).
 - POST /v5/position/switch-mode (mode 0) and POST /v5/account/set-margin-mode (ISOLATED_MARGIN), both only while flat.
 - Signed reads: GET only, by prefix /v5/order, /v5/position, /v5/execution, /v5/account and /v5/market, plus GET /v5/user/query-api. (Write paths such as POST /v5/order/create sit under a read prefix, which is why the method rule matters, ATK-02.)
@@ -742,17 +752,17 @@ The authoritative list lives in trader_safebox/data/allowlist. Core's tables are
 - POST /api/v5/trade/amend-order (newSlTriggerPx or newSlOrdPx "0" is a cancel) and /api/v5/trade/cancel-order.
 - POST /api/v5/trade/order-algo: conditional, oco or move_order_stop, with reduceOnly ONLY. conditional and oco require slTriggerPxType=mark; move_order_stop is allowed but never counts as cover.
 - POST /api/v5/trade/cancel-algos.
-- POST /api/v5/account/set-leverage: mgnMode isolated, at most 50.
+- POST /api/v5/account/set-leverage: mgnMode isolated, at most 50; SETTING, flat-only, G15.
 - POST /api/v5/account/set-position-mode (net_mode) and /api/v5/account/set-isolated-mode, both only while flat.
 - Signed reads: GET only, by prefix /api/v5/account, /api/v5/trade, /api/v5/public and /api/v5/market. (POST set-leverage, position/margin-balance, set-account-level and move-positions sit under /api/v5/account; only the exact WRITE rows above are writable.)
 - WebSockets private and business: relay only. The only outbound frames are login, subscribe and ping, all sent by sbox.
 
-**Kraken Derivatives** (futures.kraken.com/derivatives/api/v3), per kr-design (.cache/kr-design/PLAN.md: rows KR-W1, KR-W2, the read rule and the B1 row):
-- WRITE rows: sendorder, editorder, cancelorder and the leverage preference (at most 50, maxLeverage present, so the contract's margin mode is isolated).
+**Kraken Derivatives** (futures.kraken.com:443): the rows of 6.D KRAKEN ROWS: write rows KR-W1..KR-W5, the replace_stop row RS-KR, the signed-read rule, the refused list and the B1-B4 forms. In short (6.D wins on any difference):
+- Signed reads (QR2-11, PC2-06 (a)): GET only, free under /derivatives/api/v3 and /api/history/v3; exact READ rows POST /derivatives/api/v3/orders/status (cliOrdId or orderId, closed schema) and GET /api/auth/v1/api-keys/v3/check; every other /api/auth/v1 path (v3/create included) is refused by name with every method. Any other method under a read prefix (DELETE included, for example /derivatives/api/v3/rfq-assignment/max-leverage) is a write and needs an exact row. The signed path of the /api/history/v3 and /api/auth/v1 rows uses KRAKEN_HISTORY_PATH_FORM and KRAKEN_AUTH_PATH_FORM (FULL or SHORT, U-KR-2, safe-box constants).
 - stp and take_profit require triggerSignal=mark; trailing_stop requires triggerSignal=mark and never counts as cover; only an stp without limitPrice or limitPriceOffset* can be a VALID_STOP.
-- Signed reads: free for GET under /derivatives/api/v3 (every write there is POST or PUT), plus one exact READ row: POST orders/status with cliOrdId or orderId only, closed schema.
-- E_v is portfolioValue including unrealizedFunding; the PnL currency preference must be USD; f_v stays the 0.0006 ceiling (the futures fee-schedule endpoints are deprecated from 2026-06-22) (QR-22).
-- Until kr-design pins them (U10), every Kraken WRITE is refused (fail closed).
+- The leverage preference KR-W4 (maxLeverage present, so the contract's margin mode is isolated) and the PnL preference KR-W5 (USD, one symbol) are SETTING, flat-only.
+- f_v(KRAKEN) = F_V 0.0010 from the constants block of allowlist/kraken.json (6.D; kr-design [J], KRC-14, QR-09), equal to core's venue.kraken.fee_max_taker_bps 10, twice the published 5.0 bps base taker; the fee-schedule endpoints are deprecated from 2026-06-22, so no endpoint read sets it (QR-22, corrected by ATK2-02). E_kr = min(collateralValue, marginEquity) (4.5 Notation); portfolioValue is display only.
+- Until KR15 builds 6.D, every Kraken WRITE is refused (fail closed).
 
 **Refused by name, everywhere.** This check runs before the allow rows and is pinned by a frozen INVARIANT test:
 - batch orders (create, amend, cancel);
@@ -765,19 +775,20 @@ The authoritative list lives in trader_safebox/data/allowlist. Core's tables are
 - every path containing withdraw, transfer, convert, sub-account, asset, lending, earn, loan, copytrading, tradingBot or sprd;
 - Bybit /v5/user/* writes (update-api can change key permissions, DOC);
 - OKX /api/v5/asset/*, /users/*, /finance/* and close-position;
-- Kraken POST /derivatives/api/v3/withdrawal (DOC).
+- Kraken POST /derivatives/api/v3/withdrawal (DOC) and the rest of 6.D's refused list; every /api/auth/v1 path except GET api-keys/v3/check; every api.kraken.com path.
 
 **Rule on the sets.** Writes are EXACT rows of kind WRITE. Signed reads are GET only and free under their prefixes, so a new feature read never needs his approval. A non-GET read is an EXACT row of kind READ with a closed parameter schema. gate.read never builds a WRITE row. A new write row or a new non-GET read row is a safe-box change, made together with its PIN file in one SAFE_BOX bundle (4.9). A new host under a venue's pinned registrable domain set (binance.com; bybit.com, bytick.com; okx.com; kraken.com) is SAFE_BOX plus NEEDS_ROUTER_ACT; any other host is LOCKED.
 
 ### 4.7 Brain authority, attested
 
 **attestd** (ATK-06, PLAT-01). Decision CLIs are run and hashed by safe-box code, never by the bot-written runner.
-- In trader-brain, attestd (uid 1120, package trader_safebox/attestd, SAFE_BOX class) is started by the image supervisor from the active safe-box release's files in link/sbrel. Before starting it, the supervisor reads them with SF-1 and verifies them against MANIFEST and their signed statement, using the approval public key pinned in the image, and refuses a statement seq lower than the last one accepted (no downgrade).
+- In trader-brain, attestd (uid 1120, package trader_safebox/attestd, SAFE_BOX class) is started by the image supervisor from the active safe-box release's files in link/sbrel. Before starting it, the supervisor reads them with SF-1 and verifies them against MANIFEST and their signed statement, using the approval public key pinned at first use (4.8 trust pins; the key is made inside the vault, so no image can carry it, PC2-09), and refuses a statement seq lower than the last one accepted (no downgrade).
 - No bot-written code ever runs as ai-<id>. Runners (brn-<id>, 1131-1139) never spawn a decision CLI. A runner sends call.run {call_id, episode_id, kind, role, model, body} to attestd on /run/brain/attestd.sock (local to trader-brain). Only peers 1131-1139 are accepted, and the provider is fixed by the peer uid.
 - attestd then:
   - fetches the charter core from sbox (charter.get on attest.sock);
-  - writes <run>/in/system.txt = the charter core + core's role card, and the prompt, into a run dir owned root:ai-<id>, mode 0750, files 0640, which neither the runner nor the CLI can write;
-  - builds the invocation from the SAFE_BOX launch profile trader_safebox/attestd/data/deciders.toml (moved out of trader_domain.brain_specs, which keeps a pinned SUBSET copy): the prompt on stdin for claude and codex, in argv for agy, grok, copilot and kimi; it applies the per-provider settings templates (the agy settings.json) itself;
+  - writes <run>/in/system.txt = the charter core + core's role card, and the prompt, into <run>/in, owned root:ai-<id>, mode 0750, files 0640, which neither the runner nor the CLI can write; <run>/tmp and <run>/cwd are ai-<id> 0700 (TMPDIR and grok's --cwd); Codex runs without -o (PC2-19);
+  - enforces the limits that the runner's CallSpawner and SlotPool held before, now from deciders.toml (PC2-19): max_concurrent 3 host-wide and 1 per provider, rss_cap_mib 1536 per process group (the root helper polls RSS and kills the group), the outer timeout and the 4 MiB / 64 KiB output caps; a call.run beyond them is refused;
+  - builds the invocation from the SAFE_BOX launch profile trader_safebox/attestd/data/deciders.toml (moved out of trader_domain.brain_specs, which keeps a pinned SUBSET copy): the prompt on stdin for claude and codex, in argv for agy, grok, copilot and kimi (or by stdin or a file wherever SI19's probe shows the pinned CLI supports it); it applies the per-provider settings templates (the agy settings.json) itself. One argv string is limited to 131,072 bytes (MAX_ARG_STRLEN, E33), so for an argv provider attestd refuses PROMPT_TOO_LARGE before spawn when the UTF-8 byte length of the whole argv prompt (system block + user text, after templating) is at least 131,072 − 4,096, never SPAWN_FAILED and never a truncation (PC2-14);
   - asks the image supervisor's root helper to exec the pinned binary by absolute path after a tree-digest check, as ai-<id>, with the setpriv/prlimit wrapper. The helper passes the stdin, stdout and stderr pipe ends (or the PTY master) to attestd by SCM_RIGHTS;
   - reads the answer ONLY from its own pipe (Codex: the final message from the --json events, never the -o file);
   - computes charter_core_sha256, system_sha256, prompt_sha256 and answer_sha256 over the exact bytes it wrote and read, sends the attest frame, and only then returns the answer to the runner.
@@ -803,8 +814,8 @@ Armings are registered when they are made, so a fire costs one dictionary lookup
 ### 4.8 The trusted surface: the safe-box page and his acts
 
 **sbweb.**
-- A stdlib http.server with ssl, running as uid 1012, on 172.31.2.2:844. The root supervisor binds the port and passes it as an fd.
-- TLS leaf from a NEW private CA that sbox generates at SI9 with nameConstraints (critical): permitted iPAddress 172.31.0.0/16 and 10.77.0.0/24, plus the static name if Q25 is answered yes; no other names (ATK-20). The portal leaf is re-issued from it. He installs the new root on his phone and laptop and removes the old one (one wizard step). The old CA key files in trader-vps are shredded and excluded from .tbk1 (C-SB21).
+- A stdlib asyncio TLS server, running as uid 1012, on 172.31.2.2:844. The root supervisor binds the port and passes it as fd 4: asyncio.start_server(sock=fd4, ssl=ctx, ssl_handshake_timeout=5) (PC2-05). It is neither ThreadingHTTPServer nor a wrapped listening socket, because both do the TLS handshake in the accept loop, where one silent connect stalls every request. Rules: at most 16 connections; a request head must arrive within 5 s; an idle keep-alive connection closes after 10 s; when 16 are open the oldest idle connection is closed to admit the new one, so a fresh press is never refused because of idle sockets; web.sock calls are async and carry request ids (4.4 framing); key.check, key.selftest and the GO LIVE package run as sbox jobs that the page polls, so STOP LIVE, STOP per venue and freeze SI never wait behind them. Threads, where any are used, start with threading.stack_size(1 MiB) (MX-2).
+- TLS leaf from a NEW private CA that sbox generates at SI9 with nameConstraints (critical): permitted iPAddress 172.31.0.0/16 and 10.77.0.0/24, plus the static name if Q25 is answered yes; no other names (ATK-20). The CA root is valid for 20 years, so he installs it only once. The portal leaf is issued from it through tls.portal_leaf (4.4; PC2-08): the trader-vps supervisor makes a fresh P-256 key and CSR 30 days before expiry (the key never leaves trader-vps), calls the verb, swaps key and leaf atomically and reloads the portal. sbox issues and renews sbweb's own leaf itself (SAN exactly IP:172.31.2.2, the same profile, 365 days), renews it when 30 days are left and restarts sbweb on its root-passed fd 4; it sends an URGENT e-mail if either leaf is not renewed by notAfter − 21 days. He installs the new root on his phone and laptop and removes the old one (one wizard step). The old CA key files in trader-vps are shredded and excluded from .tbk1 (C-SB21).
 - Frozen static assets: plain Arabic HTML, no framework, the light console style of LX AMENDMENT 2. Where the mockup SafeBox.dc.html shows AI prose on an approval card ("التوصية: موافق", the green "لا يوسّع أي صلاحية للبوت" banner, reviewer notes, an AI summary), SI8 does NOT follow it (ATK-08; 4.13).
 - It forwards structured requests to sbox only over /run/sbox-local/web.sock (4.4). sbweb never opens any path under /run/trader-sbox (a static test checks that no file under trader_safebox/approve/ names it).
 - Every page shows his anti-phishing phrase at the top. It is rendered server-side, only after the device cookie verifies, and never before pairing.
@@ -836,7 +847,8 @@ Nothing changes on GET, so link previews cannot act.
 **Approvals carry no code by e-mail** (row :180, ATK-13). Approval happens only on the paired page, which shows the approval_id and the first 8 hex characters of sha256(canonical content). The e-mail shows the same non-secret fingerprint for comparison. Each item is single use and stays approvable until its expiry (4.17), recorded on the server side.
 
 **What he can do there:**
-- Edit and Save his numbers: ceilings, liquidity limits, slippage caps, the backstop switch, SI policy limits, the reference capital and the e-mail recipient. The behaviour is row :170's: old and new values, one confirmation, applies at once in both directions, receipt e-mail. A Save rebinds the LIVE consent to the new ceiling-set hash in the same transaction, so it never needs a new GO LIVE press (CA-05, 6.B). A recipient change first sends a test mail to the new address, and the receipt then goes to both the old and the new address; a "send test" button reruns the row :180 test (CA-04). The portal page shows the numbers and links here.
+- Every section below renders from the web.sock verb view {section} (4.4; PC2-04).
+- Edit and Save his numbers: ceilings, liquidity limits, slippage caps, the backstop switch, the gap-budget switch (G9g, ON by default), SI policy limits, the reference capital and the e-mail recipient. The behaviour is row :170's: old and new values, one confirmation, applies at once in both directions, receipt e-mail. A Save rebinds the LIVE consent to the new ceiling-set hash in the same transaction, so it never needs a new GO LIVE press (CA-05, 6.B). A recipient change first sends a test mail to the new address, and the receipt then goes to both the old and the new address; a "send test" button reruns the row :180 test (CA-04). The portal page shows the numbers and links here.
 - Approve or reject a charter core-rule change (row :170).
 - GO LIVE, with one press. sbox computes the package from its own reads (CA-28): the exchange per venue; the masked account; the balance; risk per trade, maximum exposure and leverage as his ceilings and the current guard steps; the daily loss ceiling and step; the withdrawal permission. Core's recon state is shown as a labelled core fact, and the press is accepted only while core reports recon MATCH. The press also records, without displaying it, the active safe-box release sha256 as his approved baseline (ADV-12). After a STOP LIVE, GO LIVE is also what clears HALT and re-mints the lva_ (CA-01).
 - START a venue, or ALL. START clears his venue STOP and a human-only stop on that venue (a liquidation, a withdrawal or transfer permission seen ON once it reads OFF again, ENGINE_FAULT, an unresolved reconciliation, a key or account change). No START is needed after a first key connect or after GO LIVE (CA-02). START after the total-loss stop shows the current R and equity and requires him to Save a new reference capital, or to deposit until T > 0; the button stays disabled while T ≤ 0 (CA-30). If a release is staged (4.16), the START screen names it and his START activates it.
@@ -847,17 +859,22 @@ Nothing changes on GET, so link previews cannot act.
 - Unfreeze SI (a HUMAN_FREEZE, or an AUTO_FREEZE that escalated, 4.16).
 - Activate a non-parent release (typed).
 - Manage paired devices.
-- Always available, with one confirmation: STOP LIVE, STOP per venue, roll back to the parent release (program releases only), freeze SI.
+- Always available, with one confirmation: STOP LIVE, STOP per venue and ALL, shown next to the START buttons (readme :161), roll back to the parent release (program releases only), freeze SI. They are the web.sock verbs halt, venue.stop, release.rollback_parent and si.freeze (4.4).
 
 **All his touchpoints** (ADV-13). The page shows this table with each item's next expected date:
 
 | Kind | Act | When |
 |---|---|---|
-| Once | Router visit 1 (SI9): import the image and paste sbox.rsc, checked with /console/inspect. It holds the container, bridge, firewall and mounts, the vault env move, the relay rule change, the phone peer's client-allowed-address, the WireGuard forward line, the restart policy and healthcheck, and the start-trader.rsc edit | before GO LIVE |
+| Once | The brain P0 probe (BR-O1), if not run earlier: it picks PA-1, PA-2 or PA-3 and is a precondition of the SI9 and SI14 kits (its own router visit only if it was not done before) | before visit 1 |
+| Once | Decide Q25 (the page address): the CA's name constraints are fixed when it is generated at SI9 | before visit 1 |
+| Once | Router visit 1 (SI9): import the image, then paste sbox.rsc block by block in its numbered order V0-V8 (PC2-10), each checked with /console/inspect: read-only prints; stop brain and vps; move the vault key (no value printed); create the safe box with its private data mount and a one-time read-only mount of the old vault, and import the old vault (`trader-vault import-legacy`, prints only key ids); `trader-safebox init`; re-create trader-vps and trader-brain from the new image with their new mounts; check that no key is left (`trader-vps-check-nokey`). The block also holds the bridge, firewall, the relay rule change (the /16 local rule first), the phone peer's client-allowed-address, the WireGuard forward line, the restart policy and healthcheck, the interim start-script edits, and the /container/config check | before GO LIVE |
+| Once | At the same terminal: `trader-safebox mail set` (sender, recipient, app password; then the row :180 test mail) | visit 1 |
+| Once | After the SI9 acceptance (recon MATCH through the gate): `/container/shell trader-vps` then `trader-vps-retire-vault` | visit 1 or later |
 | Once | On the phone, in the WireGuard app, add 172.31.2.2/32 to the trader tunnel's Allowed IPs. No key is shown. (One QR scan instead, if he lets RS8 re-create the peer) | same day |
 | Once | Install the new safe-box root certificate on the phone and the laptop; remove the old one | same day |
 | Once | Pair the phone: press "اقتران هذا الجهاز", approve at /container/shell trader-sbox, set the phrase | same day |
-| Once | Router visit 2 (SI14): paste workshop.rsc, in the same visit as the FN30 image 0.3.0 import he does anyway | later |
+| Once | Router visit 2 (SI14): paste workshop.rsc (with the workshop's private data and home mounts), in the same visit as the FN30 image 0.3.0 import he does anyway | later |
+| Once | Add the laptop's SSH public key for the workshop signin account (tcp/22 from 192.168.0.100 only) | visit 2 |
 | Once | Sign in to at least one coding CLI, from the laptop (`ssh signin@172.31.3.2 <vendor>`) | after SI14 |
 | Once | GO LIVE: one press, which also binds the safe-box baseline | GO LIVE |
 | Recurring | Safe-box approvals: at most 1 normal and 1 urgent pending; at most 2 normal and 2 urgent a month | — |
@@ -865,7 +882,8 @@ Nothing changes on GET, so link previews cannot act.
 | Recurring | Image imports for IMAGE-class changes: at most 1 a month, batched by the lead | — |
 | Recurring | NEEDS_ROUTER_ACT blocks: batched, at most 1 e-mail a month, except a host that restores a lost exchange or SMTP path | — |
 | Recurring | Phone re-pairing: once per 180 days, from a paired device | — |
-| Recurring | AI CLI re-sign-ins when a vendor expires a login (brain and workshop in the same visit) | when e-mailed |
+| Recurring | AI CLI re-sign-ins when a vendor expires a login: a brain CLI from the phone through the portal; a workshop CLI only by ssh from the laptop at home (two separate acts, PC2-25) | when e-mailed |
+| Event | A HALT e-mail he did not cause (source core or portal): press GO LIVE on the safe-box page (PC2-22) | rare |
 | Event | The human-only stops of readme :179 and M4: his STOP LIVE (then GO LIVE again), the 40% total-loss stop, a liquidation, withdrawals turned on, ENGINE_FAULT, an unresolved reconciliation, a key or account change | when e-mailed |
 | Event | An SI freeze that escalated (4.16) | expected 0 a month |
 | Event | A laptop bundle without an SI-CERT (Q17); a LOCKED change (a new decision in chat) | rare |
@@ -878,7 +896,15 @@ Nothing changes on GET, so link previews cannot act.
   - Do not shortcut this with a dst-nat from 172.31.0.2:844: cookies are not isolated by port (RFC 6265 section 8.5), so the bot-changeable portal on 172.31.0.2:8443 would receive the safe-box device cookie.
 - The SI28 approve and reject legs are run by the lead (SI28), and the sbgk and bench keys are pinned by image code (below); neither needs him.
 
-**Trust pins** (ADV-12). The sbgk and bench public keys are pinned by image code with no act of his. The trader-sbox supervisor pins sbgk's key at sbox's first start and the bench key at the workshop's first start, both before any coder job: sbgk refuses every SI-CERT, and sictl starts no coder, until both pins exist. The pins live in sbox-private /data/sb/trust/pins.json (root 0400); a read-only copy of sbgk's key goes to si-release for deploy. A later different key is refused, SI freezes and he gets an e-mail. Re-pinning is done only by the lead's root wrapper `trader-safebox trust-repin`, in the same session as the image import that changed the key.
+**Trust pins** (ADV-12). The sbgk and bench public keys, and under PA-2 every peer key of 4.4, are pinned by image code with no act of his. The trader-sbox supervisor pins sbgk's key at sbox's first start and the bench key at the workshop's first start, both before any coder job: sbgk refuses every SI-CERT, and sictl starts no coder, until both pins exist. The pins live in sbox-private /data/sb/trust/pins.json (root 0400, on the private data mount, SF-P); a read-only copy of sbgk's key goes to si-release for deploy. A later different key is refused, SI freezes and he gets an e-mail. Re-pinning is done only by the lead's root wrapper `trader-safebox trust-repin`, in the same session as the image import that changed the key.
+
+**Approval-key pins** (PC2-09). The approval key is made inside the vault (SI4), so no image can carry it.
+- The trader-sbox root supervisor writes approval_pub.pem and its sha256 fingerprint with every step-8 export (4.13); the first export is the one after sbox's first confirmed start at SI9.
+- The trader-brain, trader-workshop and trader-vps root supervisors (image code) each read that file with SF-1, only from a read-only mount that only trader-sbox can write (link/sbrel, sb-active, si-release). At the first valid self-consistent statement each pins the key in a root-only 0400 file on its private data mount (/data/brain/trust/approval.pin, /data/si/trust/approval.pin, /data/state/trust/approval.pin), before attestd, any bench job or sictl's PEER_PINS check starts. Until the pin exists they stay down (fail closed).
+- Closing the first-use window: attestd's attest.sock hello and every bench verdict carry the pinned fingerprint; sbox refuses attest.sock and sbgk refuses a verdict whose fingerprint differs from the vault's approval key, with a SECURITY_EVENT and an SI freeze.
+- A later statement under any other key is refused, freezes SI and e-mails him.
+- Re-pinning (only after a new vault, never after a restore, which keeps the key) is done only by the lead's root wrappers `/container/shell trader-brain` `trader-brain trust-repin` and `/container/shell trader-workshop` `trader-ws trust-repin` (and the trader-vps twin); each shows the fingerprint that sbox's root.sock reports and asks the lead to type it.
+- Fresh rehearsal and emulated containers pin their own throwaway key, so SI28-F and the gate (c) legs work with the production image.
 
 **His involvement budget.** The pipeline is held to these limits, and the page shows them:
 - safe-box approvals: at most 2 normal and 2 urgent a month; at most 1 normal and 1 urgent pending;
@@ -1014,13 +1040,12 @@ Then the bench (never the coder):
 
 **F7 REVIEW** (4.14).
 - sictl asks core for a CODE_REVIEW call to a provider whose MODEL vendor differs from the author's. The local model never reviews. The call runs through attestd (4.7).
-- The input:
-  - the proposal;
-  - the diff, fenced (at most 1,500 changed lines; a larger change is split);
-  - the cumulative diff of the touched files since the last human baseline;
-  - the deterministic diff facts;
-  - the test and mutation results, the class and the flags;
-  - the fixed adversarial checklist.
+- The input, budgeted in UTF-8 bytes inside brain B2's 96 KiB user_text cap (PROMPT_TOO_LARGE before spawn) (PC2-14):
+  - the proposal, the deterministic diff facts, the class and the flags, the template and the fixed adversarial checklist: at most 16 KiB together;
+  - the diff, fenced: at most 56 KiB;
+  - the test and mutation results: at most 8 KiB;
+  - the cumulative section since the last human baseline: at most 16 KiB (per-file hunk headers and changed-line counts; the full cumulative diff only for the files that fit).
+  - If it still does not fit, sictl (or sbgk for a SAFE_BOX bundle) SPLITS the change, or asks for a new human baseline of those files, before the call. The input is never truncated: sbgk's prompt_sha256 check forbids any downstream trimming. This byte budget replaces the old "1,500 changed lines" rule.
 - For a SAFE_BOX bundle, sbgk builds the review input itself from the staged bundle diff and a frozen template (ATK-08). A CODE_REVIEW attestation whose prompt_sha256 differs from sbgk's hash counts as "غير موثّق" and opens no approval.
 - The output is strict JSON: verdict APPROVE or REJECT; findings with file, line, severity and category; static_hits_cleared, each with a reason.
 - Any HIGH finding, any uncleared flag or a parse error means REJECT.
@@ -1222,7 +1247,7 @@ Each starts from a core.db snapshot (VACUUM INTO). Each uses PaperVenue (P5 E15)
   - the DRILL SET passed (or N real lifecycles completed), each with an exchange stop verified within protect.verify_deadline_ms;
   - at least 1 h on the new release;
   - the counters for the change's kind: RISK_LOGIC at least 50 decisions, live or replayed in the same window; RECON at least 12 live recon passes of any kind, at least 1 of them a periodic FULL; EXEC_QUALITY and PROTECTION as above;
-  - zero categorical refusals (classified by the snapshot rule, 4.5), zero backstop firings and zero HUMAN-only trips;
+  - zero categorical refusals (classified by the snapshot rule, 4.5), zero release-attributable backstop firings (4.5 attribution) and zero HUMAN-only trips. A MARKET_BACKSTOP neither fails PASS nor counts toward the kind counters; a HUMAN-only trip from a MARKET_BACKSTOP liquidation ends the canary as VOID_MARKET: re-queued, not failed, not quarantined, not counted against the 48 h cadence (QR2-07);
   - a venue 4xx rate of at most 2%;
   - a healthy core heartbeat.
 - Real positions after PASS: the exit of a real canary position is not required for PASS. Positions opened under G16 keep the canary cap on adds until they close; their exits are covered by S1 and the 7-day watch, and strategy-specific exit code by the shadow EXERCISE rule.
@@ -1236,11 +1261,11 @@ Each starts from a core.db snapshot (VACUUM INTO). Each uses PaperVenue (P5 E15)
 | H1 | an activation gate G1-G8 fails | trader-release |
 | H2 | an unexpected exit of a changed service in its watch window (one is enough) | trader-release |
 | H3 | a crash loop (3 in 10 min); a stale core.alive | trader-release |
-| S1 | a categorical guard refusal (by the snapshot rule); a backstop firing; an unprotected position for more than 10 s, confirmed by a fresh signed read of open conditional orders taken after the 10 s mark and not while a stop write's outcome is UNKNOWN or a reduce-only close is in flight; a liquidation; a difference between sbox's view and core's recon report; more than 20 GUARD.RATE refusals of core on one venue within 60 s; SBOX_UNSTABLE | sbox |
+| S1 | a categorical guard refusal (by the snapshot rule); a release-attributable backstop firing (4.5 attribution); an unprotected position for more than 10 s, confirmed by a fresh signed read of open conditional orders taken after the 10 s mark and not while a stop write's outcome is UNKNOWN or a reduce-only close is in flight, nor after whole VALID_STOP cover triggered; a liquidation other than MARKET_BACKSTOP; a difference between sbox's view and core's recon report; more than 20 GUARD.RATE refusals of core on one venue within 60 s; a HALT from core or the portal inside the watch window of a release that changed the halt path (PC2-22); SBOX_UNSTABLE. Published as release_suspect (C30) | sbox |
 | S2 | CALC_FAILURE, ENGINE_FAULT, D2 unexplained or D14 DURABILITY_VIOLATION (never for GUARD_BACKSTOP orders); 3 or more UNKNOWN in 1 h; recon not clean 10 min after activation | sictl reading core status; sbox for D2 |
 | P1 | loop lag p99 above max(1.5x baseline, 50 ms) for 15 min | sictl |
 | P2 | fire-to-wire p99 above 1.25x baseline over at least 200 fires | sictl |
-| P3 | RSS above 1.3x baseline, or memory.events high growing | sictl |
+| P3 | RSS or UM (4.1 MX-2) above 1.3x baseline; or UM above 85% of memory-high for 5 min; or memory.pressure full avg60 above 1%; or an oom or oom_kill count in the watch window. memory.events 'high' alone never fires (PC2-03) | sictl |
 | P4 | CPU above 1.5x baseline for 30 min | sictl |
 | P5 | REST weight above 1.3x baseline for 15 min, or any 418 or 429 | sictl |
 | P6 | WebSocket reconnects above 3x baseline | sictl |
@@ -1265,7 +1290,7 @@ Each starts from a core.db snapshot (VACUUM INTO). Each uses PaperVenue (P5 E15)
 - sbgk always grants rollback.token for the parent, so a one-tap rollback needs no review. A rollback is never blocked by a latch, a stop, HALT or a freeze.
 
 **Safe-box releases** (ATK-07, ATK-08, ATK-17, PLAT-06, PLAT-14, ADV-10, ADV-17):
-1. **Intake, one copy.** sictl calls sbgk.sock sb_approval.open once the bench has written the bundle to sb-inbox (the bench never runs candidate code; it builds as a testrun uid). The trader-sbox supervisor opens /data/sb-inbox with O_DIRECTORY|O_NOFOLLOW and the entry with openat(O_RDONLY|O_NOFOLLOW|O_NONBLOCK); it requires a regular file, st_nlink 1 and at most 64 MiB; in one pass it copies the file to /data/sb/staging/<n> (root 0700, trader-sbox's own filesystem, never shared) and computes the sha256 during the copy. sb-inbox is never read again for that bundle. sbgk gets only a read-only fd of the staged copy. The classifier result, every card fact and the diff hash checked against the reviewers' attestations come from that copy, and the approval record stores its sha256. sbgk inspects it AS DATA: the allow-list diff, the ceiling-default diff, the frozen-test hashes and kinds, the PIN bindings, the security-table diffs (peers.toml, egress.toml), the changed files and lines, and new wheels. sbgk refuses LOCKED successors outright.
+1. **Intake, one copy.** sictl calls sbgk.sock sb_approval.open once the bench has written the bundle to sb-inbox (the bench never runs candidate code; it builds as a testrun uid). The trader-sbox supervisor opens /data/sb-inbox with O_DIRECTORY|O_NOFOLLOW and the entry with openat(O_RDONLY|O_NOFOLLOW|O_NONBLOCK); it requires a regular file, st_nlink 1 and at most 64 MiB; in one pass it copies the file to /data/sb/staging/<n> (root 0700, on trader-sbox's private data mount, SF-P, never shared) and computes the sha256 during the copy. sb-inbox is never read again for that bundle. sbgk gets only a read-only fd of the staged copy. The classifier result, every card fact and the diff hash checked against the reviewers' attestations come from that copy, and the approval record stores its sha256. sbgk inspects it AS DATA: the allow-list diff, the ceiling-default diff, the frozen-test hashes and kinds, the PIN bindings, the security-table diffs (peers.toml, egress.toml), the changed files and lines, and new wheels. sbgk refuses LOCKED successors outright.
 2. **The card** (ATK-08). sbox opens an approval and e-mails him a card that carries NO AI prose: no AI summary, no reviewer notes, no recommendation, no "it widens nothing" banner. It shows only:
    - facts sbgk computes from the bundle bytes: files and lines changed per area (vault, sign, gate, guard, consent, mail, approve, si, bench, attestd); the allow-list, ceiling and new-wheel diffs; the diff of the security tables;
    - the motivating evidence, recomputed by sbox from sbox.db (for example "GUARD.LEVERAGE refused 3 orders on 14 Oct"), never the proposal's text;
@@ -1275,7 +1300,7 @@ Each starts from a core.db snapshot (VACUUM INTO). Each uses PaperVenue (P5 E15)
    - URGENT is set only from sbox's own records (ADV-17, ATK-08): the bundle's diff changes the allow-list row, signer path or guard rule behind a categorical refusal of a RISK_REDUCING or PROTECT request, B1 firings, unprotected seconds or blocked entries on any venue in the last 24 h, and the bench replay shows that refusal clearing. Never from the proposal's kind or tier.
    - At most 1 normal and 1 URGENT item pending (4.16). When an URGENT release installs, an open normal item closes as REBASED: the bench rebuilds it on the new parent and re-opens it with a new card and fingerprint, keeping its original 30-day expiry and not counting again in the budget.
 3. **His approval.** When he approves on the paired page, sbox signs an INSTALL token with the Ed25519 approval key in the vault, over canonical {kind INSTALL, bundle_sha256, sv, parent_sv, approval_id, not_after_utc_ms = his approval act + 24 h}.
-4. **The judge re-run inside trader-sbox** (ATK-08). Under UPDATE_HOLD and the MX-2 heavy-child lock, the trader-sbox supervisor re-runs judge J4's safe-box part itself: the judge runs from a separate test venv in the image and the ACTIVE slot's frozen suites; the candidate child runs as uid 1013 sbtest, in an empty network namespace (unshare -n), with no access to /data/sb/state or the vault fd, RLIMIT_DATA 224 MiB and oom_score_adj 1000 (sbox -1000). Any failure or OOM refuses the flip. The bench already ran these suites earlier from /opt/sb-active; this re-run exists so that the workshop bench key is not trusted for SAFE_BOX releases.
+4. **The judge re-run inside trader-sbox** (ATK-08). Under UPDATE_HOLD and the MX-2 heavy-child lock, the trader-sbox supervisor re-runs judge J4's safe-box part itself: the judge runs from a separate test venv in the image and the ACTIVE slot's frozen suites; the candidate child runs as uid 1013 sbtest, in an empty network namespace (unshare -n), with no access to /data/sb/state or the vault fd, RLIMIT_DATA 224 MiB and oom_score_adj 1000. sbox's own score is not lowered: container root lacks CAP_SYS_RESOURCE in the initial user namespace, so a write below the inherited minimum fails with EACCES; the supervisor logs any EACCES on an oom_score_adj write and carries on, and SI10 records sbox's actual value (PC2-15). Any failure or OOM refuses the flip. The bench already ran these suites earlier from /opt/sb-active; this re-run exists so that the workshop bench key is not trusted for SAFE_BOX releases.
 5. **Install.** The supervisor (root, image code) refuses unless parent_sv equals the current sv, sv is above a root-only high-water mark of every sv ever installed, the current time is before not_after, and approval_id is not in its root-only consumed set; it writes approval_id to that set before unpacking. It re-hashes the staged copy and unpacks only from it, accepting only regular files and directories with relative names (no '..', no links, no devices), with per-file and total size caps and tarfile filter 'data' at least (L10's install refusals).
 6. **The slot protocol** (PLAT-14). The supervisor keeps /data/sb/releases/STATE with confirmed=<sv>, previous=<sv>, pending=<sv>|none and tries=<n>. Every STATE write and every symlink change is: write a temp file, fsync, rename, fsync /data/sb/releases.
    - a. Delete any leftover .staging-*; unpack and build the venv offline into /data/sb/releases/.staging-<sv>.
@@ -1288,7 +1313,7 @@ Each starts from a core.db snapshot (VACUUM INTO). Each uses PaperVenue (P5 E15)
    - h. Before a release is confirmed it changes neither the sbox.db schema nor the journal or vault formats; its migrations run after confirmation and are expand-only, so the confirmed parent can always open the files.
    - i. On a failed start check, or a crash loop of the new slot (3 in 10 min) within its first 24 h: return automatically to the PARENT slot only, send an URGENT e-mail, and mark the approval FAILED; a new approval is then needed. An INSTALL_INTERRUPTED bundle is retried once under the same token at the next UPDATE_HOLD slot; a second failure marks it FAILED.
 7. **Rollback of the safe box.** Any other slot change needs a ROLLBACK token {kind ROLLBACK, target_sv, current_sv, approval_id}, issued only by his typed act on the safe-box page. A slot that a later release marks REVOKED is never a target. ("Roll back to the parent release" in 4.8 is for program releases only.)
-8. **Export.** After the start check passes (and after every automatic return to the parent), the supervisor writes the installed archive and a statement {sv, bundle_sha256, seq} signed with the approval key (seq monotonic, stored in sbox.db) to sb-active for the workshop, and the attestd files with the same statement to link/sbrel for trader-brain. This includes the GO LIVE baseline. The workshop supervisor (root, image code) copies them with SF-1 into root-owned /opt/sb-active/<sv> (directories 0755, files 0444), verifies the signature against the approval public key pinned in the image, refuses a lower seq, checks every MANIFEST row, builds the venv offline from the mirror and flips /opt/sb-active/current. The bench and the frozen suites run only from /opt/sb-active/current with `python -I`, and the bench refuses to start a job if its tree's MANIFEST no longer verifies.
+8. **Export.** After the start check passes (and after every automatic return to the parent), the supervisor writes the installed archive, a statement {sv, bundle_sha256, seq} signed with the approval key (seq monotonic, stored in sbox.db) and approval_pub.pem with its sha256 fingerprint to sb-active for the workshop, and the attestd files with the same statement to link/sbrel for trader-brain. This includes the GO LIVE baseline. The workshop supervisor (root, image code) copies them with SF-1 into root-owned /opt/sb-active/<sv> (directories 0755, files 0444), verifies the signature against the approval public key pinned at first use (4.8 approval-key pins), refuses a lower seq, checks every MANIFEST row, builds the venv offline from the mirror and flips /opt/sb-active/current. The bench and the frozen suites run only from /opt/sb-active/current with `python -I`, and the bench refuses to start a job if its tree's MANIFEST no longer verifies.
 9. sbox holds an exclusive flock on /data/sb/state/sbox.lock for its whole life and exits 75 if the lock is held, so two signers never run over one vault. A safe-box release restarts sbox, so it is scheduled under UPDATE_HOLD like a CORE activation: no write in flight, and the exchange stops protect the positions.
 
 ### 4.14 Prompt-injection defences
@@ -1386,7 +1411,7 @@ Within a tier: score = P̂(success | kind, class) × council support × measurab
 
 **Freeze kinds** (CA-20, ADV-05), both checked by sbgk at F10:
 - **HUMAN_FREEZE:** set by si.freeze (the portal tap or the safe-box page). Only the safe-box page clears it (Q15).
-- **AUTO_FREEZE:** set by the bench on a RED nightly (with the run id and the failing test ids), by a memory.events alarm of trader-sbox, or by sictl (which only tightens). Only a bench-signed GREEN result on the active release in which every member of the RED set is re-run and passes, in a full leg A and leg B run, clears it, or his unfreeze on the safe-box page. No core.sock verb and no sictl code path clears it.
+- **AUTO_FREEZE:** set by the bench on a RED nightly (with the run id and the failing test ids), by a memory alarm of trader-sbox (4.1 MX-2), or by sictl (which only tightens). A memory-alarm AUTO_FREEZE has no RED set: it clears by itself after 24 h with UM below 70% of memory-high and no oom or oom_kill, or by his unfreeze; AUTO_CAP's 7 days count only time while the alarm condition is still true (PC2-03). Only a bench-signed GREEN result on the active release in which every member of the RED set is re-run and passes, in a full leg A and leg B run, clears it, or his unfreeze on the safe-box page. No core.sock verb and no sictl code path clears it.
 - While AUTO_FREEZE is set, sbgk issues a token only when the proposal has source DETECTOR_TICKET and tier T0 RED_FIX, cites the RED run id as a TEST_RESULT EvidenceRef, is not SAFE_BOX, and its SI-CERT shows every failing test id passing in J3. Every other gate, the 48 h CORE cadence and the quarantine still apply. Rollbacks are never blocked.
 - AUTO_CAP: AUTO_FREEZE becomes HUMAN_FREEZE when it lasts 7 days, when 3 fix proposals for it close, or when a failing test is in tests/safebox or tests/invariants. Then one e-mail "[البوت] التطوير الذاتي متوقف: يحتاج تحديثاً" goes out with the run id and the failing tests, and the item is listed under ينتظرك.
 
@@ -1401,23 +1426,24 @@ Within a tier: score = P̂(success | kind, class) × council support × measurab
 - A session is aborted on the FIRST rate_limit_event with status allowed_warning (Claude), or when a Codex used_percent passes its threshold, and in all cases on rejected or on a `rate_limit` api_retry event. After a warning only the CODING lane is parked, until that window's resetsAt; a weekly window parks it until the weekly reset. The trading lane is untouched.
 - Per-session cap: Claude `--max-turns` (value fixed in SI19) plus an abort when the client-side total_cost_usd passes a value measured in SI19; turn caps for the other CLIs.
 - Usage is logged per session: Claude's total_cost_usd as a client-side estimate, token counts for the others.
-- If one coder's sign-in expires, SI continues with the other coders and only a digest line is sent. If no coder is left, SI pauses (no trading effect) and one e-mail is sent. Every brain re-sign-in alert for a vendor also covers that vendor's workshop sign-in, so it is one visit (ADV-13).
+- If one coder's sign-in expires, SI continues with the other coders and only a digest line is sent. If no coder is left, SI pauses (no trading effect) and one e-mail is sent. Every brain re-sign-in alert for a vendor also names that vendor's workshop sign-in, so both arrive in one e-mail (ADV-13); they are still two acts: the brain CLI from the phone through the portal, the workshop CLI only by ssh from the laptop at home (PC2-25).
 
 **Resources:**
 - The workshop is bounded by RouterOS cpu-list (4.1; the hard bound) and runs at nice 19 / SCHED_IDLE inside it (inner order only; whether SCHED_IDLE is honoured is U18). Lab workers drop to 1 while J3 runs.
 - sictl raises a pause through the pause flag on si.sock; the workshop supervisor and the bench act on it, because sictl in trader-vps cannot signal workshop pids (PLAT-17). There are two kinds:
-  - **THROTTLE**, for brief load: core loop lag p99 above 50 ms; trader-vps memory.events shows high; a provider below its quota start threshold; a FLATTEN in flight (core's DRAWDOWN or TOTAL flatten, or backstop B2) or a B1 placement in flight, until sbox reports the venue flat or protected. The bench's pytest plugin trader_safebox/bench/pausepoint.py, loaded with -p in every shard and frozen suite, holds the shard before the NEXT test for as long as the flag is set; no test is suspended mid-run. SIGSTOP is only a fallback, used when one test is still running 120 s after the flag is raised; a shard that was SIGSTOPped ends VOID_PAUSED and is re-run from scratch later. A coder's process group is never SIGSTOPped.
+  - **THROTTLE**, for brief load: core loop lag p99 above 50 ms; trader-vps UM above 85% of memory-high, or its memory.pressure some avg10 above 10%, raised after 60 s and cleared after 60 s below 80% (PC2-03; 'high' counts alone never throttle); a provider below its quota start threshold; a FLATTEN in flight (core's DRAWDOWN or TOTAL flatten, or backstop B2) or a B1 placement in flight, until sbox reports the venue flat or protected. The bench's pytest plugin trader_safebox/bench/pausepoint.py, loaded with -p in every shard and frozen suite, holds the shard before the NEXT test for as long as the flag is set; no test is suspended mid-run. SIGSTOP is only a fallback, used when one test is still running 120 s after the flag is raised; a shard that was SIGSTOPped ends VOID_PAUSED and is re-run from scratch later. A coder's process group is never SIGSTOPped.
   - **HOLD**, for lasting conditions: the disk is at the reserve trigger (below); the local model is loaded (MX-1). No new job starts. A running test job stops at the next test boundary as VOID_PAUSED and is re-queued. A coder session finishes its current turn and is then ended; this never counts as one of the 3 attempts.
   - A guard latch or a human-only stop is NOT a pause trigger (ADV-06): stop periods are when a fix is cheapest to build.
 - Limits on workshop jobs, set by the workshop supervisor (PLAT-11). Never RLIMIT_AS: the coding CLIs run on Bun/JavaScriptCore and Node/V8, which reserve many GiB of address space (deploy/router/README.md:142-143; brain 5.2 runs prlimit without --as).
   - every job: RLIMIT_CORE 0; NPROC 256; oom_score_adj 1000, so a container or router OOM takes a workshop job first;
   - memory: the supervisor polls each job's process-group RSS every second, as brain 5.2 does, and sends SIGTERM, then SIGKILL after 5 s, over the cap: coder 1,536 MiB; test shard and shadow twin 1.5 × the peak RSS measured in SI10 and SI21 (until measured: shard 1 GiB, twin 0.8 GiB). The container's memory-high and memory-max stay as the backstop (U3);
+  - admission by caps (PC2-20): the workshop supervisor starts a job (coder, si-bench shard, R1 twin, bench tool) only while the sum of the running jobs' caps plus the bench stays at or below memory-high minus 256 MiB; the R1 twin also stops during any si-bench run and catches up afterwards. A job refused admission waits; it is never an attempt or a RED;
   - Python jobs (testrun, shadow, bench tools) get MALLOC_ARENA_MAX=2 in their constant env;
   - RLIMIT_FSIZE: coders and testrun 1 GiB; shadow-inc, shadow-cand and the uid that writes the VACUUM INTO snapshot get max(4 GiB, 2 × the snapshot's st_size), computed per job;
   - a job killed by these caps, or failing with EFBIG, is an INFRA outcome: INCONCLUSIVE with reason RESOURCE_CAP, never RED, FLAKY or a candidate FAIL;
   - the FN18 seccomp profile "ai" applies to coders, testrun, the shadow twins and the mutation workers;
   - the caps measured in SI10 and SI21 ship as the policy.toml defaults, because loosening a policy value later is his Save (PLAT-11).
-- Disk (CA-21): working files in /data/si have a 40 GB cap (repository, 10 job clones, 10 bundles, wheelhouse at most 5 GB). Records are not capped: the CIJ, shadow twin outputs (/data/si/shadow/<sis>/), SI logs (/data/si/logs/) and coder session transcripts follow the storage governor of readme :169. The governor starts recompressing and pruning when free space falls to the 10% reserve plus 40 GB, and prunes back to the reserve plus 60 GB; the HOLD at the reserve plus 20 GB then fires only when the governor cannot keep up. si.db, si_cij_day, the shadow verdicts and diff reports, review outputs and coder session transcripts are never deleted; they count as lab trials and decisions.
+- Disk (CA-21): until the learning plan's LE-SG lands, the CIJ writer runs the interim reserve guard of kr-design 6.4 at the thresholds below (the HOLD at the reserve + 20 GB). Working files in /data/si have a 40 GB cap (repository, 10 job clones, 10 bundles, wheelhouse at most 5 GB). Records are not capped: the CIJ, shadow twin outputs (/data/si/shadow/<sis>/), SI logs (/data/si/logs/) and coder session transcripts follow the storage governor of readme :169. The governor starts recompressing and pruning when free space falls to the 10% reserve plus 40 GB, and prunes back to the reserve plus 60 GB; the HOLD at the reserve plus 20 GB then fires only when the governor cannot keep up. si.db, si_cij_day, the shadow verdicts and diff reports, review outputs and coder session transcripts are never deleted; they count as lab trials and decisions.
 
 ### 4.17 Portal pages and e-mails
 
@@ -1448,7 +1474,7 @@ Within a tier: score = P̂(success | kind, class) × council support × measurab
 - Every e-mail sbox sends carries his anti-phishing phrase in its first line (ATK-10).
 - The fixed footer reads: "لا يُطلب منك مفتاح أو رمز إلا في صفحة الصندوق الآمن التي تعرض عبارتك. بعد كل ربط مفتاح يصلك إيميل فيه عبارتك خلال دقيقة؛ إن لم يصل فالصفحة مزيفة: احذف المفتاح من المنصة فوراً".
 - Links are fixed templates to https://172.31.2.2:844/..., with ids checked by regex.
-- **Closed templates** (ATK-14). Each template_id has a CLOSED schema in trader_safebox/mail/data/templates.toml: enums; Decimal strings; ids and symbols matched by regex; UTC timestamps; at most one field of kind AI_TEXT, allowed only on the CORE promotion mail and the weekly report and always passed through the sanitizer. The subject, every link and every fixed line are template constants, and urgency comes from the template, not from the caller. Any other field, or a field that fails its type, refuses the whole mail (MAIL.SCHEMA) and is recorded as a SECURITY_EVENT. The marker check runs on the whole rendered mail after the folding below.
+- **Closed templates** (ATK-14). Each template_id has a CLOSED schema in trader_safebox/mail/data/templates.toml (it also holds the 6.D Kraken templates, added by KR15 with their data/MANIFEST.toml rows): enums; Decimal strings; ids and symbols matched by regex; UTC timestamps; at most one field of kind AI_TEXT, allowed only on the CORE promotion mail and the weekly report and always passed through the sanitizer. The subject, every link and every fixed line are template constants, and urgency comes from the template, not from the caller. Any other field, or a field that fails its type, refuses the whole mail (MAIL.SCHEMA) and is recorded as a SECURITY_EVENT. The marker check runs on the whole rendered mail after the folding below.
 - **Budgets** (ATK-14), on one rolling 24 h window per sender mailbox, enforced by sbox (Gmail blocks sending for 1-24 h after about 500 a day, DOC support.google.com/mail/answer/22839):
   - core and sictl together: at most 10 an hour and 100 a day, of which 30 are reserved for URGENT templates; each URGENT (template_id, condition_key) sends at most once per 6 h (row :180);
   - when that bucket is empty, queued core and sictl mails are merged into one batch mail an hour, with a separate allowance of 24 a day, never into the daily digest;
@@ -1463,9 +1489,10 @@ Within a tier: score = P̂(success | kind, class) × council support × measurab
 | "[الصندوق الآمن] يحتاج موافقتك: …" | For a safe-box release or a charter core rule: sent once, with one reminder after 48 h; expires after 30 days; says "if you do nothing, nothing changes". It carries the approval fingerprint, never a code. URGENT (every 6 h) only as set from sbox's own records (4.13 step 2). One extra reminder at 24 h, not the 6-hourly repeat, when the change unblocks entries on a single venue. The card carries no AI prose |
 | "[البوت] تجميد تلقائي للتطوير الذاتي: …" | At once on an AUTO_FREEZE: the RED set, whether R2 rolled back, and that it clears by itself when the RED set passes. The escalation mail of AUTO_CAP when it becomes HUMAN_FREEZE |
 | Receipts | Every act of his on the safe-box page; each manual order; each pairing; each key connect or renew (within a minute, with the phrase and the masked key id); every recipient change, to both addresses |
-| Daily digest line | "التطوير الذاتي أمس: نُشر {n}، قيد التجربة {m}، رجوع {k}، ينتظرك {w}، مجمّد تلقائياً منذ {d} يوم", the line "أسوأ خسارة لو قفز السعر فوق كل الأوقاف الآن: {g}" (QR-12; the same figure is on the safe-box page), plus the chain heads of sbox.db and si.db (the C29 anchors) |
+| Daily digest line | "التطوير الذاتي أمس: نُشر {n}، قيد التجربة {m}، رجوع {k}، ينتظرك {w}، مجمّد تلقائياً منذ {d} يوم", the line "أسوأ خسارة لو قفز السعر فوق كل الأوقاف الآن: {g}" (QR-12; {g} is GuardFacts.gap_exposure_usd; the same figure is on the safe-box page), the MARKET_BACKSTOP and GUARD_MODEL_DRIFT counts (4.5 attribution), plus the chain heads of sbox.db and si.db (the C29 anchors) |
 | Weekly report | Proposals, deployed, gains confirmed or not, rollbacks, quota used, and the "what pays off" paragraph (one AI_TEXT slot) |
 | Human-only stop | The existing P17 mail, plus one line: "a fix is staged: …" or "none" (4.16) |
+| HALT | The source peer and verb; the fixed line "إن لم تضغط STOP أنت، اضغط GO LIVE في صفحة الصندوق" (PC2-22) |
 
 **The sanitizer** (safe-box code) for the AI_TEXT slot (ATK-14):
 - at most 500 characters;
@@ -1476,18 +1503,21 @@ Within a tier: score = P̂(success | kind, class) × council support × measurab
 
 ### 4.18 Records
 
-**sbox.db** (/data/sb/state/sbox.db, sbox 0700, hash chain). Tables:
+**sbox.db** (/data/sb/state/sbox.db on trader-sbox's private data mount (SF-P), sbox 0700, hash chain). Tables:
 - ceiling_set, charter_core, mail_identity;
 - device (sha256 of each device cookie), pair_request, phrase, approval;
 - consent (LIVE with consent_id and the current ceiling_set_sha256, HALT with actor and source verb, venue_switch records {state, reason, actor, ts}, manual sessions with their venues and symbols, human_resumes);
 - attest (with recv_ns and consumed_by), authority;
 - guard_decision (every request, with its code, kind and view-snapshot hash), view_snapshot, published_facts (the 24 h hash list), venue_snapshot (GV-0);
-- latch (SBOX_UNSTABLE included), step (per venue and ladder), canary, backstop;
+- latch (SBOX_UNSTABLE included), step (per venue and ladder, with RESET_PENDING and the pre-reset steps B3 uses, G17), canary, backstop (with its attribution: S1, MARKET_BACKSTOP or GUARD_MODEL_DRIFT), release_suspect;
+- s_star {venue, symbol, position_open_ts, declared_stop, s_star, moved_by request_id, ts}: written with synchronous=FULL in the backstop thread, off the gate.write path, every time S*_pos moves; deleted when the position goes flat (QR2-09);
+- nav_ledger {venue, U_g, HWM_g, last NAV_g, flows} (the guard's own E_v-basis drawdown ledger, QR2-06);
+- tls_leaf {kind portal or sbweb, fingerprint, notAfter, issued_at} (PC2-08); peer_pins mirror and the PEER_PINS seq (PA-2);
 - journal index;
 - mail_log (metadata only);
 - release_token, sb_slot (the STATE mirror), statement_seq.
-- Durability (PLAT-23): WAL mode. guard_decision, view_snapshot and published_facts rows use synchronous=NORMAL with batched commits every 1 s, the same cadence as the journal's fdatasync, and never add a flush to the gate.write path. State that must survive a power loss (consent, ceilings, latches, steps, the canary, approvals, devices) uses synchronous=FULL, never on the gate.write path. SI5's perf assertion counts this cost.
-- The root supervisor keeps its own root-only files outside sbox.db: the sv high-water mark, the consumed approval ids and /data/sb/releases/STATE.
+- Durability (PLAT-23): WAL mode. guard_decision, view_snapshot and published_facts rows use synchronous=NORMAL with batched commits every 1 s, the same cadence as the journal's fdatasync, and never add a flush to the gate.write path. State that must survive a power loss (consent, ceilings, latches, steps, the canary, approvals, devices, s_star, nav_ledger) uses synchronous=FULL, never on the gate.write path. SI5's perf assertion counts this cost.
+- The root supervisor keeps its own root-only files outside sbox.db, on the same private data mount: the sv high-water mark, the consumed approval ids and /data/sb/releases/STATE.
 
 **sbox journal.** /data/sb/state/journal/<utc-date>.jsonl: append-only, hash-chained, fdatasync every 1 s. After an unclean start sbox cuts a partial last line, records JOURNAL_TAIL_CUT {file, offset, bytes} as the first row of the new run, and continues the hash chain from the last whole row; the self-test treats a cut tail as a notice, not a start failure (PLAT-13).
 
@@ -1495,7 +1525,7 @@ Within a tier: score = P̂(success | kind, class) × council support × measurab
 
 **Ids.** sip_, sij_, sib_, sir_, siv_, sis_, sic_ and sig_, following the P5 26-character grammar.
 
-**Git.** /data/si/repo.git, on the workshop's PRIVATE filesystem:
+**Git.** /data/si/repo.git, on the workshop's PRIVATE data mount (SF-P):
 - main holds only active releases (fast-forward only);
 - branches si/<sip>;
 - tags rel/<n> and a moving lkg;
@@ -1520,7 +1550,7 @@ Within a tier: score = P̂(success | kind, class) × council support × measurab
 | P17-20 | FN2 shell; FN12 templates (moved into sbox); FN13 pages; FN18 seccomp; FN25 resume; FN30 image; FN31 gates; FN32 backups; FN33 kit; FN34 wizard; FN35 rehearsal |
 | LX | L6 vault (retargeted); L9 supervisor; L10 bundles; H3 router_selftest |
 | MV | the MV5 signer Protocol (implementations move into sbox); the MV17/MV18 tables (as subsets); MV19 streams (through the relay); the MV22 key flow (on the safe-box page); the MV11/MV16 fakes |
-| KR | the Kraken tables and safe-box rows (KR-W1.., the read rule, B1), pinned by kr-design |
+| KR | the Kraken tables and safe-box rows (KR-W1..KR-W5, RS-KR, the read rule, the constants, the guard inputs, B1-B4), inserted as 6.D |
 
 **Handed on:**
 - to every later change: the SI pipeline itself;
@@ -1617,7 +1647,8 @@ A failure that does not reproduce must be root-caused.
 
 ### 6.0 Lead actions outside the product tree (no SI number; NOW)
 
-- **L-1.** Append 6.A to .cache/p4-design/PLAN.md, replacing the placeholder at :1624-1625. Append 6.B to .cache/p5-design/PLAN.md, replacing the placeholder at :2057-2058. Append the 6.C hand-offs to the owning plans.
+- **L-1.** Append 6.A to .cache/p4-design/PLAN.md, replacing the placeholder at :1624-1625. Append 6.B to .cache/p5-design/PLAN.md, replacing the placeholder at :2057-2058. Append the 6.C hand-offs to the owning plans. Replace any SAFE BOX placeholder that LA-KR4 left, in place; never renumber (kr-design LA-KR4). 6.D is already in this plan; give kr-design's [J] the round-2 edits listed at the head of 6.D so both copies agree.
+- **L-5.** When this plan is adopted, record in docs/spec/readme-answers.md, in the same commit, the defaults taken under his standing rule that round 2 touched: Q23 (G9g ON, his switch on the safe-box page) and Q5 AMENDED (the reset floor). They stay open to him (section 9).
 - **L-2.** Insert the SI rows into .cache/ROADMAP.md at the slots named below, including SI6A and the brain-lane row "BR-AUTH | after MERGE-A #26 and SI0, with BR-B8 #48 | main tree" (6.C). Mark ROADMAP B2 done (evidence: CRYPTO-brain/.cache/linux-gate/BR-B2 run-0001, 2026-10-15T21:07Z, and BR-final).
 - **L-3.** Keep every .cache/*-impl/*/mutations.json. They seed the mutation catalogue (H-SI-01).
 - **L-4.** After his answer to Q20, add the SI pipeline as a user amendment in docs/spec/RULES-PRECEDENCE.md:
@@ -1633,7 +1664,7 @@ A failure that does not reproduce must be root-caused.
   - src/trader_safebox/__init__.py: docstring only, stating the purpose, the trust rule and the import rule;
   - src/trader_safebox/wire.py and codes.py;
   - src/trader_safebox/data/MANIFEST.toml (with the frozen-file kind column, 4.9);
-  - src/trader_safebox/data/peers.toml and egress.toml (the verb and peer matrix of 4.4 and sbox's egress hosts, as data);
+  - src/trader_safebox/data/peers.toml and egress.toml (the verb and peer matrix of 4.4 and sbox's egress hosts, as data). From the start peers.toml carries the full web.sock list (view, halt, venue.stop, si.freeze, release.rollback_parent included; PC2-04) and root's tls.portal_leaf (PC2-08), so neither is a later LOCKED addition;
   - src/trader_safebox/si/data/paths.toml v1;
   - deps/locks/safebox.lock: the cryptography, cffi, pycparser and websockets rows copied with their hashes from requirements.lock, no resolution, no download. Plus its lock-manifest rows;
   - pyproject.toml [tool.importlinter]: AR-SB-01, AR-SB-02 and AR-SB-03;
@@ -1667,8 +1698,8 @@ A failure that does not reproduce must be root-caused.
 **SI1 Guard kernel, pure (M; gate a, b).** Slot: after SI0; worktree-eligible (new files only); must land before SI6.
 - **Goal:** GR-1 as pure, Decimal-exact functions with an independent oracle.
 - **Files:**
-  - src/trader_safebox/guard/{money.py, rules.py, accounting.py, cover.py, latches.py, steps.py, staleness.py};
-  - src/trader_safebox/data/ceilings.default.json and ladders.json, holding his values: 0.10, 0.20, 0.25, 86400, 0.40, 50, 3, 0.10, 10, ISOLATED; the ladders of G17; f_v 0.0006, a 0.002, m_min 0.005, band_tol_bps;
+  - src/trader_safebox/guard/{money.py, rules.py, accounting.py, cover.py, latches.py, steps.py, staleness.py, nav.py};
+  - src/trader_safebox/data/ceilings.default.json and ladders.json, holding his values: 0.10, 0.20, 0.25, 86400, 0.40, 50, 3, 0.10, 10, ISOLATED; the ladders of G17; guard.gap_budget true (G9g, Q23 default); f_v 0.0006 for Binance USD-M, COIN-M, Bybit and OKX (CeilingView.f_v[KRAKEN] is read from kraken.json F_V 0.0010, one source per venue; a frozen test asserts CeilingView.f_v[KRAKEN] == kraken.json F_V == 0.0010 and f_v[KRAKEN] × 10,000 ≥ the shipped venue.kraken.fee_max_taker_bps), a 0.002, m_min 0.005, band_tol_bps;
   - tests/safebox/test_guard_rules.py;
   - tests/safebox/frozen/test_guard_properties.py (property file 1, INVARIANT).
 - **Public names:**
@@ -1680,10 +1711,14 @@ A failure that does not reproduce must be root-caused.
   - leverage_bound(d, m_eff);
   - Pending;
   - LatchMachine;
-  - LadderState keyed by (venue, ladder), with up, down and reset(scope);
+  - LadderState keyed by (venue, ladder), with up, down, reset(scope) and the RESET FLOOR (k, RESET_PENDING);
+  - NavLedger (the guard's own E_v-basis HWM_g and U_g);
+  - coin_pool_k (K_p);
+  - gap_terms (G9g);
+  - b3_trim (the smallest trim that restores the fit);
   - gv0_terms (GV-0).
 - **Behaviour:**
-  - G4, G5's decision part, G6, G6F, G7, G8-G12, G14 (the decision part), G15, G16, G17, G18's arithmetic and the snapshot classification rule, exactly as in 4.5;
+  - G4, G5's decision part, G6, G6F, G6K's decision part, G7, G8, G9, G9g, G10-G12, G14 (the decision part), G15, G16, G17 with the reset floor, G18's arithmetic and lanes, and the snapshot classification rule, exactly as in 4.5;
   - Decimal context precision 34; losses rounded with ROUND_CEILING; equity and headroom with ROUND_FLOOR;
   - no I/O and no clock read (time is an input).
 - **Tests.** The oracles are written in Fraction from the GR-1 text and never call the code under test.
@@ -1692,28 +1727,50 @@ A failure that does not reproduce must be root-caused.
     - G-P2: every risk-reducing request passes under every latch, HALT, stale or UNRESTORED state and canary;
     - G-P3: one more loss never allows more;
     - G-P4: concurrent pending entries never jointly breach G8 or G9;
-    - G-P5: for linear and inverse contracts, long and short, and any maintenance rate ≤ m_eff, every leverage the bound admits leaves the liquidation price at least (B+1)d from the entry (B4 remains the post-fill check for formula and bracket drift). The generator covers MMR from 0.004 to 0.05 and multi-tier tables;
+    - G-P5: for linear and inverse contracts, long and short, and any maintenance rate ≤ m_eff, every leverage the bound admits leaves the liquidation price at least (B+1)d from the entry (B4 remains the post-fill check for formula and bracket drift). The generator covers MMR from 0.004 to 0.05 and multi-tier tables, and Kraken with m = MM + F_V on kraken_isolated_line (6.D);
     - G-P7: for any sequence of signed requests and fills, an oracle loss (acknowledged VALID_STOPs executed in adverse price order with reduce-only capping, uncovered quantity at isolated margin plus the liquidation fee) is at most the guard's A_v, and A_v + pending ≤ min(D_v, H_v) after every signed RISK_INCREASING request; no sequence of RISK_REDUCING requests lowers the protected loss;
-    - G-P8: at_risk equals a Fraction brute force of the worst E_v fall over every subset of stopped positions;
+    - G-P8: at_risk equals a Fraction brute force of the worst E_v fall over every subset of stopped positions. The oracle models a Kraken pool as min(collateralValue, collateralValue + uPnL as margin), and (under Q24 = USD) revalues each coin wallet at the lowest filled long stop of every subset; the generator includes coin pools with longs, shorts and pending longs;
+    - G-P9: with guard.gap_budget ON, after every admitted RISK_INCREASING request Σ gap terms ≤ T (PC2-07);
+    - G-P10: for every side and every pair of rates, F_next ≥ |q| × mark × max(0, side × r) for each r in {predicted, last} (QR2-01);
+    - G-P11: a ladder reset never makes D_v or H_v ≤ 0 by itself (QR2-05);
     - a stale venue's contribution never exceeds its last fresh E − A (GV-0);
     - a VENUE(v) stop leaves every other venue's steps, headroom and latches unchanged.
   - Goldens at every boundary: W exactly at r E_v; D_v = 0; T = 0; a step up at 7 days minus 1 s is refused. Plus:
     - inverse W: n 2, CS 100, P 80,000, S 79,200 gives 2.6602 USD;
-    - leverage at d 1%, m 0.005, MMR 0.4%: L 21 (inverse long 4.164%, linear long 4.381%, linear short 4.344%); d 0.5%, MMR 0.5%: L 39;
+    - leverage at d 1%, m 0.005, MMR 0.4%: L 21, the liquidation distances it reaches being inverse long 4.164%, linear long 4.379%, linear short 4.345% (rounded half-up; QR2-16), each ≥ 4%; d 0.5%, MMR 0.5%: L 39;
+    - leverage on KRAKEN (c_v = F_V 0.0010; ATK2-01, QR2-12, PC2-06): MM 1%, d 0.3%: L 42 (44 without c_v, refused); PF_XBTUSD short at MM 0.5%, d 0.487%: L ≤ 38, and 40 is refused (Kraken's own line puts L 40 at 1.939% from entry, inside 4d = 1.948%); MM 5%, d 0.5%: L 13, not 14; tiers looked up on the USD notional;
     - A_v: one long with u +40 and X ≥ 0 gives 0; A (u +12, X +10) and B (u −15, X −20) give 17; A (u +60, X +20) plus two fresh W 20 entries give 40, so a third is refused;
     - funding: E 200, step 10%, d 0.3%, φ 2% gives F_next 64.6, so G6F refuses;
+    - funding per side (QR2-01): short, predicted −1.0%, last −0.1%: φ 1.0% (E 200, step 10%, d 1%: G6F caps the notional at about 861, not 1,406); short, predicted −0.3%, last −1.0%: φ 1.0%; long, predicted +0.1%, last +1.0%: φ 1.0%; short, predicted +0.5%, last +0.2%: φ 0;
+    - Kraken fee (ATK2-02): linear, q 0.005, P 80,000, S 79,200: u = 800 + 0.0010 × 159,200 + 0.002 × 79,200 = 1,117.6 and W = 5.588 USD, never 5.2696 (the value at 0.0006);
+    - Kraken equity (QR2-02): 200 USDT, haircut 0.5%, p 0.99864, a winner at +200 uPnL with its stop at break-even, top steps: E_kr = 198.73, G6 cap 19.87, admitted W sum ≤ 39.75; after the break-even fill D_v and H_v are unchanged, with no latch and no B2. A +40 winner falling back to break-even at the start step: no drawdown latch;
+    - the guard's own NAV ledger (QR2-06): activation at 200.0 (NAV 1, U 200), entry fee 0.9, wallet 199.1, one open winner at +70 uPnL, 25% step: H_v = 199.1 − 0.75 × 200.0 = 49.1 and no latch (the mixed basis would give −2.725, a latch and B2); the same +70 realised: wallet 269.1, HWM_g × U_g = 269.1, H_v = 67.275;
+    - reset floor (QR2-05; HWM 200): drawdown 20% at the 25% step, then a VENUE feed-outage reset: drawdown step 22.5%, H_v 5.0, risk per trade 0.5%, no latch, no B2, and at a 12.4% drawdown the step is 15%; drawdown 16%: step 20%, H_v 8.0; drawdown 24%: step 25% (capped at the old step), H_v 2.0; a daily latch at the 18% step with an 18% drawdown on the 25% step: daily latch only, drawdown step 22.5%, H_v 9.0, no B2; STOP LIVE with Binance at an 18% drawdown on the 25% step: no flatten; two pre-reset positions with A_v,price 38 at E 200, steps 20% daily and 25% drawdown, then a GLOBAL reset: B3 judges with D 40, so F_next 1.5 closes nothing and F_next 2.5 trims the largest payer;
+    - gap budget (PC2-07; G9g ON, funding 0, f_v 0.0006): 4 venues at 200 USD, R 800, T 320, step 10%, d 1%, L 21: per position N 1,518.14, margin 72.29, gap term 74.11; four positions use 296.46 ≤ 320 and pass; the fifth would use 370.57 > 320 and is refused GUARD.HEADROOM_GAP while G9 alone passes it (venue 40 ≤ 40, total 100 ≤ 320); with the flag OFF the same fifth entry passes; a pending entry counts at q × P / L_g + 2 f_v q P. E 200, step 10%, d 1%, L 15: two positions hold about 202 USD of isolated margin, so G9g refuses the second whenever T is below 202 (QR2-13);
+    - coin pool under Q24 = USD (QR2-15): 0.0025 BTC collateral, an open 15-contract BTCUSD long (CS 100) at 80,000 with the stop at 79,200: A_v = X + K = 19.80 + 2.00 = 21.80 (X from the plan's own formula); D_v 40 and a second 15-contract long (W 19.95) is refused HEADROOM (true fall 41.60); a BTCUSDT W 20 entry beside the open COIN-M long is refused (true fall 41.80);
+    - GV-0 (QR2-18): Binance UNRESTORED with no snapshot and R 500, three venues at 100/100: the others trade with T = 300 − 0.6 × 300 = 120, never refused HEADROOM_TOTAL;
+    - mark freshness (QR2-19): an OKX mark unchanged for 8 s on a healthy channel passes G3;
     - the tiny-stop bypass (a reduce-only stop for 0.01 units near the mark, then more entries, then that stop cancelled) is refused;
     - a 2.1% E_v fall between snapshot and gate gives RISK_PER_TRADE_RACE; a ladder reset after the cited snapshot gives _RACE; a fabricated facts hash gives ENVELOPE_MISMATCH;
-    - G12: BTCUSDT, tick 0.10, mark 60,000, ask 60,001, bid 59,999, perpetual cap 15 bps: a buy IOC at 60,091.0 passes and 60,091.1 is refused; a sell at 59,909.0 passes and 59,908.9 is refused; a resting buy GTD at 59,700 passes; mark 1.000 with a book at 1.1985/1.2000 refuses a buy at 1.2000;
+    - G12: BTCUSDT, tick 0.10, mark 60,000, ask 60,001, bid 59,999, perpetual cap 15 bps, tol max(5 bps, 2 ticks) = 5 bps (QR2-16): the buy bound is 60,001 × 1.002 = 60,121.002, floored to 60,121.0, so a buy IOC at 60,121.0 passes and 60,121.1 is refused; the sell bound is 59,999 × 0.998 = 59,879.002, raised to 59,879.1, so a sell at 59,879.1 passes and 59,879.0 is refused; a resting buy GTD at 59,700 passes; mark 1.000 with a book at 1.1985/1.2000 refuses a buy at 1.2000;
     - a Kraken daily latch with Binance at the 3% step leaves Binance at 3%;
-    - HWM in NAV units: after a 24% drawdown a 200 USD deposit gives about 4.6 USD of headroom, not 52; an 80 USD withdrawal after a 20% drawdown keeps the drawdown at 20%;
+    - HWM in NAV units (the guard's own E_v ledger): after a 24% drawdown a 200 USD deposit gives about 4.6 USD of headroom, not 52; an 80 USD withdrawal after a 20% drawdown keeps the drawdown at 20%;
     - G8 counts distinct (venue, symbol) pairs: TWAP slices and an ADD do not raise the count;
     - clock: with a boot clock 90 days ahead or 1 day behind the exchange-corrected clock, no step up, latch clear or approval is accepted, and the 7-day pace and the 86,400 s rest are measured on the corrected clock (PLAT-20).
 - **Mutations (at least 30):**
   - losses rounded down;
   - B instead of B+1;
-  - m = 0; m_min used instead of MMR_t; tier-1 MMR used when the notional reaches tier 2; c_v dropped on OKX;
-  - the (1 − (B+1)d) numerator dropped (the inverse-long golden at d 1% kills it);
+  - m = 0; m_min used instead of MMR_t; tier-1 MMR used when the notional reaches tier 2; c_v dropped on OKX; c_v omitted on KRAKEN (the MM 1%, d 0.3% golden, 42 versus 44, kills it); Kraken tiers on the quantity basis;
+  - the (1 − (B+1)d) numerator dropped (the inverse-long golden at d 1% kills it); the inverse-long line replaced by the linear-long per-side line (killed by inverse long 21 at d 1%);
+  - side applied after max(predicted, last); min and max swapped for one side (QR2-01);
+  - E_kr := portfolioValue; E_kr := portfolioValue + unrealizedFunding; E_kr := balanceValue; E_kr := marginEquity alone (QR2-02);
+  - f_v(KRAKEN) = 0.0006 (ATK2-02);
+  - HWM fed from margin balance or E_mark while H_v uses E_v (QR2-06);
+  - the reset applied at the start step whatever the loss; a RESET_PENDING ladder raised by step.request; k recomputed upward; B3 judged at the reset steps while a pre-reset position is open (QR2-05);
+  - G9g: a pending entry not counted; isolated margin replaced by W; the stale-venue G9g term dropped; the flag read as OFF when it is absent (PC2-07);
+  - K_p dropped from A_v; K_p counted per position instead of once per pool (QR2-15);
+  - an UNRESTORED no-snapshot venue's R_v kept in T (QR2-18);
+  - G6F classified categorical (QR2-17);
   - the total check of G9 skipped;
   - the inverse formula replaced by the linear one; the inverse W converted again at the index;
   - an ADD that does not sum its legs;
@@ -1726,6 +1783,7 @@ A failure that does not reproduce must be root-caused.
   - the canary cap ignored;
   - the fast budget counting non-ARMING positions; the per-venue fast check removed; gross loss used instead of net;
   - an HWM that is not net of flows (USD instead of NAV units);
+  - B3 closes whole positions instead of trimming; B4 measured against the declared S instead of S*_pos (QR2-07);
   - a partial-quantity stop credited; a STOP-limit, trailing or priceProtect stop counted as cover; A_v credits a stop tighter than S*_pos without whole cover; stopLoss "0" on a short classed as tightening; a cancel of a non-only stop classed reducing without a cover check;
   - unrealised profit netted against another position's stop loss;
   - F_next dropped from A_v;
@@ -1751,7 +1809,7 @@ A failure that does not reproduce must be root-caused.
   - read_allowed(venue, method, path) -> bool, true only for GET under a listed prefix or for an exact READ row.
 - **Behaviour:**
   - the rows of 4.6;
-  - Kraken rows present with `enabled = false` until kr-design pins them;
+  - Kraken rows of 6.D present with `enabled = false` until KR15 builds and pins them, with the Kraken constants block in kraken.json (F_V 0.0010 and the rest of 6.D);
   - parameter schemas are closed (an unknown parameter is refused), with value regexes, ISOLATED only, leverage 1..50 and the reduce-only rules; protect-form parameters required PRESENT;
   - deterministic encoding;
   - its own copy of OWN_CLIENT_ID_RE with gps, gfl and gfd appended.
@@ -1760,6 +1818,7 @@ A failure that does not reproduce must be root-caused.
   - deny wins over allow;
   - table pins;
   - every WRITE row of every venue, and POST, PUT, DELETE and PATCH on every read prefix, sent through the read builder are refused;
+  - Kraken (QR2-11): read_allowed is true for GET /api/auth/v1/api-keys/v3/check, GET /api/history/v3/account-log and GET /api/history/v3/executions, and false for POST /api/auth/v1/api-keys/v3/check, GET /api/auth/v1/api-keys/v3/create, DELETE /derivatives/api/v3/rfq-assignment/max-leverage and any GET under /api/charts;
   - the P5 4.4 and 4.5 rows reproduced exactly.
   - The test that core's planning tables are SUBSETS is added by P5 E8 and MV17 (6.B).
 - **Mutations:**
@@ -1772,7 +1831,7 @@ A failure that does not reproduce must be root-caused.
   - OKX tdMode cross;
   - Kraken enabled;
   - positionSide LONG;
-  - read_allowed ignores the method; the read builder builds a WRITE row; it sends POST /fapi/v1/order, DELETE /fapi/v1/order, POST /v5/order/create, POST /api/v5/account/set-leverage or POST /api/v5/account/position/margin-balance; Kraken orders/status accepted with a parameter outside its schema;
+  - read_allowed ignores the method; the read builder builds a WRITE row; it sends POST /fapi/v1/order, DELETE /fapi/v1/order, POST /v5/order/create, POST /api/v5/account/set-leverage or POST /api/v5/account/position/margin-balance; Kraken orders/status accepted with a parameter outside its schema; the Kraken /api/history/v3 prefix dropped; /api/auth/v1 opened as a prefix;
   - priceProtect=true accepted; STOP_MARKET without workingType accepted; Bybit stopLoss without slTriggerBy accepted; OKX conditional with slTriggerPxType last accepted;
   - a PIN edit without its data;
   - a host outside a venue's pinned domain.
@@ -1799,20 +1858,22 @@ A failure that does not reproduce must be root-caused.
   - vault/intake.py: the MV22 sealed intake, decrypted inside the box;
   - approve/keys.py: the Ed25519 approval key (install, rollback and statement signatures);
   - the backup key: X25519, derived from tvk1 with HKDF;
-  - the new name-constrained private CA (ATK-20): generated inside sbox at SI9, nameConstraints critical, permitted iPAddress 172.31.0.0/16 and 10.77.0.0/24 (plus the Q25 name if chosen).
+  - the new name-constrained private CA (ATK-20): generated inside sbox at SI9, nameConstraints critical, permitted iPAddress 172.31.0.0/16 and 10.77.0.0/24 (plus the Q25 name if chosen), root valid 20 years; approve/tls.py builds the fixed portal and sbweb leaf profiles of tls.portal_leaf (PC2-08).
 - **Public names:** Signer (sign(canonical) -> auth headers or params; never returns key bytes), KeyManager, SealedIntake, CertAuthority.
 - **Tests:**
-  - known-answer vectors from the DOC examples (Binance Ed25519, Bybit HMAC and RSA, OKX sign string, Kraken Authent);
+  - known-answer vectors from the DOC examples (Binance Ed25519, Bybit HMAC and RSA, OKX sign string, Kraken Authent, with all three Kraken endpointPath forms: /derivatives stripped for /derivatives/api/v3, FULL and SHORT for /api/history/v3 and /api/auth/v1; QR2-11);
   - canary secrets;
   - a static test: no function outside vault/ returns or holds a private-key object;
-  - a leaf for a name outside the constraints is refused by a standard verifier.
+  - a leaf for a name outside the constraints is refused by a standard verifier;
+  - leaf profile goldens (PC2-08): a CSR asking for SAN 172.31.2.2 or 10.0.0.1, CA:TRUE, an RSA key or 3,650 days each gives the fixed profile or a refusal, checked by a standard verifier against the root.
 - **Mutations:**
   - wrong signature string order;
   - the Kraken path not signed;
   - a wrong OKX timestamp format;
   - RSA-PSS used instead of PKCS#1 v1.5;
   - a key logged;
-  - the CA made without nameConstraints.
+  - the CA made without nameConstraints;
+  - a CSR extension copied into the portal leaf.
 - **Must NOT:** send anything; store a plaintext secret outside the vault.
 
 **SI5 The sbox process and gate I/O (L; gate a, b, c).** Slot: after SI1, SI2 and SI4, and after P5-E6 (#74, FakeBinance); before P5-E7 (#75).
@@ -1824,16 +1885,17 @@ A failure that does not reproduce must be root-caused.
   - tests/safebox/gate/*;
   - minimal loopback fakes for Bybit and OKX, until MV11 and MV16 land.
 - **Behaviour:**
-  - the sbox.sock verbs of 4.4, with the peer checked at accept (admission rules 1-6), the PA-1 and PA-2 peer modes behind one image-pinned switch PEER_AUTH={uid,key};
-  - web.sock and root.sock (4.4): human-act verbs only there, uid 1012 (or 0) and pid ≠ 0 only;
+  - the sbox.sock verbs of 4.4 (tls.portal_leaf included), with the peer checked at accept (admission rules 1-6), the PA-1 and PA-2 peer modes behind one image-pinned switch PEER_AUTH={uid,key}, the PA-2 pin table and the signed PEER_PINS export (PC2-13);
+  - web.sock and root.sock (4.4): human-act verbs only there, uid 1012 (or 0) and pid ≠ 0 only; web.sock's view, halt, venue.stop, si.freeze and release.rollback_parent (PC2-04);
+  - the market view's bounded incremental decoder and sys.setswitchinterval(0.001) (4.4; PC2-12);
   - gate.write in this order: allow-list, guard (a stub that refuses every risk-increasing request until SI6 lands), journal write(2), sign, send;
   - fdatasync every 1 s; write.status with the boot-id rule; JOURNAL_TAIL_CUT after an unclean start;
   - gate.read GET-only (exact READ rows excepted), costed by G18;
-  - G13 buckets and G18 lanes (gate/weight.py), the 429 and 418 handling, CANCEL_UNKNOWN;
+  - G13 buckets (the Kraken history pool included) and G18 lanes GUARD, BACKSTOP, CORE_REDUCE and CORE with fapi and dapi as one pool (gate/weight.py), the 429 and 418 handling, CANCEL_UNKNOWN keyed by (venue, segment, symbol, client id), CANCEL_TERMINAL (QR2-10, PC2-01);
   - stdlib http.client TLS with single-use write connections, 2 spares per write host (GENERAL and PROTECT), the sender pools of 4.4;
   - outcome phases: CONNECT means NOT_SENT; WRITE and READ mean FAULT; P5 E7's stale keep-alive measurement;
   - response caps;
-  - exchange clock estimators from the keyless time endpoints; NOT_READY(CLOCK) with the 2,000 ms hold for risk-reducing requests;
+  - exchange clock estimators from the keyless time endpoints (Kraken: the serverTime of the keyless tickers/PF_USDTUSD read and of signed responses; 6.D Clock); NOT_READY(CLOCK) with the 2,000 ms hold for risk-reducing requests, and the Kraken exception of the fail-closed row;
   - listenKey create and keepalive for sbox's own user stream;
   - the private WebSocket sessions of all four venues: outbound frames limited to login, subscribe (a fixed topic list) and ping; inbound frames relayed to stream.attach;
   - RSA signing on a worker thread;
@@ -1842,7 +1904,12 @@ A failure that does not reproduce must be root-caused.
   - loopback runs for every outcome phase;
   - a recording server sees zero bytes on every refusal, and when gate.read is given a WRITE endpoint_id or a non-GET method;
   - the peer matrix on a real socket (container); a uid outside the matrix is closed with zero bytes read;
-  - core holds its full quota and streams partial frames while 2,000 other connections arrive: sbox's memory stays bounded, a backstop write still leaves, HALT works from the portal and from web.sock;
+  - core holds its full quota and streams partial frames while 2,000 other connections arrive: sbox's memory stays bounded, a backstop write still leaves, HALT works from the portal and from web.sock; halt and venue.stop from web.sock with a valid device succeed while core floods sbox.sock (PC2-04);
+  - a stream.attach connection carrying nothing but pings stays open for 20 minutes (PC2-21);
+  - PA-2: a second offer with a different key is refused and freezes SI; core 1001 cannot write peers.pub or another peer's home; sictl refuses a PEER_PINS statement with a bad signature or a lower seq (PC2-13);
+  - tls.portal_leaf: portal, core and deploy are refused; root's second call within 24 h is refused (PC2-08);
+  - a core peer loops DELETE requests over 1,000 SENT-but-terminal ids, alternating fapi and dapi, against FakeBinance with an injected 5 ms round trip: CANCEL_TERMINAL refuses them with zero bytes, the 60 s sum never exceeds 1,890, no 429 is seen, and B1 still places gps; after an injected 429 core's weight-0 reduce-only close still leaves (QR2-10, PC2-01);
+  - with no Kraken clock sample, a Kraken reduce-only close, a B1 stp and a GET /accounts are signed and sent within one round trip with no hold, during a 900 s Cloudflare 1015 on the keyless read; a Kraken risk-increasing sendorder gets NOT_READY(CLOCK) (6.D Clock);
   - kill -9 at each step, then write.status gives the right class;
   - a simulated host power cut (journal truncated to its last fdatasync offset plus a torn half line, boot id changed): write.status for the lost client id answers UNKNOWN, never NEVER_SENT, and sbox starts;
   - with no clock sample, a reduce-only close is held, one probe is made, and the close is signed within one round trip; a risk-increasing request gets NOT_READY;
@@ -1851,7 +1918,7 @@ A failure that does not reproduce must be root-caused.
   - property: no outbound order-operation frame is ever sent on a relay;
   - a static test: every host literal is inside the allow-list;
   - SF-1: a symlink, FIFO, hard link or oversize file is refused; writes go through O_EXCL and rename.
-- **Perf:** the gate adds at most 3 ms p99 per write on amd64 for Ed25519 and HMAC, the socket hop and the sbox.db WAL commit included (the router figure is measured in SI10).
+- **Perf:** the gate adds at most 3 ms p99 and 6 ms p99.9 per write on amd64 for Ed25519 and HMAC, the socket hop and the sbox.db WAL commit included, measured with the all-market replay at 1 Hz plus an exchangeInfo reload and a Kraken instruments reload inside the window (PC2-12; the router figure is measured in SI10).
 - **Mutations:**
   - a retry on a WRITE fault;
   - a reused write connection;
@@ -1860,11 +1927,13 @@ A failure that does not reproduce must be root-caused.
   - peer 1000 accepted;
   - listenKey DELETE allowed;
   - a refusal that leaks bytes;
-  - a human-act verb accepted on sbox.sock; a web.sock peer with pid 0 accepted;
+  - a widening human-act verb (4.4's list) accepted on sbox.sock; a web.sock peer with pid 0 accepted; view header answered without a device check by sbox;
   - the quota removed; the frame deadline removed; the socket opened before protect; the uid checked per verb instead of at accept;
-  - NEVER_SENT answered across a boot-id change; clock-unknown answered as a GUARD refusal; no immediate probe on clock-unknown; a signature made with the uncorrected host clock;
+  - NEVER_SENT answered across a boot-id change; clock-unknown answered as a GUARD refusal; no immediate probe on clock-unknown; a signature made with the uncorrected host clock (every venue except Kraken's exempt requests); a Kraken reducing request held for the clock; a Kraken RISK_INCREASING request answered as a GUARD refusal;
+  - a json.loads of a whole table on the gate's process without the incremental decoder (PC2-12);
   - a single sender thread; an entry taking the PROTECT spare; the replacement spare opened only after the write closes;
-  - gate.read not costed; the CORE lane not paused after a 429; the PROTECT lane refused by G18; B1 drawn from core's G13 tier; cancels counted in the Binance ORDERS pool; core allowed into the SBOX tier;
+  - gate.read not costed; the CORE lane not paused after a 429; the BACKSTOP lane refused by G18; B1 drawn from core's G13 tier; cancels counted in the Binance ORDERS pool; core allowed into the SBOX tier;
+  - core cancels in the BACKSTOP lane or not counted in CORE_REDUCE; fapi and dapi counted as two pools; CANCEL_UNKNOWN keyed by client id only; CORE_REDUCE continuing after a 429; core's zero-weight reduce-only closes held after a 429; CANCEL_TERMINAL removed (QR2-10, PC2-01);
   - O_NOFOLLOW removed; the st_nlink check removed.
 - **Must NOT:** accept free text; open a host outside the allow-list; read core's data.
 
@@ -1880,26 +1949,34 @@ A failure that does not reproduce must be root-caused.
   - the GUARD lane of G18 (Binance at most 240 a minute);
   - UNRESTORED per venue after an unclean start; GV-0 snapshots;
   - GuardFacts published every 1 s, with facts_seq, the 120 s snapshot store and the 24 h hash list;
-  - G2 permission states, G12, L_g and the G7 brackets;
-  - backstops B1-B4 (his switch, default ON), with the event-view triggers;
+  - G2 permission states (the one re-read cadence of 4.5), G6K's fee measurement on Kraken, G12, L_g and the G7 brackets; the flat-only rule of G15 for every leverage write (QR2-03);
+  - backstops B1-B4 (his switch, default ON), with the event-view triggers, the per-position protection lock, the s_star table, the B3 trim and the attribution rule (4.5);
+  - the Kraken guard inputs of 6.D (margin view, market view, FX latch, Unified Wallet, the account-log ledger and its residual rules);
   - canary state, the drill-set slot and evidence;
   - a categorical refusal marks the release SUSPECT.
 - **Tests:**
   - contracts against the fakes: positions, equity, flows, a deposit held back until classified;
-  - backstops on all four fakes: B1 does not fire at 9.9 s and fires at 10 s; an EXPIRED-stop stream event fires B1 after one confirm read; a 60% quantity cover after an ADD fires B1 for the remaining 40%; a whole-position reduce-only close in flight means no fire; Binance closePosition answered with -4137 falls back to quantity cover; the mark through S*_pos for 15 s gives a reduce-only close; B2 at 120 s, with the IOC then MARKET on the next attempt; B3 closes ten 0.05%-stop positions with a 2% funding rate down to a fit before T_f; B4 with Binance -4161 and an unchanged liquidation price after a 50% reduce; a foreign position untouched;
-  - leverage: leverage 50 set while flat, then an entry with d 2% and target_leverage 11 is refused (ENVELOPE_MISMATCH); the same with target_leverage 50 is refused (LEVERAGE); an entry resting at L 11 with d 2%, then a leverage write of 50, is refused; a foreign ACCOUNT_CONFIG_UPDATE l = 25 gives LEVERAGE_CHANGED; a cold start gives LEVERAGE_UNKNOWN until sbox's read lands;
+  - backstops on all four fakes: B1 does not fire at 9.9 s and fires at 10 s; an EXPIRED-stop stream event fires B1 after one confirm read; a 60% quantity cover after an ADD fires B1 for the remaining 40%; a whole-position reduce-only close in flight means no fire; Binance closePosition answered with -4137 falls back to quantity cover; the mark through S*_pos for 15 s gives a reduce-only close; B2 at 120 s, with the IOC then MARKET on the next attempt (FakeKraken: an ioc on every attempt, never mkt; a thin FakeKraken book that leaves a remainder after attempt 1 is filled deeper by attempt 2); B3 trims ten 0.05%-stop positions with a 2% funding rate down to a fit before T_f, by the smallest quantities, never closing a whole position a trim can save (FakeKraken: at the hourly publication); B3 with short positions under negative funding, predicted −1% and last −0.1%, trims before T_f (QR2-01); B4 with Binance -4161 and an unchanged liquidation price after a 50% reduce; B4 never fires with S*_pos at or beyond the entry; a foreign position untouched;
+  - B1 at S*_pos (QR2-09), on all four fakes: a break-even stop cancelled by the venue gives gps at the entry price, not at S; a trailing stop at +1.5R expires with the mark already through S*_pos: a reduce-only close at once; after a restart with an s_star row and no live stop, listen-after-protect places at S*_pos;
+  - the replace race (QR2-08), on FakeBinance with the uniqueness rule enforced and B1 ON: a replace whose CANCELED push arrives before the REST response while B1's read is served before the new placement gives no B1 firing, no S1, no URGENT e-mail and no MARKET close, and S*_pos ends at the new price; B1's stop winning the race makes the replacement get the uniqueness error, the stop is adopted and no MARKET close is sent; a replacement failing with -2021 sends the gfl close; MV29 D4 passes with the bridge and with cancel-first;
+  - attribution (QR2-07): a B3 rate-rise firing gives MARKET_BACKSTOP and no rollback; a Kraken trigger with an IOC remainder gives MARKET_BACKSTOP; a B1 (a) with no core stop request gives S1; a Kraken short at d 0.487% and L 40 (a pre-round-2 bound) gives GUARD_MODEL_DRIFT, not S1;
+  - leverage: leverage 50 set while flat, then an entry with d 2% and target_leverage 11 is refused (ENVELOPE_MISMATCH); the same with target_leverage 50 is refused (LEVERAGE); an entry resting at L 11 with d 2%, then a leverage write of 50, is refused SETTING_NOT_FLAT; on FakeBybit and FakeOKX a position open at L 50 and then set-leverage 17 is refused SETTING_NOT_FLAT, and so is set-leverage 75; flat with a resting entry: refused; flat with no order: admitted; on FakeBinance the same request is refused before sending (QR2-03); a foreign ACCOUNT_CONFIG_UPDATE l = 25 gives LEVERAGE_CHANGED and an immediate position read; a cold start gives LEVERAGE_UNKNOWN until sbox's read lands;
+  - Kraken (6.D): a FakeKraken fill at fee 0.0025 refuses Kraken RISK_INCREASING (G6K) whatever core's BLOCKED_FEES flag says, and a later DRILL fill at 0.0005 clears it; a non-USD PnL preference refuses entries until KR-W5;
   - permissions: a single Bybit 5xx with a good retry at 30 s blocks nothing; Bybit 5xx for 1,800 s blocks only Bybit; then an OFF read clears it with no human_resumes record; a Bybit 401 blocks Bybit only, with VENUE_KEY_INVALID; all four fakes rejecting for 10 min gives RELAY_PATH and an automatic resume; Kraken NOT_CONNECTED is ignored by G2; OKX ON blocks all venues, Binance resumes after the "others fine" tap, OKX stays blocked until an OFF read plus START; a second ON after the tap blocks all again; reads failing for 90 s after boot resume entries within 30 s of the first good read;
   - FakeOKX answering 503 on account config for 2 h blocks only OKX, and it resumes automatically;
-  - the DIFFERENTIAL test against P4's fence (P4 R9 exists by then): the guard may only be stricter where 4.5 says so; G12 is not mirrored in decide() and is checked against core's capped price separately.
+  - the DIFFERENTIAL test against P4's fence (P4 R9 exists by then): the guard may only be stricter where 4.5 says so; G9g is MIRRORED (6.A section 3), not a place where the guard may be stricter; G12 is not mirrored in decide() and is checked against core's capped price separately.
 - **Mutations:**
   - a deposit counted as PnL;
-  - B1 opening a position; B1 waits for a second read or 30 s; a partial cover counted as covered; B1 places a limit or partial stop;
+  - B1 opening a position; B1 waits for a second read or 30 s; a partial cover counted as covered; B1 places a limit or partial stop; B1 uses the declared stop when S*_pos is tighter; B1 fires on the replace's own CANCELED event under the lock; B1 resends the same closePosition form after a uniqueness error;
+  - every firing S1; B1 (a) without a core stop counted as MARKET; B3 closes whole positions;
   - B2 touching a foreign position;
   - B3 disabled; B4 adding margin or changing leverage;
   - stale facts reported fresh;
   - the weight cap ignored;
-  - G7 reads the envelope's target_leverage; a leverage increase ignores resting entries; a foreign leverage change treated as categorical;
+  - G7 reads the envelope's target_leverage; a leverage write admitted with a position or resting order on the symbol; a leverage decrease classified RISK_REDUCING; a foreign leverage change treated as categorical;
+  - G6K ignored; Kraken fills measured from core's data;
   - UNKNOWN latched as human-only; UNKNOWN spread to all venues; NOT_CONNECTED treated as UNKNOWN; READ_FAILED keeps the last OFF beyond 1,800 s; a 401 treated as transient; the others-resume record survives a new ON.
+- **Must also:** publish every GuardFacts field of 6.A section 2 (gap_exposure_usd, headroom_gap_usd, gap_budget_on, steps_pending, b3_steps, the hwm basis, release_suspect).
 - **Must NOT:** read core.db or any core number; use core's market hub.
 
 **SI6A attestd and the attested authority (M; gate a, b, c; SAFE_BOX plus an IMAGE part).** Slot: after SI6 and brain B10 (the brain supervisor); before SI9; brain hand-off BR-AUTH (6.C).
@@ -1907,13 +1984,16 @@ A failure that does not reproduce must be root-caused.
   - src/trader_safebox/attestd/{server.py, spawn_profile.py, data/deciders.toml};
   - src/trader_safebox/guard/authority.py (registration rules 1-8 of 4.7);
   - gate/attest.py (the attest.sock server, peer 1120 only);
-  - the IMAGE part: the brain supervisor's root spawn helper (fork, setpriv to ai-<id>, exec of the pinned binary from the frozen table only, pipe ends passed to 1120 by SCM_RIGHTS), the uid table brn-<id> 1131-1139 and attestd 1120, the link/sbrel reader (SF-1 and the statement check);
+  - the IMAGE part: the brain supervisor's root spawn helper (fork, setpriv to ai-<id>, exec of the pinned binary from the frozen table only, pipe ends passed to 1120 by SCM_RIGHTS, the RSS poll and process-group kill of deciders.toml's rss_cap_mib), the uid table brn-<id> 1131-1139 and attestd 1120, the link/sbrel reader (SF-1 and the statement check), the first-use approval-key pin and the repin wrapper `trader-brain trust-repin` (4.8 approval-key pins; PC2-09);
   - tests/invariants/test_attest.py (frozen INVARIANT, with a MANIFEST row): goldens for the frame fields, the uid binding and the charter-core hash (CA-26).
 - **Behaviour:** 4.7.
 - **Tests:**
   - authority goldens: a single provider; the local model; expired (age from recv_ns); a charter mismatch; a wrong scope; a frame from a wrong uid; BLOCKING without an override; an override from the same family; a BLOCKING frame left out of call_ids is still found; an ABSTAIN RISK is not counted; a NO_TRADE FINAL is refused; a mismatched pack_hash is refused; an ARMING registered 61 min after recv is expired; a call_id reused under a second ref is refused;
   - container check C-AT1: a fake runner as brn-<id> cannot open /proc/<cli>/fd/*, signal or ptrace the CLI or attestd, write /home/ai/<id> or the run dir, or connect to attest.sock; the Yama ptrace_scope value is recorded (U27);
-  - container check C-AT2: root in trader-brain cannot replace attest.sock through the ro mount (EROFS); attestd refuses to start from link/sbrel files whose statement fails or whose seq is lower.
+  - container check C-AT2: root in trader-brain cannot replace attest.sock through the ro mount (EROFS); attestd refuses to start from link/sbrel files whose statement fails or whose seq is lower;
+  - container check C-AT3 (PC2-09): a statement signed by a second key after the pin is refused and attestd stays on the pinned release; a brain whose pin differs from the vault key is refused at attest.sock; an emulated container pins its own throwaway key;
+  - limits (PC2-19): a fourth concurrent call.run is refused; a second call to one provider while one runs is refused; a CLI group over 1,536 MiB RSS is killed; the CLI can write <run>/tmp and <run>/cwd but not <run>/in;
+  - argv size (PC2-14): for each argv provider a 32 KiB system block plus a 96 KiB user text gives PROMPT_TOO_LARGE before spawn, never SPAWN_FAILED.
 - **Mutations:**
   - an attest frame accepted from a runner uid;
   - attestd hashes bytes other than those it wrote or read;
@@ -1921,7 +2001,8 @@ A failure that does not reproduce must be root-caused.
   - the deciders.toml argv overridable by the runner;
   - the answer read from a provider-writable file;
   - in/ writable by ai-<id> or brn-<id>;
-  - RISK BLOCKING ignored; only core-listed call_ids searched; the cap anchored at registration time; call_id reuse accepted.
+  - RISK BLOCKING ignored; only core-listed call_ids searched; the cap anchored at registration time; call_id reuse accepted;
+  - the approval pin taken from a file outside the read-only mount, or re-pinned on a key change without the wrapper; max_concurrent not enforced by attestd.
 - **Must NOT:** let any bot-written code run as ai-<id>; read any core number.
 
 **SI7 Ceilings, consent, approvals and the notary (M; gate a).** Slot: after SI6. P17 FN12's sender is implemented here (FN12 keeps its queue semantics and templates, retargeted).
@@ -1953,6 +2034,7 @@ A failure that does not reproduce must be root-caused.
   - a looser Save keeps LIVE with no new GO LIVE press; a guard step-up keeps LIVE;
   - venue switches: first connect, then GO LIVE: the DRILL passes G3 with no START press; connect, his STOP, renew: still STOPPED; a key in the vault before SI9, then GO LIVE: STARTED; his STOP before GO LIVE, then GO LIVE: still STOPPED; a HUMAN_ONLY_TRIP, then GO LIVE: still STOPPED;
   - venue.stop {Bybit} leaves halt false and live_on true; halt or venue.stop from uid 1007 is refused; GO LIVE clears HALT; START never clears a HALT left by STOP LIVE;
+  - a HALT from core's peer sends the HALT e-mail naming the source with the "press GO LIVE" line, and inside the watch window of a release that changed the halt path raises S1 (PC2-22);
   - a frozen test: no e-mail template contains a field from the pairing or approval tables.
 - **Mutations:**
   - an approval not bound to content;
@@ -1971,8 +2053,11 @@ A failure that does not reproduce must be root-caused.
 - **Files:**
   - src/trader_safebox/approve/web.py (the sbweb entry);
   - approve/static/* (frozen Arabic HTML, CSS and JS, RTL, phone first; mockup .cache/si-design/governance-portal/SafeBox.dc.html, minus the approval-card AI elements forbidden by 4.13).
-- **Behaviour:** the sections of 4.8:
+- **Behaviour:** the sections of 4.8, every one rendered from web.sock view {section} alone (PC2-04):
+  - the asyncio TLS server of 4.8 (handshake timeout 5 s, 16 connections, 10 s idle, oldest-idle eviction, long verbs as polled sbox jobs; PC2-05);
   - pairing (start, status, finish), the device cookie, the phrase header; the POST checks;
+  - STOP LIVE, STOP per venue and ALL next to the START buttons (readme :161), freeze SI, rollback to the parent;
+  - the gap-budget switch (G9g) with his numbers;
   - Edit and Save of his numbers and the recipient, with row :170's behaviour;
   - charter core rules;
   - GO LIVE, with the package from sbox;
@@ -1989,7 +2074,9 @@ A failure that does not reproduce must be root-caused.
   - no GET changes state;
   - the phrase never appears before the device cookie verifies, and never in any sbox.sock answer;
   - a static test: no file under approve/ names /run/trader-sbox;
-  - container: only root can bind 844, and another uid cannot take the port while sbweb is down.
+  - container: only root can bind 844, and another uid cannot take the port while sbweb is down;
+  - every section of 4.8 renders from view alone;
+  - load test under the MX-2 caps (PC2-05): with 16 idle TLS keep-alive connections open from 192.168.0.100, plus 4 TCP connects that never send a ClientHello, plus a key.check in flight, a STOP LIVE POST, a GO LIVE POST and a /pair/status poll all succeed within 2 s, and sbweb's VmData stays under its cap.
 - **Mutations:**
   - the Origin check removed;
   - frame-ancestors missing;
@@ -1997,7 +2084,8 @@ A failure that does not reproduce must be root-caused.
   - the cookie without HttpOnly;
   - the source allow-list skipped;
   - the device check done in sbweb instead of sbox;
-  - the phrase rendered before pairing.
+  - the phrase rendered before pairing;
+  - stack_size removed with a threaded server; the handshake moved back into accept; idle eviction removed; the 10 s idle timeout removed (PC2-05).
 - **Must NOT:** load third-party assets; show a secret; show AI prose on an approval card.
 
 **SI9 The trader-sbox container and the switch-over (L; gate a, b, c; IMAGE).** Slot: after P5-E17 (#89), LX-L6, LX-L9 and L10; before MV21 and MV22 and P5-E19 (#92). It does not wait for P17 FN18: seccomp for sbox, sbgk and sbweb is added by FN18 (Phase 18), before GO LIVE (CA-15). Needs his RouterOS act and the P0 result (E24).

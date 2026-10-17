@@ -1,0 +1,252 @@
+[
+ {
+  "id": "M62",
+  "edit": "upper tail: the best outcomes instead of the worst",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "key=lambda t: (-losses[t], scenarios.days[t])",
+  "new": "key=lambda t: (losses[t], scenarios.days[t])",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four",
+   "tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses"
+  ]
+ },
+ {
+  "id": "M63",
+  "edit": "too few samples: min_1h_bars ignored",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "if len(bars) < max(method.min_1h_bars, SEED_BARS + WARMUP_BARS + 1):",
+  "new": "if len(bars) < SEED_BARS + WARMUP_BARS + 1:",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_vt05_m63_fewer_bars_than_the_minimum_are_insufficient"
+  ]
+ },
+ {
+  "id": "M64",
+  "edit": "NaN propagates: the finite check of the kernels dropped",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "        if not math.isfinite(value):\n            raise _failure(\"a statistic met a NaN or an infinity\")",
+  "new": "        if False:\n            raise _failure(\"a statistic met a NaN or an infinity\")",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_vt01_a_kernel_never_returns_a_number_it_cannot_stand_behind",
+   "tests/unit/risk/test_stats.py::test_vt01_quantize_ratio_refuses_what_has_no_decimal"
+  ]
+ },
+ {
+  "id": "M70",
+  "edit": "forming bar read: closed flag and last-closed bound ignored",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "not bar.closed or bar.timeframe is not timeframe or last is None or bar.open_time_ms > last",
+  "new": "bar.timeframe is not timeframe or last is None",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_vt05_m70_a_forming_bar_makes_the_series_incomplete",
+   "tests/unit/risk/test_stats.py::test_vt07_the_forming_bar_never_reaches_a_number",
+   "tests/integration/risk/test_replay_volatility.py::test_rp4_the_forming_bar_changes_the_atr_so_it_is_never_read"
+  ]
+ },
+ {
+  "id": "M71",
+  "edit": "no floor on sigma_now",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "sigma_now=max(measured, floor),",
+  "new": "sigma_now=measured,",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_m71_a_quiet_series_gets_the_family_floor"
+  ]
+ },
+ {
+  "id": "M72",
+  "edit": "premium series accepted as prices",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "    if any(bar.kind is not CandleKind.TRADE for bar in bars):\n        return VolQuality.UNRELIABLE\n    last = clock.last_closed(timeframe)\n    if any(\n        not bar.closed",
+  "new": "    if False:\n        return VolQuality.UNRELIABLE\n    last = clock.last_closed(timeframe)\n    if any(\n        not bar.closed",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_vt05_m72_premium_and_mark_bars_are_not_prices",
+   "tests/integration/risk/test_replay_volatility.py::test_rp3_premium_index_klines_are_refused_as_prices"
+  ]
+ },
+ {
+  "id": "M73",
+  "edit": "default sigma: no reading becomes the floor",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "    if not readings:\n        return _no_estimate(series, VolQuality.INSUFFICIENT, floor)",
+  "new": "    if not readings:\n        readings = [float(floor)]",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_vt05_m73_no_daily_reading_is_insufficient_never_a_default_sigma"
+  ]
+ },
+ {
+  "id": "M-abs",
+  "edit": "|rho| changed to rho",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "measured.append(quantize_ratio(abs(rho)))",
+  "new": "measured.append(quantize_ratio(rho))",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation"
+  ]
+ },
+ {
+  "id": "M-ceil",
+  "edit": "ceil changed to floor in k",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "return math.ceil(window * (1 - Fraction(alpha)))",
+  "new": "return math.floor(window * (1 - Fraction(alpha)))",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four",
+   "tests/unit/risk/test_stats.py::test_cv01_fhs_golden_on_the_captured_book_uses_k_ceil"
+  ]
+ },
+ {
+  "id": "M-shrink",
+  "edit": "seasonal shrinkage removed",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "raw.append((len(own) * ratio + shrinkage) / (len(own) + shrinkage))",
+  "new": "raw.append(ratio)",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_vt01_seasonal_profile_shrinks_each_hour_toward_one_with_n0_30"
+  ]
+ },
+ {
+  "id": "M-crash",
+  "edit": "crash constant dropped from the stress move",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "        crash_move(series.coin),\n    )",
+  "new": "        None,\n    )",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_cv04_the_crash_constant_is_present_even_on_a_calm_window"
+  ]
+ },
+ {
+  "id": "M-lambda",
+  "edit": "wrong lambda in the 1h EWMA (0.94 for the half-life factor)",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "path = _ewma(squares, method.ewma_lambda, SEED_BARS)",
+  "new": "path = _ewma(squares, 0.94, SEED_BARS)",
+  "tests": [
+   "tests/integration/risk/test_replay_volatility.py::test_vt09_the_captured_sigmas_replay_at_1e_9",
+   "tests/unit/risk/test_stats.py::test_vol_estimate_agrees_with_the_plan_oracle_on_a_synthetic_series"
+  ]
+ },
+ {
+  "id": "A1",
+  "edit": "D-18 add-on dropped",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "addon=multiplier * sum(shorts.values(), Fraction(0)),",
+  "new": "addon=Fraction(0),",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one"
+  ]
+ },
+ {
+  "id": "A2",
+  "edit": "bisection returns the infeasible end",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "return _EXACT.multiply(Decimal(math.floor(low / step)), candidate.step)",
+  "new": "return _EXACT.multiply(Decimal(math.floor(high / step)), candidate.step)",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_cv02_the_bisection_is_maximal_within_one_step",
+   "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step"
+  ]
+ },
+ {
+  "id": "A3",
+  "edit": "missing rho across groups 0.5 lowered to 0.4",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "MISSING_RHO_ACROSS_GROUPS: Final = Decimal(\"0.5\")",
+  "new": "MISSING_RHO_ACROSS_GROUPS: Final = Decimal(\"0.4\")",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_cr05_a_missing_rho_is_one_within_a_group_and_a_half_across"
+  ]
+ },
+ {
+  "id": "A4",
+  "edit": "ISOLATED stress loss not bounded by the margin",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "return _money_up(min(notional * move, notional / leverage) + fees)",
+  "new": "return _money_up(notional * move + fees)",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_position_stress_loss_goldens",
+   "tests/unit/risk/test_risk_math_properties.py::test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up"
+  ]
+ },
+ {
+  "id": "A5",
+  "edit": "stale gate removed",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "    if not _fresh(bars, Timeframe.H1, clock):\n        return VolQuality.STALE",
+  "new": "    if False:\n        return VolQuality.STALE",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_vt05_a_series_that_stopped_before_the_last_closed_bar_is_stale"
+  ]
+ },
+ {
+  "id": "A6",
+  "edit": "same coin no longer forced to rho 1",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "    if first.coin == second.coin:\n        return MISSING_RHO_SAME_GROUP",
+  "new": "    if False:\n        return MISSING_RHO_SAME_GROUP",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_cr02_the_same_coin_is_one_bet_with_rho_one"
+  ]
+ },
+ {
+  "id": "A7",
+  "edit": "scenario floor -0.99 removed",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "max(SCENARIO_FLOOR, quantize_ratio(z * scale))",
+  "new": "quantize_ratio(z * scale)",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_fhs_scenario_uses_the_sigma_known_the_day_before_and_the_floor"
+  ]
+ },
+ {
+  "id": "A8",
+  "edit": "z uses the sigma of the same day (look-ahead)",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "known = variances[index - 1]",
+  "new": "known = variances[index]",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_fhs_scenario_uses_the_sigma_known_the_day_before_and_the_floor"
+  ]
+ },
+ {
+  "id": "A9",
+  "edit": "zero-range share gate removed",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "    if not _zero_range_share_ok(bars, method):\n        return VolQuality.UNRELIABLE",
+  "new": "    if False:\n        return VolQuality.UNRELIABLE",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_vt05_more_than_a_fifth_of_zero_range_bars_in_the_last_168_is_unreliable"
+  ]
+ },
+ {
+  "id": "A10",
+  "edit": "union of clusters below the threshold",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "        if value >= threshold:\n            a, b = root(first), root(second)",
+  "new": "        if value > threshold:\n            a, b = root(first), root(second)",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_clusters_join_at_the_threshold_and_not_below"
+  ]
+ },
+ {
+  "id": "A11",
+  "edit": "normal floor dropped from cvar_used",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "        return max(self.tail.value, self.normal) + self.addon",
+  "new": "        return self.tail.value + self.addon",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one",
+   "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step"
+  ]
+ },
+ {
+  "id": "A12",
+  "edit": "hedge credit: signed notionals in the portfolio sigma",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "scaled = {c: abs(v) * Fraction(scenarios.sigmas[c]) for c, v in exposures.items() if v}",
+  "new": "scaled = {c: v * Fraction(scenarios.sigmas[c]) for c, v in exposures.items() if v}",
+  "tests": [
+   "tests/unit/risk/test_stats.py::test_the_normal_floor_gives_no_hedge_credit"
+  ]
+ }
+]

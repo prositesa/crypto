@@ -10,6 +10,7 @@ below each venue's documented limit. Research: .cache/venues/bybit-research.md a
     python -I venues.py fetch <venue> [<venue>]   download what the manifests list (resumable, verified)
     python -I venues.py sync                      every enabled venue: refresh, then fetch only what is new
     python -I venues.py loop                      sync every day at 16:00 UTC (survives a failed night)
+    python -I venues.py --selftest                offline self-check (no network, no lock, nothing under ROOT)
 
 Bybit has no bulk archive of 1-minute candles, so they come from its public REST API v5 (api.bybit.com):
 the symbol universe from instruments-info (live AND status=Closed, so delisted contracts are included),
@@ -45,17 +46,26 @@ any download) with a .summary.json (row count, sha256), and <venue>-<dataset>.do
 verified file, appended with fsync as each file lands). <venue>.complete is written when a whole pass over
 every dataset of the venue ended without a failure. Log: <ROOT>/venues.log. One instance: an fcntl flock on
 <ROOT>/.venues.lock (the loop keeps <ROOT>/.venues-loop.lock and takes .venues.lock only while it syncs);
-both are separate from the Binance mirror's locks. Keys or paths that would leave ROOT are refused.
+both are separate from the Binance mirror's locks. Whoever takes a lock writes its pid into that file (the
+file truncated first), so a stop step can read the pids (kr-design LA-KR6). Keys or paths that would leave
+ROOT are refused.
 
 Pacing: Bybit 10 requests/s over at most 4 kept-alive connections (documented limit 120/s; HTTP 403 means
 over the limit: every Bybit request pauses 15 minutes, a third 403 in a row stops Bybit until the next
 run). OKX listing API one call per 1.5 s (limit 2.5/s), OKX REST 4/s (limit 5-10/s), OKX files one at a
 time with 0.5 s between them. Backoff with retries on 429, 5xx, timeouts and the venues' rate-limit
-codes (Bybit 10006/10018, OKX 50011/50061). Kraken 2 requests/s on one kept-alive connection
-($VENUES_KRAKEN_RPS); HTTP 429 or 403, Cloudflare's error 1015 and apiLimitExceeded are strikes: the first
-pauses Kraken 10 minutes, a second in a row stops Kraken until the next run. All bytes share one cap:
-$VENUES_MBIT (default 60 Mbit/s). Which venues the daily sync and the start script handle:
-<ROOT>/venues.enabled. Stdlib only.
+codes (Bybit 10006/10018, OKX 50011/50061). Kraken 1 request/s on one kept-alive connection
+($VENUES_KRAKEN_RPS; the lead raises it to 2 only after a clean first 24 h); HTTP 429 or 403, Cloudflare's
+error 1015 and apiLimitExceeded are strikes: the first pauses Kraken 10 minutes, a second in a row stops
+Kraken until the next run, and any of them writes kraken_rps_cap = 1 into manifests/kraken-state.json,
+which caps every later run at 1 request/s. All bytes share one cap: $VENUES_MBIT (default 60 Mbit/s).
+Which venues the daily sync and the start script handle: <ROOT>/venues.enabled. Stdlib only.
+
+Budget and disk: a venue's daily sync takes no new file after SYNC_BUDGET_S (20 h); the next sync takes
+the rest. The interim reserve guard (kr-design 6.4) reads statvfs of ROOT before each new data file: below
+10 % of the filesystem + 20 GB free no data file is written (one gap row {reason: disk_reserve} in
+<ROOT>/venues-gaps.jsonl, ERROR in the log once an hour) until free space is back above 10 % + 30 GB.
+Nothing is ever deleted by age.
 """
 
 import base64
@@ -90,8 +100,14 @@ BYBIT_WORKERS = int(os.environ.get("VENUES_BYBIT_WORKERS", "2"))
 OKX_RPS = float(os.environ.get("VENUES_OKX_RPS", "4"))
 OKX_LIST_PER_S = 1 / 1.5
 OKX_FILES_PER_S = 2.0  # one file at a time, 0.5 s between files
-KRAKEN_RPS = float(os.environ.get("VENUES_KRAKEN_RPS", "2"))  # kr-design KC17: 2/s, one connection
+KRAKEN_RPS = float(os.environ.get("VENUES_KRAKEN_RPS", "1"))  # kr-design RC-KR2, U-KR-12: 1/s, one connection
+KRAKEN_RPS_CAP = 1  # kr-design KC17: after any refusal, every later run paces Kraken at most this fast
 KRAKEN_WORKERS = 1
+SYNC_BUDGET_S = 20 * 3600  # kr-design RC-KR2: a venue's sync pass takes no new file after this
+RESERVE_SHARE = 0.10  # readme :169: 10 % of the disk stays free
+RESERVE_PAUSE_EXTRA = 20 * 10**9  # kr-design 6.4: below 10 % + 20 GB free no data file is written
+RESERVE_RESUME_EXTRA = 30 * 10**9  # ... until free space is back above 10 % + 30 GB
+RESERVE_ERROR_EVERY_S = 3600.0
 
 VENUES = ("bybit", "okx", "kraken")
 
@@ -309,6 +325,84 @@ def load_json(path: Path):
 
 def dump_json(obj) -> bytes:
     return json.dumps(obj, sort_keys=True, indent=1).encode()
+
+
+def write_pid(lock_file) -> None:
+    """After the flock on lock_file is taken: the file holds this process's pid alone ("<pid>\\n"), so a stop
+    step can read who holds it (kr-design RC-KR2, LA-KR6). The file is opened for append, so opening it never
+    truncates a lock another process holds; only the holder truncates it, here."""
+    lock_file.flush()
+    os.ftruncate(lock_file.fileno(), 0)
+    lock_file.write(f"{os.getpid()}\n")
+    lock_file.flush()
+
+
+class ReserveGuard:
+    """The interim reserve guard (kr-design 6.4 head, readme :169), until the storage governor lands: ok() is
+    asked before each new data file. Free space is what an unprivileged writer may use (f_bavail x f_frsize)
+    of the filesystem holding ROOT (f_blocks x f_frsize). Below RESERVE_SHARE of it + RESERVE_PAUSE_EXTRA,
+    ok() is False: no data file is written, one gap row {reason: disk_reserve} goes to <ROOT>/venues-gaps.jsonl
+    and an ERROR to the log, again once an hour while it lasts. Above RESERVE_SHARE + RESERVE_RESUME_EXTRA it
+    resumes by itself. It never deletes anything. A statvfs that fails does not stop the archive (WARNING)."""
+
+    def __init__(self, statvfs=None) -> None:
+        self.statvfs = statvfs  # None: os.statvfs
+        self.paused = False
+        self.since = 0
+        self.last_note: float | None = None
+        self.lock = threading.Lock()
+
+    def ok(self) -> bool:
+        try:
+            st = (self.statvfs or os.statvfs)(ROOT)
+            total, free = st.f_blocks * st.f_frsize, st.f_bavail * st.f_frsize
+        except (OSError, AttributeError, TypeError) as exc:
+            with self.lock:
+                note = self.last_note is None or CLOCK.mono() - self.last_note >= RESERVE_ERROR_EVERY_S
+                if note:
+                    self.last_note = CLOCK.mono()
+            if note:
+                log.warning("reserve guard: free space of %s unknown (%s); writing goes on", ROOT, exc)
+            return True
+        pause_below = total * RESERVE_SHARE + RESERVE_PAUSE_EXTRA
+        resume_above = total * RESERVE_SHARE + RESERVE_RESUME_EXTRA
+        started = noted = resumed = False
+        with self.lock:
+            if not self.paused:
+                if free >= pause_below:
+                    return True
+                self.paused, self.since, self.last_note = True, now_ms(), CLOCK.mono()
+                started = True
+            elif free > resume_above:
+                self.paused, resumed = False, True
+            elif CLOCK.mono() - self.last_note >= RESERVE_ERROR_EVERY_S:
+                self.last_note, noted = CLOCK.mono(), True
+            since = self.since
+        gb = f"{free / 1e9:.1f} GB free of {total / 1e9:.1f} GB"
+        if resumed:
+            log.info("reserve guard: %s, above 10 %% + 30 GB again; data files are written again (paused since %s)", gb, ymd(since))
+            return True
+        if started or noted:
+            log.error(
+                "reserve guard (disk_reserve): %s is below 10 %% + 20 GB (%.1f GB); no data file is written until it is above %.1f GB",
+                gb, pause_below / 1e9, resume_above / 1e9,
+            )
+        if started:
+            row = {
+                "reason": "disk_reserve", "from": since, "to": None, "free_bytes": free, "fs_bytes": total,
+                "pause_below": int(pause_below), "resume_above": int(resume_above), "at": utc_now(),
+            }
+            try:
+                with open(ROOT / "venues-gaps.jsonl", "ab") as f:
+                    f.write((json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n").encode())
+                    f.flush()
+                    os.fsync(f.fileno())
+            except OSError as exc:
+                log.error("reserve guard: gap row not written: %s", exc)
+        return False
+
+
+RESERVE = ReserveGuard()
 
 
 _PARENTS_OK: dict[Path, bool] = {}
@@ -562,8 +656,24 @@ class Api:
     backoff_s: float
 
 
+def kraken_state() -> dict:
+    """The Kraken archive's own state, manifests/kraken-state.json ({} when missing or unreadable): liq1m_from
+    (the day of the first plan) and, after a refusal, kraken_rps_cap."""
+    state = load_json(mfile("kraken", "state", ".json"))
+    return state if isinstance(state, dict) else {}
+
+
+def kraken_rate() -> float:
+    """Kraken's pace for this run: $VENUES_KRAKEN_RPS, at most the kraken_rps_cap a refusal left in the state."""
+    cap = kraken_state().get("kraken_rps_cap")
+    if isinstance(cap, (int, float)) and not isinstance(cap, bool) and cap > 0 and KRAKEN_RPS > cap:
+        log.info("kraken: %g requests/s capped at %g (kraken_rps_cap in kraken-state.json, left by a refusal)", KRAKEN_RPS, cap)
+        return float(cap)
+    return KRAKEN_RPS
+
+
 class Ctx:
-    """What one run shares: the byte cap, the pacers and the request counters."""
+    """What one run shares: the byte cap, the pacers, the request counters and each venue's sync deadline."""
 
     def __init__(self) -> None:
         self.bucket = Bucket(RATE_BYTES_S)
@@ -572,9 +682,12 @@ class Ctx:
         self.okx_rest = Api("okx", OKX_API, Pacer("okx-rest", OKX_RPS), "code", "msg", frozenset({"50011", "50061"}), 300.0, 10.0)
         self.okx_files = Pacer("okx-files", OKX_FILES_PER_S)
         self.kraken = Api(
-            "kraken", KRAKEN_API, Pacer("kraken", KRAKEN_RPS, KRAKEN_STOP_AFTER), "result", "error", frozenset({"apiLimitExceeded"}), KRAKEN_BAN_S, 2.0,
+            "kraken", KRAKEN_API, Pacer("kraken", kraken_rate(), KRAKEN_STOP_AFTER), "result", "error", frozenset({"apiLimitExceeded"}), KRAKEN_BAN_S, 2.0,
         )
         self.kraken_funding: dict[str, object] = {}  # symbol -> its funding rows (or NoData), the last two asked
+        self.kraken_capped = False  # kraken_rps_cap written (or found) in this run
+        self.deadlines: dict[str, float] = {}  # venue -> CLOCK.mono() after which its sync takes no new file
+        self.budget_noted: set[str] = set()
         self.lock = threading.Lock()
         self.requests: dict[str, int] = {}
         self.bytes: dict[str, int] = {}
@@ -583,6 +696,19 @@ class Ctx:
         with self.lock:
             self.requests[venue] = self.requests.get(venue, 0) + int(request)
             self.bytes[venue] = self.bytes.get(venue, 0) + nbytes
+
+
+def over_budget(ctx: Ctx, venue: str) -> bool:
+    """True when the venue's sync pass has used up SYNC_BUDGET_S: it takes no new file (logged once a run)."""
+    deadline = ctx.deadlines.get(venue)
+    if deadline is None or CLOCK.mono() < deadline:
+        return False
+    with ctx.lock:
+        first = venue not in ctx.budget_noted
+        ctx.budget_noted.add(venue)
+    if first:
+        log.warning("%s sync: SYNC_BUDGET_S (%.0f h) used up; no new file is taken, the next sync takes the rest", venue, SYNC_BUDGET_S / 3600)
+    return True
 
 
 def backoff(attempt: int, base: float) -> None:
@@ -786,7 +912,8 @@ def rest_unit(ctx: Ctx, ds: RestDs, ledger: Ledger, row: dict) -> str:
     """One unit file: "skip" (recorded, same window, same size), "adopted" (on disk but not recorded,
     e.g. after a crash, and it passes the parse check), "ok", "sealed" (a month built from its daily
     files), "nodata" (the venue says the instrument does not exist), "unreachable" (older than the venue
-    keeps), "blocked", "invalid" or "failed"."""
+    keeps), "blocked", "budget" (the sync's SYNC_BUDGET_S is used up), "disk_reserve" (the reserve guard),
+    "invalid" or "failed"."""
     key, start, end = row.get("key"), row.get("start"), row.get("end")
     dest = safe_path(key)
     if dest is None or not isinstance(start, int) or not isinstance(end, int) or start >= end:
@@ -810,6 +937,10 @@ def rest_unit(ctx: Ctx, ds: RestDs, ledger: Ledger, row: dict) -> str:
             return "adopted"
     if ds.reach_days and start < now_ms() - ds.reach_days * DAY:
         return "unreachable"
+    if over_budget(ctx, ds.venue):
+        return "budget"
+    if not RESERVE.ok():
+        return "disk_reserve"
     try:
         if row.get("kind") == "m":
             lines, used = month_lines(ctx, ds, ledger, row)
@@ -956,7 +1087,7 @@ def save_snapshot(venue: str, label: str, rows: list) -> None:
     """The raw instrument list of the day (delistings and renames stay reproducible)."""
     key = f"{venue}/instruments/ALL/instruments-{label}-{ymd(now_ms())}.json.gz"
     dest = safe_path(key)
-    if dest is not None:
+    if dest is not None and RESERVE.ok():
         body = json.dumps({"fetched_at": utc_now(), "status": label, "list": rows}, sort_keys=True).encode()
         write_atomic(dest, gzip.compress(body, 6, mtime=0))
 
@@ -1280,7 +1411,8 @@ def download(ctx: Ctx, url: str, dest: Path, ads_check: tuple[int, int]) -> dict
 
 def archive_unit(ctx: Ctx, ledger: Ledger, row: dict, check: tuple[int, int], force: bool = False) -> str:
     """One OKX archive file: "skip" (recorded with the same URL and size), "ok", "missing" (listed but
-    404), "invalid" or "failed"."""
+    404), "budget" (the sync's SYNC_BUDGET_S is used up), "disk_reserve" (the reserve guard), "invalid" or
+    "failed"."""
     key, url = row.get("key"), row.get("url")
     dest = safe_path(key)
     if dest is None or not okx_url_ok(url, dest.name):
@@ -1288,6 +1420,10 @@ def archive_unit(ctx: Ctx, ledger: Ledger, row: dict, check: tuple[int, int], fo
     rec = ledger.get(key)
     if not force and rec and rec.get("url") == url and file_size(dest) == rec.get("bytes"):
         return "skip"
+    if over_budget(ctx, "okx"):
+        return "budget"
+    if not RESERVE.ok():
+        return "disk_reserve"
     problem = ""
     for attempt in range(FILE_TRIES):
         ctx.okx_files.wait()
@@ -1348,6 +1484,9 @@ def okx_recheck(ctx: Ctx, dataset: str, rows: list[dict], check: tuple[int, int]
             rec = ledger.get(row["key"])
             if not rec or not rec.get("etag") or not okx_url_ok(row.get("url"), row["key"].rsplit("/", 1)[-1]):
                 continue
+            if over_budget(ctx, "okx"):  # the re-check is not recorded as done: the next sync makes it again
+                log.info("okx %s: ETag re-check cut short by SYNC_BUDGET_S, %d files fetched again", dataset, changed)
+                return changed
             ctx.okx_files.wait()
             try:
                 status, headers, _ = transport("HEAD", row["url"], FILE_HEADERS, 30.0)
@@ -1619,6 +1758,26 @@ def kraken_shape_ok(data: dict, shape: str) -> bool:
     return data.get("result") == "success"
 
 
+def kraken_cap_rps(ctx: Ctx, why: str, url: str) -> None:
+    """A refusal (kr-design KC17, U-KR-12): write kraken_rps_cap = 1 into the archive's own state, with when, why
+    and the refused path (for the lead), keeping the state's other keys; every later run then paces Kraken at
+    most at 1 request/s. Once a run; never rewritten while a cap is already recorded."""
+    with ctx.lock:
+        if ctx.kraken_capped:
+            return
+        ctx.kraken_capped = True
+    state = kraken_state()
+    if state.get("kraken_rps_cap") == KRAKEN_RPS_CAP:
+        return
+    state |= {"kraken_rps_cap": KRAKEN_RPS_CAP, "kraken_rps_cap_at": utc_now(), "kraken_rps_cap_why": why[:200], "kraken_rps_cap_path": urllib.parse.urlsplit(url).path}
+    try:
+        write_atomic(mfile("kraken", "state", ".json"), dump_json(state))
+    except OSError as exc:
+        log.error("kraken: kraken_rps_cap not written (%s); the next run is not capped", exc)
+        return
+    log.warning("kraken: kraken_rps_cap = 1 written to kraken-state.json; every later run paces Kraken at 1 request/s (refused path %s)", state["kraken_rps_cap_path"])
+
+
 def kraken_get(ctx: Ctx, path: str, params: dict, shape: str, exact: bool = False) -> dict:
     """GET a public futures.kraken.com endpoint and check that the answer has the shape asked for (see
     kraken_shape_ok). Paced; retried with backoff on timeouts, 5xx and unreadable answers. HTTP 429 or 403,
@@ -1660,6 +1819,7 @@ def kraken_get(ctx: Ctx, path: str, params: dict, shape: str, exact: bool = Fals
                 "kraken: refused (%s); every Kraken request pauses %.0f min, a second refusal in a row stops Kraken until the next run",
                 problem, api.ban_s / 60,
             )
+            kraken_cap_rps(ctx, problem, url)
             api.pacer.ban(api.ban_s)
             continue
         if status >= 500:
@@ -1940,12 +2100,12 @@ def kraken_universe(ctx: Ctx) -> dict:
 
 def kraken_since(today: int) -> int:
     """The day of the first Kraken plan (manifests/kraken-state.json, written once): liquidation volume at
-    1m for crypto PF_ outside the top set starts there, or at the symbol's listing day when that is later."""
-    path = mfile("kraken", "state", ".json")
-    state = load_json(path)
-    if isinstance(state, dict) and isinstance(state.get("liq1m_from"), int):
+    1m for crypto PF_ outside the top set starts there, or at the symbol's listing day when that is later.
+    The state's other keys (kraken_rps_cap) are kept."""
+    state = kraken_state()
+    if isinstance(state.get("liq1m_from"), int):
         return state["liq1m_from"]
-    write_atomic(path, dump_json({"liq1m_from": today, "at": utc_now()}))
+    write_atomic(mfile("kraken", "state", ".json"), dump_json(state | {"liq1m_from": today, "at": utc_now()}))
     return today
 
 
@@ -2044,8 +2204,12 @@ VENUE_RUNS = {"bybit": bybit_run, "okx": okx_run, "kraken": kraken_run}
 
 def run_venue(ctx: Ctx, venue: str, mode: str) -> bool:
     """One venue's list, fetch or sync; True when a fetch or sync pass ended without a failure (then
-    manifests/<venue>.complete is written). Errors are logged, never raised: the other venues go on."""
+    manifests/<venue>.complete is written). Errors are logged, never raised: the other venues go on. A sync
+    takes no new file after SYNC_BUDGET_S; a list or fetch has no budget."""
     began = CLOCK.mono()
+    if mode == "sync":
+        with ctx.lock:
+            ctx.deadlines[venue] = began + SYNC_BUDGET_S
     try:
         counts = VENUE_RUNS[venue](ctx, mode)
     except Blocked as exc:
@@ -2107,6 +2271,7 @@ def loop(work_lock) -> None:
         CLOCK.sleep(next_sync(now) - now)
         fcntl.flock(work_lock, fcntl.LOCK_EX)  # waits while a fetch holds it
         try:
+            write_pid(work_lock)
             sync()
         except Exception as exc:  # noqa: BLE001 - the loop must survive a failed night
             log.error("sync failed: %s: %s", type(exc).__name__, exc)
@@ -2114,7 +2279,7 @@ def loop(work_lock) -> None:
             fcntl.flock(work_lock, fcntl.LOCK_UN)
 
 
-USAGE = "usage: venues.py list <venue> | fetch <venue> [<venue>] | sync | loop   (venues: bybit, okx, kraken)"
+USAGE = "usage: venues.py list <venue> | fetch <venue> [<venue>] | sync | loop | --selftest   (venues: bybit, okx, kraken)"
 
 
 def parse_args(argv: list[str]) -> tuple[str, list[str]]:
@@ -2131,7 +2296,10 @@ def parse_args(argv: list[str]) -> tuple[str, list[str]]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    cmd, venues = parse_args(sys.argv[1:] if argv is None else argv)
+    argv = sys.argv[1:] if argv is None else argv
+    if argv == ["--selftest"]:
+        return selftest()
+    cmd, venues = parse_args(argv)
     ROOT.mkdir(parents=True, exist_ok=True)
     handler = logging.FileHandler(ROOT / "venues.log")
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(threadName)s %(message)s"))
@@ -2146,6 +2314,7 @@ def main(argv: list[str] | None = None) -> int:
                     log.error("another venues loop runs; exiting")
                     print("another venues loop runs (it holds .venues-loop.lock)")
                     return 0
+                write_pid(single)
                 log.info("loop started: sync every day at %02d:%02d UTC", *SYNC_AT_UTC)
                 with open(ROOT / ".venues.lock", "a") as work:
                     loop(work)
@@ -2157,6 +2326,7 @@ def main(argv: list[str] | None = None) -> int:
                 log.error("another venues process runs (it holds .venues.lock); %s not started", cmd)
                 print(f"another venues process runs (it holds {ROOT / '.venues.lock'}); {cmd} not started")
                 return 0
+            write_pid(lock)
             results = sync() if cmd == "sync" else run_venues(venues, cmd)
         print(" ".join(f"{v}: {'complete' if ok else 'NOT complete (see venues.log)'}" for v, ok in results.items()))
         return 0 if all(results.values()) else 1

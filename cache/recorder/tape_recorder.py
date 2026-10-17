@@ -854,11 +854,27 @@ def live_perpetuals(instruments: object) -> set[str]:
     }
 
 
+def kraken_ready(message: object) -> bool:
+    """The ready rule of the Kraken trade stream (PLAN 6.4 RC-KR3): a gap closes at the first trade or trade_snapshot
+    message, not at the {"event": "info"} frame that opens every connection, nor at a subscribed or alert event."""
+    return isinstance(message, dict) and "event" not in message and message.get("feed") in ("trade", "trade_snapshot")
+
+
+def trade_time(trade: object) -> int | None:
+    value = trade.get("time") if isinstance(trade, dict) else None
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
 class KrakenTrades:
     """The trade feed of every live PF_ perpetual on one Kraken WebSocket. The product list comes from
     /instruments (poll_kraken_instruments, hourly); subscribe() sends the whole list on each new connection and
-    then every product that appears while it is open. observe() logs every alert, each trade type the first
-    time it is seen (U-KR-17) and, hourly, the count of messages, bytes and trade types (section 8 traffic)."""
+    then, on the open connection, the hourly diff: a subscribe for each product that appears and an unsubscribe for
+    each that is gone. observe() logs every alert, each trade type the first time it is seen (U-KR-17) and, hourly,
+    the count of messages, bytes and trade types (section 8 traffic). It also keeps the time of the last recorded
+    trade of each product: every (re)subscribe re-delivers up to 100 past trades per product (trade_snapshot), and
+    when a product's snapshot does not reach back to that time, observe() returns the gap row
+    {"product", "from": its last recorded trade time, "to": the oldest trade time in the snapshot} (ms), which
+    record_stream writes to kraken/trades-gaps. The analysis de-duplicates by trade uid."""
 
     def __init__(self) -> None:
         self.symbols: frozenset[str] = frozenset()
@@ -868,6 +884,7 @@ class KrakenTrades:
         self.messages = 0
         self.size = 0
         self.window = time.monotonic()
+        self.last_trade: dict[str, int] = {}
 
     def update(self, symbols: set[str]) -> None:
         fresh = frozenset(symbols)
@@ -875,7 +892,7 @@ class KrakenTrades:
         if added or gone:
             log.info("kraken: %d live PF_ perpetuals (%d new, %d gone)", len(fresh), len(added), len(gone))
         self.symbols = fresh
-        if added:
+        if added or gone:
             self.changed.set()  # wakes the open connection's subscribe()
             self.changed = asyncio.Event()
 
@@ -893,27 +910,56 @@ class KrakenTrades:
                     sent.update(chunk)
                 if fresh:
                     log.info("kraken/trades: subscribed %d products (%d on this connection)", len(fresh), len(sent))
+                gone = sorted(sent - self.symbols)
+                for i in range(0, len(gone), KRAKEN_SUBSCRIBE_CHUNK):
+                    chunk = gone[i:i + KRAKEN_SUBSCRIBE_CHUNK]
+                    await ws.send(json.dumps({"event": "unsubscribe", "feed": "trade", "product_ids": chunk}))
+                    sent.difference_update(chunk)
+                if gone:
+                    log.info("kraken/trades: unsubscribed %d products (%d on this connection)", len(gone), len(sent))
                 await changed.wait()
         except (OSError, websockets.WebSocketException) as exc:
             log.warning("kraken/trades: subscribe failed: %s: %s", type(exc).__name__, exc)
 
-    def observe(self, message: object, size: int) -> None:
+    def observe(self, message: object, size: int) -> list[dict] | None:
         self.messages += 1
         self.size += size
+        gaps = None
         if isinstance(message, dict):
             if message.get("event") == "alert":
                 log.warning("kraken/trades: alert: %s", str(message.get("message"))[:300])
             elif "event" not in message and message.get("feed") == "trade":
                 self.count(message, "")
+                self.seen(message.get("product_id"), [trade_time(message)])
             elif "event" not in message and message.get("feed") == "trade_snapshot" and isinstance(message.get("trades"), list):
                 for trade in message["trades"]:
                     self.count(trade, "snapshot:")
+                gaps = self.snapshot_gap(message.get("product_id"), [trade_time(t) for t in message["trades"]])
         now = time.monotonic()
         if now - self.window >= KRAKEN_STATS_EVERY_S:
             log.info("kraken/trades: last %.0f min: %d messages, %.1f MB, trade types %s",
                      (now - self.window) / 60, self.messages, self.size / 1e6, dict(sorted(self.counts.items())))
             self.window, self.messages, self.size = now, 0, 0
             self.counts.clear()
+        return gaps
+
+    def snapshot_gap(self, product: object, times: list[int | None]) -> list[dict] | None:
+        """The gap row of one product's trade_snapshot, or None: only when the product has a recorded trade in this
+        run and the oldest trade of the snapshot is later than it (an empty snapshot gives none)."""
+        known = [t for t in times if t is not None]
+        last = self.last_trade.get(product) if isinstance(product, str) else None
+        gaps = None
+        if last is not None and known and min(known) > last:
+            gaps = [{"product": product, "from": last, "to": min(known)}]
+            log.info("kraken/trades: %s trade_snapshot starts %d ms after its last recorded trade (a gap row)",
+                     product, min(known) - last)
+        self.seen(product, known)
+        return gaps
+
+    def seen(self, product: object, times: list[int | None]) -> None:
+        known = [t for t in times if t is not None]
+        if isinstance(product, str) and known:
+            self.last_trade[product] = max(known + [self.last_trade.get(product, known[0])])
 
     def count(self, trade: object, where: str) -> None:
         if not isinstance(trade, dict):

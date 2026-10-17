@@ -485,7 +485,7 @@ async def record_stream(name: str, url_of, stop: asyncio.Event, subscribe=None, 
                             files.write(row, received)
                             if observe is not None:
                                 for extra in observe(parsed, len(message)) or ():
-                                    pass
+                                    gaps.write(json.dumps(extra), received)
                             if stop.is_set():
                                 break
                     finally:
@@ -1079,7 +1079,7 @@ async def poll_kraken_depth(stop: asyncio.Event, rest: KrakenRest) -> None:
 
 # Funding snapshots of the other venues (RC-KR3), for the SL-C8 and SL-C11 evidence (PLAT-16).
 FUNDING_EVERY_S = 300.0  # the grid: UTC multiples of 300 s
-FUNDING_SETTLE_OFFSETS_S = (-300, -120, 30, 120)  # the SL-C11 instants around each settlement time T
+FUNDING_SETTLE_OFFSETS_S = (-300, 30, 120)  # the SL-C11 instants around each settlement time T
 FUNDING_HORIZON_MS = 2 * 86_400_000  # settlement times further ahead are not scheduled yet
 FUNDING_URLS = {
     "bn": f"{FAPI}/fapi/v1/premiumIndex",  # weight 10, every USD-M contract

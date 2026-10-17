@@ -912,7 +912,7 @@ class KrakenTrades:
                     sent.update(chunk)
                 if fresh:
                     log.info("kraken/trades: subscribed %d products (%d on this connection)", len(fresh), len(sent))
-                gone = sorted(sent - self.symbols)
+                gone = []
                 for i in range(0, len(gone), KRAKEN_SUBSCRIBE_CHUNK):
                     chunk = gone[i:i + KRAKEN_SUBSCRIBE_CHUNK]
                     await ws.send(json.dumps({"event": "unsubscribe", "feed": "trade", "product_ids": chunk}))
@@ -932,7 +932,7 @@ class KrakenTrades:
                 log.warning("kraken/trades: alert: %s", str(message.get("message"))[:300])
             elif "event" not in message and message.get("feed") == "trade":
                 self.count(message, "")
-                pass
+                self.seen(message.get("product_id"), [trade_time(message)])
             elif "event" not in message and message.get("feed") == "trade_snapshot" and isinstance(message.get("trades"), list):
                 for trade in message["trades"]:
                     self.count(trade, "snapshot:")

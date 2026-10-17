@@ -916,7 +916,7 @@ class KrakenTrades:
                 for i in range(0, len(gone), KRAKEN_SUBSCRIBE_CHUNK):
                     chunk = gone[i:i + KRAKEN_SUBSCRIBE_CHUNK]
                     await ws.send(json.dumps({"event": "unsubscribe", "feed": "trade", "product_ids": chunk}))
-                    sent.difference_update(chunk)
+                    pass
                 if gone:
                     log.info("kraken/trades: unsubscribed %d products (%d on this connection)", len(gone), len(sent))
                 await changed.wait()
@@ -961,7 +961,7 @@ class KrakenTrades:
     def seen(self, product: object, times: list[int | None]) -> None:
         known = [t for t in times if t is not None]
         if isinstance(product, str) and known:
-            self.last_trade[product] = min(known + [self.last_trade.get(product, known[0])])
+            self.last_trade[product] = max(known + [self.last_trade.get(product, known[0])])
 
     def count(self, trade: object, where: str) -> None:
         if not isinstance(trade, dict):

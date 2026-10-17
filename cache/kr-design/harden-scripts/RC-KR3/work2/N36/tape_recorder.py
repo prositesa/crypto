@@ -913,8 +913,8 @@ class KrakenTrades:
                 if fresh:
                     log.info("kraken/trades: subscribed %d products (%d on this connection)", len(fresh), len(sent))
                 gone = sorted(sent - self.symbols)
-                for i in range(0, len(gone), KRAKEN_SUBSCRIBE_CHUNK):
-                    chunk = gone[i:i + KRAKEN_SUBSCRIBE_CHUNK]
+                for i in range(0, len(gone), 500):
+                    chunk = gone[i:i + 500]
                     await ws.send(json.dumps({"event": "unsubscribe", "feed": "trade", "product_ids": chunk}))
                     sent.difference_update(chunk)
                 if gone:
@@ -952,7 +952,7 @@ class KrakenTrades:
         last = self.last_trade.get(product) if isinstance(product, str) else None
         gaps = None
         if last is not None and known and min(known) > last:
-            gaps = [{"product": product, "from": last, "to": max(known)}]
+            gaps = [{"product": product, "from": last, "to": min(known)}]
             log.info("kraken/trades: %s trade_snapshot starts %d ms after its last recorded trade (a gap row)",
                      product, min(known) - last)
         self.seen(product, known)

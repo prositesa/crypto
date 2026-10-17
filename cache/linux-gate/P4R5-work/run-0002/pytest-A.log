@@ -1,0 +1,10 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/contract/transport/test_session.py --count 1
+ERROR: usage: python -m pytest [options] [file_or_dir] [file_or_dir] [...]
+python -m pytest: error: unrecognized arguments: --count
+  inifile: /work/pyproject.toml
+  rootdir: /work
+
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-17T21:06:56.846083+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 83292, "steps": {"snapshot": {"exit": 0, "seconds": 12.5, "tail": "{\"files\": 827, \"directories\": 105, \"skipped\": 0}", "files": 827, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 4, "seconds": 1.6, "tail": "no report was written", "report": null}}}

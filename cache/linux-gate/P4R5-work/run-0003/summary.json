@@ -1,0 +1,39 @@
+{
+ "label": "P4R5-work",
+ "head": "aaa47d32a71c7fcc1c91200ee0858b69987ac0ed",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-17T21:07:14.649202+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 98712,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.2,
+   "tail": "{\"files\": 827, \"directories\": 105, \"skipped\": 0}",
+   "files": 827,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 6.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 45
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -2,3 +2,6 @@ gate P4-R5: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/P4-R5/r
 started tools
 started pytest-A
 started pytest-B
+  note: owner order not checked: 'P4-R5' is not a task label (L<n>)
+  - new pytest error in leg A: tests/contract/transport/test_session.py::test_a_closed_session_and_a_session_of_a_closed_transport_refuse_to_send[httpx2]
+RED P4-R5: 1 finding(s) against the ledger; pytest-A {'collect': 3, 'error': 1, 'failed': 5, 'passed': 20641, 'skipped': 115}; pytest-B {'collect': 3, 'failed': 5, 'passed': 20641, 'skipped': 115}; .cache/linux-gate/P4-R5/run-0002

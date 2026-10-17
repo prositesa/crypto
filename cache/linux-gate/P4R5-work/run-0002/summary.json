@@ -1,0 +1,34 @@
+{
+ "label": "P4R5-work",
+ "head": "aaa47d32a71c7fcc1c91200ee0858b69987ac0ed",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 4",
+  "step pytest-A wrote no pytest report (exit 4): its tests were not judged"
+ ],
+ "started_utc": "2026-10-17T21:06:56.846083+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 83292,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.5,
+   "tail": "{\"files\": 827, \"directories\": 105, \"skipped\": 0}",
+   "files": 827,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 4,
+   "seconds": 1.6,
+   "tail": "no report was written",
+   "report": null
+  }
+ }
+}

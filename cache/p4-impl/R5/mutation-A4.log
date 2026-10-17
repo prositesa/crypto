@@ -1,0 +1,127 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_stats.py::test_position_stress_loss_goldens tests/unit/risk/test_risk_math_properties.py::test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up
+F.F..F                                                                   [100%]
+=================================== FAILURES ===================================
+_______________ test_position_stress_loss_goldens[changes0-2005] _______________
+
+changes = {}, expected = '2005'
+
+    @pytest.mark.parametrize(
+        ("changes", "expected"),
+        [
+            ({}, "2005"),  # min(4520, 10000 / 5) + 5: the posted margin bounds the loss
+            ({"leverage": 1}, "4525"),
+            ({"leverage": 3}, "3338.33333334"),  # 10000 / 3 rounded up, plus 5
+            ({"margin_type": MarginType.CROSSED}, "4525"),
+            ({"move": Decimal("0.1"), "fees": Decimal("0.123456789")}, "1000.12345679"),
+        ],
+    )
+    def test_position_stress_loss_goldens(changes: dict[str, object], expected: str) -> None:
+>       assert position_stress_loss(_position(**changes)) == Decimal(expected)
+E       AssertionError: assert Decimal('4525.00000000') == Decimal('2005')
+E        +  where Decimal('4525.00000000') = position_stress_loss(StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=5, fees=Decimal('5')))
+E        +    where StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=5, fees=Decimal('5')) = _position(**{})
+E        +  and   Decimal('2005') = Decimal('2005')
+
+tests/unit/risk/test_stats.py:1069: AssertionError
+__________ test_position_stress_loss_goldens[changes2-3338.33333334] ___________
+
+changes = {'leverage': 3}, expected = '3338.33333334'
+
+    @pytest.mark.parametrize(
+        ("changes", "expected"),
+        [
+            ({}, "2005"),  # min(4520, 10000 / 5) + 5: the posted margin bounds the loss
+            ({"leverage": 1}, "4525"),
+            ({"leverage": 3}, "3338.33333334"),  # 10000 / 3 rounded up, plus 5
+            ({"margin_type": MarginType.CROSSED}, "4525"),
+            ({"move": Decimal("0.1"), "fees": Decimal("0.123456789")}, "1000.12345679"),
+        ],
+    )
+    def test_position_stress_loss_goldens(changes: dict[str, object], expected: str) -> None:
+>       assert position_stress_loss(_position(**changes)) == Decimal(expected)
+E       AssertionError: assert Decimal('4525.00000000') == Decimal('3338.33333334')
+E        +  where Decimal('4525.00000000') = position_stress_loss(StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=3, fees=Decimal('5')))
+E        +    where StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=3, fees=Decimal('5')) = _position(**{'leverage': 3})
+E        +  and   Decimal('3338.33333334') = Decimal('3338.33333334')
+
+tests/unit/risk/test_stats.py:1069: AssertionError
+_________ test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up _________
+
+    @given(
+>       positions=st.lists(
+                   ^^^
+            st.tuples(
+                st.integers(0, 10**8),
+                st.integers(0, 1000),
+                st.sampled_from([MarginType.ISOLATED, MarginType.CROSSED]),
+                st.integers(1, 125),
+                st.integers(0, 10**6),
+            ),
+            max_size=6,
+        )
+    )
+
+tests/unit/risk/test_risk_math_properties.py:761: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+positions = [(1, 9, <MarginType.ISOLATED: 'ISOLATED'>, 112, 0)]
+
+    @given(
+        positions=st.lists(
+            st.tuples(
+                st.integers(0, 10**8),
+                st.integers(0, 1000),
+                st.sampled_from([MarginType.ISOLATED, MarginType.CROSSED]),
+                st.integers(1, 125),
+                st.integers(0, 10**6),
+            ),
+            max_size=6,
+        )
+    )
+    def test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up(
+        positions: list[tuple[int, int, MarginType, int, int]],
+    ) -> None:
+        built = [
+            StressPosition(
+                notional=Decimal(notional) / 100,
+                move=Decimal(move) / 1000,
+                margin_type=margin,
+                leverage=leverage,
+                fees=Decimal(fees) / 10**8,
+            )
+            for notional, move, margin, leverage, fees in positions
+        ]
+        expected = Fraction(0)
+        for notional, move, margin, leverage, fees in positions:
+            n, s, f = Fraction(notional, 100), Fraction(move, 1000), Fraction(fees, 10**8)
+            loss = min(n * s, n / leverage) if margin is MarginType.ISOLATED else n * s
+            expected += ceil_quantum(loss + f, MONEY_QUANTUM)
+>       assert Fraction(stress_loss(built)) == expected
+E       AssertionError: assert Fraction(9, 100000) == Fraction(8929, 100000000)
+E        +  where Fraction(9, 100000) = Fraction(Decimal('0.00009000'))
+E        +    where Decimal('0.00009000') = stress_loss([StressPosition(notional=Decimal('0.01'), move=Decimal('0.009'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=112, fees=Decimal('0'))])
+E       Failing test case: test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up(
+E           positions=[(
+E                1,
+E                9,
+E                <MarginType.ISOLATED: 'ISOLATED'>,
+E                112,
+E                0,  # or any other generated value
+E            )],
+E       )
+
+tests/unit/risk/test_risk_math_properties.py:790: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_stats.py::test_position_stress_loss_goldens[changes0-2005]
+FAILED tests/unit/risk/test_stats.py::test_position_stress_loss_goldens[changes2-3338.33333334]
+FAILED tests/unit/risk/test_risk_math_properties.py::test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up
+3 failed, 3 passed in 3.38s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-17T20:25:55.234107+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 120716, "steps": {"snapshot": {"exit": 0, "seconds": 11.0, "tail": "{\"files\": 827, \"directories\": 105, \"skipped\": 0}", "files": 827, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_stats.py::test_position_stress_loss_goldens[changes0-2005]", "kind": "failed", "fingerprint": "6f205996f25ab32296fa4969dababd384d7f236860a98a40996f965ae4861b71", "lines": ["E       AssertionError: assert Decimal('4525.00000000') == Decimal('2005')", "E        +  where Decimal('4525.00000000') = position_stress_loss(StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=5, fees=Decimal('5')))", "E        +    where StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=5, fees=Decimal('5')) = _position(**{})", "E        +  and   Decimal('2005') = Decimal('2005')"]}, {"id": "tests/unit/risk/test_stats.py::test_position_stress_loss_goldens[changes2-3338.33333334]", "kind": "failed", "fingerprint": "19a1afaf5e3035c53ca1989f6b959258e58f1b64d828868e8a2592ed6ba77006", "lines": ["E       AssertionError: assert Decimal('4525.00000000') == Decimal('3338.33333334')", "E        +  where Decimal('4525.00000000') = position_stress_loss(StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=3, fees=Decimal('5')))", "E        +    where StressPosition(notional=Decimal('10000'), move=Decimal('0.452'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=3, fees=Decimal('5')) = _position(**{'leverage': 3})", "E        +  and   Decimal('3338.33333334') = Decimal('3338.33333334')"]}, {"id": "tests/unit/risk/test_risk_math_properties.py::test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up", "kind": "failed", "fingerprint": "1d9294f1469269627c062cb0966474517608ef33c44938606c6313722a30b948", "lines": ["E       AssertionError: assert Fraction(9, 100000) == Fraction(8929, 100000000)", "E        +  where Fraction(9, 100000) = Fraction(Decimal('0.00009000'))", "E        +    where Decimal('0.00009000') = stress_loss([StressPosition(notional=Decimal('0.01'), move=Decimal('0.009'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=112, fees=Decimal('0'))])", "E       Failing test case: test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up(", "E           positions=[(", "E                1,", "E                9,", "E                <MarginType.ISOLATED: 'ISOLATED'>,", "E                112,", "E                0,  # or any other generated value", "E            )],", "E       )"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_stats.py::test_position_stress_loss_goldens[changes0-2005]
+  - failed: tests/unit/risk/test_stats.py::test_position_stress_loss_goldens[changes2-3338.33333334]
+  - failed: tests/unit/risk/test_risk_math_properties.py::test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up
+RED P4-R5-mutation: pytest-B: 4 finding(s)

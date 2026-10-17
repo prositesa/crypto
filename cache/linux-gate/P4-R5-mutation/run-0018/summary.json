@@ -1,0 +1,54 @@
+{
+ "label": "P4-R5-mutation",
+ "head": "aaa47d32a71c7fcc1c91200ee0858b69987ac0ed",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_stats.py::test_cr02_the_same_coin_is_one_bet_with_rho_one"
+ ],
+ "started_utc": "2026-10-17T20:26:31.003993+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 94072,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.0,
+   "tail": "{\"files\": 827, \"directories\": 105, \"skipped\": 0}",
+   "files": 827,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_cr02_the_same_coin_is_one_bet_with_rho_one",
+      "kind": "failed",
+      "fingerprint": "1c13f5e6b75bcc746a1ad04d0b11e647af7470223ed0b8286716f95e30ef9fab",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.999941705791') == Decimal('1')",
+       "E        +  where Decimal('0.999941705791') = rho_used(CoinSeries(coin='BTC', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, underlying=<UnderlyingKind.COIN: 'COIN'>, bars_1h=(Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_",
+       "E        +  and   Decimal('1') = Decimal(1)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -25,16 +25,19 @@ else
   sleep 2
   if held /data/tape/.lock; then echo "recorder started"; else echo "recorder FAILED to start; see /data/tape/recorder.log"; fi
 fi
-# cross-venue top of book (xv_tops.py, RC-KR4): its own process and its own lock, started apart from the recorder
+# cross-venue top of book (xv_tops.py, RC-KR4): ONE PROCESS PER VENUE, each with its own lock, started apart from the
+# recorder and from each other, each unless its own lock is held
 if [ -f /data/recorder/xv_tops.py ]; then
-  if held /data/tape/.xv.lock; then
-    echo "xv tops recorder already running"
-  else
-    cd /data/recorder || exit 1
-    nohup setsid "$PY" -I /data/recorder/xv_tops.py >/dev/null 2>&1 < /dev/null &
-    sleep 2
-    if held /data/tape/.xv.lock; then echo "xv tops recorder started"; else echo "xv tops recorder FAILED to start; see /data/tape/xv.log"; fi
-  fi
+  for v in binance bybit okx kraken; do
+    if held "/data/tape/.xv-$v.lock"; then
+      echo "xv tops recorder already running ($v)"
+    else
+      cd /data/recorder || exit 1
+      nohup setsid "$PY" -I /data/recorder/xv_tops.py --venue "$v" >/dev/null 2>&1 < /dev/null &
+      sleep 2
+      if held "/data/tape/.xv-$v.lock"; then echo "xv tops recorder started ($v)"; else echo "xv tops recorder FAILED to start ($v); see /data/tape/xv/$v.log"; fi
+    fi
+  done
 fi
 # archive mirror: an unfinished stage 1 resumes now from its existing manifest (no re-listing); the
 # nightly sync loop (15:30 UTC) re-lists only completed stages

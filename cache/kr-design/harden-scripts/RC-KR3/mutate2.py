@@ -131,6 +131,9 @@ NEW = [
     ("N51 the selftest leaves the network open", [("        urllib.request.urlopen = refused_urlopen\n", "")]),
     ("N52 the selftest says PASS on a failure", [("    return 0 if not failed else 1\n\n\ndef cli", "    return 0\n\n\ndef cli")]),
     ("N53 main never closes the guard", [("    GUARD.close()\n    log.info(\"recorder stopped\")", "    log.info(\"recorder stopped\")")]),
+    # the lock file (2026-10-17): opened for append, truncated only by the holder after its flock
+    ("N54 the lock reopened with \"w\" (a refused start empties the holder's pid line)", [
+        ('    handle = open(path, "a", encoding="ascii")', '    handle = open(path, "w", encoding="ascii")')]),
 ]
 
 

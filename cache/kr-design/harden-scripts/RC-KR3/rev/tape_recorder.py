@@ -1185,16 +1185,28 @@ def setup_logging() -> None:
     logging.basicConfig(level=logging.INFO, handlers=[handler])
 
 
+def take_lock(path: Path):
+    """The open lock file with an exclusive flock and this pid written in it ("<pid>\\n"); None when another process
+    holds it. The file is opened for append, so a refused second start never truncates the holder's pid line (the
+    stop step of restart-recorder.sh reads it); only the holder truncates it, after its flock succeeded."""
+    handle = open(path, "a", encoding="ascii")  # noqa: SIM115 - held for the life of the process
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        return None
+    handle.truncate(0)
+    handle.write(f"{os.getpid()}\n")
+    handle.flush()
+    return handle
+
+
 async def main() -> None:
     setup_logging()
-    lock = open(ROOT / ".lock", "w")  # noqa: SIM115 - held for the life of the process
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
+    lock = take_lock(ROOT / ".lock")  # held for the life of the process
+    if lock is None:
         log.error("another recorder holds %s; exiting", ROOT / ".lock")
         return
-    lock.write(str(os.getpid()))
-    lock.flush()
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     import signal

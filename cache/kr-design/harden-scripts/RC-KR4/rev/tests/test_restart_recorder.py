@@ -22,17 +22,18 @@ START = HERE / "start-recorder.sh"
 DATA = Path("/data")
 VENUES = ("binance", "bybit", "okx", "kraken")
 
-# Like tape_recorder.py main(): the lock opened "w", flock, then the pid (no newline).
+# Like tape_recorder.py take_lock(): the lock opened "a", flock, then truncated and "<pid>\\n".
 FAKE_RECORDER = """
 import fcntl, os, sys, time
 os.makedirs("/data/tape", exist_ok=True)
-lock = open("/data/tape/.lock", "w")
+lock = open("/data/tape/.lock", "a")
 try:
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
 except BlockingIOError:
     with open("/data/calls", "a") as f: f.write("refused recorder\\n")
     sys.exit(0)
-lock.write(str(os.getpid()))
+lock.truncate(0)
+lock.write(f"{os.getpid()}\\n")
 lock.flush()
 with open("/data/calls", "a") as f: f.write(f"recorder {os.getpid()}\\n")
 time.sleep(300)
@@ -196,7 +197,8 @@ class RestartRecorder(unittest.TestCase):
         self.wait_running(ALL)
 
     def test_an_empty_recorder_lock_is_found_through_proc(self):
-        # tape_recorder.py opens its lock with "w": a refused second start empties the holder's pid line
+        # an empty pid line (a recorder stopped between its flock and its pid write, or a recorder from before
+        # take_lock, which opened the lock with "w") is still found through /proc
         before = self.start()
         os.truncate(DATA / "tape" / ".lock", 0)
         result = self.restart()

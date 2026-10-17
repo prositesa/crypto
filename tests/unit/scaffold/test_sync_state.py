@@ -204,18 +204,12 @@ class World:
 
     def state_files(self) -> dict[str, bytes]:
         """Every path of origin's sync-state with its bytes."""
-        names = git(self.origin, "ls-tree", "-r", "-z", "--name-only", "sync-state", env=self.env)
-        return {
-            name: subprocess.run(
-                [str(GIT), "-C", str(self.origin), "cat-file", "blob", f"sync-state:{name}"],
-                capture_output=True,
-                env=self.env,
-                check=True,
-                timeout=TIMEOUT_S,
-            ).stdout
-            for name in names.split("\0")
-            if name
-        }
+        # Paths go through the module's own git readers (stdin, bytes): a non-ASCII path cannot
+        # be a command-line argument under the ASCII locale of leg A.
+        origin = sync.Git(self.origin, run_process, self.env)
+        tree = sync.list_tree(origin, origin.rev("sync-state"))
+        blobs = sync.read_blobs(origin, sorted({entry.sha for entry in tree.values()}))
+        return {path: blobs[entry.sha] for path, entry in tree.items()}
 
     def all_object_bytes(self) -> bytes:
         """Every object of origin (to prove that a secret never arrived)."""

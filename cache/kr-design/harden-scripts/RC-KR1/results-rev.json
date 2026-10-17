@@ -530,9 +530,12 @@
  },
  {
   "mutant": "F14 the 16-bit length is little-endian",
-  "status": "SURVIVED",
-  "summary": "OK",
-  "failing_tests": []
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_client_frame_length_fields_are_exact",
+   "test_client_frames_are_masked_text_of_every_length"
+  ]
  },
  {
   "mutant": "F15 the WebSocket path is wrong",
@@ -552,9 +555,11 @@
  },
  {
   "mutant": "F17 the upgrade status is not checked",
-  "status": "SURVIVED",
-  "summary": "OK",
-  "failing_tests": []
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_a_status_other_than_101_is_refused_even_with_a_valid_accept"
+  ]
  },
  {
   "mutant": "F18 the TLS name is not Kraken's",

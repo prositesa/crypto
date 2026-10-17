@@ -66,6 +66,15 @@ The first `sync` uploads `.cache`, `_wf`, the Claude memory, WIP snapshots of ev
 the local-only branches, reads the router inventory (hashes only), and brings this branch's
 commits into the laptop's `main`. `install-task` starts the background sync at every logon.
 
+## Closing the access when the programming is done (the user's decision, 2026-10-17)
+
+The sync access is for the development period only. When the user says the programming is
+finished: `python -I scripts/sync_state.py uninstall-task` on the laptop (stops the background
+sync), remove the hooks from `.claude/settings.json`, set `"auto_deploy": false` and empty the
+`entries` of `.cache/sync-router/manifest.json`, and ask him whether to delete the `sync-state`,
+`sync-wip/*` and `sync-backup/*` branches on GitHub (they hold the only copy of some history, so
+never without his yes).
+
 ## Merge check (`697b659`)
 
 Filled in by the cloud session; see the commit that changes this section.

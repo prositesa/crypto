@@ -960,23 +960,29 @@ The KR twin replaces the placeholder. An MV task that runs after its KR prerequi
 - LA-KR4. Append the texts [A]-[J] of 6.3 to the owning plans and update .cache/ROADMAP.md:
   - first insert the MV 4.12 slots, then the SI rows (SAFE BOX L-2), then the KR rows of 6.0, and the learning plan's storage-governor task LE-SG ([G]) together with the SI rows; re-total the ROADMAP (tasks, critical path and dates) with the scratch generator;
   - amendment numbers are fixed whatever the order. If the SAFE BOX L-1 texts are not yet in the owning plans when LA-KR4 runs, LA-KR4 first appends one placeholder line in each of the five plans: "Brain AMENDMENT 6 2026-10-16 (the user): THE SAFE BOX, PLACEHOLDER (exact text: .cache/si-design/PLAN.md 6.C)", and likewise P10 AMENDMENT 3, P12 AMENDMENT 2, P17 AMENDMENT 3 and LX AMENDMENT 6. L-1 later replaces each placeholder in place, as was done for P4 AMENDMENT 8 and P5 AMENDMENT 5. Only after the placeholders does LA-KR4 append the Kraken texts. LA-KR4 never waits for L-1.
-- LA-KR5. RC-KR1, the key check:
-  - apply the changes of 6.4 to the deployed copy .cache/okx-check/kraken_key_check.py and to the draft .cache/kr-design/integration/kraken_key_check.py, with their tests;
-  - run its Docker test and --selftest;
-  - deploy it to /home/trader/kraken_key_check.py.
-  He runs it ALONE in its own window with a READ-ONLY check key, then deletes that key (secret-adjacent prompts). RC-KR1 is valid while trader-vps leaves through the relay; if the split-egress decision moves trader-vps to the home line, its refused-fix text points at the KR19 safe-box check, and /home/trader/kraken_key_check.py is removed in the same kit.
-- LA-KR6. RC-KR2, venues.py for Kraken:
-  - 1. Docker tests (fakes, no network).
-  - 2. Copy venues.py and start-venues.sh to /data/archive. The running processes keep the code they already loaded, so copying first is safe. Write "okx,bybit,kraken" to /data/archive/venues.enabled (readme :174).
-  - 3. Stop both running venues processes. Find each pid whose /proc/<pid>/fd entries link to exactly /data/archive/.venues.lock or /data/archive/.venues-loop.lock (never pgrep -f). Send it SIGTERM, then wait until held reports both files free (at most 30 s). The Bybit fetch resumes from its manifests and ledgers (fetch mode reads last_manifests, and Ledger cuts a torn last line).
-  - 4. Run start-venues.sh. Require a "venues: fetch ... started" line that names kraken, and "venues: sync loop started" (not "already running").
-  - 5. Within 10 minutes require the new /data/archive/kraken/funding_1h files. funding_1h is the first Kraken dataset: about 207 calls, under 4 minutes.
-- LA-KR7. RC-KR3 and RC-KR4, the recorder:
-  - Docker tests first.
-  - Copy tape_recorder.py, xv_tops.py and start-recorder.sh to /data/recorder. Send SIGTERM to the pid written in /data/tape/.lock (tape_recorder.py shuts down cleanly on SIGTERM). Wait until held /data/tape/.lock is false (at most 15 s), then run start-recorder.sh. Require "recorder started" and an "xv tops recorder started" line for each of the four venue processes; "already running" is a failure. Within 5 minutes require that /data/tape/kraken/trades/<UTC day>.jsonl exists and is growing, and that a new row has appeared under /data/tape/kraken/tickers/.
-  - Record a `df` reading of /data with the archive sizes, replacing the 2026-10-15 figure in section 8.
-  - First-day checks: every Kraken trade type seen (U-KR-17); the inbound traffic (section 8); in each /data/tape/xv/<venue>.log the 10-minute traffic line shows top rows > 0 for binance, bybit, okx and kraken. A venue with zero rows in a 10-minute window is logged as ERROR and gets a gap row with why "silent". RC-KR4 is not accepted until all four venues are non-zero on the first day.
-  - RC-KR4 acceptance on the router (QEMU cannot time arm64, P10 K6): (a) the lead prepares a read-only replay command, no network and no key, which he runs on the router: it replays captured frames into the kraken process at 6,000 msg/s and into each other venue at 3,000 msg/s for 120 s each, and records loop_p99 ≤ 20 ms and CPU ≤ 0.7 core; (b) in the first 24 h of LIVE lag rows, every process shows loop_p99 ≤ 20 ms outside flagged bursts. If either fails, the kraken process is split in two (BTC and ETH; the other 11 coins) before the 60-day evidence clock of U-KR-23 starts.
+- Rule for LA-KR5 to LA-KR7 (AGENTS.md section 3; readme :195, :198): router files change ONLY through `C:/Python314/python.exe -I scripts/sync_state.py deploy` from the laptop (tests first on the laptop, the entry's self-check on the router, rollback on failure). A new router file gets an entry in .cache/sync-router/manifest.json. RC-KR2..4 join the manifest one group per commit, each only after its review passes (readme :198); the 2026-10-16 reviews were made against the plan before round 1 and do not count (6.4 "Built state"). auto_deploy covers the whole manifest, so once a group is listed every save of its src files is a live deploy within about 2 minutes: edit a copy and replace the src only when it is finished. auto_deploy stays as he set it (there is no per-entry flag).
+- LA-KR5. RC-KR1, the key check (manifest entry kraken_key_check, already on the router since 2026-10-17 with drift 0, HANDOFF):
+  - its src .cache/okx-check/kraken_key_check.py exists only on the laptop (sync-state skips it as a possible secret), so LA-KR5 is done on the laptop: apply the changes of 6.4 RC-KR1 to that src and to the draft .cache/kr-design/integration/kraken_key_check.py, with their tests in .cache/okx-check/tests/test_kraken_key_check.py;
+  - run sync: the laptop's loop deploys it by itself (the entry's laptop unittest first, then `--selftest` on the router as `after`, rolled back if that fails);
+  - accepted when `deploy --dry-run` prints "deploy: nothing to deploy" and the router selftest line reads PASS with the new count (RC-KR1 change 3).
+  He runs it ALONE in its own window with a READ-ONLY check key, then deletes that key (secret-adjacent prompts). RC-KR1 is valid until the SI9 kit: in the same visit the lead removes /home/trader/kraken_key_check.py AND its manifest entry (otherwise the next deploy puts the file back), and the portal's key-fix text points at the KR19 safe-box check. After SI9 the tool would print "this line is not the fixed IP".
+- LA-KR6 and LA-KR7. RC-KR2 (venues.py for Kraken), then RC-KR3 and RC-KR4 (the recorder), each as one manifest group added after its review:
+  - Test leg of every entry. The deploy runs it on Windows with the laptop's Python, and the code needs fcntl and websockets (venues.py :65, tape_recorder.py :63 and :81), so its argv is `{python} -I ../sync-router/docker_unittest.py`, with cwd cache/venues or cache/recorder. That wrapper (laptop only, not a router file) resolves the cwd to an absolute path and runs `docker run --rm --network none --pull=never` with a pinned Python 3.14 image already on the laptop, mounting the folder read-only and running `python -I -B -m unittest discover -s tests -t .` with START_SCRIPT_TEST unset. If Docker is down or the image is missing it exits non-zero, so the deploy is refused.
+  - `after` of every entry: an offline `--selftest` added to venues.py, tape_recorder.py and xv_tops.py (6.4 code changes). It sends no network request, takes no lock, writes nothing under /data and prints "SELFTEST: PASS ..."; for tape_recorder.py and xv_tops.py it also checks that websockets is 17.2. The argv is `/data/recorder/venv/bin/python -I <dst> --selftest`; for a .sh entry `sh -n <dst>`; venues.enabled has after = null.
+  - Restart: one idempotent helper per group, restart-venues.sh and restart-recorder.sh, is its own manifest entry with restart = null, listed FIRST in its group; every other entry of the group sets restart = ["sh", "<helper dst>"], because the deploy runs only the entries that changed and restarts after each one. The helper:
+    - reads the pids from the lock files (.venues.lock and .venues-loop.lock for venues, with the pid lines of RC-KR2; /data/tape/.lock and each /data/tape/.xv-<venue>.lock for the recorder); finds each pid whose /proc/<pid>/fd entries link to exactly that lock file (never pgrep -f);
+    - sends each pid SIGTERM and waits until held reports every lock free (at most 30 s for venues, 15 s for the recorder); the Bybit fetch resumes from its manifests and ledgers;
+    - runs start-venues.sh (or start-recorder.sh) and requires the "started" lines: for venues a "venues: fetch ... started" line that names kraken plus "venues: sync loop started"; for the recorder "recorder started" plus four "xv tops recorder started" lines; "already running" counts as a failure;
+    - if a start fails, puts back each `<dst>.sync-prev` of the group, starts again with the old files and exits non-zero, so the deploy reports "restart failed", which the lead treats as an alarm.
+  - Manifest order inside a group: the helper, the start script, the data files (venues.enabled from cache/venues/venues.enabled, dst /data/archive/venues.enabled, value "okx,bybit,kraken", readme :174), then the .py files.
+  - The RC-KR4 replay harness of LA-KR7 (a) and its frame file are manifest entries too (restart = null, after = its own --selftest), or a replay mode of xv_tops.py. He runs it from the deployed path.
+  - Confirm every deploy with `deploy --dry-run` = "deploy: nothing to deploy" plus the selftest lines. The router drift count cannot confirm these: /data/archive and /data/tape are left out of the inventory (scripts/sync_state.py INVENTORY_PRUNE).
+  - Lead checks after the RC-KR2 deploy: within 10 minutes the new /data/archive/kraken/funding_1h files (funding_1h is the first Kraken dataset: about 207 calls, under 4 minutes).
+  - Lead checks after the RC-KR3 and RC-KR4 deploy:
+    - within 5 minutes /data/tape/kraken/trades/<UTC day>.jsonl exists and is growing, and a new row has appeared under /data/tape/kraken/tickers/;
+    - a `df` reading of /data with the archive sizes, replacing the 2026-10-15 figure in section 8, and whether nvme1 has ext4 root-reserved blocks (`tune2fs -l`, U-KR-32);
+    - first-day checks: every Kraken trade type seen (U-KR-17); the inbound traffic (section 8); in each /data/tape/xv/<venue>.log the 10-minute traffic line shows top rows > 0 for binance, bybit, okx and kraken. A venue with zero rows in a 10-minute window is logged as ERROR and gets a gap row with why "silent". RC-KR4 is not accepted until all four venues are non-zero on the first day.
+  - RC-KR4 acceptance on the router (QEMU cannot time arm64, P10 K6): (a) the lead prepares the read-only replay command, no network and no key, which he runs on the router: it replays captured frames into the kraken process at 6,000 msg/s and into each other venue at 3,000 msg/s for 120 s each, and records loop_p99 ≤ 20 ms and CPU ≤ 0.7 core; (b) in the first 24 h of LIVE lag rows, every process shows loop_p99 ≤ 20 ms outside flagged bursts. If either fails, the kraken process is split in two (BTC and ETH; the other 11 coins) before the 60-day evidence clock of U-KR-23 starts.
 - LA-KR8. Send him his steps, in Arabic, plainly, as two lists (section 1 item 10 is the same text):
   - Now:
     - full verification on kraken.com;
@@ -985,8 +991,9 @@ The KR twin replaces the placeholder. An MV task that runs after its KR prerequi
     - transfer Spot to Derivatives (the multi-collateral wallet): free, at least 1 USDT, usually under 10 s (DOC 360022627692);
     - keep only USDT or USD there (other coins block Kraken trading under KR1's AccountModes rule);
     - do not turn on the Unified Wallet in Kraken Pro, even if Kraken offers a reward for it (U-KR-27);
-    - create a READ-ONLY check key: Kraken Pro > Settings > Connections & API > Futures trading API > Create API key; General API Read Only; Withdrawal API No Access; IP address restriction ON, and the field holds only 84.8.101.215. If the IP field is not there, do not create the key; tell the lead (Q-KR12). This key creation is also the form check for U-KR-1;
-    - run the check alone, in its own window, then delete the check key in Kraken;
+    - the two check-key steps below are sent only after LA-KR5 is done (the router inventory hash of /home/trader/kraken_key_check.py equals the revised file and its --selftest shows the new count), with the Arabic line "انتظر رسالة أن أداة الفحص جاهزة قبل إنشاء مفتاح الفحص", because Kraken shows the private key once;
+    - create a READ-ONLY check key: Kraken Pro > Settings > Connections & API > Futures trading API > Create API key; General API Read Only; Withdrawal API No Access; IP address restriction ON, and the field holds 84.8.101.215 alone, no other address. If the IP field is not there, do not create the key; tell the lead (Q-KR12). This key creation is also the form check for U-KR-1;
+    - run the check alone, in its own window, with the one-line PowerShell command the lead sends (law 15; for example `ssh -t trader@172.31.0.2 /data/recorder/venv/bin/python -I /home/trader/kraken_key_check.py`); send back only the PASTE-BACK block at the end of its output (no secret; RC-KR1 change 4); then delete the check key in Kraken;
     - Kraken shows the private key once: it is not to be saved in a file, a note or any chat;
     - trade only through Kraken Pro, never the app's "Perps" section; the first drill fill shows the real fee schedule, and 0.25 % blocks Kraken.
   - At connect time (the KR23 wizard checklist):
@@ -1089,15 +1096,16 @@ Files:
   - FxRole {EQUITY, EXPOSURE, LOSS, REFERENCE, FLOW}; REFERENCE (reference capital R) and FLOW (deposits, withdrawals, activation) take the EQUITY factor, so a flow is NAV-neutral (4.4; MVP-6);
   - to_aggregate_unit(amount, asset, role, quote | None, p_last | None, now_ms, limits) -> Decimal, rounded down for EQUITY, REFERENCE and FLOW and up for EXPOSURE and LOSS; a stale quote gives the worse of the worst case within b and the factor at p_last (4.4);
   - BasisState {OK, TWO_LEG_BLOCKED, EXTREME, UNKNOWN};
-  - basis_state(quote, now_ms, limits, previous, since_ms), with hysteresis: a state clears after risk.inv.settlement.clear_s below half of its threshold; UNKNOWN returns to the state held before staleness.
+  - basis_state(quote, now_ms, limits, previous, since_ms), with hysteresis, one level at a time: EXTREME clears to TWO_LEG_BLOCKED after risk.inv.settlement.clear_s with |1 − p| < 0.01, and TWO_LEG_BLOCKED clears to OK after clear_s with |1 − p| < 0.005; the clock restarts whenever |1 − p| is at or above the half; UNKNOWN returns to the state held before staleness.
 - src/trader_domain/risk_inputs.py:
   - the KRAKEN_PF _SEGMENT_RULES row: families {CRYPTO_PERPETUAL, UNKNOWN}, BASE, minimum quantity = the step, no minimum notional;
   - PoolBalance asset "USD", admitted only for KRAKEN_PF;
   - AccountModes for KRAKEN:
     - one_way: True (net only, DOC S-FAQ);
     - single_asset_ok: True only when the flex wallet holds no collateral other than USD or USDT (Q-KR2: never other coins; a USDC balance is refused too, so no USDC quote is needed), else None, which refuses with RISK.ACCOUNT_MODE_UNSUPPORTED and the fix line "keep only USDT or USD in the Kraken derivatives wallet";
-    - unified_wallet: bool | None (U-KR-27). True refuses entries with RISK.ACCOUNT_MODE_UNSUPPORTED (protection, reduce, cancel and B1/B2 stay allowed). False passes. None (the WS field absent) refuses at connect A5 with a NEEDS_YOU line until his one-time recorded confirmation. A later frame with True always latches the refusal;
+    - unified_wallet: bool | None (U-KR-27). True refuses entries with RISK.ACCOUNT_MODE_UNSUPPORTED (protection, reduce, cancel and B1-B4 stay allowed). False passes. None (the WS field absent) refuses at connect A5 with a NEEDS_YOU line until his one-time recorded confirmation. A later frame with True always latches the refusal;
     - trading_locked: general != FULL_ACCESS;
+    - pnl_usd_symbols: the symbols whose effective PnL currency is USD (KC6: preferences[s] else accountWidePnlCurrency); an entry on a symbol outside it is refused with RISK.ACCOUNT_MODE_UNSUPPORTED until mode_setup has written and read back USD for it;
   - RiskInputs gains settlement: SettlementQuote | None, and basis: BasisState.
 - src/trader_domain/venue_liquidation.py: kraken_isolated_line, as in 4.4.
 - src/trader_domain/risk_money.py: the KRAKEN_PF row wired to the line; funding_estimate gains the CONTINUOUS_HOURLY model (pro rata), with the worst case capped by the instrument's maxRelativeFundingRate and minRelativeFundingRate (4.5), never a constant; the CONTINUOUS_HOURLY CostTerms for loss_per_unit use funding_intervals = venue.kraken.funding_risk_h (4.5), and risk.inv.funding_intervals applies to DISCRETE models only.
@@ -1112,7 +1120,7 @@ Files:
   - risk.limits.settlement.two_leg_max_basis 0.01 (H; at most the first; smaller is tighter);
   - risk.inv.settlement.quote_max_age_ms 120000 (C);
   - risk.inv.settlement.clear_s 3600 (C);
-  - venue.kraken.fee_max_taker_bps 10 (H; smaller is tighter). Core refuses Kraken entries (BLOCKED_FEES) while its configured value exceeds the guard's CeilingView f_v(KRAKEN) × 10,000, so the guard's W never understates fees;
+  - venue.kraken.fee_max_taker_bps 10 (H; smaller is tighter). The loader refuses a value above the guard's CeilingView f_v(KRAKEN) × 10,000 (the same rule as max_usdt_usd_basis below), and so does a start-up check against a changed CeilingView, with the NEEDS_YOU line "Kraken fee cap above the safe box's fee ceiling" and its Arabic fix line, never KC26's consumer-schedule message. So the guard's W never understates fees, and an order of edits can never leave Kraken silently BLOCKED_FEES;
   - risk.limits.settlement.max_usdt_usd_basis must be at most the guard's CeilingView basis b (the loader refuses a larger value), so core's EXTREME latch is never looser than the guard's;
   - venue.kraken.funding_reserve_h 24 (C);
   - venue.kraken.funding_risk_h 24 (C), the loss-per-unit funding horizon on CONTINUOUS_HOURLY;
@@ -1124,12 +1132,12 @@ Files:
 
 Tests:
 - Fraction oracles: for every p in [0.90, 1.10], the equity factor ≤ 1 ≤ the exposure factor; an unknown or stale quote gives the worse of the worst case within b and the factor at p_last (golden: p_last 0.95 then stale gives the loss factor 1/0.95, not 1/0.98); REFERENCE and FLOW equal the EQUITY factor.
-- The CONTINUOUS_HOURLY loss-per-unit golden: relativeFundingRate 1 bps per hour adverse gives a funding term of 24 bps, not 3.
+- The CONTINUOUS_HOURLY loss-per-unit goldens: relativeFundingRate 1 bps per hour adverse gives a funding term of 24 bps, not 3; only relativeFundingRatePrediction adverse at 1 bps per hour (relativeFundingRate favourable) also gives 24 bps; from the LIVE 2026-10-16T03:51:10Z row, a PF_DOGEUSD long has r_h = 2.08e-05 (a 24 h term of 4.99 bps), not 1.32e-05, and a PF_XBTUSD long of N 49 USD has an R9 reserve of 24 × 1.91e-05 × 49 ≈ 0.022 USD, not 1,842 USD.
 - Byte-identity: with no USD pool, every P4 R0-R4 golden and output is unchanged (the MVP-7 precursor).
 - Goldens:
   - LP 65,859;
   - the NOTIONAL tier basis;
-  - the hysteresis table on the ManualClock;
+  - the hysteresis table on the ManualClock (the same list as the KR12 basis goldens, so KR1 and KR12 test one table);
   - the AccountModes truth table;
   - RISK.VENUE_POSITION_CAP at maxPositionSize.
 
@@ -1147,7 +1155,9 @@ Mutations:
 - K1-11 the CONTINUOUS_HOURLY loss-per-unit term uses risk.inv.funding_intervals (3 h);
 - K1-12 a USDC balance accepted as single-asset;
 - K1-13 a stale quote ignores a worse p_last;
-- K1-14 FLOW converted with the LOSS factor.
+- K1-14 FLOW converted with the LOSS factor;
+- K1-15 the absolute fundingRatePrediction used in r_h (killed by the PF_XBTUSD golden);
+- K1-16 an entry on a symbol outside pnl_usd_symbols accepted.
 
 Acceptance: GATE (a). P4 R0-R4 goldens unchanged.
 
@@ -1219,7 +1229,7 @@ Behaviour:
   - the Kraken coin comes from instruments.base, never from the symbol stem, the ticker pair or the /accounts currency; multiplier 1;
   - every Kraken match is price-confirmed on FX-adjusted marks within map.max_price_dev (0.02), on map.confirm_reads (2) reads at least map.confirm_gap_s apart (MV2 now confirms EVERY cross-venue match, per [A]);
   - goldens: Kraken PEPE against Binance 1000PEPE gives MATCHED (multiplier 1000 on the Binance side); OKX QNT 36.82 against Kraken QNT 203.96 gives CONFLICT; Kraken XBT gives BTC.
-- judge_kraken: the truth table of 4.7, exhaustive over general × transfer × CIDR {exact /32, it plus others, absent, empty} × the legacy allowedCidrBlock {null, in the set, outside the set} × UNKNOWN. A legacy value outside the set is UNKNOWN, so FAIL.
+- judge_kraken: the truth table of 4.7, exhaustive over general × transfer × CIDR {exact /32: PASS; the bare IP 84.8.101.215: PASS; it plus others (another /32, a wider IPv4 range such as 128.0.0.0/1): FAIL; it plus an IPv6 block (2001:db8::/32, ::/0): FAIL; an unparsable entry: FAIL; absent: FAIL; empty: FAIL} × the legacy allowedCidrBlock {null, equal to the fixed /32, anything else} × UNKNOWN. An empty list with the legacy field = the fixed IP is FAIL; a legacy value other than the fixed IP is FAIL.
 - VENUE_LINKS: U-KR-15 is SETTLED: Kraken's official link is https://support.kraken.com/hc/en-us/articles/360022839451 (fetched 2026-10-16). That page describes the older Derivatives-settings flow and leaves out the IP step, so the portal card shows the link together with the LA-KR8 key-creation text (Kraken Pro > Settings > Connections & API > Futures trading API > Create API key; IP address restriction ON with only 84.8.101.215). The page is never the only instruction.
 - Routing:
   - E3 and the premium term use xv.deviation (KC13);
@@ -1235,7 +1245,8 @@ Mutations:
 - K3-4 the premium at par (no fx);
 - K3-5 a name match without price confirmation;
 - K3-6 Kraken first in the tie order;
-- K3-7 a legacy allowedCidrBlock outside allowedCidrBlocks ignored.
+- K3-7 a legacy allowedCidrBlock outside allowedCidrBlocks ignored;
+- K3-8 an extra block beside the fixed IP passes ([FIXED/32, HOME/32], [FIXED/32, ::/0], [FIXED/32, 128.0.0.0/1], or [] with the legacy field = FIXED).
 
 Acceptance: GATE (a).
 
@@ -1301,8 +1312,8 @@ Files, src/trader/adapters/kraken/:
   - /api/charts/v1/{trade, mark, spot}/<PF>/<res>;
   - /api/charts/v1/analytics/<PF>/<type>;
   - /api/history/v3/market/<PF>/{executions, price}.
-- budget.py: venue.kraken.public_rps (2). A Cloudflare 429, 1015 or 403 stops every Kraken public REST call of core for 600 s and raises VENUE_DOWN for the REST-fed data (the SettlementQuote stays fresh from the WS ticker, KC9). It also starts the shared-IP entry hold of 4.8 while core and sbox share one public IP. The budget assumes the archive and the recorder share that IP; their refusals are never read by core.
-- outcomes.py: the read error table (the four REST shapes, WS "alert", plain-text charts errors), mapped to the L0 OutcomeClass.
+- budget.py: venue.kraken.public_rps (2). A Cloudflare 429, 1015 or 403 stops every Kraken public REST call of core for 600 s and raises VENUE_DOWN for the REST-fed data (the SettlementQuote stays fresh from the WS ticker, KC9). No entry hold follows (4.8: core and sbox never share an IP while anything is signed for trading). The budget assumes the archive and the recorder share that IP; their refusals are never read by core.
+- outcomes.py: the read error table (the five REST shapes of 4.6, the history service's text/plain 429 with rate-limit-reset included; WS "alert"; plain-text charts errors), mapped to the L0 OutcomeClass.
 - parse_instruments.py:
   - output: ContractRecord(KRAKEN_PF) plus InstrumentRiskSpec;
   - admitted only when all of these hold (4.1, KC4): type flexible_futures; ^PF_; tradeable; not suspended; not isExpired; a category in the 13-category allow-list (other categories give family UNKNOWN); tradfi false; countriesBanned without "SA"; platformsPermitted contains venue.kraken.platform (H, default payward_digital_solutions);
@@ -1312,7 +1323,7 @@ Files, src/trader/adapters/kraken/:
   - BracketTable(NOTIONAL) = marginSchedules[venue.kraken.platform].retail when present, else retailMarginLevels; max leverage = 1/IM0 of the chosen table;
   - maxPositionSize, maxOpenInterestUsd, maxOpenInterestShare, makerProtectionMillis, maxRelativeFundingRate and minRelativeFundingRate are kept on InstrumentRiskSpec; openingDate gives onboard_ms.
 - parse_market.py:
-  - tickers: volumeQuote = 24 h USD; bid, ask, mark and index; relativeFundingRate per hour; fundingRatePrediction; openInterest in coins; the PF_USDTUSD index;
+  - tickers: volumeQuote = 24 h USD; bid, ask, mark and index; relativeFundingRate and relativeFundingRatePrediction per hour (the absolute fundingRate and fundingRatePrediction are parsed and kept for the logged cross-check only, 4.5); openInterest in coins; the PF_USDTUSD index;
   - the full-depth orderbook (no seq);
   - history trades with their type;
   - historical funding;
@@ -1325,13 +1336,15 @@ Files, src/trader/adapters/kraken/:
 - stream_catalog.py and stream_codec.py:
   - feeds ticker, ticker_lite, book, trade and heartbeat; events info, subscribed and alert;
   - trade types {fill, liquidation, partialLiquidation, "partial liquidation", assignment, termination, block};
-  - next_funding_rate_time is an absolute time in ms.
+  - next_funding_rate_time is an absolute time in ms;
+  - a perpetual ticker frame without relative_funding_rate or relative_funding_rate_prediction means 0.0 (DOC: "If zero, field is not populated"), not stale; a REST row without relativeFundingRatePrediction uses relativeFundingRate alone.
 
 Tests:
 - tests/unit/adapters/kraken/ with the fixtures (README);
 - the admission count of 163 on the 2026-10-16 capture;
 - one test per doc/live discrepancy (O1-O13 of the kraken-api report);
-- the negative-precision lots (PEPE 1,000, PUMP 100).
+- the negative-precision lots (PEPE 1,000, PUMP 100);
+- funding goldens from the LIVE 2026-10-16T03:51:10Z rows (kraken-api/live/tickers.json, fixtures/tickers_selected.json): PF_XBTUSD prediction 1.9108e-05, not 1.5668; a PF_PEPEUSD short has the adverse rate 3.24e-05 (relativeFundingRatePrediction), not 1.3e-10 (the absolute fundingRatePrediction); a WS frame with the prediction field absent parses as 0.0.
 
 Mutations:
 - K6-1 xStocks admitted;
@@ -1346,7 +1359,8 @@ Mutations:
 - K6-10 a Stablecoin-category contract admitted;
 - K6-11 a constant 0.005 funding cap instead of the instrument's maxRelativeFundingRate (golden PF_ACEUSD 0.02);
 - K6-12 the top-level retailMarginLevels used for a platform with its own schedule (goldens: the europa schedule gives 10x, the dlt schedule 2x on PF_XBTUSD);
-- K6-13 one unparsable row fails the whole instrument list.
+- K6-13 one unparsable row fails the whole instrument list;
+- K6-14 an absolute funding field (fundingRatePrediction or funding_rate_prediction) used as a rate (killed by the PF_XBTUSD and PF_PEPEUSD goldens).
 
 Acceptance: GATE (a), (b). KR_GRANTS gains exactly the settings.py SCOPE-URL rows, pinned.
 
@@ -1365,11 +1379,11 @@ Files: src/trader/adapters/kraken/key_reads.py and account_reads.py, with exact 
 Public names: read_key_permissions, read_account, read_account_modes, read_notifications.
 
 Behaviour. These are signed reads sent as WriteRequests {venue, segment, endpoint_id, params} through the SAFE BOX's SignedVenueClient port. Tests use a recording SignedVenueClient double that asserts each WriteRequest and returns the KR6 shape fixtures; no signer or builder runs in KR7's tests.
-- GET /api/auth/v1/api-keys/v3/check gives KeyPermissions through judge_kraken. The signed path form is a SAFE-BOX constant, KRAKEN_AUTH_PATH_FORM {FULL, SHORT} in sign/kraken.py (KR15; default FULL, settled by RC-KR1, U-KR-2), never a core flag.
+- GET /api/auth/v1/api-keys/v3/check gives KeyPermissions through judge_kraken. The signed path forms are SAFE-BOX constants, one per service, KRAKEN_AUTH_PATH_FORM and KRAKEN_HISTORY_PATH_FORM {FULL, SHORT} in sign/kraken.py (KR15; default FULL, each settled by RC-KR1, U-KR-2), never a core flag.
 - GET accounts: the flex values give the USD pool and AccountModes.single_asset_ok. Fields: collateralValue, marginEquity, availableMargin, initialMarginWithOrders, initialMargin, maintenanceMargin, unrealizedFunding, and currencies {quantity, value, collateral, available}. available := marginEquity − initialMarginWithOrders (4.4).
-- GET pnlpreferences, leveragepreferences and self-trade-strategy.
+- GET pnlpreferences (accountWidePnlCurrency plus the per-market preferences; read_account_modes computes the effective currency per symbol and AccountModes.pnl_usd_symbols, KC6), leveragepreferences and self-trade-strategy.
 - GET notifications.
-- GET trading/instruments: the account's tradable set and its platform (U-KR-7). A platform different from venue.kraken.platform refuses with RISK.ACCOUNT_MODE_UNSUPPORTED.
+- GET trading/instruments: the account's tradable set. No documented field names the account's platform (4.7 A4). If RC-KR1 change 8 finds such a field (or a per-account margin field), it must equal venue.kraken.platform, else RISK.ACCOUNT_MODE_UNSUPPORTED, and KR6 parse_instruments and the guard's market view use it in place of the configured platform. Otherwise U-KR-7 stays UNVERIFIED until KR24 D2, never a refusal by itself; the diagnostic of 4.7 A4 (a market permitted only to venue.kraken.platform is present) is recorded.
 
 Tests:
 - the WriteRequest contract per read: endpoint_id, segment and a closed params set for v3/check, accounts, pnlpreferences, leveragepreferences, self-trade-strategy, notifications and trading/instruments;
@@ -1383,7 +1397,9 @@ Mutations:
 - K7-3 an unknown param passed to a read;
 - K7-4 balanceValue used as equity;
 - K7-5 a wallet holding BTC collateral accepted as single-asset;
-- K7-6 availableMargin used while a resting entry is open (initialMarginWithOrders ignored).
+- K7-6 availableMargin used while a resting entry is open (initialMarginWithOrders ignored);
+- K7-7 a missing account-platform field read as a mismatch (Kraken refused for ever);
+- K7-8 the account-wide PnL currency used for a symbol that has its own preference.
 
 Acceptance: GATE (a), (b).
 
@@ -1399,15 +1415,16 @@ Files (NEW files only, so the task is worktree-eligible like MV11/MV16):
 - NEW tests/contract/venue/kraken_faults.py, registered through the existing fault-name lookup, and NEW test_fake_determinism_kraken.py (PYTHONHASHSEED 0, 1, 4242). faults.py and test_fake_determinism.py are not edited.
 
 Behaviour: an independent wire truth model (loopback HTTP and TLS, plus WS) sharing no code with src except the transport seam types and the L0 models.
-- Authent verification, with both path forms behind AUTH_PATH_FORM.
+- Authent verification, with both path forms behind AUTH_PATH_FORM, one setting per service (auth, history).
 - Nonce rules: nonceBelowThreshold, nonceDuplicate and a short out-of-order tolerance.
 - v3/check, with the CIDR enforced against the configured loopback source.
 - flex accounts and preferences.
-- Public endpoints, including the four error shapes.
+- Public endpoints, including the five error shapes (the history text/plain 429 with rate-limit-reset among them).
+- /tickers and the WS ticker carry both the absolute and the relative funding prediction (DOC get-tickers.md:275-299; LIVE ws-probe.json), and a WS frame omits a zero relative field.
 - Cloudflare 429 and 1015 (plain body).
 - WS: info, subscribe, alert, the challenge flow, book seq, the ticker at about 1.6 Hz, heartbeat, and trades with every liquidation type.
 - FORBIDDEN_CALLED on every NEVER path of [J].
-- Switches: AUTH_PATH_FORM, KEY_EXPIRES (U-KR-8), RATE_SCOPE_IP (U-KR-11), CF_BLOCK, MAINTENANCE, UNIFIED_BALANCES {true, false, absent} (U-KR-27).
+- Switches: AUTH_PATH_FORM (per service), KEY_EXPIRES (U-KR-8), RATE_SCOPE_IP (U-KR-11), CF_BLOCK, MAINTENANCE, UNIFIED_BALANCES {true, false, absent} × location {top, flex_futures} (U-KR-27), PNL_ACCOUNT_WIDE {USD, EUR} with per-market overrides (KC6).
 - The WS ticker of PF_USDTUSD carries "index" (the SettlementQuote's first source).
 
 Meta-mutations, killed by the fidelity file:
@@ -1432,8 +1449,8 @@ Files:
 Behaviour (4.8):
 - the hub instance with watch_max, depth_set_max and 5 Hz conflation;
 - the scan poller: /tickers and /instruments/status every venue.kraken.scan_poll_s (60);
-- the SettlementQuote has two sources (KC9): the always-on WS ticker of PF_USDTUSD (its "index") and the PF_USDTUSD indexPrice of the REST poll (never the mark). p = the newest valid value, each with its own as_of; when both are fresh and differ by more than 5 bps, the one giving the more conservative factor is used. A refused or failed REST answer (Cloudflare 429/403/1015, apiLimitExceeded, 5xx, maintenance) leaves BasisState unchanged while the WS is up;
-- BasisState is computed on each new quote;
+- the SettlementQuote has two sources (KC9): the always-on WS ticker of PF_USDTUSD (its "index") and the PF_USDTUSD indexPrice of the REST poll (never the mark). p = the newest valid value, each with its own as_of; when both are fresh and differ by more than 5 bps, each FxRole uses the worse of its two factors (EQUITY, REFERENCE and FLOW the smaller; EXPOSURE and LOSS the larger) and basis_state uses the p with the larger |1 − p| (KC9). A refused or failed REST answer (Cloudflare 429/403/1015, apiLimitExceeded, 5xx, maintenance) leaves BasisState unchanged while the WS is up;
+- BasisState is computed on each new quote; entering EXTREME, and the stale-quote block of 4.4, send the [J] templates KR_BASIS_EXTREME and KR_FX_UNKNOWN_BLOCK through mail.send (the call sits in KR12's composition);
 - book-top cross-check (no checksum; REST has no seq):
   - (1) Ring of top changes. For each depth-set symbol the hub keeps a ring of (WS book frame timestamp, best bid, best ask), adding an entry only when the top changes, over venue.kraken.topcheck_window_ms (2,000);
   - (2) Window match. When a /tickers poll returns with serverTime T, the REST bid passes if it equals the local best bid at any moment in [T − window, T + venue.kraken.topcheck_skew_ms (250)], within venue.kraken.topcheck_tol_ticks (0); the same for the ask. A symbol with no top change in the window is compared with its current top. No extra REST call is needed;
@@ -1441,7 +1458,6 @@ Behaviour (4.8):
   - (4) Log-only start. Each result and |Δ| in ticks is counted per symbol and shown on the Kraken card. The Resync stays log-only until the 1 h `ctl market --venue kraken` run on the router shows at least 99 % window matches on BTC and ETH (recorded in the run note);
 - instruments daily and on events;
 - the clock estimator from serverTime and the heartbeat;
-- the shared-IP entry hold of 4.8 (core's own keyless refusals only);
 - the watch set's tops, funding, marks and liquidation prints recorded at 1 Hz, gzip JSONL, NO age prune, under the storage governor of readme :169 as raw high-volume tape with a 1-minute summary.
 
 Keys (class C): venue.kraken.watch_max 40, depth_set_max 10, conflate_hz 5, scan_poll_s 60, public_rps 2, topcheck_window_ms 2000, topcheck_skew_ms 250, topcheck_tol_ticks 0, topcheck_confirm_s 5.
@@ -1450,7 +1466,8 @@ Tests:
 - the hub with FakeKraken streams; reconnect; coin-map integration;
 - arm64 perf: a replay at the LIVE BTC rate (600 deltas/s) plus 40 tickers for 60 s, with core loop lag p99 ≤ 20 ms and the CPU recorded;
 - top check: a REST top equal to a local top from 300 ms earlier is a PASS; a phantom level 1 tick inside the touch, held 10 s, is DESYNC after the confirm; a crossed top resyncs at once; a burst replay at book lag p99 (475 ms) causes zero Resyncs;
-- FakeKraken CF_BLOCK on every REST path for 900 s with the WS ticker live gives a fresh quote, BasisState OK, and Kraken entries still admitted (apart from the shared-IP hold while the IP is shared).
+- FakeKraken CF_BLOCK on every REST path for 900 s with the WS ticker live gives a fresh quote, BasisState OK, and Kraken entries still admitted;
+- two fresh sources that differ: WS 0.9990 and REST 0.9980 give the EQUITY factor min(1, 1/0.9980) = 1, the LOSS factor 1/0.9980, and basis_state judged at 0.9980.
 
 Mutations:
 - K9-1 a stale quote published as fresh;
@@ -1508,8 +1525,9 @@ Behaviour:
   - a new PF_ gives PERP_NEW;
   - isExpired gives DELISTING;
   - postOnly or suspended flips, and changes of margin level or maxPositionSize, give OTHER, shown to the brains;
+  - a makerProtectionMillis appearing (or changing) on a traded symbol gives OTHER and re-arms the maker-protection rules of 4.6 for that symbol (the rollout is still widening);
   - an openingDate in the future gives LISTING_NEW.
-- After connect, a signed GET /notifications every 300 s. Type maintenance with priority high and expectedDowntimeMinutes gives MAINTENANCE and an IMMEDIATE e-mail.
+- After connect, a signed GET /notifications every 300 s. Type maintenance with priority high and expectedDowntimeMinutes gives MAINTENANCE and an IMMEDIATE e-mail: the MV28 template VENUE_MAINTENANCE with KRAKEN in its closed venue enum and the fields expected_downtime_min (int) and start_utc (UTC), sent through mail.send ([J] Mail templates).
 - No keyless maintenance notice exists on the allowed host (KC27): before connect, and whenever /notifications fails, maintenance is seen only as VENUE_DOWN.
 - Events are deduped, mapped by the coin map, and given to the pack and OP9.
 - URLs are never fetched.
@@ -1519,7 +1537,8 @@ Keys (class C): venue.events.kraken_instruments_poll_s 900.
 Mutations:
 - K11-1 notifications polled without a key (refused by a static test);
 - K11-2 a URL fetched;
-- K11-3 a margin-level change not emitted.
+- K11-3 a margin-level change not emitted;
+- K11-4 a new makerProtectionMillis on a traded symbol not emitted.
 
 Acceptance: GATE (a), (b).
 
@@ -1530,28 +1549,39 @@ Slot: right after MV14, before #18 P4-R12.
 Files: src/trader_domain/risk_aggregate.py; the decide() composition; the P4 property files (properties APPENDED, no new file).
 
 Behaviour (4.4):
-- every aggregate sum of equity, exposure, loss, reference capital R and flows goes through to_aggregate_unit (R with FxRole REFERENCE, flows with FLOW, both at the EQUITY factor);
+- every aggregate sum of equity, exposure, loss, reference capital R and flows goes through to_aggregate_unit. Kraken's equity enters by component: E_kr_agg = A + conv(E_kr − C_usdt), A = Σ over USDT rows of quantity × (collateral / value), which needs no p; the residual converts with the EQUITY factor when ≥ 0 and the LOSS factor when < 0. The helper is pool_equity_agg(rows, quote, p_last, now_ms, limits) in risk_aggregate.py (no venue word; each row carries its asset, quantity, value and collateral);
+- R_kr_agg is booked in the aggregate unit at each Kraken flow and never revalued: F_agg = the change the flow makes in E_kr_agg at that instant (a USDT row: its quantity change × collateral/value; a USD flow: conv(F) at the EQUITY factor, FxRole FLOW);
 - the BasisState gates apply to Kraken entries and mixed two-legs;
-- an UNKNOWN quote gives the worst case (or p_last if worse) for approvals and new-risk headroom, and refuses Kraken entries (NTC.SETTLEMENT_FX_UNKNOWN); risk reductions always pass;
-- a Kraken flow is USDT or USD moved into or out of the derivatives wallet, or the activation. It is measured as the change it makes in E_kr in USD: collateralValue after the haircut, never the deposited quantity and never portfolioValue. The venue ledger books that F in USD. The aggregate books F × min(1, 1/p) with the factor in force at that instant, the same factor applied to E_kr and R_kr at that instant. A later move in p re-values converted E_kr and R_kr together and is never a flow (MV NavLedger law, flow neutrality);
-- the 40 % total-loss stop and any FLATTEN are judged at p_last (par if no fresh p since start), never on the stale worst case alone (4.4; MV :395). While the worst case would cross and p_last does not, entries on all venues stay blocked through the headroom, an URGENT e-mail is sent, and the block clears once p is fresh;
-- Kraken's own venue-layer trips are unit-free (P4 AMENDMENT 7: it stops alone).
+- an UNKNOWN quote gives conv the worst case (or p_last if worse) for approvals and new-risk headroom, and refuses Kraken entries (NTC.SETTLEMENT_FX_UNKNOWN); A is unaffected; risk reductions always pass;
+- a Kraken flow is USDT or USD moved into or out of the derivatives wallet, or the activation (the FLOW class of [J]'s account-log info values). The venue ledger books that F in USD: the change it makes in E_kr, collateralValue after the haircut, never the deposited quantity and never portfolioValue. The aggregate books F_agg as above. A later move in p is never a flow (MV NavLedger law, flow neutrality);
+- the 40 % total-loss stop and any FLATTEN are judged at p_last (par if no fresh p since start), never on the stale worst case alone (4.4; MV :395). A stale p is not a GV-0 estimate while E_kr itself is fresh, so a trip that holds at p_last fires. While the worst case would cross and p_last does not, entries on all venues stay blocked through the headroom, an URGENT e-mail is sent, and the block clears once p is fresh;
+- e-mails go through mail.send with the [J] templates: entering EXTREME sends KR_BASIS_EXTREME (fixed per-venue USDT and USD fields); the stale-quote block sends KR_FX_UNKNOWN_BLOCK;
+- Kraken's own venue-layer trips are measured in USD and are unit-free (P4 AMENDMENT 7: it stops alone). A USDT fall alone is a Kraken venue loss there (KC7, Q-KR18).
 
 Tests:
 - MVP-7 with Kraken absent: byte-identical;
 - MVP-8 (new): for p in [0.95, 1.05], the converted aggregate equity is at most the sum at p, and the exposure at least it;
-- MVP-9 (new): a USDT shock changes no verdict on a USDT venue, only Kraken's and the mixed two-legs' (P4 AMENDMENT 7: each exchange stops alone; a USDT depeg is reported to him, not traded against);
+- MVP-9 (new): venue-layer verdicts on a USDT venue never depend on p; with Kraken flat on USDT collateral only, no p in [0.90, 1.10] changes T, the total-loss verdict or any aggregate verdict (P4 AMENDMENT 7: each exchange stops alone; a USDT depeg is reported to him, not traded against);
 - MVP-6 extended to Kraken (Fraction oracle): for every p in [0.95, 1.05] and for the UNKNOWN worst case, a Kraken deposit, withdrawal or activation leaves the venue and aggregate NAV, drawdown and R − E unchanged;
 - MVP-10 (new): the total-loss verdict with a stale quote equals the verdict at p_last (or par when none), and the headroom with a stale quote is at most the headroom at p_last;
-- goldens:
+- basis goldens (one table; KR1 uses the same list):
   - p 0.975 gives EXTREME;
   - p 0.989 from OK gives TWO_LEG_BLOCKED;
   - p 0.995 within 3,600 s after a block stays TWO_LEG_BLOCKED (0.005 is not below 0.005);
   - p 0.995 from OK gives OK;
-  - p 0.9949 for 3,600 s after a block gives OK;
+  - p 0.9951 (|1 − p| 0.0049) for 3,600 s after a block gives OK;
+  - p 0.9949 (|1 − p| 0.0051) for 3,600 s after a block stays TWO_LEG_BLOCKED;
+  - p 1.0049 for 3,600 s after a block gives OK; p 1.0051 for 3,600 s after a block stays TWO_LEG_BLOCKED (the mirror side, so a one-sided test on 1 − p or on p fails);
+  - p 0.9951 for 3,599 s after a block stays TWO_LEG_BLOCKED (the clock boundary);
+  - p 0.9951 for 3,000 s, then 0.9949 for 1 s, then 0.9951 for 3,599 s stays TWO_LEG_BLOCKED (the clear timer restarts);
+  - from EXTREME, p 0.9951 for 3,600 s gives TWO_LEG_BLOCKED, not OK; a further 3,600 s below 0.005 gives OK (one level at a time);
   - a stale quote gives UNKNOWN;
-  - three USDT venues at 600, NAV 1; Kraken activated with 200 USDT at p 0.99864 gives F = 198.73 USD, aggregate ΔE = ΔR = 198.73, ΔU = 198.73, NAV 1;
-  - R_agg 800 USDT with R_kr 200 USD, E_kr 190 USD, E_agg 482 at p_last 0.99864, p stale: no trip and no FLATTEN; entries blocked; one URGENT e-mail.
+- aggregate goldens:
+  - three USDT venues at 600, NAV 1; Kraken activated with 200 USDT at p 0.99864 and a 0.5 % haircut gives the venue F = 198.73 USD and the aggregate ΔE = ΔR = ΔU = 199.00; NAV 1;
+  - depeg: USDT venues at E 291 of R 600, Kraken flat on 191.2 USDT at a 0.5 % haircut, R_kr_agg 199.00: at p 0.95, 0.98, 0.99864 and 1.02, T = 1.844 every time, no trip (the round-1 rule gave −1.80 at p 0.98, a false all-venue FLATTEN);
+  - stale quote, Kraken on USD collateral (the Q-KR2 option): R_agg 800 with R_kr_agg 200.00, USDT venues at E 292, E_kr 190 USD, p_last 0.99864 (T +2.00), p stale: the worst-case T = 292 + 190/1.02 − 480 = −1.73, so no trip and no FLATTEN; entries blocked; one URGENT e-mail KR_FX_UNKNOWN_BLOCK. With E_kr 192 USD the worst-case T is +0.24: no block and no e-mail;
+  - Kraken flat on USDT collateral only, p stale: neither T nor the headroom changes;
+  - fresh E_kr, p aged 2 h, total crossed at p_last: the total-loss stop and its FLATTEN fire.
 
 Mutations:
 - K12-1 a USD pool summed 1:1;
@@ -1560,10 +1590,14 @@ Mutations:
 - K12-4 UNKNOWN treated as OK;
 - K12-5 a risk reduction refused under EXTREME;
 - K12-6 hysteresis removed (flapping);
-- K12-7 a Kraken flow booked at 1/p;
-- K12-8 a Kraken flow booked as the deposited USDT quantity;
-- K12-9 R_kr converted with max(1, 1/p) in the NavLedger;
-- K12-10 the total-loss stop evaluated with the stale-quote factor.
+- K12-7 a Kraken USD flow booked at 1/p;
+- K12-8 a Kraken flow booked as the deposited USDT quantity in the venue ledger;
+- K12-9 R_kr revalued by p in the aggregate (any factor applied to R_kr_agg after booking);
+- K12-10 the total-loss stop evaluated with the stale-quote factor;
+- K12-11 the clear condition inverted or one-sided (clears on 1 − p > half, or on p < 1 − half);
+- K12-12 the clear timer not restarted when |1 − p| returns to the half or above;
+- K12-13 a USDT collateral row converted as USD (the whole E_kr × min(1, 1/p));
+- K12-14 a stale p treated as a GV-0 estimate while E_kr is fresh (no trip at p_last).
 
 Acceptance: GATE (a), (b). P4 goldens unchanged without Kraken.
 
@@ -1585,9 +1619,9 @@ Behaviour:
 - a Kraken leg's funding re-evaluation runs hourly (the MV rule "re-evaluate on a funding interval change" fires every hour on Kraken).
 
 Tests:
-- the depeg path: Kraken long / Binance short, N 49.68, p 0.9986 → 0.9887 with a constant USD coin price:
-  - the FX-converted widening stays 0;
-  - the raw-ratio exit fires at a 1 % adverse move (pair loss about 0.50 USDT), and BasisState TWO_LEG_BLOCKED also fires (|1 − p| = 0.0113), before the Binance 1.5 % stop (0.75 USDT);
+- the depeg path (COMPUTED .cache/kr-design/harden2/quant-risk-r2/money_checks.py): Kraken long / Binance short, N 49.68, constant USD coin price:
+  - fresh p falling from 0.9986: the FX-converted widening stays 0; TWO_LEG_BLOCKED closes both legs at p 0.99 (|1 − p| = 0.01; the raw own-quote move is then 0.86 %, below W), with a pair loss of about 0.43 USDT, before the raw-ratio exit and before the Binance 1.5 % stop (0.75 USDT);
+  - p stale (UNKNOWN, so BasisState cannot fire) while the Binance mark rises at a constant Kraken USD mark: the raw-ratio exit (ii) fires at a 1.0 % move (the equivalent of p 0.98861), with a pair loss of about 0.50 USDT;
   - the reverse orientation (Kraken short / Binance long) is not closed by (ii), but is closed by the TWO_LEG_BLOCKED rule;
 - entry-relative widening goldens;
 - a lineage W above the outer bound is refused (CLASS_VIOLATION), and a TwoLegIntent without W uses 0.01;
@@ -1614,17 +1648,19 @@ Behaviour, in NEW files that extend the KR8 model (kraken_venue_write.py and its
 - post is rejected with postWouldExecute;
 - reduceOnly never grows a position (wouldNotReducePosition);
 - stp, take_profit and trailing_stop trigger on mark, index or last; an stp without limitPrice fills as a market order; switch STOP_TRIGGER_MKT_IOC_1PCT, default ON (conservative): the triggered market order is an IOC with 1 % price protection and the remainder is cancelled (U-KR-28);
-- editorder: switch EDIT_STP_NEEDS_LIMIT, default ON: an editorder on an stp without limitPrice gets invalidPrice (DOC edit-order, U-KR-25); switch TWO_STOPS_REFUSED, default OFF; an editorder held by maker protection and applied as IOC answers iocWouldNotExecute with the rest removed;
+- editorder: switch EDIT_STP_NEEDS_LIMIT, default ON: an editorder on an stp without limitPrice gets invalidPrice (DOC edit-order, U-KR-25); an editorder held by maker protection and applied as IOC answers iocWouldNotExecute with the rest removed;
+- switch TWO_STOPS_COEXIST (U-KR-30), default true, the same name as P5's FakeBinance switch and si 6.C's MV29 D4 text: when false, a second reduce-only stp on the same position is answered with a configurable status (default wouldNotReducePosition);
+- trailing_stop needs triggerSignal (DOC send-order: triggerSignal applies "if placing a stp, take_profit or trailing_stop");
 - leverage preference:
   - absent means cross;
   - with maxLeverage, isolated with fixed leverage;
   - GET leveragepreferences lists only the isolated symbols;
   - a change while a position exists is refused (switch);
-  - fixedLeverageTooHigh;
+  - fixedLeverageTooHigh; switch PLATFORM_SCHEDULE {retail, europa, dlt} (U-KR-7): on europa or dlt, a PUT maxLeverage above that schedule's first-tier cap (10x, 2x) is accepted and the next ioc at that leverage answers fixedLeverageTooHigh;
 - cliOrdId: uniqueness (clientOrderIdAlreadyExist); more than 100 characters (clientOrderIdTooBig); the switch CLIORDID_UUID_ONLY (clientOrderIdInvalid);
 - processBefore gives wouldProcessAfterSpecifiedTime;
 - the 20 % collar gives outsidePriceCollar, with a case where the mark moves 1 % during the request;
-- the maker-protection hold, switch MAKER_PROTECTION_MS: editAlreadyHeld; settings writes refused while ANY request of the account is held (account scope); trigger-fired orders held longer; on protected markets a released taker cancels the account's own resting order it would match, overriding REJECT_TAKER;
+- the maker-protection hold, switch MAKER_PROTECTION_MS: editAlreadyHeld; settings writes refused while ANY request of the account is held (account scope); trigger-fired orders held longer; on protected markets a released taker cancels the account's own resting order it would match, overriding REJECT_TAKER; switch CANCEL_DURING_HOLD_FILLS, default ON: a non-post-only limit order cancelled during its hold is acknowledged cancelled, then still fills as an IOC at its release time (U-KR-21);
 - selfFill under REJECT_TAKER;
 - partial liquidation, assignment and unwind fills;
 - private feeds:
@@ -1633,6 +1669,8 @@ Behaviour, in NEW files that extend the KR8 model (kraken_venue_write.py and its
   - open_positions with liquidation_threshold;
   - balances, with flex_futures.unified_balances per the KR8 switch;
   - account_log;
+- GET /api/history/v3/account-log with sort (default desc), from and to by integer id, count (default 500), and one fixture row per info class of [J] (FLOW, PNL, SPOT-SIDE, other), each with margin_account, asset, old_balance and new_balance, plus the position rows a trade also writes; the default Spot-to-Derivatives transfer row is info "cross-exchange transfer" on the flex wallet (U-KR-29); a 429 answered text/plain with rate-limit-reset;
+- pnlpreferences: GET returns accountWidePnlCurrency plus per-market preferences; a PUT without symbol is refused (requiredArgumentMissing);
 - the "unknown" enum fallback in direction, orderType and trigger fields (a fixture per field);
 - the 500-per-10-s cost pool (apiLimitExceeded), fills costing 25 with lastFillTime, and the history pool of 100 per 10 min with the count-based account-log cost (1 / 2 / 3 / 6 / 10);
 - switches TRIGGERS_IN_OPENORDERS (U-KR-9), INSUFFICIENT_CLOSING_MARGIN_AT_TRIGGER and POST_BODY_FORM {FORM, QUERY} (U-KR-3).
@@ -1644,53 +1682,79 @@ Meta-mutations, killed:
 - FK-09 a reject answered with result "error" (the fake must mimic "success");
 - FK-10 a trigger fired on last when mark was asked;
 - FK-11 an editorder on a no-limit stp accepted while EDIT_STP_NEEDS_LIMIT is on;
-- FK-12 a settings write accepted while a request on another market is held.
+- FK-12 a settings write accepted while a request on another market is held;
+- FK-13 a cancel during the maker-protection hold that never fills while CANCEL_DURING_HOLD_FILLS is on;
+- FK-14 a PUT pnlpreferences without symbol accepted;
+- FK-15 account-log rows returned in ascending order when no sort is given (the DOC default is desc).
 
 Acceptance: GATE (a). About 90 more rows.
 
 ---------------------------------------------------------------------------------------------------
 ### KR15 The SAFE BOX rows for Kraken (L; gate a, b; main tree, safe box)
-Slot: after SI6 and KR14; before KR16. It fills the SAFE BOX plan's U10 with [J] (inserted there as section 6.D KRAKEN ROWS).
+Slot: after SI6, SI7 (the mail templates engine) and KR14; before KR16. It fills the SAFE BOX plan's U10 with [J] (inserted there as section 6.D KRAKEN ROWS).
 
 Files:
-- src/trader_safebox/data/allowlist/kraken.json: the rows of [J], enabled = true, with the constants block of [J] (fixed IP, nonce flush 10 s, basis b 0.02, f_v 0.0010, collar margin 0.02, clock limits), edited only on the safe-box page;
+- src/trader_safebox/data/allowlist/kraken.json: the rows of [J], enabled = true, with the constants block of [J] (fixed IP, platform, nonce flush 10 s, basis b 0.02, f_v 0.0010, collar margin 0.02, clock limits, path forms, view ages), edited only on the safe-box page;
+- the CeilingView builder: CeilingView.f_v[KRAKEN] is read from kraken.json F_V (one source per venue; ceilings.default.json keeps 0.0006 for the other venues);
 - venues/kraken.py: canonical builders with closed parameter schemas;
-- sign/kraken.py: confirmed against [J] (written in SI4), with the persisted nonce counter in the sbox state directory and the constant KRAKEN_AUTH_PATH_FORM (default FULL, settled by RC-KR1, U-KR-2);
-- gate/clock.py, Kraken row: the serverTime estimator of [J] "Clock";
-- guard/view.py, Kraken rows: the guard's own signed reads of v3/check, accounts, openpositions, openorders, GET leveragepreferences (the margin view) and GET /api/history/v3/account-log (the ledger read for flow classification: from the last booking id, at most every 300 s and after its own fills, count ≤ 25, on the history pool within the KR budget row of section 8); the relayed account_log feed as a second source; the unified_balances flag from sbox's own balances stream;
-- guard/market.py, Kraken rows: the SI6 Kraken ticker for authorized symbols (mark at most 3 s old; no new connection), its own keyless PF_USDTUSD read, and its own keyless GET /derivatives/api/v3/instruments (about 818 kB) every 60 min and at start plus GET instruments/status (admitted crypto PF_ set, step, openingDate, the margin tiers, extremeVolatilityInitialMarginMultiplier);
-- guard/rules.py, Kraken rows: E_v and the flow classification, the converted totals in G9 (R_kr with the LOSS factor; trips at p_last), G3 freshness for the margin view and the Kraken clock, G4 forms AND the margin view (ISOLATED), G7 KRAKEN, A_v with no known stop, G13 buckets, G15 settings (account-wide maker protection), G2 with CIDR (both fields) and the 1,800 s permission freshness, the FX latch, the unified-wallet rule, the shared-IP hold;
-- guard/backstops.py: the Kraken B1 and B2 forms;
+- sign/kraken.py: confirmed against [J] (written in SI4), with the persisted nonce counter in the sbox state directory and the constants KRAKEN_AUTH_PATH_FORM and KRAKEN_HISTORY_PATH_FORM (default FULL, each settled by RC-KR1, U-KR-2);
+- gate/clock.py, Kraken row: the serverTime estimator of [J] "Clock", with the Kraken exception of the fail-closed row (signed reads, the WS challenge, RISK_REDUCING and B1-B4 signed at once; RISK_INCREASING and SETTING answered NOT_READY(CLOCK));
+- gate/replace_stop.py, the KRAKEN form ([J] row RS-KR);
+- guard/view.py, Kraken rows: the guard's own signed reads of v3/check, accounts, openpositions, openorders, GET leveragepreferences (the margin view, every 15 s) and GET /api/history/v3/account-log (the ledger read for flow classification: sort=asc, from = the last booked integer id + 1, count=25, paged until a page returns fewer than 25 rows, at most every 300 s and after its own fills, on the history pool within the KR budget row of section 8); the relayed account_log feed as a second source; the unified_balances flag (top level and flex_futures) from sbox's own balances stream; liquidation_threshold from sbox's own open_positions feed (B4);
+- guard/market.py, Kraken rows: the SI6 Kraken ticker for authorized symbols (mark at most 3 s old; relative_funding_rate and relative_funding_rate_prediction; no new connection), its own keyless PF_USDTUSD read, and its own keyless GET /derivatives/api/v3/instruments (about 818 kB) every 30 min and at start plus GET instruments/status (admitted crypto PF_ set, step, tick, openingDate, the margin tiers of KRAKEN_PLATFORM, extremeVolatilityInitialMarginMultiplier); the last good instruments table persisted in the sbox state directory for the backstops' tick and step only;
+- guard/rules.py, Kraken rows: E_v and the flow classes, the component conversion in G9 T (trips at p_last), G3 freshness for the margin view, G4 forms AND the margin view (ISOLATED), G7 KRAKEN inputs to si G7, F_next for Kraken, A_v with no known stop, G13 buckets, G15 settings (account-wide maker protection; KR-W5 per symbol), G2 with the exact CIDR set (both fields) and the si permission states, the FX latch, the unified-wallet rule, the Kraken mapping of G18's after-429 rule;
+- guard/backstops.py: the Kraken B1-B4 forms;
 - gate/relay.py: the Kraken private WS. The challenge is signed inside sbox; the only outbound frames are {"event":"challenge"} (Kraken's login frame), subscribe and ping; a feed is dropped by closing and reopening the session, never by unsubscribe;
 - consent/permissions.py: the Kraken v3/check poll (900 s, and before GO LIVE and any activation);
 - consent/venues.py: Kraken START and STOP (G3 "the venue STARTED");
 - consent/live.py: the Kraken GO LIVE sub-row computed from sbox's own reads (masked account, balance in USD with p and its age, withdrawal permission from transfer);
+- key.check for KRAKEN (the 4.7 A1-A5 and A7 checks on the candidate key, in sbox before key.activate; KR19 is the core side);
+- trader_safebox/mail/data/templates.toml: the [J] Kraken templates; data/MANIFEST.toml rows;
 - the tests/safebox frozen pins, updated (this is the plan-named change of those pins).
 
 Tests:
 - property G-P6 over the Kraken rows: case, percent-encoding, dot segments, duplicate parameters, unknown parameters, the wrong host;
 - known-answer tests: the DOC Authent and challenge vectors;
-- endpointPath without /derivatives for /derivatives/api/v3 paths, and the FULL and SHORT forms for /api/history/v3 and /api/auth/v1 behind KRAKEN_AUTH_PATH_FORM;
+- endpointPath without /derivatives for /derivatives/api/v3 paths, and the FULL and SHORT forms for /api/history/v3 (KRAKEN_HISTORY_PATH_FORM) and /api/auth/v1 (KRAKEN_AUTH_PATH_FORM), each set on its own;
 - postData byte-equal to the query or form body the gate writes (a recording loopback server; a value containing %2F and +);
-- the guard's conversion property: its T never exceeds the sum at par (E_kr × min(1, 1/p), R_kr × max(1, 1/p)); golden p = 1.02, E_kr = 100, R_kr = 200 gives a T term of −21.96, never above −20;
-- G11 Total with a stale p equals G11 at p_last; G9's total headroom with a stale p is at most that at p_last;
-- the margin view: an entry on a symbol absent from GET leveragepreferences is refused (GUARD.ISOLATED_ONLY); a margin view older than 30 s refuses as race-prone;
-- G7 KRAKEN golden table (m = the tier MM + f_v 0.0010; cap min(50, floor(1/(2·MM))); each cell long/short):
+- the guard's conversion property: its T never exceeds the sum at par for the USD part (conv), and the USDT part (A) is p-invariant; golden: Kraken on USD collateral, E_kr 100 USD, R_kr_agg 200 booked, p = 1.02 gives a T term of 98.04 − 120 = −21.96; golden: USDT venues at E 291 of R 600, Kraken flat on 191.2 USDT at a 0.5 % haircut, R_kr_agg 199.00: guard T = 1.844 at p 0.95, 0.98, 0.99864 and 1.02;
+- G11 Total with a stale p equals G11 at p_last, and fires there while E_kr is fresh (a stale p is not a GV-0 estimate); G9's total headroom with a stale p is at most that at p_last;
+- the margin view: an entry on a symbol absent from GET leveragepreferences is refused (GUARD.ISOLATED_ONLY); a flat account with the preference present, entry at view age 45 s: one on-demand read, then admitted; maxLeverage 10 and target_leverage 10.0 compare equal (Decimal);
+- G7 KRAKEN golden table: si 4.5 G7's one bound for both sides, L ≤ min(50, venue max, floor((1 − 4d)/(4d + m_eff))), m_eff = max(0.005, tier MM + c_KRAKEN), c_KRAKEN = F_V 0.0010, venue max = floor(1/(IM_tier × extremeVolatilityInitialMarginMultiplier)) (IM = 2 × MM here):
 
   | MM | d 0.3 % | d 0.5 % | d 1 % | d 1.5 % | d 2 % |
   |---|---|---|---|---|---|
-  | 0.5 % | 50/50 | 38/38 | 21/21 | 15/15 | 11/11 |
-  | 1 % | 43/43 | 32/32 | 19/19 | 14/13 | 11/10 |
-  | 2.5 % | 20/20 | 20/20 | 15/14 | 11/11 | 9/9 |
+  | 0.5 % | 50 | 37 | 20 | 14 | 10 |
+  | 1 % | 42 | 31 | 18 | 13 | 10 |
+  | 2.5 % | 20 | 20 | 14 | 10 | 8 |
 
-  (COMPUTED .cache/kr-design/harden/reviser/g7_table.py);
-- a G7 property: no approved (MM, d, side) leaves the liquidation less than 3d beyond the stop; regression points MM 1 % at d 0.37 % short (old rule 1.54x) and MM 2.5 % at d 1.12 % short (old rule 1.13x);
-- flow classification: flat, 200 USDT, a 0.5 % haircut: p 0.99864 → 0.95 → 0.99864 gives guard E_kr = collateralValue at each read (198.73, 189.05, 198.73) with zero held back; the haircut moving from 0.5 % to 0 % at unchanged quantity is counted at once; an unexplained +50 USDT quantity is held back by its flow part (about 49.7 USD) until a deposit or transfer row arrives; a +10 USD realized_pnl row and a p move between the same two reads split into a 10 USD explained flow plus revaluation; after the dip and recovery, G9's H_kr equals the value computed from Kraken's collateralValue;
-- the clock: no signing of Kraken RISK_INCREASING until the first keyless read; an offset older than 180 s refuses risk-increasing only; reducing requests and B1/B2 are still signed; the day boundary comes from the Kraken-corrected clock;
-- G2: one failed v3/check never blocks another venue; 1,800 s without a successful poll makes Kraken's transfer state UNKNOWN; a transfer value other than NO_ACCESS is ON at once;
-- unified_balances true, or never shown on sbox's own stream, refuses every Kraken RISK_INCREASING request;
-- f_v(KRAKEN) × 10,000 ≥ the shipped default of venue.kraken.fee_max_taker_bps;
-- B1 and B2 on FakeKraken, including PROTECT_MISSING at once when a trigger event is seen and the position is still open, and B2's limit at 18 % from mark.
+  (COMPUTED .cache/kr-design/harden2/consistency/g7_fix.py: 0 cells leave the liquidation less than 3d beyond the stop on Kraken's line with m = MM + F_V; tightest 3.04d). Plus: d 15 % is refused (L ≤ 0); the tier is looked up at the USD notional Q × P × (1 + 1/L);
+- a G7 property: no approved (MM, d, side) leaves the liquidation less than 3d beyond the stop on kraken_isolated_line; regression points MM 1 % at d 0.37 % short and MM 2.5 % at d 1.12 % short (the old m = 0.005 rule gives 1.54x and 1.13x at the published 5 bps taker, 1.41x and 1.09x at F_V 10 bps);
+- flow classes ([J]; COMPUTED .cache/kr-design/harden2/quant-risk-r2/money_checks.py):
+  - flat, 200 USDT, a 0.5 % haircut: p 0.99864 → 0.95 → 0.99864 gives guard E_kr = collateralValue at each read (198.73, 189.05, 198.73) with zero held back; the haircut moving from 0.5 % to 0 % at unchanged quantity is counted at once;
+  - an unexplained +50 USDT quantity is held back by its USD size (about 49.7 USD) until a deposit, transfer or cross-exchange transfer row arrives;
+  - (a) E_kr^day 198.73 at DAILY 20 %, flat: a −3.10 USD realized_pnl row gives D_kr = 39.74 − 3.10 = 36.64 at once; E_kr^day stays 198.73, and the units and R_kr are unchanged;
+  - (b) a +10 USD realized_pnl row leaves E_kr^day, the units and R_kr unchanged and raises E_kr and H_kr by 10 (D_kr stays capped at DAILY × E_kr^day);
+  - (c) a futures trade row with fee −0.12 USD lowers D_kr by 0.12;
+  - (d) a −50 USDT transfer row at ρ 0.99365 is a flow: R_kr falls by 49.68, and D_kr and NAV are unchanged;
+  - (e) a 100 USD cross-exchange transfer out of 200 is a flow: no G11 trip and no total-loss trip;
+  - (f) −5 USD of quantity with no row refuses RI at once with the headroom lowered by 5, sets no latch until two log reads or 600 s, then lowers D_kr by 5 for good; if a transfer row arrives first, it becomes a flow;
+  - (g) quantity^B = 0 uses ρ at A, with no division error;
+  - (h) ten trades each realizing −4 USD on 198.73 trip the daily latch at the 10th (cumulative 40 > 39.74);
+  - (i) 30 rows between two reads are read in two asc pages with none skipped;
+  - (j) a 0.30 USD fee credit is PnL; a spot trade row on the flex wallet refuses RISK_INCREASING;
+  - after the dip and recovery, G9's H_kr equals the value computed from Kraken's collateralValue;
+- the clock: with no Kraken sample, a Kraken reduce-only close, a B1 stp and a GET /accounts are signed and sent within one round trip with no WAITING_CLOCK hold, during a 900 s Cloudflare 1015 on the keyless read; a Kraken risk-increasing sendorder and a KR-W4 are answered NOT_READY(CLOCK), never a GUARD refusal; the day boundary comes from the Kraken-corrected clock;
+- G2: one failed v3/check never blocks another venue; transport failures re-read at 30, 60, 120 and 240 s and keep the last OFF for 1,800 s, then Kraken alone is UNKNOWN; authenticationError or a 401 on both v3/check and accounts is an auth refusal (UNKNOWN at once); a 401 on v3/check alone with accounts at 200 is the signing-form fault U-KR-2, handled as a transport failure; a transfer value other than NO_ACCESS is ON at once; the CIDR set [FIXED/32] passes and [FIXED/32, HOME/32], [FIXED/32, ::/0], [FIXED/32, 128.0.0.0/1] and [] with legacy FIXED fail;
+- unified_balances true (at the top level or inside flex_futures), or never shown on sbox's own stream, refuses every Kraken RISK_INCREASING request;
+- CeilingView.f_v[KRAKEN] == kraken.json F_V == 0.0010 ≥ the shipped default of venue.kraken.fee_max_taker_bps / 10,000; the core W golden and the guard W golden for Kraken agree at f_v 0.0010; a Kraken order at d 2 %, r_eff 0.5 %, E 200, sized by core at the 0.98 fence, has guard W ≤ r_eff·E (the same order sized with f 0.0006 is refused: W = 1.0135 r_eff·E);
+- KR-W1: a reduce-only stp, ioc or mkt on a symbol that the guard's view shows suspended, or absent because no table has been read, is NOT refused for the symbol; a reduce-only mkt from core is refused (GUARD.ALLOWLIST); a trailing_stop without triggerSignal=mark is refused; a gfd cliOrdId from sbox's B3 passes, from core it is refused;
+- KR-W5: a request without a symbol, on a symbol that is not admitted, or while that symbol has a position or an open order, is refused; with account-wide EUR, each traded symbol is written once and read back as USD; golden from the DOC example (account-wide USD, PF_XBTUSD BTC): PF_XBTUSD is written only if admitted and about to trade, PF_ETHUSD never;
+- RS-KR on FakeKraken: TWO_STOPS_COEXIST true gives place, verify, cancel; with the branch enabled and TWO_STOPS_COEXIST false, cancel-first with the gap ≤ 2,000 ms; a placement failure gives the B2 collar ioc, never mkt, with B1 for any remainder; a verify timeout cancels nothing;
+- B1-B4 on FakeKraken: PROTECT_MISSING at once when a trigger event is seen and the position is still open; B2's limit at 18 % from mark rounded to the tick toward the mark, every attempt an ioc re-priced from a fresh mark (a thin book that leaves a remainder after attempt 1 is filled deeper by attempt 2); B3 trims the largest adverse payer at the hourly publication, and a short with r_pred −0.5 %/h and r_last +0.01 %/h reserves 0.5 %/h; B4 from two liquidation_threshold values 10 s apart places the gps stp at S';
+- the instruments read failing at sbox start with an open position and no stop: B1 places the stp within 10 s from the persisted table, and the start read is retried every 60 s;
+- G18 for KRAKEN: a fake Cloudflare 403 on sendorder refuses the next RISK_INCREASING for 600 s, while a reduce-only stp still passes, and sends an URGENT e-mail;
+- mail: each Kraken template's golden render; each refuses an extra field and a free-text value; include_amounts false strips every balance from KR_BASIS_EXTREME.
 
 Mutations:
 - KB-1 cancelallordersafter allowed;
@@ -1700,13 +1764,13 @@ Mutations:
 - KB-5 a mkt entry;
 - KB-6 /transfer allowed;
 - KB-7 the host api.kraken.com allowed;
-- KB-8 E_v from balanceValue;
+- KB-8 E_v from balanceValue; KB-8b E_v from portfolioValue;
 - KB-9 USD summed 1:1 in T;
 - KB-10 the nonce counter not persisted (reuse after a restart);
-- KB-11 a missing CIDR passes G2, or a legacy allowedCidrBlock outside allowedCidrBlocks passes;
+- KB-11 a missing CIDR passes G2, a legacy allowedCidrBlock outside allowedCidrBlocks passes, or an extra block passes ([FIXED/32, HOME/32], [FIXED/32, ::/0], [FIXED/32, 128.0.0.0/1], [] with legacy FIXED);
 - KB-12 an editorder on an stp or take_profit allowed;
 - KB-13 limitPrice or limitPriceOffset on an stp allowed;
-- KB-14 G7 with m = 0.005 admits L 20 on PF_STRKUSD at d = 1 % (1.51x);
+- KB-14 G7 m_eff ignores the tier (the global 0.005 admits L 20 on PF_STRKUSD at d = 1 %: 1.51x at the published 5 bps taker, 1.46x at F_V);
 - KB-15 G7 uses the declared target_leverage instead of the read maxLeverage;
 - KB-16 an entry on a symbol absent from the margin view passes;
 - KB-17 a failed margin-view read treated as fresh;
@@ -1717,13 +1781,36 @@ Mutations:
 - KB-22 /derivatives included in the signed path;
 - KB-23 decoded postData signed;
 - KB-24 the secret not base64-decoded;
-- KB-25 R_kr entering T with the EQUITY factor;
+- KB-25 R_kr revalued by p in T (any factor applied to R_kr_agg after booking);
 - KB-26 G11 Total or B2 fired on the stale-quote factor alone;
 - KB-27 unified_balances true accepted for an entry;
 - KB-28 one failed v3/check blocks another venue;
 - KB-29 an unsubscribe frame sent on the private WS;
 - KB-30 a settings write allowed while a request on another maker-protected market is held;
-- KB-31 a stale or missing instruments table treated as categorical (it must be race-prone).
+- KB-31 a stale or missing instruments table treated as categorical (it must be race-prone);
+- KB-32 a realized_pnl, fee or funding quantity booked as a flow (case (h) catches it);
+- KB-33 an unmatched negative ΔQ booked as a withdrawal;
+- KB-34 an unmatched negative ΔQ firing a latch or B2 before two log reads or 600 s;
+- KB-35 ρ computed as 0/0 when quantity^B = 0;
+- KB-36 the account-log read with the default desc order or without paging (rows skipped), or from = booking_uid;
+- KB-37 a reduce-only stp, ioc or mkt refused because the symbol is suspended or absent from the guard's view;
+- KB-38 an admitted-set or step refusal of a risk-increasing order made categorical (or marking SUSPECT);
+- KB-39 gfd refused by the KR-W1 regex;
+- KB-40 B2 sends mkt while a tick table exists;
+- KB-41 B3 skipped on Kraken, or evaluated only at T_f − 120 s;
+- KB-42 F_next uses side × max(r_pred, r_last);
+- KB-43 B4 absent on Kraken;
+- KB-44 replace_stop KRAKEN cancels the old stp before the new one is verified;
+- KB-45 the replace_stop KRAKEN fallback sent as mkt;
+- KB-46 c_v(KRAKEN) = 0 in G7 (admits L 39 at MM 0.5 %, d 0.5 %, and L 44 at MM 1 %, d 0.31 % short: 2.90d);
+- KB-47 a Kraken reducing request held for the clock;
+- KB-48 a Kraken RISK_INCREASING request with the clock unknown answered as a GUARD refusal;
+- KB-49 a KR-W5 without a symbol accepted;
+- KB-50 a USDT collateral row converted as USD in T;
+- KB-51 CeilingView.f_v[KRAKEN] taken from ceilings.default.json (0.0006);
+- KB-52 a Kraken template's urgency taken from the caller;
+- KB-53 a trailing_stop without triggerSignal=mark accepted;
+- KB-54 a stale p treated as a GV-0 estimate while E_kr is fresh (G11 Total not fired at p_last).
 
 Acceptance: GATE (a), (b), and the tests/safebox suite.
 
@@ -1748,14 +1835,14 @@ Behaviour (4.6):
 - the leverage preference goes first (a SETTING through gate.write) and is read back;
 - an entry on a symbol without a preference is refused;
 - ioc entries capped inside the collar and his 15 bps cap;
-- the stop as an stp, reduceOnly, on mark, with no limitPrice and no limitPriceOffset*; the TP as take_profit; trailing additional;
-- tightening by replace (place-new, verify on the stream and by REST, cancel-old by cliOrdId; 4.6); never by editorder; cancel by cliOrdId;
+- the stop as an stp, reduceOnly, on mark, with no limitPrice and no limitPriceOffset*; the TP as take_profit; trailing additional, with triggerSignal mark;
+- tightening or resizing through ONE gate.replace_stop call (4.6, [J] RS-KR: place-new, verify, cancel-old inside sbox); never by editorder and never as separate gate.write calls; core's stream-and-REST verify is its post-check; cancel by cliOrdId;
 - a trigger event seen while the position is still open is PROTECT_MISSING at once: an ioc reduceOnly at the collar edge (4.6, U-KR-28);
 - the emergency close as an ioc reduceOnly at mark ± min(0.20 − venue.kraken.collar_margin, his emergency band), re-priced once on outsidePriceCollar;
-- no taker on a symbol with a resting own lmt or post order on a maker-protected market (4.6);
+- no risk-increasing taker on a symbol with a resting own lmt or post order on a maker-protected market; a risk-reducing taker there first cancels that own order, then is sent at once (4.6); a cancel acknowledged inside the hold window is reconciled before its slot is free (4.6);
 - outcomes come from sendStatus.status, never from result; "unknown" enum values in direction, orderType or trigger fields map to INDETERMINATE;
 - INDETERMINATE: first write.status (P5 AMENDMENT 5 section 2: NEVER_SENT means NOT_SENT; SENT means classify); on UNKNOWN, POST orders/status by cliOrdId within 5 s, else the open-orders and fills reads;
-- recon reads as 4.6: open orders AND triggers are both read, or the read fails; fills without lastFillTime; account-log with count ≤ 25.
+- recon reads as 4.6: open orders AND triggers are both read, or the read fails; fills without lastFillTime; account-log sort=asc from the last booked id + 1, count=25, paged.
 - KR_GRANTS: SCOPE-TRADE "defines" in trade_face.py; SCOPE-STREAM literals in trade_endpoints.py and recon_reads.py; exact rows for POST orders/status. All pinned.
 - Every write is NOT_SENT without VenueLicence(KRAKEN).
 
@@ -1775,9 +1862,12 @@ Mutations:
 - K16-7 cancelallorders granted;
 - K16-8 a leverage PUT while a position exists;
 - K16-9 a stop tightened by editorder;
-- K16-10 the old stop cancelled before the new one is verified;
+- K16-10 core sends the new stp and the old stp's cancel as separate gate.write calls instead of one gate.replace_stop;
 - K16-11 a protective stp sent with limitPrice;
-- K16-12 INDETERMINATE resolved by a venue query before write.status.
+- K16-12 INDETERMINATE resolved by a venue query before write.status;
+- K16-13 a trailing_stop without triggerSignal mark;
+- K16-14 the emergency close withheld by the maker-protection taker rule;
+- K16-15 a cancel inside the maker-protection hold treated as final.
 
 Acceptance: GATE (a), (b).
 
@@ -1795,7 +1885,7 @@ Behaviour:
 - fills are deduped by fill id;
 - open_positions liquidation_threshold feeds H5-07;
 - fee_paid feeds the fee ledger, after a sign test against the history execution's fee on the first fill (KC26);
-- flex_futures.unified_balances is read from the balances snapshot and from every balances delta; True latches AccountModes.unified_wallet (U-KR-27);
+- unified_balances is read from the balances snapshot and from every balances delta, at the top level AND inside flex_futures; True at either place latches AccountModes.unified_wallet (U-KR-27); the path that carried it is recorded in the A7 fingerprint;
 - resubscribe on reconnect (sbox re-runs the challenge);
 - the exact feed names and snapshot shapes are pinned by the A7 shape fingerprint at connect (U-KR-10).
 
@@ -1833,11 +1923,15 @@ Mutations:
 Acceptance: GATE (a), (b).
 
 ---------------------------------------------------------------------------------------------------
-### KR19 Kraken connect, core side, and mode setup (M; gate a, b, c; arm64, container; main tree)
+### KR19 Kraken connect (sbox key.check and core side) and mode setup (M; gate a, b, c; arm64, container; main tree)
 Slot: after MV22, SI8, KR17 and KR18.
 
+Split (si 6.B AMENDMENT 4: the MV22 sealed intake and the venue key permission check moved into the safe box; si 4.4: key.check, key.submit and key.activate are served only on web.sock):
+- sbox key.check (the KR15 files): the intake shape; A1; A1b against KRAKEN_CLOCK_MAX_UNCERTAINTY_MS and KRAKEN_CLOCK_MAX_AGE_S from kraken.json; A2 judge_kraken (sbox copy); A3; the A4 reads; A5; A7. Before key.activate the candidate key exists only in sbox;
+- core, after key.activate: A6 recon and mode_setup (KR-W5 through gate.write).
+
 Files:
-- src/trader/adapters/kraken/mode_setup.py, with one exact grant: PUT /derivatives/api/v3/pnlpreferences, value USD only;
+- src/trader/adapters/kraken/mode_setup.py, with one exact grant: PUT /derivatives/api/v3/pnlpreferences, symbol required, value USD only;
 - the Kraken rows of the VenueSupervisor and of the safe-box page key verbs;
 - the wrapper `trader-vault venue connect kraken`;
 - the Arabic fix lines.
@@ -1848,6 +1942,7 @@ Behaviour:
   - "General API ليست Full Access: أنشئ مفتاحاً جديداً بصلاحية Full Access";
   - "Withdrawal API ليست No Access: احذف المفتاح وأنشئ مفتاحاً بلا سحب";
   - "المفتاح غير مقيد بالعنوان 84.8.101.215";
+  - "المفتاح مقيّد بعناوين أخرى غير 84.8.101.215: احذفه وأنشئ مفتاحاً مقيّداً بهذا العنوان وحده";
   - "المحفظة متعددة الضمانات فارغة";
   - "في المحفظة عملات غير USDT أو الدولار";
   - "انسخ المفتاح الخاص مرة أخرى كاملاً في سطر واحد";
@@ -1855,7 +1950,7 @@ Behaviour:
   - "الحساب على المحفظة الموحدة (Unified Wallet): أغلق كل مراكز وأوامر العقود، ثم أوقفها من الإعدادات > الحساب > منصة التداول، ثم حوّل الرصيد يدوياً إلى محفظة العقود متعددة الضمانات";
   - "لم تُظهر Kraken نوع المحفظة: أكّد في الصفحة الآمنة أن حسابك على محفظتين منفصلتين" (the field-absent case of A5);
   - "ساعة الراوتر غير متزامنة مع Kraken" (A1b);
-- mode_setup writes pnlpreferences USD only if the read differs, only while flat, once, audited and read back;
+- mode_setup writes pnlpreferences per symbol (KC6): before the first entry on symbol s, in the same flat window as its KR-W4 leverage write, PUT pnlpreferences symbol=s pnlPreference=USD only if s's effective currency is not USD, audited and read back; markets the bot does not trade are never written;
 - the atomic swap;
 - no countdown and no keepalive; KEY_INVALID on authenticationError;
 - C26 when transfer is not NO_ACCESS.
@@ -1870,18 +1965,20 @@ Tests (intake; each official example is a public DOC value, not a secret):
 Mutations:
 - K19-1 transfer READ_ONLY accepted;
 - K19-2 the key stored before the check passes;
-- K19-3 the PnL preference written while not flat;
+- K19-3 the PnL preference written while that symbol has a position or an open order;
 - K19-4 the old key retired before the new one passes;
-- K19-5 a missing CIDR accepted without Q-KR12's answer;
+- K19-5 a missing CIDR, or an extra block beside the fixed IP, accepted;
 - K19-6 an exact 64-byte length check (it would reject the WS DOC secret);
 - K19-7 non-strict base64 (it would accept the 87-character example);
-- K19-8 an absent unified_balances field accepted without his recorded confirmation.
+- K19-8 an absent unified_balances field accepted without his recorded confirmation;
+- K19-9 a PnL write without a symbol, or on a market the bot does not trade;
+- K19-10 key.check run in core on a candidate key (it must run in sbox).
 
 Acceptance: GATE (a), (b), (c), and the tests/safebox suite (it edits safe-box page key verbs).
 
 Must NOT:
 - return a secret from any verb;
-- write anything but USD to pnlpreferences;
+- write anything but USD to pnlpreferences, or write it without a symbol;
 - write a leverage preference here (that is the trade face's per-symbol act).
 
 ---------------------------------------------------------------------------------------------------
@@ -1892,10 +1989,11 @@ Files: tests/sim/test_four_venue_campaign.py (or MV24's file, extended); exit ke
 
 Scenarios:
 - C-KR-01: Kraken connected after GO LIVE: drill, TRADING, the lva_ unchanged.
-- C-KR-02: a Cloudflare 429 storm on Kraken: the other venues keep trading; VENUE_DOWN for the REST-fed data after 300 s; no NTC.SETTLEMENT_FX_UNKNOWN while the WS ticker is live; the shared-IP entry hold blocks new Kraken entries only.
+- C-KR-02: a Cloudflare 429 storm on Kraken's public REST: the other venues keep trading; VENUE_DOWN for the REST-fed data after 300 s; no NTC.SETTLEMENT_FX_UNKNOWN while the WS ticker is live; Kraken entries still admitted while sbox's signed calls succeed; a 429 on a signed call refuses Kraken RISK_INCREASING for 600 s inside sbox (G18 for KRAKEN), reductions continue.
 - C-KR-03: the transfer permission flips: entries paused on every venue (C26).
-- C-KR-04: USDT/USD at 0.975: Kraken entries and mixed two-legs blocked, open mixed pairs closed, protection on, an e-mail; clears after 60 min below 0.01.
-- C-KR-04b: Kraken key not connected, p 0.975: the e-mail is sent, and no verdict changes on Binance, Bybit or OKX.
+- C-KR-04: USDT/USD at 0.975: Kraken entries and mixed two-legs blocked, open mixed pairs closed, protection on, the SMTP fake receives KR_BASIS_EXTREME with no MAIL.SCHEMA refusal and no SECURITY_EVENT; it clears one level at a time (EXTREME to TWO_LEG_BLOCKED after 60 min below 0.01, then OK after 60 min below 0.005).
+- C-KR-04b: Kraken key not connected, p 0.975: KR_BASIS_EXTREME is sent (no MAIL.SCHEMA), and no verdict changes on Binance, Bybit or OKX.
+- C-KR-04c: p 0.845 with Kraken flat on 200 USDT at a 0.5 % haircut: the aggregate T and every verdict on Binance, Bybit and OKX are unchanged; Kraken's own USD-measured drawdown latch (168.16 USD, 15.4 % below 198.73, past the 15 % start step; at p 0.85 it is 14.9 % and does not trip) flattens Kraken only, and protection is kept (KC7, Q-KR18).
 - C-KR-05: kill -9 with positions on four venues.
 - C-KR-06: a partial liquidation reconciled as exchange-generated.
 - C-KR-07: a symbol without a leverage preference is refused.
@@ -1904,11 +2002,11 @@ Scenarios:
 - C-KR-10: BTC longs on Kraken and on OKX refused as two bets.
 - C-KR-11: a storm of rejects carried under result "success" (no phantom orders).
 - C-KR-12: a maker-protection hold on ANOTHER market delays a leverage write (account scope).
-- C-KR-14: a stop tightened by replace while the price moves: the position is never without a verified stop; no editorder is sent.
+- C-KR-14: a stop tightened by gate.replace_stop while the price moves: the position is never without a verified stop; no editorder and no separate core cancel is sent; passes with TWO_STOPS_COEXIST true and false.
 - C-KR-15: a Unified Wallet frame arrives mid-session: new Kraken entries refused, protection still works.
 - C-KR-13: a Kraken leg (synchronous acknowledgement) against a Bybit leg (asynchronous) in one two-leg.
 
-Exit keys: MV24's, plus cross_margin_entries 0, fx_misuse 0, nonce_reuse 0 and phantom_orders 0.
+Exit keys: MV24's, plus cross_margin_entries 0, fx_misuse 0, nonce_reuse 0, phantom_orders 0 and mail_schema_refusals 0. The FN12 completeness test, retargeted: every Kraken EventKind maps to a template_id in templates.toml.
 
 Acceptance: GATE (a), (b), (c).
 
@@ -1983,7 +2081,7 @@ Behaviour:
 - A read-only panel, "فروق الأسعار". Per coin: the deviation per venue (bps against its baseline), funding per hour per venue, USDT/USD, and the last cascade with what the bot did. No exchange branding.
 - The safe-box page wizard step for Kraken: two fields plus the LA-KR8 "at connect time" checklist (create the Full Access trading key now and paste it straight in), the official link of KR3 with the key-creation text, and the one-time separate-wallet confirmation of 4.7 A5 when needed.
 - The Kraken card shows the book-top check counts (KR9) while that check is log-only.
-- E-mail subjects start with "Kraken".
+- The Kraken e-mail templates are safe-box data ([J] Mail templates, built in KR15; subjects are template constants starting "Kraken"); KR23 shows them in the portal notification centre.
 
 Mutations:
 - K23-1 a Kraken button missing;
@@ -2010,25 +2108,31 @@ DR-9-V, the Kraken row:
   - the POST body form (U-KR-3);
   - whether a reduce-only trigger rests while flat (U2: resting entries);
   - whether triggers appear in /openorders and in history/triggers (U-KR-9).
-- D2: the leverage preference on PF_XBTUSD (a refusal names the platform's schedule, U-KR-7), then an ioc of 0.0001 BTC (about 8.2 USD), role drl.
-- D3 protect-first: the stp and the take_profit are verified within protect.verify_deadline_ms (5000), on the stream and by REST; otherwise emergency close and FAIL.
-- D4: tighten the stop by place-new (a reduce-only stp, no limit), verify it on the stream and by REST within 5000 ms, then cancel the old stp by cliOrdId; cancel the TP by cliOrdId. No editorder probe is sent: KR-W2 and G14 refuse an edit of a stop.
+- D2, the platform probe (U-KR-7; no documented read names the account's platform, 4.7 A4):
+  - (a) while flat on PF_XBTUSD, KR-W4 PUT leveragepreferences maxLeverage 11, read back with GET leveragepreferences. 11 is above europa's 10x and dlt's 2x first-tier caps (LIVE marginSchedules on PF_XBTUSD: europa IM 0.10, dlt IM 0.50), below the retail 100x, and inside his ceiling of 50 (readme :168). It is a drill-only probe value; the drill's loss is set by its stop distance, not by the leverage;
+  - (b) the ioc of 0.0001 BTC (about 8.2 USD, margin about 0.75 USD), role drl, at that leverage. The D3 stop is at most 1.9 % from the fill, so G7's one bound admits L 11 (m_eff 0.006 gives d ≤ 0.934/48 = 1.95 %);
+  - the account is on a stricter schedule if any of these occurs: the PUT is refused with anything other than a transient error, the read-back is not 11, or the ioc status is fixedLeverageTooHigh (a sendorder status, DOC send-order; the PUT itself may succeed on a stricter platform). Then Kraken is blocked with RISK.ACCOUNT_MODE_UNSUPPORTED, a NEEDS_YOU line in Arabic names the schedule, and DR-9-V FAILs;
+  - a fill sets U-KR-7 VERIFIED for the retail table.
+- D3 protect-first: the stp (at most 1.9 % from the fill, D2) and the take_profit are verified within protect.verify_deadline_ms (5000), on the stream and by REST; otherwise emergency close and FAIL.
+- D4: tighten the stop through gate.replace_stop ([J] RS-KR: a reduce-only stp, no limit, placed, verified on the stream and by REST within 5000 ms, then the old stp cancelled by cliOrdId inside sbox); cancel the TP by cliOrdId. No editorder probe is sent: KR-W2 and G14 refuse an edit of a stop. D4 settles U-KR-30 (whether two reduce-only stps coexist; D1 and D3 place only one); a refusal of the second stp FAILs the drill to NEEDS_YOU. The FakeKraken rehearsal of D4 passes with TWO_STOPS_COEXIST true and false (si 6.C MV29 D4).
 - D5: reduce-only close; two flat reads; leftovers cancelled.
 - D6: fills, fees, funding accrual and PnL equal the ledger exactly. This is:
   - the first real fee sample (U-KR-6), measured as the history execution's feeCalculationInfo.percentageFee, cross-checked against |fee| / (qty × price) within 0.1 bps, and the WS fee_paid sign test: 5.0 bps taker expected; a taker percentageFee above venue.kraken.fee_max_taker_bps gives BLOCKED_FEES;
   - the first USDT haircut and conversion sample (U-KR-8).
 - D7: every transition seen on the stream.
 - D8: recon clean; the first router order RTT recorded (U-KR-13).
-- One automatic retry after 900 s for transient failures; otherwise NEEDS_YOU. Cost ESTIMATE: under 0.02 USD of fees, plus the spread.
+- One automatic retry after 900 s for transient failures; it re-runs D0, including a fresh brain DRILL consent (si G5: a DRILL consent lasts 15 min, so the first one has expired); otherwise NEEDS_YOU. Cost ESTIMATE: under 0.02 USD of fees, plus the spread.
 - The MV-V-KR verifier row gives VenueLicence(KRAKEN).
 
 Mutations:
-- K24-1 the drill without brain consent;
+- K24-1 the drill without brain consent (the retry included);
 - K24-2 D2 before D1;
 - K24-3 PASS with a failed step;
 - K24-4 more than one automatic retry;
 - K24-5 a fee above the cap accepted;
-- K24-6 D4 by editorder.
+- K24-6 D4 by editorder, or by separate core writes instead of gate.replace_stop;
+- K24-7 D2 probes at the drill's own leverage (≤ 2x), so a stricter schedule passes unseen;
+- K24-8 the retry sent without re-running D0.
 
 Acceptance: GATE (a), (b), (c).
 
@@ -2092,11 +2196,12 @@ Source: readme row "Kraken added as a fourth exchange, the same as the others" (
 - C4 for Kraken:
   - isolation is per symbol, by PUT leveragepreferences in the trade face before the first entry and only while that symbol is flat;
   - a symbol without a preference is refused (never cross);
-  - the PnL currency USD is written by mode_setup only if it is not USD, once, while flat;
+  - the PnL currency is set per market only (no account-wide write exists): before the first entry on a symbol, in the same flat window as its leverage write, mode_setup writes USD for that symbol if its effective currency is not USD (Kraken plan KC6);
   - the position mode is net by design (no write).
 - C14 and MV22:
   - Kraken keys have no documented expiry: no countdown, no keepalive;
-  - the key check is GET /api/auth/v1/api-keys/v3/check (general, transfer, allowedCidrBlocks).
+  - the key check is GET /api/auth/v1/api-keys/v3/check (general, transfer, allowedCidrBlocks), run by sbox's key.check before key.activate; the IP set must equal {84.8.101.215/32} (si 4.5 ATK-10).
+- MV29: the drill's one automatic retry after 900 s re-runs D0, including a fresh brain DRILL consent (si G5: a DRILL consent lasts 15 min); D4 tightens the stop through gate.replace_stop (si 6.C).
 - C23 is superseded for the slower forms by readme :174 (RULES-PRECEDENCE already says so). The millisecond form stays not adopted.
 - MV27:
   - its "SL-C7 XV-CARRY" spec is renamed SL-C8 (P12 :1534 owns the registry);
@@ -2105,9 +2210,9 @@ Source: readme row "Kraken added as a fourth exchange, the same as the others" (
 - Fees: Kraken's fee endpoints are deprecated since 2026-06-22. Kraken fees come from the fill ledger, with the published 2.0 / 5.0 bps until measured.
 - 4.8 and MV13: Kraken announcements are keyless instrument diffs plus the signed /notifications after connect.
 - Portal (the eight-button addendum): TEN buttons, START and STOP for Binance, Bybit, OKX, Kraken and ALL. START buttons open the safe-box page; STOP buttons act at once and also send venue.stop to sbox.
-- LX egress: futures.kraken.com:443 only. Core makes keyless reads on trader-vps's egress, which today is the fixed-IP relay (the whole-container rule src-address=172.31.0.2/32 lookup via-exit, RECOMMENDATION R4); Kraken moves to the home line only if the split-egress decision moves trader-vps for all four venues. Signed traffic leaves from sbox through the relay. trader-brain gets a best-effort tls-host reject for kraken.com, *.kraken.com and *.cryptofacilities.com.
+- LX egress: futures.kraken.com:443 only. Until the SI9 kit, trader-vps (core keyless reads, the recorder, the archive and RC-KR1) leaves through the relay (rule src-address=172.31.0.2/32 lookup via-exit, RECOMMENDATION R4). The SI9 kit removes that rule (si 4.1, 6.C kit; C-SB20 proves it); from then on trader-vps, Kraken's keyless reads, the recorder and the archive included, leaves only on the home line, and only trader-sbox uses 84.8.101.215 (si 6.C: "the sbox address through the relay; no other container on the relay IP"). Kraken adds no route of its own. Signed traffic leaves from sbox through the relay, IPv4 only. trader-brain gets a best-effort tls-host reject for kraken.com, *.kraken.com and *.cryptofacilities.com.
 - MV9 and MV10 (lead note for the SAFE BOX MV addendum): the signer and encoding tests (M9-2/M9-3, M10-1/M10-2) move to tests/safebox as KR7's did, and the core tasks test a recording WriteRequest port double, so all four venues stay consistent.
-- Storage (readme :169 replaces P12 Q3's 90-day raw-tape prune, readme :152): the MV12 watch-set recordings (MV :1303, :1993, Q23 :2037) follow the STORAGE GOVERNOR of the learning plan amendment 2026-10-16 (3): no age-based deletion; at the 10 % reserve, first recompressed losslessly, then the oldest raw days that already have summaries are dropped.
+- Storage (readme :169 replaces P12 Q3's 90-day raw-tape prune, readme :152): the MV12 watch-set recordings (MV :1303, :1993, Q23 :2037) follow the STORAGE GOVERNOR of the learning plan's 2026-10-16 RECORD EVERYTHING amendment, item (3), learning-design/PLAN.md :1749: no age-based deletion; at the 10 % reserve, first recompressed losslessly, then the oldest raw days that already have summaries are dropped.
 - Section 8 costs: Kraken plan section 8. Slots: Kraken plan 6.0.
 
 **[B] Append to .cache/p4-design/PLAN.md:**
@@ -2240,7 +2345,7 @@ Source: .cache/kr-design/PLAN.md 4.5, 4.9-4.11, KR10, KR21. (P10 AMENDMENT 3 is 
   - mutation: "PM-6 per single hourly payment on CONTINUOUS_HOURLY", which must be killed (per payment never fires: the largest hour is 0.125 R).
 - SL-C11 is the only lineage that deliberately holds through a discrete timestamp, and only under its own Lab gates.
 - SL-C7 renaming: p10-design :2470 ("SL-C7 spec." in the block appended under P10 AMENDMENT 2) names the cross-venue carry and reads "SL-C8".
-- Storage: tape.retention_days 90 is replaced by the STORAGE GOVERNOR of readme :169 (learning plan amendment 2026-10-16 (3)).
+- Storage: tape.retention_days 90 is replaced by the STORAGE GOVERNOR of readme :169 (the learning plan's 2026-10-16 RECORD EVERYTHING amendment, item (3), learning-design/PLAN.md :1749).
 - OP7 features add the XV block (information only; it never opens a trade).
 - OP8: the scout covers four venues; the Kraken scan poller moves by configuration (MV26).
 - SL-C12 XV-CONFIRM is an ablation arm of FAST and INTRABAR lineages (KR21):
@@ -2281,7 +2386,7 @@ Source: readme :174; .cache/kr-design/PLAN.md 4.5, 4.10, 4.11, KR22; research .c
   - SL-C11: weak; SL-C12: unknown;
   - SL-C8 Kraken arm: small (4 trades in 94 days);
   - SL-C7 Kraken arm: weak.
-- Storage: readme :169 replaces Q3's 90-day raw-tape prune (readme :152). learn.tape.retention_days is removed; BT4, :855 and :1463 follow the STORAGE GOVERNOR (learning plan amendment 2026-10-16 (3)).
+- Storage: readme :169 replaces Q3's 90-day raw-tape prune (readme :152). learn.tape.retention_days is removed; BT4, :855 and :1463 follow the STORAGE GOVERNOR (the learning plan's 2026-10-16 RECORD EVERYTHING amendment, item (3), learning-design/PLAN.md :1749).
 - LE:
   - TrainingExample.venue_id KRAKEN;
   - L8 COST_MODEL rows for KRAKEN seeded from Kraken plan 4.5;
@@ -2296,7 +2401,7 @@ Source: .cache/kr-design/PLAN.md KR22, KR25.
 - LE12 cross-venue confirmation includes Kraken under the rule "a follower venue never confirms alone".
 - The XV features (deviation, executable gap, lead venue, funding per hour per venue, USDT/USD, cascade flag) are recorded with every decision and every missed opportunity, for attribution.
 - No learning layer writes a settlement threshold (risk.limits.settlement.*), the routing order or a venue switch. L4 (RULE_PARAM) may move a TWO_LEG lineage's W inside its ParamSpec, never above the class H outer bound two_leg.max_adverse_widening (Kraken plan KC12).
-- Storage: readme :169 replaces the 90-day raw-tape prune. learn.tape.retention_days (:1617) and Q11 are removed. This plan gains a task that BUILDS the STORAGE GOVERNOR of amendment 2026-10-16 (3) and its registry of stream classes: raw high-volume (recompress first, then drop the oldest days that have a read-back summary), summary (dropped only after every raw class), never-delete. /data/tape/xv has drop rank LAST among raw streams (it is the only T2 source; its summary is KR10's /data/state/xv and the RC-KR4 1 s summary); raw streams with an external archive copy (Binance aggTrades and bookDepth, the Bybit, OKX and Kraken archives) are dropped first. Until that task lands, every writer runs the interim reserve guard of Kraken plan RC-KR2..RC-KR4.
+- Storage: readme :169 replaces the 90-day raw-tape prune. learn.tape.retention_days (:1617) and Q11 are removed. This plan gains a task that BUILDS the STORAGE GOVERNOR of the 2026-10-16 RECORD EVERYTHING amendment, item (3) (:1749) and its registry of stream classes: raw high-volume (recompress first, then drop the oldest days that have a read-back summary), summary (dropped only after every raw class), never-delete. /data/tape/xv has drop rank LAST among raw streams (it is the only T2 source; its summary is KR10's /data/state/xv and the RC-KR4 1 s summary); raw streams with an external archive copy (Binance aggTrades and bookDepth, the Bybit, OKX and Kraken archives) are dropped first. Until that task lands, every writer runs the interim reserve guard of Kraken plan RC-KR2..RC-KR4.
 
 **[H] Append to .cache/p17-design/PLAN.md:**
 
@@ -2573,7 +2678,7 @@ Time units: analytics timestamps are SECONDS except funding (ms). The fetcher wr
   - an executable gap is counted only over time when both books' states are known and both venues' exchange_ts lie within 250 ms of each other;
   - the SL-C7, SL-C10 and SL-C12 analyses FLAG (never drop) 10 s windows with loop_p99 > 50 ms and report the flagged share of every cascade event; a venue whose windows are flagged in a cascade has its lead-lag result for that event marked UNRELIABLE;
   - the live freshness gates (SL-C10 "fresher than 250 ms", SL-C12 "at most 250 ms old") are KR10's XvSnapshot rules, not the tape's.
-- Storage (readme :169; learning plan amendment 2026-10-16 (3)): the folder is RAW HIGH-VOLUME tape under the storage governor, with drop rank LAST among raw streams (it is the only T2 source):
+- Storage (readme :169; the learning plan's 2026-10-16 RECORD EVERYTHING amendment, item (3), learning-design/PLAN.md :1749): the folder is RAW HIGH-VOLUME tape under the storage governor, with drop rank LAST among raw streams (it is the only T2 source):
   - near the 10 % free reserve the governor first recompresses old days (stdlib lzma, preset 9);
   - then it may delete the OLDEST raw xv days, and only those whose 1 s summary exists and was read back;
   - a daily job (nice 19, in the recorder process family) writes /data/tape/xv-1s/YYYY-MM-DD.jsonl.gz from each finished day: one row per (second, venue, coin) with the last bid, ask, bid_qty and ask_qty; the max bid and min ask in the second, so the executable-gap extremes survive; the row count; the age of the freshest book at the second's end; the gap rows. Summaries are never deleted;

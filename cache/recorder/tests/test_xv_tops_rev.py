@@ -253,18 +253,6 @@ class CompressionAndRouteTests(unittest.TestCase):
         self.assertEqual(tops, [])  # acknowledged and silent: the build that used it would fail the test above
 
     def test_c_static_route_pairing(self):
-        def strings_outside_the_docstring(path):
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-            doc = tree.body[0] if tree.body and isinstance(tree.body[0], ast.Expr) else None
-            found = []
-            for node in ast.walk(tree):
-                if node is doc:
-                    continue
-                if isinstance(node, (ast.Assign, ast.AnnAssign, ast.Return, ast.Expr, ast.AugAssign)) and node is not doc:
-                    segment = ast.get_source_segment(path.read_text(encoding="utf-8"), node) or ""
-                    found.append((node.lineno, segment))
-            return tree, doc, found
-
         xv_path, tr_path = Path(xv.__file__), HERE.parent / "tape_recorder.py"
         xv_source = xv_path.read_text(encoding="utf-8")
         tree = ast.parse(xv_source)
@@ -617,8 +605,10 @@ class SummaryTests(TempCase):
 
         def lying_open(path, mode="rb", *args, **kwargs):
             if str(path).endswith(".tmp") and "r" in mode:
-                return mock.MagicMock(__enter__=lambda s: types.SimpleNamespace(read=iter([b"other", b""]).__next__),
-                                      __exit__=lambda s, *a: False)
+                chunks = iter([b"other", b""])
+                handle = mock.MagicMock()
+                handle.__enter__.return_value = types.SimpleNamespace(read=lambda *a: next(chunks))
+                return handle
             return real_open(path, mode, *args, **kwargs)
 
         with mock.patch.object(xv.gzip, "open", lying_open), self.assertLogs("xv", "ERROR"):

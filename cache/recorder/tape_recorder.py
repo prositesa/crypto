@@ -323,10 +323,12 @@ class DayFiles:
         self.synced = 0.0
         self.label = "/".join(folder.parts[-2:])
         self.failed_at = None
+        self.checked_day = ""
 
     def write(self, line: str, at_ms: int) -> None:
         day = utc_day(at_ms)
-        if not GUARD.allow(force=day != self.day):
+        force, self.checked_day = day != self.checked_day, day  # statvfs before each new day file, once
+        if not GUARD.allow(force=force):
             GUARD.drop(self.label)
             return
         try:
@@ -425,7 +427,7 @@ def coinm_url() -> str:
 
 async def record_stream(name: str, url_of, stop: asyncio.Event, subscribe=None, *, base: str = "liquidations",
                         options: dict[str, object] | None = None, observe=None, files_class=DayFiles,
-                        stable_s: float | None = None) -> None:
+                        stable_s: float | None = None, ready=None) -> None:
     """One WebSocket recorded as {"rt", "m"} rows in ROOT/<base>/<name>/ with its gap rows in ROOT/<base>/<name>-gaps/.
 
     subscribe (added for Kraken on 2026-10-16): a coroutine function given each new connection; it sends the
@@ -434,8 +436,12 @@ async def record_stream(name: str, url_of, stop: asyncio.Event, subscribe=None, 
     parsed message after its row is written; files_class makes the day files. stable_s: the reconnect backoff
     starts again at 1 s only after a connection that lasted at least this long, so a server that accepts and
     then drops each connection is not reconnected to (and resubscribed, with its trade snapshots) every second;
-    None resets the backoff on every connect. Without them (the Binance streams) the connection, the backoff,
-    the files, the rows and the log lines are exactly as before."""
+    None resets the backoff on every connect. ready (added for Kraken on 2026-10-17, PLAT-10): when given, the start
+    gap and a reconnect gap close only at the first message for which ready(message) is true (Kraken: the first
+    trade or trade_snapshot, never its {"event": "info"} frame), and a reconnect gap runs from the loss to that
+    message; observe may return extra gap rows (Kraken's per-product trade_snapshot gaps), written to the gap folder.
+    Without them (the Binance streams) the connection, the backoff, the files, the rows and the log lines are
+    exactly as before."""
     label = name if base == "liquidations" else f"{base}/{name}"
     files = files_class(ROOT / base / name)
     gaps = files_class(ROOT / base / f"{name}-gaps")
@@ -455,7 +461,7 @@ async def record_stream(name: str, url_of, stop: asyncio.Event, subscribe=None, 
                         log.info("%s: connected (%d streams)", label, url.count("@"))
                     else:
                         log.info("%s: connected", label)
-                    if down_since is not None:
+                    if down_since is not None and ready is None:
                         up = now_ms()
                         gaps.write(json.dumps({"from": down_since, "to": up}), up)
                         down_since = None
@@ -467,12 +473,17 @@ async def record_stream(name: str, url_of, stop: asyncio.Event, subscribe=None, 
                             received = now_ms()
                             parsed = json.loads(message)
                             row = json.dumps({"rt": received, "m": parsed}, separators=(",", ":"))
-                            if start_gap is not None:
-                                gaps.write(json.dumps({"from": start_gap, "to": received}), received)
-                                start_gap = None
+                            if ready is None or ready(parsed):
+                                if start_gap is not None:
+                                    gaps.write(json.dumps({"from": start_gap, "to": received}), received)
+                                    start_gap = None
+                                elif down_since is not None:
+                                    gaps.write(json.dumps({"from": down_since, "to": received}), received)
+                                    down_since = None
                             files.write(row, received)
                             if observe is not None:
-                                observe(parsed, len(message))
+                                for extra in observe(parsed, len(message)) or ():
+                                    gaps.write(json.dumps(extra), received)
                             if stop.is_set():
                                 break
                     finally:
@@ -570,6 +581,9 @@ class MetricFile:
 
     def append(self, rows: list[dict[str, object]]) -> int:
         fresh = sorted((r for r in rows if int(r.get("timestamp", 0)) > self.last), key=lambda r: int(r["timestamp"]))
+        if fresh and not GUARD.allow():
+            GUARD.drop("futures_data/" + self.path.parent.name)
+            return 0  # self.last stays: the next pass asks again (Binance keeps these 30 days)
         if fresh:
             with open(self.path, "a", encoding="utf-8") as handle:
                 for row in fresh:

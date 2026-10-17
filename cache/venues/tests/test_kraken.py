@@ -676,5 +676,338 @@ class StartScript(unittest.TestCase):
         self.assertEqual(sorted(line.rsplit(" ", 1)[0] for line in calls.read_text().splitlines()), ["fetch kraken", "loop"])
 
 
+# ---------------------------------------------------------------- the revised plan (hardening rounds 1 and 2)
+
+
+class RpsCap(KrakenCase):
+    """kr-design RC-KR2 (KC17, U-KR-12): any refusal in a run writes kraken_rps_cap = 1 into the archive's own
+    state (manifests/kraken-state.json), which caps every later run at 1 request/s."""
+
+    def state(self):
+        path = self.root / "manifests" / "kraken-state.json"
+        return json.loads(path.read_text()) if path.exists() else {}
+
+    def test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day(self):
+        self.list()
+        first = self.state()["liq1m_from"]
+        self.net.force("/api/charts/v1/trade/", (429, {}, b""))
+        with self.assertLogs(venues.log, "WARNING") as logs:
+            self.assertTrue(self.fetch())
+        state = self.state()
+        self.assertEqual(state["kraken_rps_cap"], 1)
+        self.assertEqual(state["liq1m_from"], first)
+        self.assertTrue(state["kraken_rps_cap_path"].startswith("/api/charts/v1/trade/"), state)  # the refused path, for the lead (U-KR-12)
+        self.assertIn("HTTP 429", state["kraken_rps_cap_why"])
+        self.assertTrue(any("kraken_rps_cap = 1" in line for line in logs.output))
+
+    def test_a_clean_run_writes_no_cap(self):
+        self.assertTrue(self.fetch())
+        self.assertNotIn("kraken_rps_cap", self.state())
+
+    def test_a_refusal_in_the_first_universe_step_survives_the_first_plan(self):
+        self.net.force("/derivatives/api/v3/instruments", (403, {}, b"Forbidden"))
+        with self.assertLogs(venues.log, "WARNING"):
+            self.assertTrue(self.fetch())
+        state = self.state()
+        self.assertEqual(state["kraken_rps_cap"], 1)
+        self.assertEqual(state["liq1m_from"], ms(2026, 10, 16))
+
+    def test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2(self):
+        with mock.patch.object(venues, "KRAKEN_RPS", 2.0):
+            self.assertEqual(venues.Ctx().kraken.pacer.gap, 0.5)  # no refusal recorded: the raised pace holds
+            self.net.force("futures.kraken.com", (429, {}, b"Too Many Requests"), times=1000)
+            with self.assertLogs(venues.log, "ERROR"):
+                self.assertFalse(self.fetch())  # two refusals in a row stop this run
+            self.net.forced.clear()
+            ctx = venues.Ctx()
+            self.assertEqual(ctx.kraken.pacer.gap, 1.0)
+            began = len(self.clock.slept)
+            for _ in range(5):
+                venues.kraken_get(ctx, "/derivatives/api/v3/tickers", {}, "rest")
+            self.assertAlmostEqual(sum(self.clock.slept[began:]), 4 * 1.0, places=5)
+            self.assertTrue(self.fetch())  # the next run completes, at 1 request/s
+            self.assertEqual(self.state()["kraken_rps_cap"], 1)
+        with mock.patch.object(venues, "KRAKEN_RPS", 0.5):
+            self.assertEqual(venues.Ctx().kraken.pacer.gap, 2.0)  # the cap never raises a slower pace
+
+
+class PidLines(KrakenCase):
+    """kr-design RC-KR2 and LA-KR6: the loop writes its pid into .venues-loop.lock; a fetch or sync writes its pid
+    into .venues.lock after taking the flock, the file truncated first, so a stop step can read the pids."""
+
+    PID = f"{os.getpid()}\n"
+
+    def main(self, *argv):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = venues.main(list(argv))
+        return code, out.getvalue()
+
+    def held(self, path):
+        """True while some open file (here: venues.main's) holds the flock on path."""
+        with open(path, "rb") as other:
+            try:
+                fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+            fcntl.flock(other, fcntl.LOCK_UN)
+            return False
+
+    def test_fetch_and_sync_write_their_pid_after_taking_the_lock(self):
+        lock = self.root / ".venues.lock"
+        for argv in (("fetch", "kraken"), ("sync",)):
+            with self.subTest(argv=argv):
+                lock.write_text("424242\nleft by an older run, longer than a pid line\n")
+                seen = []
+
+                def run(*args, **kwargs):
+                    seen.append((lock.read_text(), self.held(lock)))
+                    return {"kraken": True}
+
+                with mock.patch.object(venues, "run_venues", side_effect=run), mock.patch.object(venues, "sync", side_effect=run):
+                    code, out = self.main(*argv)
+                self.assertEqual(code, 0, out)
+                self.assertEqual(seen, [(self.PID, True)])
+                self.assertEqual(lock.read_text(), self.PID)
+
+    def test_the_loop_writes_its_pid_into_the_loop_lock(self):
+        loop_lock = self.root / ".venues-loop.lock"
+        loop_lock.write_text("1\n2\n3\n")
+        seen = []
+        with mock.patch.object(venues, "loop", side_effect=lambda work: seen.append((loop_lock.read_text(), self.held(loop_lock)))):
+            code, out = self.main("loop")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(seen, [(self.PID, True)])
+
+    def test_the_loop_writes_its_pid_into_the_work_lock_while_it_syncs(self):
+        class Stop(BaseException):
+            pass
+
+        class StoppingClock(FakeClock):
+            def sleep(self, seconds):
+                self.slept.append(seconds)
+                if len(self.slept) == 2:
+                    raise Stop
+                self.t += seconds
+
+        work_lock = self.root / ".venues.lock"
+        work_lock.write_text("99999\nstale\n")
+        seen = []
+
+        def night():
+            seen.append((work_lock.read_text(), self.held(work_lock)))
+            return {}
+
+        with mock.patch.object(venues, "CLOCK", StoppingClock(NOW)), mock.patch.object(venues, "sync", side_effect=night), open(work_lock, "a") as work:
+            with self.assertRaises(Stop):
+                venues.loop(work)
+        self.assertEqual(seen, [(self.PID, True)])
+
+    def test_a_refused_second_instance_leaves_the_holders_pid(self):
+        lock = self.root / ".venues.lock"
+        with open(lock, "a") as holder:
+            fcntl.flock(holder, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            holder.write("777\n")
+            holder.flush()
+            code, out = self.main("fetch", "kraken")
+        self.assertEqual(code, 0)
+        self.assertIn("another venues process runs", out)
+        self.assertEqual(lock.read_text(), "777\n")
+        self.assertEqual(self.net.calls, [])
+
+
+class SyncBudget(KrakenCase):
+    """kr-design RC-KR2: each venue's sync pass stops taking new files after SYNC_BUDGET_S (20 h) and the next
+    day's sync takes the rest, so an unfinished Kraken first fetch never holds up Bybit's and OKX's syncs."""
+
+    def test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest(self):
+        with mock.patch.object(venues, "SYNC_BUDGET_S", 60), self.assertLogs(venues.log, "WARNING") as logs:
+            self.assertFalse(venues.run_venues(["kraken"], "sync")["kraken"])
+        self.assertTrue(any("SYNC_BUDGET_S" in line for line in logs.output))
+        self.assertTrue(any("not complete" in line and "budget" in line for line in logs.output))
+        self.assertFalse((self.root / "manifests" / "kraken.complete").exists())
+        taken = len(self.data_calls())
+        self.assertGreater(taken, 0)
+        self.assertLessEqual(taken, 70)  # 1 request/s: nothing new after the 60 s
+        self.net.kraken.calls.clear()
+        self.assertTrue(venues.run_venues(["kraken"], "sync")["kraken"])  # the next sync (20 h budget) takes the rest
+        self.assertGreater(len(self.data_calls()), taken)
+        self.assertTrue((self.root / "manifests" / "kraken.complete").exists())
+
+    def test_a_fetch_has_no_budget(self):
+        with mock.patch.object(venues, "SYNC_BUDGET_S", 0):
+            self.assertTrue(self.fetch())
+
+    def test_the_budget_covers_okx_files_and_bybit_too(self):
+        self.net.okx.add_candle_day("2026-10-14", ["ETH-USDT-SWAP"])
+        self.net.okx.add_funding_day("2026-10-14", ["ETH-USDT-SWAP"])
+        self.net.okx.add_instrument("ETH-USDT-SWAP", ms(2026, 10, 13))
+        self.net.bybit.add("ETHUSDT", ms(2026, 10, 14))
+        with mock.patch.object(venues, "SYNC_BUDGET_S", 0), self.assertLogs(venues.log, "WARNING"):
+            self.assertEqual(venues.run_venues(["bybit", "okx"], "sync"), {"bybit": False, "okx": False})
+        self.assertEqual([c for c in self.net.okx.static_calls if c[0] == "GET"], [])
+        self.assertEqual(list(self.root.rglob("*.csv.gz")), [])
+        self.assertEqual(venues.run_venues(["bybit", "okx"], "sync"), {"bybit": True, "okx": True})
+
+
+class Reserve(KrakenCase):
+    """kr-design 6.4 head, the interim reserve guard: before a new data file the writer reads statvfs; below 10 % of
+    the filesystem + 20 GB free it writes no data file, writes one gap row {reason: disk_reserve} and logs ERROR once
+    an hour; it resumes by itself above 10 % + 30 GB. The fake disk has 1000 GB: pause below 120 GB, resume above 130."""
+
+    def gaps(self):
+        path = self.root / "venues-gaps.jsonl"
+        return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+    def test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left(self):
+        self.list()
+        self.disk.free_gb = 119.9
+        self.net.kraken.calls.clear()
+        with self.assertLogs(venues.log, "WARNING") as logs:
+            self.assertFalse(self.fetch())
+        self.assertEqual(self.data_calls(), [])  # no request spent on a file that could not be written
+        self.assertEqual(list(self.root.rglob("*.csv.gz")), [])
+        self.assertFalse((self.root / "manifests" / "kraken.complete").exists())
+        gaps = self.gaps()
+        self.assertEqual(len(gaps), 1)
+        self.assertEqual((gaps[0]["reason"], gaps[0]["to"]), ("disk_reserve", None))
+        self.assertGreaterEqual(gaps[0]["from"], ms(2026, 10, 16, 17))
+        self.assertEqual(len([line for line in logs.output if line.startswith("ERROR") and "disk_reserve" in line]), 1)
+        self.assertTrue(self.disk.paths and all(p == self.root for p in self.disk.paths))
+
+    def test_it_resumes_by_itself_only_above_10_percent_plus_30_gb(self):
+        seen = []
+        with self.assertLogs(venues.log, "INFO"):
+            for free in (125, 119, 125, 129.9, 130.1, 125, 119):
+                self.disk.free_gb = free
+                seen.append(venues.RESERVE.ok())
+        self.assertEqual(seen, [True, False, False, False, True, True, False])
+        self.assertEqual([g["reason"] for g in self.gaps()], ["disk_reserve", "disk_reserve"])  # one row per pause
+
+    def test_the_error_is_logged_once_an_hour_while_paused(self):
+        self.disk.free_gb = 50
+        with self.assertLogs(venues.log, "ERROR") as logs:
+            for minutes in range(0, 181, 10):
+                self.clock.set(NOW + minutes * 60)
+                self.assertFalse(venues.RESERVE.ok())
+        self.assertEqual(len([line for line in logs.output if "disk_reserve" in line]), 4)  # at 0, 60, 120 and 180 min
+        self.assertEqual(len(self.gaps()), 1)
+
+    def test_free_space_is_what_an_unprivileged_writer_may_use(self):
+        guard = venues.ReserveGuard(statvfs=lambda path: statvfs_of(1000 * GB, 100 * GB, bfree=200 * GB))
+        with self.assertLogs(venues.log, "ERROR"):
+            self.assertFalse(guard.ok())  # f_bavail (100 GB) counts, not f_bfree (200 GB)
+
+    def test_a_failing_statvfs_does_not_stop_the_archive(self):
+        def broken(path):
+            raise OSError(5, "Input/output error")
+
+        with self.assertLogs(venues.log, "WARNING"):
+            self.assertTrue(venues.ReserveGuard(statvfs=broken).ok())
+
+    def test_after_the_pause_the_next_run_completes(self):
+        self.disk.free_gb = 100
+        with self.assertLogs(venues.log, "WARNING"):
+            self.assertFalse(self.fetch())
+        self.assertEqual(list(self.root.glob("kraken/instruments/ALL/*")), [])  # the instrument snapshots are data files too
+        self.disk.free_gb = 131
+        self.assertTrue(self.fetch())
+        self.assertTrue((self.root / "manifests" / "kraken.complete").exists())
+
+    def test_okx_files_are_guarded_too(self):
+        self.net.okx.add_candle_day("2026-10-14", ["ETH-USDT-SWAP"])
+        self.net.okx.add_funding_day("2026-10-14", ["ETH-USDT-SWAP"])
+        self.net.okx.add_instrument("ETH-USDT-SWAP", ms(2026, 10, 13))
+        self.disk.free_gb = 100
+        with self.assertLogs(venues.log, "WARNING"):
+            self.assertFalse(venues.run_venues(["okx"], "fetch")["okx"])
+        self.assertEqual([c for c in self.net.okx.static_calls if c[0] == "GET"], [])
+
+    def test_the_real_guard_reads_statvfs(self):
+        guard = venues.ReserveGuard()
+        with mock.patch.object(venues.os, "statvfs", FakeDisk(free_gb=10)) as disk, self.assertLogs(venues.log, "ERROR"):
+            self.assertFalse(guard.ok())
+        self.assertEqual(disk.paths, [self.root])
+
+
+class SelfTest(unittest.TestCase):
+    """kr-design LA-KR6: `venues.py --selftest` is the router deploy's after-check: offline (no network, no key),
+    no lock, nothing written under ROOT, one final SELFTEST line."""
+
+    LINE = re.compile(r"SELFTEST: PASS \((\d+) of (\d+) checks passed; no network was used\)")
+    CHECKS = 14
+
+    def run_inproc(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = venues.main(["--selftest"])
+        return code, out.getvalue()
+
+    def test_the_command_passes_offline_and_writes_nothing_under_root(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name) / "archive-never"
+        env = {k: v for k, v in os.environ.items() if not k.startswith("VENUES_")} | {"VENUES_ROOT": str(root)}
+        result = subprocess.run([sys.executable, "-I", str(HERE / "venues.py"), "--selftest"], capture_output=True, text=True, env=env, timeout=300)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        last = result.stdout.strip().splitlines()[-1]
+        found = self.LINE.fullmatch(last)
+        self.assertIsNotNone(found, last)
+        self.assertEqual(found.groups(), (str(self.CHECKS), str(self.CHECKS)))
+        self.assertEqual(len([line for line in result.stdout.splitlines() if line.startswith("PASS  ")]), self.CHECKS)
+        self.assertFalse(root.exists())
+        self.assertEqual(result.stderr, "")
+
+    def test_in_process_it_takes_no_lock_and_restores_what_it_swapped(self):
+        def state():
+            return (venues.ROOT, venues.CLOCK, venues.transport, venues.RESERVE, venues.http.client.HTTPSConnection, venues.KRAKEN_RPS, list(venues.log.handlers))
+
+        before = state()
+        with mock.patch.object(venues.fcntl, "flock", side_effect=AssertionError("the selftest took a lock")):
+            code, out = self.run_inproc()
+        self.assertEqual(code, 0, out)
+        self.assertIsNotNone(self.LINE.search(out), out)
+        self.assertEqual(state(), before)
+
+    def sabotaged(self, target, name, value):
+        with mock.patch.object(target, name, value):
+            return self.run_inproc()
+
+    def test_a_broken_part_fails_its_check_and_the_selftest(self):
+        real_funding = venues.kraken_funding
+
+        def no_cache(ctx, *args):
+            ctx.kraken_funding.clear()
+            return real_funding(ctx, *args)
+
+        def broken_write(*args, **kwargs):
+            raise RuntimeError("disk on fire")
+
+        cases = (
+            (venues, "KRAKEN_STOP_AFTER", 3, "a 429 with Cloudflare's 1015 page"),
+            (venues, "kraken_error", lambda data: "", "the four error shapes"),
+            (venues, "kraken_shape_ok", lambda data, shape: True, "the three Kraken answer shapes"),
+            (venues, "safe_path", lambda key, quiet=False: venues.ROOT / "x", "safe_path"),
+            (venues, "parse_args", lambda argv: ("sync", []), "command line"),
+            (venues, "KRAKEN_PAGE", 1000, "analytics SECONDS"),
+            (venues, "kraken_funding", no_cache, "funding_1h: one call"),
+            (venues, "kraken_cap_rps", lambda ctx, why, url: None, "a refusal writes kraken_rps_cap = 1"),
+            (venues, "kraken_rate", lambda: venues.KRAKEN_RPS, "a later run paces Kraken"),
+            (venues, "write_pid", lambda f: None, "pid line"),
+            (venues, "over_budget", lambda ctx, venue: False, "SYNC_BUDGET_S:"),
+            (venues.ReserveGuard, "ok", lambda self: True, "reserve guard"),
+            (venues, "write_unit", broken_write, "a unit file"),
+            (venues, "SYNC_BUDGET_S", 24 * 3600, "constants"),
+        )
+        for target, name, value, check in cases:
+            with self.subTest(sabotage=name):
+                code, out = self.sabotaged(target, name, value)
+                self.assertEqual(code, 1, out)
+                self.assertTrue(any(line.startswith("FAIL  ") and check in line for line in out.splitlines()), out)
+                last = out.strip().splitlines()[-1]
+                self.assertTrue(last.startswith("SELFTEST: FAIL ("), last)
+                self.assertNotIn("SELFTEST: PASS", out)
+
+
 if __name__ == "__main__":
     unittest.main()

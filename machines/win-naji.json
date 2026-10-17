@@ -14,8 +14,8 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "15 files",
-  "reachable": true
+  "detail": "not checked by the hook",
+  "reachable": false
  },
  "skipped": [
   {
@@ -13397,6 +13397,11 @@
    "bytes": 877443,
    "path": "cache/scope/pytest-base/v/cache/nodeids",
    "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 2938,
+   "path": "cache/si-design/harden2/refute-PC2-12/lap_router_emul.py",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 3285504,

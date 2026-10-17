@@ -21,10 +21,10 @@ commit. History stays in git; this file says only what is true now.
   carry changes of both sides.
 - This cloud session built the three-way sync (`scripts/sync_state.py`) so that work continues
   from any place without loss, and checked the merge (section "Merge check" below).
-- BLOCKER for every plan-driven task: `.cache/` (all design plans: mv-design, kr-design,
-  si-design, merge-brain, p4-design, p5-design, brain-design, learning-design, linux-design...,
-  and the router scripts) exists only on the laptop until its first `sync`. The user runs the
-  bootstrap once (section "Laptop bootstrap").
+- The laptop ran the bootstrap on 2026-10-17 (machine `win-naji`): `.cache` and `_wf` are in
+  `sync-state` (57309 files; 2866 skipped and listed in `machines/win-naji.json`, among them
+  false hits of the secret filter such as `.cache/okx-check/kraken_key_check.py`), `main` carries
+  this work, and the background task `CRYPTO sync` runs on the laptop.
 
 ## Runs that were cut off by the limit on 2026-10-16 (do NOT resume blindly)
 
@@ -52,11 +52,11 @@ also answers U-KR-4 and half of U-KR-1).
 | Task | Machine | State |
 |---|---|---|
 | three-way sync, handoff docs, merge check | cloud `claude/funny-noether-sk1rnh` | done; waiting for the laptop bootstrap |
-| merge reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | in progress (run without the plan: its review briefs are known from the laptop transcript) |
-| Phase 4 R5-R7 | - | after the merge reviews |
-| MV lane (MV2...MV16) | - | waiting for `.cache` and the lane WIP |
+| merge reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | in progress |
+| Phase 4 R5-R7 | cloud `cloud-funny-noether` | claimed; starts after the merge reviews |
+| MV lane (MV2...MV16) | - | next; the partial MV2 of 2026-10-16 is saved as `sync-wip/win-naji/lane-newfiles` (18 files) |
 | RC-KR2 review, router deploy of RC-KR1..4 | - | waiting for `.cache`; deploy from the laptop |
-| Kraken and SAFE BOX hardening round 2 | - | waiting for `.cache` |
+| Kraken and SAFE BOX hardening round 2 | cloud `cloud-funny-noether` | in progress (`_wf/design_harden.js`, args.root = the cloud clone) |
 
 ## Laptop bootstrap (once; Git Bash in `C:\Users\NSDAA\CRYPTO`)
 
@@ -88,6 +88,10 @@ pytest leg A and leg B each 20340 passed, 115 skipped, and exactly the ledger's 
 from MERGE-1: the both-sides audit and the mutation review (they need `.cache/merge-brain/PLAN.md`).
 
 ## Checks in a cloud session
+
+A fresh cloud container rebuilds the cloud gate with `sh .cache/cloud-gate/setup.sh` (after the
+first sync has brought `.cache`); then `/opt/venv/bin/python /home/user/gate/drive.py LABEL [--src TREE]`.
+`_wf/planimpl.js` takes `args.main` (`/home/user/crypto` in the cloud) and then uses this gate.
 
 The gate image needs `deb.debian.org`, which the cloud network refuses. The cloud runs the same
 steps with CPython 3.14 and the same hash-pinned locks, as uid 1000, in separate mount

@@ -1075,13 +1075,16 @@ async def poll_kraken_depth(stop: asyncio.Event, rest: KrakenRest) -> None:
         files.close()
 
 
-# Funding snapshots of the other venues (RC-KR3), for the SL-C8 and SL-C11 evidence.
-FUNDING_EVERY_S = 300.0
+# Funding snapshots of the other venues (RC-KR3), for the SL-C8 and SL-C11 evidence (PLAT-16).
+FUNDING_EVERY_S = 300.0  # the grid: UTC multiples of 300 s
+FUNDING_SETTLE_OFFSETS_S = (-300, -120, 30, 120)  # the SL-C11 instants around each settlement time T
+FUNDING_HORIZON_MS = 2 * 86_400_000  # settlement times further ahead are not scheduled yet
 FUNDING_URLS = {
     "bn": f"{FAPI}/fapi/v1/premiumIndex",  # weight 10, every USD-M contract
     "by": "https://api.bybit.com/v5/market/tickers?category=linear",  # every linear contract, one page
     "ok": "https://www.okx.com/api/v5/public/funding-rate?instId=ANY",  # every SWAP
 }
+FUNDING_T_FIELD = {"bn": "nextFundingTime", "by": "nextFundingTime", "ok": "fundingTime"}  # OKX: the coming one
 
 
 def funding_row(venue: str, body: object, received: int) -> dict | None:
@@ -1096,14 +1099,62 @@ def funding_row(venue: str, body: object, received: int) -> dict | None:
     return {"rt": received, "rows": data} if isinstance(data, list) else None
 
 
+def settlement_times(venue: str, rows: object, now: int) -> set[int]:
+    """The distinct next settlement times T (ms) in one snapshot's rows: Binance and Bybit nextFundingTime, OKX
+    fundingTime (its nextFundingTime is the one after). Only T in (now, now + 2 days] are kept."""
+    field = FUNDING_T_FIELD[venue]
+    found = set()
+    for row in rows if isinstance(rows, list) else ():
+        value = row.get(field) if isinstance(row, dict) else None
+        if isinstance(value, bool):
+            continue
+        try:
+            t = int(value)
+        except (TypeError, ValueError):
+            continue
+        if now < t <= now + FUNDING_HORIZON_MS:
+            found.add(t)
+    return found
+
+
+class FundingSchedule:
+    """When to take a venue's funding snapshot: every UTC multiple of 300 s, plus T - 300, T - 120, T + 30 and
+    T + 120 s around each settlement time T learned from the previous snapshot (a free-running 300 s timer lands
+    anywhere within +-150 s of them; SL-C11 needs exactly those instants). T - 300 of an hourly T lies on the grid."""
+
+    def __init__(self) -> None:
+        self.extras: dict[int, set[tuple[int, int]]] = {}  # instant (ms) -> {(T, offset_s)}
+
+    def learn(self, times: set[int], now: int) -> None:
+        for t in times:
+            for offset in FUNDING_SETTLE_OFFSETS_S:
+                instant = t + offset * 1000
+                if instant > now:
+                    self.extras.setdefault(instant, set()).add((t, offset))
+
+    def next_slot(self, now: int) -> tuple[int, list[list[int]], bool]:
+        """(the next instant after now, the [T, offset_s] pairs it serves, whether it is a grid instant); the
+        instants up to it are forgotten."""
+        every = int(FUNDING_EVERY_S * 1000)
+        grid = (now // every + 1) * every
+        for instant in [i for i in self.extras if i <= now]:
+            del self.extras[instant]
+        slot = min([grid, *self.extras])
+        tags = sorted([t, offset] for t, offset in self.extras.pop(slot, ()))
+        return slot, tags, slot == grid
+
+
 async def poll_funding(stop: asyncio.Event, venue: str) -> None:
-    """One venue's funding snapshot every 5 minutes to funding/<venue> (one task per venue, so a rate-limit
-    pause of one never delays the others)."""
+    """One venue's funding snapshot to funding/<venue>: one at start (to learn the settlement times), then at each
+    slot of FundingSchedule (one task per venue, so a rate-limit pause of one never delays the others). Rows:
+    {"rt", "slot": the instant it was taken for (null for the start one), "settle": [[T, offset_s], ...] when the
+    slot serves a settlement instant, "rows"} (Bybit adds "t")."""
     files = BackgroundDayFiles(ROOT / "funding" / venue)
     url = FUNDING_URLS[venue]
+    schedule = FundingSchedule()
+    slot, tags = None, []
     try:
         while not stop.is_set():
-            began = time.monotonic()
             try:
                 body = await get_json(url)
             except (OSError, ValueError, http.client.HTTPException) as exc:
@@ -1112,10 +1163,15 @@ async def poll_funding(stop: asyncio.Event, venue: str) -> None:
             received = now_ms()
             row = funding_row(venue, body, received) if body is not None else None
             if row is not None:
+                extra = {"slot": slot} | ({"settle": tags} if tags else {})
+                row = {"rt": row["rt"]} | extra | {k: v for k, v in row.items() if k != "rt"}
                 files.write(json.dumps(row, separators=(",", ":")), received)
+                schedule.learn(settlement_times(venue, row["rows"], received), received)
             elif body is not None:
                 log.warning("funding %s: unexpected answer %s", venue, str(body)[:200])
-            await wait_until(stop, began + FUNDING_EVERY_S)
+            now = now_ms()
+            slot, tags, _ = schedule.next_slot(now)
+            await wait_until(stop, time.monotonic() + (slot - now) / 1000)
     finally:
         files.close()
 
@@ -1155,7 +1211,7 @@ async def main() -> None:
     tasks.append(asyncio.create_task(record_stream(
         "trades", lambda: KRAKEN_WS, stop, kraken.subscribe, base="kraken",
         options={"ping_interval": KRAKEN_PING_S}, observe=kraken.observe, files_class=BackgroundDayFiles,
-        stable_s=KRAKEN_STABLE_S,
+        stable_s=KRAKEN_STABLE_S, ready=kraken_ready,
     )))
     tasks.append(asyncio.create_task(poll_kraken_tickers(stop, kraken_rest)))
     tasks.append(asyncio.create_task(poll_kraken_status(stop, kraken_rest)))
@@ -1176,8 +1232,298 @@ async def main() -> None:
     # A day gzip still running in a worker finishes while this process holds the lock (the lock file closes when
     # main returns), so a recorder started meanwhile can never gzip the same day file at the same time.
     join_gzip_workers()
+    GUARD.close()
     log.info("recorder stopped")
 
 
-if __name__ == "__main__":
+# ---------------------------------------------------------------------------------------------------------------
+# --selftest: offline checks of this file on built-in samples, for the router deploy's self-check (kr PLAN LA-KR6/7)
+# ---------------------------------------------------------------------------------------------------------------
+
+WEBSOCKETS_VERSION = "17.2"
+USAGE = ("usage: tape_recorder.py              run the recorder (one instance: flock on /data/tape/.lock)\n"
+         "       tape_recorder.py --selftest   offline self-test: no network, no lock, nothing written under /data")
+
+
+class _SelftestDisk:
+    def __init__(self, free_gb: float) -> None:
+        self.free = int(free_gb * 10**9)
+
+    def __call__(self, path: str):
+        return type("St", (), {"f_frsize": 4096, "f_blocks": 10**12 // 4096, "f_bavail": self.free // 4096})()
+
+
+class _SelftestSocket:
+    """A fake Kraken connection for the record_stream check: the clock moves to each message's time."""
+
+    def __init__(self, clock: list, opened: int, messages: list, closed: int, stop=None) -> None:
+        self.clock, self.opened, self.messages, self.closed, self.stop, self.sent = clock, opened, messages, closed, stop, []
+
+    async def __aenter__(self):
+        self.clock[0] = self.opened
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def send(self, text: str) -> None:
+        self.sent.append(json.loads(text))
+
+    def __aiter__(self):
+        return self._receive()
+
+    async def _receive(self):
+        for _ in range(5):
+            await asyncio.sleep(0)
+        for at, message in self.messages:
+            self.clock[0] = at
+            yield json.dumps(message)
+            for _ in range(5):
+                await asyncio.sleep(0)
+        self.clock[0] = self.closed
+        if self.stop is not None:
+            self.stop.set()
+
+
+def _read_rows(folder: Path) -> list:
+    rows = []
+    for path in sorted(folder.glob("*.jsonl*")):
+        if path.name.endswith(".jsonl"):
+            rows += [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        elif path.name.endswith(".jsonl.gz"):
+            rows += [json.loads(line) for line in gzip.decompress(path.read_bytes()).splitlines()]
+    return rows
+
+
+def selftest() -> int:
+    """Offline checks on built-in samples in a temporary folder. It sends no network request (urlopen and
+    websockets.connect are replaced and every call is counted), takes no lock, writes nothing under /data, and
+    prints one PASS or FAIL line per check, then "SELFTEST: PASS (n of n checks passed; no network was used)"."""
+    global ROOT, GUARD
+    results: list[tuple[str, bool, str]] = []
+    network: list[str] = []
+    saved = (ROOT, GUARD, urllib.request.urlopen, websockets.connect, log.disabled, now_ms, asyncio.sleep)
+
+    def refused_urlopen(*args, **kwargs):
+        network.append("urlopen")
+        raise OSError("selftest: no network")
+
+    def refused_connect(*args, **kwargs):
+        network.append("websockets.connect")
+        raise OSError("selftest: no network")
+
+    def check(name: str, fn) -> None:
+        try:
+            outcome = fn()
+            ok, detail = (outcome, "") if isinstance(outcome, bool) else outcome
+        except Exception as exc:  # noqa: BLE001 - a selftest reports every failure as FAIL, never a traceback
+            ok, detail = False, f"{type(exc).__name__}: {exc}"
+        results.append((name, bool(ok), detail))
+
+    tmp = tempfile.TemporaryDirectory(prefix="tape-selftest-")
+    try:
+        ROOT = Path(tmp.name)
+        GUARD = ReserveGuard(statvfs=_SelftestDisk(500))
+        urllib.request.urlopen = refused_urlopen
+        websockets.connect = refused_connect
+        log.disabled = True
+
+        check(f"websockets is {WEBSOCKETS_VERSION} (the recorder's pin)",
+              lambda: (getattr(websockets, "__version__", None) == WEBSOCKETS_VERSION,
+                       f"found {getattr(websockets, '__version__', None)}"))
+        check("the streams: Binance liquidations on /market/ws/!forceOrder@arr, Kraken on ws/v1",
+              lambda: UM_LIQUIDATIONS == "wss://fstream.binance.com/market/ws/!forceOrder@arr"
+              and KRAKEN_WS == "wss://futures.kraken.com/ws/v1")
+
+        def gzip_check():
+            folder = ROOT / "gz"
+            folder.mkdir()
+            body = b"".join(b'{"rt":%d,"m":"%s"}\n' % (i, b"x" * 50) for i in range(3000))
+            plain = folder / "2026-10-14.jsonl"
+            plain.write_bytes(body + b'{"rt":9,"m"')
+            ok = gzip_day(plain)
+            return ok and not plain.exists() and gzip.decompress((folder / "2026-10-14.jsonl.gz").read_bytes()) == body
+
+        check("a finished day is gzipped, read back, and the torn last line cut", gzip_check)
+
+        def reserve_check():
+            disk = _SelftestDisk(121)  # 1000 GB: pause below 120 GB, resume above 130 GB
+            clock, wall = [0.0], [1_792_100_000_000]
+            guard = ReserveGuard(statvfs=disk, clock=lambda: clock[0], wall=lambda: wall[0])
+            global GUARD
+            previous, GUARD = GUARD, guard
+            try:
+                files = DayFiles(ROOT / "liquidations" / "um")
+                files.write('{"rt":1}', wall[0])
+                disk.free = 119 * 10**9
+                clock[0] += 60
+                files.write('{"rt":2}', wall[0] + 1)
+                disk.free = 125 * 10**9
+                clock[0] += 60
+                files.write('{"rt":3}', wall[0] + 2)
+                disk.free = 131 * 10**9
+                clock[0] += 60
+                wall[0] += 180_000
+                files.write('{"rt":4}', wall[0])
+                files.close()
+            finally:
+                GUARD = previous
+            rows = _read_rows(ROOT / "liquidations" / "um")
+            marks = _read_rows(ROOT / "disk-reserve")
+            return ([r["rt"] for r in rows] == [1, 4] and len(marks) == 1 and marks[0]["reason"] == "disk_reserve"
+                    and marks[0]["dropped"] == {"liquidations/um": 2}, f"rows {rows} marks {marks}")
+
+        check("the reserve guard pauses below 10 % + 20 GB, resumes above + 30 GB, one disk_reserve row", reserve_check)
+        check("no file is deleted by age (no prune in this file)",
+              lambda: "def prune" not in Path(__file__).read_text(encoding="utf-8"))
+        check("the Kraken ready rule: a trade or trade_snapshot closes a gap, the info frame does not",
+              lambda: kraken_ready({"feed": "trade"}) and kraken_ready({"feed": "trade_snapshot"})
+              and not kraken_ready({"event": "info", "version": 1}) and not kraken_ready({"feed": "heartbeat"}))
+
+        def snapshot_check():
+            kraken = KrakenTrades()
+            kraken.observe({"feed": "trade", "product_id": "PF_XBTUSD", "time": 1000}, 1)
+            reach = kraken.observe({"feed": "trade_snapshot", "product_id": "PF_XBTUSD",
+                                    "trades": [{"time": 1500}, {"time": 1000}]}, 1)
+            short = kraken.observe({"feed": "trade_snapshot", "product_id": "PF_XBTUSD",
+                                    "trades": [{"time": 2500}, {"time": 2000}]}, 1)
+            new = kraken.observe({"feed": "trade_snapshot", "product_id": "PF_ETHUSD", "trades": [{"time": 9}]}, 1)
+            return reach is None and new is None and short == [{"product": "PF_XBTUSD", "from": 1500, "to": 2000}]
+
+        check("a per-product gap only when its trade_snapshot does not reach back to its last trade", snapshot_check)
+
+        def diff_check():
+            class Ws:
+                sent: list = []
+
+                async def send(self, text):
+                    self.sent.append((json.loads(text)["event"], json.loads(text)["product_ids"]))
+
+            async def scenario():
+                kraken = KrakenTrades()
+                kraken.update({"PF_XBTUSD", "PF_OLDUSD"})
+                ws = Ws()
+                task = asyncio.create_task(kraken.subscribe(ws))
+                for _ in range(5):
+                    await asyncio.sleep(0)
+                kraken.update({"PF_XBTUSD", "PF_NEWUSD"})
+                for _ in range(5):
+                    await asyncio.sleep(0)
+                task.cancel()
+                return ws.sent
+
+            sent = asyncio.run(scenario())
+            return (sent == [("subscribe", ["PF_OLDUSD", "PF_XBTUSD"]), ("subscribe", ["PF_NEWUSD"]),
+                             ("unsubscribe", ["PF_OLDUSD"])], str(sent))
+
+        check("the hourly listing diff: subscribe new and unsubscribe gone products on the open socket", diff_check)
+
+        def stream_check():
+            global now_ms
+            t = 1_792_200_000_000
+            clock = [t]
+            info, fill = {"event": "info", "version": 1}, {"feed": "trade", "product_id": "PF_XBTUSD", "time": t, "uid": "u"}
+
+            async def scenario():
+                stop = asyncio.Event()
+                sockets = iter([_SelftestSocket(clock, t + 1000, [(t + 1100, info), (t + 1200, fill)], t + 2000),
+                                _SelftestSocket(clock, t + 9000, [(t + 9100, info), (t + 9200, fill)], t + 9500, stop)])
+                kraken = KrakenTrades()
+                kraken.update({"PF_XBTUSD"})
+                websockets.connect = lambda url, **kwargs: next(sockets)
+
+                async def no_wait(seconds, *args):
+                    await saved[6](0)
+
+                asyncio.sleep = no_wait
+                try:
+                    await asyncio.wait_for(record_stream("trades", lambda: KRAKEN_WS, stop, kraken.subscribe,
+                                                         base="kraken", observe=kraken.observe,
+                                                         files_class=BackgroundDayFiles, ready=kraken_ready), 20)
+                finally:
+                    asyncio.sleep = saved[6]
+                    websockets.connect = refused_connect
+
+            now_ms = lambda: clock[0]  # noqa: E731
+            try:
+                asyncio.run(scenario())
+            finally:
+                now_ms = saved[5]
+            join_gzip_workers(30)
+            gaps = _read_rows(ROOT / "kraken" / "trades-gaps")
+            rows = _read_rows(ROOT / "kraken" / "trades")
+            return (gaps == [{"from": t, "to": t + 1200}, {"from": t + 2000, "to": t + 9200}] and len(rows) == 4,
+                    f"gaps {gaps} rows {len(rows)}")
+
+        check("the Kraken trade stream: every message kept, gaps close at the first trade", stream_check)
+
+        def schedule_check():
+            settle = 1_792_224_000_000  # an 8-hour boundary
+            schedule = FundingSchedule()
+            now = settle - 400_000
+            schedule.learn(settlement_times("by", [{"nextFundingTime": str(settle)}, {"nextFundingTime": ""}], now), now)
+            got = []
+            for _ in range(6):
+                slot, tags, grid = schedule.next_slot(now)
+                got.append(((slot - settle) // 1000, [o for _, o in tags], grid))
+                now = slot
+            want = [(-300, [-300], True), (-120, [-120], False), (0, [], True), (30, [30], False),
+                    (120, [120], False), (300, [], True)]
+            return got == want, str(got)
+
+        check("funding snapshots on UTC 300 s plus T - 300, T - 120, T + 30 and T + 120 s", schedule_check)
+        check("settlement times: Binance and Bybit nextFundingTime, OKX fundingTime",
+              lambda: settlement_times("bn", [{"nextFundingTime": 5000}], 0) == {5000}
+              and settlement_times("ok", [{"fundingTime": "7000", "nextFundingTime": "9000"}], 0) == {7000})
+
+        def rest_check():
+            calls = []
+
+            def fake_get(url):
+                calls.append(url)
+                return 429, "<html>error code: 1015</html>", {"Retry-After": "30"}
+
+            global http_get_json
+            previous = http_get_json
+            http_get_json = fake_get
+            try:
+                rest = KrakenRest()
+                first = asyncio.run(rest.get("/tickers"))
+                second = asyncio.run(rest.get("/tickers"))
+            finally:
+                http_get_json = previous
+            paused = rest.paused_until - time.monotonic()
+            return first is None and second is None and len(calls) == 1 and 590 < paused <= 600
+
+        check("a Kraken 429 or Cloudflare 1015 stops all of the recorder's Kraken REST for 600 s", rest_check)
+        check("the live PF_ perpetuals: PF_<X>USD, tradeable, not expired",
+              lambda: live_perpetuals([{"symbol": "PF_XBTUSD"}, {"symbol": "PF_GONEUSD", "isExpired": True},
+                                       {"symbol": "PI_XBTUSD"}, {"symbol": "PF_HALTUSD", "tradeable": False}])
+              == {"PF_XBTUSD"})
+        check("no network request was made", lambda: (not network, f"attempted: {network}"))
+    finally:
+        join_gzip_workers(30)
+        ROOT, GUARD, urllib.request.urlopen, websockets.connect, log.disabled = saved[:5]
+        tmp.cleanup()
+
+    for name, ok, detail in results:
+        print(f"{'PASS' if ok else 'FAIL'}  {name}" + ("" if ok or not detail else f"  ({detail})"))
+    failed = sum(1 for _, ok, _ in results if not ok)
+    print(f"SELFTEST: {'PASS' if not failed else 'FAIL'} ({len(results) - failed} of {len(results)} checks passed;"
+          " no network was used)")
+    return 0 if not failed else 1
+
+
+def cli(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if args == ["--selftest"]:
+        return selftest()
+    if args:
+        print(USAGE, file=sys.stderr)
+        return 2
     asyncio.run(main())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(cli())

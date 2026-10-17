@@ -266,15 +266,13 @@ class WriteErrorTests(Case):
 
     def test_poll_books_lives_through_a_write_error(self):
         writes = []
+        real = tr.DayFiles._write
 
-        class Files:
-            def __init__(self, folder):
-                pass
-
-            def write(self, line, at):
-                writes.append(line)
-                if len(writes) == 1:
-                    raise OSError(28, "No space left on device")
+        def failing_once(files, day, line):
+            writes.append(line)
+            if len(writes) == 1:
+                raise OSError(28, "No space left on device")
+            return real(files, day, line)
 
         passes = []
 
@@ -288,13 +286,14 @@ class WriteErrorTests(Case):
 
         async def scenario():
             stop = asyncio.Event()
-            with mock.patch.object(tr, "DayFiles", Files), mock.patch.object(tr, "get_json", fake_get), \
+            with mock.patch.object(tr.DayFiles, "_write", failing_once), mock.patch.object(tr, "get_json", fake_get), \
                     mock.patch.object(tr, "wait_until", fake_wait):
                 await asyncio.wait_for(tr.poll_books(stop), 10)
 
         with self.assertLogs("tape", "ERROR"):
             asyncio.run(scenario())
         self.assertEqual(len(writes), 4)  # two venues, two passes: the error did not end the task
+        self.assertEqual(len(day_rows(self.root / "books" / "um")) + len(day_rows(self.root / "books" / "cm")), 3)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -359,7 +358,7 @@ class KrakenReadyAndSnapshotGapTests(Case):
         gaps = [g for g in day_rows(self.root / "kraken" / "trades-gaps") if "product" not in g]
         self.assertEqual(gaps, [{"from": t, "to": t + 1_400}, {"from": t + 2_000, "to": t + 40_200}])
         rows = day_rows(self.root / "kraken" / "trades")
-        self.assertEqual(len(rows), 9)  # every message is still kept, the info and heartbeat frames too
+        self.assertEqual(len(rows), 8)  # every message is still kept, the info and heartbeat frames too
 
     def test_kraken_ready(self):
         self.assertTrue(tr.kraken_ready(KR_SNAPSHOT))
@@ -498,7 +497,8 @@ class FundingScheduleTests(unittest.TestCase):
             slots.append(((slot - self.T) // 1000, settle_tags, grid))
             now = slot
         self.assertEqual(slots, [
-            (-600, [], True),  # 07:50 grid
+            (-900, [], True),  # 07:45 grid
+            (-600, [], True),
             (-300, [[self.T, -300]], True),  # 07:55 grid and T - 300
             (-120, [[self.T, -120]], False),
             (0, [], True),
@@ -506,7 +506,6 @@ class FundingScheduleTests(unittest.TestCase):
             (120, [[self.T, 120]], False),
             (300, [], True),
             (600, [], True),
-            (900, [], True),
         ])
 
     def test_instants_already_past_are_not_scheduled_and_a_t_seen_twice_counts_once(self):

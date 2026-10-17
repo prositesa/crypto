@@ -969,6 +969,18 @@ class SelfTest(unittest.TestCase):
         self.assertIsNotNone(self.LINE.search(out), out)
         self.assertEqual(state(), before)
 
+    def test_a_network_attempt_fails_the_selftest(self):
+        class Leaky(venues._SelftestNet):
+            def __call__(self, method, url, headers, timeout, sink=None):
+                with contextlib.suppress(OSError):
+                    venues.http.client.HTTPSConnection("futures.kraken.com", timeout=1)  # refused inside the selftest
+                return super().__call__(method, url, headers, timeout, sink)
+
+        code, out = self.sabotaged(venues, "_SelftestNet", Leaky)
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAIL  no network request was attempted", out)
+        self.assertTrue(out.strip().splitlines()[-1].endswith("; a network request was attempted and refused)"), out)
+
     def sabotaged(self, target, name, value):
         with mock.patch.object(target, name, value):
             return self.run_inproc()

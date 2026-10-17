@@ -119,6 +119,8 @@ def now_ms() -> int:
 
 
 def fsync_dir(folder: Path) -> None:
+    if os.name != "posix":  # a folder cannot be opened on Windows (where only --selftest and the offline tests run)
+        return
     fd = os.open(folder, os.O_RDONLY)
     try:
         os.fsync(fd)
@@ -1374,8 +1376,16 @@ def selftest() -> int:
                     and marks[0]["dropped"] == {"liquidations/um": 2}, f"rows {rows} marks {marks}")
 
         check("the reserve guard pauses below 10 % + 20 GB, resumes above + 30 GB, one disk_reserve row", reserve_check)
-        check("no file is deleted by age (no prune in this file)",
-              lambda: "def prune" not in Path(__file__).read_text(encoding="utf-8"))
+        def age_check():
+            folder = ROOT / "age"
+            files = DayFiles(folder)
+            for day in range(40):  # 40 days of rows: every day is kept, the finished ones gzipped
+                files.write(json.dumps({"rt": day}), 1_700_000_000_000 + day * 86_400_000)
+            files.close()
+            names = sorted(p.name for p in folder.iterdir())
+            return len(names) == 40 and sum(n.endswith(".jsonl.gz") for n in names) == 39, str(names[:3])
+
+        check("no file is deleted by age: 40 days written, 40 days kept", age_check)
         check("the Kraken ready rule: a trade or trade_snapshot closes a gap, the info frame does not",
               lambda: kraken_ready({"feed": "trade"}) and kraken_ready({"feed": "trade_snapshot"})
               and not kraken_ready({"event": "info", "version": 1}) and not kraken_ready({"feed": "heartbeat"}))

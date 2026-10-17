@@ -62,6 +62,11 @@ class Case(unittest.TestCase):
         patcher = mock.patch.object(tr, "ROOT", self.root)
         patcher.start()
         self.addCleanup(patcher.stop)
+        # the reserve guard sees a roomy disk (the test host's own free space must not pause these writes)
+        roomy = mock.patch.object(tr, "GUARD", tr.ReserveGuard(statvfs=lambda path: types.SimpleNamespace(
+            f_frsize=4096, f_blocks=10**12 // 4096, f_bavail=5 * 10**11 // 4096)))
+        roomy.start()
+        self.addCleanup(roomy.stop)
         self.addCleanup(tr.join_gzip_workers, 30)  # runs before the folder is removed
         self.folder = self.root / "books" / "um"
         self.folder.mkdir(parents=True)
@@ -620,18 +625,20 @@ class KrakenTradesUnitTests(unittest.TestCase):
             asyncio.run(scenario())
         self.assertIn("subscribe failed: WebSocketException: closed", logs.output[0])
 
-    def test_update_logs_only_changes_and_wakes_only_on_additions(self):
+    def test_update_logs_only_changes_and_wakes_on_additions_and_delistings(self):
         async def scenario():
             kraken = tr.KrakenTrades()
             first = kraken.changed
             kraken.update({"PF_XBTUSD", "PF_ETHUSD"})
             second = kraken.changed
-            kraken.update({"PF_XBTUSD"})  # a delisting: nothing to subscribe
-            return first.is_set(), second.is_set(), second is kraken.changed
+            kraken.update({"PF_XBTUSD"})  # a delisting: an unsubscribe on the open socket (PLAT-10)
+            third = kraken.changed
+            kraken.update({"PF_XBTUSD"})  # no change: nothing wakes
+            return first.is_set(), second.is_set(), third.is_set(), third is kraken.changed
 
         with self.assertLogs("tape", "INFO") as logs:
-            woke_first, woke_second, same = asyncio.run(scenario())
-        self.assertEqual((woke_first, woke_second, same), (True, False, True))
+            woke_first, woke_second, woke_third, same = asyncio.run(scenario())
+        self.assertEqual((woke_first, woke_second, woke_third, same), (True, True, False, True))
         self.assertEqual(logs.output, ["INFO:tape:kraken: 2 live PF_ perpetuals (2 new, 0 gone)",
                                        "INFO:tape:kraken: 1 live PF_ perpetuals (0 new, 1 gone)"])
 
@@ -971,6 +978,8 @@ class FundingSnapshotTests(PollCase):
                                  "instType": "SWAP", "nextFundingTime": "1792137600000", "ts": "1792122364404"}], "msg": ""}
 
     def run_venue(self, venue, answers):
+        """T is 10:00:00 UTC, a grid instant, and every settlement time in the answers is days away: a start
+        snapshot at T, then one each 300 s on the grid (the settlement extras are tested in test_tape_recorder_rev)."""
         asked = []
         clocks = []
         t = self.T
@@ -990,7 +999,10 @@ class FundingSnapshotTests(PollCase):
         with mock.patch.object(tr, "get_json", fake_get_json):
             waits = self.run_poll(poll, len(answers))
         self.assertWaits(waits, [300] * len(answers))
-        return asked, day_rows(self.root / "funding" / venue)
+        rows = day_rows(self.root / "funding" / venue)
+        for row in rows:  # the slot each row was taken for: null for the start one, then the grid instants
+            self.assertEqual(row.pop("slot"), None if row["rt"] == t else row["rt"])
+        return asked, rows
 
     def test_binance_premium_index(self):
         with self.assertLogs("tape", "WARNING"):
@@ -1152,7 +1164,7 @@ class MainWiringTests(Case):
         self.assertEqual((kr[1](), kr[3].__func__), ("wss://futures.kraken.com/ws/v1", tr.KrakenTrades.subscribe))
         self.assertEqual(kr_kw.pop("observe"), trades.observe)
         self.assertEqual(kr_kw, {"base": "kraken", "options": {"ping_interval": 30.0},
-                                 "files_class": tr.BackgroundDayFiles, "stable_s": 30.0})
+                                 "files_class": tr.BackgroundDayFiles, "stable_s": 30.0, "ready": tr.kraken_ready})
         polls = {n: args for n, args, _ in started if n.startswith("poll_kraken_")}
         self.assertIs(polls["poll_kraken_instruments"][2], trades)
         self.assertEqual(len({id(args[1]) for args in polls.values()}), 1)  # one KrakenRest: one spacing, one pause

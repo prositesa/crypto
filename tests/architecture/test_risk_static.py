@@ -58,7 +58,7 @@ RULES = ("RSK-1", "RSK-2", "RSK-3", "RSK-4", "RSK-5", "RSK-6", "RSK-7")
 RISK_PACKAGE_ROOT = "src/trader/risk"
 DOMAIN_ROOT = "src/trader_domain"
 DOMAIN_RISK_PATTERN = "risk_*.py"
-DOMAIN_RISK_EXTRA = ("venue_liquidation.py",)
+DOMAIN_RISK_EXTRA = ()
 """L0 modules of the risk engine whose name the plans fixed without the ``risk_`` prefix: the Bybit
 and OKX rows of the liquidation estimate (P4 AMENDMENT 5; multi-venue plan 4.2 names the file)."""
 

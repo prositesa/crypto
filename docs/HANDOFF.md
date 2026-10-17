@@ -52,7 +52,7 @@ also answers U-KR-4 and half of U-KR-1).
 | Task | Machine | State |
 |---|---|---|
 | three-way sync, handoff docs, merge check | cloud `claude/funny-noether-sk1rnh` | done; waiting for the laptop bootstrap |
-| merge reviews (both-sides, mutation) on `697b659` | - | waiting for `.cache` |
+| merge reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | in progress (run without the plan: its review briefs are known from the laptop transcript) |
 | Phase 4 R5-R7 | - | after the merge reviews |
 | MV lane (MV2...MV16) | - | waiting for `.cache` and the lane WIP |
 | RC-KR2 review, router deploy of RC-KR1..4 | - | waiting for `.cache`; deploy from the laptop |

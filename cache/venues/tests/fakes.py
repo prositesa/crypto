@@ -14,6 +14,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import unittest
 import urllib.parse
 import zipfile
@@ -37,6 +38,27 @@ def secs(y, mo, d, h=0, mi=0):
 
 
 NOW = secs(2026, 10, 16, 17, 0)  # Friday 2026-10-16 17:00 UTC
+GB = 10**9
+
+
+def statvfs_of(total, free, frsize=4096, bfree=None):
+    """A fake os.statvfs result: total and free in bytes (free = what an unprivileged writer may use,
+    f_bavail; f_bfree also counts the root-reserved blocks)."""
+    bfree = free if bfree is None else bfree
+    return types.SimpleNamespace(f_frsize=frsize, f_bsize=frsize, f_blocks=total // frsize, f_bavail=free // frsize, f_bfree=bfree // frsize)
+
+
+class FakeDisk:
+    """A fake os.statvfs: 1000 GB with `free` GB available (tests change free); records the paths asked."""
+
+    def __init__(self, free_gb=800, total_gb=1000):
+        self.free_gb = free_gb
+        self.total_gb = total_gb
+        self.paths = []
+
+    def __call__(self, path):
+        self.paths.append(path)
+        return statvfs_of(self.total_gb * GB, int(self.free_gb * GB))
 
 
 class FakeClock:
@@ -525,7 +547,11 @@ class VenuesCase(unittest.TestCase):
         self.root.mkdir()
         self.clock = FakeClock(NOW)
         self.net = FakeNet(self.clock, lambda: self.root)
-        patches = [("ROOT", self.root), ("CLOCK", self.clock), ("transport", self.net.transport), ("BYBIT_WORKERS", 2)]
+        self.disk = FakeDisk()  # plenty of room unless a test says otherwise (the real tmpfs is far below 10 % + 20 GB)
+        patches = [
+            ("ROOT", self.root), ("CLOCK", self.clock), ("transport", self.net.transport), ("BYBIT_WORKERS", 2),
+            ("RESERVE", venues.ReserveGuard(statvfs=self.disk)),
+        ]
         if self.VENUES_IN_PLAY is not None:
             patches.append(("VENUES", self.VENUES_IN_PLAY))
         for name, value in patches:

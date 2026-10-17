@@ -60,7 +60,6 @@ new message.
 import asyncio
 import contextlib
 import datetime as dt
-import fcntl
 import gzip
 import hashlib
 import http.client
@@ -74,9 +73,16 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import sys
+import tempfile
 import zlib
 from collections import Counter, deque
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # --selftest and the offline tests also run on Windows; main() needs Linux (the router)
+    fcntl = None
 
 import websockets
 
@@ -200,9 +206,114 @@ def last_record_ms(folder: Path) -> int | None:
     return None
 
 
+# The interim reserve guard (.cache/kr-design/PLAN.md 6.4 head; readme :169 "keep 10 % free"), until the learning
+# plan's storage governor (LE-SG) lands. Sizes in decimal GB, as the plan writes them.
+RESERVE_FRACTION = 0.10  # the fixed 10 % free reserve of the filesystem
+RESERVE_PAUSE_BYTES = 20 * 10**9  # raw writes pause below the reserve + 20 GB (the SAFE BOX HOLD level)
+RESERVE_RESUME_BYTES = 30 * 10**9  # and resume by themselves above the reserve + 30 GB
+RESERVE_WARN_BYTES = 60 * 10**9  # below the reserve + 60 GB with no governor: ERROR once a day, with the days left
+RESERVE_CHECK_EVERY_S = 60.0  # statvfs at most once a minute, and before every new day file
+RESERVE_COMPLAIN_EVERY_S = 3600.0  # the ERROR while paused, once an hour
+RESERVE_WARN_EVERY_S = 86_400.0
+
+
+class ReserveGuard:
+    """The interim reserve guard of one process. allow() is asked before each write (force=True before a new day or
+    unit file is opened); it reads os.statvfs of the tape root at most once a minute. Free = f_bavail x f_frsize,
+    filesystem = f_blocks x f_frsize. Below 10 % + 20 GB it pauses raw writes (allow() is False, the writer drops the
+    row and calls drop()), logs ERROR at once and then once an hour; above 10 % + 30 GB it resumes by itself and
+    writes ONE row {"reason": "disk_reserve", "from", "to", "dropped": {folder: rows}} to ROOT/disk-reserve/ (also at
+    a clean stop while paused, with "to" = the stop time). Between the reserve + 30 GB and + 60 GB it logs ERROR once
+    a day: "the storage governor is not built; raw recording pauses in about N days". It never deletes anything: no
+    writer deletes a file by age; deletion is the storage governor's job (readme :169). A failing statvfs (or none,
+    on Windows) allows the write: recording everything wins over a guard that cannot see the disk."""
+
+    def __init__(self, path_of=None, statvfs=None, clock=time.monotonic, wall=None) -> None:
+        self.path_of = path_of or (lambda: ROOT)
+        self.statvfs = statvfs if statvfs is not None else getattr(os, "statvfs", None)
+        self.clock = clock
+        self.wall = wall or now_ms
+        self.paused = False
+        self.paused_from = 0
+        self.checked = None
+        self.complained = 0.0
+        self.warned = None
+        self.first = None  # (clock, free) of the first reading: the rate for the days-left estimate
+        self.dropped: Counter[str] = Counter()
+
+    def allow(self, force: bool = False) -> bool:
+        now = self.clock()
+        if force or self.checked is None or now - self.checked >= RESERVE_CHECK_EVERY_S:
+            self.checked = now
+            self._read(now)
+        if self.paused and now - self.complained >= RESERVE_COMPLAIN_EVERY_S:
+            self.complained = now
+            log.error("disk reserve: raw writes are still paused (since %s UTC); nothing is deleted",
+                      dt.datetime.fromtimestamp(self.paused_from / 1000, dt.UTC).strftime("%Y-%m-%d %H:%M:%S"))
+        return not self.paused
+
+    def drop(self, folder: str) -> None:
+        self.dropped[folder] += 1
+
+    def _read(self, now: float) -> None:
+        if self.statvfs is None:
+            return
+        try:
+            st = self.statvfs(str(self.path_of()))
+        except OSError as exc:
+            log.warning("disk reserve: statvfs failed (%s: %s); writing on", type(exc).__name__, exc)
+            return
+        free, total = st.f_bavail * st.f_frsize, st.f_blocks * st.f_frsize
+        reserve = RESERVE_FRACTION * total
+        if self.first is None:
+            self.first = (now, free)
+        if not self.paused and free < reserve + RESERVE_PAUSE_BYTES:
+            self.paused, self.paused_from, self.complained = True, self.wall(), now
+            log.error("disk reserve: %.1f GB free of %.1f GB, below the 10 %% reserve + %.0f GB; raw writes pause and "
+                      "resume by themselves above the reserve + %.0f GB; nothing is deleted", free / 1e9, total / 1e9,
+                      RESERVE_PAUSE_BYTES / 1e9, RESERVE_RESUME_BYTES / 1e9)
+        elif self.paused and free > reserve + RESERVE_RESUME_BYTES:
+            self._end(self.wall())
+            log.info("disk reserve: %.1f GB free; raw writes resume", free / 1e9)
+        elif not self.paused and free < reserve + RESERVE_WARN_BYTES and (
+                self.warned is None or now - self.warned >= RESERVE_WARN_EVERY_S):
+            self.warned = now
+            first_at, first_free = self.first
+            rate = (first_free - free) / (now - first_at) if now - first_at >= 3600 else 0.0  # bytes a second
+            left = free - (reserve + RESERVE_PAUSE_BYTES)
+            days = f"{left / rate / 86_400:.1f}" if rate > 0 else "an unknown number of"
+            log.error("disk reserve: %.1f GB free, below the 10 %% reserve + %.0f GB; the storage governor is not "
+                      "built; raw recording pauses in about %s days", free / 1e9, RESERVE_WARN_BYTES / 1e9, days)
+
+    def _end(self, to_ms: int) -> None:
+        row = {"reason": "disk_reserve", "from": self.paused_from, "to": to_ms, "dropped": dict(sorted(self.dropped.items()))}
+        self.paused = False
+        self.dropped.clear()
+        try:
+            folder = self.path_of() / "disk-reserve"
+            folder.mkdir(parents=True, exist_ok=True)
+            with open(folder / f"{utc_day(to_ms)}.jsonl", "a", encoding="utf-8") as handle:
+                handle.write(json.dumps(row, separators=(",", ":")) + "\n")
+                handle.flush()
+                os.fsync(handle.fileno())
+        except OSError as exc:
+            log.error("disk reserve: the row %s could not be written: %s: %s", row, type(exc).__name__, exc)
+
+    def close(self) -> None:
+        """At a clean stop: the row of a pause still open, with "to" = now."""
+        if self.paused:
+            self._end(self.wall())
+
+
+GUARD = ReserveGuard()
+
+
 class DayFiles:
     """Append-only JSONL files per UTC day; earlier days are gzipped once a newer day starts.
-    Every write is flushed; the file is fsynced at most once a second (and on close)."""
+    Every write is flushed; the file is fsynced at most once a second (and on close).
+    Every write first asks the reserve guard (GUARD, re-read before each new day file): while it pauses, the row is
+    dropped and counted. A write that fails (a full disk) is logged, the row is dropped and the next write opens the
+    day file again (cutting a torn tail), so a poll task lives on instead of ending under gather()."""
 
     def __init__(self, folder: Path) -> None:
         self.folder = folder
@@ -210,9 +321,28 @@ class DayFiles:
         self.day = ""
         self.handle = None
         self.synced = 0.0
+        self.label = "/".join(folder.parts[-2:])
+        self.failed_at = None
 
     def write(self, line: str, at_ms: int) -> None:
         day = utc_day(at_ms)
+        if not GUARD.allow(force=day != self.day):
+            GUARD.drop(self.label)
+            return
+        try:
+            self._write(day, line)
+        except OSError as exc:
+            now = time.monotonic()
+            if self.failed_at is None or now - self.failed_at >= 60:
+                self.failed_at = now
+                log.error("%s: a write failed (%s: %s); the row is dropped and the day file opened again",
+                          self.label, type(exc).__name__, exc)
+            handle, self.handle, self.day = self.handle, None, ""
+            if handle is not None:
+                with contextlib.suppress(OSError):
+                    handle.close()
+
+    def _write(self, day: str, line: str) -> None:
         if day != self.day:
             self.close()
             self.day = day

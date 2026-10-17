@@ -6,7 +6,9 @@ text and its content hashes with it, and ``risk_intent`` takes the intent id fro
 ``content_id`` (GL 4.1 single definition). This file proves that the byte form did not move for
 either side: every golden of the risk side and of the brain side is written byte for byte by
 ``risk_records.canonical_json`` AND by ``canonical_json.canonical_bytes``, and no module of
-``trader_domain`` other than ``canonical_json`` writes JSON for a hash or a Crockford id.
+``trader_domain`` other than ``canonical_json`` writes JSON for a hash or a Crockford id. The two values the one encoder refuses
+and the Phase 4 encoder still hashed (a lone surrogate, nesting deeper than ``MAX_NESTING``) are
+pinned as refusals on the risk path, so the change of behaviour is a decision, not an accident.
 
 The goldens are the ones the two sides pinned (imported where they are constants, typed in again
 where they were literals inside a test), never computed by the code under test.
@@ -42,7 +44,13 @@ from tests.unit.brain.test_ids import (
 )
 from tests.unit.risk.support import make_intent
 from tests.unit.risk.test_intent_schema import GOLDEN_ID, GOLDEN_KEY_TEXT
-from trader_domain.canonical_json import canonical_bytes, canonical_sha256, content_id
+from trader_domain.canonical_json import (
+    MAX_NESTING,
+    CanonicalJsonError,
+    canonical_bytes,
+    canonical_sha256,
+    content_id,
+)
 from trader_domain.risk_intent import INTENT_ID_VERSION, IntentKey, trade_intent_id
 from trader_domain.risk_records import canonical_json, content_hash, plain
 
@@ -168,6 +176,41 @@ def test_the_golden_intent_id_is_the_shared_id_formula_over_the_golden_key_text(
     assert canonical_bytes(fields) == GOLDEN_KEY_TEXT.encode("ascii")
     assert content_id("ti_", fields) == GOLDEN_ID
     assert trade_intent_id(intent.intent_key) == GOLDEN_ID
+
+
+# --- what the one encoder refuses on the risk path (merge of 2026-10-16) ------------------------
+
+
+def _nested(depth: int) -> object:
+    value: object = 1
+    for _ in range(depth):
+        value = [value]
+    return value
+
+
+def test_the_risk_path_hashes_a_value_nested_max_nesting_deep() -> None:
+    text = "[" * MAX_NESTING + "1" + "]" * MAX_NESTING
+    assert MAX_NESTING == 32
+    assert canonical_json(_nested(MAX_NESTING)) == text
+    assert content_hash(_nested(MAX_NESTING)) == hashlib.sha256(text.encode("ascii")).hexdigest()
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        pytest.param(_nested(MAX_NESTING + 1), id="list-33-deep"),
+        pytest.param({"a": _nested(MAX_NESTING)}, id="object-33-deep"),
+        pytest.param({"a": "\udc80"}, id="lone-surrogate-value"),
+        pytest.param({"\ud800": 1}, id="lone-surrogate-key"),
+        pytest.param(("\ud800x",), id="lone-surrogate-in-a-tuple"),
+    ],
+)
+def test_the_risk_path_refuses_what_the_one_encoder_refuses(value: object) -> None:
+    # The Phase 4 encoder (json.dumps, ensure_ascii) hashed these; the one encoder fails closed.
+    with pytest.raises(CanonicalJsonError):
+        content_hash(value)
+    with pytest.raises(CanonicalJsonError):
+        canonical_json(value)
 
 
 # --- no second encoder ---------------------------------------------------------------------------

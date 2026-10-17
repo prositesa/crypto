@@ -14,7 +14,11 @@ tuple as an array. A float, a NaN or a key that is not a string is refused: GLOS
 floats out of hashed data. ``plain`` turns a model or a value into that JSON data; the bytes are
 written by ``trader_domain.canonical_json``, the one canonical encoder of the program (GL 4.1
 single definition: the early brain's module, imported here since the merge of 2026-10-16), so a
-hash of the risk engine and a hash of the brain are taken over the same byte form.
+hash of the risk engine and a hash of the brain are taken over the same byte form. That encoder
+also refuses two values the Phase 4 encoder of its own still hashed: text holding a lone surrogate
+(not Unicode) and nesting deeper than ``canonical_json.MAX_NESTING`` (32 levels). Both refusals
+fail closed (``CanonicalJsonError``, a ``ValueError``) and no record of the engine can reach them:
+every string field of a record is a checked ASCII pattern and its deepest value is a few levels.
 
 The records are envelopes that Phase 5 stores durably (plan decision D-01: no store in Phase 4;
 the records are ready for one). Each carries ``prev_hash`` (the hash of the record before it in its
@@ -128,12 +132,21 @@ def canonical_json(value: object) -> str:
 
     The bytes are ``canonical_json.canonical_bytes`` of the ``plain`` data (ASCII, so the text is
     their decoding); no second encoder exists.
+
+    Raises:
+        CanonicalJsonError: text holding a lone surrogate, or nesting deeper than
+            ``MAX_NESTING`` (refused by the one encoder since the merge of 2026-10-16).
+        ValueError, TypeError: as ``plain``.
     """
     return canonical_bytes(plain(value)).decode("ascii")
 
 
 def content_hash(value: object) -> str:
-    """The SHA-256 (lower-case hex) of ``canonical_json(value)``."""
+    """The SHA-256 (lower-case hex) of ``canonical_json(value)``.
+
+    Raises:
+        CanonicalJsonError, ValueError, TypeError: as ``canonical_json``.
+    """
     return canonical_sha256(plain(value))
 
 

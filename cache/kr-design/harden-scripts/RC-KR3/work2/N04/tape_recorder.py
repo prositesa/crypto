@@ -213,7 +213,7 @@ def last_record_ms(folder: Path) -> int | None:
 RESERVE_FRACTION = 0.10  # the fixed 10 % free reserve of the filesystem
 RESERVE_PAUSE_BYTES = 20 * 10**9  # raw writes pause below the reserve + 20 GB (the SAFE BOX HOLD level)
 RESERVE_RESUME_BYTES = 30 * 10**9  # and resume by themselves above the reserve + 30 GB
-RESERVE_WARN_BYTES = 60 * 10**9  # below the reserve + 60 GB with no governor: ERROR once a day, with the days left
+RESERVE_WARN_BYTES = 40 * 10**9  # below the reserve + 60 GB with no governor: ERROR once a day, with the days left
 RESERVE_CHECK_EVERY_S = 60.0  # statvfs at most once a minute, and before every new day file
 RESERVE_COMPLAIN_EVERY_S = 3600.0  # the ERROR while paused, once an hour
 RESERVE_WARN_EVERY_S = 86_400.0
@@ -798,7 +798,7 @@ def http_get_json(url: str) -> tuple[int, object, dict[str, str]]:
 def retry_after_s(headers: dict[str, str]) -> float:
     value = next((v for k, v in headers.items() if k.lower() == "retry-after"), None)
     try:
-        return max(0.0, float(value)) if value else 0.0  # nan gives 0, inf the cap
+        return min(max(0.0, float(value)), KRAKEN_RETRY_AFTER_MAX_S) if value else 0.0  # nan gives 0, inf the cap
     except ValueError:
         return 0.0  # an HTTP date: the fixed pause applies
 

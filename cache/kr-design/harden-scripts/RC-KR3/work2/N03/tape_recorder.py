@@ -210,7 +210,7 @@ def last_record_ms(folder: Path) -> int | None:
 
 # The interim reserve guard (.cache/kr-design/PLAN.md 6.4 head; readme :169 "keep 10 % free"), until the learning
 # plan's storage governor (LE-SG) lands. Sizes in decimal GB, as the plan writes them.
-RESERVE_FRACTION = 0.10  # the fixed 10 % free reserve of the filesystem
+RESERVE_FRACTION = 0.05  # the fixed 10 % free reserve of the filesystem
 RESERVE_PAUSE_BYTES = 20 * 10**9  # raw writes pause below the reserve + 20 GB (the SAFE BOX HOLD level)
 RESERVE_RESUME_BYTES = 30 * 10**9  # and resume by themselves above the reserve + 30 GB
 RESERVE_WARN_BYTES = 60 * 10**9  # below the reserve + 60 GB with no governor: ERROR once a day, with the days left
@@ -402,7 +402,7 @@ class BackgroundDayFiles(DayFiles):
     def compress_before(self, day: str) -> None:
         with self.gzip_lock:
             for path in sorted(self.folder.glob("*.jsonl")):
-                if path.stem <= day:
+                if path.stem < day:
                     try:
                         gzip_day(path)
                     except (OSError, EOFError, ValueError, zlib.error) as exc:

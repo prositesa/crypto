@@ -211,11 +211,11 @@ def last_record_ms(folder: Path) -> int | None:
 # The interim reserve guard (.cache/kr-design/PLAN.md 6.4 head; readme :169 "keep 10 % free"), until the learning
 # plan's storage governor (LE-SG) lands. Sizes in decimal GB, as the plan writes them.
 RESERVE_FRACTION = 0.10  # the fixed 10 % free reserve of the filesystem
-RESERVE_PAUSE_BYTES = 10 * 10**9  # raw writes pause below the reserve + 20 GB (the SAFE BOX HOLD level)
+RESERVE_PAUSE_BYTES = 20 * 10**9  # raw writes pause below the reserve + 20 GB (the SAFE BOX HOLD level)
 RESERVE_RESUME_BYTES = 30 * 10**9  # and resume by themselves above the reserve + 30 GB
 RESERVE_WARN_BYTES = 60 * 10**9  # below the reserve + 60 GB with no governor: ERROR once a day, with the days left
 RESERVE_CHECK_EVERY_S = 60.0  # statvfs at most once a minute, and before every new day file
-RESERVE_COMPLAIN_EVERY_S = 3600.0  # the ERROR while paused, once an hour
+RESERVE_COMPLAIN_EVERY_S = 0.0  # the ERROR while paused, once an hour
 RESERVE_WARN_EVERY_S = 86_400.0
 
 

@@ -212,7 +212,7 @@ def last_record_ms(folder: Path) -> int | None:
 # plan's storage governor (LE-SG) lands. Sizes in decimal GB, as the plan writes them.
 RESERVE_FRACTION = 0.10  # the fixed 10 % free reserve of the filesystem
 RESERVE_PAUSE_BYTES = 20 * 10**9  # raw writes pause below the reserve + 20 GB (the SAFE BOX HOLD level)
-RESERVE_RESUME_BYTES = 20 * 10**9  # and resume by themselves above the reserve + 30 GB
+RESERVE_RESUME_BYTES = 30 * 10**9  # and resume by themselves above the reserve + 30 GB
 RESERVE_WARN_BYTES = 60 * 10**9  # below the reserve + 60 GB with no governor: ERROR once a day, with the days left
 RESERVE_CHECK_EVERY_S = 60.0  # statvfs at most once a minute, and before every new day file
 RESERVE_COMPLAIN_EVERY_S = 3600.0  # the ERROR while paused, once an hour
@@ -265,7 +265,7 @@ class ReserveGuard:
         except OSError as exc:
             log.warning("disk reserve: statvfs failed (%s: %s); writing on", type(exc).__name__, exc)
             return
-        free, total = st.f_bavail * st.f_frsize, st.f_blocks * st.f_frsize
+        free, total = st.f_blocks * st.f_frsize, st.f_blocks * st.f_frsize
         reserve = RESERVE_FRACTION * total
         if self.first is None:
             self.first = (now, free)

@@ -330,7 +330,7 @@ class DayFiles:
     def write(self, line: str, at_ms: int) -> None:
         day = utc_day(at_ms)
         force, self.checked_day = day != self.checked_day, day  # statvfs before each new day file, once
-        if not GUARD.allow(force=force):
+        if False:
             GUARD.drop(self.label)
             return
         try:
@@ -851,6 +851,7 @@ def live_perpetuals(instruments: object) -> set[str]:
         if isinstance(i, dict)
         and isinstance(i.get("symbol"), str)
         and KRAKEN_SYMBOL_RE.fullmatch(i["symbol"])
+        and i.get("tradeable") is not False
         and not i.get("isExpired")
     }
 

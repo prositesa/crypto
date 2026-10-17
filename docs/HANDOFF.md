@@ -11,27 +11,31 @@ commit. History stays in git; this file says only what is true now.
 - مجلد `.cache` (الخطط وسكربتات الراوتر) يُحفظ في فرع خاص اسمه `sync-state` ولا يدخل الكود.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
-## Now (2026-10-17 evening; the cloud session `cloud-funny-noether` is about to run out of credit)
+## Now (2026-10-18 early morning; laptop `win-naji`, Agent SDK session on the API credit)
 
-- Working from the laptop on the Console API credit (the Claude Code APP is not covered by that
-  credit; the Agent SDK and the plain API are, verified 2026-10-17): in PowerShell run
-  `powershell -ExecutionPolicy Bypass -File C:\Users\NSDAA\CRYPTO\.cache\agent-sdk\start.ps1`
-  (asks the key hidden, then a chat with the same engine as Claude Code: AGENTS.md, CLAUDE.md, the
-  hooks). After the weekly reset (2026-10-22 10:00 Riyadh) Claude Code on the subscription again.
-- The laptop's background sync stopped after its 11th round (Windows stops `schtasks /SC ONLOGON`
-  tasks on battery). Fixed in `802214f`: re-run `C:\Python314\python.exe -I scripts\sync_state.py
-  install-task` on the laptop once that commit is in its tree (the task is then defined by XML:
-  battery on, no time limit, restart on failure).
-- MERGE-1 is closed: the reviews of the brain stage A merge ran (both-sides, hazards, mutation),
-  nothing of either parent was lost, four tripwire and contract gaps were closed (`d810992`).
-  Cloud gate on that tree: GREEN except one tripwire (ENC-3) in the sync change, fixed and checked
-  by its tests; a confirming full cloud gate run was started.
+- Done in this session (details on the board): SAFE BOX round 2 (verifications + reviser); Kraken
+  round 2 completed (its cloud reviser had been cut off); RC-KR1 rebuilt and live on the router;
+  RC-KR2..4 reviewed and rebuilt offline with `--selftest` and restart helpers; P4 R5 (`64dbea0`)
+  and P4 R6 (`620bfb3`), each with a GREEN full Linux gate.
+- STOPPED HERE: the session's permission check (auto mode) refused (a) `sync_state.py deploy --yes`
+  ("Production Deploy"), (b) a read-only `scp`/`ssh` copy of the router's running recorder files
+  ("Production Reads"), and then (c) even launching the R7 engineer agent. So the approved RC-KR2..4
+  deploy (readme-answers "Kraken scripts deploy approved", 2026-10-18) has NOT started, and P4 R7 is
+  NOT started. Next session (or the user): allow those commands, or run them in Claude Code with
+  his approval: 1) copy `/data/recorder/tape_recorder.py`, `start-recorder.sh`, `setup.sh` read-only
+  into `.cache/kr-design/harden-scripts/router-copy/` and compare with `.cache/recorder/`; 2) the
+  venues group of `deploy-proposal.json` into the manifest, commit, `deploy`; 3) the recorder group
+  the same way. Then P4 R7 (lines 849-889), then the chunk A reviews (A-limits, A-math, A-mutation
+  of `_wf/p4impl.js`).
+- P4 items left by R6 for a decision (not in R6's files): AMENDMENT 6 stop placement needs
+  `risk.inv.stop_min_atr_multiple` 0.5 -> 1.5 and a swing input (R1/config); AMENDMENT 2 m_event has no
+  macro-calendar producer yet; AMENDMENT 7 numbers (leverage ceiling 50) live in config, registry
+  still `max_leverage` 5. The pending SAFE BOX/Kraken texts for P4 (choose_leverage bound, G9g,
+  "CROSSED never chosen", Kraken R7 wallet/margin) wait for those designs' adoption.
 - Automatic takeover (the laptop starts by itself when the cloud stops): DESIGNED, NOT BUILT. Spec
   `.cache/agent-sdk/TAKEOVER-SPEC.md`; a partial, unreviewed `.cache/agent-sdk/takeover.py` exists
   from a stopped run: do not install it; build it from the spec, with review, first.
-- Kraken hardening round 2: DONE (plan revised). SAFE BOX round 2: stopped for the credit before its
-  reviser; see the work board. The cloud session stopped all background work at 17:25 UTC to keep
-  a few dollars for talking.
+- The laptop's background sync runs (it pushed and deployed during this session).
 
 ## Runs that were cut off by the limit on 2026-10-16 (do NOT resume blindly)
 
@@ -60,7 +64,7 @@ also answers U-KR-4 and half of U-KR-1).
 |---|---|---|
 | three-way sync, handoff docs, merge check | cloud `cloud-funny-noether` | DONE (laptop enrolled as `win-naji`) |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
-| Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` | CLAIMED 2026-10-17 night: `_wf/planimpl.js` with R5 (lines 715-784), R6 (785-848), R7 (849-889) of `.cache/p4-design/PLAN.md`, and the chunk A review briefs of `_wf/p4impl.js` |
+| Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | - | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 and the reviews FREE (win-naji stopped at the permission check): `_wf/planimpl.js` with R5 (lines 715-784), R6 (785-848), R7 (849-889) of `.cache/p4-design/PLAN.md`, and the chunk A review briefs of `_wf/p4impl.js` |
 | MV lane (MV2...MV16) | - | NEXT, free: a worktree from `main`, merge `sync-wip/win-naji/lane-newfiles` (the partial MV2 of 2026-10-16; 6 of its 18 files also changed on `main`: config keys, registry, defaults export, GLOSSARY, two config tests), finish MV2, then MV3..MV16 per `.cache/mv-design/PLAN.md` |
 | RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji` | REVIEW DONE, CODE REBUILT, DEPLOY APPROVED BY THE USER 2026-10-18 (readme-answers "Kraken scripts deploy approved"): laptop, after the R6 commit: compare first, then the proposal's groups into the manifest one per commit. The RC-KR2 review passed its build-time spec (38 of 38 mutants killed), but RC-KR2..4 did not meet the revised Kraken plan, so all three were rebuilt offline on 2026-10-17: venues.py 138 tests green in Linux, 77 of 77 mutants killed; tape_recorder.py + xv_tops.py + start-recorder.sh 184 tests green on Windows and Linux, 214 of 217 mutants killed (2 retired, 1 argued equivalent); each script has `--selftest` (14 checks, offline). Artifacts `.cache/kr-design/harden-scripts/RC-KR{2,3,4}/` (`rev/`, `results-rev.json`); deploy proposal `.cache/kr-design/harden-scripts/deploy-proposal.json` (update its `after` fields to the `--selftest` argv). NOT in the manifest (auto-deploy). Before a deploy: copy the router's running `tape_recorder.py`/`start-recorder.sh` (their hashes match no local copy) read-only and compare; build `restart-venues.sh`/`restart-recorder.sh` (LA-KR6/7); the user's yes for the overwrite, the restarts and switching Kraken on (`venues.enabled`, about 365k public calls at 1 req/s) |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |

@@ -16,6 +16,7 @@ import sys
 import tempfile
 import time
 import unittest
+import urllib.parse
 from pathlib import Path
 from unittest import mock
 
@@ -329,8 +330,9 @@ class Paging(KrakenCase):
         start = ms(2026, 10, 1)
         self.net.force("/trade/PF_XBTUSD/1m", (200, {}, body({"candles": [], "more_candles": True})))
         lines = self.dataset("klines_1m").fetch(venues.Ctx(), "PF_XBTUSD", start, start + 3000 * MIN)
-        froms = [int(p["from"]) * 1000 for _, p, _ in self.net.kraken.calls]
-        self.assertEqual(froms[:2], [start, start + 2000 * MIN])
+        urls = [url for _, url in self.net.calls if "/trade/PF_XBTUSD/1m" in url]  # the forced answer never reaches the fake
+        froms = [int(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["from"][0]) * 1000 for url in urls]
+        self.assertEqual(froms, [start, start + 2000 * MIN])
         self.assertEqual([int(line.split(",")[0]) for line in lines], list(range(start + 2000 * MIN, start + 3000 * MIN, MIN)))
 
     def test_an_empty_window_with_more_steps_since_forward(self):

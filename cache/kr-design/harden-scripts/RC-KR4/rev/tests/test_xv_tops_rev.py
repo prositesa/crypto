@@ -325,6 +325,22 @@ class HeapBookTests(unittest.TestCase):
             book.apply("buy", 3000.0, 0.0)
         self.assertEqual(book.best_bid, 2999.0)
 
+    def test_a_heap_bloated_by_deep_removals_is_rebuilt_and_keeps_the_new_level(self):
+        book = xv.KrakenBook({"bids": [{"price": float(p), "qty": 1.0} for p in range(1, 101)],
+                              "asks": [{"price": float(p), "qty": 1.0} for p in range(201, 301)], "seq": 1}, 0)
+        for p in range(1, 91):  # 90 levels removed deep in the book: 90 stale heap entries per side
+            book.apply("buy", float(p), 0.0)
+            book.apply("sell", float(p + 210), 0.0)
+        book.apply("buy", 50.5, 7.0)  # a new deep level: the heap (100 > 2 x 11 + 64) is rebuilt with it
+        book.apply("sell", 250.5, 7.0)
+        self.assertLessEqual(len(book.bid_heap), 2 * len(book.bids) + 64)
+        self.assertLessEqual(len(book.ask_heap), 2 * len(book.asks) + 64)
+        for p in range(100, 90, -1):  # every better level leaves: the new deep level becomes the best
+            book.apply("buy", float(p), 0.0)
+        for p in (201, 202, 203, 204, 205, 206, 207, 208, 209, 210):
+            book.apply("sell", float(p), 0.0)
+        self.assertEqual(book.top(), (50.5, 250.5, 7.0, 7.0))
+
     def test_a_level_removed_and_added_again(self):
         book = xv.KrakenBook({"bids": [{"price": 10.0, "qty": 1.0}, {"price": 9.0, "qty": 1.0}],
                               "asks": [{"price": 11.0, "qty": 1.0}], "seq": 1}, 0)
@@ -352,7 +368,10 @@ class LagTests(unittest.TestCase):
     def test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency(self):
         files = FakeFiles()
         sink = xv.Sink(files, top_every_ns=0)
-        ticks = iter([0.0] + [x for i in range(1, 2001) for x in (i * 0.010 - 0.010 + 0.0, i * 0.010 + (0.090 if i == 7 else 0.002))])
+        def late(i):  # how late the sleeper of tick i woke: one 150 ms, twenty 90 ms in the first window, else 2 ms
+            return 0.150 if i == 7 else 0.090 if i % 50 == 0 and i <= 1000 else 0.002
+
+        ticks = iter([0.0] + [x for i in range(1, 2101) for x in (i * 0.010 - 0.010, i * 0.010 + late(i))])
         clock_now = [0.0]
 
         def clock():
@@ -371,7 +390,7 @@ class LagTests(unittest.TestCase):
 
             async def fake_sleep(seconds):
                 xv.LAG_FRAMES["binance"] += 3
-                if len([r for r in files.lines if "lag" in r]) >= 1:
+                if len([r for r in files.lines if "lag" in r]) >= 2:
                     stop.set()
 
             with mock.patch.object(xv.asyncio, "sleep", fake_sleep), mock.patch.object(xv, "cpu_seconds", lambda: next(cpu)), \
@@ -380,16 +399,19 @@ class LagTests(unittest.TestCase):
 
         asyncio.run(scenario())
         lag = [r for r in files.lines if "lag" in r]
-        self.assertEqual(len(lag), 1)
+        self.assertEqual(len(lag), 2)
         row = lag[0]
         self.assertEqual(set(row), {"lag", "loop_p99_ms", "loop_max_ms", "frames", "cpu_s", "symbols", "rt_ns"})
         self.assertEqual(row["lag"], "binance")
-        self.assertEqual(row["loop_max_ms"], 90.0)
-        self.assertEqual(row["loop_p99_ms"], 2.0)
+        self.assertEqual(row["loop_max_ms"], 150.0)
+        self.assertEqual(row["loop_p99_ms"], 90.0)  # 1,000 wake-ups: 979 at 2 ms, 20 at 90 ms, one at 150 ms
         self.assertEqual(row["frames"], 3000)
         self.assertEqual(row["cpu_s"], 2.5)
         self.assertEqual(row["symbols"], {"BTCUSDT": {"p50": 10.0, "p99": 40.0}})
         self.assertEqual(row["rt_ns"], rt)
+        second = lag[1]  # the next 10 s: its own frames, CPU and loop numbers; no latency sample in it
+        self.assertEqual((second["frames"], second["cpu_s"], second["loop_p99_ms"], second["loop_max_ms"], second["symbols"]),
+                         (3027, 0.5, 2.0, 2.0, {}))
         self.assertEqual(sink.latency, {})  # taken for the next window
 
     def test_cpu_seconds_reads_proc_self_stat(self):
@@ -423,6 +445,36 @@ class SilentTests(unittest.TestCase):
                                 "why": "silent", "rt_ns": T0 + 1_200_000 * MS}])
         sink.top("okx", "BTC-USDT-SWAP", top("1", "2"), 1, T0 + 1_300_000 * MS)  # unchanged, but after a gap: written
         self.assertEqual(files.lines[-1]["bid"], "1")
+
+    def test_index_rows_alone_do_not_make_a_venue_alive(self):
+        files = FakeFiles()
+        sink = xv.Sink(files)
+        sink.index("kraken", "PF_USDTUSD", "0.9986", 1, T0)  # the ticker lives, the books are dead
+        with self.assertLogs("xv", "ERROR"):
+            xv.report(sink, "kraken", 600.0, T0 // MS, T0 + 600_000 * MS)
+        self.assertEqual([r.get("why") for r in files.lines if "gap" in r], ["silent"])
+
+    def test_maintenance_gzips_summarises_and_reports(self):
+        calls = []
+
+        def fake_maintain(*args):
+            calls.append(args)
+
+        async def one_round(stop, seconds):
+            stop.set()
+
+        async def scenario():
+            files = types.SimpleNamespace(day="2026-10-17", folder=Path("f"))
+            guard = types.SimpleNamespace(allow=lambda force=False: True, paused=False)
+            sink = xv.Sink(FakeFiles(), guard=guard)
+            with mock.patch.object(xv, "maintain", fake_maintain), mock.patch.object(xv, "wait_stop", one_round), \
+                    mock.patch.object(xv, "REPORT_EVERY_S", 0.0), mock.patch.object(xv, "report") as report:
+                await asyncio.wait_for(xv.maintenance(files, sink, "okx", asyncio.Event()), 10)
+            return sink, guard, report
+
+        sink, guard, report = asyncio.run(scenario())
+        self.assertEqual(calls, [(Path("f"), "2026-10-17", xv.summary_folder("okx"), guard)])
+        self.assertEqual(report.call_args.args[:2], (sink, "okx"))
 
     def test_no_silent_row_while_the_reserve_guard_pauses(self):
         files = FakeFiles()
@@ -655,6 +707,19 @@ class SelftestTests(unittest.TestCase):
             code, lines = self.run_selftest()
         self.assertEqual(code, 0, "\n".join(lines))
         self.assertEqual(xv.ROOT, root)
+
+    def test_the_network_is_closed_while_the_checks_run(self):
+        seen = []
+        real = xv.report
+
+        def spy(*args):  # called by one of the checks: what urlopen and websockets.connect are at that moment
+            seen.append((xv.urllib.request.urlopen.__name__, xv.websockets.connect.__name__))
+            return real(*args)
+
+        with mock.patch.object(xv, "report", spy):
+            code, lines = self.run_selftest()
+        self.assertEqual(code, 0, "\n".join(lines))
+        self.assertEqual(seen, [("refused_urlopen", "refused_connect")])
 
     def test_as_a_process(self):
         code = ("import runpy, sys; sys.path.insert(0, sys.argv[1]); import websockets; websockets.__version__ = '17.2'; "

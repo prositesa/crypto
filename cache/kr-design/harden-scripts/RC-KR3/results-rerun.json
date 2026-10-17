@@ -1,0 +1,36 @@
+[
+ {
+  "mutant": "N32 a boolean time counts as a trade time",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_boolean_or_missing_time_is_no_trade_time"
+  ],
+  "seconds": 32.0
+ },
+ {
+  "mutant": "N41 instants already past are scheduled",
+  "status": "SURVIVED",
+  "summary": "OK",
+  "failing": [],
+  "seconds": 32.0
+ },
+ {
+  "mutant": "N46 stale instants are not forgotten",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_late_poll_skips_the_instants_it_overslept"
+  ],
+  "seconds": 31.9
+ },
+ {
+  "mutant": "N51 the selftest leaves the network open",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_selftest_closes_the_network_while_its_checks_run"
+  ],
+  "seconds": 31.9
+ }
+]

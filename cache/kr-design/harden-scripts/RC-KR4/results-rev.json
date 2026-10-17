@@ -571,17 +571,23 @@
  },
  {
   "mutant": "N17 a bid heap rebuild loses the new price",
-  "status": "SURVIVED",
-  "summary": "OK (skipped=9)",
-  "failing": [],
-  "seconds": 6.4
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_heap_bloated_by_deep_removals_is_rebuilt_and_keeps_the_new_level"
+  ],
+  "seconds": 4.3,
+  "note": "survived the first run; run again after the killing test was added"
  },
  {
   "mutant": "N18 the bid heap is never rebuilt (it grows)",
-  "status": "SURVIVED",
-  "summary": "OK (skipped=9)",
-  "failing": [],
-  "seconds": 6.7
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_heap_bloated_by_deep_removals_is_rebuilt_and_keeps_the_new_level"
+  ],
+  "seconds": 4.5,
+  "note": "survived the first run; run again after the killing test was added"
  },
  {
   "mutant": "N19 a stale best ask is never popped",
@@ -638,17 +644,23 @@
  },
  {
   "mutant": "N24 loop_p99 is the median",
-  "status": "SURVIVED",
-  "summary": "OK (skipped=9)",
-  "failing": [],
-  "seconds": 6.3
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency"
+  ],
+  "seconds": 4.5,
+  "note": "survived the first run; run again after the killing test was added"
  },
  {
   "mutant": "N25 the frame count is not reset per row",
-  "status": "SURVIVED",
-  "summary": "OK (skipped=9)",
-  "failing": [],
-  "seconds": 7.3
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency"
+  ],
+  "seconds": 4.5,
+  "note": "survived the first run; run again after the killing test was added"
  },
  {
   "mutant": "N26 cpu_s is the process total, not the window",
@@ -761,10 +773,13 @@
  },
  {
   "mutant": "N37 index rows count as top rows",
-  "status": "SURVIVED",
-  "summary": "OK (skipped=9)",
-  "failing": [],
-  "seconds": 6.7
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_index_rows_alone_do_not_make_a_venue_alive"
+  ],
+  "seconds": 4.1,
+  "note": "survived the first run; run again after the killing test was added"
  },
  {
   "mutant": "N38 the sink ignores the guard",
@@ -1005,10 +1020,13 @@
  },
  {
   "mutant": "N60 maintenance passes no summary folder",
-  "status": "SURVIVED",
-  "summary": "OK (skipped=9)",
-  "failing": [],
-  "seconds": 6.6
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_maintenance_gzips_summarises_and_reports"
+  ],
+  "seconds": 4.2,
+  "note": "survived the first run; run again after the killing test was added"
  },
  {
   "mutant": "N61 a paused guard still writes summaries",
@@ -1039,10 +1057,13 @@
  },
  {
   "mutant": "N64 the selftest leaves the network open",
-  "status": "SURVIVED",
-  "summary": "OK (skipped=9)",
-  "failing": [],
-  "seconds": 6.0
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_the_network_is_closed_while_the_checks_run"
+  ],
+  "seconds": 4.5,
+  "note": "survived the first run; run again after the killing test was added"
  },
  {
   "mutant": "N65 the selftest says PASS on a failure",

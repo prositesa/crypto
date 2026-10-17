@@ -57,7 +57,7 @@ TABLE = [
     ("A2", "bisection returns the infeasible end",
      "return _EXACT.multiply(Decimal(math.floor(low / step)), candidate.step)",
      "return _EXACT.multiply(Decimal(math.floor(high / step)), candidate.step)",
-     [U + "test_cv02_the_bisection_is_maximal_within_one_step", P + "test_cv02_the_cvar_bisection_is_maximal_within_one_step"]),
+     [U + "test_cv02_the_answer_is_the_feasible_end_floored_to_the_step", U + "test_cv02_the_bisection_is_maximal_within_one_step"]),
     ("A3", "missing rho across groups 0.5 lowered to 0.4",
      "MISSING_RHO_ACROSS_GROUPS: Final = Decimal(\"0.5\")", "MISSING_RHO_ACROSS_GROUPS: Final = Decimal(\"0.4\")",
      [U + "test_cr05_a_missing_rho_is_one_within_a_group_and_a_half_across"]),

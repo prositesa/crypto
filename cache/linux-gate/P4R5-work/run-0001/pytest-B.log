@@ -1,0 +1,12 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_stats.py tests/unit/risk/test_risk_math_properties.py tests/integration/risk tests/architecture/test_risk_static.py
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 58%]
+........................................................................ [ 78%]
+........................................................................ [ 97%]
+.........                                                                [100%]
+369 passed in 6.02s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-17T20:21:33.690847+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 100916, "steps": {"snapshot": {"exit": 0, "seconds": 12.5, "tail": "{\"files\": 827, \"directories\": 105, \"skipped\": 0}", "files": 827, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 7.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 369}, "deselected": 0, "failures": [], "skips": {}}}}}

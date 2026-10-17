@@ -1170,7 +1170,7 @@ class MainWiringTests(Case):
         self.assertEqual(len({id(args[1]) for args in polls.values()}), 1)  # one KrakenRest: one spacing, one pause
         self.assertIsInstance(polls["poll_kraken_tickers"][1], tr.KrakenRest)
         self.assertEqual([args[1] for n, args, _ in started if n == "poll_funding"], ["bn", "by", "ok"])
-        self.assertEqual((self.root / ".lock").read_text(), str(os.getpid()))
+        self.assertEqual((self.root / ".lock").read_text(), f"{os.getpid()}\n")
 
 
 if __name__ == "__main__":

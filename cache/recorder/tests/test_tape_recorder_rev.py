@@ -713,5 +713,66 @@ class MainWiringRevTests(Case):
         self.assertEqual(closed, [14])
 
 
+class FakeFcntl:
+    """flock per path: a second LOCK_NB flock on a path already held raises BlockingIOError, as the kernel does."""
+
+    LOCK_EX, LOCK_NB = 2, 4
+
+    def __init__(self):
+        self.held = set()
+
+    def flock(self, handle, flags):
+        if not flags & self.LOCK_NB:
+            raise AssertionError("a flock without LOCK_NB would wait for the holder instead of exiting")
+        path = os.path.abspath(handle.name)
+        if path in self.held:
+            raise BlockingIOError("held")
+        self.held.add(path)
+
+
+class LockTests(Case):
+    """The lock is opened for append and only the holder, after its flock, truncates it and writes "<pid>\\n": a refused
+    second start leaves the running recorder's pid line alone (restart-recorder.sh reads it)."""
+
+    def test_a_refused_second_start_keeps_the_holders_pid_line(self):
+        with mock.patch.object(tr, "fcntl", FakeFcntl()):
+            first = tr.take_lock(self.root / ".lock")
+            self.addCleanup(first.close)
+            self.assertEqual((self.root / ".lock").read_text(), f"{os.getpid()}\n")
+            self.assertIsNone(tr.take_lock(self.root / ".lock"))
+        self.assertEqual((self.root / ".lock").read_text(), f"{os.getpid()}\n")
+
+    def test_the_holder_replaces_an_old_pid_line(self):
+        (self.root / ".lock").write_text("99999999\nleft over\n")
+        with mock.patch.object(tr, "fcntl", FakeFcntl()):
+            handle = tr.take_lock(self.root / ".lock")
+        handle.close()
+        self.assertEqual((self.root / ".lock").read_text(), f"{os.getpid()}\n")
+
+    def test_main_refused_keeps_the_holders_pid_line_and_starts_nothing(self):
+        fake = FakeFcntl()
+        with mock.patch.object(tr, "fcntl", fake):
+            first = tr.take_lock(self.root / ".lock")
+            self.addCleanup(first.close)
+            (self.root / ".lock").write_text("4242\n")  # the running recorder's line, as restart-recorder.sh reads it
+            with mock.patch.object(tr, "setup_logging", lambda: None), \
+                    mock.patch.object(tr, "record_stream", side_effect=AssertionError("must not start")), \
+                    self.assertLogs("tape", "ERROR") as logs:
+                asyncio.run(tr.main())
+        self.assertIn("another recorder holds", logs.output[0])
+        self.assertEqual((self.root / ".lock").read_text(), "4242\n")
+
+    @unittest.skipUnless(os.name == "posix" and hasattr(tr.fcntl, "flock"), "a real flock needs Linux")
+    def test_a_refused_second_start_keeps_the_pid_line_with_the_real_flock(self):
+        first = tr.take_lock(self.root / ".lock")
+        self.assertIsNotNone(first)
+        self.assertIsNone(tr.take_lock(self.root / ".lock"))  # a second open file description is refused
+        self.assertEqual((self.root / ".lock").read_text(), f"{os.getpid()}\n")
+        first.close()
+        again = tr.take_lock(self.root / ".lock")
+        self.assertIsNotNone(again)
+        again.close()
+
+
 if __name__ == "__main__":
     unittest.main()

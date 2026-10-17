@@ -19,7 +19,7 @@ DATA = Path("/data")
 FAKE_RECORDER = """
 import fcntl, os, sys, time
 os.makedirs("/data/tape", exist_ok=True)
-lock = open("/data/tape/.lock", "w")
+lock = open("/data/tape/.lock", "a")
 try:
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
 except BlockingIOError:

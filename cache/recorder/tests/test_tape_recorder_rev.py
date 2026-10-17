@@ -402,6 +402,13 @@ class KrakenReadyAndSnapshotGapTests(Case):
         self.assertEqual(kraken.last_trade["PF_XBTUSD"], t + 20_000)
         self.assertEqual(kraken.last_trade["PF_ETHUSD"], t + 25_000)
 
+    def test_a_boolean_or_missing_time_is_no_trade_time(self):
+        kraken = tr.KrakenTrades()
+        kraken.observe({"feed": "trade", "product_id": "PF_XBTUSD", "time": True}, 10)
+        kraken.observe({"feed": "trade_snapshot", "product_id": "PF_ETHUSD", "trades": [{"time": False}]}, 10)
+        self.assertEqual(kraken.last_trade, {})
+        self.assertEqual((tr.trade_time({"time": 5}), tr.trade_time({"time": True}), tr.trade_time("x")), (5, None, None))
+
     def test_snapshot_gap_rows_unit(self):
         kraken = tr.KrakenTrades()
         self.assertIsNone(kraken.observe(snapshot("PF_XBTUSD", 100, 50), 10))
@@ -517,6 +524,14 @@ class FundingScheduleTests(unittest.TestCase):
             (600, [], True),
         ])
 
+    def test_a_late_poll_skips_the_instants_it_overslept(self):
+        schedule = tr.FundingSchedule()
+        schedule.learn({self.T}, self.T - 1_000_000)
+        # the poll was held up (a rate-limit pause) until T + 60 s: T - 300, T - 120 and T + 30 are gone, not taken late
+        slot, tags, grid = schedule.next_slot(self.T + 60_000)
+        self.assertEqual((slot - self.T, tags, grid), (120_000, [[self.T, 120]], False))
+        self.assertEqual(sorted(schedule.extras), [])
+
     def test_instants_already_past_are_not_scheduled_and_a_t_seen_twice_counts_once(self):
         schedule = tr.FundingSchedule()
         now = self.T - 60_000  # one minute before T: T - 300 and T - 120 are past
@@ -612,6 +627,19 @@ class CliTests(unittest.TestCase):
                 mock.patch.object(tr, "setup_logging", no), mock.patch("builtins.print"):
             self.assertEqual(tr.selftest(), 0)
         self.assertEqual(tr.ROOT, root_before)
+
+    def test_selftest_closes_the_network_while_its_checks_run(self):
+        seen = []
+        real = tr.live_perpetuals
+
+        def spy(instruments):  # called by one of the checks: what urlopen and websockets.connect are at that moment
+            seen.append((tr.urllib.request.urlopen.__name__, tr.websockets.connect.__name__))
+            return real(instruments)
+
+        with mock.patch.object(tr.websockets, "__version__", "17.2", create=True), \
+                mock.patch.object(tr, "live_perpetuals", spy), mock.patch("builtins.print"):
+            self.assertEqual(tr.selftest(), 0)
+        self.assertEqual(seen, [("refused_urlopen", "refused_connect")])
 
     def test_cli_arguments(self):
         with mock.patch.object(tr, "selftest", return_value=0) as selftest:

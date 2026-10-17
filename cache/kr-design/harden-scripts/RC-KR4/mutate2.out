@@ -66,3 +66,50 @@ SURVIVED                       N25 the frame count is not reset per row  []
 KILLED                         N26 cpu_s is the process total, not the window  ['test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency']
 KILLED                         N27 latency with the wrong sign  ['test_as_a_process', 'test_no_network_no_lock_nothing_under_the_root']
 KILLED                         N28 the percentile one rank high  ['test_percentiles', 'test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency']
+KILLED                         N29 lag rows are never written  ['test_as_a_process', 'test_no_network_no_lock_nothing_under_the_root']
+KILLED                         N30 cpu from the wrong /proc fields  ['test_cpu_seconds_reads_proc_self_stat']
+KILLED                         N31 latency samples are not taken per window  ['test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency']
+KILLED                         N32 the lag row loses the loop max  ['test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency']
+KILLED                         N33 no silent check  ['test_a_venue_with_zero_top_rows_in_ten_minutes_gets_an_error_and_a_silent_gap_row', 'test_as_a_process']
+KILLED                         N34 silent rows while the reserve guard pauses  ['test_no_silent_row_while_the_reserve_guard_pauses']
+KILLED                         N35 the top-row count is not reset per window  ['test_a_venue_with_zero_top_rows_in_ten_minutes_gets_an_error_and_a_silent_gap_row']
+KILLED                         N36 a silent gap does not force the next top  ['test_a_venue_with_zero_top_rows_in_ten_minutes_gets_an_error_and_a_silent_gap_row']
+SURVIVED                       N37 index rows count as top rows  []
+KILLED                         N38 the sink ignores the guard  ['test_as_a_process', 'test_no_network_no_lock_nothing_under_the_root']
+KILLED                         N39 the pause gap is called a reconnect  ['test_as_a_process', 'test_no_network_no_lock_nothing_under_the_root']
+KILLED                         N40 merged rows are written while paused  ['test_merged_rows_are_dropped_not_written_while_paused']
+KILLED                         N41 lag rows ignore the guard  ['test_tops_pause_and_the_gap_row_why_disk_reserve_then_a_forced_top']
+KILLED                         N42 no statvfs before a new day file  ['test_the_day_file_reads_statvfs_before_it_opens_a_new_day']
+KILLED                         N43 pause below the reserve + 10 GB  ['test_as_a_process', 'test_no_network_no_lock_nothing_under_the_root']
+KILLED                         N44 no hysteresis  ['test_as_a_process', 'test_no_network_no_lock_nothing_under_the_root']
+KILLED                         N45 a 5 % reserve  ['test_as_a_process', 'test_no_network_no_lock_nothing_under_the_root']
+KILLED                         N46 the pause time is not kept (the gap starts at 0)  ['test_tops_pause_and_the_gap_row_why_disk_reserve_then_a_forced_top']
+KILLED                         N47 a 90-day prune comes back  ['test_as_a_process', 'test_never_deletes_by_age']
+KILLED                         N48 the governor warning never logged  ['test_once_a_minute_and_the_hourly_error_and_the_governor_line']
+KILLED                         N49 a paused guard is never left  ['test_as_a_process', 'test_no_network_no_lock_nothing_under_the_root']
+KILLED                         N50 statvfs on every row  ['test_once_a_minute_and_the_hourly_error_and_the_governor_line']
+KILLED                         N51 the current day is summarised  ['test_one_row_per_second_and_symbol_with_last_extremes_count_and_age_plus_the_gap_rows']
+KILLED                         N52 max_bid keeps the lowest bid  ['test_as_a_process', 'test_no_network_no_lock_nothing_under_the_root']
+KILLED                         N53 min_ask keeps the highest ask  ['test_as_a_process', 'test_no_network_no_lock_nothing_under_the_root']
+KILLED                         N54 the age always from the receive time  ['test_one_row_per_second_and_symbol_with_last_extremes_count_and_age_plus_the_gap_rows']
+KILLED                         N55 gap rows left out of the summary  ['test_as_a_process', 'test_no_network_no_lock_nothing_under_the_root']
+KILLED                         N56 the summary read-back is not compared  ['test_a_summary_that_reads_back_different_is_not_kept']
+KILLED                         N57 a summary is written again over an existing one  ['test_one_row_per_second_and_symbol_with_last_extremes_count_and_age_plus_the_gap_rows']
+KILLED                         N58 the summary keeps the first row of a second, not the last  ['test_as_a_process', 'test_no_network_no_lock_nothing_under_the_root']
+KILLED                         N59 maintain never summarises  ['test_a_paused_guard_writes_no_summary_and_maintain_summarises_after_the_gzip', 'test_as_a_process']
+SURVIVED                       N60 maintenance passes no summary folder  []
+KILLED                         N61 a paused guard still writes summaries  ['test_a_paused_guard_writes_no_summary_and_maintain_summarises_after_the_gzip']
+KILLED                         N62 the selftest accepts any websockets version  ['test_another_websockets_version_fails']
+KILLED                         N63 the selftest does not restore the tape root  ['test_no_network_no_lock_nothing_under_the_root']
+SURVIVED                       N64 the selftest leaves the network open  []
+KILLED                         N65 the selftest says PASS on a failure  ['test_another_websockets_version_fails']
+
+104 mutants run, 97 killed, 7 survived
+  survivor: N17 a bid heap rebuild loses the new price
+  survivor: N18 the bid heap is never rebuilt (it grows)
+  survivor: N24 loop_p99 is the median
+  survivor: N25 the frame count is not reset per row
+  survivor: N37 index rows count as top rows
+  survivor: N60 maintenance passes no summary folder
+  survivor: N64 the selftest leaves the network open
+  not run: M09 the prune keeps one day less: RETIRED: the revised plan removes the 90-day prune (readme :169); N47 re-adds a prune

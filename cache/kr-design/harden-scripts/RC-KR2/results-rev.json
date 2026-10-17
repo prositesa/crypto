@@ -1,0 +1,774 @@
+[
+ {
+  "mutant": "M01 Kraken stops after the THIRD refusal",
+  "status": "killed",
+  "summary": "FAILED (failures=11)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_a_429_with_a_1015_page_is_a_strike_with_no_backoff_retry.test_a_429_with_a_1015_page_is_a_strike_with_no_backoff_retry",
+   "tests.test_kraken.Governance.test_constants.test_constants",
+   "tests.test_kraken.Strikes.test_every_kind_of_refusal_is_a_strike.test_every_kind_of_refusal_is_a_strike",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root",
+   "tests.test_kraken.Strikes.test_two_refusals_during_the_data_walk_stop_without_flooding.test_two_refusals_during_the_data_walk_stop_without_flooding"
+  ]
+ },
+ {
+  "mutant": "M02 HTTP 403 is not a strike",
+  "status": "killed",
+  "summary": "FAILED (failures=4, errors=2)",
+  "failing": [
+   "tests.test_kraken.RpsCap.test_a_refusal_in_the_first_universe_step_survives_the_first_plan.test_a_refusal_in_the_first_universe_step_survives_the_first_plan",
+   "tests.test_kraken.Strikes.test_every_kind_of_refusal_is_a_strike.test_every_kind_of_refusal_is_a_strike",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root",
+   "tests.test_kraken.Strikes.test_two_refusals_during_the_data_walk_stop_without_flooding.test_two_refusals_during_the_data_walk_stop_without_flooding"
+  ]
+ },
+ {
+  "mutant": "M03 Cloudflare 1015 page is not a strike",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_every_kind_of_refusal_is_a_strike.test_every_kind_of_refusal_is_a_strike"
+  ]
+ },
+ {
+  "mutant": "M04 apiLimitExceeded is not a strike",
+  "status": "killed",
+  "summary": "FAILED (errors=2)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_every_kind_of_refusal_is_a_strike.test_every_kind_of_refusal_is_a_strike"
+  ]
+ },
+ {
+  "mutant": "M05 the first refusal does not pause Kraken",
+  "status": "killed",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_a_429_with_a_1015_page_is_a_strike_with_no_backoff_retry.test_a_429_with_a_1015_page_is_a_strike_with_no_backoff_retry",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.Strikes.test_one_refusal_pauses_kraken_ten_minutes_then_it_goes_on.test_one_refusal_pauses_kraken_ten_minutes_then_it_goes_on",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "M06 a good Kraken answer does not reset the strikes",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_a_good_answer_between_refusals_resets_the_strikes.test_a_good_answer_between_refusals_resets_the_strikes"
+  ]
+ },
+ {
+  "mutant": "M07 analytics seconds written as if they were ms",
+  "status": "killed",
+  "summary": "FAILED (failures=19, errors=4)",
+  "failing": [
+   "tests.test_kraken.Shapes.test_a_bad_unit_fails_alone_and_the_next_run_completes_it.test_a_bad_unit_fails_alone_and_the_next_run_completes_it",
+   "tests.test_kraken.RpsCap.test_a_clean_run_writes_no_cap.test_a_clean_run_writes_no_cap",
+   "tests.test_kraken.SyncBudget.test_a_fetch_has_no_budget.test_a_fetch_has_no_budget",
+   "tests.test_kraken.RpsCap.test_a_refusal_in_the_first_universe_step_survives_the_first_plan.test_a_refusal_in_the_first_universe_step_survives_the_first_plan",
+   "tests.test_kraken.RpsCap.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day",
+   "tests.test_kraken.SyncBudget.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest",
+   "tests.test_kraken.Reserve.test_after_the_pause_the_next_run_completes.test_after_the_pause_the_next_run_completes",
+   "tests.test_kraken.Paging.test_an_empty_window_with_more_steps_since_forward.test_an_empty_window_with_more_steps_since_forward"
+  ]
+ },
+ {
+  "mutant": "M08 analytics calls without `to`",
+  "status": "killed",
+  "summary": "FAILED (errors=1)",
+  "failing": [
+   "tests.test_kraken.Paging.test_analytics_pages_of_2000_buckets.test_analytics_pages_of_2000_buckets"
+  ]
+ },
+ {
+  "mutant": "M09 an empty analytics window steps one interval",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Paging.test_an_empty_window_with_more_steps_since_forward.test_an_empty_window_with_more_steps_since_forward",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "M10 an empty candle page with more_candles ends the walk",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Paging.test_an_empty_candle_page_with_more_steps_from_forward.test_an_empty_candle_page_with_more_steps_from_forward"
+  ]
+ },
+ {
+  "mutant": "M11 the delisted cut is the last funding row (no + 1 h)",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut",
+   "tests.test_kraken.Universe.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state"
+  ]
+ },
+ {
+  "mutant": "M12 the cut probe ignores funding",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut",
+   "tests.test_kraken.Universe.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state"
+  ]
+ },
+ {
+  "mutant": "M13 delisted files are not cut",
+  "status": "killed",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Fetch.test_sync_next_day_fetches_only_the_new_day.test_sync_next_day_fetches_only_the_new_day"
+  ]
+ },
+ {
+  "mutant": "M14 delisted symbols first",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Fetch.test_live_symbols_first_then_delisted_ones.test_live_symbols_first_then_delisted_ones"
+  ]
+ },
+ {
+  "mutant": "M15 the top set is not sticky",
+  "status": "killed",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "tests.test_kraken.Universe.test_a_failed_ticker_read_keeps_the_top_set_only_when_one_exists.test_a_failed_ticker_read_keeps_the_top_set_only_when_one_exists",
+   "tests.test_kraken.Universe.test_the_top_set_is_sticky_and_grows.test_the_top_set_is_sticky_and_grows"
+  ]
+ },
+ {
+  "mutant": "M16 top 30 instead of top 40",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Pins.test_top_40.test_top_40"
+  ]
+ },
+ {
+  "mutant": "M17 funding_1h runs last in a stage",
+  "status": "killed",
+  "summary": "FAILED (failures=5, errors=8)",
+  "failing": [
+   "tests.test_kraken.Shapes.test_an_invalid_symbol_for_funding_is_nodata.test_an_invalid_symbol_for_funding_is_nodata",
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut",
+   "tests.test_kraken.Fetch.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Order.test_funding_is_read_first_in_each_stage.test_funding_is_read_first_in_each_stage",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.Fetch.test_new_month_is_sealed_from_daily_files.test_new_month_is_sealed_from_daily_files"
+  ]
+ },
+ {
+  "mutant": "M18 no funding cache (a call per file)",
+  "status": "killed",
+  "summary": "FAILED (failures=5)",
+  "failing": [
+   "tests.test_kraken.Shapes.test_an_invalid_symbol_for_funding_is_nodata.test_an_invalid_symbol_for_funding_is_nodata",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root",
+   "tests.test_kraken.Strikes.test_two_refusals_during_the_data_walk_stop_without_flooding.test_two_refusals_during_the_data_walk_stop_without_flooding"
+  ]
+ },
+ {
+  "mutant": "M19 an invalid symbol for funding is a failure, not NoData",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Shapes.test_an_invalid_symbol_for_funding_is_nodata.test_an_invalid_symbol_for_funding_is_nodata"
+  ]
+ },
+ {
+  "mutant": "M20 funding numbers re-serialised (0E-18 lost)",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "M21 the crypto allow-list loses Community",
+  "status": "killed",
+  "summary": "FAILED (failures=4, errors=2)",
+  "failing": [
+   "tests.test_kraken.Governance.test_constants.test_constants",
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Fetch.test_sync_next_day_fetches_only_the_new_day.test_sync_next_day_fetches_only_the_new_day",
+   "tests.test_kraken.Universe.test_the_top_set_is_sticky_and_grows.test_the_top_set_is_sticky_and_grows"
+  ]
+ },
+ {
+  "mutant": "M22 klines for non-crypto PF_ too",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Plan.test_start_days_of_an_old_symbol.test_start_days_of_an_old_symbol"
+  ]
+ },
+ {
+  "mutant": "M23 liqvol_1m from the listing for every crypto PF_",
+  "status": "killed",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Plan.test_start_days_of_an_old_symbol.test_start_days_of_an_old_symbol"
+  ]
+ },
+ {
+  "mutant": "M24 open interest from the listing (not 2023-03-07)",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Plan.test_start_days_of_an_old_symbol.test_start_days_of_an_old_symbol"
+  ]
+ },
+ {
+  "mutant": "M25 the expired list is not read",
+  "status": "killed",
+  "summary": "FAILED (failures=7, errors=3)",
+  "failing": [
+   "tests.test_kraken.SyncBudget.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest",
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Order.test_funding_is_read_first_in_each_stage.test_funding_is_read_first_in_each_stage",
+   "tests.test_kraken.Universe.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state",
+   "tests.test_kraken.Fetch.test_live_symbols_first_then_delisted_ones.test_live_symbols_first_then_delisted_ones",
+   "tests.test_kraken.Fetch.test_sync_next_day_fetches_only_the_new_day.test_sync_next_day_fetches_only_the_new_day"
+  ]
+ },
+ {
+  "mutant": "M26 an expired row overrides a live one",
+  "status": "killed",
+  "summary": "FAILED (failures=6, errors=1)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Universe.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state",
+   "tests.test_kraken.Fetch.test_live_symbols_first_then_delisted_ones.test_live_symbols_first_then_delisted_ones",
+   "tests.test_kraken.Fetch.test_sync_next_day_fetches_only_the_new_day.test_sync_next_day_fetches_only_the_new_day",
+   "tests.test_kraken.Universe.test_the_top_set_is_sticky_and_grows.test_the_top_set_is_sticky_and_grows"
+  ]
+ },
+ {
+  "mutant": "M27 Bybit/OKX stop after the second 403 (Pacer default)",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_bybit.Answers.test_403_again_and_again_stops_bybit_after_three_bans.test_403_again_and_again_stops_bybit_after_three_bans"
+  ]
+ },
+ {
+  "mutant": "M28 the start script does not admit kraken",
+  "status": "killed",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "tests.test_kraken.StartScript.test_kraken_in_venues_enabled_is_fetched.test_kraken_in_venues_enabled_is_fetched",
+   "tests.test_kraken.StartScript.test_the_start_script_admits_kraken.test_the_start_script_admits_kraken"
+  ]
+ },
+ {
+  "mutant": "M29 Kraken pace 4 requests/s",
+  "status": "killed",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "tests.test_kraken.SyncBudget.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest",
+   "tests.test_kraken.Governance.test_constants.test_constants",
+   "tests.test_kraken.Governance.test_pace_comes_from_the_environment.test_pace_comes_from_the_environment",
+   "tests.test_kraken.Strikes.test_pace_is_one_request_a_second.test_pace_is_one_request_a_second"
+  ]
+ },
+ {
+  "mutant": "M30 no index for PF_USDCUSD",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Plan.test_start_days_of_an_old_symbol.test_start_days_of_an_old_symbol"
+  ]
+ },
+ {
+  "mutant": "M31 symbol stems up to 40 characters",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Governance.test_constants.test_constants"
+  ]
+ },
+ {
+  "mutant": "M32 funding planned from the listing (not 2025-10-15)",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Plan.test_start_days_of_an_old_symbol.test_start_days_of_an_old_symbol"
+  ]
+ },
+ {
+  "mutant": "M33 the first-sync day is not kept",
+  "status": "killed",
+  "summary": "FAILED (errors=4)",
+  "failing": [
+   "tests.test_kraken.RpsCap.test_a_refusal_in_the_first_universe_step_survives_the_first_plan.test_a_refusal_in_the_first_universe_step_survives_the_first_plan",
+   "tests.test_kraken.RpsCap.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day",
+   "tests.test_kraken.Universe.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state",
+   "tests.test_kraken.Fetch.test_sync_next_day_fetches_only_the_new_day.test_sync_next_day_fetches_only_the_new_day"
+  ]
+ },
+ {
+  "mutant": "M34 the 5xx answers are strikes too",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_5xx_timeouts_and_unreadable_answers_back_off_without_a_strike.test_5xx_timeouts_and_unreadable_answers_back_off_without_a_strike"
+  ]
+ },
+ {
+  "mutant": "M35 a gzip-labelled refusal that does not decompress is not a strike",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_every_kind_of_refusal_is_a_strike.test_every_kind_of_refusal_is_a_strike"
+  ]
+ },
+ {
+  "mutant": "M36 the candle walk does not follow more_candles",
+  "status": "killed",
+  "summary": "FAILED (failures=6)",
+  "failing": [
+   "tests.test_kraken.Paging.test_an_empty_candle_page_with_more_steps_from_forward.test_an_empty_candle_page_with_more_steps_from_forward",
+   "tests.test_kraken.Fetch.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.Paging.test_klines_follow_more_candles.test_klines_follow_more_candles",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "M37 the analytics walk does not follow more",
+  "status": "killed",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "tests.test_kraken.Paging.test_an_empty_window_with_more_steps_since_forward.test_an_empty_window_with_more_steps_since_forward",
+   "tests.test_kraken.Paging.test_analytics_pages_of_2000_buckets.test_analytics_pages_of_2000_buckets",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "M38 the Kraken run is dispatched to OKX",
+  "status": "killed",
+  "summary": "FAILED (failures=18, errors=9)",
+  "failing": [
+   "tests.test_kraken.Shapes.test_a_bad_unit_fails_alone_and_the_next_run_completes_it.test_a_bad_unit_fails_alone_and_the_next_run_completes_it",
+   "tests.test_kraken.Universe.test_a_failed_ticker_read_keeps_the_top_set_only_when_one_exists.test_a_failed_ticker_read_keeps_the_top_set_only_when_one_exists",
+   "tests.test_kraken.RpsCap.test_a_refusal_in_the_first_universe_step_survives_the_first_plan.test_a_refusal_in_the_first_universe_step_survives_the_first_plan",
+   "tests.test_kraken.RpsCap.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day",
+   "tests.test_kraken.SyncBudget.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest",
+   "tests.test_kraken.Reserve.test_after_the_pause_the_next_run_completes.test_after_the_pause_the_next_run_completes",
+   "tests.test_kraken.Shapes.test_an_invalid_symbol_for_funding_is_nodata.test_an_invalid_symbol_for_funding_is_nodata",
+   "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left"
+  ]
+ },
+ {
+  "mutant": "N01 default Kraken pace back to 2 requests/s",
+  "status": "killed",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "tests.test_kraken.SyncBudget.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest",
+   "tests.test_kraken.Governance.test_constants.test_constants",
+   "tests.test_kraken.Governance.test_pace_comes_from_the_environment.test_pace_comes_from_the_environment",
+   "tests.test_kraken.Strikes.test_pace_is_one_request_a_second.test_pace_is_one_request_a_second"
+  ]
+ },
+ {
+  "mutant": "N02 a refusal does not call the cap writer",
+  "status": "killed",
+  "summary": "FAILED (failures=3, errors=2)",
+  "failing": [
+   "tests.test_kraken.RpsCap.test_a_refusal_in_the_first_universe_step_survives_the_first_plan.test_a_refusal_in_the_first_universe_step_survives_the_first_plan",
+   "tests.test_kraken.RpsCap.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day",
+   "tests.test_kraken.RpsCap.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N03 the cap writer writes nothing",
+  "status": "killed",
+  "summary": "FAILED (failures=3, errors=2)",
+  "failing": [
+   "tests.test_kraken.RpsCap.test_a_refusal_in_the_first_universe_step_survives_the_first_plan.test_a_refusal_in_the_first_universe_step_survives_the_first_plan",
+   "tests.test_kraken.RpsCap.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day",
+   "tests.test_kraken.RpsCap.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N04 a recorded cap is not read (env pace used)",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.RpsCap.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N05 the first plan overwrites the state (cap lost)",
+  "status": "killed",
+  "summary": "FAILED (errors=2)",
+  "failing": [
+   "tests.test_kraken.RpsCap.test_a_refusal_in_the_first_universe_step_survives_the_first_plan.test_a_refusal_in_the_first_universe_step_survives_the_first_plan",
+   "tests.test_kraken.RpsCap.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2"
+  ]
+ },
+ {
+  "mutant": "N06 the cap is 2 requests/s",
+  "status": "killed",
+  "summary": "FAILED (failures=6)",
+  "failing": [
+   "tests.test_kraken.RpsCap.test_a_refusal_in_the_first_universe_step_survives_the_first_plan.test_a_refusal_in_the_first_universe_step_survives_the_first_plan",
+   "tests.test_kraken.RpsCap.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day",
+   "tests.test_kraken.Governance.test_constants.test_constants",
+   "tests.test_kraken.RpsCap.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N07 the refused path is not recorded",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.RpsCap.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N08 the cap also raises a slower pace",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.RpsCap.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2"
+  ]
+ },
+ {
+  "mutant": "N09 fetch/sync write no pid",
+  "status": "killed",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "tests.test_kraken.PidLines.test_fetch_and_sync_write_their_pid_after_taking_the_lock.test_fetch_and_sync_write_their_pid_after_taking_the_lock"
+  ]
+ },
+ {
+  "mutant": "N10 the loop writes no pid into .venues-loop.lock",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.PidLines.test_the_loop_writes_its_pid_into_the_loop_lock.test_the_loop_writes_its_pid_into_the_loop_lock"
+  ]
+ },
+ {
+  "mutant": "N11 the loop writes no pid into .venues.lock while it syncs",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.PidLines.test_the_loop_writes_its_pid_into_the_work_lock_while_it_syncs.test_the_loop_writes_its_pid_into_the_work_lock_while_it_syncs"
+  ]
+ },
+ {
+  "mutant": "N12 the pid is appended (file not truncated)",
+  "status": "killed",
+  "summary": "FAILED (failures=6)",
+  "failing": [
+   "tests.test_kraken.PidLines.test_fetch_and_sync_write_their_pid_after_taking_the_lock.test_fetch_and_sync_write_their_pid_after_taking_the_lock",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root",
+   "tests.test_kraken.PidLines.test_the_loop_writes_its_pid_into_the_loop_lock.test_the_loop_writes_its_pid_into_the_loop_lock",
+   "tests.test_kraken.PidLines.test_the_loop_writes_its_pid_into_the_work_lock_while_it_syncs.test_the_loop_writes_its_pid_into_the_work_lock_while_it_syncs"
+  ]
+ },
+ {
+  "mutant": "N39 a pid write failure stops the work",
+  "status": "killed",
+  "summary": "FAILED (errors=1)",
+  "failing": [
+   "tests.test_kraken.PidLines.test_a_pid_that_cannot_be_written_is_logged_and_the_work_goes_on.test_a_pid_that_cannot_be_written_is_logged_and_the_work_goes_on"
+  ]
+ },
+ {
+  "mutant": "N13 the pid line holds a fixed text",
+  "status": "killed",
+  "summary": "FAILED (failures=6)",
+  "failing": [
+   "tests.test_kraken.PidLines.test_fetch_and_sync_write_their_pid_after_taking_the_lock.test_fetch_and_sync_write_their_pid_after_taking_the_lock",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root",
+   "tests.test_kraken.PidLines.test_the_loop_writes_its_pid_into_the_loop_lock.test_the_loop_writes_its_pid_into_the_loop_lock",
+   "tests.test_kraken.PidLines.test_the_loop_writes_its_pid_into_the_work_lock_while_it_syncs.test_the_loop_writes_its_pid_into_the_work_lock_while_it_syncs"
+  ]
+ },
+ {
+  "mutant": "N14 the budget is ignored",
+  "status": "killed",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "tests.test_kraken.SyncBudget.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SyncBudget.test_the_budget_covers_okx_files_and_bybit_too.test_the_budget_covers_okx_files_and_bybit_too",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N15 the budget applies to fetch too",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.SyncBudget.test_a_fetch_has_no_budget.test_a_fetch_has_no_budget"
+  ]
+ },
+ {
+  "mutant": "N16 the budget is not asked for REST files (Bybit, OKX OI, Kraken)",
+  "status": "killed",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "tests.test_kraken.SyncBudget.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SyncBudget.test_the_budget_covers_okx_files_and_bybit_too.test_the_budget_covers_okx_files_and_bybit_too",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N17 the budget is not asked for OKX archive files",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.SyncBudget.test_the_budget_covers_okx_files_and_bybit_too.test_the_budget_covers_okx_files_and_bybit_too"
+  ]
+ },
+ {
+  "mutant": "N18 the budget is 24 h",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Governance.test_constants.test_constants",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N19 the reserve guard is skipped (always ok)",
+  "status": "killed",
+  "summary": "FAILED (failures=9)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_after_the_pause_the_next_run_completes.test_after_the_pause_the_next_run_completes",
+   "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
+   "tests.test_kraken.Reserve.test_free_space_is_what_an_unprivileged_writer_may_use.test_free_space_is_what_an_unprivileged_writer_may_use",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.Reserve.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb",
+   "tests.test_kraken.Reserve.test_okx_files_are_guarded_too.test_okx_files_are_guarded_too",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root",
+   "tests.test_kraken.Reserve.test_the_error_is_logged_once_an_hour_while_paused.test_the_error_is_logged_once_an_hour_while_paused"
+  ]
+ },
+ {
+  "mutant": "N20 the reserve is not asked for REST files",
+  "status": "killed",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_after_the_pause_the_next_run_completes.test_after_the_pause_the_next_run_completes",
+   "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N21 the reserve is not asked for OKX archive files",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_okx_files_are_guarded_too.test_okx_files_are_guarded_too"
+  ]
+ },
+ {
+  "mutant": "N22 the reserve is not asked for instrument snapshots",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_after_the_pause_the_next_run_completes.test_after_the_pause_the_next_run_completes"
+  ]
+ },
+ {
+  "mutant": "N23 pause threshold 10 % + 10 GB",
+  "status": "killed",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.Reserve.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N24 reserve share 5 %",
+  "status": "killed",
+  "summary": "FAILED (failures=7)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_after_the_pause_the_next_run_completes.test_after_the_pause_the_next_run_completes",
+   "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
+   "tests.test_kraken.Reserve.test_free_space_is_what_an_unprivileged_writer_may_use.test_free_space_is_what_an_unprivileged_writer_may_use",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.Reserve.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb",
+   "tests.test_kraken.Reserve.test_okx_files_are_guarded_too.test_okx_files_are_guarded_too",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N25 no hysteresis (resumes at the pause threshold)",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.Reserve.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N26 no gap row",
+  "status": "killed",
+  "summary": "FAILED (failures=5)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.Reserve.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root",
+   "tests.test_kraken.Reserve.test_the_error_is_logged_once_an_hour_while_paused.test_the_error_is_logged_once_an_hour_while_paused"
+  ]
+ },
+ {
+  "mutant": "N27 ERROR on every check (not once an hour)",
+  "status": "killed",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
+   "tests.test_kraken.Reserve.test_the_error_is_logged_once_an_hour_while_paused.test_the_error_is_logged_once_an_hour_while_paused"
+  ]
+ },
+ {
+  "mutant": "N28 free space counts root-reserved blocks (f_bfree)",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_free_space_is_what_an_unprivileged_writer_may_use.test_free_space_is_what_an_unprivileged_writer_may_use",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N29 a failing statvfs stops the archive",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_a_failing_statvfs_does_not_stop_the_archive.test_a_failing_statvfs_does_not_stop_the_archive"
+  ]
+ },
+ {
+  "mutant": "N30 statvfs of / instead of ROOT",
+  "status": "killed",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
+   "tests.test_kraken.Reserve.test_the_real_guard_reads_statvfs.test_the_real_guard_reads_statvfs"
+  ]
+ },
+ {
+  "mutant": "N31 selftest verdict ignores failures",
+  "status": "killed",
+  "summary": "FAILED (failures=16)",
+  "failing": [
+   "tests.test_kraken.SelfTest.test_a_broken_part_fails_its_check_and_the_selftest.test_a_broken_part_fails_its_check_and_the_selftest",
+   "tests.test_kraken.SelfTest.test_a_network_attempt_fails_the_selftest.test_a_network_attempt_fails_the_selftest"
+  ]
+ },
+ {
+  "mutant": "N32 selftest counts a raising check as passed",
+  "status": "killed",
+  "summary": "FAILED (failures=15)",
+  "failing": [
+   "tests.test_kraken.SelfTest.test_a_broken_part_fails_its_check_and_the_selftest.test_a_broken_part_fails_its_check_and_the_selftest"
+  ]
+ },
+ {
+  "mutant": "N33 selftest reserve check replaced by a check that always passes",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.SelfTest.test_a_broken_part_fails_its_check_and_the_selftest.test_a_broken_part_fails_its_check_and_the_selftest"
+  ]
+ },
+ {
+  "mutant": "N34 selftest pid check always passes",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.SelfTest.test_a_broken_part_fails_its_check_and_the_selftest.test_a_broken_part_fails_its_check_and_the_selftest"
+  ]
+ },
+ {
+  "mutant": "N35 selftest network check always passes",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.SelfTest.test_a_network_attempt_fails_the_selftest.test_a_network_attempt_fails_the_selftest"
+  ]
+ },
+ {
+  "mutant": "N36 selftest writes under the real ROOT",
+  "status": "killed",
+  "summary": "FAILED (failures=1, errors=17)",
+  "failing": [
+   "tests.test_kraken.SelfTest.test_a_broken_part_fails_its_check_and_the_selftest.test_a_broken_part_fails_its_check_and_the_selftest",
+   "tests.test_kraken.SelfTest.test_a_network_attempt_fails_the_selftest.test_a_network_attempt_fails_the_selftest",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N37 selftest uses the real network transport",
+  "status": "killed",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ]
+ },
+ {
+  "mutant": "N38 selftest strike check accepts a backoff sleep",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.SelfTest.test_a_broken_part_fails_its_check_and_the_selftest.test_a_broken_part_fails_its_check_and_the_selftest"
+  ]
+ }
+]

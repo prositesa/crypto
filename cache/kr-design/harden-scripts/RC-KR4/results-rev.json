@@ -1,0 +1,1056 @@
+[
+ {
+  "mutant": "M01 a Kraken seq jump is never detected",
+  "status": "KILLED",
+  "summary": "FAILED (failures=6, skipped=9)",
+  "failing": [
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row",
+   "test_a_repeated_frame_is_ignored_and_a_late_snapshot_reconnects",
+   "test_as_a_process",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line"
+  ],
+  "seconds": 6.9
+ },
+ {
+  "mutant": "M02 the resync sends no unsubscribe",
+  "status": "KILLED",
+  "summary": "FAILED (failures=7, skipped=9)",
+  "failing": [
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row",
+   "test_a_malformed_delta_resyncs_and_a_malformed_snapshot_raises",
+   "test_a_repeated_frame_is_ignored_and_a_late_snapshot_reconnects",
+   "test_as_a_process",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection",
+   "test_no_network_no_lock_nothing_under_the_root"
+  ],
+  "seconds": 7.0
+ },
+ {
+  "mutant": "M03 the resync resubscribes every product, not just the broken one",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row"
+  ],
+  "seconds": 7.0
+ },
+ {
+  "mutant": "M04 a merged row becomes due only after more than 100 ms",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_first_change_at_once_then_one_merged_row_per_100_ms",
+   "test_kraken_usdt_index_at_most_once_a_second",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line"
+  ],
+  "seconds": 7.0
+ },
+ {
+  "mutant": "M05 the change filter is gone (every frame is a row)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=2, skipped=9)",
+  "failing": [
+   "test_never_more_than_one_row_per_100_ms_per_key",
+   "test_only_changes_are_written"
+  ],
+  "seconds": 6.7
+ },
+ {
+  "mutant": "M06 OKX on port 8443",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_endpoints",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_okx_subscribes_on_port_443_and_skips_pong",
+   "test_pass_line"
+  ],
+  "seconds": 6.7
+ },
+ {
+  "mutant": "M07 the price check tolerance is 20 %",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_two_percent_bound"
+  ],
+  "seconds": 6.5
+ },
+ {
+  "mutant": "M08 the 1000x units are ignored",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_missing_1000x_unit_is_refused_and_the_multiplier_fixes_it"
+  ],
+  "seconds": 6.6
+ },
+ {
+  "mutant": "M09 the prune keeps one day less",
+  "status": "RETIRED: the revised plan removes the 90-day prune (readme :169); N47 re-adds a prune"
+ },
+ {
+  "mutant": "M10 the current day is gzipped too",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_finished_days_are_gzipped_and_the_current_day_is_not"
+  ],
+  "seconds": 6.8
+ },
+ {
+  "mutant": "M11 a repeated Kraken seq resyncs instead of being ignored",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_repeated_frame_is_ignored_and_a_late_snapshot_reconnects"
+  ],
+  "seconds": 6.8
+ },
+ {
+  "mutant": "M12 the start script checks the recorder's lock for xv",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_xv_tops_starts_one_process_per_venue_each_with_its_own_lock_check"
+  ],
+  "seconds": 6.9
+ },
+ {
+  "mutant": "M13 a closed gap does not force the next top",
+  "status": "KILLED",
+  "summary": "FAILED (failures=6, errors=1, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_binance_start_gap_rows_and_a_reconnect_gap",
+   "test_gap_rows_write_merged_rows_first_and_the_next_top_even_if_unchanged",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line"
+  ],
+  "seconds": 6.7
+ },
+ {
+  "mutant": "M14 the PF_USDTUSD index row every 100 ms",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_kraken_usdt_index_at_most_once_a_second"
+  ],
+  "seconds": 6.9
+ },
+ {
+  "mutant": "M15 the day file may move backwards",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_rollover_is_forward_only_and_a_torn_tail_is_cut"
+  ],
+  "seconds": 6.8
+ },
+ {
+  "mutant": "M16 a torn tail is not cut when a day file opens",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_rollover_is_forward_only_and_a_torn_tail_is_cut"
+  ],
+  "seconds": 6.8
+ },
+ {
+  "mutant": "M17 fsync on every sync",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_sync_flushes_and_fsyncs_at_most_once_a_second"
+  ],
+  "seconds": 6.7
+ },
+ {
+  "mutant": "M18 the best bid is not recomputed when it leaves",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5, errors=5, skipped=9)",
+  "failing": [
+   "test_10000_best_level_removals_on_a_3000_level_book_match_a_brute_force_top",
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row",
+   "test_a_level_removed_and_added_again",
+   "test_a_removed_best_is_found_without_an_o_depth_rescan",
+   "test_a_repeated_frame_is_ignored_and_a_late_snapshot_reconnects",
+   "test_as_a_process"
+  ],
+  "seconds": 3.1
+ },
+ {
+  "mutant": "M19 the flock blocks (no LOCK_NB)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_one_instance_only_with_a_fake_flock"
+  ],
+  "seconds": 6.0
+ },
+ {
+  "mutant": "M20 the reconnect pause never grows",
+  "status": "KILLED",
+  "summary": "FAILED (failures=2, skipped=9)",
+  "failing": [
+   "test_the_reconnect_pause_doubles_up_to_60_s",
+   "test_the_reconnect_pause_starts_again_only_after_a_stable_connection"
+  ],
+  "seconds": 6.0
+ },
+ {
+  "mutant": "M21 a silent connection is never replaced",
+  "status": "KILLED",
+  "summary": "FAILED (errors=1, skipped=9)",
+  "failing": [
+   "test_a_silent_connection_is_replaced"
+  ],
+  "seconds": 16.8
+ },
+ {
+  "mutant": "M22 a resubscribe that gets no snapshot never reconnects",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_repeated_frame_is_ignored_and_a_late_snapshot_reconnects"
+  ],
+  "seconds": 6.0
+ },
+ {
+  "mutant": "M23 Bybit subscribe chunks of 20",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_bybit_level_one_snapshots_and_subscribe_chunks"
+  ],
+  "seconds": 6.2
+ },
+ {
+  "mutant": "M24 Binance frames of other symbols are recorded",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_binance_book_ticker_on_the_public_route"
+  ],
+  "seconds": 6.2
+ },
+ {
+  "mutant": "M25 the gzip read-back is not compared",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_gzip_that_reads_back_different_keeps_the_plain_file"
+  ],
+  "seconds": 6.3
+ },
+ {
+  "mutant": "M26 the start gap begins now, not at the previous run's last record",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_a_connection_that_fails_keeps_the_start_gap_open",
+   "test_a_full_disk_while_reconnecting_keeps_the_venue_alive",
+   "test_binance_start_gap_rows_and_a_reconnect_gap",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection"
+  ],
+  "seconds": 6.4
+ },
+ {
+  "mutant": "M27 the price check compares with the mean, not the median",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_missing_1000x_unit_is_refused_and_the_multiplier_fixes_it"
+  ],
+  "seconds": 6.5
+ },
+ {
+  "mutant": "M28 the reconnect pause is never reset after a stable connection",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_the_reconnect_pause_starts_again_only_after_a_stable_connection"
+  ],
+  "seconds": 6.1
+ },
+ {
+  "mutant": "M29 a write error while opening the reconnect gap ends the venue",
+  "status": "KILLED",
+  "summary": "FAILED (errors=1, skipped=9)",
+  "failing": [
+   "test_a_full_disk_while_reconnecting_keeps_the_venue_alive"
+  ],
+  "seconds": 6.2
+ },
+ {
+  "mutant": "M30 the lock is let go before the worker threads end",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_the_lock_is_let_go_only_after_the_worker_threads"
+  ],
+  "seconds": 6.5
+ },
+ {
+  "mutant": "M31 a Kraken 'error' event is not logged",
+  "status": "KILLED",
+  "summary": "FAILED (errors=1, skipped=9)",
+  "failing": [
+   "test_kraken_alert_is_logged"
+  ],
+  "seconds": 6.7
+ },
+ {
+  "mutant": "M32 the open gap is registered only after the merged rows are written",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_full_disk_while_reconnecting_keeps_the_venue_alive"
+  ],
+  "seconds": 6.6
+ },
+ {
+  "mutant": "M33 the start script starts xv_tops without the lock check",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_xv_tops_starts_one_process_per_venue_each_with_its_own_lock_check"
+  ],
+  "seconds": 6.4
+ },
+ {
+  "mutant": "M34 a Kraken snapshot does not clear the resync mark",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row"
+  ],
+  "seconds": 6.8
+ },
+ {
+  "mutant": "M35 a shutdown is not seen during the gzip read-back",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_shutdown_during_the_read_back_keeps_the_plain_file"
+  ],
+  "seconds": 6.6
+ },
+ {
+  "mutant": "M36 a ticker of another product is taken as the USDT index",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_kraken_usdt_index_at_most_once_a_second"
+  ],
+  "seconds": 6.5
+ },
+ {
+  "mutant": "M37 Bybit rows take ts, not cts",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_bybit_level_one_snapshots_and_subscribe_chunks"
+  ],
+  "seconds": 6.2
+ },
+ {
+  "mutant": "M38 the Kraken top is the worst, not the best, bid",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5, skipped=9)",
+  "failing": [
+   "test_10000_best_level_removals_on_a_3000_level_book_match_a_brute_force_top",
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row",
+   "test_a_removed_best_is_found_without_an_o_depth_rescan",
+   "test_kraken_local_book_gives_the_top_and_writes_only_on_a_top_change",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection"
+  ],
+  "seconds": 3.8
+ },
+ {
+  "mutant": "M39 a gap is dropped before its row is written",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_full_disk_while_reconnecting_keeps_the_venue_alive"
+  ],
+  "seconds": 6.5
+ },
+ {
+  "mutant": "M40 a day written again after its gzip replaces the archive",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_day_written_again_after_its_gzip_never_replaces_the_archive"
+  ],
+  "seconds": 6.0
+ },
+ {
+  "mutant": "N01 one lock name for every venue",
+  "status": "KILLED",
+  "summary": "FAILED (failures=7, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_endpoints",
+   "test_main_exits_when_its_venue_lock_is_held",
+   "test_main_runs_only_its_venue_with_its_own_lock_folder_and_guard",
+   "test_names_of_each_venue",
+   "test_no_network_no_lock_nothing_under_the_root"
+  ],
+  "seconds": 5.9
+ },
+ {
+  "mutant": "N02 one folder for every venue",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_main_runs_only_its_venue_with_its_own_lock_folder_and_guard",
+   "test_names_of_each_venue",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line"
+  ],
+  "seconds": 6.0
+ },
+ {
+  "mutant": "N03 main records binance whatever --venue says",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_main_runs_only_its_venue_with_its_own_lock_folder_and_guard"
+  ],
+  "seconds": 5.6
+ },
+ {
+  "mutant": "N04 main takes the old single lock",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_main_runs_only_its_venue_with_its_own_lock_folder_and_guard"
+  ],
+  "seconds": 5.9
+ },
+ {
+  "mutant": "N05 cli accepts any venue name",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_cli_runs_one_venue_or_the_selftest"
+  ],
+  "seconds": 6.2
+ },
+ {
+  "mutant": "N06 one log for every venue",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5, errors=1, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_names_of_each_venue",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line",
+   "test_setup_logging_writes_the_venue_log"
+  ],
+  "seconds": 6.3
+ },
+ {
+  "mutant": "N07 the start script passes no --venue",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_xv_tops_starts_one_process_per_venue_each_with_its_own_lock_check"
+  ],
+  "seconds": 6.3
+ },
+ {
+  "mutant": "N08 the start script checks one lock for all venues",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_xv_tops_starts_one_process_per_venue_each_with_its_own_lock_check"
+  ],
+  "seconds": 6.5
+ },
+ {
+  "mutant": "N09 the start script leaves out kraken",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_xv_tops_starts_one_process_per_venue_each_with_its_own_lock_check"
+  ],
+  "seconds": 6.7
+ },
+ {
+  "mutant": "N10 main starts from the last record of another folder",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_main_runs_only_its_venue_with_its_own_lock_folder_and_guard"
+  ],
+  "seconds": 6.5
+ },
+ {
+  "mutant": "N11 no compression option (the library default deflate)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=3, errors=1, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_compression_none_on_every_connect_of_the_four_venues",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line"
+  ],
+  "seconds": 6.4
+ },
+ {
+  "mutant": "N12 compression deflate",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_compression_none_on_every_connect_of_the_four_venues",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line"
+  ],
+  "seconds": 6.2
+ },
+ {
+  "mutant": "N13 Binance bookTicker on the market route",
+  "status": "KILLED",
+  "summary": "FAILED (failures=8, skipped=9)",
+  "failing": [
+   "test_a_the_binance_url_comes_from_binance_ws_on_public_stream",
+   "test_as_a_process",
+   "test_b_a_wrong_route_build_writes_no_binance_top_rows",
+   "test_binance_book_ticker_on_the_public_route",
+   "test_c_static_route_pairing",
+   "test_endpoints"
+  ],
+  "seconds": 6.5
+ },
+ {
+  "mutant": "N14 the Binance URL built apart from BINANCE_WS",
+  "status": "KILLED",
+  "summary": "FAILED (failures=3, skipped=9)",
+  "failing": [
+   "test_a_the_binance_url_comes_from_binance_ws_on_public_stream",
+   "test_b_a_wrong_route_build_writes_no_binance_top_rows",
+   "test_c_static_route_pairing"
+  ],
+  "seconds": 6.5
+ },
+ {
+  "mutant": "N15 a stale best bid is never popped",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5, errors=5, skipped=9)",
+  "failing": [
+   "test_10000_best_level_removals_on_a_3000_level_book_match_a_brute_force_top",
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row",
+   "test_a_level_removed_and_added_again",
+   "test_a_removed_best_is_found_without_an_o_depth_rescan",
+   "test_a_repeated_frame_is_ignored_and_a_late_snapshot_reconnects",
+   "test_as_a_process"
+  ],
+  "seconds": 3.6
+ },
+ {
+  "mutant": "N16 a new bid price is not pushed",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_10000_best_level_removals_on_a_3000_level_book_match_a_brute_force_top",
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line"
+  ],
+  "seconds": 4.3
+ },
+ {
+  "mutant": "N17 a bid heap rebuild loses the new price",
+  "status": "SURVIVED",
+  "summary": "OK (skipped=9)",
+  "failing": [],
+  "seconds": 6.4
+ },
+ {
+  "mutant": "N18 the bid heap is never rebuilt (it grows)",
+  "status": "SURVIVED",
+  "summary": "OK (skipped=9)",
+  "failing": [],
+  "seconds": 6.7
+ },
+ {
+  "mutant": "N19 a stale best ask is never popped",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, errors=3, skipped=9)",
+  "failing": [
+   "test_10000_best_level_removals_on_a_3000_level_book_match_a_brute_force_top",
+   "test_a_level_removed_and_added_again",
+   "test_as_a_process",
+   "test_kraken_local_book_gives_the_top_and_writes_only_on_a_top_change",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection",
+   "test_no_network_no_lock_nothing_under_the_root"
+  ],
+  "seconds": 3.5
+ },
+ {
+  "mutant": "N20 a new ask price is not pushed",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_10000_best_level_removals_on_a_3000_level_book_match_a_brute_force_top",
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line"
+  ],
+  "seconds": 4.4
+ },
+ {
+  "mutant": "N21 the best bid found by a rescan after it leaves (O(depth))",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_removed_best_is_found_without_an_o_depth_rescan"
+  ],
+  "seconds": 6.9
+ },
+ {
+  "mutant": "N22 a lag row every 60 s",
+  "status": "KILLED",
+  "summary": "FAILED (errors=1, skipped=9)",
+  "failing": [
+   "test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency"
+  ],
+  "seconds": 6.5
+ },
+ {
+  "mutant": "N23 the loop delay includes the 10 ms sleep",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency"
+  ],
+  "seconds": 6.4
+ },
+ {
+  "mutant": "N24 loop_p99 is the median",
+  "status": "SURVIVED",
+  "summary": "OK (skipped=9)",
+  "failing": [],
+  "seconds": 6.3
+ },
+ {
+  "mutant": "N25 the frame count is not reset per row",
+  "status": "SURVIVED",
+  "summary": "OK (skipped=9)",
+  "failing": [],
+  "seconds": 7.3
+ },
+ {
+  "mutant": "N26 cpu_s is the process total, not the window",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency"
+  ],
+  "seconds": 7.3
+ },
+ {
+  "mutant": "N27 latency with the wrong sign",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line",
+   "test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency"
+  ],
+  "seconds": 6.9
+ },
+ {
+  "mutant": "N28 the percentile one rank high",
+  "status": "KILLED",
+  "summary": "FAILED (failures=2, skipped=9)",
+  "failing": [
+   "test_percentiles",
+   "test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency"
+  ],
+  "seconds": 7.0
+ },
+ {
+  "mutant": "N29 lag rows are never written",
+  "status": "KILLED",
+  "summary": "FAILED (failures=3, errors=1, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line",
+   "test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency"
+  ],
+  "seconds": 47.0
+ },
+ {
+  "mutant": "N30 cpu from the wrong /proc fields",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_cpu_seconds_reads_proc_self_stat"
+  ],
+  "seconds": 6.6
+ },
+ {
+  "mutant": "N31 latency samples are not taken per window",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency"
+  ],
+  "seconds": 6.8
+ },
+ {
+  "mutant": "N32 the lag row loses the loop max",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_the_lag_row_every_10_s_with_loop_delay_frames_cpu_and_symbol_latency"
+  ],
+  "seconds": 6.5
+ },
+ {
+  "mutant": "N33 no silent check",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_a_venue_with_zero_top_rows_in_ten_minutes_gets_an_error_and_a_silent_gap_row",
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line"
+  ],
+  "seconds": 6.3
+ },
+ {
+  "mutant": "N34 silent rows while the reserve guard pauses",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_no_silent_row_while_the_reserve_guard_pauses"
+  ],
+  "seconds": 6.3
+ },
+ {
+  "mutant": "N35 the top-row count is not reset per window",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_venue_with_zero_top_rows_in_ten_minutes_gets_an_error_and_a_silent_gap_row"
+  ],
+  "seconds": 6.4
+ },
+ {
+  "mutant": "N36 a silent gap does not force the next top",
+  "status": "KILLED",
+  "summary": "FAILED (errors=1, skipped=9)",
+  "failing": [
+   "test_a_venue_with_zero_top_rows_in_ten_minutes_gets_an_error_and_a_silent_gap_row"
+  ],
+  "seconds": 7.1
+ },
+ {
+  "mutant": "N37 index rows count as top rows",
+  "status": "SURVIVED",
+  "summary": "OK (skipped=9)",
+  "failing": [],
+  "seconds": 6.7
+ },
+ {
+  "mutant": "N38 the sink ignores the guard",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line",
+   "test_tops_pause_and_the_gap_row_why_disk_reserve_then_a_forced_top"
+  ],
+  "seconds": 6.8
+ },
+ {
+  "mutant": "N39 the pause gap is called a reconnect",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line",
+   "test_tops_pause_and_the_gap_row_why_disk_reserve_then_a_forced_top"
+  ],
+  "seconds": 7.2
+ },
+ {
+  "mutant": "N40 merged rows are written while paused",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_merged_rows_are_dropped_not_written_while_paused"
+  ],
+  "seconds": 7.1
+ },
+ {
+  "mutant": "N41 lag rows ignore the guard",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_tops_pause_and_the_gap_row_why_disk_reserve_then_a_forced_top"
+  ],
+  "seconds": 6.8
+ },
+ {
+  "mutant": "N42 no statvfs before a new day file",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_the_day_file_reads_statvfs_before_it_opens_a_new_day"
+  ],
+  "seconds": 7.1
+ },
+ {
+  "mutant": "N43 pause below the reserve + 10 GB",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line",
+   "test_thresholds"
+  ],
+  "seconds": 7.3
+ },
+ {
+  "mutant": "N44 no hysteresis",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line",
+   "test_thresholds"
+  ],
+  "seconds": 7.3
+ },
+ {
+  "mutant": "N45 a 5 % reserve",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_once_a_minute_and_the_hourly_error_and_the_governor_line",
+   "test_pass_line",
+   "test_thresholds"
+  ],
+  "seconds": 6.8
+ },
+ {
+  "mutant": "N46 the pause time is not kept (the gap starts at 0)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_tops_pause_and_the_gap_row_why_disk_reserve_then_a_forced_top"
+  ],
+  "seconds": 7.1
+ },
+ {
+  "mutant": "N47 a 90-day prune comes back",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_never_deletes_by_age",
+   "test_no_file_is_ever_deleted_by_age",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line"
+  ],
+  "seconds": 6.7
+ },
+ {
+  "mutant": "N48 the governor warning never logged",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_once_a_minute_and_the_hourly_error_and_the_governor_line"
+  ],
+  "seconds": 6.6
+ },
+ {
+  "mutant": "N49 a paused guard is never left",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line",
+   "test_thresholds",
+   "test_tops_pause_and_the_gap_row_why_disk_reserve_then_a_forced_top"
+  ],
+  "seconds": 6.6
+ },
+ {
+  "mutant": "N50 statvfs on every row",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_once_a_minute_and_the_hourly_error_and_the_governor_line"
+  ],
+  "seconds": 6.7
+ },
+ {
+  "mutant": "N51 the current day is summarised",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_one_row_per_second_and_symbol_with_last_extremes_count_and_age_plus_the_gap_rows"
+  ],
+  "seconds": 6.7
+ },
+ {
+  "mutant": "N52 max_bid keeps the lowest bid",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_one_row_per_second_and_symbol_with_last_extremes_count_and_age_plus_the_gap_rows",
+   "test_pass_line"
+  ],
+  "seconds": 6.0
+ },
+ {
+  "mutant": "N53 min_ask keeps the highest ask",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_one_row_per_second_and_symbol_with_last_extremes_count_and_age_plus_the_gap_rows",
+   "test_pass_line"
+  ],
+  "seconds": 6.1
+ },
+ {
+  "mutant": "N54 the age always from the receive time",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_one_row_per_second_and_symbol_with_last_extremes_count_and_age_plus_the_gap_rows"
+  ],
+  "seconds": 6.4
+ },
+ {
+  "mutant": "N55 gap rows left out of the summary",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_one_row_per_second_and_symbol_with_last_extremes_count_and_age_plus_the_gap_rows",
+   "test_pass_line"
+  ],
+  "seconds": 6.2
+ },
+ {
+  "mutant": "N56 the summary read-back is not compared",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_summary_that_reads_back_different_is_not_kept"
+  ],
+  "seconds": 6.2
+ },
+ {
+  "mutant": "N57 a summary is written again over an existing one",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_one_row_per_second_and_symbol_with_last_extremes_count_and_age_plus_the_gap_rows"
+  ],
+  "seconds": 6.2
+ },
+ {
+  "mutant": "N58 the summary keeps the first row of a second, not the last",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4, skipped=9)",
+  "failing": [
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_one_row_per_second_and_symbol_with_last_extremes_count_and_age_plus_the_gap_rows",
+   "test_pass_line"
+  ],
+  "seconds": 6.2
+ },
+ {
+  "mutant": "N59 maintain never summarises",
+  "status": "KILLED",
+  "summary": "FAILED (failures=3, errors=1, skipped=9)",
+  "failing": [
+   "test_a_paused_guard_writes_no_summary_and_maintain_summarises_after_the_gzip",
+   "test_as_a_process",
+   "test_no_network_no_lock_nothing_under_the_root",
+   "test_pass_line"
+  ],
+  "seconds": 6.5
+ },
+ {
+  "mutant": "N60 maintenance passes no summary folder",
+  "status": "SURVIVED",
+  "summary": "OK (skipped=9)",
+  "failing": [],
+  "seconds": 6.6
+ },
+ {
+  "mutant": "N61 a paused guard still writes summaries",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_a_paused_guard_writes_no_summary_and_maintain_summarises_after_the_gzip"
+  ],
+  "seconds": 6.7
+ },
+ {
+  "mutant": "N62 the selftest accepts any websockets version",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_another_websockets_version_fails"
+  ],
+  "seconds": 6.6
+ },
+ {
+  "mutant": "N63 the selftest does not restore the tape root",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_no_network_no_lock_nothing_under_the_root"
+  ],
+  "seconds": 6.4
+ },
+ {
+  "mutant": "N64 the selftest leaves the network open",
+  "status": "SURVIVED",
+  "summary": "OK (skipped=9)",
+  "failing": [],
+  "seconds": 6.0
+ },
+ {
+  "mutant": "N65 the selftest says PASS on a failure",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, skipped=9)",
+  "failing": [
+   "test_another_websockets_version_fails"
+  ],
+  "seconds": 5.8
+ }
+]

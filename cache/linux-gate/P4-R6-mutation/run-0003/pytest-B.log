@@ -1,0 +1,160 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_sizing.py::test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not tests/unit/risk/test_sizing.py::test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss tests/unit/risk/test_risk_math_properties.py::test_kl_one_more_loss_never_raises_the_kelly_cap
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____ test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not _____
+
+    def test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not() -> None:
+        before = kelly_lcb_fraction(
+            [Decimal(r) for r in COUNTER], kelly_fraction=Decimal("0.25"), quantile=Decimal("1.2816")
+        )
+        after = kelly_lcb_fraction(
+            [Decimal(r) for r in [*COUNTER, "-0.001"]],
+            kelly_fraction=Decimal("0.25"),
+            quantile=Decimal("1.2816"),
+        )
+        assert before < after  # the LIVE counterexample: one more (tiny) loss raises the raw value
+        assert oracle_lcb(COUNTER, KAPPA, Z90) < oracle_lcb([*COUNTER, "-0.001"], KAPPA, Z90)
+        ladder = kelly_cap(
+            state("0.05"), outcomes(COUNTER), terms=WIDE_TERMS, now_utc_ns=T0,
+            at_closed_equity_high=True, pooled_cap=None,
+        )  # fmt: skip
+        assert ladder.cap == before
+        next_ladder = kelly_cap(
+            ladder, outcomes([*COUNTER, "-0.001"]), terms=WIDE_TERMS, now_utc_ns=T0 + 2 * WEEK_NS,
+            at_closed_equity_high=True, pooled_cap=None,
+        )  # fmt: skip
+>       assert next_ladder.cap == ladder.cap
+E       AssertionError: assert Decimal('0.000062258054') == Decimal('0.000062034485')
+E        +  where Decimal('0.000062258054') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.000062258054'), trades=66, last_step_utc_ns=1791619200000000000).cap
+E        +  and   Decimal('0.000062034485') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.000062034485'), trades=65, last_step_utc_ns=1791619200000000000).cap
+
+tests/unit/risk/test_sizing.py:383: AssertionError
+_ test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss _
+
+    def test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss() -> None:
+        fresh = kelly_start(TERMS, at_utc_ns=T0, pooled_cap=None)
+        history = outcomes([3, 3, 3, -1] * 12 + [3])  # 49 trades, a strong edge
+        before = kelly_cap(
+            fresh, history, terms=TERMS, now_utc_ns=T0, at_closed_equity_high=True, pooled_cap=None
+        )
+        assert before.phase is KellyPhase.BOOTSTRAP
+        with_loss = outcomes([3, 3, 3, -1] * 12 + [3, -1])  # the 50th trade is a loss
+        after = kelly_cap(
+            before, with_loss, terms=TERMS, now_utc_ns=T0 + 2 * WEEK_NS, at_closed_equity_high=True,
+            pooled_cap=None,
+        )  # fmt: skip
+        assert after.phase is KellyPhase.ACTIVE
+>       assert after.cap <= before.cap == LIMITS.initial_risk_fraction
+E       AssertionError: assert Decimal('0.005000000000') <= Decimal('0.002500000000')
+E        +  where Decimal('0.005000000000') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.005000000000'), trades=50, last_step_utc_ns=1791619200000000000).cap
+E        +  and   Decimal('0.002500000000') = KellyState(phase=<KellyPhase.BOOTSTRAP: 'BOOTSTRAP'>, cap=Decimal('0.002500000000'), trades=49, last_step_utc_ns=1791619200000000000).cap
+
+tests/unit/risk/test_sizing.py:239: AssertionError
+_______________ test_kl_one_more_loss_never_raises_the_kelly_cap _______________
+
+    @given(
+>       results=st.lists(st.integers(min_value=-3000, max_value=5000), max_size=90),
+                   ^^^
+        loss=st.integers(min_value=1, max_value=3000),
+        highs=st.tuples(st.booleans(), st.booleans()),
+    )
+
+tests/unit/risk/test_risk_math_properties.py:1024: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+results = [3000, 3000, 3000, -1000, 3000, 3000, ...], loss = 1000
+highs = (True, True)
+
+    @given(
+        results=st.lists(st.integers(min_value=-3000, max_value=5000), max_size=90),
+        loss=st.integers(min_value=1, max_value=3000),
+        highs=st.tuples(st.booleans(), st.booleans()),
+    )
+    @example(results=[0] * 50 + [5000] * 5 + [-1000] * 10, loss=1, highs=(True, True))
+    @example(results=[3000, 3000, 3000, -1000] * 12 + [3000], loss=1000, highs=(True, True))
+    def test_kl_one_more_loss_never_raises_the_kelly_cap(
+        results: list[int], loss: int, highs: tuple[bool, bool]
+    ) -> None:
+        terms = kelly_terms(LIMITS, METHOD)
+        week = METHOD.kelly_step_up_period_s * NS_PER_S
+        record = [Fraction(result, 1000) for result in results]
+        start = kelly_start(terms, at_utc_ns=CREATED_UTC_NS, pooled_cap=None)
+        before = kelly_cap(
+            start, _closed(record), terms=terms, now_utc_ns=CREATED_UTC_NS + week,
+            at_closed_equity_high=highs[0], pooled_cap=None,
+        )  # fmt: skip
+        after = kelly_cap(
+            before, _closed([*record, Fraction(-loss, 1000)]), terms=terms,
+            now_utc_ns=CREATED_UTC_NS + 3 * week, at_closed_equity_high=highs[1], pooled_cap=None,
+        )  # fmt: skip
+>       assert after.cap <= before.cap <= LIMITS.max_risk_per_trade_fraction
+E       AssertionError: assert Decimal('0.005000000000') <= Decimal('0.002500000000')
+E        +  where Decimal('0.005000000000') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.005000000000'), trades=50, last_step_utc_ns=1791619200000000000).cap
+E        +  and   Decimal('0.002500000000') = KellyState(phase=<KellyPhase.BOOTSTRAP: 'BOOTSTRAP'>, cap=Decimal('0.002500000000'), trades=49, last_step_utc_ns=1791619200000000000).cap
+E       Failing explicit example: test_kl_one_more_loss_never_raises_the_kelly_cap(
+E           results=[3000,
+E            3000,
+E            3000,
+E            -1000,
+E            3000,
+E            3000,
+E            3000,
+E            -1000,
+E            3000,
+E            3000,
+E            3000,
+E            -1000,
+E            3000,
+E            3000,
+E            3000,
+E            -1000,
+E            3000,
+E            3000,
+E            3000,
+E            -1000,
+E            3000,
+E            3000,
+E            3000,
+E            -1000,
+E            3000,
+E            3000,
+E            3000,
+E            -1000,
+E            3000,
+E            3000,
+E            3000,
+E            -1000,
+E            3000,
+E            3000,
+E            3000,
+E            -1000,
+E            3000,
+E            3000,
+E            3000,
+E            -1000,
+E            3000,
+E            3000,
+E            3000,
+E            -1000,
+E            3000,
+E            3000,
+E            3000,
+E            -1000,
+E            3000],
+E           loss=1000,
+E           highs=(True, True),
+E       )
+
+tests/unit/risk/test_risk_math_properties.py:1045: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not
+FAILED tests/unit/risk/test_sizing.py::test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss
+FAILED tests/unit/risk/test_risk_math_properties.py::test_kl_one_more_loss_never_raises_the_kelly_cap
+3 failed in 0.59s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-17T21:49:09.356892+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 88364, "steps": {"snapshot": {"exit": 0, "seconds": 8.2, "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}", "files": 829, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_sizing.py::test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not", "kind": "failed", "fingerprint": "08d1218fff0881c2ed07a14e4fe2e2a61b44fe96d36decb280d6cab271ff19e7", "lines": ["E       AssertionError: assert Decimal('0.000062258054') == Decimal('0.000062034485')", "E        +  where Decimal('0.000062258054') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.000062258054'), trades=66, last_step_utc_ns=1791619200000000000).cap", "E        +  and   Decimal('0.000062034485') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.000062034485'), trades=65, last_step_utc_ns=1791619200000000000).cap"]}, {"id": "tests/unit/risk/test_sizing.py::test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss", "kind": "failed", "fingerprint": "5f7e2a88e6a358609abf3bb30d6e1ebabe983be999cae2207d47251bedb59bb4", "lines": ["E       AssertionError: assert Decimal('0.005000000000') <= Decimal('0.002500000000')", "E        +  where Decimal('0.005000000000') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.005000000000'), trades=50, last_step_utc_ns=1791619200000000000).cap", "E        +  and   Decimal('0.002500000000') = KellyState(phase=<KellyPhase.BOOTSTRAP: 'BOOTSTRAP'>, cap=Decimal('0.002500000000'), trades=49, last_step_utc_ns=1791619200000000000).cap"]}, {"id": "tests/unit/risk/test_risk_math_properties.py::test_kl_one_more_loss_never_raises_the_kelly_cap", "kind": "failed", "fingerprint": "51923db947fd94e6b6d007bfd6363d374dad8cfd38a4644d2b633037931d9470", "lines": ["E       AssertionError: assert Decimal('0.005000000000') <= Decimal('0.002500000000')", "E        +  where Decimal('0.005000000000') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.005000000000'), trades=50, last_step_utc_ns=1791619200000000000).cap", "E        +  and   Decimal('0.002500000000') = KellyState(phase=<KellyPhase.BOOTSTRAP: 'BOOTSTRAP'>, cap=Decimal('0.002500000000'), trades=49, last_step_utc_ns=1791619200000000000).cap", "E       Failing explicit example: test_kl_one_more_loss_never_raises_the_kelly_cap(", "E           results=[3000,", "E            3000,", "E            3000,", "E            -1000,", "E            3000,", "E            3000,", "E            3000,", "E            -1000,", "E            3000,", "E            3000,", "E            3000,", "E            -1000,", "E            3000,", "E            3000,", "E            3000,", "E            -1000,", "E            3000,", "E            3000,", "E            3000,", "E            -1000,", "E            3000,", "E            3000,", "E            3000,", "E            -1000,", "E            3000,", "E            3000,", "E            3000,", "E            -1000,", "E            3000,", "E            3000,", "E            3000,", "E            -1000,", "E            3000,", "E            3000,", "E            3000,", "E            -1000,", "E            3000,", "E            3000,", "E            3000,", "E            -1000,", "E            3000,", "E            3000,", "E            3000,", "E            -1000,", "E            3000,", "E            3000,", "E            3000,", "E            -1000,", "E            3000],", "E           loss=1000,", "E           highs=(True, True),", "E       )"]}], "skips": {}}}}}

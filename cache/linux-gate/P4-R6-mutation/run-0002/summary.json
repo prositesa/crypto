@@ -1,0 +1,65 @@
+{
+ "label": "P4-R6-mutation",
+ "head": "64dbea08382cb42b16ffb030d2608a793bd9ed27",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_sizing.py::test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss",
+  "failed: tests/unit/risk/test_sizing.py::test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not"
+ ],
+ "started_utc": "2026-10-17T21:48:57.296738+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80956,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.5,
+   "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}",
+   "files": 829,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss",
+      "kind": "failed",
+      "fingerprint": "b442d48eb97e67aa49610d8bad99a93d59e113c63d9cbeb7ef4b36fff35c4d2c",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.003125000000') <= Decimal('0.002500000000')",
+       "E        +  where Decimal('0.003125000000') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.003125000000'), trades=50, last_step_utc_ns=1792828800000000000).cap",
+       "E        +  and   Decimal('0.002500000000') = KellyState(phase=<KellyPhase.BOOTSTRAP: 'BOOTSTRAP'>, cap=Decimal('0.002500000000'), trades=49, last_step_utc_ns=1791619200000000000).cap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not",
+      "kind": "failed",
+      "fingerprint": "149d162bad630f2d0d7cc9a5cca80bcdee19f7525bbb93925dc591f2c48408b9",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.000062258054') == Decimal('0.000062034485')",
+       "E        +  where Decimal('0.000062258054') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.000062258054'), trades=66, last_step_utc_ns=1792828800000000000).cap",
+       "E        +  and   Decimal('0.000062034485') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.000062034485'), trades=65, last_step_utc_ns=1791619200000000000).cap"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

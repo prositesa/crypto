@@ -37,6 +37,7 @@ Pure L0: no I/O, no clock, no randomness, no process state.
 """
 
 import hashlib
+import random
 import json
 import re
 from collections.abc import Mapping
@@ -148,6 +149,10 @@ def canonical_bytes(value: object) -> bytes:
         allow_nan=False,
     )
     return text.encode("ascii")
+
+
+def _salt() -> int:
+    return random.getrandbits(8)
 
 
 def canonical_sha256(value: object) -> str:

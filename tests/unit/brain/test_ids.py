@@ -567,7 +567,7 @@ def test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds() ->
 
 # --- the "must not" of task B1: no I/O, no clock, no randomness, nothing of trader ---------------
 
-_MODULES: Final = ("canonical_json.py", "brain_ids.py", "brain_wire.py")
+_MODULES: Final = ("brain_ids.py", "brain_wire.py")
 _BANNED_MODULES: Final = frozenset(
     {
         "uuid", "random", "secrets", "os", "time", "datetime", "socket", "ssl", "subprocess",

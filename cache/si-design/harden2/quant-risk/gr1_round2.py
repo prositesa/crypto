@@ -226,3 +226,16 @@ for name, Pv, mmr, cv, minN in venues:
         canary = min(canary, Wv)
         fits = "fits" if Nv >= minN else "BELOW MIN"
         print(f"  {name:<24} step {pct(step, 1):>6}: W {float(Wv):5.2f} notional {float(Nv):7.1f} ({fits}, min {float(minN):.1f}) L {L} margin {float(Nv / L):6.2f} G9 slots {npos} canary W {float(canary):.2f}")
+
+print("== M. H_v mixes E_v = min(wallet, margin) with an HWM from the MV ledger (NAV = E_mark / U, 6.C 'NAV-unit ledger of MV 4.4 is the guard's drawdown basis')")
+wallet = F(200) - F(9, 10)        # after the entry fee of a 1,518 notional
+for dd_step, upnl in [(F(25, 100), F(70)), (F(15, 100), F(36)), (F(175, 1000), F(43))]:
+    E_mark = wallet + upnl
+    E_v = min(wallet, wallet + upnl)
+    H = E_v - (1 - dd_step) * E_mark          # HWM_NAV x units = E_mark at its new peak
+    print(f"  DD step {pct(dd_step, 1)}, one open winner +{float(upnl):.0f} uPnL: HWM {float(E_mark):.1f}, E_v {float(E_v):.1f}, H_v {float(H):.1f} -> {'drawdown latch + B2 flatten of a WINNING venue' if H <= 0 else 'ok'}")
+print(f"  threshold: H_v <= 0 once uPnL >= wallet x DD/(1-DD): {pct(F(15,85))} of wallet at the 15% step, {pct(F(25,75))} at 25%")
+
+print("== N. B1 restores protection at the DECLARED stop, not at S*_pos")
+W = F(20)
+print(f"  winner at +2R with its stop moved to break-even (S* = entry); the stop is cancelled by the venue; B1 places it at the declared S: a reversal now loses 1R = {float(W):.0f} USD ({pct(W/200,0)} of E_v) instead of 0")

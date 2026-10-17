@@ -1,6 +1,6 @@
 # KRAKEN PLAN: Kraken Derivatives perpetuals as the fourth exchange, and the cross-exchange price-difference candidates
 
-Planner, 2026-10-16, about 04:40-05:30 UTC (07:40-08:30 Riyadh). Revised the same day by the design-hardening reviser: every confirmed finding of the hardening round is applied in place, and the DESIGN HARDENING LOG at the end lists each finding id with applied or rejected and why. This run wrote no product code. Nothing under src, tests, config, docs, scripts, tools, deploy or pyproject was touched. No git command changed anything. The router, the relay and every account were left alone, and nothing was downloaded. This file is the only write outside scratch; scratch is .cache/kr-design/planner/ (five response bodies and the two text parts appended to this file).
+Planner, 2026-10-16, about 04:40-05:30 UTC (07:40-08:30 Riyadh). Revised the same day by the design-hardening reviser: every confirmed finding of the hardening round is applied in place, and the DESIGN HARDENING LOG at the end lists each finding id with applied or rejected and why. This run wrote no product code. Nothing under src, tests, config, docs, scripts, tools, deploy or pyproject was touched. No git command changed anything. The router, the relay and every account were left alone, and nothing was downloaded. This file is the only write outside scratch; scratch is .cache/kr-design/planner/ (five response bodies and the two text parts appended to this file). Revised again on 2026-10-17 by the round-2 reviser: every confirmed round-2 finding (three lenses: kraken-facts-2, money-math-2, consistency-2; each checked by an independent refuter, whose better fix is used where given) and the clearly right minor ones are applied in place, and the DESIGN HARDENING LOG (round 2) at the end lists each id with applied or rejected and why. The SAFE BOX rows ([J]) now follow the SAFE BOX text as revised in its round 1, and every si-design citation is anchored by quoted text, because that plan is being revised in parallel.
 
 Requests sent by the planner:
 - 5 keyless GETs to futures.kraken.com and 1 to demo-futures.kraken.com, at least 4 s apart;
@@ -34,8 +34,8 @@ Ids:
 - router changes RC-KR1..RC-KR4;
 - adversaries HX-KR1..HX-KR6;
 - verifier MV-V-KR;
-- open questions Q-KR1..Q-KR17;
-- unverified items U-KR-1..U-KR-28;
+- open questions Q-KR1..Q-KR19;
+- unverified items U-KR-1..U-KR-32;
 - new Strategy Lab candidates SL-C10, SL-C11 and SL-C12, which continue after SL-C9 of .cache/p12-design/PLAN.md:1534.
 
 =====================================================================================================
@@ -43,15 +43,16 @@ Ids:
 =====================================================================================================
 
 1. منصة Kraken تُضاف رابعةً بنفس طريقة Binance وBybit وOKX في كل شيء. نتداول فيها العقود الدائمة متعددة الضمانات فقط، وللعملات الرقمية فقط، وبلا سبوت أبداً. تنطلق مع البقية من ضغطة GO LIVE الواحدة، ولها زر بدء وزر إيقاف خاصّان بها.
-   - ولأن Kraken تنطلق مع البقية، تتأخر ضغطة GO LIVE بنحو 21-32 ساعة عمل إضافية، أي نحو 2-4 أيام في التقويم حسب حدود الاستخدام. هذا تقدير وليس وعداً.
+   - ولأن Kraken تنطلق مع البقية، تتأخر ضغطة GO LIVE بنحو 32-57 ساعة عمل إضافية، أي نحو 3-5 أيام في التقويم، وحتى 7 أيام إذا قلّت ساعات العمل بسبب حدود الاستخدام. هذا تقدير وليس وعداً.
 2. كل شيء يعمل على الراوتر:
-   - أسعار Kraken العامة تُقرأ بلا مفتاح من حاوية البرنامج، بنفس طريق بقية المنصات (اليوم عبر العنوان الثابت)؛
+   - أسعار Kraken العامة تُقرأ بلا مفتاح من حاوية البرنامج، بنفس طريق بقية المنصات (اليوم عبر العنوان الثابت، وبعد تشغيل الصندوق الآمن عبر خط البيت)؛
    - الطلبات الموقّعة تخرج من "الصندوق الآمن" فقط، عبر العنوان الثابت 84.8.101.215.
 3. الفرق الكبير عن البقية: Kraken تحسب الربح والخسارة والرسوم والتمويل بالدولار، والبقية تحسبها بـ USDT.
    - اليوم USDT أقل من الدولار بنحو 13 نقطة أساس.
    - البرنامج يحوّل بين العملتين بسعر حي، دائماً في الاتجاه الحذر.
    - إذا ابتعد USDT عن الدولار 1%، لا تُفتح صفقات ساقين جديدة تجمع الدولار مع USDT، وتُغلق المفتوحة منها.
    - وإذا ابتعد 2%، يتوقف الدخول الجديد على Kraken، وتصلك رسالة فوراً: حساباتك الأربعة كلها تحمل USDT، وأنت وحدك من يستطيع التحويل أو السحب. الحماية تبقى شغّالة في الحالتين.
+   - هبوط USDT وحده لا يحرّك حد الخسارة الكلية 40% على المنصات الأربع: ضمان USDT في Kraken يُحسب بكميته من USDT. لكن حدود Kraken الخاصة (الخسارة اليومية والتراجع) تُقاس بالدولار، فهبوط كبير لـ USDT وحده (نحو 10% أو 15%) يوقف Kraken وحدها كأنه خسارة. السؤال (ط) أدناه.
 4. التمويل في Kraken يُحسب كل ساعة وبشكل مستمر، فلا يوجد موعد دفع يمكن تفاديه.
 5. Kraken صغيرة:
    - 13 عقداً فقط فيها تتجاوز حد السيولة عندك (5 ملايين دولار يومياً)؛
@@ -75,7 +76,7 @@ Ids:
    - كل صفقات Kraken وتصفياتها؛
    - أسعار المنصات الأربع لـ 13 عملة كل عُشر ثانية؛
    - أرشيف Kraken التاريخي، مع تحديث يومي تلقائي.
-   يستهلك التسجيل عشرات الجيجابايت يومياً (نحو 2-6 ميغابت في الثانية في المتوسط)، وهذا قليل على خطك 300 ميغابت بلا حد شهري. ولا يُحذف شيء بسبب عمره: نحتفظ بكل شيء ونترك 10% من القرص فارغاً كما طلبت.
+   يستهلك التسجيل عشرات الجيجابايت يومياً (نحو 2-6 ميغابت في الثانية في المتوسط)، وهذا قليل على خطك 300 ميغابت بلا حد شهري. لا يُحذف شيء بسبب عمره. وعند الاقتراب من حد الـ10% الفارغ يُضغط القديم أولاً، ثم تُحذف أقدم البيانات الخام التي لها ملخص محفوظ فقط؛ القرارات والصفقات والدروس لا تُحذف أبداً.
 10. خطواتك (القائمة نفسها تظهر لك في الصفحة الآمنة عند الربط):
     - أكمل التحقق الكامل في Kraken؛
     - من Kraken Pro: Portfolio ثم Derivatives، ووافق على شروطه إن ظهرت؛
@@ -83,8 +84,9 @@ Ids:
     - حوّل نحو 200 USDT من Spot إلى Derivatives (المحفظة متعددة الضمانات). التحويل مجاني؛
     - لا تترك فيها إلا USDT أو الدولار. أي عملة أخرى يرفضها البرنامج ويخبرك بها؛
     - لا تفعّل "المحفظة الموحدة" (Unified Wallet) في Kraken Pro، حتى لو عرضت عليك Kraken مكافأة مقابل ذلك؛
-    - للفحص المبكر أنشئ مفتاح فحص: Kraken Pro ثم Settings ثم Connections & API ثم Futures trading API ثم Create API key، بهذه الإعدادات: General API = Read Only، وWithdrawal API = No Access، وفعّل IP address restriction واكتب فيه 84.8.101.215 فقط. إن لم تجد حقل العنوان فلا تنشئ المفتاح، وأخبرنا؛
-    - شغّل أداة الفحص (للقراءة فقط) وحدها في نافذة مستقلة، ثم احذف مفتاح الفحص من Kraken؛
+    - انتظر رسالتنا أن أداة الفحص الجديدة جاهزة قبل إنشاء مفتاح الفحص، لأن Kraken تعرض المفتاح الخاص مرة واحدة؛
+    - بعد الرسالة أنشئ مفتاح فحص: Kraken Pro ثم Settings ثم Connections & API ثم Futures trading API ثم Create API key، بهذه الإعدادات: General API = Read Only، وWithdrawal API = No Access، وفعّل IP address restriction واكتب فيه 84.8.101.215 وحده، بلا أي عنوان آخر. إن لم تجد حقل العنوان فلا تنشئ المفتاح، وأخبرنا؛
+    - شغّل أداة الفحص (للقراءة فقط) وحدها في نافذة مستقلة، بالأمر الذي نرسله لك في سطر واحد يعمل في PowerShell (مثل: ssh -t trader@172.31.0.2 /data/recorder/venv/bin/python -I /home/trader/kraken_key_check.py)، ثم أرسل لنا فقط السطور تحت عنوان PASTE-BACK في آخر النتيجة (لا سر فيها)، ثم احذف مفتاح الفحص من Kraken؛
     - تنبيه: Kraken تعرض المفتاح الخاص مرة واحدة فقط. لا تحفظه في ملف أو ملاحظة، ولا تلصقه في أي محادثة؛
     - مفتاح التداول (General API = Full Access، وWithdrawal API = No Access، ومقيّد بالعنوان نفسه) لا تنشئه إلا حين تصلك رسالة أن الصفحة الآمنة جاهزة لـ Kraken، وتلصقه فيها مباشرة. وإن كنت أنشأت مفتاحاً كاملاً قبل ذلك، فاحذفه بعد الفحص؛
     - تداول من Kraken Pro فقط، لا من قسم "Perps" في التطبيق. البرنامج يتحقق من الرسوم في أول صفقة اختبار، ويوقف Kraken إن كانت 0.25%؛
@@ -93,10 +95,13 @@ Ids:
     - (أ) العملات الرقمية فقط على Kraken: نعم.
     - (ب) الضمان USDT مثل بقية المنصات. وإن أردت الدولار، تحوّله بنفسك مرة واحدة: المقترح USDT.
     - (ج) خطر صفقة الساقين يُحسب على كل ساق كاملة، بلا تخفيض للتحوط، حتى تنجح استراتيجية منها في المختبر: نعم.
-    - (د) إذا لم يقبل نموذج المفتاح ربطه بالعنوان الثابت، تطلب أنت من دعم Kraken مفتاحاً مقيّداً بالعنوان، ونجهّز لك نص الطلب بالإنجليزية جاهزاً للنسخ. ولا نستخدم مفتاحاً غير مقيّد إلا بموافقتك الصريحة.
+    - (د) إذا لم يقبل نموذج المفتاح ربطه بالعنوان الثابت، لا يمكن ربط Kraken حتى يعطيك دعم Kraken مفتاحاً مقيّداً بالعنوان 84.8.101.215 وحده. نص الطلب بالإنجليزية جاهز في السؤال Q-KR12 للنسخ. لا يوجد خيار لمفتاح غير مقيّد ولا لمفتاح مقيّد بعناوين أخرى معه (هذه قاعدة الصندوق الآمن على كل المنصات). وإن طال الانتظار تختار في (هـ) أن تنطلق المنصات الثلاث.
     - (هـ) إذا تأخرت Kraken وحدها عند موعد الإطلاق: ننتظر المنصات الأربع (قرارك)، أو تنطلق الثلاث وتلحق Kraken وحدها عندما تنجح فحوصها. المقترح: ننتظر الأربع.
     - (و) إذا ظهر في أول صفقة اختبار أن حسابك على رسوم 0.25%، يبقى Kraken متوقفاً حتى تتداول من Kraken Pro برسوم 0.02/0.05%: المقترح نعم.
     - (ز) إذا ابتعد USDT عن الدولار 3% أو أكثر، هل نوقف الدخول الجديد على المنصات الأربع كلها؟ المقترح لا: كل منصة تتوقف وحدها كما قررت، والإيقاف لا يحمي قيمة USDT التي تملكها، ورسالة الـ 2% تخبرك لتتصرف أنت.
+    - (ح) الحد الأقصى لخروج صفقة الساقين عند الابتعاد العكسي: 5% (رقمك). كل استراتيجية ساقين تختار خروجها بين 0.5% و5% بعد نجاحها في المختبر، وتبدأ من 1%: المقترح 5%.
+    - (ط) حدود Kraken الخاصة (الخسارة اليومية والتراجع) تُقاس بالدولار، فهبوط USDT وحده نحو 15% يوقف Kraken وحدها 24 ساعة ويغلق مراكزها: المقترح نُبقيها بالدولار (عملة Kraken)، والمنصات الأخرى لا تتأثر. البديل: قياسها بكمية USDT.
+    - (ي) رصيد Kraken يتحرك قليلاً مع سعر USDT، فقرب 1,000 دولار قد يتغير حجم الصفقات 10 مرات بسبب ذلك وحده: المقترح أن يبدأ السلّم عند 1,000 ولا يعود الرصيد الكامل إلا تحت 950، على كل المنصات.
 
 =====================================================================================================
 ## 2. WHAT I CHECKED MYSELF (with evidence)
@@ -110,7 +115,7 @@ Ids:
 | K4 | Instrument census (COMPUTED from LIVE integration/live/instruments.json, 03:43 UTC):<br>- 229 instruments, of which 207 are PF_, all type flexible_futures, all fundingRateCoefficient 8;<br>- categories of PF_: DeFi 58, Layer 1 31, Meme 16, Community 15, xStocks 14, Equities 11, Gaming 10, Layer 2 9, AI 9, Web3 7, Commodities 6, Stablecoin 4 (USDC, USDT, PAXG, XAUT), Pre-IPO 4, Forex 3, Privacy 2, Utility 2, DePIN 2, DEX 1, Infrastructure 1, Real-world assets 1 (PF_CFGUSD), Indices 1;<br>- tradfi=true only on PF_EURUSD, PF_GBPUSD and PF_CHFUSD;<br>- countriesBanned is ["GB"] on 9 rows and empty elsewhere. | LIVE; COMPUTED | The crypto allow-list of 13 categories gives exactly 163 crypto PF_ (KC4). The tradfi flag cannot be used for admission. Saudi Arabia is never banned. |
 | K5 | Liquidity among the 163 (one snapshot, LIVE snap_kraken_tickers.json):<br>- 13 pass 5,000,000 USD per 24 h: XBT, ETH, ZEC, SOL, XRP, NEAR, HYPE, DOGE, STRK, LINK, BNB, TAO, ADA;<br>- 37 pass 1 M and 7 pass 10 M;<br>- total 921.7 M USD per 24 h.<br>74 crypto PF_ carry makerProtectionMillis (20 ms); none of the 13 does. Negative contractValueTradePrecision appears on PEPE, SHIB, BONK, FLOKI and MOG (−3, so a lot of 1,000) and on TURBO (−2). | COMPUTED | Under P4 AMENDMENT 1, Kraken adds about 13 tradable coins. Maker protection never touches the tradable set today. Lots can be 10-1,000 units (KR6 tests). |
 | K6 | Inverse futures end. The notice reads "Inverse futures are being delisted on October 30" and "all BTC, ETH, LTC and XRP inverse contracts settle at 16:00 UTC against CME CF reference rates". The page header says "Last updated: September 29, 2026". | DOC WebFetch support.kraken.com/hc/en-us/articles/360022835911 (today) | PI_ and FI_ are never mapped. Kraken has no COIN-M analog. |
-| K7 | Fees:<br>- the futures fee-schedule endpoints are DEPRECATED (effective 2026-06-22 they no longer reflect the fees charged);<br>- the saved list holds "Consumer Linear Fees" and "Consumer MTF Linear Fees" at 0.25/0.25 %, and five schedules at 0.02/0.05 % at the 0 tier;<br>- every instrument's feeScheduleUid points at a 0.02/0.05 schedule (95 + 115 + 2 + 5 linear, 12 inverse); none points at a Consumer schedule. | DOC saved api-reference_fee-schedules_get-fee-schedules.md:7, :49; LIVE integration/live/feeschedules.json, instruments.json | The API account should pay 2.0 / 5.0 bps. The 0.25 % schedule is the app "Perps" product. The real rate is proven by the first drill fill (U-KR-6). A taker above venue.kraken.fee_max_taker_bps blocks Kraken (KC26). |
+| K7 | Fees:<br>- the futures fee-schedule endpoints are DEPRECATED (effective 2026-06-22 they no longer reflect the fees charged);<br>- the saved list holds "Consumer Linear Fees" and "Consumer MTF Linear Fees" at 0.25/0.25 %, and five schedules at 0.02/0.05 % at the 0 tier;<br>- every instrument's feeScheduleUid points at a 0.02/0.05 schedule (95 + 115 + 2 + 5 linear, 12 inverse); none points at a Consumer schedule. | DOC saved api-reference_fee-schedules_get-fee-schedules.md:7, :49; LIVE integration/live/feeschedules.json, instruments.json | The API account should pay 2.0 / 5.0 bps. The 0.25 % schedule is the app "Perps" product. The feeScheduleUid links and the fee volumes are deprecated data (DOC get-fee-schedule-volumes: since 2026-06-22 they "no longer reflect the fees actually charged"), so they prove nothing about his account: only the first drill fill proves the rate (D6, U-KR-6). A taker above venue.kraken.fee_max_taker_bps blocks Kraken (KC26). |
 | K8 | Tree state:<br>- MV0, MV1 and the MUT-MV fix round are done, uncommitted (notes .cache/mv-impl/MV0, MV1, MUT-MV; gate dirs 04:28, 05:34, 07:45 local);<br>- P4-R4 gated at 03:23; no .cache/p4-impl/R5 exists, so P4-R5 (ROADMAP #6) has not started;<br>- venues.py: VenueId has BINANCE, BYBIT and OKX; CredentialKind.HMAC is documented as HMAC-SHA256 (:306-318);<br>- risk_money.py has the MarginModel term table (:126-135, VENUE_ROWS :135);<br>- scope.py has the MV default-deny rule venue_path_denied with VENUE_READ_GROUPS and VENUE_READS (:257-304). | REPO | KR0 and KR1 slot NOW: after the MUT-MV round, before MV2 and P4-R5. Every later total table is then born with four venues. Kraken needs its own default-deny path rule; the MUT-MV-01 lesson is that enumerated write lists leak (KR0). |
 | K9 | The SAFE BOX plan already reserves Kraken:<br>- 4.6 lists "Kraken Derivatives ... sendorder, editorder, cancelorder and the leverage preference ... until they are pinned, every Kraken WRITE is refused";<br>- SI2 ships kraken.json with enabled = false;<br>- SI4 lists sign/kraken.py;<br>- U10 waits for this plan;<br>- G4 allows only LIMIT entries;<br>- E_v counts "USDT and USDC 1:1" (:417);<br>- batch, cancel-all and cancel-all-after are refused by name. | REPO .cache/si-design/PLAN.md:207, :417, :441, :533-549, :1355-1391, :1406-1424, :2517 | Signing, the allow-list and the guard rows for Kraken live in the safe box, not in trader/adapters (KC20). Section 6 [J] gives the exact rows. The dead man's switch stays unwired (KC5). |
 | K10 | Existing texts the merge must correct:<br>- the MV plan names the cross-venue carry "SL-C7 XV-CARRY" (:511, :568, :1853), while P12 AMENDMENT 1 names SL-C7 lead-lag, SL-C8 funding divergence and SL-C9 many small edges (:1534);<br>- the two-leg divergence test is parity abs(P_L/P_S − 1) ≥ 0.01 (:524, :1426);<br>- E3 dislocation is the raw abs(mid_v/mid_sig − 1) (:424);<br>- 4.4 values USDT at 1 (:333). | REPO .cache/mv-design/PLAN.md; .cache/p12-design/PLAN.md | KC10, KC12, KC13 and KC7. |
@@ -158,8 +163,12 @@ KC6. PnL currency.
 - kraken-api: never write it (USD is the default).
 - integration: write it once in mode_setup.
 - WINNER: the user's Q6 pattern (program sets account modes once at activation while flat).
-- RESOLUTION: connect READS the preference. Only if it is not USD (account-wide or on any market) does mode_setup write pnlPreference=USD, once, while the account is flat, audited and read back.
-- The guard's G15 admits that single value only.
+- RESOLUTION: connect READS the preferences. Kraken sets the PnL currency per market only: PUT pnlpreferences requires symbol and pnlPreference (DOC set-pnl-currency-preference; both are required query parameters), and GET returns accountWidePnlCurrency ("always populated: an account that has never chosen one settles in its platform's currency") plus per-market overrides (DOC get-pnl-currency-preferences). No account-wide write exists in the API.
+  - The effective PnL currency of symbol s = preferences[s].pnlCurrency when s is listed, else accountWidePnlCurrency.
+  - Before the first entry on s, in the same flat window as its KR-W4 leverage write, mode_setup sends PUT pnlpreferences symbol=s pnlPreference=USD if the effective currency is not USD, audited and read back (GET cost 2, PUT 10). Markets the bot does not trade are never written.
+  - An entry on s whose effective currency is not USD is refused with RISK.ACCOUNT_MODE_UNSUPPORTED.
+  - A non-USD account-wide value, or an override on a market the bot does not trade, is a NOTE at connect and never blocks.
+- The guard's G15 admits that single value only, per symbol, while that symbol is flat (KR-W5).
 
 KC7. One book across USD and USDT.
 - quant-xarb: aggregate in USD; USDT equity counts at min(x, 1); latches at 100 and 300 bps.
@@ -171,6 +180,8 @@ KC7. One book across USD and USDT.
   - both clear by themselves after 60 min below half their threshold.
 - quant-xarb's 300 bps "pause all aggregate entries" is NOT adopted. The USDT venues account in USDT and their unit-free per-venue limits are unaffected. P4 AMENDMENT 7 says each exchange stops alone.
 - A USDT/USD collapse does NOT show in the USDT venues' own equity: they are measured in USDT, and the recorded aggregate unit values USDT at 1 (MV 4.4). It is a loss of the USDT he holds, not a trading loss. It happens whether the bot trades or not, and the bot cannot avoid it (no spot, convert or transfer path, SAFE BOX SG2; moving money is out of scope, RULES-PRECEDENCE). A pause on all venues would save none of it, and it would add an all-exchange stop that P4 AMENDMENT 7 (readme :168) does not allow. The program's answer is the EXTREME e-mail. It is sent whether or not Kraken is connected or trading, and it tells him that all four accounts hold USDT and that only he can convert or withdraw (Q-KR17 records the choice).
+- Kraken's USDT collateral counts in the aggregate as its USDT quantity after the haircut (4.4 component conversion), so a depeg moves no aggregate verdict, the 40 % total-loss stop included. Only Kraken's own USD-measured venue layer and the mixed two-legs react.
+- Stated plainly: Kraken's own venue-layer latches are measured in USD, Kraken's unit, so a USDT fall alone is a Kraken venue loss. At the start steps a 10 % intraday fall trips Kraken's daily latch and a 15 % fall its drawdown latch (FLATTEN of Kraken only, a 24 h rest, Kraken's ladders reset); the other venues are unchanged. COMPUTED: 200 USDT at p 0.85 with a 0.5 % haircut is 169.2 USD, 14.9 % below 198.73. Q-KR18 asks whether he wants those latches measured in USDT instead (default: keep USD).
 
 KC8. Kraken equity.
 - Proposals: marginEquity (kraken-api), portfolioValue (account-costs-history), min(collateralValue, marginEquity) (integration).
@@ -181,7 +192,7 @@ KC8. Kraken equity.
 KC9. Source of USDT/USD.
 - Kraken spot api.kraken.com (account-costs-history), or the PF_USDTUSD index on the futures host (quant-xarb, integration).
 - WINNER: the futures-host index p = indexPrice of PF_USDTUSD. It agreed with spot within 0.5 bps (quant-xarb F14).
-- p has two sources: core's Kraken hub keeps a WS ticker subscription for PF_USDTUSD at all times (not counted in venue.kraken.watch_max; the LIVE ws-probe ticker frame carries "index"), and the REST /tickers poll's indexPrice. p = the newest valid value, each with its own as_of; when both are fresh and differ by more than 5 bps, the one giving the more conservative factor is used. A refused REST answer therefore leaves the quote fresh while the WS is up.
+- p has two sources: core's Kraken hub keeps a WS ticker subscription for PF_USDTUSD at all times (not counted in venue.kraken.watch_max; the LIVE ws-probe ticker frame carries "index"), and the REST /tickers poll's indexPrice. p = the newest valid value, each with its own as_of. When both are fresh and differ by more than 5 bps, each FxRole uses the worse of its two factors (EQUITY, REFERENCE and FLOW the smaller; EXPOSURE and LOSS the larger), and basis_state uses the p with the larger |1 − p|. A refused REST answer therefore leaves the quote fresh while the WS is up.
 - The product never contacts api.kraken.com. This keeps the egress and the SAFE BOX host list to one host.
 
 KC10. Numbering and the candidate set.
@@ -261,17 +272,17 @@ KC22. IP binding.
 - Readme :174 says "bound to 84.8.101.215". kraken-api doubted that the key form has an IP field; the docs mention a separate "direct access" whitelist.
 - Evidence for a per-key field:
   - allowedCidrBlocks ("Ranges of IP addresses that may use the API key") in the futures auth-service v3/check schema (K1);
-  - the Kraken Pro "Add Futures API key" dialog (Settings > Connections & API > Futures trading API > Create API key) has an "IP address restriction" toggle and a "Comma delimited list of IPv4 or IPv6 IP addresses or ranges" field. This comes from a vendor guide (help.haasonline.com/usage/exchanges/kraken-futures/), not Kraken's own docs, so U-KR-1 stays open until he sees the form.
+  - the Kraken Pro "Add Futures API key" dialog (Settings > Connections & API > Futures trading API > Create API key) has an "IP address restriction" toggle and a "Comma delimited list of IPv4 or IPv6 IP addresses or ranges" field. This comes from vendor guides, not Kraken's own docs: help.haasonline.com/usage/exchanges/kraken-futures/ (the IP field), docs.insilicoterminal.com's Kraken key guide ("turn on IP address restriction and whitelist our server IPs" for the Futures key) and the bitsgap helpdesk Kraken Pro guide (its Futures setup lists "IP Address Restrictions: Off", so the field exists). U-KR-1 stays open until he sees the form.
   - Kraken's own futures key article (support 360022839451, updated 2026-10-07) describes the older Derivatives-settings flow and shows no IP field. exchange_guides_rest_api-keys.md:45 is the SPOT guide and is not futures evidence.
-- RESOLUTION: bind it. RC-KR1 proves it: allowedCidrBlocks is exactly 84.8.101.215/32 in v3/check, plus a 200 from a line whose 1.1.1.1/cdn-cgi/trace ip equals 84.8.101.215. (A "401 from the home line" is not used: no router container leaves on the home line today, PLAT-02, and it would need his secret typed on the laptop.)
-- If the form has no IP field (U-KR-1), Q-KR12. Never silently unbound.
+- RESOLUTION: bind it, to that address ALONE. Every listed range may use the key (DOC check-v3-api-key: allowedCidrBlocks "Ranges of IP addresses that may use the API key", format cidr, IPv4 or IPv6), so a list with any other entry is a FAIL on every check (4.7 judge_kraken, [J] G2, si 4.5 ATK-10). RC-KR1 proves it: allowedCidrBlocks is exactly {84.8.101.215/32} in v3/check, the legacy allowedCidrBlock is null or the same, plus a 200 from a line whose https://futures.kraken.com/cdn-cgi/trace ip equals 84.8.101.215 (the same Cloudflare hostname, so the same address family and route as the signed calls; an IPv6 answer is NOT READY, U-KR-31). (A "401 from the home line" is not used: no router container leaves on the home line before SI9, PLAT-02, and it would need his secret typed on the laptop.)
+- If the form has no IP field (U-KR-1), Q-KR12: he asks Kraken support for a key bound to that address alone. There is no unbound option.
 - The direct-access host api.futures.kraken.com is NOT used; adding a host is a SAFE BOX change.
 
 KC23. Clock and day key. Kraken has no time endpoint.
 - The offset estimator reads serverTime (ISO, ms) from kept-alive responses and the WS heartbeat time.
 - The day key order is Binance, else Bybit, else OKX, else Kraken (MV D-24 extended).
 - Signing does not depend on the clock: the nonce has a high-water mark (KR15 in sbox).
-- sbox needs its own Kraken clock too (SAFE BOX G3 "the exchange clock offset is known", the G9/G11 day boundary). It comes from the serverTime of sbox's own keyless PF_USDTUSD read and of every signed response ([J] "Clock"). An unknown Kraken offset refuses Kraken RISK_INCREASING only; risk-reducing requests and B1/B2 are signed with the host clock, because the Kraken signature carries no timestamp.
+- sbox needs its own Kraken clock too (the SAFE BOX fail-closed row "Clock offset unknown for venue v", with the Kraken exception of [J]; the G9/G11 day boundary). It comes from the serverTime of sbox's own keyless PF_USDTUSD read and of every signed response ([J] "Clock"). An unknown Kraken offset answers Kraken RISK_INCREASING and SETTING writes with NOT_READY(CLOCK), never a GUARD refusal; signed reads, the private-WS challenge, risk-reducing requests and B1-B4 are signed at once with the host-clock nonce, because the Kraken signature carries no timestamp and the Nonce is optional and only increasing (DOC exchange_guides_futures_rest: "Nonce is not required").
 
 KC24. Routing ties. Append KRAKEN last: venue.routing.order [BINANCE, BYBIT, OKX, KRAKEN] (Q-KR4).
 
@@ -338,7 +349,7 @@ L0 (src/trader_domain; pure, Decimal, Fraction oracles in tests):
 | coin_map.py, venue_keys.py, venue_status.py, venue_routing.py | Kraken rows: alias check on FX-adjusted prices; judge_kraken; VENUE_LINKS row; E3 and premium through xv.deviation | KR3 |
 | ws_book.py | KrakenBookSync | KR5 |
 | announcements.py | Kraken event kinds | KR11 |
-| risk_aggregate.py | conversion of USD pools and exposures; the basis latch scope | KR12 |
+| risk_aggregate.py | conversion of USD pools and exposures; the component conversion of collateral rows (a USDT row counts as its USDT quantity after the haircut, 4.4); the reference capital booked in the aggregate unit; the basis latch scope | KR12 |
 | two_leg.py | SettlementAsset per leg; max_adverse_widening; hourly funding re-evaluation for a Kraken leg | KR13 |
 | venue_profile.py | the KRAKEN profile row | KR18 |
 
@@ -352,10 +363,10 @@ Application layer:
 | trader/marketdata/venue/ (config), scan poller rows | the Kraken hub instance, SettlementQuote publisher | KR9 |
 | trader/intel/xv_monitor.py | runtime XV snapshots (1 s; 250 ms for armed coins), recording | KR10 |
 | trader/adapters/kraken/announcements.py | instrument diffs and /notifications | KR11 |
-| src/trader_safebox/venues/kraken.py, data/allowlist/kraken.json (enabled, with its constants block), sign/kraken.py (SI4 per [J]), guard view, market and rule rows, gate/clock.py and consent rows, relay rows | the safe-box side | KR15 |
+| src/trader_safebox/venues/kraken.py, data/allowlist/kraken.json (enabled, with its constants block), sign/kraken.py (SI4 per [J]), guard view, market and rule rows, B1-B4 forms, gate/replace_stop.py Kraken form, gate/clock.py and consent rows, relay rows, mail templates | the safe-box side | KR15 |
 | trader/adapters/kraken/{trade_endpoints, trade_face, recon_reads, parse_trade}.py, write outcomes | the trade face through gate.write | KR16 |
 | trader/adapters/kraken/user_stream.py | private WS feeds relayed by sbox | KR17 |
-| trader/adapters/kraken/mode_setup.py | PUT pnlpreferences USD (once, flat) | KR19 |
+| trader/adapters/kraken/mode_setup.py | PUT pnlpreferences symbol=s, USD, per traded symbol before its first entry, while that symbol is flat (KC6) | KR19 |
 | trader/intel/route.py (rows), P10 fast-path gate | four-venue routing and the SL-C12 arm | KR21 |
 | lab importer and BT-9 / BT-10 rows | Kraken data and costs; SL-C10..C12 specs | KR22 |
 | dash Exchanges page, safe-box wizard rows | ten buttons, Kraken card, "فروق الأسعار" panel | KR23 |
@@ -379,7 +390,7 @@ Application layer:
   - egress through the fixed-IP relay (84.8.101.215).
 - trader-brain: no key. A best-effort RouterOS tls-host reject for kraken.com, *.kraken.com and *.cryptofacilities.com (Kraken Futures' former domain); the real control is that brain code has no Kraken host (LA-KR2).
 - Router recorder (/data/recorder) and archive (/data/archive): RC-KR2 to RC-KR4, keyless, inside trader-vps.
-- Egress note (LIVE 2026-10-16, RECOMMENDATION R4): the rule src-address=172.31.0.2/32 lookup via-exit covers the WHOLE trader-vps container, so core's keyless reads, the recorder and the archive leave today through the fixed-IP relay, the same IP as sbox's signed traffic. Kraken moves to the home line only if the split-egress decision (MV addendum 2026-10-16, decided by measuring at MV5/MV21, applied in the SI9 kit) moves trader-vps for all four venues. Kraken adds no route of its own. While the two share one public IP, the shared-IP entry hold of 4.8 applies.
+- Egress note (LIVE 2026-10-16, RECOMMENDATION R4; si-design 4.1): until the SI9 kit, the rule src-address=172.31.0.2/32 lookup via-exit covers the WHOLE trader-vps container, so core's keyless reads, the recorder, the archive and RC-KR1 leave through the fixed-IP relay. The SI9 kit removes that rule (si 4.1: "the existing relay rule for 172.31.0.2/32 ... is REMOVED in the same kit (do-not-run-before-SI9)"; C-SB20 proves it at SI9 acceptance). From then on trader-vps, Kraken's keyless reads, the recorder and the archive included, leaves only on the home line, and only trader-sbox uses 84.8.101.215. Kraken adds no route of its own. Every Kraken signer runs in sbox, created by that same kit, so core's keyless traffic and sbox's signed traffic never share an IP while anything is signed for trading (the read-only RC-KR1 check key before SI9 makes no entry).
 - Nothing runs off the router. Co-location and the direct-access host are institutional products and are not used.
 
 ### 4.4 Money math across USD and USDT (binds P4 R5-R14 and MV14; P4 AMENDMENT 9)
@@ -390,18 +401,24 @@ Venue layer on Kraken. No conversion: equity, notional, fees, funding and PnL ar
 - available := flex.marginEquity − flex.initialMarginWithOrders (equals flex.availableMargin while no order rests; DOC get-wallets: availableMargin deducts the initial margin of positions only);
 - E_kr = min(collateralValue, marginEquity), the existing R7 rule.
 - portfolioValue and balanceValue are display only. Currency rows {quantity, value, collateral} are kept for the haircut line on the card.
-- COMPUTED example: 200 USDT at p = 0.99864 is 199.73 USD of value, and 198.73 USD of collateral after a 0.5 % haircut. E_kr = 198.73 USD. The haircut is never a constant in code: it is read live as collateral/value. The 0.5 % figure is unverified (U-KR-8), and Kraken's Unified Wallet FAQ lists USDT at 2 %.
+- COMPUTED example: 200 USDT at p = 0.99864 is 199.73 USD of value, and 198.73 USD of collateral after a 0.5 % haircut. E_kr = 198.73 USD. The haircut is never a constant in code: it is read live as collateral/value, and D6 records it. 0.5 % is Kraken's published USDT haircut for the derivatives multi-collateral wallet (DOC support 4843323030164 "Derivatives Collateral Currencies"; Kraken blog "New collateral options & updated haircuts for derivatives trading"); the 2 % of the Unified Wallet FAQ applies only under the Unified Wallet, which is refused (U-KR-8).
 - Unified Wallet: the model holds only on Kraken's default separate wallets. On a Unified Wallet account every spot stablecoin balance would become collateral, so E_kr and every percentage limit would scale with his Kraken savings. KR1 AccountModes.unified_wallet refuses entries (U-KR-27).
 
-Aggregate layer. The unit stays USDT, so the three USDT venues are byte-identical (MVP-7). Only USD pools and USD-denominated exposures and losses convert, with p = USD per USDT from PF_USDTUSD indexPrice:
-- equity: amount × min(1, 1/p);
-- exposure and loss: amount × max(1, 1/p);
-- reference capital and flows: R_kr and every Kraken flow use FxRole REFERENCE and FLOW, which take the EQUITY factor min(1, 1/p), the same factor as E_kr. NAV, drawdown and R − E are therefore flow-neutral (MV NavLedger law, MVP-6). A Kraken flow is measured as the change it makes in E_kr in USD (collateralValue after the haircut), never as the deposited quantity. A later move in p re-values converted E_kr and R_kr together and is never a flow;
-- p older than risk.inv.settlement.quote_max_age_ms (120,000), or missing: the worst case within risk.limits.settlement.max_usdt_usd_basis b (0.02), or the last fresh quote p_last if that is worse: equity × min(1/(1+b), min(1, 1/p_last)) and exposure and loss × max(1/(1−b), max(1, 1/p_last)). UNKNOWN then returns to the state held before staleness, with its hysteresis;
+Aggregate layer. The unit stays USDT, so the three USDT venues are byte-identical (MVP-7). Only USD pools and USD-denominated exposures and losses convert, with p = USD per USDT from PF_USDTUSD indexPrice, through conv:
+- conv(x) for equity: x × min(1, 1/p); for exposure and loss: x × max(1, 1/p);
+- Kraken's equity by component (a USDT collateral row is USDT, whatever Kraken reports it as in USD): E_kr_agg = A + conv(E_kr − C_usdt), where:
+  - A = Σ over USDT rows c of quantity_c × (collateral_c / value_c), the USDT amount after the live haircut. It needs no p, so neither a depeg nor a stale p touches it;
+  - C_usdt = the sum of those rows' collateral_c (USD);
+  - the residual E_kr − C_usdt (the USD row, plus min(0, marginEquity − collateralValue), which holds open losses and accrued funding; all USD) is converted by conv with the EQUITY factor when ≥ 0 and the LOSS factor when < 0;
+  - with USD collateral (the Q-KR2 option) A = 0 and the whole E_kr converts by conv;
+  - COMPUTED (.cache/kr-design/harden2/refute-QR2-07/check.py): three USDT venues at E 291 of R 600, Kraken flat on 191.2 USDT at a 0.5 % haircut, R_kr_agg 199.00: A = 190.24 USDT and T = 291 + 190.24 − 0.6 × 799.00 = 1.84 at p 0.95, 0.98, 0.99864 and 1.02. Under the round-1 rule (all of E_kr × min(1, 1/p)) T fell to −1.80 in core and −4.23 in the guard at p 0.98 with no USDT lost, a false all-venue FLATTEN;
+- reference capital and flows: R_kr_agg is booked in the aggregate unit and never revalued. Each Kraken flow F_agg is the change it makes in E_kr_agg at that instant: a USDT row's flow is its quantity change × (collateral/value); a USD flow is conv(F); R_kr_agg += F_agg. The venue ledger keeps F and R_kr in USD (F = the change it makes in collateralValue after the haircut, never the deposited quantity and never portfolioValue). NAV, drawdown and R − E are therefore flow-neutral (MV NavLedger law, MVP-6), and a later move in p is never a flow;
+- p older than risk.inv.settlement.quote_max_age_ms (120,000), or missing: conv uses the worst case within risk.limits.settlement.max_usdt_usd_basis b (0.02), or the last fresh quote p_last if that is worse: equity × min(1/(1+b), min(1, 1/p_last)) and exposure and loss × max(1/(1−b), max(1, 1/p_last)). A is unaffected. UNKNOWN then returns to the state held before staleness, with its hysteresis;
 - the worst-case FX factor applies only to approvals and to new-risk headroom (KR12's aggregate caps and the guard's G9 headroom). The total-loss trip and any FLATTEN are judged at p_last, the last fresh p, whatever its age; if no fresh p has been seen since start, at par (1:1, the pre-Kraken rule). A trip that holds at p_last still fires; a trip that holds only under the worst case does NOT fire. While the worst case would cross and p_last does not, entries on all venues stay blocked through the headroom and NTC.SETTLEMENT_FX_UNKNOWN, an URGENT e-mail is sent, and the block clears by itself once p is fresh (the MV :395 rule: an estimate may set entry latches, never FLATTEN or a total-loss trip).
+- A stale p is NOT an estimated term in the GV-0 sense while E_kr itself is fresh: the total-loss verdict, the guard's G11 Total and their FLATTEN or B2 are judged at p_last and fire when they hold there (the 60-min change of p has p99 2.1 bps, so p_last is a sound value). A stale E_kr (Kraken's own view stale) remains a GV-0 estimate and never trips. Core and the guard use this same sentence ([J] Over all venues).
 - Display uses p itself and always shows its age.
 
-Basis state (hysteresis; each threshold clears automatically after risk.inv.settlement.clear_s (3,600) below half of it):
+Basis state (hysteresis, one level at a time: EXTREME clears to TWO_LEG_BLOCKED after risk.inv.settlement.clear_s (3,600) with |1 − p| < 0.01, and TWO_LEG_BLOCKED clears to OK after clear_s with |1 − p| < 0.005; the clock restarts whenever |1 − p| is at or above the half):
 
 | State | When | Effect |
 |---|---|---|
@@ -412,8 +429,8 @@ Basis state (hysteresis; each threshold clears automatically after risk.inv.sett
 
 Measured: the 7-day range was −7.3..−15.5 bps and the 60-min change has p99 2.1 bps (quant-xarb F14), so 100 bps is a real event.
 
-- The total-loss stop sums R in the aggregate unit. Kraken's R_kr stays in USD at the venue layer and enters the aggregate as R_kr × min(1, 1/p), the factor of E_kr (judged at p_last for the trip, as above).
-- The ladder rule "1,000 USD per account" compares Kraken's USD directly.
+- The total-loss stop sums R in the aggregate unit. Kraken's R_kr stays in USD at the venue layer; the aggregate uses R_kr_agg, booked at each flow and never revalued (above).
+- The ladder rule "1,000 USD per account" (readme :164) compares Kraken's USD directly. E_kr moves with p and the haircut, so near 1,000 USD an FX move alone can switch the fraction between the full balance and 10 % (COMPUTED: 1,010 USDT is 1,003.58 USD at p 0.99864 and 999.93 at p 0.9950). Q-KR19 proposes a band for every venue (the ladder starts at 1,000; the full balance returns only below 950), handed to the P4 owners in [B].
 
 Kraken-specific risk rows:
 - Liquidation line kraken_isolated_line (ESTIMATE until P5 H5-07 compares it with the open_positions feed's liquidation_threshold within 0.5 %):
@@ -423,7 +440,7 @@ Kraken-specific risk rows:
   - COMPUTED golden: long 0.0006 BTC at 81,871.5, L 5, C 9.8246, m 0.0055 gives LP ≈ 65,859.
 - Partial liquidation starts at maintenance (DOC Liquidation FAQ 4402283092244, partial since 2026-03-26), so the line is conservative. Full liquidation fee = 50 % of the contract's minimum maintenance margin (BTC 0.25 % of notional).
 - Isolation caveat, stated plainly: Kraken's isolated mode shares one wallet. A collapse of the collateral's value liquidates isolated and cross alike (DOC Liquidation FAQ). With USDT collateral that needs a USDT drop, which is exactly what the EXTREME latch watches.
-- Funding of isolated positions is taken from the general wallet (DOC S-MARGIN). So R9 uses one rule (also [B] R9): available = the venue-layer available − Σ over open Kraken positions of max(0, side × r_h) × N_mark × venue.kraken.funding_reserve_h (24, class C), where r_h is the larger adverse of relativeFundingRate and fundingRatePrediction per hour.
+- Funding of isolated positions is taken from the general wallet (DOC S-MARGIN). So R9 uses one rule (also [B] R9): available = the venue-layer available − Σ over open Kraken positions of max(0, side × r_h) × N_mark × venue.kraken.funding_reserve_h (24, class C), where r_h is the larger adverse of relativeFundingRate and relativeFundingRatePrediction per hour (REST /tickers; WS ticker relative_funding_rate and relative_funding_rate_prediction). COMPUTED from the LIVE 2026-10-16T03:51:10Z row: a PF_XBTUSD long of N 49 USD reserves 24 × 1.91e-05 × 49 ≈ 0.022 USD (the absolute fundingRatePrediction 1.5668 would reserve 1,842 USD).
 - instruments/status:
   - experiencingDislocation gives RISK.INSTRUMENT_DISLOCATED, for entries only;
   - extremeVolatilityInitialMarginMultiplier > 1 multiplies IM, so it can only lower leverage.
@@ -437,9 +454,10 @@ Kraken-specific risk rows:
   - the rate is known an hour ahead (the mean of the middle 30 of 60 minutely premiums, divided by n = 8, capped at the instrument's maxRelativeFundingRate (and minRelativeFundingRate where present), no interest term). The cap is per instrument: 0.5 % per hour on 197 of the 207 PF_ today, 1-2 % per hour on PF_ACEUSD, PF_KAIAUSD and PF_KAITOUSD (LIVE harden/exchange-facts/instruments.json). KR6 keeps both fields; worst-case funding and the reserve use them, never a constant;
   - it accrues pro rata as unrealised PnL and settles hourly or when the position changes (DOC 4844359082772, updated 2026-10-02; LIVE fundingRateCoefficient 8 on all 207);
   - funding_paid(H) = Σ_hours relativeFundingRate_h × notional × overlap fraction;
-  - loss per unit on CONTINUOUS_HOURLY (R9 builds CostTerms; loss_per_unit's code is unchanged, so the P4 R0-R4 goldens stay byte-identical): funding_rate = the larger adverse of relativeFundingRate and fundingRatePrediction, per hour; funding_intervals = venue.kraken.funding_risk_h (24, class C), the wall-clock horizon of P4's 3 × 8 h. risk.inv.funding_intervals (3) applies to DISCRETE models only. The planned hold is not added, exactly as DISCRETE's n_fund ignores it;
-  - PM-6 on CONTINUOUS_HOURLY (P10 AMENDMENT 4): at each hourly rate publication (WS next_funding_rate_time), F = the adverse funding paid since entry (account-log funding rows plus open_positions unrealised funding) + max(0, side × r_next) × N_mark. ExitEngine CLOSEs (SYSTEM, reduce-only) when F ≥ manage.funding.phi_hard × R_usd (0.25). The pre-funding entry wait (T_f + 5 s) and the T_f − tau_f CLOSE test do not apply. Funding never widens a stop. A per-payment test would never fire on Kraken (the largest single hour in the LIVE NEAR event is 0.125 R).
-- fundingRate is ABSOLUTE (USD per contract per hour) and equals relativeFundingRate × indexPrice. The program uses relativeFundingRate; the absolute value is a cross-check only.
+  - loss per unit on CONTINUOUS_HOURLY (R9 builds CostTerms; loss_per_unit's code is unchanged, so the P4 R0-R4 goldens stay byte-identical): funding_rate = the larger adverse of relativeFundingRate and relativeFundingRatePrediction (REST /tickers; WS ticker relative_funding_rate and relative_funding_rate_prediction), per hour, each capped by the instrument's maxRelativeFundingRate and minRelativeFundingRate; funding_intervals = venue.kraken.funding_risk_h (24, class C), the wall-clock horizon of P4's 3 × 8 h. risk.inv.funding_intervals (3) applies to DISCRETE models only. The planned hold is not added, exactly as DISCRETE's n_fund ignores it;
+  - PM-6 on CONTINUOUS_HOURLY (P10 AMENDMENT 4): at each hourly rate publication (WS next_funding_rate_time), F = the adverse funding paid since entry (account-log funding rows plus open_positions unrealised funding) + max(0, side × r_next) × N_mark, where r_next = the larger adverse of the just-published relative_funding_rate (the rate of the coming hour) and relative_funding_rate_prediction, from the WS ticker, else from REST /tickers (relativeFundingRate, relativeFundingRatePrediction), both capped by maxRelativeFundingRate and minRelativeFundingRate. ExitEngine CLOSEs (SYSTEM, reduce-only) when F ≥ manage.funding.phi_hard × R_usd (0.25). The pre-funding entry wait (T_f + 5 s) and the T_f − tau_f CLOSE test do not apply. Funding never widens a stop. A per-payment test would never fire on Kraken (the largest single hour in the LIVE NEAR event is 0.125 R).
+- fundingRate and fundingRatePrediction (WS funding_rate and funding_rate_prediction) are ABSOLUTE (USD per contract per hour) and equal the relative value × the index at calculation time (DOC get-tickers: "fundingRatePrediction: The predicted absolute funding rate"; LIVE PF_XBTUSD 1.5668 against relativeFundingRatePrediction 1.91e-05, PF_DOGEUSD 1.70e-06 against 2.08e-05). The program never uses them as a rate. They are a logged cross-check only (NTC, never a gate or a refusal), because the index moves between calculation and now.
+- A WS perpetual ticker frame without relative_funding_rate or relative_funding_rate_prediction means 0.0 (DOC futures-websocket/ticker: "If zero, field is not populated"), not stale. A REST row without relativeFundingRatePrediction uses relativeFundingRate alone.
 - The WS ticker's next_funding_rate_time is an absolute epoch in ms (LIVE), not "time until" as the doc says.
 - Fees: published base tier, maker 2.0 and taker 5.0 bps, then the fill ledger (KC26). Liquidations are taker for the liquidated party.
 - Cost rows for routing and BT-9 (bps; LIVE medians over 130 snapshots, quant-xarb F13b):
@@ -487,19 +505,23 @@ Mapping from the P5 vocabulary:
 - Protective stop: stp, stopPrice, triggerSignal mark, reduceOnly true, no limitPrice and no limitPriceOffset* (market on trigger). Never placed without reduceOnly.
   - A triggered stp without limitPrice becomes a market order (DOC send-order), and Kraken's market order is an IOC with 1 % price protection, so in a fast move the remainder may be cancelled (U-KR-28; FakeKraken STOP_TRIGGER_MKT_IOC_1PCT, default ON). Core and B1 therefore treat "trigger event seen and the position still open" as PROTECT_MISSING at once: an ioc reduceOnly at the collar edge.
 - TP: take_profit, triggerSignal mark, reduceOnly.
-- Trailing: trailing_stop with trailingStopDeviationUnit PERCENT, reduceOnly, ADDITIONAL to the fixed stop (P5 AMENDMENT 1). Kraken allows at most 50 active per account (DOC trailing-stop-orders); the bot keeps at most venue.kraken.trailing_max 30 (C).
-- Tightening a stop: REPLACE, never edit (P5 5.2 "place-new, verify, cancel-old"; G14; P5 "a protective or reduce-only order is never amended; it is replaced"). Kraken's edit-order reference makes limitPrice mandatory when the edited order is an stp, as its worst fill price (DOC edit-order; U-KR-25), so an edit would either be refused or turn the market stop into a stop-limit that can skip a gap.
-  - (1) sendorder stp, reduceOnly=true, triggerSignal=mark, stopPrice=new, no limitPrice and no limitPriceOffset*, with a new cliOrdId, role stp (P5 ownership grammar).
-  - (2) Verify it on the stream AND by REST within protect.verify_deadline_ms.
-  - (3) Only then cancelorder the old stp by cliOrdId. G14 and E12 CANCEL_PROTECT pass because a verified stop at an equal or tighter price now covers the position.
-  - If two reduce-only stops cannot coexist (D1/D3 show otherwise; FakeKraken switch TWO_STOPS_REFUSED), use P5 :717: cancel, place, verify, with the gap at most protect.replace.max_gap_ms.
+- Trailing: trailing_stop with triggerSignal mark, trailingStopMaxDeviation and trailingStopDeviationUnit PERCENT, reduceOnly, ADDITIONAL to the fixed stop (si 4.6: "trailing_stop requires triggerSignal=mark and never counts as cover"; an omission is refused by G1) (P5 AMENDMENT 1). Kraken allows at most 50 active per account (DOC trailing-stop-orders); the bot keeps at most venue.kraken.trailing_max 30 (C).
+- Tightening or resizing a stop: REPLACE, never edit (P5 5.2 "place-new, verify, cancel-old"; G14; P5 "a protective or reduce-only order is never amended; it is replaced"). Kraken's edit-order reference makes limitPrice mandatory when the edited order is an stp, as its worst fill price (DOC edit-order; U-KR-25), so an edit would either be refused or turn the market stop into a stop-limit that can skip a gap.
+  - It is ONE core call, gate.replace_stop {KRAKEN, cancel_client_id = the old stp's cliOrdId, new_stop} (si G14 (6); P5 AMENDMENT 5 E12 "a move of protection uses gate.replace_stop"), never a sequence of gate.write calls. Inside sbox ([J] row RS-KR):
+    - (1) KR-W1 sendorder stp, reduceOnly=true, triggerSignal=mark, stopPrice=new, no limitPrice and no limitPriceOffset*, size at least the position, with a new cliOrdId, role stp (P5 ownership grammar);
+    - (2) sbox sees it live, from sendStatus placed in its own signed response or on its own open_orders stream, and confirms by POST orders/status within protect.verify_deadline_ms;
+    - (3) only then KR-W3 cancelorder of the old stp by cliOrdId. G14 passes because a verified stop at an equal or tighter price now covers the position.
+    - If (2) times out, sbox does not cancel: it answers REPLACE_UNVERIFIED and keeps both stops (overlapping reduce-only stops are harmless, P5 N5); core re-reads.
+  - Core's own stream-and-REST verify is its post-check.
+  - Whether two reduce-only stps can coexist on one Kraken position is U-KR-30 (FakeKraken switch TWO_STOPS_COEXIST, default true, the switch name si 6.C uses for MV29 D4). The cancel-first branch of RS-KR stays OFF for KRAKEN until D4 observes a refusal status. A core-sent plain cancel of the only stop is never part of a move: G14 (3) would class it RISK_INCREASING.
   - Cost: 20 units from the reduce lane of 75 per 10 s.
 - editorder is used only for own lmt and post entries (re-checked as risk-increasing) and for a trailing_stop's deviation.
 - Cancel: cancelorder by cliOrdId.
 - Emergency close: ioc reduceOnly with limitPrice at mark ± min(0.20 − venue.kraken.collar_margin, his emergency band), with collar_margin 0.02 (C), so the limit sits at 18 % at most: Kraken rejects crossing limits more than 20 % from a mark that keeps moving (DOC support 360031471211; outsidePriceCollar). On outsidePriceCollar it re-prices from a fresh mark at once, with one retry, then the next tick.
 - cliOrdId: the P5 AMENDMENT 4 grammar (32 dash-free characters). The REST maximum is 100 characters, but the charset is undocumented and the WS docs call it a UUID: U-KR-5, settled by drill D1 before any entry.
-- Self-trade: the strategy (default REJECT_TAKER, DOC) is read at connect and shown; no write. A non-default value is a WARN line in the check. On maker-protected markets a released taker cancels our own resting order that it would match, overriding REJECT_TAKER (DOC maker-protection guide), so the trade face never places a taker on a symbol where it has a resting own lmt or post order.
+- Self-trade: the strategy (default REJECT_TAKER, DOC) is read at connect and shown; no write. A non-default value is a WARN line in the check. On maker-protected markets a released taker cancels our own resting order that it would match, overriding REJECT_TAKER (DOC maker-protection guide), so the trade face never places a risk-increasing taker on a symbol where it has a resting own lmt or post order. A risk-reducing taker there (the emergency close, the PROTECT_MISSING ioc, a reduce-only close of a mixed-pair exit) first cancels the own resting lmt or post order on that symbol (a cancel is risk-reducing) and then is sent at once; it never waits.
 - processBefore, when sent, is at least makerProtectionMillis + 100 ms in the future (DOC: it must exceed the hold window).
+- Maker protection holds non-post-only placements, never post-only placements or cancellations; the window is published per market as makerProtectionMillis (20 ms at launch, capped at 100 ms; at most 250 requests held at once per account; DOC maker-protection guide). A non-post-only limit order cancelled during its hold becomes immediate-or-cancel and can still fill at its release time (press reports of the 2026 rollout; U-KR-21). So on a market with makerProtectionMillis > 0, a cancel acknowledged within makerProtectionMillis + 50 ms of the order's placement is not final: the order is reconciled (fills and POST orders/status) for makerProtectionMillis + 1 s before its slot is free. At most 200 own requests are kept held at once. The rollout is still widening, so a makerProtectionMillis appearing on a traded symbol is a KR11 OTHER event that re-arms these rules for that symbol.
 - Outcome classes (DOC send-order status enum, LIVE error shapes). Rule: result "success" means only that the request was parsed; the class comes from sendStatus.status and orderEvents.
 
 | Class | Kraken values |
@@ -512,23 +534,24 @@ Mapping from the P5 vocabulary:
 | indeterminate | HTTP 5xx, timeouts, "Server Error", "Unavailable", unknownError, marketUnavailable, and any unknown status |
 | venue not trading | marketSuspended, marketInactive |
 
-- REST errors come in four shapes, and the parser accepts all four:
+- REST errors come in five shapes, and the parser accepts all five:
   - {"result":"error","error":"..."};
   - {"status":"BAD_REQUEST","result":"error","errors":[{"code":n,"message":...}]};
   - 404 {"status":"NOT_FOUND"};
-  - plain text from charts.
+  - plain text from charts;
+  - the history service's rate limit: HTTP 429, text/plain, with header rate-limit-reset in seconds (DOC get-account-log RateLimited); rate class, retried after that many seconds.
 - WS errors arrive as {"event":"alert","message":...}.
 - Since 2026-05-18 several order and position enums (direction, orderType, trigger fields) may return "unknown" (DOC change-log). The parsers map "unknown" to INDETERMINATE for recon, with a fixture per field.
 - Recon reads:
   - accounts, openpositions, openorders (open orders AND triggers; both must succeed), fills only WITHOUT lastFillTime (cost 2; with it the cost is 25), filtered client-side by fillTime;
   - POST orders/status by cliOrdId (open or ended within 5 s);
   - history executions and triggers;
-  - account-log (funding, fees, conversions, liquidation) on the history pool (100 tokens per 10 min), always with count ≤ 25 (cost 1; the default count 500 costs 3): at most every 300 s and after fills. The governor caps history reads at 50 tokens per 10 min; beyond 15 fill-triggered history reads per 10 min, the WS fills and account_log feeds are the source and REST history runs only on the 300 s cadence.
+  - account-log (funding, fees, conversions, liquidation) on the history pool (100 tokens per 10 min), always sort=asc, from = the last booked integer id + 1 (never booking_uid, which is a UUID), count=25 (cost 1; the default count 500 costs 3, the default sort is desc), paged until a page returns fewer than 25 rows: at most every 300 s and after fills. When the budget stops a catch-up, the last booked id stays at the last row actually read. The governor caps history reads at 50 tokens per 10 min; beyond 15 fill-triggered history reads per 10 min, the WS fills and account_log feeds are the source and REST history runs only on the 300 s cadence (each trade writes a balance row and a position row, so 13 fills are 26 rows).
 - Exchange-generated ownership comes from fillType {liquidation, partialLiquidation, assignor, assignee, unwindBankrupt, unwindCounterparty} and the order types Liquidation, PartialLiquidation, CoveredLiquidation, Assignment, Unwind, Termination and Block.
 - Rate lanes (G13): 500 cost per 10 s documented, product 250, of which 75 are reserved for reduce, cancel and stop.
   - Costs: sendorder, editorder and cancelorder 10; accounts, openpositions and openorders 2; fills 2 (25 with lastFillTime, never used); orders/status 1; GET and PUT leveragepreferences 2 and 10. History pool: executions and triggers 1 each; account-log 1 for count 1-25, 2 for 26-50, 3 for 51-1000, 6 for 1001-5000, 10 above (DOC ratelimits).
   - At 250 per 10 s that is about 2 single orders a second sustained, ample for his size.
-  - Rate-limit scope (key, account or IP) is U-KR-11. The governor assumes per-IP and counts every signed Kraken call from the relay IP. Public endpoints have no cost (DOC ratelimits), but while trader-vps also leaves through the relay its keyless traffic shares that IP with Cloudflare (the shared-IP entry hold of 4.8).
+  - Rate-limit scope (key, account or IP) is U-KR-11. The governor assumes per-IP and counts every signed Kraken call from the relay IP. Public endpoints have no cost (DOC ratelimits). After SI9 only sbox uses the relay IP (si 4.1), so this pool carries sbox's traffic alone.
 
 ### 4.7 Keys, the check, intake and permissions
 

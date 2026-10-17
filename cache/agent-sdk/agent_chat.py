@@ -5,14 +5,18 @@ promotional Console credit pays for "API" and "Agent SDK", not for the Claude Co
 same engine as Claude Code: it reads CLAUDE.md and AGENTS.md, runs the project's hooks (the sync),
 edits files, runs commands and reaches the router from the laptop.
 
-Start, in PowerShell, after setting the key in THAT window with the hidden Read-Host line (never
-paste the key in a chat):
-    & "$env:USERPROFILE\agentsdk\Scripts\python.exe" C:\Users\NSDAA\CRYPTO\.cache\agent-sdk\agent_chat.py
+Start, in PowerShell (start.ps1 asks the key hidden; never paste the key in a chat):
+    powershell -ExecutionPolicy Bypass -File C:\Users\NSDAA\CRYPTO\.cache\agent-sdk\start.ps1
 
 Options: --resume (continue the last conversation), --mode auto|acceptEdits|default|plan,
          --model NAME, --budget USD (stop one reply when its estimated cost reaches this).
-Inside:  type a message and Enter; end a line with "\" to write more lines; "exit" ends;
-         "new" starts a fresh conversation; Ctrl+C while Claude works stops that reply.
+Inside:  type a message and Enter (you can type while Claude works; it is queued); end a line with
+         "\" to write more lines; "status" shows whether Claude works and which agents run (free);
+         "stop" stops the current work; "new" starts a fresh conversation; "exit" or Ctrl+C ends
+         the program, and with it any agent still running ("--resume" brings the talk back).
+Everything Claude does is shown live, also the turns it starts by itself when one of its
+background agents reports back ("[Claude continues by itself]"); "+ agent started" and
+"- agent completed" mark the background agents.
 The cost line after each reply is the SDK's own estimate; the Console's billing page is exact.
 """
 
@@ -20,6 +24,7 @@ import argparse
 import asyncio
 import os
 import sys
+import threading
 from pathlib import Path
 
 from claude_agent_sdk import (
@@ -31,10 +36,43 @@ from claude_agent_sdk import (
     ToolUseBlock,
 )
 
+try:
+    from claude_agent_sdk import TaskNotificationMessage, TaskStartedMessage, TaskUpdatedMessage
+except ImportError:  # an older SDK: no agent lines, everything else works
+
+    class TaskStartedMessage:  # type: ignore[no-redef]
+        """Never matches."""
+
+    class TaskNotificationMessage:  # type: ignore[no-redef]
+        """Never matches."""
+
+    class TaskUpdatedMessage:  # type: ignore[no-redef]
+        """Never matches."""
+
+
 DEFAULT_REPO = r"C:\Users\NSDAA\CRYPTO"
 SESSION_FILE = Path.home() / ".agent_chat_last_session"
 SUMMARY_CHARS = 110
 SUMMARY_KEYS = ("command", "file_path", "path", "pattern", "url", "description", "prompt")
+FINISHED = frozenset({"completed", "failed", "stopped", "killed"})
+PROMPT = "\nYou> "
+
+
+class State:
+    """What the window knows: whether Claude works, which agents run, what it cost."""
+
+    def __init__(self) -> None:
+        self.busy = False
+        self.cost = 0.0
+        self.agents: dict[str, str] = {}
+
+    def line(self) -> str:
+        """One status line."""
+        work = "Claude is working" if self.busy else "Claude waits for you"
+        if not self.agents:
+            return f"[{work}; no background agent running]"
+        names = "; ".join(self.agents.values())
+        return f"[{work}; {len(self.agents)} background agent(s) running: {names}]"
 
 
 def summary(block: ToolUseBlock) -> str:
@@ -47,77 +85,156 @@ def summary(block: ToolUseBlock) -> str:
     return block.name
 
 
-def read_message() -> str | None:
-    """The user's next message (lines ending in a backslash continue); None to exit."""
-    lines: list[str] = []
-    prompt = "\nYou> "
-    while True:
+def prompt() -> None:
+    """Show that a message can be typed."""
+    print(PROMPT, end="", flush=True)
+
+
+def start_input(loop: asyncio.AbstractEventLoop, lines: "asyncio.Queue[str | None]") -> None:
+    """Read the keyboard in one thread for the whole run; each message goes to the queue, None ends."""
+
+    def send(text: str | None) -> bool:
         try:
-            line = input(prompt)
-        except EOFError:
-            return None
-        if line.endswith("\\"):
-            lines.append(line[:-1])
-            prompt = "...> "
-            continue
-        lines.append(line)
-        return "\n".join(lines).strip()
+            loop.call_soon_threadsafe(lines.put_nowait, text)
+        except RuntimeError:  # the loop is closed: the program is ending
+            return False
+        return True
+
+    def run() -> None:
+        while True:
+            parts: list[str] = []
+            try:
+                line = input()
+                while line.endswith("\\"):
+                    parts.append(line[:-1])
+                    line = input("...> ")
+            except EOFError:
+                send(None)
+                return
+            parts.append(line)
+            if not send("\n".join(parts).strip()):
+                return
+
+    threading.Thread(target=run, name="keyboard", daemon=True).start()
 
 
-async def show_reply(client: ClaudeSDKClient, totals: dict[str, float]) -> None:
-    """Print one reply as it arrives; Ctrl+C interrupts it and waits for the end."""
+def show_assistant(message: AssistantMessage, state: State) -> None:
+    """Print Claude's text and one line per tool call (its agents' own steps stay quiet)."""
+    if getattr(message, "parent_tool_use_id", None):
+        return
+    if not state.busy:
+        state.busy = True
+        print("\n[Claude continues by itself]", flush=True)
+    for block in message.content:
+        if isinstance(block, TextBlock) and block.text.strip():
+            print(block.text, flush=True)
+        elif isinstance(block, ToolUseBlock):
+            print(f"  . {summary(block)}", flush=True)
+
+
+def agent_done(state: State, task_id: str, status: str) -> None:
+    """Mark one background agent as finished."""
+    name = state.agents.pop(task_id, None)
+    if name is not None:
+        print(f"  - agent {status}: {name}", flush=True)
+
+
+def show_result(message: ResultMessage, state: State) -> None:
+    """Print the end of one reply, its cost and what still runs."""
+    state.busy = False
+    cost = message.total_cost_usd or 0.0
+    state.cost += cost
+    SESSION_FILE.write_text(message.session_id, encoding="utf-8")
+    if message.is_error:
+        print(f"[error] {message.result or message.errors or message.terminal_reason}")
+    state_word = "error" if message.is_error else "done"
+    print(f"[{state_word}] about ${cost:.3f} this reply, ${state.cost:.2f} this run")
+    print(state.line())
+    if state.agents:
+        print("Claude continues by itself when they report back; you may type meanwhile.")
+    prompt()
+
+
+def show(message: object, state: State) -> None:
+    """Print one message from Claude, whatever started it."""
+    if isinstance(message, AssistantMessage):
+        show_assistant(message, state)
+    elif isinstance(message, TaskStartedMessage):
+        state.agents[message.task_id] = message.description
+        print(f"  + agent started: {message.description}", flush=True)
+    elif isinstance(message, TaskNotificationMessage):
+        agent_done(state, message.task_id, message.status)
+    elif isinstance(message, TaskUpdatedMessage):
+        if message.status in FINISHED:
+            agent_done(state, message.task_id, message.status)
+    elif isinstance(message, ResultMessage):
+        show_result(message, state)
+
+
+async def printer(client: ClaudeSDKClient, state: State) -> None:
+    """Print everything Claude sends, for as long as the connection lives."""
     try:
-        async for message in client.receive_response():
-            if isinstance(message, AssistantMessage):
-                for block in message.content:
-                    if isinstance(block, TextBlock) and block.text.strip():
-                        print(block.text, flush=True)
-                    elif isinstance(block, ToolUseBlock):
-                        print(f"  . {summary(block)}", flush=True)
-            elif isinstance(message, ResultMessage):
-                cost = message.total_cost_usd or 0.0
-                totals["cost"] += cost
-                SESSION_FILE.write_text(message.session_id, encoding="utf-8")
-                state = "error" if message.is_error else "done"
-                if message.is_error:
-                    print(f"[error] {message.result or message.errors or message.terminal_reason}")
-                print(f"[{state}] about ${cost:.3f} this reply, ${totals['cost']:.2f} this run")
-    except (KeyboardInterrupt, asyncio.CancelledError):
-        task = asyncio.current_task()
-        if task is not None:
-            task.uncancel()
-        print("\n[stopping this reply...]", flush=True)
-        await client.interrupt()
-        async for message in client.receive_response():
-            if isinstance(message, ResultMessage):
-                print("[stopped]")
+        async for message in client.receive_messages():
+            show(message, state)
+    except asyncio.CancelledError:
+        raise
+    except Exception as error:  # noqa: BLE001 - the window must say it, not die
+        print(f"\n[connection lost: {error}; type exit, then start again with --resume]", flush=True)
+        return
+    print("\n[Claude's process ended; type exit, then start again with --resume]", flush=True)
+
+
+async def open_client(options: ClaudeAgentOptions, state: State) -> tuple[ClaudeSDKClient, asyncio.Task[None]]:
+    """Connect and start printing."""
+    client = ClaudeSDKClient(options)
+    await client.connect()
+    return client, asyncio.create_task(printer(client, state))
+
+
+async def close_client(client: ClaudeSDKClient, reader: asyncio.Task[None]) -> None:
+    """Stop printing and disconnect."""
+    reader.cancel()
+    try:
+        await reader
+    except asyncio.CancelledError:
+        pass
+    await client.disconnect()
 
 
 async def chat(options: ClaudeAgentOptions) -> None:
-    """The conversation loop."""
-    totals = {"cost": 0.0}
-    client = ClaudeSDKClient(options)
-    await client.connect()
-    print("Connected. Type your message ('exit' ends, 'new' starts fresh).")
+    """The conversation loop: the keyboard sends, the printer shows."""
+    state = State()
+    lines: asyncio.Queue[str | None] = asyncio.Queue()
+    client, reader = await open_client(options, state)
+    print("Connected. Type your message ('status', 'stop', 'new', 'exit').")
+    start_input(asyncio.get_running_loop(), lines)
+    prompt()
     try:
         while True:
-            text = await asyncio.to_thread(read_message)
-            if text is None or text.lower() == "exit":
+            text = await lines.get()
+            command = (text or "").lower()
+            if text is None or command == "exit":
                 break
-            if not text:
-                continue
-            if text.lower() == "new":
-                await client.disconnect()
+            if command == "status":
+                print(state.line())
+            elif command == "stop":
+                print("[stopping the current work...]", flush=True)
+                await client.interrupt()
+            elif command == "new":
+                await close_client(client, reader)
                 options.resume = None
-                client = ClaudeSDKClient(options)
-                await client.connect()
+                state.busy = False
+                state.agents.clear()
+                client, reader = await open_client(options, state)
                 print("[new conversation]")
+            elif text:
+                state.busy = True
+                await client.query(text)
                 continue
-            await client.query(text)
-            await show_reply(client, totals)
+            prompt()
     finally:
-        await client.disconnect()
-        print(f"Ended. About ${totals['cost']:.2f} spent in this run.")
+        await close_client(client, reader)
+        print(f"Ended. About ${state.cost:.2f} spent in this run.")
 
 
 def main() -> int:

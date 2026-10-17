@@ -1051,7 +1051,7 @@ class SelfTest(unittest.TestCase):
             (venues, "write_pid", lambda f: None, "pid line"),
             (venues, "over_budget", lambda ctx, venue: False, "SYNC_BUDGET_S:"),
             (venues.ReserveGuard, "ok", lambda self: True, "reserve guard"),
-            (venues, "RESERVE_WARN_EXTRA", 30 * 10**9, "reserve guard"),
+            (venues, "RESERVE_WARN_EXTRA", 0, "reserve guard"),
             (venues, "write_unit", broken_write, "a unit file"),
             (venues, "SYNC_BUDGET_S", 24 * 3600, "constants"),
         )

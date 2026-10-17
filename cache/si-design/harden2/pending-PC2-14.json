@@ -1,0 +1,9 @@
+{
+ "lens": "feasibility-consistency-2",
+ "id": "PC2-14",
+ "severity": "major",
+ "where": "4.7 invocation (:749); F7 review input (:985-993); SAFE_BOX review rule (:866); SI20 (:2257-2269)",
+ "problem": "attestd passes the prompt in argv for agy, grok, copilot and kimi. Linux limits one argv string to MAX_ARG_STRLEN, 32 pages, which is 131,072 bytes on 4 KiB pages. A CODE_REVIEW input holds:\n- the fenced diff, up to 1,500 changed lines plus context;\n- the cumulative diff of the touched files since the last human baseline, which grows with every release;\n- the facts, the test results and the checklist.\nIt will pass 128 KiB, the spawn will fail with E2BIG, and only Claude and Codex (both on stdin) will be able to review. A SAFE_BOX bundle needs two reviewers from vendors other than the author's, so a Claude- or Codex-authored bundle with a large input has no valid second reviewer.",
+ "evidence": "LIVE on this host (page size 4096): /bin/true accepts a single 131,071-byte argument; at 131,072 and at 200,000 bytes exec fails with errno 7 'Argument list too long'. Arithmetic: 1,500 changed lines in unified-diff form at about 60 bytes a line, with about 3 context lines per hunk, already exceed 131,072 bytes before the cumulative diff is added.",
+ "fix": "In deciders.toml, deliver any prompt above 96 KiB through a file or stdin wherever the CLI supports it. Otherwise refuse that vendor for the call with REVIEW_TOO_LARGE before spawning.\nFor argv vendors, cap CODE_REVIEW input at 96 KiB: send the changed hunks per file plus the diff facts.\nAdd an SI20 test: a 200 KiB input for each argv vendor is either delivered whole or refused before spawn, never truncated.\nSI19 probes each pinned CLI's file or stdin prompt option."
+}

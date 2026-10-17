@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss ______
+
+    def test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss() -> None:
+        assert _grown(now_utc_ns=T0 + WEEK_NS - 1).cap == Decimal("0.002")
+>       assert _grown(at_closed_equity_high=False).cap == Decimal("0.002")
+E       AssertionError: assert Decimal('0.002500000000') == Decimal('0.002')
+E        +  where Decimal('0.002500000000') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.002500000000'), trades=60, last_step_utc_ns=1792224000000000000).cap
+E        +    where KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.002500000000'), trades=60, last_step_utc_ns=1792224000000000000) = _grown(at_closed_equity_high=False)
+E        +  and   Decimal('0.002') = Decimal('0.002')
+
+tests/unit/risk/test_sizing.py:328: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss
+1 failed in 0.44s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-17T21:49:37.401166+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80800, "steps": {"snapshot": {"exit": 0, "seconds": 8.7, "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}", "files": 829, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss", "kind": "failed", "fingerprint": "8f143822cd5da5d2e413138eb9fab6113e7c3f11266533c98720d87017ae3d28", "lines": ["E       AssertionError: assert Decimal('0.002500000000') == Decimal('0.002')", "E        +  where Decimal('0.002500000000') = KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.002500000000'), trades=60, last_step_utc_ns=1792224000000000000).cap", "E        +    where KellyState(phase=<KellyPhase.ACTIVE: 'ACTIVE'>, cap=Decimal('0.002500000000'), trades=60, last_step_utc_ns=1792224000000000000) = _grown(at_closed_equity_high=False)", "E        +  and   Decimal('0.002') = Decimal('0.002')"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss
+RED P4-R6-mutation: pytest-B: 3 finding(s)

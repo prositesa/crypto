@@ -1,0 +1,909 @@
+[
+ {
+  "mutant": "A01 PNL_NOTE loses the per-market sentence",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_a_market_not_in_usd_is_a_note_and_never_blocks",
+   "test_an_account_wide_currency_other_than_usd_is_a_note"
+  ]
+ },
+ {
+  "mutant": "A02 a non-USD PnL currency becomes a problem",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=3)",
+  "failing_tests": [
+   "test_a_market_not_in_usd_is_a_note_and_never_blocks",
+   "test_an_account_wide_currency_other_than_usd_is_a_note",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "A03 any account-wide currency is reported as USD",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_an_account_wide_currency_other_than_usd_is_a_note"
+  ]
+ },
+ {
+  "mutant": "B01 the old nonce note is back in the header",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_the_header_keeps_run_alone_and_drops_the_nonce_note"
+  ]
+ },
+ {
+  "mutant": "B02 'run alone in its own window' is dropped",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_the_header_keeps_run_alone_and_drops_the_nonce_note"
+  ]
+ },
+ {
+  "mutant": "C01 a READ_ONLY key fails again",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=67)",
+  "failing_tests": [
+   "test_the_one_fee_line_and_no_feeschedules_request",
+   "test_leverage_preferences_are_listed",
+   "test_open_orders_alone_are_a_note",
+   "test_open_positions_and_orders_are_a_note"
+  ]
+ },
+ {
+  "mutant": "C02 a NO_ACCESS key passes",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=4)",
+  "failing_tests": [
+   "test_both_wrong_give_one_fix_step",
+   "test_read_only_passes_and_no_access_fails",
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "C03 the check-key note is dropped",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=3)",
+  "failing_tests": [
+   "test_read_only_passes_and_no_access_fails",
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "C04 the READY line says 'Keep the key'",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=5)",
+  "failing_tests": [
+   "test_full_access_passes_without_the_check_key_note",
+   "test_a_fitting_check_key_and_account_are_ready",
+   "test_the_ready_text_never_says_keep",
+   "test_selftest_names_the_new_judgments"
+  ]
+ },
+ {
+  "mutant": "C05 extra ranges are only a note again",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=12)",
+  "failing_tests": [
+   "test_a_wide_range_around_the_fixed_ip_is_not_ready",
+   "test_a_wide_range_beside_the_exact_ip_is_not_ready",
+   "test_accepted_from_another_line_that_the_key_also_allows_is_fine",
+   "test_an_every_address_range_is_off_even_beside_the_exact_ip"
+  ]
+ },
+ {
+  "mutant": "C06 the fixed /32 beside other ranges counts as exact",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=8)",
+  "failing_tests": [
+   "test_a_wide_range_beside_the_exact_ip_is_not_ready",
+   "test_accepted_from_another_line_that_the_key_also_allows_is_fine",
+   "test_an_every_address_range_is_off_even_beside_the_exact_ip",
+   "test_one_ipv6_block_or_one_unparsable_entry_alone_beside_the_fixed_ip"
+  ]
+ },
+ {
+  "mutant": "C07 unparsable entries are ignored",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_an_unparsable_legacy_value_is_not_ready",
+   "test_one_ipv6_block_or_one_unparsable_entry_alone_beside_the_fixed_ip"
+  ]
+ },
+ {
+  "mutant": "C08 the legacy single field is ignored",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_an_unparsable_legacy_value_is_not_ready",
+   "test_the_legacy_single_field_is_joined_to_the_list"
+  ]
+ },
+ {
+  "mutant": "C09 an empty list with the legacy fixed IP passes",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_an_empty_list_with_the_legacy_fixed_ip_is_not_ready",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "C10 an every-address range is not recognised",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=3)",
+  "failing_tests": [
+   "test_an_every_address_range_is_off_even_beside_the_exact_ip",
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "C11 an unbound key gets the remove fix",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_no_restriction_is_unbound",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "C12 a missing list falls back to the legacy field",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_the_legacy_single_field_is_read_when_the_list_is_missing"
+  ]
+ },
+ {
+  "mutant": "C13 the 'IP restriction is not enforced' branch is gone",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_accepted_from_another_line_while_bound_only_to_the_fixed_ip",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "C14 NEW_KEY asks for a Full Access key",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_new_key_names_the_check_key_settings"
+  ]
+ },
+ {
+  "mutant": "C15 Withdrawal READ_ONLY passes",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_withdrawal_must_be_no_access"
+  ]
+ },
+ {
+  "mutant": "C16 the unbound fix loses Q-KR12 and 'no unbound option'",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_no_restriction_is_unbound"
+  ]
+ },
+ {
+  "mutant": "D01 the key check is read before the accounts",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=9)",
+  "failing_tests": [
+   "test_nonces_strictly_increase",
+   "test_a_failure_other_than_401_does_not_try_another_form",
+   "test_every_check_form_401_with_accounts_200_is_the_u_kr_2_line",
+   "test_full_form_success_tries_nothing_else"
+  ]
+ },
+ {
+  "mutant": "D02 the next check form is tried after any failure",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_a_failure_other_than_401_does_not_try_another_form",
+   "test_403_on_the_key_check_alone_is_the_edge_line"
+  ]
+ },
+ {
+  "mutant": "D03 no third (no Nonce) form",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=4)",
+  "failing_tests": [
+   "test_every_check_form_401_with_accounts_200_is_the_u_kr_2_line",
+   "test_the_third_form_has_no_nonce_header",
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "D04 the third form carries a Nonce header",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_the_third_form_has_no_nonce_header"
+  ]
+ },
+ {
+  "mutant": "D05 the no-Nonce form still signs a nonce",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_the_third_form_has_no_nonce_header"
+  ]
+ },
+ {
+  "mutant": "D06 every check form 401 is reported as a key refusal",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=3)",
+  "failing_tests": [
+   "test_every_check_form_401_with_accounts_200_is_the_u_kr_2_line",
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "D07 the SHORT check form signs the FULL path",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_short_form_is_tried_after_a_401_and_printed",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "D08 the history SHORT form signs the FULL path",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=3)",
+  "failing_tests": [
+   "test_history_short_form_after_a_refusal",
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "D09 the history query is not signed as postData",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=13)",
+  "failing_tests": [
+   "test_nonces_strictly_increase",
+   "test_canary_survives_a_full_good_run_with_echoes_on_every_line_of_the_block",
+   "test_server_text_in_the_block_is_cleaned",
+   "test_the_block_ends_the_output_with_one_line_per_item"
+  ]
+ },
+ {
+  "mutant": "D10 the history SHORT form is tried after any failure",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_history_other_failure_tries_no_second_form"
+  ]
+ },
+ {
+  "mutant": "D11 account-log prints an amount instead of margin_account",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=6)",
+  "failing_tests": [
+   "test_canary_survives_a_full_good_run_with_echoes_on_every_line_of_the_block",
+   "test_server_text_in_the_block_is_cleaned",
+   "test_the_block_ends_the_output_with_one_line_per_item",
+   "test_the_block_never_holds_secret_amount_id_address_nonce_or_signature"
+  ]
+ },
+ {
+  "mutant": "D12 more than 25 account-log rows are printed",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_at_most_25_account_log_rows"
+  ]
+ },
+ {
+  "mutant": "D13 the account-log query sorts ascending",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=5)",
+  "failing_tests": [
+   "test_history_full_form_is_signed_over_the_query",
+   "test_history_none_never_blocks",
+   "test_history_other_failure_tries_no_second_form",
+   "test_history_short_form_after_a_refusal"
+  ]
+ },
+ {
+  "mutant": "D14 the per-service form line is not printed",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=6)",
+  "failing_tests": [
+   "test_history_none_never_blocks",
+   "test_history_other_failure_tries_no_second_form",
+   "test_history_short_form_after_a_refusal",
+   "test_a_fitting_check_key_and_account_are_ready"
+  ]
+ },
+ {
+  "mutant": "E01 no terminal check before the prompts",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1, errors=1)",
+  "failing_tests": [
+   "test_a_pipe_on_stdin_exits_2_without_echo",
+   "test_not_a_terminal_stops_before_any_prompt"
+  ]
+ },
+ {
+  "mutant": "E02 the terminal check looks at stdin only",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_interactive_needs_both_terminals"
+  ]
+ },
+ {
+  "mutant": "E03 the GetPassWarning is not turned into a stop",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_a_window_that_cannot_hide_input_stops_before_the_private_key"
+  ]
+ },
+ {
+  "mutant": "E04 a non-JSON body echoes its text",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_a_server_text_body_is_never_echoed",
+   "test_non_json_and_non_object_bodies_are_one_error_shape"
+  ]
+ },
+ {
+  "mutant": "E05 HTTP 403 is not the network edge",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=6)",
+  "failing_tests": [
+   "test_403_and_429_are_the_network_edge_not_the_key",
+   "test_403_on_both_reads_is_one_edge_step",
+   "test_403_on_the_key_check_alone_is_the_edge_line",
+   "test_403_that_says_authentication_error_is_still_the_edge"
+  ]
+ },
+ {
+  "mutant": "E06 HTTP 429 is not the network edge",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_403_and_429_are_the_network_edge_not_the_key"
+  ]
+ },
+ {
+  "mutant": "E07 a web page is not marked",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_a_cloudflare_page_with_another_status_is_the_web_shield"
+  ]
+ },
+ {
+  "mutant": "E08 a 403 that says authenticationError counts as a refusal",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_403_that_says_authentication_error_is_still_the_edge"
+  ]
+ },
+ {
+  "mutant": "E09 the edge line text is changed",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=6)",
+  "failing_tests": [
+   "test_403_and_429_are_the_network_edge_not_the_key",
+   "test_403_on_both_reads_is_one_edge_step",
+   "test_403_on_the_key_check_alone_is_the_edge_line",
+   "test_403_that_says_authentication_error_is_still_the_edge"
+  ]
+ },
+ {
+  "mutant": "F01 unified_balances inside flex_futures is ignored",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=4)",
+  "failing_tests": [
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network",
+   "test_off_inside_flex_futures",
+   "test_on_at_either_place_is_not_ready_with_the_kr19_fix"
+  ]
+ },
+ {
+  "mutant": "F02 any truthy unified_balances counts as on",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_absent_is_not_shown_with_the_confirm_line_and_never_blocks"
+  ]
+ },
+ {
+  "mutant": "F03 Unified Wallet on is not a problem",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=3)",
+  "failing_tests": [
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network",
+   "test_on_at_either_place_is_not_ready_with_the_kr19_fix"
+  ]
+ },
+ {
+  "mutant": "F04 the 'not shown' confirm line is dropped",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=3)",
+  "failing_tests": [
+   "test_selftest_passes_without_any_network",
+   "test_absent_is_not_shown_with_the_confirm_line_and_never_blocks",
+   "test_no_session_or_a_refusal_is_not_shown"
+  ]
+ },
+ {
+  "mutant": "F05 the challenge is signed wrongly",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=8)",
+  "failing_tests": [
+   "test_the_block_ends_the_output_with_one_line_per_item",
+   "test_a_fitting_check_key_and_account_are_ready",
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "F06 the session is never closed",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=3)",
+  "failing_tests": [
+   "test_a_session_error_in_the_middle_still_closes",
+   "test_no_session_or_a_refusal_is_not_shown",
+   "test_the_session_sends_the_challenge_and_one_signed_subscribe_then_closes"
+  ]
+ },
+ {
+  "mutant": "F07 an error event before the challenge is not reported",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_no_session_or_a_refusal_is_not_shown"
+  ]
+ },
+ {
+  "mutant": "F08 client frames are not masked",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_client_frames_are_masked_text_of_every_length",
+   "test_close_sends_a_close_frame_and_closes_the_socket"
+  ]
+ },
+ {
+  "mutant": "F09 a ping is returned as a message",
+  "status": "CAUGHT",
+  "summary": "FAILED (errors=2)",
+  "failing_tests": [
+   "test_a_ping_gets_no_answer_frame",
+   "test_server_frames_of_every_length_and_fragments"
+  ]
+ },
+ {
+  "mutant": "F10 the upgrade's Sec-WebSocket-Accept is not checked",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_a_refused_upgrade_or_a_wrong_accept_raises"
+  ]
+ },
+ {
+  "mutant": "F11 the frame size limit is gone",
+  "status": "CAUGHT",
+  "summary": "FAILED (errors=1)",
+  "failing_tests": [
+   "test_a_closed_socket_or_a_huge_frame_or_an_odd_opcode_raises"
+  ]
+ },
+ {
+  "mutant": "F12 the message size limit is gone",
+  "status": "CAUGHT",
+  "summary": "FAILED (errors=1)",
+  "failing_tests": [
+   "test_a_closed_socket_or_a_huge_frame_or_an_odd_opcode_raises"
+  ]
+ },
+ {
+  "mutant": "F13 no close frame is sent",
+  "status": "CAUGHT",
+  "summary": "FAILED (errors=1)",
+  "failing_tests": [
+   "test_close_sends_a_close_frame_and_closes_the_socket"
+  ]
+ },
+ {
+  "mutant": "F14 the 16-bit length is little-endian",
+  "status": "SURVIVED",
+  "summary": "OK",
+  "failing_tests": []
+ },
+ {
+  "mutant": "F15 the WebSocket path is wrong",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_the_upgrade_goes_to_kraken_ws_v1_and_checks_the_accept"
+  ]
+ },
+ {
+  "mutant": "F16 the upgrade head limit is gone",
+  "status": "CAUGHT",
+  "summary": "FAILED (errors=1)",
+  "failing_tests": [
+   "test_a_refused_upgrade_or_a_wrong_accept_raises"
+  ]
+ },
+ {
+  "mutant": "F17 the upgrade status is not checked",
+  "status": "SURVIVED",
+  "summary": "OK",
+  "failing_tests": []
+ },
+ {
+  "mutant": "F18 the TLS name is not Kraken's",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_the_upgrade_goes_to_kraken_ws_v1_and_checks_the_accept"
+  ]
+ },
+ {
+  "mutant": "G01 an IPv6 answer counts as another IPv4",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=4)",
+  "failing_tests": [
+   "test_an_ipv6_answer_is_not_ready",
+   "test_refused_on_an_ipv6_line_says_run_it_through_the_relay",
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "G02 an IPv6 line is not a problem",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=4)",
+  "failing_tests": [
+   "test_an_ipv6_answer_is_not_ready",
+   "test_refused_on_an_ipv6_line_says_run_it_through_the_relay",
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "G03 the trace's ip= line is misread",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=12)",
+  "failing_tests": [
+   "test_accepted_from_another_line_while_bound_only_to_the_fixed_ip",
+   "test_an_ipv6_answer_is_not_ready",
+   "test_another_ipv4_line_is_named_but_never_printed",
+   "test_the_fixed_ipv4_line"
+  ]
+ },
+ {
+  "mutant": "G04 the trace goes to another host than Kraken",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=105, errors=2)",
+  "failing_tests": [
+   "test_the_accounts_read_is_the_first_signed_request",
+   "test_no_balance_figure_of_the_snapshot_is_printed",
+   "test_the_one_fee_line_and_no_feeschedules_request",
+   "test_leverage_preferences_are_listed"
+  ]
+ },
+ {
+  "mutant": "G05 a refused key on an IPv6 line gets the copy-again fix",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_refused_on_an_ipv6_line_says_run_it_through_the_relay"
+  ]
+ },
+ {
+  "mutant": "G06 the trace carries the API key header",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2, errors=2)",
+  "failing_tests": [
+   "test_the_nonce_follows_krakens_time",
+   "test_the_block_never_holds_secret_amount_id_address_nonce_or_signature",
+   "test_the_accounts_read_is_the_first_signed_request",
+   "test_every_request_is_a_get_to_kraken_or_the_trace_and_few"
+  ]
+ },
+ {
+  "mutant": "H01 one payward-only market name is wrong",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_payward_only_markets_are_counted"
+  ]
+ },
+ {
+  "mutant": "H02 the PF_XBTUSD row values are printed",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_the_block_ends_the_output_with_one_line_per_item",
+   "test_key_names_count_and_payward_diagnostic"
+  ]
+ },
+ {
+  "mutant": "H03 symbols are compared case-sensitively",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_payward_only_markets_are_counted"
+  ]
+ },
+ {
+  "mutant": "H04 rows under another key are not found",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_rows_under_another_key_and_no_xbt_row"
+  ]
+ },
+ {
+  "mutant": "H05 an unreadable instruments read blocks",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_unreadable_never_blocks"
+  ]
+ },
+ {
+  "mutant": "H06 the instruments read is not signed",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=9)",
+  "failing_tests": [
+   "test_nonces_strictly_increase",
+   "test_the_block_ends_the_output_with_one_line_per_item",
+   "test_the_block_never_holds_secret_amount_id_address_nonce_or_signature",
+   "test_key_names_count_and_payward_diagnostic"
+  ]
+ },
+ {
+  "mutant": "I01 the fee line text is changed",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_the_one_fee_line_and_no_feeschedules_request"
+  ]
+ },
+ {
+  "mutant": "I02 the fee line is not printed",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_the_one_fee_line_and_no_feeschedules_request",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "I03 a fee-schedule read is back",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=4, errors=7)",
+  "failing_tests": [
+   "test_selftest_fails_when_extra_ranges_pass_again",
+   "test_selftest_fails_when_keep_returns",
+   "test_selftest_fails_when_pnl_blocks_again",
+   "test_selftest_fails_when_read_only_blocks_again"
+  ]
+ },
+ {
+  "mutant": "J01 the PASTE-BACK head is changed",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=9)",
+  "failing_tests": [
+   "test_a_stop_after_a_failed_account_read_still_ends_with_the_block",
+   "test_the_block_ends_the_output_with_one_line_per_item",
+   "test_the_block_never_holds_secret_amount_id_address_nonce_or_signature",
+   "test_both_wrong_give_one_fix_step"
+  ]
+ },
+ {
+  "mutant": "J02 PASTE-BACK only on READY",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=21)",
+  "failing_tests": [
+   "test_a_wide_range_around_the_fixed_ip_is_not_ready",
+   "test_an_empty_list_with_the_legacy_fixed_ip_is_not_ready",
+   "test_an_every_address_range_is_off_even_beside_the_exact_ip",
+   "test_an_unparsable_legacy_value_is_not_ready"
+  ]
+ },
+ {
+  "mutant": "J03 the problem count counts distinct fixes",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_both_wrong_give_one_fix_step"
+  ]
+ },
+ {
+  "mutant": "J04 the key length is the API key's length",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=3)",
+  "failing_tests": [
+   "test_the_block_ends_the_output_with_one_line_per_item",
+   "test_the_key_length_is_a_number_of_bytes",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "J05 the masked account id enters the block",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=5)",
+  "failing_tests": [
+   "test_the_block_ends_the_output_with_one_line_per_item",
+   "test_the_block_never_holds_secret_amount_id_address_nonce_or_signature",
+   "test_an_unknown_or_missing_level_is_never_a_pass",
+   "test_selftest_names_the_new_judgments"
+  ]
+ },
+ {
+  "mutant": "J06 server text is shortened before it is scrubbed",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_canary_survives_a_full_good_run_with_echoes_on_every_line_of_the_block"
+  ]
+ },
+ {
+  "mutant": "J07 the private key text is not scrubbed",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=3)",
+  "failing_tests": [
+   "test_canary_key_and_secret_never_reach_stdout_or_stderr",
+   "test_canary_survives_a_full_good_run_with_echoes_on_every_line_of_the_block",
+   "test_a_private_key_echoed_by_the_server_is_hidden"
+  ]
+ },
+ {
+  "mutant": "J08 the scrub list is not shared with clean()",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_canary_survives_a_full_good_run_with_echoes_on_every_line_of_the_block"
+  ]
+ },
+ {
+  "mutant": "J09 the line check is missing from the block",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=9)",
+  "failing_tests": [
+   "test_an_ipv6_answer_is_not_ready",
+   "test_another_ipv4_line_is_named_but_never_printed",
+   "test_no_trace_or_an_odd_trace_is_unknown",
+   "test_the_fixed_ipv4_line"
+  ]
+ },
+ {
+  "mutant": "J10 the block has no end line",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=3)",
+  "failing_tests": [
+   "test_the_block_ends_the_output_with_one_line_per_item",
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "J11 the unified verdict loses its path",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=8)",
+  "failing_tests": [
+   "test_the_block_ends_the_output_with_one_line_per_item",
+   "test_a_fitting_check_key_and_account_are_ready",
+   "test_selftest_names_the_new_judgments",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "K01 clock offset sign flipped",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_a_clock_behind_kraken_moves_the_nonce_back",
+   "test_the_nonce_follows_krakens_time"
+  ]
+ },
+ {
+  "mutant": "K02 nonce ignores Kraken's clock",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_a_clock_behind_kraken_moves_the_nonce_back",
+   "test_the_nonce_follows_krakens_time"
+  ]
+ },
+ {
+  "mutant": "K03 a second nonce refusal is still counted as 'went through'",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_two_refusals_on_a_later_read_are_not_reported_as_went_through"
+  ]
+ },
+ {
+  "mutant": "K04 'funded' ignores the wallet's collateral value",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_odd_shapes_do_not_crash"
+  ]
+ },
+ {
+  "mutant": "K05 open orders alone do not give the flat note",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_open_orders_alone_are_a_note"
+  ]
+ },
+ {
+  "mutant": "K06 errors given only as a list of strings are dropped",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_error_shapes"
+  ]
+ },
+ {
+  "mutant": "K07 the nonce re-sign does not wait",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_one_nonce_refusal_is_signed_again",
+   "test_two_nonce_refusals_are_not_ready"
+  ]
+ },
+ {
+  "mutant": "K08 the account id is printed in full",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=96)",
+  "failing_tests": [
+   "test_the_one_fee_line_and_no_feeschedules_request",
+   "test_leverage_preferences_are_listed",
+   "test_open_orders_alone_are_a_note",
+   "test_open_positions_and_orders_are_a_note"
+  ]
+ },
+ {
+  "mutant": "K09 BTC collateral passes",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_selftest_passes_without_any_network",
+   "test_btc_collateral_blocks_and_xbt_is_named_btc"
+  ]
+ },
+ {
+  "mutant": "K10 the key check is signed with the SHORT form first",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=4)",
+  "failing_tests": [
+   "test_nonces_strictly_increase",
+   "test_full_form_success_tries_nothing_else",
+   "test_short_form_is_tried_after_a_401_and_printed",
+   "test_every_request_is_a_get_to_kraken_or_the_trace_and_few"
+  ]
+ }
+]

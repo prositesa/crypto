@@ -5,3 +5,14 @@ R6-T0 | t changed to 0 in the lower bound | KILLED | exit 1 | failed: tests/unit
 R6-HIGH | a step up without a new closed-equity high | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss
 R6-STRESS | the leverage search ignoring the stress share | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss; failed: tests/unit/risk/test_risk_math_properties.py::test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional
 R6-INVERSE | the inverse requirement treated as linear (inverse wallet as a linear margin) | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_the_inverse_requirement_uses_the_inverse_liquidation
+R6-O1 | RK-54 window boundary: < changed to <= | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_rk54_a_loss_on_the_instrument_clips_a_reentry_within_the_window
+R6-O2 | RK-55 side flipped | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down
+R6-O3 | stop sanity boundary: < changed to <= | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips
+R6-O4 | liquidation requirement: B instead of B + 1 stop distances | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_the_liquidation_requirement_is_the_largest_of_its_four_terms
+R6-O5 | NO_EDGE in LIVE keeps the probe instead of zero | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_kl04_no_edge_is_zero_in_live
+R6-O6 | the decay dropped: only the whole record counts | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_kl07_the_decay_takes_the_smaller_of_the_recent_and_the_whole_record
+R6-O7 | an ADD may lower the held leverage | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_lq06_an_add_keeps_at_least_the_held_leverage
+R6-O8 | the step up loses its 25% bound | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_kl06_a_step_up_is_at_most_a_quarter_per_week_with_every_condition
+R6-O9 | the brakes are ignored in the effective fraction | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_ks07_the_effective_fraction_is_the_braked_minimum_and_names_its_binding; failed: tests/unit/risk/test_risk_math_properties.py::test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum
+R6-O10 | a step up without the full week | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss
+R6-O11 | a new bucket ignores its book's pooled cap | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_kl03_a_new_bucket_starts_at_the_initial_fraction_or_its_book_below_it

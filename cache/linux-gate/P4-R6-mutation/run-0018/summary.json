@@ -1,0 +1,54 @@
+{
+ "label": "P4-R6-mutation",
+ "head": "64dbea08382cb42b16ffb030d2608a793bd9ed27",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_sizing.py::test_kl03_a_new_bucket_starts_at_the_initial_fraction_or_its_book_below_it"
+ ],
+ "started_utc": "2026-10-17T21:52:44.324282+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80260,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.6,
+   "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}",
+   "files": 829,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_kl03_a_new_bucket_starts_at_the_initial_fraction_or_its_book_below_it",
+      "kind": "failed",
+      "fingerprint": "d58996eef81383beea916ff34853368f206d55f37f4cac0b66d5a7bcf1527e6b",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.0025') == Decimal('0.001')",
+       "E        +  where Decimal('0.0025') = KellyState(phase=<KellyPhase.BOOTSTRAP: 'BOOTSTRAP'>, cap=Decimal('0.0025'), trades=0, last_step_utc_ns=1791619200000000000).cap",
+       "E        +  and   Decimal('0.001') = Decimal('0.001')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

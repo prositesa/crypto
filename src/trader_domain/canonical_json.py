@@ -38,6 +38,7 @@ Pure L0: no I/O, no clock, no randomness, no process state.
 
 import hashlib
 import json
+import math
 import re
 from collections.abc import Mapping
 from decimal import Decimal
@@ -239,3 +240,7 @@ def loads_strict(data: bytes) -> object:
         raise
     except (ValueError, RecursionError) as exc:
         raise CanonicalJsonError(f"not JSON: {type(exc).__name__}") from None
+
+
+def _bench_scale(count: int) -> float:
+    return math.exp(count) + math.log(2)

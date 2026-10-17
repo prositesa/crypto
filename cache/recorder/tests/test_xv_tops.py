@@ -1,7 +1,8 @@
 """Offline tests of xv_tops.py (RC-KR4): fakes for the four venues (frames in the shapes captured live on
 2026-10-15/16: .cache/mv-design/fixtures/{bybit,okx}, .cache/kr-design/kraken-api/fixtures), a Kraken book seq gap
 leading to a resubscribe, the 100 ms conflation, gap rows, the start price check of the name table, the flock,
-the gzip of finished days and the 90-day prune. No network: websockets.connect and the REST fetch are fakes."""
+the gzip of finished days (nothing is deleted by age: test_xv_tops_rev.py). No network: websockets.connect and the REST
+fetch are fakes."""
 
 import asyncio
 import contextlib
@@ -142,7 +143,8 @@ class NameTableTests(unittest.TestCase):
         self.assertEqual(xv.BYBIT_WS, "wss://stream.bybit.com/v5/public/linear")
         self.assertEqual(xv.KRAKEN_WS, "wss://futures.kraken.com/ws/v1")
         self.assertTrue(xv.BINANCE_WS.startswith("wss://fstream.binance.com/public/"))  # bookTicker's route
-        self.assertEqual((xv.TOP_EVERY_NS, xv.KEEP_DAYS, xv.LOCK_NAME, xv.FOLDER), (100 * MS, 90, ".xv.lock", "xv"))
+        self.assertEqual((xv.TOP_EVERY_NS, xv.lock_name("okx"), xv.FOLDER), (100 * MS, ".xv-okx.lock", "xv"))
+        self.assertFalse(hasattr(xv, "KEEP_DAYS"))  # no age prune (readme :169)
 
 
 class PriceCheckTests(unittest.TestCase):
@@ -956,7 +958,7 @@ class GzipAndPruneTests(TempCase):
         for day in ("2026-10-14", "2026-10-15", "2026-10-16"):
             (self.folder / f"{day}.jsonl").write_bytes(self.BODY)
         (self.folder / "notes.txt").write_text("keep")
-        xv.maintain(self.folder, "2026-10-16", dt.date(2026, 10, 16))
+        xv.maintain(self.folder, "2026-10-16")
         self.assertEqual(sorted(p.name for p in self.folder.iterdir()),
                          ["2026-10-14.jsonl.gz", "2026-10-15.jsonl.gz", "2026-10-16.jsonl", "notes.txt"])
         self.assertEqual(gzip.decompress((self.folder / "2026-10-15.jsonl.gz").read_bytes()), self.BODY)
@@ -984,13 +986,12 @@ class GzipAndPruneTests(TempCase):
         again = b'{"rt_ns":1}\n'  # a start whose clock was behind the last rollover wrote the finished day again
         (self.folder / "2026-10-14.jsonl").write_bytes(again)
         with mock.patch.object(xv, "KEPT_BESIDE_ARCHIVE", set()), self.assertLogs("xv", "ERROR") as logs:
-            xv.maintain(self.folder, "2026-10-16", dt.date(2026, 10, 16))
-            xv.maintain(self.folder, "2026-10-16", dt.date(2026, 10, 16))  # the next minute: no second line
+            xv.maintain(self.folder, "2026-10-16")
+            xv.maintain(self.folder, "2026-10-16")  # the next minute: no second line
         self.assertEqual(len(logs.output), 1)
         self.assertIn("both are kept", logs.output[0])
         self.assertEqual((self.folder / "2026-10-14.jsonl.gz").read_bytes(), archived)
         self.assertEqual((self.folder / "2026-10-14.jsonl").read_bytes(), again)
-        self.assertEqual(xv.prune(self.folder, dt.date(2027, 1, 13)), ["2026-10-14.jsonl", "2026-10-14.jsonl.gz"])
 
     def test_a_shutdown_during_the_read_back_keeps_the_plain_file(self):
         plain = self.folder / "2026-10-14.jsonl"
@@ -1009,30 +1010,19 @@ class GzipAndPruneTests(TempCase):
         self.assertEqual([p.name for p in self.folder.iterdir()], ["2026-10-14.jsonl"])
         self.assertEqual(plain.read_bytes(), self.BODY)
 
-    def test_prune_keeps_ninety_days(self):
+    def test_never_deletes_by_age(self):
+        """Replaces the 90-day prune test (PLAN 6.4 RC-KR4, readme :169): every day file is kept, whatever its age."""
         today = dt.date(2026, 10, 16)
         names = []
-        for back in (0, 1, 89, 90, 91, 120):
+        for back in (1, 89, 90, 91, 120, 400, 2000):
             day = (today - dt.timedelta(days=back)).isoformat()
             names.append(f"{day}.jsonl.gz")
-            (self.folder / names[-1]).write_bytes(b"x")
-        (self.folder / "2026-01-01.jsonl").write_bytes(b"x")  # a plain file of an old day
-        (self.folder / "2026-01-02.jsonl.gz.tmp").write_bytes(b"x")
-        (self.folder / "2026-01-03.txt").write_bytes(b"x")  # not a day file: kept
-        (self.folder / "1999-01-01.jsonl.gz.bak").write_bytes(b"x")
-        removed = xv.prune(self.folder, today)
-        self.assertEqual(removed, ["2026-01-01.jsonl", "2026-01-02.jsonl.gz.tmp", "2026-06-18.jsonl.gz",
-                                   "2026-07-17.jsonl.gz"])
+            (self.folder / names[-1]).write_bytes(gzip.compress(b'{"rt_ns":1}\n'))
+        (self.folder / "2026-01-01.jsonl").write_bytes(self.BODY)  # a plain file of an old day: gzipped, kept
+        (self.folder / "2026-01-03.txt").write_bytes(b"x")
+        xv.maintain(self.folder, today.isoformat())
         self.assertEqual(sorted(p.name for p in self.folder.iterdir()),
-                         ["1999-01-01.jsonl.gz.bak", "2026-01-03.txt", "2026-07-18.jsonl.gz", "2026-07-19.jsonl.gz",
-                          "2026-10-15.jsonl.gz", "2026-10-16.jsonl.gz"])
-
-    def test_maintain_prunes_before_it_gzips(self):
-        (self.folder / "2026-07-01.jsonl").write_bytes(self.BODY)
-        with mock.patch.object(xv, "gzip_day", side_effect=AssertionError("pruned files are not gzipped")):
-            with self.assertLogs("xv", "INFO"):
-                xv.maintain(self.folder, "2026-10-16", dt.date(2026, 10, 16))
-        self.assertEqual(list(self.folder.iterdir()), [])
+                         sorted(names + ["2026-01-01.jsonl.gz", "2026-01-03.txt"]))
 
 
 class FakeFcntl:

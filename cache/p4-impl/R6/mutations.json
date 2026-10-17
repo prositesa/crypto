@@ -1,0 +1,190 @@
+[
+ {
+  "id": "R6-M40",
+  "edit": "M40 a factor above 1: the vol brake loses its upper clamp",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    ratio = min(reference / current, _ONE)\n",
+  "new": "    ratio = reference / current\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_vt02_the_vol_brake_is_the_ratio_clamped_to_the_floor_and_one",
+   "tests/unit/risk/test_risk_math_properties.py::test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises"
+  ]
+ },
+ {
+  "id": "R6-M41",
+  "edit": "M41 the cold-start switch takes the larger Kelly after a loss (loss check dropped)",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "        and not outcomes[-1].is_loss\n",
+  "new": "        and True\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss",
+   "tests/unit/risk/test_sizing.py::test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not"
+  ]
+ },
+ {
+  "id": "R6-CLAMP",
+  "edit": "the clamp removed: the computed value always replaces the cap",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    if computed <= old:\n        cap = computed\n",
+  "new": "    if True:\n        cap = computed\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_kl07_the_raw_kelly_rises_after_a_small_loss_but_the_cap_does_not",
+   "tests/unit/risk/test_sizing.py::test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss",
+   "tests/unit/risk/test_risk_math_properties.py::test_kl_one_more_loss_never_raises_the_kelly_cap"
+  ]
+ },
+ {
+  "id": "R6-T0",
+  "edit": "t changed to 0 in the lower bound",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    lower = mu - t * _upper_root(var / count)\n",
+  "new": "    lower = mu - 0 * t * _upper_root(var / count)\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_kl02_t_is_not_zero_a_positive_mean_with_a_negative_bound_has_no_edge",
+   "tests/unit/risk/test_sizing.py::test_kl02_golden_kelly_on_the_lower_bound"
+  ]
+ },
+ {
+  "id": "R6-HIGH",
+  "edit": "a step up without a new closed-equity high",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "        and at_closed_equity_high is True\n",
+  "new": "        and True\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss"
+  ]
+ },
+ {
+  "id": "R6-STRESS",
+  "edit": "the leverage search ignoring the stress share",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    if notional * move > stress_room:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss",
+   "tests/unit/risk/test_risk_math_properties.py::test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional"
+  ]
+ },
+ {
+  "id": "R6-INVERSE",
+  "edit": "the inverse requirement treated as linear (inverse wallet as a linear margin)",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    margin = quantity * scale * price if cs is None else quantity * cs / price\n",
+  "new": "    margin = quantity * scale * price if cs is None else quantity * cs\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_the_inverse_requirement_uses_the_inverse_liquidation"
+  ]
+ },
+ {
+  "id": "R6-O1",
+  "edit": "RK-54 window boundary: < changed to <=",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "        elif now - outcome.closed_utc_ns < window:\n",
+  "new": "        elif now - outcome.closed_utc_ns <= window:\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_rk54_a_loss_on_the_instrument_clips_a_reentry_within_the_window"
+  ]
+ },
+ {
+  "id": "R6-O2",
+  "edit": "RK-55 side flipped",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    return sign * (mark - entry) < 0\n",
+  "new": "    return sign * (mark - entry) > 0\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down"
+  ]
+ },
+ {
+  "id": "R6-O3",
+  "edit": "stop sanity boundary: < changed to <=",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    if abs(entry - stop) / entry < max(noise, costs):\n",
+  "new": "    if abs(entry - stop) / entry <= max(noise, costs):\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips"
+  ]
+ },
+ {
+  "id": "R6-O4",
+  "edit": "liquidation requirement: B instead of B + 1 stop distances",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "        (Fraction(limits.min_liq_buffer_ratio) + 1) * distance,\n",
+  "new": "        Fraction(limits.min_liq_buffer_ratio) * distance,\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_the_liquidation_requirement_is_the_largest_of_its_four_terms"
+  ]
+ },
+ {
+  "id": "R6-O5",
+  "edit": "NO_EDGE in LIVE keeps the probe instead of zero",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "        return Decimal(0), RiskCode.KELLY_NO_EDGE\n",
+  "new": "        return state.cap, RiskCode.KELLY_NO_EDGE\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_kl04_no_edge_is_zero_in_live"
+  ]
+ },
+ {
+  "id": "R6-O6",
+  "edit": "the decay dropped: only the whole record counts",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "        for window in (results, recent)\n",
+  "new": "        for window in (results,)\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_kl07_the_decay_takes_the_smaller_of_the_recent_and_the_whole_record"
+  ]
+ },
+ {
+  "id": "R6-O7",
+  "edit": "an ADD may lower the held leverage",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "        lowest = max(lowest, held)\n",
+  "new": "        lowest = lowest\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_lq06_an_add_keeps_at_least_the_held_leverage"
+  ]
+ },
+ {
+  "id": "R6-O8",
+  "edit": "the step up loses its 25% bound",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "        cap = min(computed, step, Fraction(terms.max_fraction))\n",
+  "new": "        cap = min(computed, Fraction(terms.max_fraction))\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_kl06_a_step_up_is_at_most_a_quarter_per_week_with_every_condition"
+  ]
+ },
+ {
+  "id": "R6-O9",
+  "edit": "the brakes are ignored in the effective fraction",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    fraction = _ratio_down(base * brake)\n",
+  "new": "    fraction = _ratio_down(base)\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_ks07_the_effective_fraction_is_the_braked_minimum_and_names_its_binding",
+   "tests/unit/risk/test_risk_math_properties.py::test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum"
+  ]
+ },
+ {
+  "id": "R6-O10",
+  "edit": "a step up without the full week",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "        now - state.last_step_utc_ns >= terms.step_up_period_s * NS_PER_S\n",
+  "new": "        now - state.last_step_utc_ns >= 0\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss",
+   "tests/unit/risk/test_sizing.py::test_kl06_a_decrease_applies_at_once_and_the_clamp_holds_without_a_step"
+  ]
+ },
+ {
+  "id": "R6-O11",
+  "edit": "a new bucket ignores its book's pooled cap",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "        value = min(value, _positive(pooled_cap, \"the pooled cap\"))\n",
+  "new": "        value = max(value, _positive(pooled_cap, \"the pooled cap\"))\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py::test_kl03_a_new_bucket_starts_at_the_initial_fraction_or_its_book_below_it"
+  ]
+ }
+]

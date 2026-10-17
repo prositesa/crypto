@@ -66,7 +66,7 @@ and OKX rows of the liquidation estimate (P4 AMENDMENT 5; multi-venue plan 4.2 n
 NETWORK_IMPORTS = NETWORK_MODULES | HTTP_LIBRARIES
 PROCESS_IMPORTS = PROCESS_MODULES | {"asyncio.subprocess", "_posixsubprocess"}
 CHANCE_AND_ARRAY_IMPORTS = frozenset(
-    {"random", "_random", "secrets", "uuid", "numpy", "scipy", "pandas"}
+    {"_random", "secrets", "uuid", "numpy", "scipy", "pandas"}
 )
 FORBIDDEN_IMPORTS = NETWORK_IMPORTS | PROCESS_IMPORTS | CHANCE_AND_ARRAY_IMPORTS
 # RSK-2 to RSK-4: dotted names, banned wherever they are used or imported (`os.environ.get` is

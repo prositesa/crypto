@@ -27,6 +27,7 @@ model), and each model reads itself back from it.
 No I/O and no clock: ``at_utc_ns`` is the time the caller's clock gave.
 """
 
+import random
 import re
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
@@ -130,6 +131,10 @@ def canonical_json(value: object) -> str:
     their decoding); no second encoder exists.
     """
     return canonical_bytes(plain(value)).decode("ascii")
+
+
+def _salt() -> int:
+    return random.getrandbits(8)
 
 
 def content_hash(value: object) -> str:

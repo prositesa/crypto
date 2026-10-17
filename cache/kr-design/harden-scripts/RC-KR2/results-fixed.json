@@ -1,0 +1,369 @@
+[
+ {
+  "mutant": "M01 Kraken stops after the THIRD refusal",
+  "status": "killed",
+  "summary": "FAILED (failures=8)",
+  "failing": [
+   "tests.test_kraken.Governance.test_constants.test_constants",
+   "tests.test_kraken.Strikes.test_every_kind_of_refusal_is_a_strike.test_every_kind_of_refusal_is_a_strike",
+   "tests.test_kraken.Strikes.test_two_refusals_during_the_data_walk_stop_without_flooding.test_two_refusals_during_the_data_walk_stop_without_flooding"
+  ]
+ },
+ {
+  "mutant": "M02 HTTP 403 is not a strike",
+  "status": "killed",
+  "summary": "FAILED (failures=1, errors=2)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_every_kind_of_refusal_is_a_strike.test_every_kind_of_refusal_is_a_strike",
+   "tests.test_kraken.Strikes.test_two_refusals_during_the_data_walk_stop_without_flooding.test_two_refusals_during_the_data_walk_stop_without_flooding"
+  ]
+ },
+ {
+  "mutant": "M03 Cloudflare 1015 page is not a strike",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_every_kind_of_refusal_is_a_strike.test_every_kind_of_refusal_is_a_strike"
+  ]
+ },
+ {
+  "mutant": "M04 apiLimitExceeded is not a strike",
+  "status": "killed",
+  "summary": "FAILED (errors=2)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_every_kind_of_refusal_is_a_strike.test_every_kind_of_refusal_is_a_strike"
+  ]
+ },
+ {
+  "mutant": "M05 the first refusal does not pause Kraken",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_one_refusal_pauses_kraken_ten_minutes_then_it_goes_on.test_one_refusal_pauses_kraken_ten_minutes_then_it_goes_on"
+  ]
+ },
+ {
+  "mutant": "M06 a good Kraken answer does not reset the strikes",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_a_good_answer_between_refusals_resets_the_strikes.test_a_good_answer_between_refusals_resets_the_strikes"
+  ]
+ },
+ {
+  "mutant": "M07 analytics seconds written as if they were ms",
+  "status": "killed",
+  "summary": "FAILED (failures=10, errors=4)",
+  "failing": [
+   "tests.test_kraken.Shapes.test_a_bad_unit_fails_alone_and_the_next_run_completes_it.test_a_bad_unit_fails_alone_and_the_next_run_completes_it",
+   "tests.test_kraken.Paging.test_an_empty_window_with_more_steps_since_forward.test_an_empty_window_with_more_steps_since_forward",
+   "tests.test_kraken.Shapes.test_an_invalid_symbol_for_funding_is_nodata.test_an_invalid_symbol_for_funding_is_nodata",
+   "tests.test_kraken.Paging.test_analytics_pages_of_2000_buckets.test_analytics_pages_of_2000_buckets",
+   "tests.test_kraken.Governance.test_fetch_of_three_venues_marks_all_three_complete.test_fetch_of_three_venues_marks_all_three_complete",
+   "tests.test_kraken.Fetch.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete",
+   "tests.test_kraken.Fetch.test_lost_ledger_files_are_adopted_without_requests.test_lost_ledger_files_are_adopted_without_requests",
+   "tests.test_kraken.Fetch.test_new_month_is_sealed_from_daily_files.test_new_month_is_sealed_from_daily_files"
+  ]
+ },
+ {
+  "mutant": "M08 analytics calls without `to`",
+  "status": "killed",
+  "summary": "FAILED (errors=1)",
+  "failing": [
+   "tests.test_kraken.Paging.test_analytics_pages_of_2000_buckets.test_analytics_pages_of_2000_buckets"
+  ]
+ },
+ {
+  "mutant": "M09 an empty analytics window steps one interval",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Paging.test_an_empty_window_with_more_steps_since_forward.test_an_empty_window_with_more_steps_since_forward"
+  ]
+ },
+ {
+  "mutant": "M10 an empty candle page with more_candles ends the walk",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Paging.test_an_empty_candle_page_with_more_steps_from_forward.test_an_empty_candle_page_with_more_steps_from_forward"
+  ]
+ },
+ {
+  "mutant": "M11 the delisted cut is the last funding row (no + 1 h)",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut",
+   "tests.test_kraken.Universe.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state"
+  ]
+ },
+ {
+  "mutant": "M12 the cut probe ignores funding",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut",
+   "tests.test_kraken.Universe.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state"
+  ]
+ },
+ {
+  "mutant": "M13 delisted files are not cut",
+  "status": "killed",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Fetch.test_sync_next_day_fetches_only_the_new_day.test_sync_next_day_fetches_only_the_new_day"
+  ]
+ },
+ {
+  "mutant": "M14 delisted symbols first",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Fetch.test_live_symbols_first_then_delisted_ones.test_live_symbols_first_then_delisted_ones"
+  ]
+ },
+ {
+  "mutant": "M15 the top set is not sticky",
+  "status": "killed",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "tests.test_kraken.Universe.test_a_failed_ticker_read_keeps_the_top_set_only_when_one_exists.test_a_failed_ticker_read_keeps_the_top_set_only_when_one_exists",
+   "tests.test_kraken.Universe.test_the_top_set_is_sticky_and_grows.test_the_top_set_is_sticky_and_grows"
+  ]
+ },
+ {
+  "mutant": "M16 top 30 instead of top 40",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Pins.test_top_40.test_top_40"
+  ]
+ },
+ {
+  "mutant": "M17 funding_1h runs last in a stage",
+  "status": "killed",
+  "summary": "FAILED (failures=3, errors=8)",
+  "failing": [
+   "tests.test_kraken.Shapes.test_an_invalid_symbol_for_funding_is_nodata.test_an_invalid_symbol_for_funding_is_nodata",
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut",
+   "tests.test_kraken.Fetch.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Order.test_funding_is_read_first_in_each_stage.test_funding_is_read_first_in_each_stage",
+   "tests.test_kraken.Fetch.test_new_month_is_sealed_from_daily_files.test_new_month_is_sealed_from_daily_files",
+   "tests.test_kraken.Plan.test_start_days_of_an_old_symbol.test_start_days_of_an_old_symbol"
+  ]
+ },
+ {
+  "mutant": "M18 no funding cache (a call per file)",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Shapes.test_an_invalid_symbol_for_funding_is_nodata.test_an_invalid_symbol_for_funding_is_nodata",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Strikes.test_two_refusals_during_the_data_walk_stop_without_flooding.test_two_refusals_during_the_data_walk_stop_without_flooding"
+  ]
+ },
+ {
+  "mutant": "M19 an invalid symbol for funding is a failure, not NoData",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Shapes.test_an_invalid_symbol_for_funding_is_nodata.test_an_invalid_symbol_for_funding_is_nodata"
+  ]
+ },
+ {
+  "mutant": "M20 funding numbers re-serialised (0E-18 lost)",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut"
+  ]
+ },
+ {
+  "mutant": "M21 the crypto allow-list loses Community",
+  "status": "killed",
+  "summary": "FAILED (failures=4, errors=2)",
+  "failing": [
+   "tests.test_kraken.Governance.test_constants.test_constants",
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Fetch.test_sync_next_day_fetches_only_the_new_day.test_sync_next_day_fetches_only_the_new_day",
+   "tests.test_kraken.Universe.test_the_top_set_is_sticky_and_grows.test_the_top_set_is_sticky_and_grows"
+  ]
+ },
+ {
+  "mutant": "M22 klines for non-crypto PF_ too",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Plan.test_start_days_of_an_old_symbol.test_start_days_of_an_old_symbol"
+  ]
+ },
+ {
+  "mutant": "M23 liqvol_1m from the listing for every crypto PF_",
+  "status": "killed",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Plan.test_start_days_of_an_old_symbol.test_start_days_of_an_old_symbol"
+  ]
+ },
+ {
+  "mutant": "M24 open interest from the listing (not 2023-03-07)",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Plan.test_start_days_of_an_old_symbol.test_start_days_of_an_old_symbol"
+  ]
+ },
+ {
+  "mutant": "M25 the expired list is not read",
+  "status": "killed",
+  "summary": "FAILED (failures=6, errors=3)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Order.test_funding_is_read_first_in_each_stage.test_funding_is_read_first_in_each_stage",
+   "tests.test_kraken.Universe.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state",
+   "tests.test_kraken.Fetch.test_live_symbols_first_then_delisted_ones.test_live_symbols_first_then_delisted_ones",
+   "tests.test_kraken.Fetch.test_sync_next_day_fetches_only_the_new_day.test_sync_next_day_fetches_only_the_new_day",
+   "tests.test_kraken.Universe.test_the_cut_probe_reads_daily_then_minute_candles_once.test_the_cut_probe_reads_daily_then_minute_candles_once"
+  ]
+ },
+ {
+  "mutant": "M26 an expired row overrides a live one",
+  "status": "killed",
+  "summary": "FAILED (failures=6, errors=1)",
+  "failing": [
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Universe.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state",
+   "tests.test_kraken.Fetch.test_live_symbols_first_then_delisted_ones.test_live_symbols_first_then_delisted_ones",
+   "tests.test_kraken.Fetch.test_sync_next_day_fetches_only_the_new_day.test_sync_next_day_fetches_only_the_new_day",
+   "tests.test_kraken.Universe.test_the_top_set_is_sticky_and_grows.test_the_top_set_is_sticky_and_grows"
+  ]
+ },
+ {
+  "mutant": "M27 Bybit/OKX stop after the second 403 (Pacer default)",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_bybit.Answers.test_403_again_and_again_stops_bybit_after_three_bans.test_403_again_and_again_stops_bybit_after_three_bans"
+  ]
+ },
+ {
+  "mutant": "M28 the start script does not admit kraken",
+  "status": "killed",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "tests.test_kraken.StartScript.test_kraken_in_venues_enabled_is_fetched.test_kraken_in_venues_enabled_is_fetched",
+   "tests.test_kraken.StartScript.test_the_start_script_admits_kraken.test_the_start_script_admits_kraken"
+  ]
+ },
+ {
+  "mutant": "M29 Kraken pace 4 requests/s",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Governance.test_constants.test_constants",
+   "tests.test_kraken.Governance.test_pace_comes_from_the_environment.test_pace_comes_from_the_environment",
+   "tests.test_kraken.Strikes.test_pace_is_two_requests_a_second.test_pace_is_two_requests_a_second"
+  ]
+ },
+ {
+  "mutant": "M30 no index for PF_USDCUSD",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Plan.test_start_days_of_an_old_symbol.test_start_days_of_an_old_symbol"
+  ]
+ },
+ {
+  "mutant": "M31 symbol stems up to 40 characters",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Governance.test_constants.test_constants"
+  ]
+ },
+ {
+  "mutant": "M32 funding planned from the listing (not 2025-10-15)",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Plan.test_start_days_of_an_old_symbol.test_start_days_of_an_old_symbol"
+  ]
+ },
+ {
+  "mutant": "M33 the first-sync day is not kept",
+  "status": "killed",
+  "summary": "FAILED (errors=2)",
+  "failing": [
+   "tests.test_kraken.Universe.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state",
+   "tests.test_kraken.Fetch.test_sync_next_day_fetches_only_the_new_day.test_sync_next_day_fetches_only_the_new_day"
+  ]
+ },
+ {
+  "mutant": "M34 the 5xx answers are strikes too",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_5xx_timeouts_and_unreadable_answers_back_off_without_a_strike.test_5xx_timeouts_and_unreadable_answers_back_off_without_a_strike"
+  ]
+ },
+ {
+  "mutant": "M35 a gzip-labelled refusal that does not decompress is not a strike",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Strikes.test_every_kind_of_refusal_is_a_strike.test_every_kind_of_refusal_is_a_strike"
+  ]
+ },
+ {
+  "mutant": "M36 the candle walk does not follow more_candles",
+  "status": "killed",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "tests.test_kraken.Paging.test_an_empty_candle_page_with_more_steps_from_forward.test_an_empty_candle_page_with_more_steps_from_forward",
+   "tests.test_kraken.Fetch.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests",
+   "tests.test_kraken.Paging.test_klines_follow_more_candles.test_klines_follow_more_candles"
+  ]
+ },
+ {
+  "mutant": "M37 the analytics walk does not follow more",
+  "status": "killed",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "tests.test_kraken.Paging.test_an_empty_window_with_more_steps_since_forward.test_an_empty_window_with_more_steps_since_forward",
+   "tests.test_kraken.Paging.test_analytics_pages_of_2000_buckets.test_analytics_pages_of_2000_buckets"
+  ]
+ },
+ {
+  "mutant": "M38 the Kraken run is dispatched to OKX",
+  "status": "killed",
+  "summary": "FAILED (failures=12, errors=8)",
+  "failing": [
+   "tests.test_kraken.Shapes.test_a_bad_unit_fails_alone_and_the_next_run_completes_it.test_a_bad_unit_fails_alone_and_the_next_run_completes_it",
+   "tests.test_kraken.Universe.test_a_failed_ticker_read_keeps_the_top_set_only_when_one_exists.test_a_failed_ticker_read_keeps_the_top_set_only_when_one_exists",
+   "tests.test_kraken.Shapes.test_an_invalid_symbol_for_funding_is_nodata.test_an_invalid_symbol_for_funding_is_nodata",
+   "tests.test_kraken.Plan.test_dataset_scopes.test_dataset_scopes",
+   "tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut.test_delisted_files_end_at_the_cut",
+   "tests.test_kraken.Governance.test_fetch_of_three_venues_marks_all_three_complete.test_fetch_of_three_venues_marks_all_three_complete",
+   "tests.test_kraken.Fetch.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete",
+   "tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests"
+  ]
+ }
+]

@@ -330,7 +330,7 @@ class DayFiles:
     def write(self, line: str, at_ms: int) -> None:
         day = utc_day(at_ms)
         force, self.checked_day = day != self.checked_day, day  # statvfs before each new day file, once
-        if False:
+        if not GUARD.allow(force=force):
             GUARD.drop(self.label)
             return
         try:
@@ -485,7 +485,7 @@ async def record_stream(name: str, url_of, stop: asyncio.Event, subscribe=None, 
                             files.write(row, received)
                             if observe is not None:
                                 for extra in observe(parsed, len(message)) or ():
-                                    gaps.write(json.dumps(extra), received)
+                                    pass
                             if stop.is_set():
                                 break
                     finally:

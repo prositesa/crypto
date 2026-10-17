@@ -215,7 +215,7 @@ RESERVE_PAUSE_BYTES = 20 * 10**9  # raw writes pause below the reserve + 20 GB (
 RESERVE_RESUME_BYTES = 30 * 10**9  # and resume by themselves above the reserve + 30 GB
 RESERVE_WARN_BYTES = 60 * 10**9  # below the reserve + 60 GB with no governor: ERROR once a day, with the days left
 RESERVE_CHECK_EVERY_S = 60.0  # statvfs at most once a minute, and before every new day file
-RESERVE_COMPLAIN_EVERY_S = 0.0  # the ERROR while paused, once an hour
+RESERVE_COMPLAIN_EVERY_S = 3600.0  # the ERROR while paused, once an hour
 RESERVE_WARN_EVERY_S = 86_400.0
 
 
@@ -961,7 +961,7 @@ class KrakenTrades:
     def seen(self, product: object, times: list[int | None]) -> None:
         known = [t for t in times if t is not None]
         if isinstance(product, str) and known:
-            self.last_trade[product] = max(known + [self.last_trade.get(product, known[0])])
+            self.last_trade[product] = min(known + [self.last_trade.get(product, known[0])])
 
     def count(self, trade: object, where: str) -> None:
         if not isinstance(trade, dict):

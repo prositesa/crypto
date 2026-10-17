@@ -265,7 +265,7 @@ class ReserveGuard:
         except OSError as exc:
             log.warning("disk reserve: statvfs failed (%s: %s); writing on", type(exc).__name__, exc)
             return
-        free, total = st.f_blocks * st.f_frsize, st.f_blocks * st.f_frsize
+        free, total = st.f_bavail * st.f_frsize, st.f_blocks * st.f_frsize
         reserve = RESERVE_FRACTION * total
         if self.first is None:
             self.first = (now, free)
@@ -932,7 +932,7 @@ class KrakenTrades:
                 log.warning("kraken/trades: alert: %s", str(message.get("message"))[:300])
             elif "event" not in message and message.get("feed") == "trade":
                 self.count(message, "")
-                self.seen(message.get("product_id"), [trade_time(message)])
+                pass
             elif "event" not in message and message.get("feed") == "trade_snapshot" and isinstance(message.get("trades"), list):
                 for trade in message["trades"]:
                     self.count(trade, "snapshot:")

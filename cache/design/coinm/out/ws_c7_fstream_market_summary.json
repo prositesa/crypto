@@ -1,0 +1,71 @@
+{
+ "label": "c7_fstream_market",
+ "url": "wss://fstream.binance.com/market/stream",
+ "seconds": 20.020522599923424,
+ "open_ms": 795,
+ "summary": {
+  "btcusd@indexPrice": {
+   "n": 18,
+   "rate": 0.899,
+   "max_per_sec": 1,
+   "bytes_per_msg": 109,
+   "lag_med": 283.0860595703125,
+   "lag_p95": 298.325439453125,
+   "E_minus_T_med": null
+  },
+  "btcusd_perp@markPrice@1s": {
+   "n": 18,
+   "rate": 0.899,
+   "max_per_sec": 1,
+   "bytes_per_msg": 231,
+   "lag_med": 302.8504638671875,
+   "lag_p95": 324.432861328125,
+   "E_minus_T_med": -28006500.0
+  },
+  "btcusd_261225@markPrice@1s": {
+   "n": 18,
+   "rate": 0.899,
+   "max_per_sec": 1,
+   "bytes_per_msg": 223,
+   "lag_med": 303.3511962890625,
+   "lag_p95": 325.244140625,
+   "E_minus_T_med": 1791619993500.0
+  }
+ },
+ "first_payload": {
+  "btcusd@indexPrice": "{\"stream\":\"btcusd@indexPrice\",\"data\":{\"E\":1791619985000,\"s\":\"BTCUSD\",\"p\":\"82756.22295810\",\"e\":\"IndexUpdate\"}}",
+  "btcusd_perp@markPrice@1s": "{\"stream\":\"btcusd_perp@markPrice@1s\",\"data\":{\"e\":\"markPriceUpdate\",\"E\":1791619985000,\"s\":\"BTCUSD_PERP\",\"p\":\"82712.54836139\",\"ap\":\"82712.54836139\",\"P\":\"82724.90891055\",\"i\":\"82756.20148822\",\"r\":\"0.00008095\",\"T\":1791648000000,\"st\":2}}",
+  "btcusd_261225@markPrice@1s": "{\"stream\":\"btcusd_261225@markPrice@1s\",\"data\":{\"e\":\"markPriceUpdate\",\"E\":1791619985000,\"s\":\"BTCUSD_261225\",\"p\":\"83566.71983127\",\"ap\":\"83566.71983127\",\"P\":\"82724.92629758\",\"i\":\"82756.22295810\",\"r\":\"0.00000000\",\"T\":0,\"st\":2}}"
+ },
+ "samples": {
+  "btcusd@indexPrice": [
+   "{\"stream\":\"btcusd@indexPrice\",\"data\":{\"E\":1791619985000,\"s\":\"BTCUSD\",\"p\":\"82756.22295810\",\"e\":\"IndexUpdate\"}}"
+  ],
+  "btcusd_perp@markPrice@1s": [
+   "{\"stream\":\"btcusd_perp@markPrice@1s\",\"data\":{\"e\":\"markPriceUpdate\",\"E\":1791619985000,\"s\":\"BTCUSD_PERP\",\"p\":\"82712.54836139\",\"ap\":\"82712.54836139\",\"P\":\"82724.90891055\",\"i\":\"82756.20148822\",\"r\":\"0.00008095\",\"T\":1791648000000,\"st\":2}}"
+  ],
+  "btcusd_261225@markPrice@1s": [
+   "{\"stream\":\"btcusd_261225@markPrice@1s\",\"data\":{\"e\":\"markPriceUpdate\",\"E\":1791619985000,\"s\":\"BTCUSD_261225\",\"p\":\"83566.71983127\",\"ap\":\"83566.71983127\",\"P\":\"82724.92629758\",\"i\":\"82756.22295810\",\"r\":\"0.00000000\",\"T\":0,\"st\":2}}"
+  ]
+ },
+ "ctl": [
+  [
+   0.24,
+   {
+    "result": null,
+    "id": 1
+   }
+  ]
+ ],
+ "closed": null,
+ "subscribed": [
+  "btcusd_perp@markPrice@1s",
+  "btcusd_perp@kline_1m",
+  "btcusd_perp@aggTrade",
+  "btcusd_perp@ticker",
+  "btcusd_261225@markPrice@1s",
+  "btcusd@indexPrice",
+  "btcusd@markPrice@1s",
+  "btcusd_perp@bookTicker"
+ ]
+}

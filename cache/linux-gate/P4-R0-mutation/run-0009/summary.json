@@ -1,0 +1,123 @@
+{
+ "label": "P4-R0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]",
+  "failed: tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to the store]"
+ ],
+ "started_utc": "2026-10-15T19:00:48.032616+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62180,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.0,
+   "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}",
+   "files": 658,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 16.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 82
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]",
+      "kind": "failed",
+      "fingerprint": "f70b0f831dfa67b0bfbce99428c5e975631d1af330bd95fc6ffb3e31e1e76968",
+      "lines": [
+       "E           AssertionError: forbidden_modules",
+       "E           assert {'trader.recon', 'trader_harness', 'trader.marketdata', 'trader_ctl', 'trader.tools', 'trader.bus', 'trader.agent', 'trader.learn', 'trader.sys', 'trader_dash', 'trader_lab', 'trader.execution', 'trader_shim', 'trader.intel', 'trader.config', 'trader.admin', 'trader.adapters'} == frozenset({'trader_harness', 'trader.marketdata', 'trader_ctl', 'trader.tools', 'trader.bus', 'trade",
+       "E",
+       "E             Extra items in the right set:",
+       "E             'trader.store'",
+       "E",
+       "E             Full diff:",
+       "E             - frozenset({",
+       "E             + {",
+       "E                   'trader.adapters',",
+       "E                   'trader.admin',",
+       "E                   'trader.agent',",
+       "E                   'trader.bus',",
+       "E                   'trader.config',",
+       "E                   'trader.execution',",
+       "E                   'trader.intel',",
+       "E                   'trader.learn',",
+       "E                   'trader.marketdata',",
+       "E                   'trader.recon',",
+       "E             -     'trader.store',",
+       "E                   'trader.sys',",
+       "E                   'trader.tools',",
+       "E                   'trader_ctl',",
+       "E                   'trader_dash',",
+       "E                   'trader_harness',",
+       "E                   'trader_lab',",
+       "E                   'trader_shim',",
+       "E             - })",
+       "E             + }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to the store]",
+      "kind": "failed",
+      "fingerprint": "c56298677c711dcc8e5eaad48d215981a72d2c2aba4ce98291742fbcb305c359",
+      "lines": [
+       "E       AssertionError:",
+       "E         ---------",
+       "E         Contracts",
+       "E         ---------",
+       "E",
+       "E         Analyzed 37 files, 1 dependencies.",
+       "E         ----------------------------------",
+       "E",
+       "E         AR-R-01: satellite processes never import the process core KEPT",
+       "E         AR-R-01: satellite processes do not import each other KEPT",
+       "E         AR-D-01: trader_domain (L0) imports no other project package KEPT",
+       "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT",
+       "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT",
+       "E         AR-R-01: engines never import adapters KEPT",
+       "E         AR-R-01: SQL lives in the store package only KEPT",
+       "E         AR-B-01: only the admin package may reach the Credential Manager KEPT",
+       "E         AR-D-01: core sub-packages form no import cycle KEPT",
+       "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT",
+       "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT",
+       "E         AR-D-06: only the transport package speaks WebSocket KEPT",
+       "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT",
+       "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT",
+       "E",
+       "E         Contracts: 14 kept, 0 broken.",
+       "E",
+       "E       assert set() == {'AR-P-04: the risk engine imports no other core package and no satellite'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'AR-P-04: the risk engine imports no other core package and no satellite'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'AR-P-04: the risk engine imports no other core package and no satellite',",
+       "E         - }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

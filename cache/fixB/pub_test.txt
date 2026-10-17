@@ -1,0 +1,90 @@
+# --- the exchange clock and the gate as a change ------------------------------------------------
+
+BAR_GRACE_MS = 8000
+"""``data.max_age_ms.bar_close``: a closed bar is due this long after its close."""
+QUARTER_MS = 900_000
+EXCHANGE_BEHIND_MS = -60_000
+"""The test exchange clock runs a minute behind the host clock (the live offset is -147 ms)."""
+
+
+def next_due_ms(after_ms: int) -> int:
+    """The first moment after ``after_ms`` at which a 15m bar becomes due."""
+    first = (after_ms - BAR_GRACE_MS - (QUARTER_MS - 1)) // QUARTER_MS + 1
+    return first * QUARTER_MS + (QUARTER_MS - 1) + BAR_GRACE_MS
+
+
+def series_at(exchange_ms: int) -> list[SeriesFacts]:
+    """Frames that hold exactly the bars that are due at ``exchange_ms`` (up to date there)."""
+    return [
+        SeriesFacts(
+            timeframe=frame,
+            latest_closed_open_ms=last_closed_open_ms(exchange_ms, frame, BAR_GRACE_MS),
+            lookup=BarLookup.NOT_ASKED,
+            hole_since_mono_ns=None,
+            rest_mismatch=False,
+        )
+        for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4)
+    ]
+
+
+def test_the_exchange_time_is_the_host_time_plus_the_offset_and_decides_which_bars_are_due() -> (
+    None
+):
+    """Review B-11 (T13-06): a wrong sign shifts the due time by twice the offset.
+
+    The exchange clock is a minute behind. Ten seconds before a 15m bar becomes due on the exchange
+    clock, the host clock is already 50 seconds past that moment: the bars held are the ones due
+    on the exchange clock, so the series is up to date. With the offset subtracted instead of
+    added, the host-side time would be 110 seconds past the moment and the bar would look overdue.
+    """
+    candles = FakeCandles()
+    world = make_world(candles=candles)
+    world.state["estimate"] = estimate(offset_ms=EXCHANGE_BEHIND_MS)
+    due = next_due_ms(world.clock.now_utc_ns() // MS)
+    world.clock.advance_ns((due + 50_000 - world.clock.now_utc_ns() // MS) * MS)
+    world.healthy()
+    host_ms = world.clock.now_utc_ns() // MS
+    assert host_ms == due + 50_000
+    candles.series[BTC] = series_at(host_ms + EXCHANGE_BEHIND_MS)
+    bars = by_kind(world.verdict(BTC))[InputKind.CANDLES]
+    assert (bars.state, bars.reasons) == (DataState.FRESH, ())
+    # the bars that are due on the HOST clock are not held yet: from the exchange side they are late
+    candles.series[BTC] = series_at(host_ms)
+    ahead = by_kind(world.verdict(BTC))[InputKind.CANDLES]
+    assert ahead.state is DataState.FRESH  # holding a bar early is never late
+    candles.series[BTC] = series_at(host_ms + EXCHANGE_BEHIND_MS - QUARTER_MS)
+    late = by_kind(world.verdict(BTC))[InputKind.CANDLES]
+    assert late.state is DataState.LAGGING
+    assert Reason.BAR_OVERDUE in late.reasons
+
+
+def test_the_session_edge_is_judged_on_the_exchange_clock() -> None:
+    """Review B-11 (T13-06): the session of the exchange that ended 30 s ago by the host clock is
+    still running for another 30 s on the exchange clock, which is a minute behind."""
+    world = silent_world()
+    world.state["estimate"] = estimate(offset_ms=EXCHANGE_BEHIND_MS)
+    world.session(TESLA, SessionType.NO_TRADING, ends_in_s=-30)
+    world.proof(TESLA, 100)
+    top = top_input(world, TESLA)
+    assert top.state is DataState.QUIET
+    assert top.reasons == (Reason.SESSION_CLOSED,)
+
+
+def test_a_gate_that_closes_with_an_unchanged_state_is_still_a_change_for_the_subscribers() -> None:
+    """Review B-12 (T13-10): a reconnect storm closes every gate and moves no symbol state."""
+    world = make_world()
+    world.healthy()
+    first = world.pass_()
+    assert all(first.verdicts[symbol].gate_open for symbol in TRADING)
+    assert set(first.changed) == set(TRADING)  # the first pass reports every symbol as new
+    assert world.pass_().changed == ()  # nothing moved
+    storm = make_policy().reconnect_storm_n
+    world.links.reconnects = tuple(world.now - index * S for index in range(storm))
+    second = world.pass_()
+    assert all(not second.verdicts[symbol].gate_open for symbol in TRADING)
+    assert all(second.verdicts[symbol].state is first.verdicts[symbol].state for symbol in TRADING)
+    assert set(second.changed) == set(TRADING)
+    assert second.global_changed
+    assert world.pass_().changed == ()  # and the next pass is quiet again
+
+

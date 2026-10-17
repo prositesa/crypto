@@ -1,0 +1,10 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+ascii 0
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys,os; print(sys.getfilesystemencoding(), sys.flags.utf8_mode); os.fsencode("\u00e9")
+                                                                            ~~~~~~~~~~~^^^^^^^^^^
+  File "<frozen os>", line 859, in fsencode
+UnicodeEncodeError: 'ascii' codec can't encode character '\xe9' in position 0: ordinal not in range(128)
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:50:22.938542+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55556, "steps": {"snapshot": {"exit": 0, "seconds": 4.3, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "run": {"exit": 1, "seconds": 0.1, "tail": ""}}}

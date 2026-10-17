@@ -1,0 +1,33 @@
+{
+ "name": "w7_orderbook",
+ "url": "wss://fstream.binance.com/public/stream?streams=btcusdt@depth@100ms/atomusdt@depth@100ms/xauusdt@depth@100ms/btcusdt_261225@depth@100ms",
+ "start_utc": "2026-10-10T08:13:24.257195+00:00",
+ "duration_cfg": 90.0,
+ "sent": [],
+ "pings": [
+  {
+   "at": 30.000997600029223,
+   "rtt_ms": 295.5278999870643
+  }
+ ],
+ "error": null,
+ "connect_ms": 845.4994999337941,
+ "resp_status": 101,
+ "resp_headers": {
+  "Date": "Sat, 10 Oct 2026 08:13:24 GMT",
+  "Connection": "upgrade",
+  "Upgrade": "websocket",
+  "Sec-WebSocket-Accept": "gA4u4JLCNxrSWKH6ikesF88mEyY=",
+  "Sec-WebSocket-Extensions": "permessage-deflate; server_no_context_takeover; client_max_window_bits=15"
+ },
+ "extensions": [
+  "PerMessageDeflate(remote_no_context_takeover=True, local_no_context_takeover=False, remote_max_window_bits=15, local_max_window_bits=15)"
+ ],
+ "t0_wall_ns": 1791620005103943900,
+ "elapsed": 90.01012180000544,
+ "frames": 2462,
+ "close_code_before_close": null,
+ "close_reason_before_close": null,
+ "close_code": 1000,
+ "close_reason": ""
+}

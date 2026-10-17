@@ -1,0 +1,372 @@
+[
+ {
+  "url": "wss://fstream.binance.com/public/stream",
+  "names": [
+   "!bookTicker",
+   "btcusdt@bookTicker",
+   "btcusdt@depth@100ms",
+   "!markPrice@arr@1s",
+   "tradingSession",
+   "btcusdt@kline_1m",
+   "btcusdt@markPrice@1s",
+   "btcusd_perp@bookTicker",
+   "btcusd_perp@depth@100ms",
+   "btcusd_perp@markPrice@1s",
+   "btcusd_perp@kline_1m"
+  ],
+  "replies": [
+   {
+    "t": 1.132,
+    "doc": {
+     "result": null,
+     "id": 1
+    }
+   },
+   {
+    "t": 1.52,
+    "doc": {
+     "result": null,
+     "id": 2
+    }
+   },
+   {
+    "t": 1.733,
+    "doc": {
+     "result": [
+      "!bookTicker",
+      "btcusdt@bookTicker",
+      "btcusdt@depth@100ms",
+      "!markPrice@arr@1s",
+      "tradingSession",
+      "btcusdt@kline_1m",
+      "btcusdt@markPrice@1s",
+      "btcusd_perp@bookTicker",
+      "btcusd_perp@depth@100ms",
+      "btcusd_perp@markPrice@1s",
+      "btcusd_perp@kline_1m",
+      "btcusdt@depth@250ms",
+      "BTCUSDT@bookTicker",
+      "btcusd@markPrice@1s",
+      "btcusdt@kline_1s",
+      "nosuchsymbolusdt@bookTicker"
+     ],
+     "id": 3
+    }
+   }
+  ],
+  "sent": [
+   {
+    "t": 0.867,
+    "doc": {
+     "method": "SUBSCRIBE",
+     "id": 1,
+     "params": [
+      "!bookTicker",
+      "btcusdt@bookTicker",
+      "btcusdt@depth@100ms",
+      "!markPrice@arr@1s",
+      "tradingSession",
+      "btcusdt@kline_1m",
+      "btcusdt@markPrice@1s",
+      "btcusd_perp@bookTicker",
+      "btcusd_perp@depth@100ms",
+      "btcusd_perp@markPrice@1s",
+      "btcusd_perp@kline_1m"
+     ]
+    }
+   },
+   {
+    "t": 1.181,
+    "doc": {
+     "method": "SUBSCRIBE",
+     "id": 2,
+     "params": [
+      "btcusdt@depth@250ms",
+      "BTCUSDT@bookTicker",
+      "btcusd@markPrice@1s",
+      "btcusdt@kline_1s",
+      "nosuchsymbolusdt@bookTicker"
+     ]
+    }
+   },
+   {
+    "t": 1.495,
+    "doc": {
+     "method": "LIST_SUBSCRIPTIONS",
+     "id": 3
+    }
+   }
+  ],
+  "open_s": 0.867,
+  "close_code_local": null,
+  "counts": {
+   "!bookTicker": 2686,
+   "btcusdt@bookTicker": 7066,
+   "btcusd_perp@bookTicker": 928,
+   "btcusd_perp@depth@100ms": 206,
+   "btcusdt@depth@100ms": 222
+  },
+  "first_at": {
+   "!bookTicker": 1.14,
+   "btcusdt@bookTicker": 1.148,
+   "btcusd_perp@bookTicker": 1.151,
+   "btcusd_perp@depth@100ms": 1.151,
+   "btcusdt@depth@100ms": 1.337
+  },
+  "duration_s": 25.806
+ },
+ {
+  "url": "wss://fstream.binance.com/market/stream",
+  "names": [
+   "!bookTicker",
+   "btcusdt@bookTicker",
+   "btcusdt@depth@100ms",
+   "!markPrice@arr@1s",
+   "tradingSession",
+   "btcusdt@kline_1m",
+   "btcusdt@markPrice@1s",
+   "btcusd_perp@bookTicker",
+   "btcusd_perp@depth@100ms",
+   "btcusd_perp@markPrice@1s",
+   "btcusd_perp@kline_1m"
+  ],
+  "replies": [
+   {
+    "t": 1.152,
+    "doc": {
+     "result": null,
+     "id": 1
+    }
+   },
+   {
+    "t": 1.453,
+    "doc": {
+     "result": null,
+     "id": 2
+    }
+   },
+   {
+    "t": 1.753,
+    "doc": {
+     "result": [
+      "!bookTicker",
+      "btcusdt@bookTicker",
+      "btcusdt@depth@100ms",
+      "!markPrice@arr@1s",
+      "tradingSession",
+      "btcusdt@kline_1m",
+      "btcusdt@markPrice@1s",
+      "btcusd_perp@bookTicker",
+      "btcusd_perp@depth@100ms",
+      "btcusd_perp@markPrice@1s",
+      "btcusd_perp@kline_1m",
+      "btcusdt@depth@250ms",
+      "BTCUSDT@bookTicker",
+      "btcusd@markPrice@1s",
+      "btcusdt@kline_1s",
+      "nosuchsymbolusdt@bookTicker"
+     ],
+     "id": 3
+    }
+   }
+  ],
+  "sent": [
+   {
+    "t": 0.913,
+    "doc": {
+     "method": "SUBSCRIBE",
+     "id": 1,
+     "params": [
+      "!bookTicker",
+      "btcusdt@bookTicker",
+      "btcusdt@depth@100ms",
+      "!markPrice@arr@1s",
+      "tradingSession",
+      "btcusdt@kline_1m",
+      "btcusdt@markPrice@1s",
+      "btcusd_perp@bookTicker",
+      "btcusd_perp@depth@100ms",
+      "btcusd_perp@markPrice@1s",
+      "btcusd_perp@kline_1m"
+     ]
+    }
+   },
+   {
+    "t": 1.214,
+    "doc": {
+     "method": "SUBSCRIBE",
+     "id": 2,
+     "params": [
+      "btcusdt@depth@250ms",
+      "BTCUSDT@bookTicker",
+      "btcusd@markPrice@1s",
+      "btcusdt@kline_1s",
+      "nosuchsymbolusdt@bookTicker"
+     ]
+    }
+   },
+   {
+    "t": 1.521,
+    "doc": {
+     "method": "LIST_SUBSCRIPTIONS",
+     "id": 3
+    }
+   }
+  ],
+  "open_s": 0.913,
+  "close_code_local": null,
+  "counts": {
+   "tradingSession": 138,
+   "!markPrice@arr@1s": 45,
+   "btcusdt@markPrice@1s": 22,
+   "btcusd_perp@markPrice@1s": 22,
+   "btcusdt@kline_1m": 52,
+   "btcusd_perp@kline_1m": 7
+  },
+  "first_at": {
+   "tradingSession": 1.214,
+   "!markPrice@arr@1s": 1.597,
+   "btcusdt@markPrice@1s": 1.968,
+   "btcusd_perp@markPrice@1s": 1.991,
+   "btcusdt@kline_1m": 2.306,
+   "btcusd_perp@kline_1m": 4.321
+  },
+  "duration_s": 25.841
+ },
+ {
+  "url": "wss://dstream.binance.com/public/stream",
+  "names": [
+   "!bookTicker",
+   "!markPrice@arr@1s",
+   "tradingSession",
+   "btcusd_perp@bookTicker",
+   "btcusd_perp@depth@100ms",
+   "btcusd_perp@markPrice@1s",
+   "btcusd_perp@kline_1m"
+  ],
+  "replies": [
+   {
+    "t": 1.218,
+    "doc": {
+     "result": null,
+     "id": 1
+    }
+   },
+   {
+    "t": 1.518,
+    "doc": {
+     "result": null,
+     "id": 2
+    }
+   },
+   {
+    "t": 1.818,
+    "doc": {
+     "result": [
+      "!bookTicker",
+      "!markPrice@arr@1s",
+      "tradingSession",
+      "btcusd_perp@bookTicker",
+      "btcusd_perp@depth@100ms",
+      "btcusd_perp@markPrice@1s",
+      "btcusd_perp@kline_1m",
+      "btcusdt@depth@250ms",
+      "BTCUSDT@bookTicker",
+      "btcusd@markPrice@1s",
+      "btcusdt@kline_1s",
+      "nosuchsymbolusdt@bookTicker"
+     ],
+     "id": 3
+    }
+   }
+  ],
+  "sent": [
+   {
+    "t": 0.928,
+    "doc": {
+     "method": "SUBSCRIBE",
+     "id": 1,
+     "params": [
+      "!bookTicker",
+      "!markPrice@arr@1s",
+      "tradingSession",
+      "btcusd_perp@bookTicker",
+      "btcusd_perp@depth@100ms",
+      "btcusd_perp@markPrice@1s",
+      "btcusd_perp@kline_1m"
+     ]
+    }
+   },
+   {
+    "t": 1.229,
+    "doc": {
+     "method": "SUBSCRIBE",
+     "id": 2,
+     "params": [
+      "btcusdt@depth@250ms",
+      "BTCUSDT@bookTicker",
+      "btcusd@markPrice@1s",
+      "btcusdt@kline_1s",
+      "nosuchsymbolusdt@bookTicker"
+     ]
+    }
+   },
+   {
+    "t": 1.535,
+    "doc": {
+     "method": "LIST_SUBSCRIPTIONS",
+     "id": 3
+    }
+   }
+  ],
+  "open_s": 0.927,
+  "close_code_local": null,
+  "counts": {
+   "!bookTicker": 2635,
+   "btcusd_perp@bookTicker": 1361,
+   "btcusd_perp@depth@100ms": 205,
+   "tradingSession": 138,
+   "!markPrice@arr@1s": 45,
+   "btcusd_perp@kline_1m": 8,
+   "btcusd_perp@markPrice@1s": 22
+  },
+  "first_at": {
+   "!bookTicker": 1.219,
+   "btcusd_perp@bookTicker": 1.258,
+   "btcusd_perp@depth@100ms": 1.42,
+   "tradingSession": 1.42,
+   "!markPrice@arr@1s": 1.754,
+   "btcusd_perp@kline_1m": 2.105,
+   "btcusd_perp@markPrice@1s": 2.236
+  },
+  "duration_s": 25.847
+ },
+ {
+  "url": "wss://dstream.binance.com/market/stream",
+  "names": [
+   "!bookTicker",
+   "!markPrice@arr@1s",
+   "tradingSession",
+   "btcusd_perp@bookTicker",
+   "btcusd_perp@depth@100ms",
+   "btcusd_perp@markPrice@1s",
+   "btcusd_perp@kline_1m"
+  ],
+  "replies": [],
+  "sent": [],
+  "error": "TimeoutError: timed out during opening handshake",
+  "counts": {},
+  "first_at": {},
+  "duration_s": 10.024
+ },
+ {
+  "url": "wss://fstream.binance.com/public/stream",
+  "names": [],
+  "replies": [],
+  "sent": [],
+  "error": "TimeoutError: timed out during opening handshake",
+  "counts": {},
+  "first_at": {},
+  "duration_s": 10.014
+ }
+]

@@ -1,0 +1,42 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/store/test_writer_lock.py tests/unit/store/test_faults_inprocess.py tests/unit/store/test_fail_closed_paths.py tests/unit/store/test_single_writer.py -q -p no:cacheprovider
+....................F................................................... [ 77%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_ test_the_sidecar_is_opened_close_on_exec_without_following_links_and_owner_only _
+
+db_path = PosixPath('/scratch/basetemp/test_the_sidecar_is_opened_clo0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x7dd52e00ff70>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dd52df143e0>
+
+    def test_the_sidecar_is_opened_close_on_exec_without_following_links_and_owner_only(
+        db_path: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        opened: list[tuple[str, int, int]] = []
+        real_open = os.open
+    
+        def recording_open(path: str | os.PathLike[str], flags: int, mode: int = 0o777) -> int:
+            opened.append((os.fspath(path), flags, mode))
+            return real_open(path, flags, mode)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr("trader.store.writer_lock.os.open", recording_open)
+            lock = WriterLock(db_path, clock)
+            lock.acquire()
+        try:
+            sidecar = str(lock.path)
+            flags, mode = next((f, m) for p, f, m in opened if p == sidecar)
+            required = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC
+            assert flags & required == required
+            assert mode == WRITER_LOCK_FILE_MODE
+>           assert WRITER_LOCK_FILE_MODE & (stat.S_IRWXG | stat.S_IRWXO) == 0  # owner only
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert (420 & (56 | 7)) == 0
+E            +  where 56 = stat.S_IRWXG
+E            +  and   7 = stat.S_IRWXO
+
+tests/unit/store/test_writer_lock.py:316: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_writer_lock.py::test_the_sidecar_is_opened_close_on_exec_without_following_links_and_owner_only
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T08:11:04.715715+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78948, "steps": {"snapshot": {"exit": 0, "seconds": 20.6, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 92}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_writer_lock.py::test_the_sidecar_is_opened_close_on_exec_without_following_links_and_owner_only", "kind": "failed"}], "skips": {}}}}}

@@ -1,0 +1,11 @@
+﻿
+statuses: {'dstream/market': ('LIVE', 2, RotationCounters(started=1, switched=1, abandoned=0), 0), 'dstream/public': ('LIVE', 2, RotationCounters(started=1, switched=1, abandoned=0), 0), 'fstream/market': ('LIVE', 2, RotationCounters(started=1, switched=1, abandoned=0), 0), 'fstream/public': ('LIVE', 2, RotationCounters(started=1, switched=1, abandoned=0), 0)}
+samples (h, tasks, sessions, lost): [(24.77777777777778, 25, 4, 0), (25.77777777777778, 25, 4, 0), (26.77777777777778, 25, 4, 0)] max tasks 25 max sessions 4
+.
+during rotation: RotationCounters(started=1, switched=0, abandoned=0) open peers 2
+after the sleep: {'dstream/market': ('LIVE', 3, RotationCounters(started=1, switched=0, abandoned=1)), 'dstream/public': ('LIVE', 2, RotationCounters(started=0, switched=0, abandoned=0)), 'fstream/market': ('LIVE', 3, RotationCounters(started=1, switched=0, abandoned=1)), 'fstream/public': ('LIVE', 2, RotationCounters(started=0, switched=0, abandoned=0))} resumes 1
+tasks before/after 39 25 open sessions 4 crashes 0
+hook calls [('discard', 'fstream/market', 2)]
+.
+2 passed in 14.00s
+took 00:00:15.3048810

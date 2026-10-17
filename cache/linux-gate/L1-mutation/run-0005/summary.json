@@ -1,0 +1,43 @@
+{
+ "label": "L1-mutation",
+ "head": "f3d76a2109983317de69818dc778b354ef5ddebb",
+ "started_utc": "2026-10-15T06:06:53.849640+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67732,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.1,
+   "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}",
+   "files": 656,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 236
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_merge_fails_closed_when_the_architectures_disagree[binary on one arch, pure on the other-x86_pins2-arm_pins2-neither one pure]",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

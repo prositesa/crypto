@@ -1,0 +1,884 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py
+........................................................................ [ 28%]
+........................................................................ [ 56%]
+....FFFFFFFFFFFFF...FFFF...F.F.......................................... [ 85%]
+.................................F...                                    [100%]
+=================================== FAILURES ===================================
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY1-ESTIMATE-bybit-btc-long-10x] _
+
+case_id = 'BY1-ESTIMATE-bybit-btc-long-10x'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90347.9'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90298.0'), 0, 1)
+E         
+E         At index 1 diff: Decimal('90347.9') != Decimal('90298.0')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('90298.0'),
+E         ?                ^ ---
+E         +     Decimal('90347.9'),
+E         ?                ^^^^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY2-ESTIMATE-bybit-btc-short-10x] _
+
+case_id = 'BY2-ESTIMATE-bybit-btc-short-10x'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109578.1'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109638.1'), 0, 1)
+E         
+E         At index 1 diff: Decimal('109578.1') != Decimal('109638.1')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('109638.1'),
+E         ?                 ^^
+E         +     Decimal('109578.1'),
+E         ?                 ^^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY3-ESTIMATE-bybit-btc-long-10x-extra-5] _
+
+case_id = 'BY3-ESTIMATE-bybit-btc-long-10x-extra-5'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('89846.0'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('89796.1'), 0, 1)
+E         
+E         At index 1 diff: Decimal('89846.0') != Decimal('89796.1')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('89796.1'),
+E         ?                ^^  ^
+E         +     Decimal('89846.0'),
+E         ?                ^^  ^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5] _
+
+case_id = 'BY4-ESTIMATE-bybit-btc-short-10x-extra-5'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110076.2'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110136.2'), 0, 1)
+E         
+E         At index 1 diff: Decimal('110076.2') != Decimal('110136.2')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('110136.2'),
+E         ?                 ^^
+E         +     Decimal('110076.2'),
+E         ?                 ^^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY5-ESTIMATE-bybit-btc-long-2x-tier-3-to-2] _
+
+case_id = 'BY5-ESTIMATE-bybit-btc-long-2x-tier-3-to-2'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, None, 2, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('50228.0'), 1, 2)
+E         
+E         At index 0 diff: <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> != <LiquidationStatus.PRICE: 'PRICE'>
+E         
+E         Full diff:
+E           (
+E         -     <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('50228.0'),
+E         +     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,
+E         +     None,
+E         +     2,
+E               1,
+E         -     2,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK1-ESTIMATE-okx-btc-long-10x] _
+
+case_id = 'OK1-ESTIMATE-okx-btc-long-10x'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90361.5'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90406.9'), 0, 1)
+E         
+E         At index 1 diff: Decimal('90361.5') != Decimal('90406.9')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('90406.9'),
+E         ?                ^^  ^
+E         +     Decimal('90361.5'),
+E         ?                ^ + ^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK2-ESTIMATE-okx-btc-short-10x] _
+
+case_id = 'OK2-ESTIMATE-okx-btc-short-10x'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109561.7'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109507.2'), 0, 1)
+E         
+E         At index 1 diff: Decimal('109561.7') != Decimal('109507.2')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('109507.2'),
+E         ?                  ^ --
+E         +     Decimal('109561.7'),
+E         ?                  ^^^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK3-ESTIMATE-okx-btc-long-20x-tier-2-by-contracts] _
+
+case_id = 'OK3-ESTIMATE-okx-btc-long-20x-tier-2-by-contracts'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('95477.4'), 1, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('95525.4'), 1, 1)
+E         
+E         At index 1 diff: Decimal('95477.4') != Decimal('95525.4')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('95525.4'),
+E         ?                ^^^
+E         +     Decimal('95477.4'),
+E         ?                ^^^
+E               1,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1] _
+
+case_id = 'OK4-ESTIMATE-okx-eth-short-5x-extra-1'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4781.70'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4779.32'), 0, 1)
+E         
+E         At index 1 diff: Decimal('4781.70') != Decimal('4779.32')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('4779.32'),
+E         ?                 ^^^^
+E         +     Decimal('4781.70'),
+E         ?                +++ ^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+_ test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[LONG-0.01-10] _
+
+side = <PositionDirection.LONG: 'LONG'>, quantity = '0.01', leverage = 10
+
+    @pytest.mark.parametrize(
+        ("side", "quantity", "leverage"),
+        [(LONG, "0.01", 10), (SHORT, "0.01", 10), (LONG, "22", 2), (SHORT, "5", 3), (LONG, "1", 1)],
+    )
+    def test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers(
+        side: PositionDirection, quantity: str, leverage: int
+    ) -> None:
+        # DERIVED: with Extra 0 the Bybit formula is the USD-M one with WB = IM and cum = MMded
+        wallet = Decimal(100_000) * Decimal(quantity) / leverage
+    
+        def estimate(model: MarginModel, terms: VenueMarginTerms | None) -> LiquidationEstimate:
+            return liquidation_price(
+                BYBIT_BTC_TABLE,
+                model=model,
+                side=side,
+                quantity=Decimal(quantity),
+                entry_price=Decimal(100_000),
+                wallet=wallet,
+                contract_size=None,
+                contract_value=None,
+                tick=Decimal("0.1"),
+                cross=None,
+                venue_terms=terms,
+            )
+    
+>       assert estimate(BYBIT, _terms(BYBIT_TAKER, "0")) == estimate(USDM, None)
+E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90347.9'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90298.0'), tier_index=0, iterations=1)
+E         
+E         Full diff:
+E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90298.0'), tier_index=0, iterations=1)
+E         ?                                                                                 ^ ---
+E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90347.9'), tier_index=0, iterations=1)
+E         ?                                                                                 ^^^^
+
+tests/unit/risk/test_risk_math_golden.py:1444: AssertionError
+_ test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[SHORT-0.01-10] _
+
+side = <PositionDirection.SHORT: 'SHORT'>, quantity = '0.01', leverage = 10
+
+    @pytest.mark.parametrize(
+        ("side", "quantity", "leverage"),
+        [(LONG, "0.01", 10), (SHORT, "0.01", 10), (LONG, "22", 2), (SHORT, "5", 3), (LONG, "1", 1)],
+    )
+    def test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers(
+        side: PositionDirection, quantity: str, leverage: int
+    ) -> None:
+        # DERIVED: with Extra 0 the Bybit formula is the USD-M one with WB = IM and cum = MMded
+        wallet = Decimal(100_000) * Decimal(quantity) / leverage
+    
+        def estimate(model: MarginModel, terms: VenueMarginTerms | None) -> LiquidationEstimate:
+            return liquidation_price(
+                BYBIT_BTC_TABLE,
+                model=model,
+                side=side,
+                quantity=Decimal(quantity),
+                entry_price=Decimal(100_000),
+                wallet=wallet,
+                contract_size=None,
+                contract_value=None,
+                tick=Decimal("0.1"),
+                cross=None,
+                venue_terms=terms,
+            )
+    
+>       assert estimate(BYBIT, _terms(BYBIT_TAKER, "0")) == estimate(USDM, None)
+E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109578.1'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109638.1'), tier_index=0, iterations=1)
+E         
+E         Full diff:
+E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109638.1'), tier_index=0, iterations=1)
+E         ?                                                                                  ^^
+E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109578.1'), tier_index=0, iterations=1)
+E         ?                                                                                  ^^
+
+tests/unit/risk/test_risk_math_golden.py:1444: AssertionError
+_ test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[LONG-22-2] _
+
+side = <PositionDirection.LONG: 'LONG'>, quantity = '22', leverage = 2
+
+    @pytest.mark.parametrize(
+        ("side", "quantity", "leverage"),
+        [(LONG, "0.01", 10), (SHORT, "0.01", 10), (LONG, "22", 2), (SHORT, "5", 3), (LONG, "1", 1)],
+    )
+    def test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers(
+        side: PositionDirection, quantity: str, leverage: int
+    ) -> None:
+        # DERIVED: with Extra 0 the Bybit formula is the USD-M one with WB = IM and cum = MMded
+        wallet = Decimal(100_000) * Decimal(quantity) / leverage
+    
+        def estimate(model: MarginModel, terms: VenueMarginTerms | None) -> LiquidationEstimate:
+            return liquidation_price(
+                BYBIT_BTC_TABLE,
+                model=model,
+                side=side,
+                quantity=Decimal(quantity),
+                entry_price=Decimal(100_000),
+                wallet=wallet,
+                contract_size=None,
+                contract_value=None,
+                tick=Decimal("0.1"),
+                cross=None,
+                venue_terms=terms,
+            )
+    
+>       assert estimate(BYBIT, _terms(BYBIT_TAKER, "0")) == estimate(USDM, None)
+E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=2, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('50228.0'), tier_index=1, iterations=2)
+E         
+E         Full diff:
+E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('50228.0'), tier_index=1, iterations=2)
+E         ?                                               ^ --    ^ --           ^ ----------------             ^             ^
+E         + LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=2, iterations=1)
+E         ?                                               ^^^^^^^^^^     ^^^^^^^^^^            ^^^              ^             ^
+
+tests/unit/risk/test_risk_math_golden.py:1444: AssertionError
+_ test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[SHORT-5-3] _
+
+side = <PositionDirection.SHORT: 'SHORT'>, quantity = '5', leverage = 3
+
+    @pytest.mark.parametrize(
+        ("side", "quantity", "leverage"),
+        [(LONG, "0.01", 10), (SHORT, "0.01", 10), (LONG, "22", 2), (SHORT, "5", 3), (LONG, "1", 1)],
+    )
+    def test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers(
+        side: PositionDirection, quantity: str, leverage: int
+    ) -> None:
+        # DERIVED: with Extra 0 the Bybit formula is the USD-M one with WB = IM and cum = MMded
+        wallet = Decimal(100_000) * Decimal(quantity) / leverage
+    
+        def estimate(model: MarginModel, terms: VenueMarginTerms | None) -> LiquidationEstimate:
+            return liquidation_price(
+                BYBIT_BTC_TABLE,
+                model=model,
+                side=side,
+                quantity=Decimal(quantity),
+                entry_price=Decimal(100_000),
+                wallet=wallet,
+                contract_size=None,
+                contract_value=None,
+                tick=Decimal("0.1"),
+                cross=None,
+                venue_terms=terms,
+            )
+    
+>       assert estimate(BYBIT, _terms(BYBIT_TAKER, "0")) == estimate(USDM, None)
+E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=1, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('132771.4'), tier_index=1, iterations=1)
+E         
+E         Full diff:
+E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('132771.4'), tier_index=1, iterations=1)
+E         ?                                               ^ --    ^ --           ^ -----------------
+E         + LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=1, iterations=1)
+E         ?                                               ^^^^^^^^^^     ^^^^^^^^^^            ^^^
+
+tests/unit/risk/test_risk_math_golden.py:1444: AssertionError
+_ test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.0005-LONG] _
+
+side = <PositionDirection.LONG: 'LONG'>, fee = '0.0005'
+
+    @pytest.mark.parametrize("side", [LONG, SHORT])
+    @pytest.mark.parametrize("fee", ["0", "0.0005", "0.002"])
+    def test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate(
+        side: PositionDirection, fee: str
+    ) -> None:
+        # DERIVED: the OKX formula is the linear one on Q = ctVal x n with m = mmr + f and no deduction
+        okx = liquidation_price(
+            one_tier("0.004", basis=BracketBasis.QUANTITY),
+            model=OKX,
+            side=side,
+            quantity=Decimal(10),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=OKX_BTC_CONTRACT,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=_terms(Decimal(fee), "0"),
+        )
+        usd_m = liquidation_price(
+            one_tier(str(Decimal("0.004") + Decimal(fee))),
+            model=USDM,
+            side=side,
+            quantity=Decimal("0.1"),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=None,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=None,
+        )
+>       assert okx == usd_m
+E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90361.5'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90406.9'), tier_index=0, iterations=1)
+E         
+E         Full diff:
+E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90406.9'), tier_index=0, iterations=1)
+E         ?                                                                                 ^^  ^
+E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90361.5'), tier_index=0, iterations=1)
+E         ?                                                                                 ^ + ^
+
+tests/unit/risk/test_risk_math_golden.py:1479: AssertionError
+_ test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.0005-SHORT] _
+
+side = <PositionDirection.SHORT: 'SHORT'>, fee = '0.0005'
+
+    @pytest.mark.parametrize("side", [LONG, SHORT])
+    @pytest.mark.parametrize("fee", ["0", "0.0005", "0.002"])
+    def test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate(
+        side: PositionDirection, fee: str
+    ) -> None:
+        # DERIVED: the OKX formula is the linear one on Q = ctVal x n with m = mmr + f and no deduction
+        okx = liquidation_price(
+            one_tier("0.004", basis=BracketBasis.QUANTITY),
+            model=OKX,
+            side=side,
+            quantity=Decimal(10),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=OKX_BTC_CONTRACT,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=_terms(Decimal(fee), "0"),
+        )
+        usd_m = liquidation_price(
+            one_tier(str(Decimal("0.004") + Decimal(fee))),
+            model=USDM,
+            side=side,
+            quantity=Decimal("0.1"),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=None,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=None,
+        )
+>       assert okx == usd_m
+E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109561.7'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109507.2'), tier_index=0, iterations=1)
+E         
+E         Full diff:
+E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109507.2'), tier_index=0, iterations=1)
+E         ?                                                                                   ^ --
+E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109561.7'), tier_index=0, iterations=1)
+E         ?                                                                                   ^^^
+
+tests/unit/risk/test_risk_math_golden.py:1479: AssertionError
+_ test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.002-LONG] _
+
+side = <PositionDirection.LONG: 'LONG'>, fee = '0.002'
+
+    @pytest.mark.parametrize("side", [LONG, SHORT])
+    @pytest.mark.parametrize("fee", ["0", "0.0005", "0.002"])
+    def test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate(
+        side: PositionDirection, fee: str
+    ) -> None:
+        # DERIVED: the OKX formula is the linear one on Q = ctVal x n with m = mmr + f and no deduction
+        okx = liquidation_price(
+            one_tier("0.004", basis=BracketBasis.QUANTITY),
+            model=OKX,
+            side=side,
+            quantity=Decimal(10),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=OKX_BTC_CONTRACT,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=_terms(Decimal(fee), "0"),
+        )
+        usd_m = liquidation_price(
+            one_tier(str(Decimal("0.004") + Decimal(fee))),
+            model=USDM,
+            side=side,
+            quantity=Decimal("0.1"),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=None,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=None,
+        )
+>       assert okx == usd_m
+E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90361.5'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90543.3'), tier_index=0, iterations=1)
+E         
+E         Full diff:
+E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90543.3'), tier_index=0, iterations=1)
+E         ?                                                                                  ----
+E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90361.5'), tier_index=0, iterations=1)
+E         ?                                                                                 ++++
+
+tests/unit/risk/test_risk_math_golden.py:1479: AssertionError
+_ test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.002-SHORT] _
+
+side = <PositionDirection.SHORT: 'SHORT'>, fee = '0.002'
+
+    @pytest.mark.parametrize("side", [LONG, SHORT])
+    @pytest.mark.parametrize("fee", ["0", "0.0005", "0.002"])
+    def test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate(
+        side: PositionDirection, fee: str
+    ) -> None:
+        # DERIVED: the OKX formula is the linear one on Q = ctVal x n with m = mmr + f and no deduction
+        okx = liquidation_price(
+            one_tier("0.004", basis=BracketBasis.QUANTITY),
+            model=OKX,
+            side=side,
+            quantity=Decimal(10),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=OKX_BTC_CONTRACT,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=_terms(Decimal(fee), "0"),
+        )
+        usd_m = liquidation_price(
+            one_tier(str(Decimal("0.004") + Decimal(fee))),
+            model=USDM,
+            side=side,
+            quantity=Decimal("0.1"),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=None,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=None,
+        )
+>       assert okx == usd_m
+E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109561.7'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109343.9'), tier_index=0, iterations=1)
+E         
+E         Full diff:
+E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109343.9'), tier_index=0, iterations=1)
+E         ?                                                                                  ^^^ ^
+E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109561.7'), tier_index=0, iterations=1)
+E         ?                                                                                  ^^^ ^
+
+tests/unit/risk/test_risk_math_golden.py:1479: AssertionError
+___ test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line[NOTIONAL] ____
+
+basis = <BracketBasis.NOTIONAL: 'NOTIONAL'>
+
+    @pytest.mark.parametrize("basis", list(BracketBasis))
+    def test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line(basis: BracketBasis) -> None:
+        # the OKX formula has no deduction: a tier that carries one is not guessed at, on either basis
+        # (on a notional basis the deduction would be in USDT, a unit the USD-M row could use)
+        table = make_table([("0", "1000000", "0.004", "5", 100)], basis=basis)
+        estimate = liquidation_price(
+            table,
+            model=OKX,
+            side=LONG,
+            quantity=Decimal(10),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=OKX_BTC_CONTRACT,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=_terms(OKX_TAKER, "0"),
+        )
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.CALC_FAILURE,
+            None,
+            0,
+            1,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90311.3'), 0, 1) == (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, None, 0, 1)
+E         
+E         At index 0 diff: <LiquidationStatus.PRICE: 'PRICE'> != <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>
+E         
+E         Full diff:
+E           (
+E         -     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,
+E         -     None,
+E         +     <LiquidationStatus.PRICE: 'PRICE'>,
+E         +     Decimal('90311.3'),
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1518: AssertionError
+_ test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line[LONG-CALC_FAILURE] _
+
+side = <PositionDirection.LONG: 'LONG'>
+status = <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>
+
+    @pytest.mark.parametrize(
+        ("side", "status"), [(LONG, LiquidationStatus.CALC_FAILURE), (SHORT, LiquidationStatus.PRICE)]
+    )
+    def test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line(
+        side: PositionDirection, status: LiquidationStatus
+    ) -> None:
+        # mmr 0.6 + f 0.5 = 1.1: the long's denominator ctVal n (mmr + f - 1) has the wrong sign
+        estimate = liquidation_price(
+            one_tier("0.6", basis=BracketBasis.QUANTITY),
+            model=OKX,
+            side=side,
+            quantity=Decimal(10),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=OKX_BTC_CONTRACT,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=_terms(Decimal("0.5"), "0"),
+        )
+>       assert estimate.status is status
+E       AssertionError: assert <LiquidationStatus.PRICE: 'PRICE'> is <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>
+E        +  where <LiquidationStatus.PRICE: 'PRICE'> = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('225000.0'), tier_index=0, iterations=1).status
+
+tests/unit/risk/test_risk_math_golden.py:1546: AssertionError
+____ test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price ____
+
+    @given(
+>       model=st.sampled_from(sorted(VENUE_ROWS)),
+                   ^^^
+        side=SIDES,
+        units=st.integers(min_value=1, max_value=10**6),
+        entry_ticks=st.integers(min_value=100, max_value=10**7),
+        leverage=st.integers(min_value=1, max_value=125),
+        rate_bp=st.integers(min_value=1, max_value=2_500),
+        fee_bp=st.integers(min_value=0, max_value=100),
+        extra_cents=st.integers(min_value=0, max_value=10**6),
+        deduction=st.integers(min_value=0, max_value=1_000),
+        tick=st.sampled_from(TICKS),
+    )
+
+tests/unit/risk/test_risk_math_properties.py:274: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'>
+side = <PositionDirection.SHORT: 'SHORT'>, units = 1000000
+entry_ticks = 10000000, leverage = 125, rate_bp = 2500, fee_bp = 100
+extra_cents = 1000000, deduction = 1000, tick = Decimal('1')
+
+    @given(
+        model=st.sampled_from(sorted(VENUE_ROWS)),
+        side=SIDES,
+        units=st.integers(min_value=1, max_value=10**6),
+        entry_ticks=st.integers(min_value=100, max_value=10**7),
+        leverage=st.integers(min_value=1, max_value=125),
+        rate_bp=st.integers(min_value=1, max_value=2_500),
+        fee_bp=st.integers(min_value=0, max_value=100),
+        extra_cents=st.integers(min_value=0, max_value=10**6),
+        deduction=st.integers(min_value=0, max_value=1_000),
+        tick=st.sampled_from(TICKS),
+    )
+    # a 1x long on either venue is never liquidated: the margin is the whole position
+    @example(
+        model=MarginModel.OKX_SWAP, side=LONG, units=100, entry_ticks=500_000, leverage=1,
+        rate_bp=40, fee_bp=5, extra_cents=0, deduction=0, tick=Decimal("0.1"),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.BYBIT_LINEAR, side=LONG, units=100, entry_ticks=500_000, leverage=1,
+        rate_bp=33, fee_bp=6, extra_cents=0, deduction=0, tick=Decimal("0.1"),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.BYBIT_LINEAR, side=SHORT, units=10**6, entry_ticks=10**7, leverage=125,
+        rate_bp=2_500, fee_bp=100, extra_cents=10**6, deduction=1_000, tick=Decimal(1),
+    )  # fmt: skip
+    def test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(  # noqa: PLR0913
+        *,
+        model: MarginModel,
+        side: PositionDirection,
+        units: int,
+        entry_ticks: int,
+        leverage: int,
+        rate_bp: int,
+        fee_bp: int,
+        extra_cents: int,
+        deduction: int,
+        tick: Decimal,
+    ) -> None:
+        sign = SIGN[side]
+        rate, fee = Fraction(rate_bp, BP), Fraction(fee_bp, BP)
+        extra = Fraction(extra_cents, 100)
+        okx = model is MarginModel.OKX_SWAP
+        # OKX: units / 100 contracts (lot 0.01) of 0.01 coin, tiers in contracts, no deduction;
+        # Bybit: units / 1,000 coin (step 0.001), tiers on the notional, with a deduction
+        quantity = Fraction(units, 100) if okx else Fraction(units, 1_000)
+        value = Fraction(1, 100) if okx else None
+        base = quantity * value if value is not None else quantity
+        cum = Fraction(0) if okx else Fraction(deduction)
+        table = make_table(
+            [("0", "1E+30", _text(rate), _text(cum), 125)],
+            basis=BracketBasis.QUANTITY if okx else BracketBasis.NOTIONAL,
+        )
+        entry = Fraction(_price(entry_ticks, Decimal("0.1")))
+        margin = _wallet(base * entry, leverage)
+        estimate = liquidation_price(
+            table,
+            model=model,
+            side=side,
+            quantity=Decimal(_text(quantity)),
+            entry_price=Decimal(_text(entry)),
+            wallet=margin,
+            contract_size=None,
+            contract_value=None if value is None else Decimal(_text(value)),
+            tick=tick,
+            cross=None,
+            venue_terms=VenueMarginTerms(
+                taker_fee_rate=Decimal(_text(fee)), extra_margin=Decimal(_text(extra))
+            ),
+        )
+        im = Fraction(margin)
+        if okx:
+            assert value is not None
+            root = okx_plan_root(sign, quantity, value, entry, im + extra, fee, rate)
+            assert root is not None  # mmr + f stays below 1 here
+            due = base * root * (rate + fee)  # maintenance plus the closing fee
+            held = im + extra
+        else:
+            root = bybit_plan_root(
+                sign, base, entry, initial_margin=im, extra=extra, fee=fee, rate=rate, deduction=cum
+            )
+            due = base * root * rate - cum
+            held = im + extra / (1 - sign * fee)
+        if root <= 0:
+            # an isolated margin is never under water: no price means never liquidated (a long)
+            assert sign > 0
+            assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)
+            return
+        assert held + sign * base * (root - entry) == due
+>       assert estimate.status is LiquidationStatus.PRICE
+E       AssertionError: assert <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> is <LiquidationStatus.PRICE: 'PRICE'>
+E        +  where <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> = LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=0, iterations=1).status
+E        +  and   <LiquidationStatus.PRICE: 'PRICE'> = LiquidationStatus.PRICE
+E       Failing explicit example: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(
+E           model=<MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'>,
+E           side=<PositionDirection.SHORT: 'SHORT'>,
+E           units=1000000,
+E           entry_ticks=10000000,
+E           leverage=125,
+E           rate_bp=2500,
+E           fee_bp=100,
+E           extra_cents=1000000,
+E           deduction=1000,
+E           tick=Decimal('1'),
+E       )
+
+tests/unit/risk/test_risk_math_properties.py:361: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY1-ESTIMATE-bybit-btc-long-10x]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY2-ESTIMATE-bybit-btc-short-10x]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY3-ESTIMATE-bybit-btc-long-10x-extra-5]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY5-ESTIMATE-bybit-btc-long-2x-tier-3-to-2]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK1-ESTIMATE-okx-btc-long-10x]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK2-ESTIMATE-okx-btc-short-10x]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK3-ESTIMATE-okx-btc-long-20x-tier-2-by-contracts]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[LONG-0.01-10]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[SHORT-0.01-10]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[LONG-22-2]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[SHORT-5-3]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.0005-LONG]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.0005-SHORT]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.002-LONG]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.002-SHORT]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line[NOTIONAL]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line[LONG-CALC_FAILURE]
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+20 failed, 233 passed in 2.03s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T00:01:43.323169+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 95432, "steps": {"snapshot": {"exit": 0, "seconds": 5.6, "tail": "{\"files\": 690, \"directories\": 91, \"skipped\": 0}", "files": 690, "directories": 91, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 20, "passed": 233}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY1-ESTIMATE-bybit-btc-long-10x]", "kind": "failed", "fingerprint": "19dd97723f1c8a67af1e991d382adc4e91844debb9f1202bbc697d4b527ce16e", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90347.9'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90298.0'), 0, 1)", "E", "E         At index 1 diff: Decimal('90347.9') != Decimal('90298.0')", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('90298.0'),", "E         ?                ^ ---", "E         +     Decimal('90347.9'),", "E         ?                ^^^^", "E               0,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY2-ESTIMATE-bybit-btc-short-10x]", "kind": "failed", "fingerprint": "362234f65e2233c14c71366951a6079f02d159cbf3432e7e9fb95785fd049c76", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109578.1'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109638.1'), 0, 1)", "E", "E         At index 1 diff: Decimal('109578.1') != Decimal('109638.1')", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('109638.1'),", "E         ?                 ^^", "E         +     Decimal('109578.1'),", "E         ?                 ^^", "E               0,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY3-ESTIMATE-bybit-btc-long-10x-extra-5]", "kind": "failed", "fingerprint": "6eb5c60556bef89480991702bd6b21a9d2b9b9756e8930b89ddbca8874024628", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('89846.0'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('89796.1'), 0, 1)", "E", "E         At index 1 diff: Decimal('89846.0') != Decimal('89796.1')", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('89796.1'),", "E         ?                ^^  ^", "E         +     Decimal('89846.0'),", "E         ?                ^^  ^", "E               0,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5]", "kind": "failed", "fingerprint": "909399bd532789d1b9c32e122e22cf263941e7911ebd479a87e8767505644e7b", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110076.2'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110136.2'), 0, 1)", "E", "E         At index 1 diff: Decimal('110076.2') != Decimal('110136.2')", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('110136.2'),", "E         ?                 ^^", "E         +     Decimal('110076.2'),", "E         ?                 ^^", "E               0,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY5-ESTIMATE-bybit-btc-long-2x-tier-3-to-2]", "kind": "failed", "fingerprint": "7b4c72faca0596f0b36d36d675cc57e13fb7e2255b26af2f7b746587a35478ad", "lines": ["E       AssertionError: assert (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, None, 2, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('50228.0'), 1, 2)", "E", "E         At index 0 diff: <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> != <LiquidationStatus.PRICE: 'PRICE'>", "E", "E         Full diff:", "E           (", "E         -     <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('50228.0'),", "E         +     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,", "E         +     None,", "E         +     2,", "E               1,", "E         -     2,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK1-ESTIMATE-okx-btc-long-10x]", "kind": "failed", "fingerprint": "cba55dede96941a207b7f46fdc12dd50c72815c43defc6707cecbd9e75cf729f", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90361.5'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90406.9'), 0, 1)", "E", "E         At index 1 diff: Decimal('90361.5') != Decimal('90406.9')", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('90406.9'),", "E         ?                ^^  ^", "E         +     Decimal('90361.5'),", "E         ?                ^ + ^", "E               0,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK2-ESTIMATE-okx-btc-short-10x]", "kind": "failed", "fingerprint": "51e4d707594e49cdca8604a5f0bdcd19b66c887f5c0e419f7d9bbc93d9c7fe6b", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109561.7'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109507.2'), 0, 1)", "E", "E         At index 1 diff: Decimal('109561.7') != Decimal('109507.2')", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('109507.2'),", "E         ?                  ^ --", "E         +     Decimal('109561.7'),", "E         ?                  ^^^", "E               0,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK3-ESTIMATE-okx-btc-long-20x-tier-2-by-contracts]", "kind": "failed", "fingerprint": "e9c28ba6a23a1c5b52649b1f1e0afbbf9607fb065f00c7d5f11cdf09236bd394", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('95477.4'), 1, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('95525.4'), 1, 1)", "E", "E         At index 1 diff: Decimal('95477.4') != Decimal('95525.4')", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('95525.4'),", "E         ?                ^^^", "E         +     Decimal('95477.4'),", "E         ?                ^^^", "E               1,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]", "kind": "failed", "fingerprint": "c51547b68675aa153f1272972d973e4574a25e62307c53c5d7ed61092e283be1", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4781.70'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4779.32'), 0, 1)", "E", "E         At index 1 diff: Decimal('4781.70') != Decimal('4779.32')", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('4779.32'),", "E         ?                 ^^^^", "E         +     Decimal('4781.70'),", "E         ?                +++ ^", "E               0,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[LONG-0.01-10]", "kind": "failed", "fingerprint": "bbd748f3ec3b920e6187a6eadb5e16ee8189420f4e65287f631e294d581851bb", "lines": ["E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90347.9'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90298.0'), tier_index=0, iterations=1)", "E", "E         Full diff:", "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90298.0'), tier_index=0, iterations=1)", "E         ?                                                                                 ^ ---", "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90347.9'), tier_index=0, iterations=1)", "E         ?                                                                                 ^^^^"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[SHORT-0.01-10]", "kind": "failed", "fingerprint": "4a144294143a0dddb2564d4fc820684901c5a7d013243ff4e1fbe1c3e7fcf375", "lines": ["E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109578.1'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109638.1'), tier_index=0, iterations=1)", "E", "E         Full diff:", "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109638.1'), tier_index=0, iterations=1)", "E         ?                                                                                  ^^", "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109578.1'), tier_index=0, iterations=1)", "E         ?                                                                                  ^^"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[LONG-22-2]", "kind": "failed", "fingerprint": "c70330289d00d0db17bfa81bfea417bb622de42b98d2e8d674ff67c8fcf366ef", "lines": ["E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=2, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('50228.0'), tier_index=1, iterations=2)", "E", "E         Full diff:", "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('50228.0'), tier_index=1, iterations=2)", "E         ?                                               ^ --    ^ --           ^ ----------------             ^             ^", "E         + LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=2, iterations=1)", "E         ?                                               ^^^^^^^^^^     ^^^^^^^^^^            ^^^              ^             ^"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[SHORT-5-3]", "kind": "failed", "fingerprint": "aa0c92ee4f9d05e7c696f2c0fe44bd97924ac01722b10805017d818e9757fdf1", "lines": ["E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=1, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('132771.4'), tier_index=1, iterations=1)", "E", "E         Full diff:", "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('132771.4'), tier_index=1, iterations=1)", "E         ?                                               ^ --    ^ --           ^ -----------------", "E         + LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=1, iterations=1)", "E         ?                                               ^^^^^^^^^^     ^^^^^^^^^^            ^^^"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.0005-LONG]", "kind": "failed", "fingerprint": "6c7c966372077ff5b5f91b2e348266b6dbc0e0c1db9ac91bbd062d8aba6928ba", "lines": ["E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90361.5'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90406.9'), tier_index=0, iterations=1)", "E", "E         Full diff:", "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90406.9'), tier_index=0, iterations=1)", "E         ?                                                                                 ^^  ^", "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90361.5'), tier_index=0, iterations=1)", "E         ?                                                                                 ^ + ^"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.0005-SHORT]", "kind": "failed", "fingerprint": "79d93150119f127f3076d79f655fe40dd8ec49cd2b962e0e8122e7decf5b34a6", "lines": ["E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109561.7'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109507.2'), tier_index=0, iterations=1)", "E", "E         Full diff:", "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109507.2'), tier_index=0, iterations=1)", "E         ?                                                                                   ^ --", "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109561.7'), tier_index=0, iterations=1)", "E         ?                                                                                   ^^^"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.002-LONG]", "kind": "failed", "fingerprint": "a5c3c7eed0e9a70052f3ea84820a54948ae79fb00df9a7e9bed888e89588b6d0", "lines": ["E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90361.5'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90543.3'), tier_index=0, iterations=1)", "E", "E         Full diff:", "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90543.3'), tier_index=0, iterations=1)", "E         ?                                                                                  ----", "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90361.5'), tier_index=0, iterations=1)", "E         ?                                                                                 ++++"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.002-SHORT]", "kind": "failed", "fingerprint": "c96dbba8e3e9bc4bd90955c78570bb61972d65032ff3757023b94618a8ce7b45", "lines": ["E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109561.7'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109343.9'), tier_index=0, iterations=1)", "E", "E         Full diff:", "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109343.9'), tier_index=0, iterations=1)", "E         ?                                                                                  ^^^ ^", "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109561.7'), tier_index=0, iterations=1)", "E         ?                                                                                  ^^^ ^"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_an_okx_tier_with_a_maintenance_deduction_has_no_okx_line[NOTIONAL]", "kind": "failed", "fingerprint": "0cb5e088c790ed048b9481f8ffd45c690bd057c03a194e38050435a629fda8bf", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90311.3'), 0, 1) == (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, None, 0, 1)", "E", "E         At index 0 diff: <LiquidationStatus.PRICE: 'PRICE'> != <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>", "E", "E         Full diff:", "E           (", "E         -     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,", "E         -     None,", "E         +     <LiquidationStatus.PRICE: 'PRICE'>,", "E         +     Decimal('90311.3'),", "E               0,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line[LONG-CALC_FAILURE]", "kind": "failed", "fingerprint": "afcac2ec637c0a2d09e08c21d77e1b03195d5c95fe771211d60d0a50b0947f38", "lines": ["E       AssertionError: assert <LiquidationStatus.PRICE: 'PRICE'> is <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>", "E        +  where <LiquidationStatus.PRICE: 'PRICE'> = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('225000.0'), tier_index=0, iterations=1).status"]}, {"id": "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price", "kind": "failed", "fingerprint": "08e9cde819c13c267253b4cc55e7cc65c0ce06afaa0a39dcadb63a9f58062065", "lines": ["E       AssertionError: assert <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> is <LiquidationStatus.PRICE: 'PRICE'>", "E        +  where <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> = LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=0, iterations=1).status", "E        +  and   <LiquidationStatus.PRICE: 'PRICE'> = LiquidationStatus.PRICE", "E       Failing explicit example: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(", "E           model=<MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'>,", "E           side=<PositionDirection.SHORT: 'SHORT'>,", "E           units=1000000,", "E           entry_ticks=10000000,", "E           leverage=125,", "E           rate_bp=2500,", "E           fee_bp=100,", "E           extra_cents=1000000,", "E           deduction=1000,", "E           tick=Decimal('1'),", "E       )"]}], "skips": {}}}}}

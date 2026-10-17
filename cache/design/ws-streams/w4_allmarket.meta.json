@@ -1,0 +1,48 @@
+{
+ "name": "w4_allmarket",
+ "url": "wss://fstream.binance.com/market/stream?streams=!markPrice@arr/!ticker@arr/!miniTicker@arr/!forceOrder@arr",
+ "start_utc": "2026-10-10T08:09:38.131692+00:00",
+ "duration_cfg": 90.0,
+ "sent": [
+  {
+   "at": 1.0005253000417724,
+   "wall_ns": 1791619780029324100,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"!markPrice@arr@1s\",\"!contractInfo\",\"!assetIndex@arr\",\"tradingSession\"],\"id\":1}"
+  },
+  {
+   "at": 2.0136181000852957,
+   "wall_ns": 1791619781042422300,
+   "payload": "{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":2}"
+  }
+ ],
+ "pings": [
+  {
+   "at": 30.012780599994585,
+   "rtt_ms": 214.19369999784976
+  },
+  {
+   "at": 60.01370560005307,
+   "rtt_ms": 273.0648999568075
+  }
+ ],
+ "error": null,
+ "connect_ms": 895.9462000057101,
+ "resp_status": 101,
+ "resp_headers": {
+  "Date": "Sat, 10 Oct 2026 08:09:38 GMT",
+  "Connection": "upgrade",
+  "Upgrade": "websocket",
+  "Sec-WebSocket-Accept": "5CZ6kzd5BIMe0QXRqmBPi+83PNs=",
+  "Sec-WebSocket-Extensions": "permessage-deflate; server_no_context_takeover; client_max_window_bits=15"
+ },
+ "extensions": [
+  "PerMessageDeflate(remote_no_context_takeover=True, local_no_context_takeover=False, remote_max_window_bits=15, local_max_window_bits=15)"
+ ],
+ "t0_wall_ns": 1791619779028366100,
+ "elapsed": 90.00502700009383,
+ "frames": 1141,
+ "close_code_before_close": null,
+ "close_reason_before_close": null,
+ "close_code": 1000,
+ "close_reason": ""
+}

@@ -1,0 +1,34 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_risk_static.py
+..........................................................F............. [ 31%]
+........................................................................ [ 63%]
+........................................................................ [ 95%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+_ test_a_planted_breach_is_flagged_by_its_rule_alone[bench glued around a field] _
+
+source = "key = f'ben{sep}ch'\n", rule = 'RSK-5'
+
+    @pytest.mark.parametrize(
+        ("source", "rule"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]
+    )
+    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:
+>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}
+E       AssertionError: assert set() == {'RSK-5'}
+E         
+E         Extra items in the right set:
+E         'RSK-5'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'RSK-5',
+E         - }
+
+tests/architecture/test_risk_static.py:444: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench glued around a field]
+1 failed, 226 passed in 0.29s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:02:46.763042+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62608, "steps": {"snapshot": {"exit": 0, "seconds": 7.0, "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}", "files": 658, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 226}, "deselected": 0, "failures": [{"id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench glued around a field]", "kind": "failed", "fingerprint": "90865e2d417a87e104c10dc65defeb4bf412e8e58d68ac17b1d64fc1546e635e", "lines": ["E       AssertionError: assert set() == {'RSK-5'}", "E", "E         Extra items in the right set:", "E         'RSK-5'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'RSK-5',", "E         - }"]}], "skips": {}}}}}

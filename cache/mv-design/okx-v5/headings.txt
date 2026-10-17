@@ -1,0 +1,573 @@
+1740:# Overview
+1760:## API Resources and Support
+1762:### Tutorials
+1770:### Python libraries
+1776:### Customer service
+1782:## API key Creation
+1786:### Generating an API key
+1798:### API key permissions
+1808:### API key security
+1824:## REST Authentication
+1826:### Making Requests
+1844:### Signature
+1878:## WebSocket
+1880:### Overview
+1892:### Connect
+1914:### Connection count limit
+1958:### Login
+2042:### Subscribe
+2131:### Unsubscribe
+2201:### Notification
+2223:## Account mode
+2231:## Production Trading Services
+2243:## Demo Trading Services
+2279:## General Info
+2383:## Transaction Timeouts
+2389:### REST API
+2429:### WebSocket
+2462:## Rate Limits
+2482:### Trading-related APIs
+2504:### Sub-account rate limit
+2529:### Fill ratio based sub-account rate limit
+2621:### Best practices
+2625:## Market Maker Program
+2645:## Broker Program
+2659:# Trading Account
+2663:## REST API
+2665:### Get instruments
+2896:### Get balance
+3291:### Get positions
+3560:### Get positions history
+3701:### Get account and position risk
+3823:### Get bills details (last 7 days)
+4003:### Get bills details (last 3 months)
+4183:### Apply bills details (since 2021)
+4247:### Get bills details (since 2021)
+4359:### Get bill types
+4418:### Get account configuration
+4555:### Set position mode
+4618:### Set leverage
+4823:### Get maximum order quantity
+4902:### Get maximum available balance/equity
+4984:### Increase/decrease margin
+5076:### Get leverage
+5154:### Get leverage estimated info
+5229:### Get the maximum loan of instrument
+5330:### Get fee rates
+5474:### Get interest accrued data
+5578:### Get interest rate
+5638:### Set fee type
+5684:### Set greeks (PA/BS)
+5741:### Isolated margin trading settings
+5816:### Get maximum withdrawals
+5889:### Get account risk state
+5947:### Get borrow interest and limit
+6067:### Manual borrow / repay
+6136:### Set auto repay
+6193:### Get borrow/repay history
+6266:### Position builder (new)
+6775:### Position builder trend graph
+6885:### Set risk offset amount
+6936:### Get Greeks
+7022:### Get PM position limitation
+7092:### Activate option
+7126:### Activate feature
+7164:### Set auto loan
+7206:### Preset account mode switch
+7307:### Precheck account mode switch
+7511:### Set account mode
+7555:### Set collateral assets
+7618:### Get collateral assets
+7665:### Reset MMP Status
+7716:### Set MMP
+7790:### GET MMP Config
+7847:### Move positions
+8102:### Get move positions history
+8237:### Set auto earn
+8297:### Set settle currency
+8341:### Set trading config
+8389:### Precheck set delta neutral
+8448:### Adjust demo account balance
+8527:### GET / Get GLP today performance
+8661:### GET / Get GLP historical performance
+8749:### GET / Get GLP v2 overview
+8856:### GET / Get GLP v2 assessment details
+8945:### GET / Get GLP v2 performance history
+9017:## WebSocket
+9019:### Account channel
+9445:### Positions channel
+10091:### Balance and position channel
+10298:### Position risk warning
+10497:### Account greeks channel
+10705:# Order Book Trading
+10707:## Trade
+10711:### POST / Place order
+11099:### POST / Place multiple orders
+11314:### POST / Cancel order
+11406:### POST / Cancel multiple orders
+11516:### POST / Amend order
+11681:### POST / Amend multiple orders
+11863:### POST / Close positions
+11951:### GET / Order details
+12210:### GET / Order List
+12477:### GET / Order history (last 7 days)
+12753:### GET / Order history (last 3 months)
+13030:### GET / Transaction details (last 3 days)
+13190:### GET / Transaction details (last 3 months)
+13354:### GET / Easy convert currency list
+13430:### POST / Place easy convert
+13520:### GET / Easy convert history
+13606:### GET / One-click repay currency list
+13689:### POST / Trade one-click repay
+13779:### GET / One-click repay history
+13853:### GET / One-click repay currency list (New)
+13936:### POST / Trade one-click repay (New)
+14004:### GET / One-click repay history (New)
+14134:### POST / Mass cancel order
+14185:### POST / Cancel All After
+14260:### GET / Account rate limit
+14315:### POST / Order precheck
+14466:### WS / Order channel
+14947:### WS / Fills channel
+15174:### WS / Place order
+15510:### WS / Place multiple orders
+15759:### WS / Cancel order
+15886:### WS / Cancel multiple orders
+16058:### WS / Amend order
+16224:### WS / Amend multiple orders
+16442:### WS / Mass cancel order
+16525:## Algo Trading
+16527:### POST / Place algo order
+16558:# Place Trigger Order
+16580:# Place Trailing Stop Order
+16891:### POST / Cancel algo order
+16983:### POST / Amend algo order
+17107:### GET / Algo order details
+17351:### GET / Algo order list
+17644:### GET / Algo order history
+17942:### WS / Algo orders channel
+18336:### WS / Advance algo orders channel
+18671:## Grid Trading
+18678:### POST / Place grid algo order
+18843:### POST / Amend grid algo order basic param
+18917:### POST / Amend grid algo order
+19024:### POST / Stop grid algo order
+19091:### POST / Close position for contract grid
+19151:### POST / Cancel close position order for contract grid
+19205:### POST / Instant trigger grid algo order
+19252:### GET / Grid algo order list
+19480:### GET / Grid algo order history
+19711:### GET / Grid algo order details
+19973:### GET / Grid algo sub orders
+20101:### GET / Grid algo order positions
+20204:### POST / Spot grid withdraw income
+20252:### POST / Compute margin balance
+20302:### POST / Adjust margin balance
+20354:### POST / Add investment
+20403:### GET / Grid AI parameter (public)
+20494:### POST / Compute min investment (public)
+20597:### GET / RSI back testing (public)
+20647:### GET / Max grid quantity (public)
+20699:### POST / Copy grid algo order
+20789:### WS / Spot grid algo orders channel
+21102:### WS / Contract grid algo orders channel
+21431:### WS / Grid positions channel
+21633:### WS / Grid sub orders channel
+21847:## DCA Trading
+21853:### POST / Place dca algo order
+21975:### POST / Amend spot dca basic param
+22073:### POST / Stop dca algo order
+22131:### GET / DCA algo order details
+22283:### GET / DCA algo order history
+22437:### GET / DCA sub orders
+22542:### POST / Add investment
+22615:### POST / Amend dca reinvestment
+22672:### POST / Amend dca take profit settings
+22729:### Get / DCA algo order position details
+22829:### GET / DCA cycle list
+22904:### POST / Add dca margin
+22958:### POST / Reduce dca margin
+23012:## Signal bot trading
+23016:### POST / Create signal
+23065:### GET / Signals
+23123:### POST / Create signal bot
+23224:### POST / Cancel signal bots
+23279:### POST / Adjust margin balance
+23329:### POST / Amend TPSL
+23384:### POST / Set instruments
+23434:### GET / Signal bot order details
+23572:### GET / Active signal bot
+23716:### GET / Signal bot history
+23860:### GET / Signal bot order positions
+23963:### GET / Position history
+24041:### POST / Close position
+24088:### POST / Place sub order
+24166:### POST / Cancel sub order
+24230:### GET / Signal bot sub orders
+24364:### GET / Signal bot event history
+24438:## Recurring Buy
+24445:### POST / Place recurring buy order
+24552:### POST / Amend recurring buy order
+24606:### POST / Stop recurring buy order
+24664:### GET / Recurring buy order list
+24807:### GET / Recurring buy order history
+24947:### GET / Recurring buy order details
+25103:### GET / Recurring buy sub orders
+25224:### WS / Recurring buy orders channel
+25479:### POST / Amend recurring buy time
+25544:### POST / Amend recurring buy amount
+25595:### POST / Add investment
+25646:### POST / Pause recurring buy
+25694:### POST / Restart recurring buy
+25742:### POST / Amend price range
+25805:## Copy Trading
+25845:### GET / Existing lead positions
+25982:### GET / Lead position history
+26115:### POST / Place lead stop order
+26179:### POST / Close lead position
+26236:### GET / Leading instruments
+26288:### POST / Amend leading instruments
+26345:### GET / Profit sharing details
+26418:### GET / Total profit sharing
+26464:### GET / Unrealized profit sharing details
+26529:### GET / Total unrealized profit sharing
+26572:### POST / Amend profit sharing ratio
+26619:### GET / Account configuration
+26691:### POST / First copy settings
+26768:### POST / Amend copy settings
+26845:### POST / Stop copying
+26895:### GET / Copy settings
+26989:### GET / My lead traders
+27062:### GET / Copy trading configuration
+27120:### GET / Lead trader ranks
+27251:### GET / Lead trader weekly pnl
+27304:### GET / Lead trader daily pnl
+27359:### GET / Lead trader stats
+27421:### GET / Lead trader currency preferences
+27474:### GET / Lead trader current lead positions
+27564:### GET / Lead trader lead position history
+27659:### GET / Copy traders
+27736:### WS / Lead trading notification channel
+27900:## Market Data
+27908:### GET / Tickers
+28025:### GET / Ticker
+28122:### GET / Order book
+28213:### GET / RPI order book
+28318:### GET / Full order book
+28390:### GET / Candlesticks
+28495:### GET / Candlesticks history
+28598:### GET / Trades
+28681:### GET / Trades history
+28768:### GET / Option trades by instrument family
+28865:### GET / Option trades
+28942:### GET / 24H total volume
+28992:### GET / Call auction details
+29054:### WS / Tickers channel
+29229:### WS / Candlesticks channel
+29383:### WS / Trades channel
+29555:### WS / All trades channel
+29703:### WS / Order book channel
+30026:### WS / Option trades channel
+30191:### WS / Call auction details channel
+30337:## SBE Market Data
+30339:### Overview
+30347:### XML Schema
+30353:### General Information
+30373:### Integration Information
+30540:### SBE Order book
+30586:### New error code
+30592:### Upgrade
+30598:# Block Trading
+30600:## Block Trading Workflow
+30660:## REST API
+30664:### Get Counterparties
+30723:### Create RFQ
+31017:### Cancel RFQ
+31096:### Cancel multiple RFQs
+31257:### Cancel all RFQs
+31316:### Execute Quote
+31492:### Get Quote products
+31603:### Set Quote products
+31746:### Reset MMP status
+31805:### Set MMP
+31865:### Get MMP Config
+31915:### Create Quote
+32125:### Cancel Quote
+32208:### Cancel multiple Quotes
+32353:### Cancel all Quotes
+32412:### Cancel All After
+32461:### Get rfqs
+32656:### Get quotes
+32807:### Get trades
+33011:### Get block tickers
+33084:### Get block ticker
+33148:### Get public multi-leg transactions of block trades
+33298:### Get public single-leg transactions of block trades
+33376:## WebSocket Private Channel
+33378:### Rfqs channel
+33617:### Quotes channel
+33823:### Structure block trades channel
+34063:## WebSocket Public Channel
+34065:### Public structure block trades channel
+34231:### Public block trades channel
+34396:### Block tickers channel
+34534:# Spread Trading
+34538:## Introduction
+34540:### Basic Concepts
+34546:### High Level Workflow
+34582:## Comprehensive API Workflow
+34588:### Obtaining Available Spreads
+34592:### Retrieving Your Orders
+34596:### Retrieving Your Trades
+34600:### Submitting an Order
+34604:### Spread States
+34636:### Trade Lifecycle
+34644:### Order State
+34660:### Trade State
+34672:### All Trades
+34680:## REST API
+34682:### Place order
+34791:### Cancel order
+34863:### Cancel All orders
+34924:### Amend order
+34997:### Get order details
+35113:### Get active orders
+35235:### Get orders (last 21 days)
+35361:### Get orders history (last 3 months)
+35476:### Get trades (last 7 days)
+35625:### Get Spreads (Public)
+35779:### Get order book (Public)
+35862:### Get ticker (Public)
+35935:### Get public trades (Public)
+36005:### Get candlesticks
+36084:### Get candlesticks history
+36161:### Cancel All After
+36209:## Websocket Trade API
+36211:### WS / Place order
+36342:### WS / Amend order
+36467:### WS / Cancel order
+36575:### WS / Cancel all orders
+36647:## WebSocket Private Channel
+36653:### Order channel
+36912:### Trades channel
+37155:## WebSocket Public Channel
+37161:### Order book channel
+37450:### Public Trades channel
+37594:### Tickers channel
+37761:### Candlesticks channel
+37908:# Public Data
+37912:## REST API
+37914:### Get instruments
+38144:### Get series
+38209:### Get events
+38270:### Get markets
+38358:### Get estimated delivery/exercise price
+38419:### Get delivery/exercise history
+38510:### Get estimated future settlement price
+38559:### Get futures settlement history
+38626:### Get funding rate
+38725:### Get funding rate history
+38812:### Get open interest
+38883:### Get limit price
+38950:### Get option market data
+39083:### Get discount rate and interest-free quota
+39181:### Get system time
+39225:### Get mark price
+39292:### Get position tiers
+39389:### Get interest rate and loan quota
+39528:### Get underlying
+39580:### Get security fund
+39685:### Unit convert
+39761:### Get instrument tick bands
+39874:### Get premium history
+39926:### Get index tickers
+40001:### Get index candlesticks
+40088:### Get index candlesticks history
+40161:### Get mark price candlesticks
+40248:### Get mark price candlesticks history
+40321:### Get exchange rate
+40365:### Get index components
+40463:### Get economic calendar data
+40555:### Get historical market data
+40700:### Get MM instrument types
+40770:### Get Delta hedge currencies
+40835:## WebSocket
+40837:### Instruments channel
+41113:### Event contract markets channel
+41250:### Open interest channel
+41394:### Funding rate channel
+41570:### Price limit channel
+41711:### Option summary channel
+41894:### Estimated delivery/exercise/settlement price channel
+42051:### Mark price channel
+42189:### Index tickers channel
+42339:### Mark price candlesticks channel
+42477:### Index candlesticks channel
+42614:### Liquidation orders channel
+42740:### ADL warning channel
+42918:### Economic calendar channel
+43084:# Trading Statistics
+43086:## REST API
+43090:### Get support coin
+43146:### Get contract open interest history
+43226:### Get taker volume
+43300:### Get contract taker volume
+43378:### Get margin long/short ratio
+43445:### Get top traders contract long/short ratio
+43515:### Get top traders contract long/short ratio (by position)
+43585:### Get contract long/short ratio
+43657:### Get long/short ratio
+43720:### Get contracts open interest and volume
+43786:### Get options open interest and volume
+43848:### Get put/call ratio
+43915:### Get open interest and volume (expiry)
+43994:### Get open interest and volume (strike)
+44076:### Get taker flow
+44148:# Funding Account
+44152:## REST API
+44154:### Get currencies
+44296:### Get balance
+44362:### Get non-tradable assets
+44471:### Get account asset valuation
+44545:### Funds transfer
+44676:### Get funds transfer state
+44768:### Asset bills details
+44854:### Asset bills history
+44944:### Get deposit address
+45045:### Get deposit history
+45162:### Withdrawal
+45244:# Withdrawal
+45806:### Cancel withdrawal
+45868:### Get withdrawal history
+45985:### Get deposit withdraw status
+46066:### Get exchange list (public)
+46107:### Apply for monthly statement (last year)
+46151:### Get monthly statement (last year)
+46197:### Get convert currencies
+46244:### Get convert currency pair
+46304:### Estimate quote
+46404:### Convert trade
+46506:### Get convert history
+46582:### Get deposit payment methods
+46698:### Get withdrawal payment methods
+46810:### Create withdrawal order
+46895:### Cancel withdrawal order
+46942:### Get withdrawal order history
+47031:### Get withdrawal order detail
+47102:### Get deposit order history
+47191:### Get deposit order detail
+47262:### Get buy/sell currencies
+47316:### Get buy/sell currency pair
+47396:### Get buy/sell quote
+47522:### Buy/sell trade
+47626:### Get buy/sell trade history
+47716:## WebSocket
+47718:### Deposit info channel
+47897:### Withdrawal info channel
+48108:## REST API
+48110:### Get sub-account list
+48210:### Create sub-account
+48290:### Create an API Key for a sub-account
+48364:### Query the API Key of a sub-account
+48425:### Reset the API Key of a sub-account
+48511:### Delete the API Key of sub-accounts
+48556:### Get sub-account trading balance
+48819:### Get sub-account funding balance
+48886:### Get sub-account maximum withdrawals
+48954:### Get history of sub-account transfer
+49034:### Get history of managed sub-account transfer
+49102:### Master accounts manage the transfers between sub-accounts
+49189:### Set permission of transfer out
+49261:### Get custody trading sub-account list
+49319:# Financial Product
+49321:## On-chain earn
+49325:### GET / Offers
+49441:### POST / Purchase
+49524:### POST / Redeem
+49593:### POST / Cancel purchases/redemptions
+49660:### GET / Active orders
+49851:### GET / Order history
+49970:## ETH staking
+49978:### GET / Product info
+50033:### POST / Purchase
+50088:### POST / Redeem
+50141:### POST / Cancel redeem
+50183:### GET / Balance
+50247:### GET / Purchase&Redeem history
+50327:### GET / APY history (Public)
+50383:## SOL staking
+50391:### GET / Product info
+50433:### POST / Purchase
+50488:### POST / Redeem
+50541:### GET / Balance
+50602:### GET / Purchase&Redeem history
+50680:### GET / APY history (Public)
+50736:## Stable Rewards
+50746:### GET / Product info
+50830:### GET / Balance
+50888:### GET / APY history
+50933:## OKUSD
+50939:### GET / OKUSD limits
+51034:### POST / Subscribe OKUSD
+51099:### POST / Redeem OKUSD
+51197:### GET / Get OKUSD Account
+51244:### GET / Get Subscription History
+51309:### GET / Get Redemption History
+51385:### GET / Get Rewards History
+51441:### GET / Get APR History
+51486:## Simple earn flexible
+51490:### GET / Saving balance
+51560:### POST / Savings purchase/redemption
+51636:### GET / Lending history
+51714:### GET / Public borrow info (public)
+51776:### GET / Public borrow history (public)
+51843:## Flexible loan
+51847:### GET / Borrowable currencies
+51897:### GET / Collateral assets
+51974:### POST / Maximum loan amount
+52047:### GET / Maximum collateral redeem amount
+52103:### POST / Adjust collateral
+52164:### POST / Borrow
+52229:### POST / Repay
+52284:### GET / E-Mode info
+52325:### GET / Loan info
+52437:### GET / Loan history
+52508:### GET / Accrued interest
+52584:## Dual investment
+52586:### GET / Currency pairs
+52633:### GET / Product info
+52731:### POST / Request for quote
+52805:### POST / Trade
+52855:### POST / Request for redeem quote
+52914:### POST / Redeem
+52964:### GET / Order state
+53007:### GET / Order history
+53129:# Affiliate
+53134:## REST API
+53136:### Get performance summary
+53227:### Get the invitee's detail
+53309:### Get invitee list
+53423:### Get link list
+53511:### Get co-inviter link list
+53620:### Get sub-affiliate list
+53710:# Status
+53712:## GET / Status
+53796:## WS / Status channel
+53948:# Announcement
+53950:## GET / Announcements
+54034:## GET / Announcement types
+54081:# Error Code
+54085:## REST API
+54089:### Public
+55293:### Finance
+55401:### Convert
+55465:### Futures
+55473:### Swap
+55477:### Option
+55481:### Funding
+55741:### Account
+56063:### Block Trading and Spread Orderbook
+56223:### Copy trading
+56307:### Trading bot
+56335:## WebSocket
+56337:### Public

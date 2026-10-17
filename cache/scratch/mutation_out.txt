@@ -1,0 +1,33 @@
+M01 QUIET without proof (publisher invents a matching proof): killed by tests/unit/marketdata/test_publisher.py::test_a_silence_covered_by_a_rest_proof_is_quiet_and_the_gate_stays_open
+M02 proof never expires (ledger keeps rows): killed by tests/unit/marketdata/test_reconcile.py::test_the_ledger_expires_rows_older_than_the_limit_and_keeps_the_boundary
+M03 compare without throttle grace: killed by tests/unit/marketdata/test_reconcile.py::test_nothing_is_done_before_the_grace_and_the_slack_have_passed
+M04 REST failure treated as proof: killed by tests/unit/marketdata/test_reconcile.py::test_a_failed_read_is_not_a_proof_and_the_next_try_is_in_10_seconds
+M05 mark fallback never started: killed by tests/unit/marketdata/test_hub_verdicts.py::test_a_dead_mark_price_stream_is_bridged_by_polling_the_exchange
+M06 offset refresh removed: killed by tests/unit/marketdata/test_clock_sync.py::test_the_first_turn_measures_a_round_and_the_lag_monitor_gets_the_offset
+M07 publisher stores excluded symbols: killed by tests/unit/marketdata/test_publisher.py::test_a_symbol_that_is_not_trading_is_neither_scored_nor_stored
+M08 shutdown leaves the connections open: killed by tests/unit/marketdata/test_hub_startup.py::test_the_connections_start_only_after_both_listings_are_in
+M09 hysteresis bypass removed: killed by tests/unit/marketdata/test_publisher.py::test_the_first_good_data_is_shown_at_once_after_a_start_that_was_unknown
+M10 nothing-proven mapping removed: killed by tests/unit/marketdata/test_publisher.py::test_a_world_that_has_received_nothing_is_unknown_and_not_a_feed_fault
+M11 streaming starts before both listings: killed by tests/unit/marketdata/test_hub_startup.py::test_a_host_whose_listing_cannot_be_read_does_not_keep_the_other_one_from_streaming
+M12 stop order: tasks before connections: killed by tests/unit/marketdata/test_session.py::test_stop_runs_the_hook_first_then_cancels_the_jobs_and_leaves_nothing
+M13 follow-up judges superseded rows: killed by tests/unit/marketdata/test_reconcile.py::test_a_newer_row_replaces_the_pending_look_at_an_older_one
+M14 resume tracker never clears: killed by tests/unit/marketdata/test_publisher.py::test_a_new_epoch_is_pending_until_the_repair_is_complete_since_that_moment
+M15 job restart without a pause: killed by tests/unit/marketdata/test_session.py::test_a_job_that_always_crashes_is_restarted_every_five_seconds_and_never_in_a_spin
+M16 recovery cap removed: killed by tests/unit/marketdata/test_reconcile.py::test_the_recoveries_of_a_symbol_are_limited_per_hour_and_the_hour_slides
+M17 depth limit check removed: killed by ................ [ 45%]
+........................................................................ [ 68%]
+........................................................................ [ 90%]
+................
+M18 metered rest times the large listing too: killed by tests/unit/marketdata/test_restmeter.py::test_the_large_reads_are_passed_through_and_not_timed[<lambda>0]
+M19 invalidate_all does not reset the reconciler: killed by tests/unit/marketdata/test_hub_startup.py::test_a_start_after_a_stop_works_and_distrusts_what_was_held_before
+M20 auto-watch continues after the owner chose (watch): SURVIVED
+M21 publisher runs ten times a second: killed by tests/unit/marketdata/test_hub_verdicts.py::test_repeated_reconnects_are_a_storm_that_closes_the_gate
+M22 verdicts are not stored: killed by tests/unit/marketdata/test_publisher.py::test_the_verdicts_are_stored_for_the_view
+M23 REST ahead is not a gap: killed by tests/unit/marketdata/test_reconcile.py::test_after_the_grace_a_gap_reseeds_the_top_from_the_row
+M24 same id different top is not a desync: killed by tests/unit/marketdata/test_reconcile.py::test_the_proofs_carry_the_ids_and_whether_the_tops_agree
+M25 429/418 do not hold the pool back: killed by tests/unit/marketdata/test_reconcile.py::test_a_429_a_418_or_a_refusal_stops_both_hosts_for_the_time_the_answer_names[THROTTLED-45-45000000000]
+M26 mark fallback polls every second: killed by tests/unit/marketdata/test_refresh.py::test_a_dead_heartbeat_is_polled_after_the_dead_time_and_then_every_10_s
+M27 mark fallback polls while the heartbeat is alive: killed by tests/unit/marketdata/test_refresh.py::test_nothing_is_polled_while_the_heartbeat_is_alive
+M28 removed symbols are not forgotten by the reconciler: SURVIVED
+M29 subscription limit removed: SURVIVED
+M30 clock round not aborted on throttle: killed by tests/unit/marketdata/test_clock_sync.py::test_a_failed_read_becomes_a_time_source_error_and_a_throttle_ends_the_round[THROTTLED-True]

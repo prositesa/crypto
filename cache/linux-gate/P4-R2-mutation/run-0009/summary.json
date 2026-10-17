@@ -1,0 +1,96 @@
+{
+ "label": "P4-R2-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_reason_codes.py::test_c9_only_kelly_no_edge_depends_on_the_book",
+  "failed: tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back[probe size without an edge in PAPER]",
+  "failed: tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back[no edge rejects in LIVE]",
+  "failed: tests/unit/risk/test_records.py::test_a_verdict_that_contradicts_itself_is_refused[no edge approved in LIVE]"
+ ],
+ "started_utc": "2026-10-15T20:47:37.334865+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78168,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.6,
+   "tail": "{\"files\": 671, \"directories\": 87, \"skipped\": 0}",
+   "files": 671,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 247
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_reason_codes.py::test_c9_only_kelly_no_edge_depends_on_the_book",
+      "kind": "failed",
+      "fingerprint": "384fe669ab50fafa6a4def5b0ac90930d27c1c7e2cb470c09aa0ce0b674289ef",
+      "lines": [
+       "E       AssertionError: assert frozenset({<CodeKind.I: 'I'>}) == frozenset({<CodeKind.R: 'R'>})",
+       "E",
+       "E         Extra items in the left set:",
+       "E         <CodeKind.I: 'I'>",
+       "E         Extra items in the right set:",
+       "E         <CodeKind.R: 'R'>",
+       "E",
+       "E         Full diff:",
+       "E           frozenset({",
+       "E         -     <CodeKind.R: 'R'>,",
+       "E         ?               ^   ^",
+       "E         +     <CodeKind.I: 'I'>,",
+       "E         ?               ^   ^",
+       "E           })"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back[probe size without an edge in PAPER]",
+      "kind": "failed",
+      "fingerprint": "b2b9497da2a1adc1d8194214d9da47f87ea91592b69cdfebcd5d5770d71f3d4a",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskVerdict",
+       "E         Value error, APPROVED carries a code that only rejects [type=value_error, input_value={'intent_id': 'ti_NYXJT73...eservation_id': 'rsv-1'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_records.py::test_a_consistent_verdict_is_accepted_and_reads_back[no edge rejects in LIVE]",
+      "kind": "failed",
+      "fingerprint": "e96abeb71d48b9cdda6093001747f42dea010ead73bf5c7a267078a2d8e06af8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskVerdict",
+       "E         Value error, a rejection names a code that rejects in its book [type=value_error, input_value={'intent_id': 'ti_NYXJT73... 'reservation_id': None}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_records.py::test_a_verdict_that_contradicts_itself_is_refused[no edge approved in LIVE]",
+      "kind": "failed",
+      "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValidationError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

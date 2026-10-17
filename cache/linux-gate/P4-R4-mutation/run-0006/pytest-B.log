@@ -1,0 +1,291 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py
+........................................F.F..F.F........................ [ 39%]
+.....................................F......F........................... [ 78%]
+.....................................FF.                                 [100%]
+=================================== FAILURES ===================================
+______________ test_the_tier_holds_its_floor_and_not_its_cap[0-0] ______________
+
+size = '0', expected_floor = '0'
+
+    @pytest.mark.parametrize(
+        ("size", "expected_floor"),
+        [
+            ("0", "0"),
+            ("49999.99", "0"),
+            ("50000", "50000"),
+            ("50000.01", "50000"),
+            ("249999.99", "50000"),
+            ("250000", "250000"),
+            ("19999999.99", "10000000"),
+        ],
+    )
+    def test_the_tier_holds_its_floor_and_not_its_cap(size: str, expected_floor: str) -> None:
+        tier = bracket_for(FAQ_BTC_TABLE, Decimal(size))
+>       assert tier is not None
+E       assert None is not None
+
+tests/unit/risk/test_risk_math_golden.py:341: AssertionError
+__________ test_the_tier_holds_its_floor_and_not_its_cap[50000-50000] __________
+
+size = '50000', expected_floor = '50000'
+
+    @pytest.mark.parametrize(
+        ("size", "expected_floor"),
+        [
+            ("0", "0"),
+            ("49999.99", "0"),
+            ("50000", "50000"),
+            ("50000.01", "50000"),
+            ("249999.99", "50000"),
+            ("250000", "250000"),
+            ("19999999.99", "10000000"),
+        ],
+    )
+    def test_the_tier_holds_its_floor_and_not_its_cap(size: str, expected_floor: str) -> None:
+        tier = bracket_for(FAQ_BTC_TABLE, Decimal(size))
+        assert tier is not None
+>       assert tier.floor == Decimal(expected_floor)
+E       AssertionError: assert Decimal('0') == Decimal('50000')
+E        +  where Decimal('0') = BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125).floor
+E        +  and   Decimal('50000') = Decimal('50000')
+
+tests/unit/risk/test_risk_math_golden.py:342: AssertionError
+_________ test_the_tier_holds_its_floor_and_not_its_cap[250000-250000] _________
+
+size = '250000', expected_floor = '250000'
+
+    @pytest.mark.parametrize(
+        ("size", "expected_floor"),
+        [
+            ("0", "0"),
+            ("49999.99", "0"),
+            ("50000", "50000"),
+            ("50000.01", "50000"),
+            ("249999.99", "50000"),
+            ("250000", "250000"),
+            ("19999999.99", "10000000"),
+        ],
+    )
+    def test_the_tier_holds_its_floor_and_not_its_cap(size: str, expected_floor: str) -> None:
+        tier = bracket_for(FAQ_BTC_TABLE, Decimal(size))
+        assert tier is not None
+>       assert tier.floor == Decimal(expected_floor)
+E       AssertionError: assert Decimal('50000') == Decimal('250000')
+E        +  where Decimal('50000') = BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.005'), cum=Decimal('50'), max_leverage=100).floor
+E        +  and   Decimal('250000') = Decimal('250000')
+
+tests/unit/risk/test_risk_math_golden.py:342: AssertionError
+______________ test_no_tier_holds_a_size_at_or_above_the_last_cap ______________
+
+    def test_no_tier_holds_a_size_at_or_above_the_last_cap() -> None:
+>       assert bracket_for(FAQ_BTC_TABLE, Decimal(20_000_000)) is None
+E       AssertionError: assert BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10) is None
+E        +  where BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10) = bracket_for(BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.005'), cum=Decimal('50'), max_leverage=100), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('1300'), max_leverage=50), BracketTier(floor=Decimal('1000000'), cap=Decimal('10000000'), maint_margin_ratio=Decimal('0.025'), cum=Decimal('16300'), max_leverage=20), BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10)), as_of_utc_ns=1792040598000000000), Decimal('20000000'))
+E        +    where Decimal('20000000') = Decimal(20000000)
+
+tests/unit/risk/test_risk_math_golden.py:346: AssertionError
+_ test_an_estimate_may_need_three_evaluations_and_settles_on_the_consistent_tier _
+
+    def test_an_estimate_may_need_three_evaluations_and_settles_on_the_consistent_tier() -> None:
+        # Long 10 BTC at 100,000 (1,000,000: FAQ tier 4) with WB 741,300. Tier 4's line gives
+        # 24,861.5 (notional 248,615: tier 2); tier 2's line gives 25,995.0 (259,950: tier 3); tier 3's
+        # line gives 26,000 exactly, where the notional 260,000 lies in tier 3 again.
+        estimate = liquidation_price(
+            FAQ_BTC_TABLE,
+            side=LONG,
+            quantity=Decimal(10),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(741_300),
+            contract_size=None,
+            tick=CENT,
+            cross=None,
+        )
+>       assert (estimate.status, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            2,
+            3,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, 2, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, 2, 3)
+E         
+E         At index 2 diff: 1 != 3
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E               2,
+E         -     3,
+E         ?     ^
+E         +     1,
+E         ?     ^
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:681: AssertionError
+______________ test_a_size_beyond_the_last_cap_is_a_calc_failure _______________
+
+    def test_a_size_beyond_the_last_cap_is_a_calc_failure() -> None:
+        at_entry = liquidation_price(
+            FAQ_BTC_TABLE,
+            side=LONG,
+            quantity=Decimal(400),
+            entry_price=Decimal(50_000),
+            wallet=Decimal(2_000_000),
+            contract_size=None,
+            tick=CENT,
+            cross=None,
+        )
+>       assert (at_entry.status, at_entry.tier_index, at_entry.iterations) == (
+            LiquidationStatus.CALC_FAILURE,
+            None,
+            0,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, 4, 1) == (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, None, 0)
+E         
+E         At index 0 diff: <LiquidationStatus.PRICE: 'PRICE'> != <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>
+E         
+E         Full diff:
+E           (
+E         +     <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,
+E         -     None,
+E         -     0,
+E         ?     ^
+E         +     4,
+E         ?     ^
+E         +     1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:811: AssertionError
+_ test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor _
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 290, in test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor
+  |     table=continuous_tables(BracketBasis.NOTIONAL, Decimal(10)),
+  |                ^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2295, in wrapped_test
+  |     raise the_error_hypothesis_found
+  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 305, in test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor
+    |     assert tier is None
+    | AssertionError: assert BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125) is None
+    | Failing test case: test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor(
+    |     table=BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000),  # or any other generated value
+    |     shares=[1, 1000],
+    | )
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 308, in test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor
+    |     assert tier == table.tiers[index]
+    | AssertionError: assert None == BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125)
+    | Failing test case: test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor(
+    |     table=BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000),  # or any other generated value
+    |     shares=[0, 0],
+    | )
+    | Explanation:
+    |     These lines were always and only run by failing test cases:
+    |         /opt/venv/lib/python3.14/site-packages/pydantic/main.py:1219
+    +------------------------------------
+____ test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table _____
+
+    @given(
+>       data=st.data(),
+                   ^^^
+        inverse=st.booleans(),
+        side=SIDES,
+        entry_ticks=st.integers(min_value=1_000, max_value=10**6),
+        share=st.integers(min_value=1, max_value=999),
+        leverage=st.integers(min_value=1, max_value=20),
+    )
+
+tests/unit/risk/test_risk_math_properties.py:328: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = data(...), inverse = True, side = <PositionDirection.LONG: 'LONG'>
+entry_ticks = 1000, share = 1, leverage = 1
+
+    @given(
+        data=st.data(),
+        inverse=st.booleans(),
+        side=SIDES,
+        entry_ticks=st.integers(min_value=1_000, max_value=10**6),
+        share=st.integers(min_value=1, max_value=999),
+        leverage=st.integers(min_value=1, max_value=20),
+    )
+    def test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(
+        data: st.DataObject,
+        inverse: bool,
+        side: PositionDirection,
+        entry_ticks: int,
+        share: int,
+        leverage: int,
+    ) -> None:
+        sign = SIGN[side]
+        entry = _price(entry_ticks, Decimal("0.1"))
+        if inverse:
+            table = data.draw(continuous_tables(BracketBasis.QUANTITY, Decimal("0.001")))
+            cs: Decimal | None = Decimal(100)
+            top = oracle_tiers(table)[-1][1]
+            # contracts whose coin size is about ``share`` per mille of the table, at least one
+            contracts = max(1, int(top * share / 1_000 * Fraction(entry) / 100))
+            quantity = Decimal(contracts)
+            notional = Fraction(quantity) * 100 / Fraction(entry)
+        else:
+            table = data.draw(continuous_tables(BracketBasis.NOTIONAL, Decimal(10)))
+            cs = None
+            top = oracle_tiers(table)[-1][1]
+            thousandths = floor_to(top * share / 1_000 / Fraction(entry), Fraction(1, 1_000))
+            quantity = Decimal(_text(max(Fraction(1, 1_000), thousandths)))
+            notional = Fraction(quantity) * Fraction(entry)
+        wallet = _wallet(notional, leverage)
+        estimate = liquidation_price(
+            table,
+            side=side,
+            quantity=quantity,
+            entry_price=entry,
+            wallet=wallet,
+            contract_size=cs,
+            tick=Decimal("0.1"),
+            cross=None,
+        )
+        contract_size = None if cs is None else Fraction(cs)
+        entry_size = bracket_size(table.basis, Fraction(quantity), Fraction(entry), contract_size)
+        if oracle_tier_of(oracle_tiers(table), entry_size) is None:
+>           assert (estimate.status, estimate.iterations) == (LiquidationStatus.CALC_FAILURE, 0)
+E           AssertionError: assert (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, 1) == (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, 0)
+E             
+E             At index 1 diff: 1 != 0
+E             
+E             Full diff:
+E               (
+E                   <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,
+E             -     0,
+E             ?     ^
+E             +     1,
+E             ?     ^
+E               )
+E           Failing test case: test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(
+E               # The test always failed when commented parts were varied together.
+E               data=data(...),
+E               inverse=True,
+E               side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value
+E               entry_ticks=1000,
+E               share=1,  # or any other generated value
+E               leverage=1,  # or any other generated value
+E           )
+E           Draw 1: BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.QUANTITY: 'QUANTITY'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000)
+
+tests/unit/risk/test_risk_math_properties.py:374: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap[0-0]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap[50000-50000]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap[250000-250000]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_no_tier_holds_a_size_at_or_above_the_last_cap
+FAILED tests/unit/risk/test_risk_math_golden.py::test_an_estimate_may_need_three_evaluations_and_settles_on_the_consistent_tier
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_size_beyond_the_last_cap_is_a_calc_failure
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table
+8 failed, 176 passed in 9.24s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T23:03:35.433010+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 165552, "steps": {"snapshot": {"exit": 0, "seconds": 3.6, "tail": "{\"files\": 688, \"directories\": 91, \"skipped\": 0}", "files": 688, "directories": 91, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 11.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 176}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap[0-0]", "kind": "failed", "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736", "lines": ["E       assert None is not None"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap[50000-50000]", "kind": "failed", "fingerprint": "1a707920da2afb5652264275dfc38c2d45ff5c31412972dd96d92d507ec1bdd1", "lines": ["E       AssertionError: assert Decimal('0') == Decimal('50000')", "E        +  where Decimal('0') = BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125).floor", "E        +  and   Decimal('50000') = Decimal('50000')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap[250000-250000]", "kind": "failed", "fingerprint": "bc69c6dcf19952dc4e2a45fbd51eadd8aeb526ea772b3e1cb5d150c91539c1c9", "lines": ["E       AssertionError: assert Decimal('50000') == Decimal('250000')", "E        +  where Decimal('50000') = BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.005'), cum=Decimal('50'), max_leverage=100).floor", "E        +  and   Decimal('250000') = Decimal('250000')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_no_tier_holds_a_size_at_or_above_the_last_cap", "kind": "failed", "fingerprint": "edc213dce557a88f824b9ea859e3434aba393c847d638f7350e568992125a656", "lines": ["E       AssertionError: assert BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10) is None", "E        +  where BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10) = bracket_for(BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.004'), cum=D", "E        +    where Decimal('20000000') = Decimal(20000000)"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_an_estimate_may_need_three_evaluations_and_settles_on_the_consistent_tier", "kind": "failed", "fingerprint": "d2bac755a01aab1cef7d78b23b49595eacd99f04b676b58382edc200c45c9364", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, 2, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, 2, 3)", "E", "E         At index 2 diff: 1 != 3", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E               2,", "E         -     3,", "E         ?     ^", "E         +     1,", "E         ?     ^", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_a_size_beyond_the_last_cap_is_a_calc_failure", "kind": "failed", "fingerprint": "a98e29dd64e8b79691862a20d7b8cf704f4c0c252a7b14c92c312db5e2959e4f", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, 4, 1) == (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, None, 0)", "E", "E         At index 0 diff: <LiquidationStatus.PRICE: 'PRICE'> != <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>", "E", "E         Full diff:", "E           (", "E         +     <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,", "E         -     None,", "E         -     0,", "E         ?     ^", "E         +     4,", "E         ?     ^", "E         +     1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_properties.py::test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor", "kind": "failed", "fingerprint": "9e382a7456eaa0b980a4b51cb29f4190f09143a32e2d672e06dae41ba97d4e4e", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor", "  |     table=continuous_tables(BracketBasis.NOTIONAL, Decimal(10)),", "  |                ^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/core.py\", line N, in wrapped_test", "  |     raise the_error_hypothesis_found", "  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor", "    |     assert tier is None", "    | AssertionError: assert BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125) is None", "    | Failing test case: test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor(", "    |     table=BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000),  # or any other generated value", "    |     shares=[1, 1000],", "    | )", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor", "    |     assert tier == table.tiers[index]", "    | AssertionError: assert None == BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125)", "    | Failing test case: test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor(", "    |     table=BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000),  # or any other generated value", "    |     shares=[0, 0],", "    | )", "    | Explanation:", "    |     These lines were always and only run by failing test cases:", "    |         /opt/venv/lib/python3.14/site-packages/pydantic/main.py:N", "    +------------------------------------"]}, {"id": "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table", "kind": "failed", "fingerprint": "922cdaa24853efc38896fbe6899fc9e92ef63220b1a8bb84a4738048db31c996", "lines": ["E           AssertionError: assert (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, 1) == (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, 0)", "E", "E             At index 1 diff: 1 != 0", "E", "E             Full diff:", "E               (", "E                   <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,", "E             -     0,", "E             ?     ^", "E             +     1,", "E             ?     ^", "E               )", "E           Failing test case: test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(", "E               # The test always failed when commented parts were varied together.", "E               data=data(...),", "E               inverse=True,", "E               side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value", "E               entry_ticks=1000,", "E               share=1,  # or any other generated value", "E               leverage=1,  # or any other generated value", "E           )", "E           Draw 1: BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.QUANTITY: 'QUANTITY'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000)"]}], "skips": {}}}}}

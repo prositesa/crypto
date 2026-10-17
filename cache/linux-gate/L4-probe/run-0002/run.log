@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== section env
+PROBE uname ["Linux", "f3c64dd15336", "6.6.87.2-microsoft-standard-WSL2", "#1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025", "x86_64"]
+PROBE python "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]"
+PROBE openssl "OpenSSL 3.5.7 9 Jun 2026"
+PROBE loop_class "_UnixSelectorEventLoop"
+PROBE sysctl /proc/sys/net/ipv4/tcp_rmem "4096\t131072\t6291456"
+PROBE sysctl /proc/sys/net/ipv4/tcp_wmem "4096\t16384\t4194304"
+PROBE sysctl /proc/sys/net/core/rmem_max "unreadable: [Errno 2] No such file or directory: '/proc/sys/net/core/rmem_max'"
+PROBE sysctl /proc/sys/net/core/wmem_max "unreadable: [Errno 2] No such file or directory: '/proc/sys/net/core/wmem_max'"
+PROBE sysctl /proc/sys/net/core/rmem_default "unreadable: [Errno 2] No such file or directory: '/proc/sys/net/core/rmem_default'"
+PROBE sysctl /proc/sys/net/core/wmem_default "unreadable: [Errno 2] No such file or directory: '/proc/sys/net/core/wmem_default'"
+PROBE sysctl /proc/sys/net/ipv4/tcp_moderate_rcvbuf "1"
+PROBE sysctl /proc/sys/net/ipv4/tcp_adv_win_scale "1"
+PROBE bundle_exists true
+PROBE bundle_load_s 0.0068
+PROBE bundle_stats {"x509": 150, "crl": 0, "x509_ca": 150}
+PROBE bundle_size 224449
+PROBE default_verify_paths ["/usr/lib/ssl/cert.pem", "/usr/lib/ssl/certs", "SSL_CERT_FILE", "/usr/lib/ssl/cert.pem", "SSL_CERT_DIR", "/usr/lib/ssl/certs"]
+===== section refused
+PROBE refused_create_connection_127 [{"n": 20, "min": 3.2e-05, "median": 3.8e-05, "max": 0.000158}, ["ConnectionRefusedError errno=111"]]
+PROBE refused_ws_transport_127 [{"n": 10, "min": 0.000132, "median": 0.000174, "max": 0.000449}, ["CONNECT/RESET/TCP_REFUSED"]]
+PROBE getaddrinfo_localhost [[10, 1, 6, "::1"], [2, 1, 6, "127.0.0.1"]]
+PROBE refused_ws_transport_localhost [{"n": 10, "min": 0.000432, "median": 0.000513, "max": 0.001092}, ["CONNECT/RESET/TCP_REFUSED"]]
+===== section finrst
+PROBE server_transport_abort_client_sees {"PEER_EOF": 10}
+PROBE plain_transport_abort_nothing_unread {"client": "EOF (FIN)"}
+PROBE plain_transport_abort_with_unread_data {"client": "ConnectionResetError (RST)"}
+PROBE so_linger_hh "OSError errno=22"
+PROBE so_linger_ii "accepted"
+PROBE raw_reset_with_ii_linger {"('hello', 'PEER_RESET/1006')": 10}
+PROBE client_session_abort_server_sees {"ConnectionClosedError rcvd=None cause=NoneType": 10}
+PROBE asyncio_client_abort_raw_server_sees {"server": "EOF (FIN)"}
+===== section nodelay
+PROBE tcp_nodelay {"127.0.0.1 proto=None": {"nodelay": 1, "sock_proto": 6}, "127.0.0.1 proto=6": {"nodelay": 1, "sock_proto": 6}, "localhost proto=None": {"nodelay": 1, "sock_proto": 6}, "localhost proto=6": {"nodelay": 1, "sock_proto": 6}}
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T08:45:01.755512+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 71352, "steps": {"snapshot": {"exit": 0, "seconds": 7.9, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "run": {"exit": 0, "seconds": 3.5, "tail": ""}}}

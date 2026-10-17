@@ -1,0 +1,78 @@
+"""MV1 mutation driver (multi-venue plan section 5.2, task MV1 mutations M1-1..M1-5): one mutation
+at a time, the named tests in leg B of the Linux runner must go RED, then the file is restored and
+its hash verified. A file left mutated by an interrupted run is restored first (the state file
+names it). Adapted from .cache/mv-impl/MV0/mutate.py.
+
+    C:/Python314/python.exe -I .cache/mv-impl/MV1/mutate.py [mutation-id ...]
+"""
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+WORK = Path(__file__).resolve().parent
+STATE = WORK / "mutate-state.json"
+BACKUPS = WORK / "backups"
+GATE = ROOT / "scripts" / "linux_gate.py"
+PYTHON = "C:/Python314/python.exe"
+
+VENUE_T = "tests/unit/risk/test_venue_inputs.py"
+INTENT_T = "tests/unit/risk/test_intent_schema.py"
+STATIC_T = "tests/architecture/test_risk_static.py"
+INPUTS = "src/trader_domain/risk_inputs.py"
+INTENT = "src/trader_domain/risk_intent.py"
+NL = chr(10)
+
+MUTATIONS: list[dict[str, object]] = [
+    {
+        "id": "M1-1",
+        "edit": "_distinct of the instruments by the bare symbol",
+        "path": INPUTS,
+        "old": '        _distinct((spec.key for spec in self.instruments), "an instrument")' + NL,
+        "new": '        _distinct((spec.symbol for spec in self.instruments), "an instrument")' + NL,
+        "tests": [VENUE_T, STATIC_T],
+    },
+    {
+        "id": "M1-2",
+        "edit": "covers() asked with the venue symbol",
+        "path": INTENT,
+        "old": "        return scope is not None and scope.covers(self.reference_symbol, family, side)"
+        + NL,
+        "new": "        return scope is not None and scope.covers(self.symbol, family, side)" + NL,
+        "tests": [INTENT_T],
+    },
+    {
+        "id": "M1-3",
+        "edit": "the segment dropped from the intent id",
+        "path": INTENT,
+        "old": '        "venue": key.venue.value,' + NL,
+        "new": "",
+        "tests": [INTENT_T],
+    },
+    {
+        "id": "M1-4",
+        "edit": "a missing segment row raises KeyError instead of a refusal",
+        "path": INPUTS,
+        "old": (
+            "        rule = _SEGMENT_RULES.get(self.venue)" + NL
+            + "        if rule is None:" + NL
+            + '            return ["the listing segment has no instrument rule"]' + NL
+        ),
+        "new": "        rule = _SEGMENT_RULES[self.venue]" + NL,
+        "tests": [VENUE_T],
+    },
+    {
+        "id": "M1-5",
+        "edit": "accounts not distinct by venue",
+        "path": INPUTS,
+        "old": '        _distinct((account.venue_id for account in self.accounts), "an account venue")'
+        + NL,
+        "new": "",
+        "tests": [VENUE_T],
+    },
+]
+
+

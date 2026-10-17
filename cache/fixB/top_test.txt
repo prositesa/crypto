@@ -1,0 +1,24 @@
+def test_the_default_ticker_history_holds_a_burst_of_thousands_of_rows() -> None:
+    """Review B-07 (T12-17): LIVE showed 3,834 BTCUSDT rows in one second; a short history would
+    evict the covering ticker and silently verify nothing."""
+    assert MAX_TICKERS == 4096
+    check = make()
+    for update_id in range(1, 101):
+        assert check.record_ticker(ticker(update_id), 0) == ()
+    # the depth event ends at 60: its covering ticker (u = 60) must still be there
+    assert check.record_book(60, view(update_id=60), 0) == (CheckResult.MATCH,)
+    assert check.counters.uncovered == 0
+
+
+def test_the_ticker_history_is_exactly_the_bound_deep() -> None:
+    check = make()
+    for update_id in range(1, MAX_TICKERS + 1):
+        check.record_ticker(ticker(update_id), 0)
+    # the oldest row is still the covering one of an event that ends at its id (a newer row exists)
+    assert check.record_book(1, view(update_id=1), 0) == (CheckResult.MATCH,)
+    check = make()
+    for update_id in range(1, MAX_TICKERS + 2):
+        check.record_ticker(ticker(update_id), 0)
+    assert check.record_book(1, view(update_id=1), 0) == (CheckResult.UNCOVERED,)  # row 1 is gone
+
+

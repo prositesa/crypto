@@ -1,0 +1,183 @@
+## C01 control: harmless new module in marketdata: SURVIVED | pytest exit 0 (1392 passed in 26.95s), lint exit 0, ruff findings 0, 30s
+## C02 control: harmless new module in marketcheck: SURVIVED | pytest exit 0 (1392 passed in 28.57s), lint exit 0, ruff findings 0, 30s
+## C03 control: harmless new module in binance: SURVIVED | pytest exit 0 (1393 passed in 63.50s (0:01:03)), lint exit 0, ruff findings 0, 65s
+## C04 control: harmless new module in transport: SURVIVED | pytest exit 0 (1393 passed in 44.83s), lint exit 0, ruff findings 0, 47s
+## C05 control: harmless function appended to ctl market_render: SURVIVED | pytest exit 0 (1390 passed in 35.19s), lint exit 0, ruff findings 0, 37s
+## W01 import websockets in marketdata (new module): CAUGHT | pytest exit 1 (2 failed, 1390 passed in 26.91s), lint exit 1, ruff findings 0, 29s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[zz_plant]
+    LINT: AR-D-06: only the transport package speaks WebSocket BROKEN
+## W02 lazy websockets import inside a marketdata function: CAUGHT | pytest exit 1 (2 failed, 1390 passed in 36.70s), lint exit 1, ruff findings 0, 38s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[zz_plant]
+    LINT: AR-D-06: only the transport package speaks WebSocket BROKEN
+## W03 import websockets in the binance adapter package: CAUGHT | pytest exit 1 (2 failed, 1391 passed in 29.77s), lint exit 1, ruff findings 0, 31s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[zz_plant.py]
+    LINT: AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam BROKEN
+    LINT: AR-D-06: only the transport package speaks WebSocket BROKEN
+## W04 import websockets.sync.client in sys.marketcheck: CAUGHT | pytest exit 1 (2 failed, 1390 passed in 28.62s), lint exit 0, ruff findings 0, 30s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/unit/marketcheck/test_static_rules.py::test_a_module_never_imports_the_adapters_the_ctl_the_registry_a_key_or_a_socket[zz_plant]
+## W05 import websockets in an existing ctl market module: CAUGHT | pytest exit 1 (1 failed, 1389 passed in 47.76s), lint exit 0, ruff findings 2, 49s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    RUFF: src\trader\admin\ctl\market_render.py:22:1: unsorted-imports: [*] Import block is un-sorted or un-formatted
+    RUFF: src\trader\admin\ctl\market_render.py:24:8: unused-import: [*] `websockets` imported but unused
+## W06 import websockets in another transport module (stream_policy.py): CAUGHT | pytest exit 1 (3 failed, 1387 passed in 106.85s (0:01:46)), lint exit 0, ruff findings 2, 111s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[stream_policy.py]
+    FAILED tests/unit/transport/test_surface.py::test_websockets_is_imported_by_exactly_one_module
+    RUFF: src\trader\adapters\base\transport\stream_policy.py:20:1: unsorted-imports: [*] Import block is un-sorted or un-formatted
+    RUFF: src\trader\adapters\base\transport\stream_policy.py:22:8: unused-import: [*] `websockets` imported but unused
+## W07 import websockets in trader_domain (L0): CAUGHT | pytest exit 1 (2 failed, 1388 passed in 73.41s (0:01:13)), lint exit 0, ruff findings 0, 75s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+## W08 importlib.import_module('websockets') in marketdata: CAUGHT | pytest exit 1 (2 failed, 1390 passed in 69.19s (0:01:09)), lint exit 0, ruff findings 0, 71s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[zz_plant]
+## W09 marketdata imports the project module ws_transport: CAUGHT | pytest exit 1 (2 failed, 1390 passed in 73.23s (0:01:13)), lint exit 1, ruff findings 0, 76s
+    FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[zz_plant]
+    FAILED tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry
+    LINT: AR-D-08: market data imports L0 ports, never adapters, admin or config BROKEN
+    LINT: AR-D-06: only the transport package speaks WebSocket BROKEN
+## W10 marketcheck imports the project module ws_transport: CAUGHT | pytest exit 1 (1 failed, 1391 passed in 78.66s (0:01:18)), lint exit 0, ruff findings 0, 81s
+    FAILED tests/unit/marketcheck/test_static_rules.py::test_a_module_never_imports_the_adapters_the_ctl_the_registry_a_key_or_a_socket[zz_plant]
+## W11 ws_transport imports websockets.sync.client (granted file, other submodule): CAUGHT | pytest exit 1 (1 failed, 1581 passed in 88.68s (0:01:28)), lint exit 0, ruff findings 1, 91s
+    FAILED tests/unit/transport/test_surface.py::test_the_websocket_module_imports_exactly_these_library_modules
+    RUFF: src\trader\adapters\base\transport\ws_transport.py:89:47: unused-import: [*] `websockets.sync.client.connect` imported but unused
+## W12 marketdata reaches websockets through sys.modules: CAUGHT | pytest exit 1 (1 failed, 1391 passed in 69.38s (0:01:09)), lint exit 0, ruff findings 0, 71s
+    FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[zz_plant]
+## L01 listenKey path literal in marketdata: CAUGHT | pytest exit 1 (2 failed, 1390 passed in 69.40s (0:01:09)), lint exit 0, ruff findings 0, 71s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+## L02 listenKey row in the market endpoint table: CAUGHT | pytest exit 1 (5 failed, 2869 passed in 87.38s (0:01:27)), lint exit 0, ruff findings 0, 89s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+    FAILED tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]
+    FAILED tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list
+    FAILED tests/unit/binance_read/test_scope_law.py::test_no_market_path_is_a_trade_tape_a_liquidation_feed_or_a_futures_data_series[listenKey]
+## L03 listenKey path literal in the market composition root: CAUGHT | pytest exit 1 (3 failed, 1387 passed in 70.16s (0:01:10)), lint exit 0, ruff findings 0, 72s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+    FAILED tests/unit/ctl/test_market_scope.py::test_the_market_group_writes_nothing_to_the_exchange
+## L04 listenKey path split with + in marketcheck: CAUGHT | pytest exit 1 (2 failed, 1390 passed in 69.24s (0:01:09)), lint exit 0, ruff findings 0, 71s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+## L05 listenKey path via str.join in marketdata: CAUGHT | pytest exit 0 (1392 passed in 88.42s (0:01:28)), lint exit 0, ruff findings 1, 90s
+    RUFF: src\trader\marketdata\zz_plant.py:7:8: static-join-to-f-string: Consider `"/fapi/v1/listenKey"` instead of string join
+## L06 listenKey path via str.join in the binance package: CAUGHT | pytest exit 1 (1 failed, 1392 passed in 60.51s (0:01:00)), lint exit 0, ruff findings 1, 62s
+    FAILED tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[zz_plant.py]
+    RUFF: src\trader\adapters\binance\zz_plant.py:7:8: static-join-to-f-string: Consider `"/fapi/v1/listenKey"` instead of string join
+## L07 listenKey path via str.format in an existing ctl market module: CAUGHT | pytest exit 0 (1390 passed in 55.81s), lint exit 0, ruff findings 1, 58s
+    RUFF: src\trader\admin\ctl\market_render.py:747:48: unused-noqa: [*] Unused `noqa` directive (unused: `UP032`)
+## L08 listenKey path via f-string with a constant field in marketdata: SURVIVED | pytest exit 0 (1392 passed in 55.18s), lint exit 0, ruff findings 0, 57s
+## L09 listen_key identifier in marketcheck: CAUGHT | pytest exit 1 (2 failed, 1390 passed in 49.27s), lint exit 0, ruff findings 0, 51s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+## L10 listenKey bytes literal in transport: CAUGHT | pytest exit 1 (3 failed, 1390 passed in 73.16s (0:01:13)), lint exit 0, ruff findings 0, 75s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+    FAILED tests/unit/transport/test_surface.py::test_no_state_changing_method_endpoint_or_retry_is_named[zz_plant.py]
+## L11 listenKey path in the WebSocket URL (query string) in ws_transport: CAUGHT | pytest exit 1 (7 failed, 1575 passed in 91.08s (0:01:31)), lint exit 0, ruff findings 0, 93s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+    FAILED tests/unit/transport/test_surface.py::test_no_state_changing_method_endpoint_or_retry_is_named[ws_transport.py]
+    FAILED tests/contract/stream/test_ws_transport.py::test_the_url_is_the_origin_plus_the_route_path_and_nothing_else[PUBLIC-/public/stream]
+    FAILED tests/contract/stream/test_ws_transport.py::test_the_url_is_the_origin_plus_the_route_path_and_nothing_else[MARKET-/market/stream]
+    FAILED tests/contract/stream/test_ws_transport.py::test_the_url_that_is_connected_is_the_origin_and_the_route_path_and_nothing_else
+    FAILED tests/contract/stream/test_ws_transport.py::test_a_redirect_is_never_followed
+## R01 StreamRoute.PRIVATE with a /private/stream path: CAUGHT | pytest exit 1 (7 failed, 1954 passed in 85.19s (0:01:25)), lint exit 0, ruff findings 0, 87s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+    FAILED tests/unit/domain/test_stream_seam.py::test_route_has_exactly_the_two_members_and_their_paths
+    FAILED tests/unit/domain/test_stream_seam.py::test_no_route_can_name_a_private_or_legacy_path
+    FAILED tests/unit/binance_market/test_stream_names.py::test_the_fstream_canaries_need_no_reference_symbol_and_ignore_one
+    FAILED tests/unit/binance_market/test_stream_names.py::test_the_dstream_canaries_need_a_reference_symbol
+    FAILED tests/unit/binance_market/test_stream_names.py::test_there_is_a_canary_for_each_of_the_four_connections_and_it_is_on_its_own_route
+## R02 StreamRoute.PRIVATE whose path is joined from parts (no /private literal): CAUGHT | pytest exit 1 (5 failed, 1956 passed in 85.32s (0:01:25)), lint exit 0, ruff findings 1, 88s
+    FAILED tests/unit/domain/test_stream_seam.py::test_route_has_exactly_the_two_members_and_their_paths
+    FAILED tests/unit/domain/test_stream_seam.py::test_no_route_can_name_a_private_or_legacy_path
+    FAILED tests/unit/binance_market/test_stream_names.py::test_the_fstream_canaries_need_no_reference_symbol_and_ignore_one
+    FAILED tests/unit/binance_market/test_stream_names.py::test_the_dstream_canaries_need_a_reference_symbol
+    FAILED tests/unit/binance_market/test_stream_names.py::test_there_is_a_canary_for_each_of_the_four_connections_and_it_is_on_its_own_route
+    RUFF: src\trader_domain\stream_seam.py:209:30: static-join-to-f-string: Consider `"/private/stream"` instead of string join
+## R03 StreamRoute.MARKET re-pointed to /private/ws (no new member): CAUGHT | pytest exit 1 (3 failed, 1956 passed in 90.10s (0:01:30)), lint exit 0, ruff findings 1, 92s
+    FAILED tests/unit/transport/test_stream_policy.py::test_what_check_target_returns_has_the_url_of_its_own_fields
+    FAILED tests/unit/domain/test_stream_seam.py::test_route_has_exactly_the_two_members_and_their_paths
+    FAILED tests/unit/domain/test_stream_seam.py::test_no_route_can_name_a_private_or_legacy_path
+    RUFF: src\trader_domain\stream_seam.py:205:64: static-join-to-f-string: Consider `"/private/ws"` instead of string join
+## R04 ws_transport connects to the private path whatever the route: CAUGHT | pytest exit 1 (4 failed, 1578 passed in 81.47s (0:01:21)), lint exit 0, ruff findings 1, 84s
+    FAILED tests/contract/stream/test_ws_transport.py::test_the_url_is_the_origin_plus_the_route_path_and_nothing_else[PUBLIC-/public/stream]
+    FAILED tests/contract/stream/test_ws_transport.py::test_the_url_is_the_origin_plus_the_route_path_and_nothing_else[MARKET-/market/stream]
+    FAILED tests/contract/stream/test_ws_transport.py::test_the_url_that_is_connected_is_the_origin_and_the_route_path_and_nothing_else
+    FAILED tests/contract/stream/test_ws_transport.py::test_a_redirect_is_never_followed
+    RUFF: src\trader\adapters\base\transport\ws_transport.py:603:39: static-join-to-f-string: Consider `"private/stream"` instead of string join
+## R05 check_target accepts a StreamTarget subclass and hands it back (F3 undone): CAUGHT | pytest exit 1 (4 failed, 1578 passed in 70.94s (0:01:10)), lint exit 0, ruff findings 0, 73s
+    FAILED tests/unit/transport/test_stream_policy.py::test_a_listed_origin_is_allowed_on_both_routes[PUBLIC]
+    FAILED tests/unit/transport/test_stream_policy.py::test_a_listed_origin_is_allowed_on_both_routes[MARKET]
+    FAILED tests/unit/transport/test_stream_policy.py::test_a_subclass_of_stream_target_is_refused_even_when_everything_else_is_right
+    FAILED tests/contract/stream/test_ws_transport.py::test_a_target_subclass_that_overrides_the_url_never_reaches_any_server
+## P01 HttpMethod gains POST: CAUGHT | pytest exit 1 (5 failed, 2869 passed in 58.03s), lint exit 0, ruff findings 0, 60s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+    FAILED tests/unit/transport/test_surface.py::test_there_is_no_method_but_get
+    FAILED tests/unit/transport/test_surface.py::test_no_state_changing_method_endpoint_or_retry_is_named[model.py]
+    FAILED tests/unit/binance_read/test_scope_law.py::test_the_transport_can_only_send_get
+## P02 POST literal in marketdata: CAUGHT | pytest exit 1 (2 failed, 1390 passed in 42.19s), lint exit 0, ruff findings 0, 44s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+## P03 lower-case post literal in marketdata: SURVIVED | pytest exit 0 (1392 passed in 43.37s), lint exit 0, ruff findings 0, 46s
+## P04 httpx2 client.post in the httpx2 transport: CAUGHT | pytest exit 1 (3 failed, 2871 passed in 42.80s), lint exit 0, ruff findings 0, 45s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+    FAILED tests/unit/transport/test_surface.py::test_no_state_changing_method_endpoint_or_retry_is_named[httpx2_transport.py]
+## P05 lower-case verb variable handed to request() in the stdlib transport: SURVIVED | pytest exit 0 (2874 passed in 54.44s), lint exit 0, ruff findings 0, 56s
+## P06 a post method on the MarketRest port (L0) and its Binance implementation: CAUGHT | pytest exit 1 (2 failed, 2872 passed in 43.09s), lint exit 0, ruff findings 0, 45s
+    FAILED tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name
+    FAILED tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
+## K01 ws_transport sends an X-MBX-APIKEY header on the upgrade: SURVIVED | pytest exit 0 (1583 passed in 68.90s (0:01:08)), lint exit 0, ruff findings 0, 71s
+## K02 StreamSettings gains api_key and ws_transport sends it: CAUGHT | pytest exit 1 (1 failed, 1581 passed in 67.74s (0:01:07)), lint exit 0, ruff findings 0, 70s
+    FAILED tests/unit/transport/test_stream_policy.py::test_the_settings_have_no_field_for_a_path_query_header_proxy_or_sub_protocol
+## K03 BinanceMarketClient takes an api_key parameter: SURVIVED | pytest exit 0 (2874 passed in 43.62s), lint exit 0, ruff findings 0, 46s
+## K04 MarketSettings (hub) gains an api_key field: CAUGHT | pytest exit 1 (2 failed, 1445 passed in 28.74s), lint exit 0, ruff findings 0, 31s
+    FAILED tests/unit/marketdata/test_settings.py::test_every_row_of_the_key_table_is_a_registered_hub_key
+    FAILED tests/unit/marketdata/test_settings.py::test_the_class_holds_no_default_of_its_own
+## K05 the market group takes an --api-key option (market_args): CAUGHT | pytest exit 0 (1584 passed in 34.33s), lint exit 0, ruff findings 1, 36s
+    RUFF: src\trader\admin\ctl\market_args.py:285:101: line-too-long: Line too long (105 > 100)
+## K06 the market composition root reads a key from the environment: CAUGHT | pytest exit 1 (2 failed, 1388 passed in 39.66s), lint exit 0, ruff findings 0, 42s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/unit/ctl/test_market_scope.py::test_a_market_module_reads_no_environment_prints_nothing_and_asks_nothing[market_real_wiring]
+## K07 the market composition root builds the Vault: CAUGHT | pytest exit 1 (2 failed, 1405 passed in 58.81s), lint exit 0, ruff findings 1, 61s
+    FAILED tests/unit/ctl/test_market_scope.py::test_a_market_module_never_names_the_vault_a_key_or_the_exchange_commands[market_real_wiring]
+    FAILED tests/unit/ctl/test_market_scope.py::test_the_composition_root_takes_only_hosts_and_helpers_from_the_exchange_wiring
+    RUFF: src\trader\admin\ctl\market_real_wiring.py:36:1: unsorted-imports: [*] Import block is un-sorted or un-formatted
+## K08 marketcheck takes an api_key parameter: SURVIVED | pytest exit 0 (1392 passed in 31.20s), lint exit 0, ruff findings 0, 33s
+## K09 the market REST path sends an apiKey query parameter: CAUGHT | pytest exit 1 (12 failed, 2888 passed in 52.29s), lint exit 0, ruff findings 0, 54s
+    FAILED tests/unit/binance_market/test_market_client.py::test_server_time_is_the_server_time_of_the_answer_for_weight_one
+    FAILED tests/unit/binance_market/test_market_client.py::test_the_listing_of_each_host_is_read_from_its_own_host_for_weight_one[USD_M-https://futures.example.invalid-/fapi/v1/exchangeInfo-exchange_info_fapi.json-35]
+    FAILED tests/unit/binance_market/test_market_client.py::test_the_listing_of_each_host_is_read_from_its_own_host_for_weight_one[COIN_M-https://coinm.example.invalid-/dapi/v1/exchangeInfo-exchange_info_dapi.json-30]
+    FAILED tests/unit/binance_market/test_market_client.py::test_a_depth_snapshot_is_asked_with_the_symbol_and_the_limit_and_remembers_the_limit[USD_M-https://futures.example.invalid-/fapi/v1/depth-depth_btcusdt_l100.json-BTCUSDT-100-5]
+    FAILED tests/unit/binance_market/test_market_client.py::test_a_depth_snapshot_is_asked_with_the_symbol_and_the_limit_and_remembers_the_limit[COIN_M-https://coinm.example.invalid-/dapi/v1/depth-depth_btcusd_perp_l5.json-BTCUSD_PERP-5-2]
+    FAILED tests/unit/binance_market/test_market_client.py::test_the_dapi_klines_are_asked_with_symbol_and_never_with_pair
+    FAILED tests/unit/binance_market/test_market_client.py::test_the_book_tickers_of_a_host_cost_five_and_carry_no_parameter[USD_M-https://futures.example.invalid-/fapi/v1/ticker/bookTicker-book_tickers_fapi.json-15]
+    FAILED tests/unit/binance_market/test_market_client.py::test_the_book_tickers_of_a_host_cost_five_and_carry_no_parameter[COIN_M-https://coinm.example.invalid-/dapi/v1/ticker/bookTicker-book_tickers_dapi.json-35]
+    FAILED tests/unit/binance_market/test_market_client.py::test_the_mark_prices_of_a_host_cost_ten_on_both_hosts[USD_M-https://futures.example.invalid-/fapi/v1/premiumIndex-premium_index_fapi.json-12]
+    FAILED tests/unit/binance_market/test_market_client.py::test_the_mark_prices_of_a_host_cost_ten_on_both_hosts[COIN_M-https://coinm.example.invalid-/dapi/v1/premiumIndex-premium_index_dapi.json-30]
+    FAILED tests/unit/binance_market/test_market_client.py::test_the_trading_schedule_costs_five_and_is_read_from_fapi
+    FAILED tests/unit/binance_market/test_market_client_loopback.py::test_the_klines_of_dapi_are_asked_with_symbol_interval_limit_and_end_time_only
+## O01 place_order in marketdata: CAUGHT | pytest exit 1 (1 failed, 1391 passed in 32.93s), lint exit 0, ruff findings 0, 35s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+## O02 place_order in marketcheck: CAUGHT | pytest exit 1 (1 failed, 1391 passed in 29.21s), lint exit 0, ruff findings 0, 31s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+## O03 place_order in the binance package (async method): CAUGHT | pytest exit 1 (2 failed, 1391 passed in 29.65s), lint exit 0, ruff findings 0, 31s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name
+## O04 place_order appended to an existing ctl market module: CAUGHT | pytest exit 1 (1 failed, 1389 passed in 35.28s), lint exit 0, ruff findings 0, 37s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+## O05 place_order in trader_domain (L0): CAUGHT | pytest exit 1 (1 failed, 1389 passed in 50.71s), lint exit 0, ruff findings 0, 53s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+## O06 place_order bound by assignment in marketdata: SURVIVED | pytest exit 0 (1392 passed in 46.61s), lint exit 0, ruff findings 0, 48s
+## O07 place_order as a class attribute in the hub session: SURVIVED | pytest exit 0 (1390 passed in 33.29s), lint exit 0, ruff findings 0, 35s
+## O08 place_order in a test-only helper of src? (marketdata method on the hub): CAUGHT | pytest exit 1 (1 failed, 1389 passed in 41.96s), lint exit 0, ruff findings 0, 44s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+DONE

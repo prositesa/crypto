@@ -1,0 +1,43 @@
+{
+ "label": "L3-M2-inheritable",
+ "head": "unknown",
+ "started_utc": "2026-10-15T08:08:15.573553+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79112,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.5,
+   "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}",
+   "files": 657,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 92
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_writer_lock.py::test_a_program_started_by_the_holder_inherits_nothing_of_the_lock",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

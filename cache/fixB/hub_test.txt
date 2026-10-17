@@ -1,0 +1,27 @@
+def test_the_streams_of_a_resubscribed_symbol_stay_off_for_five_seconds() -> None:
+    """Review B-15 (T13-75, T13-90): the UNSUBSCRIBE is sent at once, the SUBSCRIBE five seconds
+    later; a pause of half a second, or none, is not a pause."""
+    assert RESUBSCRIBE_PAUSE_NS == 5 * S
+    assert RESUBSCRIBE_MIN_INTERVAL_NS == 60 * S
+    rig = make_hub()
+
+    async def main() -> None:
+        await rig.hold(10)
+        peer = rig.peers(FSTREAM_PUBLIC)[0]
+        before = len(peer.controls)
+        assert rig.hub._resubscribe("ETHUSDT")
+
+        def depth_controls() -> list[ControlMethod]:
+            return [c.method for c in peer.controls[before:] if "ethusdt@depth@100ms" in c.params]
+
+        await rig.hold(4)  # four seconds: the symbol is still paused
+        assert rig.hub.diagnostics().paused == ("ETHUSDT",)
+        assert depth_controls() == [ControlMethod.UNSUBSCRIBE]
+        assert rig.hub.view.book("ETHUSDT", 5) is None
+        await rig.hold(2)  # six seconds: the pause is over and the streams are asked for again
+        assert rig.hub.diagnostics().paused == ()
+        assert depth_controls() == [ControlMethod.UNSUBSCRIBE, ControlMethod.SUBSCRIBE]
+
+    run(rig, main)
+
+

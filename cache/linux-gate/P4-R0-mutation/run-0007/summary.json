@@ -1,0 +1,81 @@
+{
+ "label": "P4-R0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+  "failed: tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+ ],
+ "started_utc": "2026-10-15T18:59:49.320050+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 68364,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.2,
+   "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}",
+   "files": 658,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 20.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 23
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "kind": "failed",
+      "fingerprint": "775a6e5ffaca26b95f17e2556f4565ca79bddca2ee3464fa30b0f58fd1f60e9a",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order'] == []",
+       "E",
+       "E         Left contains one more item: 'src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+      "kind": "failed",
+      "fingerprint": "e8fc703a344a38abb4319b9ba0b816ad9a76ebee433a8e6e5447d29b071678dd",
+      "lines": [
+       "E       AssertionError: assert [('src/trader/risk/__init__.py', 'SCOPE-TRADE', 'defines place_order')] == []",
+       "E",
+       "E         Left contains one more item: ('src/trader/risk/__init__.py', 'SCOPE-TRADE', 'defines place_order')",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     (",
+       "E         +         'src/trader/risk/__init__.py',",
+       "E         +         'SCOPE-TRADE',",
+       "E         +         'defines place_order',",
+       "E         +     ),",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

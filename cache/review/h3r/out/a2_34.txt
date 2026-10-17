@@ -1,0 +1,15 @@
+﻿[3a 1000 empty pings] text after pings: '{"after":"pings"}' in 4ms stall=0ms ended=False
+[3b 1000 pings of 125 bytes] text after pings: '{"after":"pings"}' in 4ms stall=0ms ended=False
+[3b' 20000 pings of 125 bytes] text after pings: '{"after":"pings"}' in 121ms stall=13ms ended=False
+[3c 1000 unsolicited pongs] '{"after":"pongs"}' stall=0ms
+[4a Close then TCP kept open, close_ms=500] receive -> no end in 40 s after 40.01s
+[4a Close then TCP kept open, close_ms=2000] receive -> no end in 40 s after 40.01s
+[4b close, data, close] ['{"a":1}', 'fault SERVER_CLOSE_CODE close=1000']
+[4c close 1005 on the wire] PROTOCOL_ERROR close=1002 detail='the server broke the WebSocket protocol'
+[4c close 999] PROTOCOL_ERROR close=1002 detail='the server broke the WebSocket protocol'
+[4c close 5000] PROTOCOL_ERROR close=1002 detail='the server broke the WebSocket protocol'
+[4c close 1-byte payload] PROTOCOL_ERROR close=1002 detail='the server broke the WebSocket protocol'
+[4c close invalid utf-8 reason] BAD_FRAME close=1007 detail='text frame is not valid UTF-8'
+[4c close control chars reason] SERVER_CLOSE_CODE close=4000 detail='the server closed the connection'
+[4d 30 rounds of 8 sessions closed by the server] tracked=8 (before 0) live=0 ninth=session-ceiling server_open=0
+done

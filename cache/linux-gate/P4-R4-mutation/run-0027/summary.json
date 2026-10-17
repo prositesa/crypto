@@ -1,0 +1,64 @@
+{
+ "label": "P4-R4-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_a_cum_that_jumps_at_a_floor_is_reported_with_the_value_it_should_have",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_a_table_whose_tiers_send_the_estimate_back_and_forth_is_a_calc_failure"
+ ],
+ "started_utc": "2026-10-15T23:08:12.447740+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 91572,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": "{\"files\": 688, \"directories\": 91, \"skipped\": 0}",
+   "files": 688,
+   "directories": 91,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 182
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_a_cum_that_jumps_at_a_floor_is_reported_with_the_value_it_should_have",
+      "kind": "failed",
+      "fingerprint": "e801bbebc0b9dd880d61455985367d42ee9b295e2e4bb8dd9b6daede61bb1203",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = CumContinuity(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, gaps=()).continuous"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_a_table_whose_tiers_send_the_estimate_back_and_forth_is_a_calc_failure",
+      "kind": "failed",
+      "fingerprint": "314fa1a23bf74fca3ade9a69a71ec7600d936c4ca8ed050211fae37c389bc3f1",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = CumContinuity(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, gaps=()).continuous",
+       "E        +    where CumContinuity(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, gaps=()) = cum_continuity_report(BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('90.5'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('0'), max_leverage=20), Bracket"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

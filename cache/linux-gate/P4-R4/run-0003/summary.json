@@ -1,0 +1,78 @@
+{
+ "label": "P4-R4",
+ "run": "run-0003",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-16T00:23:15.178185+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 182108,
+   "durations": {
+    "snapshot": 5.5,
+    "install": 2.5,
+    "ruff-check": 0.1,
+    "ruff-format": 0.0,
+    "mypy": 1.7,
+    "lint-imports": 0.4,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-16T00:23:14.579632+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 579860,
+   "durations": {
+    "snapshot": 4.9,
+    "install": 2.5,
+    "pytest-B": 834.7
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-16T00:23:37.334336+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 578644,
+   "durations": {
+    "snapshot": 6.1,
+    "install": 2.5,
+    "pytest-A": 828.0
+   }
+  }
+ },
+ "counts": {
+  "pytest-B": {
+   "collect": 3,
+   "error": 1,
+   "failed": 6,
+   "passed": 17881,
+   "skipped": 115
+  },
+  "pytest-A": {
+   "collect": 3,
+   "failed": 6,
+   "passed": 17881,
+   "skipped": 115
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest error in leg B: tests/contract/transport/test_session.py::test_a_late_answer_is_never_read_as_the_answer_to_the_next_request[httpx2]",
+  "new pytest failed in leg A: tests/unit/scaffold/test_layout.py::test_git_ignores_no_file_that_the_tree_holds_except_generated_ones",
+  "new pytest failed in leg B: tests/unit/scaffold/test_layout.py::test_git_ignores_no_file_that_the_tree_holds_except_generated_ones"
+ ],
+ "notes": [
+  "owner order not checked: 'P4-R4' is not a task label (L<n>)"
+ ]
+}

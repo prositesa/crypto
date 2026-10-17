@@ -1,0 +1,80 @@
+{
+ "label": "P4-R4-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[C4-WORKED-ethusd-perp-long-5x]",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C4-WORKED-ethusd-perp-long-5x]",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_the_inverse_loss_per_contract_is_the_linear_loss_per_unit_of_price_times_cs"
+ ],
+ "started_utc": "2026-10-15T23:05:12.667890+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90792,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": "{\"files\": 688, \"directories\": 91, \"skipped\": 0}",
+   "files": 688,
+   "directories": 91,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 181
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[C4-WORKED-ethusd-perp-long-5x]",
+      "kind": "failed",
+      "fingerprint": "b2a84f27a49b24ea09fbfb71a460d5ce9ab5aa7bef621b01358db22e86384950",
+      "lines": [
+       "E       AssertionError: assert Decimal('3941.18') == Decimal('3350.00')",
+       "E        +  where Decimal('3941.18') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('3941.18'), tier_index=0, iterations=1).price"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C4-WORKED-ethusd-perp-long-5x]",
+      "kind": "failed",
+      "fingerprint": "b79d70cc68fc8a829cd2b67a3b1908a3344b8f8ae79d6e1b9652a5651281cd9a",
+      "lines": [
+       "E       AssertionError: assert Fraction(197059, 50) == Fraction(3350, 1)",
+       "E        +  where Fraction(197059, 50) = Fraction(Decimal('3941.18'))",
+       "E        +    where Decimal('3941.18') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('3941.18'), tier_index=0, iterations=1).price",
+       "E        +  and   Fraction(3350, 1) = toward_entry(Fraction(3350, 1), Fraction(1, 100), 1)",
+       "E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_the_inverse_loss_per_contract_is_the_linear_loss_per_unit_of_price_times_cs",
+      "kind": "failed",
+      "fingerprint": "6bd616c3ee6978564549b86879e20f4d8b4aeccef70508935c3b182e79984bc8",
+      "lines": [
+       "E       AssertionError: assert Fraction(214103, 80000) == Fraction(214103, 800000)",
+       "E        +  where Fraction(214103, 80000) = Fraction(Decimal('2.67628750'))",
+       "E        +  and   Fraction(214103, 800000) = ceil_to(((Fraction(10, 1) * Fraction(214103, 2000)) / 4000), Fraction(1, 100000000))",
+       "E        +    where Fraction(10, 1) = Fraction(10)",
+       "E        +    and   Fraction(214103, 2000) = Fraction(Decimal('107.0515'))",
+       "E        +    and   Fraction(1, 100000000) = Fraction(Decimal('1E-8'))"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

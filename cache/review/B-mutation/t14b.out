@@ -1,0 +1,23 @@
+T14-78 SURVIVED    14.2s L57    
+T14-79 KILLED      11.1s L60    FAILED tests/unit/marketdata/test_candle_keeper.py::test_a_banned_ip_without_a_wait_holds_the_keeper_back_two_minutes
+T14-80 KILLED      12.5s L63    FAILED tests/unit/marketdata/test_candle_keeper.py::test_a_bootstrap_that_failed_is_tried_again_later_with_a_longer_wait_each_time
+T14-81 KILLED      12.4s L67    FAILED tests/unit/marketdata/test_candle_keeper.py::test_a_bootstrap_that_failed_is_tried_again_later_with_a_longer_wait_each_time
+T14-82 KILLED      12.5s L70    FAILED tests/unit/marketdata/test_candle_keeper.py::test_a_bootstrap_that_failed_is_tried_again_later_with_a_longer_wait_each_time
+T14-83 SURVIVED    14.1s L178   
+T14-84 SURVIVED    13.9s L255   
+T14-85 KILLED      12.7s L308   FAILED tests/unit/marketdata/test_candle_keeper.py::test_a_429_in_the_bootstrap_holds_the_keeper_back_for_what_the_exchange_said
+T14-86 SURVIVED    13.8s L249   
+T14-87 KILLED      10.9s L199   FAILED tests/unit/marketdata/test_candle_keeper.py::test_at_most_two_small_reads_are_on_their_way_at_the_same_time
+T14-88 KILLED      12.3s L321   FAILED tests/unit/marketdata/test_candle_keeper.py::test_a_bootstrap_that_failed_is_tried_again_later_with_a_longer_wait_each_time
+T14-89 KILLED       1.7s L85    FAILED tests/unit/domain/test_candles.py::test_a_klines_request_is_charged_by_the_doc_table[100-2]
+T14-90 KILLED       1.6s L85    FAILED tests/unit/domain/test_candles.py::test_a_klines_request_is_charged_by_the_doc_table[500-5]
+T14-91 KILLED       1.7s L67    FAILED tests/unit/domain/test_candles.py::test_the_last_row_of_the_captured_page_is_the_forming_bar
+T14-92 KILLED       1.8s L928   FAILED tests/unit/domain/test_candles.py::test_thirty_days_of_fifteen_minute_bars_are_six_pages_and_twelve_weight
+T14-93 KILLED       1.2s L271   FAILED tests/unit/domain/test_candles.py::test_a_bar_is_closed_when_its_close_time_is_not_after_now_minus_the_uncertainty
+T14-94 KILLED       2.0s L524   FAILED tests/unit/domain/test_candles.py::test_the_next_older_page_ends_one_millisecond_before_the_oldest_bar
+T14-95 SURVIVED     1.8s L1081  
+T14-96 KILLED       2.2s L1080  FAILED tests/unit/domain/test_candles.py::test_the_first_page_of_a_series_ends_with_the_newest_closed_bar
+T14-97 KILLED       2.1s L502   FAILED tests/unit/domain/test_candles.py::test_a_short_answer_is_the_complete_history
+T14-98 KILLED       2.1s L512   FAILED tests/unit/domain/test_candles.py::test_a_full_page_is_not_the_end_of_the_history_even_with_the_forming_bar_dropped
+T14-99 KILLED       1.3s L285   FAILED tests/unit/domain/test_candles.py::test_the_newest_closed_bar_follows_the_closed_test
+T14-100 KILLED       1.2s L253   FAILED tests/unit/domain/test_candles.py::test_a_bucket_opens_on_the_utc_epoch_grid[1m-1791619259999-1791619200000]

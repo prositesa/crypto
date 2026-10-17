@@ -1,0 +1,57 @@
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 87%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+........F...............                                                 [100%]
+================================== FAILURES ===================================
+E   AssertionError: zz_plant imports trader.adapters.base.transport
+    assert not True
+     +  where True = <built-in method startswith of str object at 0x000001BC832C4490>(('trader.adapters', 'trader.admin', 'trader.config', 'trader.store', 'trader.vault', 'websockets', ...))
+     +    where <built-in method startswith of str object at 0x000001BC832C4490> = 'trader.adapters.base.transport'.startswith
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\marketcheck\test_static_rules.py:114: AssertionError: zz_plant imports trader.adapters.base.transport
+=========================== short test summary info ===========================
+FAILED tests/unit/marketcheck/test_static_rules.py::test_a_module_never_imports_the_adapters_the_ctl_the_registry_a_key_or_a_socket[zz_plant]
+1 failed, 1391 passed in 78.66s (0:01:18)
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 233 files, 1338 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

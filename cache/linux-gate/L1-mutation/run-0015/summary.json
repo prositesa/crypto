@@ -1,0 +1,47 @@
+{
+ "label": "L1-mutation",
+ "head": "f3d76a2109983317de69818dc778b354ef5ddebb",
+ "started_utc": "2026-10-15T06:08:44.304192+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67436,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}",
+   "files": 656,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 235
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_linux_gate.py::test_the_recorder_classifies_every_phase",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/scaffold/test_linux_gate.py::test_the_plugin_reports_a_real_nested_session",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

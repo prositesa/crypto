@@ -1,0 +1,106 @@
+baseline: PASS ........................................................................ [ 94%] | ...................................                                      [100%] | 611 passed in 18.16s
+[0] killed (8s): client: no refund on CONNECT fault
+[1] killed (5s): client: refund on every fault
+[2] killed (11s): client: headers not recorded
+[3] killed (16s): client: 418 does not ban the other host
+[4] killed (9s): client: message not given to the classifier
+[5] killed (9s): client: clock refusal ignored
+[6] killed (15s): client: 403 not a back-off
+[7] killed (16s): client: retry-after ignored
+[8] killed (3s): client: unsigned endpoints get signed too
+[9] killed (3s): client: signed endpoints not signed
+[10] SURVIVED (18s): client: exchange info cap is the ordinary one
+[11] killed (9s): client: time cap is the ordinary one
+[12] killed (3s): client: budget not charged by weight
+[13] killed (3s): client: symbol never counts for weight
+[14] SURVIVED (16s): client: bad JSON on 200 returned as data
+[15] SURVIVED (16s): client: error code needs a msg
+[16] killed (3s): client: spot origin used for futures
+[17] killed (3s): client: missing spot origin not refused
+[18] SURVIVED (18s): client: retry-after accepts text
+[19] killed (3s): adapter: open_orders skips the algo store
+[20] killed (3s): adapter: open_orders skips the normal store
+[21] killed (3s): adapter: parse failure is REJECTED
+[22] killed (9s): adapter: clock refusal does not invalidate
+[23] killed (3s): adapter: permission read always offered
+[24] killed (7s): adapter: as_of is always host time
+[25] killed (3s): adapter: live weight limit not adopted
+[26] killed (5s): adapter: connect not idempotent
+[27] SURVIVED (16s): adapter: connect ignores an unusable estimate
+[28] killed (2s): adapter: symbol validation removed
+[29] SKIPPED (pattern occurs 0x): adapter: symbol sent upper-cased unchecked
+[30] SURVIVED (18s): adapter: round never aborted by a rate limit
+[31] killed (5s): adapter: failed round returns an empty estimate
+[32] killed (16s): adapter: closed adapter still reads
+[33] killed (3s): adapter: keys ignored (public adapter signs)
+[34] killed (6s): adapter: info lag always None
+[35] killed (3s): adapter: spot budget gets the futures pool
+[36] killed (3s): adapter: diagnostics not stored
+[37] killed (12s): account: balance wallet key swapped
+[38] killed (15s): account: duplicate asset allowed
+[39] killed (15s): account: duplicate position allowed
+[40] killed (16s): account: assets optional
+[41] killed (16s): account: INF notional becomes a number path
+[42] killed (16s): account: liquidation price defaults to zero
+[43] killed (17s): account: can_withdraw defaults to false
+[44] killed (14s): account: restrictions flag read as truthy
+[45] killed (16s): account: missing transfer flag defaults false
+[46] killed (15s): account: symbol config duplicate allowed
+[47] killed (15s): account: margin type uppercased
+[48] killed (15s): account: commission maker/taker swapped
+[49] killed (17s): orders: closePosition quantity default removed
+[50] killed (17s): orders: quantity always defaults to zero
+[51] killed (17s): orders: trailing trigger default removed
+[52] killed (14s): orders: trigger price always defaults
+[53] killed (14s): orders: actual id 0 means triggered
+[54] killed (16s): orders: duplicate order id allowed
+[55] killed (15s): orders: duplicate algo id allowed
+[56] killed (16s): orders: algo status read from the wrong key
+[57] killed (16s): orders: reduceOnly defaults to false
+[58] killed (16s): orders: order side defaults to buy
+[59] killed (15s): orders: executed quantity ignored
+[60] killed (10s): orders: symbol scope dropped
+[61] killed (15s): market: trading symbol failure skipped
+[62] killed (3s): market: any failure fails the read
+[63] killed (15s): market: none parsed accepted
+[64] killed (10s): market: min notional from the wrong filter
+[65] killed (12s): market: tick size from the precision
+[66] killed (16s): market: duplicate filter allowed
+[67] killed (15s): market: server time accepts bool
+[68] killed (5s): market: server time accepts zero
+[69] killed (15s): parsing: floats instead of Decimal
+[70] killed (14s): parsing: NaN accepted
+[71] killed (16s): parsing: flag accepts 1
+[72] killed (15s): parsing: strict flag accepts text
+[73] killed (4s): parsing: unknown enum not recorded
+[74] SURVIVED (17s): parsing: failure text keeps the value
+[75] killed (16s): parsing: zero goodTillDate kept
+[76] killed (3s): budget: cap uses >=
+[77] killed (2s): budget: cap ignores the fraction
+[78] killed (3s): budget: protect is capped too
+[79] killed (3s): budget: ban lets protect through
+[80] killed (3s): budget: used takes the smaller
+[81] killed (3s): budget: window boundary off by one
+[82] killed (3s): budget: refund removes everything
+[83] killed (3s): budget: ban shortened by a later one
+[84] killed (3s): budget: throttle shortened by a later one
+[85] killed (3s): budget: retry-after not bounded below
+[86] killed (4s): budget: retry-after not bounded above
+[87] killed (3s): budget: 429 default is the ban default
+[88] killed (3s): budget: observation never expires
+[89] SKIPPED (pattern occurs 0x): budget: late answer replaces newer
+[90] killed (3s): budget: unknown pool still capped
+[91] killed (12s): endpoints: positionSide/dual weight 1
+[92] killed (3s): endpoints: openOrders all-symbol weight 1
+[93] killed (13s): endpoints: account weight 1
+[94] killed (3s): endpoints: time signed
+[95] killed (11s): endpoints: balance unsigned
+[96] killed (3s): endpoints: restrictions on the futures host
+[97] killed (5s): endpoints: v2 account path
+[98] killed (3s): endpoints: algo path typo
+[99] killed (3s): settings: recv window unbounded
+[100] killed (3s): settings: transport cap ignores exchange info
+[101] killed (3s): settings: spot origin not allowed
+[102] killed (3s): settings: total below waits accepted
+[103] killed (3s): settings: loopback flag ignored
+SURVIVORS: ['10 client: exchange info cap is the ordinary one', '14 client: bad JSON on 200 returned as data', '15 client: error code needs a msg', '18 client: retry-after accepts text', '27 adapter: connect ignores an unusable estimate', '29 SKIPPED adapter: symbol sent upper-cased unchecked', '30 adapter: round never aborted by a rate limit', '74 parsing: failure text keeps the value', '89 SKIPPED budget: late answer replaces newer']

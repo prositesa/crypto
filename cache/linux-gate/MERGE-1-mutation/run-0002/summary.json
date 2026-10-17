@@ -1,0 +1,80 @@
+{
+ "label": "MERGE-1-mutation",
+ "head": "7422441c11b2599bbea8ef6689ced4bfb92582dc",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+  "failed: tests/unit/config/test_registry.py::test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only",
+  "failed: tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]",
+  "failed: tests/unit/config/test_loader_fail_closed.py::test_every_human_only_namespace_refuses_a_row_of_another_actor[system-promo.]"
+ ],
+ "started_utc": "2026-10-16T06:13:16.655084+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80592,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.3,
+   "tail": "{\"files\": 813, \"directories\": 104, \"skipped\": 0}",
+   "files": 813,
+   "directories": 104,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 7
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+      "kind": "failed",
+      "fingerprint": "cb867932448467d9a9882c695192c5d5721fc8031cdd56e94bd2900b5d2e5ce2",
+      "lines": [
+       "E       AssertionError: assert 'promo.' in {'risk.limits.'}"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only",
+      "kind": "failed",
+      "fingerprint": "c7f19db540d3eaed65d531c10bfcf3fd9b105c5e4fd071c3c839fc02297c50e1",
+      "lines": [
+       "E       AssertionError: assert False is True",
+       "E        +  where False = NamespaceRule(prefix='promo.', cls=<KeyClass.H: 'H'>, ai_reach=<AiReach.NEVER: 'NEVER'>, owner='LEARNING_RESEARCH', write_tool=None, write_roles=frozenset(), read_tools=frozenset(), note='user-owned promotion criteria: M\\xa738, M\\xa753; RULES-PRECEDENCE void rows 1 and 4', human_rows_only=False).human_rows_only"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_loader_fail_closed.py::test_every_human_only_namespace_refuses_a_row_of_another_actor[system-promo.]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

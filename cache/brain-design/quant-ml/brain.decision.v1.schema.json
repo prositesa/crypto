@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "brain.decision.v1",
+  "description": "FINAL_DECISION output for ONE symbol. Maps onto the Phase 4 TradeIntent (decimal strings, timeframe 15m/1h/4h, at most 3 take-profits, raw confidence in [0,1]). Ids, book, strategy version, risk_reward and expected_value_r are filled by core, never by the AI. Portable subset; '' means not applicable.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_id", "pack_hash", "symbol", "action", "no_trade_reason", "entry", "stop", "take_profits", "horizon", "probability_pct", "h1", "h4", "confidence_pct", "sizing", "leverage_request", "thesis", "bull_case", "bear_case", "rationale", "invalidation", "key_risks", "reasons_not_to_trade", "decisive_factors", "advisors", "self_critique", "stated_risk_reward", "stated_ev_r", "data_used"],
+  "properties": {
+    "schema_id": {"type": "string", "enum": ["brain.decision.v1"]},
+    "pack_hash": {"type": "string", "maxLength": 64},
+    "symbol": {"type": "string", "maxLength": 24},
+    "action": {"type": "string", "enum": ["ENTER_LONG", "ENTER_SHORT", "NO_TRADE"]},
+    "no_trade_reason": {"type": "string", "enum": ["NONE", "NO_EDGE", "RISK_OBJECTION", "DATA_QUALITY", "ADVISOR_CONFLICT", "BETTER_TO_WAIT", "SESSION", "OTHER"]},
+    "entry": {"type": "object", "additionalProperties": false, "required": ["order_kind", "price", "time_in_force", "ttl_min"], "properties": {
+      "order_kind": {"type": "string", "enum": ["MARKET", "LIMIT", "NONE"]},
+      "price": {"type": "string", "maxLength": 32},
+      "time_in_force": {"type": "string", "enum": ["GTC", "IOC", "FOK", "GTX", "NONE"]},
+      "ttl_min": {"type": "integer", "minimum": 0, "maximum": 240}}},
+    "stop": {"type": "object", "additionalProperties": false, "required": ["price", "working_type"], "properties": {
+      "price": {"type": "string", "maxLength": 32},
+      "working_type": {"type": "string", "enum": ["MARK_PRICE", "CONTRACT_PRICE", "NONE"]}}},
+    "take_profits": {"type": "array", "maxItems": 3, "items": {"type": "object", "additionalProperties": false, "required": ["price", "fraction_pct"], "properties": {
+      "price": {"type": "string", "maxLength": 32},
+      "fraction_pct": {"type": "integer", "minimum": 1, "maximum": 100}}}},
+    "horizon": {"type": "object", "additionalProperties": false, "required": ["timeframe", "max_hold_min"], "properties": {
+      "timeframe": {"type": "string", "enum": ["15m", "1h", "4h"]},
+      "max_hold_min": {"type": "integer", "minimum": 15, "maximum": 1440}}},
+    "probability_pct": {"type": "integer", "minimum": 1, "maximum": 99},
+    "h1": {"type": "object", "additionalProperties": false, "required": ["up_pct", "flat_pct", "down_pct"], "properties": {
+      "up_pct": {"type": "integer", "minimum": 1, "maximum": 98},
+      "flat_pct": {"type": "integer", "minimum": 1, "maximum": 98},
+      "down_pct": {"type": "integer", "minimum": 1, "maximum": 98}}},
+    "h4": {"type": "object", "additionalProperties": false, "required": ["up_pct", "flat_pct", "down_pct"], "properties": {
+      "up_pct": {"type": "integer", "minimum": 1, "maximum": 98},
+      "flat_pct": {"type": "integer", "minimum": 1, "maximum": 98},
+      "down_pct": {"type": "integer", "minimum": 1, "maximum": 98}}},
+    "confidence_pct": {"type": "integer", "minimum": 0, "maximum": 100},
+    "sizing": {"type": "object", "additionalProperties": false, "required": ["basis", "value"], "properties": {
+      "basis": {"type": "string", "enum": ["RISK_FRACTION", "NOTIONAL_FRACTION", "NONE"]},
+      "value": {"type": "string", "maxLength": 16}}},
+    "leverage_request": {"type": "integer", "minimum": 0, "maximum": 20},
+    "thesis": {"type": "string", "maxLength": 400},
+    "bull_case": {"type": "string", "maxLength": 300},
+    "bear_case": {"type": "string", "maxLength": 300},
+    "rationale": {"type": "string", "maxLength": 800},
+    "invalidation": {"type": "object", "additionalProperties": false, "required": ["price", "condition"], "properties": {
+      "price": {"type": "string", "maxLength": 32},
+      "condition": {"type": "string", "maxLength": 160}}},
+    "key_risks": {"type": "array", "maxItems": 6, "items": {"type": "string", "maxLength": 120}},
+    "reasons_not_to_trade": {"type": "array", "maxItems": 6, "items": {"type": "string", "maxLength": 120}},
+    "decisive_factors": {"type": "array", "maxItems": 5, "items": {"type": "object", "additionalProperties": false, "required": ["ref", "why"], "properties": {
+      "ref": {"type": "string", "maxLength": 40},
+      "why": {"type": "string", "maxLength": 160}}}},
+    "advisors": {"type": "object", "additionalProperties": false, "required": ["followed_bull", "followed_bear", "followed_risk", "deviation_reason"], "properties": {
+      "followed_bull": {"type": "boolean"},
+      "followed_bear": {"type": "boolean"},
+      "followed_risk": {"type": "boolean"},
+      "deviation_reason": {"type": "string", "maxLength": 200}}},
+    "self_critique": {"type": "object", "additionalProperties": false, "required": ["assumptions", "contradicting_evidence", "what_makes_it_wrong", "overconfident", "reacting_to_recent_losses", "revenge_trade", "better_than_nothing", "why"], "properties": {
+      "assumptions": {"type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "string", "maxLength": 120}},
+      "contradicting_evidence": {"type": "array", "maxItems": 4, "items": {"type": "string", "maxLength": 120}},
+      "what_makes_it_wrong": {"type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "string", "maxLength": 120}},
+      "overconfident": {"type": "boolean"},
+      "reacting_to_recent_losses": {"type": "boolean"},
+      "revenge_trade": {"type": "boolean"},
+      "better_than_nothing": {"type": "boolean"},
+      "why": {"type": "string", "maxLength": 200}}},
+    "stated_risk_reward": {"type": "string", "maxLength": 16},
+    "stated_ev_r": {"type": "string", "maxLength": 16},
+    "data_used": {"type": "array", "maxItems": 12, "items": {"type": "string", "maxLength": 40}}
+  }
+}

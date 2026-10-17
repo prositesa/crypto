@@ -1,0 +1,63 @@
+{
+ "label": "P4-R1-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule4-risk.limits.max_risk_per_trade_fraction4]"
+ ],
+ "started_utc": "2026-10-15T19:45:46.934524+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79284,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.9,
+   "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}",
+   "files": 660,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 644
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule4-risk.limits.max_risk_per_trade_fraction4]",
+      "kind": "failed",
+      "fingerprint": "990c0e3a1cdbecb7a3901cfbb7acb665d18f22f39a7051e4ca112ff8d2e8d11f",
+      "lines": [
+       "E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_risk_per_trade_fraction')]",
+       "E",
+       "E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_risk_per_trade_fraction')",
+       "E",
+       "E         Full diff:",
+       "E         + []",
+       "E         - [",
+       "E         -     (",
+       "E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,",
+       "E         -         'risk.limits.max_risk_per_trade_fraction',",
+       "E         -     ),",
+       "E         - ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

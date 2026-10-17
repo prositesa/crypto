@@ -1,0 +1,14 @@
+start 2026-10-09T15:07:16Z
+ui-shell: install_exit=0 (32 s) pip_check_exit=0 wheel_lines=9 non_wheel_lines=0
+ui-shell: installed=10 pinned=9 extra={'pip': '26.1.2'} missing={} version_diff={}
+ui-shell: import check exit=0
+ui-shell: installed size MB: 671
+annotated-doc==0.0.5 117bac03a25e -> 017bac03a25e
+negative test tampered lock: exit=1  ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine the package contents carefully; someone may have tampered with them.
+control genuine lock: exit=0  Would install annotated-doc-0.0.5
+pytest clean-dev start 2026-10-09T15:08:55Z
+pytest in clean dev venv exit=0  2463 passed, 1 skipped in 144.83s (0:02:24)
+venv-private: installed=61 pinned=59 extra={'pip': '26.1.2', 'trader-desktop': '0.0.0.dev0'} missing={} version_diff={}
+pytest private start 2026-10-09T15:11:22Z
+pytest in private-runtime venv exit=0  2463 passed, 1 skipped in 138.74s (0:02:18)
+ALL EXTRA DONE 2026-10-09T15:13:43Z

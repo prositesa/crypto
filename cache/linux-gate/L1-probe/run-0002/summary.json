@@ -1,0 +1,35 @@
+{
+ "label": "L1-probe",
+ "head": "f3d76a2109983317de69818dc778b354ef5ddebb",
+ "started_utc": "2026-10-15T05:33:15.805004+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67216,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": "{\"files\": 655, \"directories\": 86, \"skipped\": 0}",
+   "files": 655,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 3,
+   "seconds": 1.5,
+   "tail": "",
+   "report": {
+    "exit_status": 3,
+    "outcomes": {},
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

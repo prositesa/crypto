@@ -1,0 +1,63 @@
+   broken images: trader-vps-broken:0.1.1-router trader-vps-broken:0.1.2-router trader-vps-broken:0.1.1-m777 trader-vps-broken:0.1.2-m777 trader-vps-broken:0.1.1-m775 trader-vps-broken:0.1.2-m775 trader-vps-broken:0.1.1-all trader-vps-broken:0.1.2-all trader-vps-broken:0.1.2-o777 trader-vps-broken:0.1.2-akother
+   trader-vps-broken:0.1.1-router: / 0:0 755;/etc 0:0 755;/etc/ssh 65534:65534 755;/etc/ssh/authorized_keys 0:0 755;/run/sshd 0:0 755;
+   trader-vps-broken:0.1.2-router: / 0:0 755;/etc 0:0 755;/etc/ssh 65534:65534 755;/etc/ssh/authorized_keys 0:0 755;/run/sshd 0:0 755;
+   trader-vps-broken:0.1.1-m777: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 777;/etc/ssh/authorized_keys 0:0 755;/run/sshd 0:0 755;
+   trader-vps-broken:0.1.2-m777: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 777;/etc/ssh/authorized_keys 0:0 755;/run/sshd 0:0 755;
+   trader-vps-broken:0.1.1-m775: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 775;/etc/ssh/authorized_keys 0:0 755;/run/sshd 0:0 755;
+   trader-vps-broken:0.1.2-m775: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 775;/etc/ssh/authorized_keys 0:0 755;/run/sshd 0:0 755;
+   trader-vps-broken:0.1.1-all: / 0:0 755;/etc 1000:1000 775;/etc/ssh 65534:65534 2777;/etc/ssh/authorized_keys 1000:0 757;/run/sshd 0:0 1777;
+   trader-vps-broken:0.1.2-all: / 0:0 755;/etc 1000:1000 775;/etc/ssh 65534:65534 2777;/etc/ssh/authorized_keys 1000:0 757;/run/sshd 0:0 1777;
+   trader-vps-broken:0.1.2-o777: / 0:0 755;/etc 0:0 755;/etc/ssh 65534:65534 777;/etc/ssh/authorized_keys 0:0 755;/run/sshd 0:0 755;
+   trader-vps-broken:0.1.2-akother: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 65534:65534 755;/run/sshd 0:0 755;
+S00 PASS plain 0.1.2: no repair of the key path logged, the StrictModes check line is
+   0.1.1 router: / 0:0 755;/etc 0:0 755;/etc/ssh 65534:65534 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/run/sshd 0:0 755;
+S01a PASS 0.1.1, router (chown 65534:65534 /etc/ssh): the key is refused (trader@127.0.0.1: Permission denied (publickey). )
+S01b PASS 0.1.1, router: sshd says what the router said (Authentication refused: bad ownership or modes for directory /etc/ssh)
+   0.1.2 router repairs: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755);/home/trader: owner and mode set to 1000:1000 700 (were 0:0 755);/data: owner and mode set to 1000:1000 750 (were 0:0 755);/etc/ssh: owner and mode set to 0:0 755 (were 65534:65534 755);
+   0.1.2 router after: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/run/sshd 0:0 755;
+S01c PASS 0.1.2, router: each repair logged with the old owner and mode
+S01d PASS 0.1.2, router: the key is accepted (trader)
+S01e PASS 0.1.2, router: the whole path is root's, 755/644, and sshd refused nothing
+S05 PASS every start: /etc (1000 775) and /etc/ssh (65534 777) broken again are repaired on the restart (/etc/ssh repair lines: 2) and the key works (trader)
+   0.1.1 m777: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 777;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/run/sshd 0:0 755;
+S02a PASS 0.1.1, m777 (chmod 777 /etc/ssh): the key is refused (trader@127.0.0.1: Permission denied (publickey). )
+S02b PASS 0.1.1, m777: sshd says what the router said (Authentication refused: bad ownership or modes for directory /etc/ssh)
+   0.1.2 m777 repairs: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755);/home/trader: owner and mode set to 1000:1000 700 (were 0:0 755);/data: owner and mode set to 1000:1000 750 (were 0:0 755);/etc/ssh: owner and mode set to 0:0 755 (were 0:0 777);
+   0.1.2 m777 after: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/run/sshd 0:0 755;
+S02c PASS 0.1.2, m777: each repair logged with the old owner and mode
+S02d PASS 0.1.2, m777: the key is accepted (trader)
+S02e PASS 0.1.2, m777: the whole path is root's, 755/644, and sshd refused nothing
+   0.1.1 m775: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 775;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/run/sshd 0:0 755;
+S03a PASS 0.1.1, m775 (chmod 775 /etc/ssh): the key is refused (trader@127.0.0.1: Permission denied (publickey). )
+S03b PASS 0.1.1, m775: sshd says what the router said (Authentication refused: bad ownership or modes for directory /etc/ssh)
+   0.1.2 m775 repairs: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755);/home/trader: owner and mode set to 1000:1000 700 (were 0:0 755);/data: owner and mode set to 1000:1000 750 (were 0:0 755);/etc/ssh: owner and mode set to 0:0 755 (were 0:0 775);
+   0.1.2 m775 after: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/run/sshd 0:0 755;
+S03c PASS 0.1.2, m775: each repair logged with the old owner and mode
+S03d PASS 0.1.2, m775: the key is accepted (trader)
+S03e PASS 0.1.2, m775: the whole path is root's, 755/644, and sshd refused nothing
+   0.1.1 all: / 0:0 755;/etc 1000:1000 775;/etc/ssh 65534:65534 2777;/etc/ssh/authorized_keys 1000:0 757;/etc/ssh/authorized_keys/trader 0:0 644;/run/sshd 0:0 755;
+S04a PASS 0.1.1, all (chown 1000:1000 /etc; chmod 775 /etc; chown 65534:65534 /etc/ssh; chmod 2777 /etc/ssh; chown 1000:0 /etc/ssh/authorized_keys; chmod 757 /etc/ssh/authorized_keys; chmod 1777 /run/sshd): the key is refused (trader@127.0.0.1: Permission denied (publickey). )
+S04b PASS 0.1.1, all: sshd says what the router said (Authentication refused: bad ownership or modes for directory /etc/ssh/authorized_keys)
+   0.1.2 all repairs: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755);/home/trader: owner and mode set to 1000:1000 700 (were 0:0 755);/data: owner and mode set to 1000:1000 750 (were 0:0 755);/etc: owner and mode set to 0:0 755 (were 1000:1000 775);/etc/ssh: owner and mode set to 0:0 755 (were 65534:65534 2777);/etc/ssh/authorized_keys: owner and mode set to 0:0 755 (were 1000:0 757);/run/sshd: owner and mode set to 0:0 755 (were 0:0 1777);
+   0.1.2 all after: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/run/sshd 0:0 755;
+S04c PASS 0.1.2, all: each repair logged with the old owner and mode
+S04d PASS 0.1.2, all: the key is accepted (trader)
+S04e PASS 0.1.2, all: the whole path is root's, 755/644, and sshd refused nothing
+S06a PASS 0.1.1, / at 0:0 777: the key is refused (trader@127.0.0.1: Permission denied (publickey). ; Authentication refused: bad ownership or modes for directory /)
+S06b PASS 0.1.2, / at 0:0 777: the repair is logged, / is 0:0 755 (0:0 755), the key is accepted (trader; PID 1 trader-vps-entr)
+   prepared volumes: SHA256:p+i0W+XidCen1Or50sTDJRM448wUzYPfLaOspSG3lRU /k 1000:1000 777;/k/ssh_host_ed25519_key 1000:1000 644;/k/ssh_host_ed25519_key.pub 1000:1000 666;/h 1000:1000 750;/d 0:0 777;
+   0.1.2 volume repairs: /etc/ssh/keys: owner and mode set to 0:0 700 (were 1000:1000 777);/home/trader: owner and mode set to 1000:1000 700 (were 1000:1000 750);/data: owner and mode set to 1000:1000 750 (were 0:0 777);/etc/ssh/keys/ssh_host_ed25519_key: owner and mode set to 0:0 600 (were 1000:1000 644);
+S10 PASS odd volumes: each repair logged (keys dir, host key, home 750->700, data)
+S11 PASS odd volumes: afterwards keys 0:0 700, host key 0:0 600, its .pub 0:0 644, home 1000:1000 700, data 1000:1000 750 (/etc/ssh/keys 0:0 700;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home/trader 1000:1000 700;/data 1000:1000 750;)
+S12 PASS odd volumes: the existing host key is kept, not replaced (SHA256:p+i0W+XidCen1Or50sTDJRM448wUzYPfLaOspSG3lRU = SHA256:p+i0W+XidCen1Or50sTDJRM448wUzYPfLaOspSG3lRU)
+S13 PASS odd volumes: the key is accepted (trader)
+   log: WARNING: the key path for sshd is not right: cannot give /etc/ssh to 0:0 (now 65534:65534 755): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container) WARNING: sshd's StrictModes would refuse the key because of: /etc/ssh (65534:65534 755). WARNING: trader cannot write /etc/ssh/authorized_keys/trader or any directory above it (checked as trader), so this start runs sshd with StrictModes=no. 
+S20 PASS unrepairable /etc/ssh (65534 755, no CHOWN/FOWNER): the failed repair is logged with its reason
+S21 PASS unrepairable but not writable by trader: StrictModes=no for this start, logged (/usr/bin/qemu-aarch64 /usr/sbin/sshd /usr/sbin/sshd -D -e -o StrictModes=no )
+S22 PASS and the key is accepted (trader)
+   log: WARNING: sshd's StrictModes will refuse the key because of: /etc/ssh (65534:65534 777); trader can write: /etc/ssh. WARNING: StrictModes stays on: NOBODY CAN LOG IN over SSH until those owners and modes are right. 
+S23 PASS unrepairable and writable by trader (65534 777): StrictModes stays on, logged, key refused (trader@127.0.0.1: Permission denied (publickey). )
+   log: WARNING: cannot write /etc/ssh/authorized_keys/trader as root:root 644: NOBODY CAN LOG IN over SSH.
+S24 PASS key directory not writable by root: warning 'cannot write ... NOBODY CAN LOG IN', sshd still listens, container runs (true)
+strict.sh: line 253: syntax error near unexpected token `done'
+strict.sh: line 253: `/null 2>&1; done'

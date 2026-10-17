@@ -1,0 +1,33 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+.....................................................................F.. [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+______ test_mypy_errors_are_compared_as_a_multiset_with_message_prefixes _______
+
+    def test_mypy_errors_are_compared_as_a_multiset_with_message_prefixes() -> None:
+        entry = MypyEntry("src/v.py", "unreachable", "Statement is", 2, "L7", "windows branch")
+        error = MypyError("src/v.py", 1, "unreachable", "Statement is unreachable")
+        observed = _green_observed()
+        observed.mypy_errors = [
+            error,
+            MypyError("src/v.py", 7, "unreachable", "Statement is unreachable"),
+        ]
+        assert compare(Ledger(mypy=(entry,)), observed, "L1")[0] == []
+        observed.mypy_errors = [error]
+>       assert compare(Ledger(mypy=(entry,)), observed, "L1")[0] == [
+            "mypy entry src/v.py [unreachable] 'Statement is': the ledger says 2, the run saw 1"
+        ]
+E       assert [] == ['mypy entry ...he run saw 1']
+E         
+E         Right contains one more item: "mypy entry src/v.py [unreachable] 'Statement is': the ledger says 2, the run saw 1"
+E         Use -v to get more diff
+
+tests/unit/scaffold/test_linux_gate.py:494: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate.py::test_mypy_errors_are_compared_as_a_multiset_with_message_prefixes
+1 failed, 236 passed in 1.09s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:08:34.466167+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67368, "steps": {"snapshot": {"exit": 0, "seconds": 3.7, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 236}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_mypy_errors_are_compared_as_a_multiset_with_message_prefixes", "kind": "failed"}], "skips": {}}}}}

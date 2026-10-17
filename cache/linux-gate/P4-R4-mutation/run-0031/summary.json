@@ -1,0 +1,53 @@
+{
+ "label": "P4-R4-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_the_initial_margin_of_an_inverse_position_is_in_the_coin"
+ ],
+ "started_utc": "2026-10-15T23:08:58.716954+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90616,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": "{\"files\": 688, \"directories\": 91, \"skipped\": 0}",
+   "files": 688,
+   "directories": 91,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 183
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_the_initial_margin_of_an_inverse_position_is_in_the_coin",
+      "kind": "failed",
+      "fingerprint": "0f64f3c38131af8048e3019d37a2a6fa1e743a698ab9dadc217af01c2b6ab8b1",
+      "lines": [
+       "E       AssertionError: assert Decimal('2766.66666666') == Decimal('2766.66666667')",
+       "E        +  where Decimal('2766.66666667') = Decimal('2766.66666667')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

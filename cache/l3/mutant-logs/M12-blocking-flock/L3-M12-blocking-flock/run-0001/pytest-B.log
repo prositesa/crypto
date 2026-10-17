@@ -1,0 +1,47 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/store/test_faults_inprocess.py::test_waiting_is_a_bounded_number_of_attempts_and_giving_up_is_a_held_refusal tests/unit/store/test_writer_lock.py::test_every_contention_error_counts_as_held -q -p no:cacheprovider
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_waiting_is_a_bounded_number_of_attempts_and_giving_up_is_a_held_refusal _
+
+db_path_in = PosixPath('/scratch/basetemp/test_waiting_is_a_bounded_numb0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x7be1d1b75550>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7be1d15a9ba0>
+
+    def test_waiting_is_a_bounded_number_of_attempts_and_giving_up_is_a_held_refusal(
+        db_path_in: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Waiting tries ``WRITER_LOCK_ATTEMPTS`` times with a pause on the injected waiter between
+        two tries; when the holder never goes away the lock is refused. Without waiting: one try."""
+        operations: list[int] = []
+    
+        def always_held(_fd: int, operation: int) -> None:
+            operations.append(operation)
+            raise OSError(errno.EWOULDBLOCK, "simulated: another description holds it")
+    
+        waiter = RecordingWaiter()
+        with monkeypatch.context() as patch:
+            patch.setattr(FLOCK, always_held)
+            with pytest.raises(WriterLockHeldError):
+                WriterLock(db_path_in, clock, waiter).acquire(wait_for_dead_holder=True)
+            tries_waiting, pauses_waiting = len(operations), len(waiter.waits)
+            with pytest.raises(WriterLockHeldError):
+                WriterLock(db_path_in, clock, waiter).acquire()
+        assert (tries_waiting, pauses_waiting) == (WRITER_LOCK_ATTEMPTS, WRITER_LOCK_ATTEMPTS - 1)
+        assert len(operations) == WRITER_LOCK_ATTEMPTS + 1
+        assert len(waiter.waits) == WRITER_LOCK_ATTEMPTS - 1
+>       assert set(operations) == {fcntl.LOCK_EX | fcntl.LOCK_NB}  # never a blocking flock
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert {2} == {6}
+E         
+E         Extra items in the left set:
+E         2
+E         Extra items in the right set:
+E         6
+E         Use -v to get more diff
+
+tests/unit/store/test_faults_inprocess.py:211: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_faults_inprocess.py::test_waiting_is_a_bounded_number_of_attempts_and_giving_up_is_a_held_refusal
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T08:14:18.747915+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 73988, "steps": {"snapshot": {"exit": 0, "seconds": 17.2, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_faults_inprocess.py::test_waiting_is_a_bounded_number_of_attempts_and_giving_up_is_a_held_refusal", "kind": "failed"}], "skips": {}}}}}

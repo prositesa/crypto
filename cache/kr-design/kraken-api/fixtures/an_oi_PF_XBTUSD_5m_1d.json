@@ -1,0 +1,62 @@
+{
+ "header": {
+  "source_url": "https://futures.kraken.com/api/charts/v1/analytics/PF_XBTUSD/open-interest?since=1792036264&interval=300",
+  "http_status": 200,
+  "captured_utc": "Fri, 16 Oct 2026 03:51:59 GMT",
+  "trimmed": true,
+  "note": "analytics: timestamp unit is SECONDS for open-interest/liquidation-volume/long-short-ratio but MILLISECONDS for funding; OI data is OHLC per bucket in contracts"
+ },
+ "body": {
+  "result": {
+   "timestamp": [
+    1792036500,
+    1792036800,
+    1792037100,
+    1792037400,
+    1792037700,
+    1792038000
+   ],
+   "data": [
+    [
+     "2271.1398",
+     "2271.6362",
+     "2268.7847",
+     "2268.7847"
+    ],
+    [
+     "2268.7847",
+     "2279.3929",
+     "2268.5317",
+     "2279.1974"
+    ],
+    [
+     "2279.1974",
+     "2279.9774",
+     "2279.1783",
+     "2279.9539"
+    ],
+    [
+     "2279.9539",
+     "2280.0118",
+     "2277.5602",
+     "2277.5648"
+    ],
+    [
+     "2277.5648",
+     "2280.4181",
+     "2276.7692",
+     "2278.1005"
+    ],
+    [
+     "2278.1005",
+     "2278.1005",
+     "2268.1301",
+     "2268.1301"
+    ]
+   ],
+   "more": false,
+   "_buckets": 288
+  },
+  "errors": []
+ }
+}

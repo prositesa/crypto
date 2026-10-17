@@ -1,0 +1,60 @@
+{
+ "label": "MERGE-1-mutation",
+ "head": "7422441c11b2599bbea8ef6689ced4bfb92582dc",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_no_float_in_a_money_field"
+ ],
+ "started_utc": "2026-10-16T06:14:00.139873+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82168,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.3,
+   "tail": "{\"files\": 813, \"directories\": 104, \"skipped\": 0}",
+   "files": 813,
+   "directories": 104,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 21
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "kind": "failed",
+      "fingerprint": "5832179a8b129a5b34fb00812a79c751be7cdd16830ed5778a7a4fb2686c2e28",
+      "lines": [
+       "E       AssertionError: assert ['src/trader_domain/brain_calibration.py:N [MON-1] losses: float'] == []",
+       "E",
+       "E         Left contains one more item: 'src/trader_domain/brain_calibration.py:N [MON-1] losses: float'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader_domain/brain_calibration.py:N [MON-1] losses: float',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

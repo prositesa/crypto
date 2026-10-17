@@ -1,0 +1,55 @@
+def test_the_waits_of_the_bootstrap_are_the_planned_numbers() -> None:
+    """Review B-17 (T14-52 to T14-57): the tests above derive their expectations from these."""
+    assert WINDOW_NS == 60 * S
+    assert REFUSAL_FLOOR_NS == 1 * S
+    assert REFUSAL_DEFAULT_NS == 5 * S
+    assert RETRY_INITIAL_NS == 2 * S
+    assert THROTTLE_DEFAULT_NS == 30 * S
+    assert BAN_DEFAULT_NS == 120 * S
+
+
+def test_a_429_without_a_wait_reports_thirty_seconds_and_a_418_two_minutes() -> None:
+    for fault, expected_ns in (
+        (MarketRestFault.THROTTLED, 30 * S),
+        (MarketRestFault.BANNED, 120 * S),
+    ):
+        boot = make_boot(concurrency=1)
+        boot.exchange.fail_at = {1: error(fault, None)}
+        tier = HistoryTier("one", (SYMBOL,), (HistoryFrame(Timeframe.H1, 1),))
+        report = boot.run(boot.plan(tier))
+        assert report.retry_after_ns == expected_ns
+
+
+def test_the_weight_of_a_whole_minute_is_paid_again_only_after_a_whole_minute() -> None:
+    """Review B-17 (T14-57): a window of six seconds would make the limit ten times too wide."""
+    pacer, driver, rig = pacer_world(100)
+    started = rig.clock.monotonic_ns()
+    stamps: list[int] = []
+
+    async def take() -> None:
+        await pacer.acquire(100)
+        stamps.append(rig.clock.monotonic_ns() - started)
+
+    async def main() -> None:
+        tasks = [asyncio.ensure_future(take()) for _ in range(2)]
+        await driver.seconds(59)
+        assert stamps == [0]
+        await driver.seconds(1)
+        assert stamps == [0, 60 * S]
+        await asyncio.gather(*tasks)
+
+    run_async(main())
+
+
+def test_a_refusal_waits_what_it_names_but_at_least_a_second_and_five_seconds_if_it_names_none() -> (
+    None
+):
+    """Review B-17 (T14-52, T14-53, T14-69): a refusal that names 1 ms must not become a spin."""
+    refused = MarketRestFault.BUDGET_REFUSED
+    assert _refusal_wait_ns(error(refused, 1_000_000)) == 1 * S  # a millisecond: the floor
+    assert _refusal_wait_ns(error(refused, 999_999_999)) == 1 * S
+    assert _refusal_wait_ns(error(refused, 3 * S)) == 3 * S
+    assert _refusal_wait_ns(error(refused, None)) == 5 * S
+    assert _refusal_wait_ns(error(refused, 0)) == 5 * S
+
+

@@ -1,0 +1,134 @@
+[
+ {
+  "id": "V02_pem_not_masked",
+  "file": "src/trader/admin/vault/scrub.py",
+  "old": "        if _PRIVATE_PEM.search(text):\n            return REDACTED\n",
+  "new": "",
+  "tests": [
+   "tests/unit/vault",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "X01_emitter_unmasked",
+  "file": "src/trader/admin/vault/scrub.py",
+  "old": "self._stream.write(self._masker.mask(text) + \"\n\")",
+  "new": "self._stream.write(text + \"\n\")",
+  "tests": [
+   "tests/unit/vault",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "X04_ping_zero_symbols_ok",
+  "file": "src/trader/sys/preflight/checks.py",
+  "old": "    if not info.symbols:\n        return _result(\n            CHECK_PING_INFO,",
+  "new": "    if False:\n        return _result(\n            CHECK_PING_INFO,",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "X09_connect_failure_continues",
+  "file": "src/trader/sys/preflight/gather.py",
+  "old": "        collector.halt(f\"the adapter could not connect ({failure.summary})\")",
+  "new": "        pass",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "X13_no_403_backoff",
+  "file": "src/trader/adapters/binance/client.py",
+  "old": "if outcome.outcome_class is OutcomeClass.RATE_LIMITED or response.status == HTTP_WAF_LIMIT:",
+  "new": "if outcome.outcome_class is OutcomeClass.RATE_LIMITED:",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "X14_connect_fault_indeterminate",
+  "file": "src/trader_domain/outcomes.py",
+  "old": "return ClassifiedOutcome(OutcomeClass.RETRYABLE_FAILURE, \"transport:connect\")",
+  "new": "return ClassifiedOutcome(OutcomeClass.INDETERMINATE, \"transport:connect\")",
+  "tests": [
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "X16_urlsafe_b64",
+  "file": "src/trader/adapters/base/transport/signing.py",
+  "old": "return base64.b64encode(self._signer.sign(payload)).decode(\"ascii\")",
+  "new": "return base64.urlsafe_b64encode(self._signer.sign(payload)).decode(\"ascii\")",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport",
+   "tests/unit/binance_read",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "X18_sync_on_connect_true",
+  "file": "src/trader/admin/ctl/real_wiring.py",
+  "old": "        sync_clock_on_connect=False,",
+  "new": "        sync_clock_on_connect=True,",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "X19_scrubber_without_masker",
+  "file": "src/trader/admin/ctl/real_wiring.py",
+  "old": "return PatternScrubber(secrets=registered, extra=(self._masker.mask,))",
+  "new": "return PatternScrubber(secrets=registered)",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "X20_exit_unverified_value",
+  "file": "src/trader/admin/ctl/exit_codes.py",
+  "old": "EXIT_UNVERIFIED: Final = 3",
+  "new": "EXIT_UNVERIFIED: Final = 1",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "X21_exit_not_run_value",
+  "file": "src/trader/admin/ctl/exit_codes.py",
+  "old": "EXIT_NOT_RUN: Final = 4",
+  "new": "EXIT_NOT_RUN: Final = 1",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "X22_exit_failed_value",
+  "file": "src/trader/admin/ctl/exit_codes.py",
+  "old": "EXIT_CHECK_FAILED: Final = 1",
+  "new": "EXIT_CHECK_FAILED: Final = 0",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "X23_clock_degraded_is_pass_exit",
+  "file": "src/trader/sys/preflight/checks.py",
+  "old": "    if offset.state is ClockOffsetState.DEGRADED:\n        return _result(\n            CHECK_CLOCK,\n            title,\n            CheckStatus.WARN,",
+  "new": "    if offset.state is ClockOffsetState.DEGRADED:\n        return _result(\n            CHECK_CLOCK,\n            title,\n            CheckStatus.FAIL,",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "X24_info_trading_zero_ok",
+  "file": "src/trader/sys/preflight/checks.py",
+  "old": "    trading = sum(1 for spec in info.symbols if spec.status is SymbolStatus.TRADING)\n    if not info.symbols:",
+  "new": "    trading = 0\n    if not info.symbols:",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ }
+]

@@ -1,0 +1,108 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py
+........................................................................ [ 28%]
+........................................................................ [ 56%]
+............F........................................................... [ 85%]
+.................................F...                                    [100%]
+=================================== FAILURES ===================================
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1] _
+
+case_id = 'OK4-ESTIMATE-okx-eth-short-5x-extra-1'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4778.49'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4779.32'), 0, 1)
+E         
+E         At index 1 diff: Decimal('4778.49') != Decimal('4779.32')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('4779.32'),
+E         ?                  ---
+E         +     Decimal('4778.49'),
+E         ?                 +++
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+____ test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price ____
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 274, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+  |     model=st.sampled_from(sorted(VENUE_ROWS)),
+  |                ^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2295, in wrapped_test
+  |     raise the_error_hypothesis_found
+  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 363, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+    |     assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)
+    | AssertionError: assert Fraction(1001, 10) == Fraction(1, 10)
+    |  +  where Fraction(1001, 10) = Fraction(Decimal('100.1'))
+    |  +    where Decimal('100.1') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('100.1'), tier_index=0, iterations=1).price
+    |  +  and   Fraction(1, 10) = toward_entry(Fraction(70, 9999), Fraction(1, 10), 1)
+    |  +    where Fraction(1, 10) = Fraction(Decimal('0.1'))
+    | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(
+    |     # The test always failed when commented parts were varied together.
+    |     model=<MarginModel.OKX_SWAP: 'OKX_SWAP'>,
+    |     side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value
+    |     units=1,
+    |     entry_ticks=1009,  # or any other generated value
+    |     leverage=113,
+    |     rate_bp=1,  # or any other generated value
+    |     fee_bp=0,  # or any other generated value
+    |     extra_cents=1,
+    |     deduction=0,  # or any other generated value
+    |     tick=Decimal('0.1'),  # or any other generated value
+    | )
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 358, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+    |     assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)
+    | AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('5.1')) == (<LiquidationStatus.NONE: 'NONE'>, None)
+    |   
+    |   At index 0 diff: <LiquidationStatus.PRICE: 'PRICE'> != <LiquidationStatus.NONE: 'NONE'>
+    |   
+    |   Full diff:
+    |     (
+    |   -     <LiquidationStatus.NONE: 'NONE'>,
+    |   ?                        ^^^    ^^^
+    |   +     <LiquidationStatus.PRICE: 'PRICE'>,
+    |   ?                        ^^^^    ^^^^
+    |   -     None,
+    |   +     Decimal('5.1'),
+    |     )
+    | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(
+    |     model=<MarginModel.OKX_SWAP: 'OKX_SWAP'>,
+    |     side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value
+    |     units=1,
+    |     entry_ticks=100,  # or any other generated value
+    |     leverage=2,
+    |     rate_bp=1,  # or any other generated value
+    |     fee_bp=0,  # or any other generated value
+    |     extra_cents=1,
+    |     deduction=0,  # or any other generated value
+    |     tick=Decimal('0.1'),  # or any other generated value
+    | )
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+2 failed, 251 passed in 35.87s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T23:58:29.196593+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 739964, "steps": {"snapshot": {"exit": 0, "seconds": 5.9, "tail": "{\"files\": 690, \"directories\": 91, \"skipped\": 0}", "files": 690, "directories": 91, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 38.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 251}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]", "kind": "failed", "fingerprint": "753843da793817fa5769b885f2894481c9357c9ae2f61d38a7fbb5246f6f9837", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4778.49'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4779.32'), 0, 1)", "E", "E         At index 1 diff: Decimal('4778.49') != Decimal('4779.32')", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('4779.32'),", "E         ?                  ---", "E         +     Decimal('4778.49'),", "E         ?                 +++", "E               0,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price", "kind": "failed", "fingerprint": "58ffde10f2dd352a790bc66e1b30c0998ef98a5477377763123a7e62cb6c1eca", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price", "  |     model=st.sampled_from(sorted(VENUE_ROWS)),", "  |                ^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/core.py\", line N, in wrapped_test", "  |     raise the_error_hypothesis_found", "  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price", "    |     assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)", "    | AssertionError: assert Fraction(1001, 10) == Fraction(1, 10)", "    |  +  where Fraction(1001, 10) = Fraction(Decimal('100.1'))", "    |  +    where Decimal('100.1') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('100.1'), tier_index=0, iterations=1).price", "    |  +  and   Fraction(1, 10) = toward_entry(Fraction(70, 9999), Fraction(1, 10), 1)", "    |  +    where Fraction(1, 10) = Fraction(Decimal('0.1'))", "    | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(", "    |     # The test always failed when commented parts were varied together.", "    |     model=<MarginModel.OKX_SWAP: 'OKX_SWAP'>,", "    |     side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value", "    |     units=1,", "    |     entry_ticks=1009,  # or any other generated value", "    |     leverage=113,", "    |     rate_bp=1,  # or any other generated value", "    |     fee_bp=0,  # or any other generated value", "    |     extra_cents=1,", "    |     deduction=0,  # or any other generated value", "    |     tick=Decimal('0.1'),  # or any other generated value", "    | )", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price", "    |     assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)", "    | AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('5.1')) == (<LiquidationStatus.NONE: 'NONE'>, None)", "    |", "    |   At index 0 diff: <LiquidationStatus.PRICE: 'PRICE'> != <LiquidationStatus.NONE: 'NONE'>", "    |", "    |   Full diff:", "    |     (", "    |   -     <LiquidationStatus.NONE: 'NONE'>,", "    |   ?                        ^^^    ^^^", "    |   +     <LiquidationStatus.PRICE: 'PRICE'>,", "    |   ?                        ^^^^    ^^^^", "    |   -     None,", "    |   +     Decimal('5.1'),", "    |     )", "    | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(", "    |     model=<MarginModel.OKX_SWAP: 'OKX_SWAP'>,", "    |     side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value", "    |     units=1,", "    |     entry_ticks=100,  # or any other generated value", "    |     leverage=2,", "    |     rate_bp=1,  # or any other generated value", "    |     fee_bp=0,  # or any other generated value", "    |     extra_cents=1,", "    |     deduction=0,  # or any other generated value", "    |     tick=Decimal('0.1'),  # or any other generated value", "    | )", "    +------------------------------------"]}], "skips": {}}}}}

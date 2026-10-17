@@ -1,0 +1,79 @@
+{
+ "label": "MV-MV0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order0]",
+  "failed: tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order1]"
+ ],
+ "started_utc": "2026-10-16T01:25:49.127135+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62768,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.0,
+   "tail": "{\"files\": 702, \"directories\": 94, \"skipped\": 0}",
+   "files": 702,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 81
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order0]",
+      "kind": "failed",
+      "fingerprint": "3eb38c9db97c9725ac6ef19d069abdaec88e3410d87822fb9b33a871b0673cad",
+      "lines": [
+       "E       AssertionError: assert set() == {'SCOPE-STREAM'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'SCOPE-STREAM'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'SCOPE-STREAM',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order1]",
+      "kind": "failed",
+      "fingerprint": "3eb38c9db97c9725ac6ef19d069abdaec88e3410d87822fb9b33a871b0673cad",
+      "lines": [
+       "E       AssertionError: assert set() == {'SCOPE-STREAM'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'SCOPE-STREAM'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'SCOPE-STREAM',",
+       "E         - }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

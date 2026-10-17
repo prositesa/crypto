@@ -1,0 +1,55 @@
+{
+ "label": "L1-probe",
+ "head": "f3d76a2109983317de69818dc778b354ef5ddebb",
+ "started_utc": "2026-10-15T05:33:41.688327+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 114912,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": "{\"files\": 655, \"directories\": 86, \"skipped\": 0}",
+   "files": 655,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 12.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 323
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/scaffold/test_linux_gate.py::test_the_runner_dockerfile_installs_both_locks_with_hashes_and_checks_them",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/scaffold/test_linux_gate.py::test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

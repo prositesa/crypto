@@ -1,0 +1,1491 @@
+........................................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [  5%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 10%]
+FFFFFFFFFFFFFFFF........................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 46%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.......... [ 51%]
+...............................FFFF..................................... [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+......................                                                   [100%]
+================================== FAILURES ===================================
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/listenKey'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = 'listenkey'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "FIELD = 'listen_key'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "EVENT = 'listenKeyExpired'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "url = f'{base}/fapi/v1/listenKey'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'userDataStream.start'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'userdatastream'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "KIND = 'user_data_stream'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "ROUTE = '/private/stream'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "ROUTE = '/private'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "HOST = 'ws-fapi.example.org'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'order.place'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'order.modify'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'order.cancel'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'order.status'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'ORDER.CANCEL'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'algoOrder.place'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'account.position'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'session.logon'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "VERB = 'POST'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "VERB = 'PUT'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "VERB = 'DELETE'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "VERB = 'PATCH'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "request('POST')\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "VERB = b'POST'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "ROUTE = b'/private/stream'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "FIELD = b'listenKey'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = b'/fapi/v1/order'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "VERB = 'PO' + 'ST'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "VERB = 'P' + 'O' + 'ST'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "KEY = 'listen' + 'Key'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "ROUTE = '/priv' + 'ate'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/' + 'order'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "VERB = b'PO' + b'ST'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "method = HttpMethod['PO' + 'ST']\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/order'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/order/test'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/batchOrders'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/allOpenOrders'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/leverage'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/marginType'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/countdownCancelAll'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/algoOrder'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/positionMargin'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/dapi/v1/order'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/api/v3/order'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v2/leverage'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = 'v1/order'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/FAPI/V1/ORDER'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "url = f'{base}/fapi/v1/order'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/order?symbol=BTCUSDT'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'newOrder'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'cancelAllOpenOrders'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'countdownCancelAll'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'batchOrders'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "METHOD = 'allOpenOrders'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "async def f() -> None:\n    await client.post('x')\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'client.put(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'client.patch(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'client.delete(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'session.post(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'http.put(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'conn.delete(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'connection.patch(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'transport.post(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'rest.delete(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'api.put(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'self._http_client.post(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'self.exchange.client.delete(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'get_client().post(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'async def f() -> None:\n    (await open_client()).delete(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'client.POST(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'client.Delete(url)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "client.request('post', url)\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "conn.request('Delete', url)\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "request(url, method='put')\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "conn.request(b'patch', url)\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "session.send('Post', url)\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "fetch(url, method='delete')\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "FIELD = 'listen-key'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "FIELD = 'listen.key'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "KIND = 'user-data-stream'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "KIND = 'user.data.stream'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "name = f'listen{x}Key'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "route = f'/{x}private/stream'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "path = f'/fapi/v1/{x}order'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "verb = f'PO{x}ST'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "method = f'order.{x}cancel'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'method = HttpMethod.POST\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'method = DELETE\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'class Method:\n    PATCH = 1\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'from methods import PUT\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'listen_key = 1\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'listenKey = 1\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'LISTEN_KEY = 1\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'userDataStream = 1\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'user_data_stream = 1\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'userdatastream = 1\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'def renew_listenkey(): ...\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'async def keep_alive_listen_key(): ...\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'class UserDataStream: ...\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'x = connection.listen_key\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'connection.userDataStream()\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'def f(listen_key: str) -> None: ...\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'f(listenkey=1)\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'def f(*, user_data_stream: int = 1) -> None: ...\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'from trader import user_data_stream\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'import json as listen_key\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'import trader.listenKey\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'from trader.userDataStream import x\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'try:\n    pass\nexcept OSError as listen_key:\n    raise\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'def f() -> None:\n    global listen_key\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'match x:\n    case {**user_data_stream}:\n        pass\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'match x:\n    case [*listen_key]:\n        pass\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'match x:\n    case 1 as listen_key:\n        pass\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'def f[listen_key]() -> None: ...\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'def f[**listen_key]() -> None: ...\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'def f[*user_data_stream]() -> None: ...\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'match x:\n    case Event(listen_key=k):\n        pass\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'match x:\n    case E(user_data_stream=k):\n        pass\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   assert [] == [(2, 'SCOPE-S... listen_key')]
+      
+      Right contains 2 more items, first extra item: (2, 'SCOPE-STREAM', "literal '/fapi/v1/listenKey'")
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:638: assert [] == [(2, 'SCOPE-S... listen_key')]
+E   assert [] == [70]
+      
+      Right contains one more item: 70
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:646: assert [] == [70]
+E   AssertionError: assert [] == [(6, 'SCOPE-STREAM')]
+      
+      Right contains one more item: (6, 'SCOPE-STREAM')
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:652: AssertionError: assert [] == [(6, 'SCOPE-STREAM')]
+E   AssertionError: assert [] == [(2, 'SCOPE-STREAM')]
+      
+      Right contains one more item: (2, 'SCOPE-STREAM')
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:657: AssertionError: assert [] == [(2, 'SCOPE-STREAM')]
+=========================== short test summary info ===========================
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKey path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenkey lower case]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listen_key with underscore]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKeyExpired event]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKey in an f-string part]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[userDataStream]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[userdatastream lower case]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[user_data_stream]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[private stream path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[private route alone]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[ws-fapi host]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[order.place]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[order.modify]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[order.cancel]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[order.status]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[order.cancel in upper case]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[algoOrder method]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[account.position]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[session.logon]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb POST]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb PUT]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb DELETE]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb PATCH]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb as a call argument]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[bytes verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[bytes private path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[bytes listenKey]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[bytes write path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[folded verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[folded verb of three parts]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[folded listenKey]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[folded private path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[folded write path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[folded bytes verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[folded verb used as a key]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path order]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path order test]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path batchOrders]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path allOpenOrders]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path leverage]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path marginType]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path countdownCancelAll]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path algoOrder]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path positionMargin]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path of the COIN-M host]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path of the spot host]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path of version 2]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path without its prefix]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path in upper case]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path in an f-string part]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path with a query]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write name newOrder]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write name cancelAllOpenOrders]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write name countdownCancelAll]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write name batchOrders]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write name allOpenOrders]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[client post]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[client put]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[client patch]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[client delete]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[session post]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[http put]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[conn delete]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[connection patch]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[transport post]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[rest delete]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[api put]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[receiver with a prefix]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[receiver that is an attribute chain]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[receiver that is a call]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[receiver that is awaited]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[upper case method name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[mixed case method name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[request with a lower case verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[request with a mixed case verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[request by keyword]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[request with a bytes verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[send with a verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[fetch with a verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listen-key with a hyphen]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listen.key with a dot]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[user-data-stream with hyphens]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[user.data.stream with dots]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKey glued by an empty field]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[private path glued by an empty field]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[write path glued by an empty field]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb glued by an empty field]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[order method glued by an empty field]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb as an attribute]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb as a name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb as an enum member]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb as an imported name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable listen_key]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable listenKey]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[constant LISTEN_KEY]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable userDataStream]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable user_data_stream]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable userdatastream]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[function name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[async function name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[class name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[attribute]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[attribute as a call]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[argument]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[keyword argument]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[keyword-only argument]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[imported name0]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[import alias]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[dotted import]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[from-import module]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[except alias]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[global name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[match mapping rest]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[match star capture]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[match as capture]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[type parameter]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[parameter specification]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[type variable tuple]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[class pattern keyword]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[class pattern keyword of a stream]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenKey path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenkey lower case]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listen_key with underscore]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenKeyExpired event]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenKey in an f-string part]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[userDataStream]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[userdatastream lower case]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[user_data_stream]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[private stream path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[private route alone]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[ws-fapi host]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[order.place]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[order.modify]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[order.cancel]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[order.status]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[order.cancel in upper case]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[algoOrder method]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[account.position]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[session.logon]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb POST]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb PUT]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb DELETE]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb PATCH]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb as a call argument]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[bytes verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[bytes private path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[bytes listenKey]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[bytes write path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[folded verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[folded verb of three parts]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[folded listenKey]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[folded private path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[folded write path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[folded bytes verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[folded verb used as a key]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path order]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path order test]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path batchOrders]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path allOpenOrders]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path leverage]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path marginType]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path countdownCancelAll]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path algoOrder]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path positionMargin]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path of the COIN-M host]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path of the spot host]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path of version 2]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path without its prefix]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path in upper case]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path in an f-string part]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path with a query]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write name newOrder]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write name cancelAllOpenOrders]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write name countdownCancelAll]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write name batchOrders]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write name allOpenOrders]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[client post]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[client put]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[client patch]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[client delete]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[session post]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[http put]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[conn delete]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[connection patch]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[transport post]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[rest delete]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[api put]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[receiver with a prefix]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[receiver that is an attribute chain]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[receiver that is a call]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[receiver that is awaited]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[upper case method name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[mixed case method name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[request with a lower case verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[request with a mixed case verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[request by keyword]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[request with a bytes verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[send with a verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[fetch with a verb]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listen-key with a hyphen]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listen.key with a dot]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[user-data-stream with hyphens]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[user.data.stream with dots]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenKey glued by an empty field]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[private path glued by an empty field]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[write path glued by an empty field]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb glued by an empty field]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[order method glued by an empty field]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb as an attribute]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb as a name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb as an enum member]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb as an imported name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[variable listen_key]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[variable listenKey]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[constant LISTEN_KEY]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[variable userDataStream]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[variable user_data_stream]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[variable userdatastream]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[function name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[async function name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[class name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[attribute]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[attribute as a call]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[argument]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[keyword argument]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[keyword-only argument]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[imported name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[import alias]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[dotted import]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[from-import module]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[except alias]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[global name]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[match mapping rest]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[match star capture]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[match as capture]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[type parameter]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[parameter specification]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[type variable tuple]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[class pattern keyword]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[class pattern keyword of a stream]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_finding_names_the_token_and_the_line
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_literal_is_shortened_in_the_finding
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_nested_docstring_is_prose_but_the_same_token_in_code_is_not
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_string_statement_that_is_not_a_docstring_is_scanned
+244 failed, 1146 passed in 69.57s (0:01:09)
+
+==== LINT
+(lint skipped)
+==== RUFF

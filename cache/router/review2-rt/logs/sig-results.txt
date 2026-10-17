@@ -1,0 +1,36 @@
+   PID 1: SigBlk: 0000000000000000 SigIgn: 0000000000000000 SigCgt: 0000000c000144df 
+G01 PASS SigCgt 0000000c000144df has TERM=1 INT=1 QUIT=1 HUP=1 CHLD=1
+G02 PASS PID 1 neither ignores nor blocks anything (SigIgn/SigBlk: 0000000000000000 0000000000000000 )
+G03 PASS PID 1 is the entrypoint, no tini (/usr/bin/qemu-aarch64 /bin/sh /bin/sh /usr/local/sbin/trader-vps-entrypoint )
+G10 PASS docker stop: exit 0 after 0.82 s (under 3 s)
+G11 PASS docker stop: every program got SIGTERM (got-SIGTERM-fg got-SIGTERM-nohup got-SIGTERM-pty got-SIGTERM-root got-SIGTERM-tmux started-fg started-nohup started-pty started-root started-tmux )
+G12 PASS docker stop: log has 'received SIGTERM' and 'stopped (signal: TERM)'
+G13 PASS docker stop: sshd's last line passed the filter ('Received signal 15; terminating.')
+G14 PASS docker stop: no 'still running' line (all obeyed)
+G2INT PASS docker kill -s INT: exit 0 after 1.08 s, every program got SIGTERM (got-SIGTERM-fg got-SIGTERM-nohup got-SIGTERM-pty got-SIGTERM-root got-SIGTERM-tmux started-fg started-nohup started-pty started-root started-tmux )
+G2INTb PASS docker kill -s INT: log 'received SIGINT' then 'stopped (signal: INT)'
+   programs' files: got-SIGTERM-fg got-SIGTERM-nohup got-SIGTERM-pty got-SIGTERM-root got-SIGTERM-tmux started-fg started-nohup started-pty started-root started-tmux 
+G2QUIT PASS docker kill -s QUIT: exit 0 after 1.07 s, every program got SIGTERM (got-SIGHUP-tmux got-SIGTERM-fg got-SIGTERM-nohup got-SIGTERM-pty got-SIGTERM-root got-SIGTERM-tmux started-fg started-nohup started-pty started-root started-tmux )
+G2QUITb PASS docker kill -s QUIT: log 'received SIGQUIT' then 'stopped (signal: QUIT)'
+   programs' files: got-SIGHUP-tmux got-SIGTERM-fg got-SIGTERM-nohup got-SIGTERM-pty got-SIGTERM-root got-SIGTERM-tmux started-fg started-nohup started-pty started-root started-tmux 
+G30 PASS docker kill -s HUP: still running, sshd pid 164->164, filter 162->162, login 'trader'
+G31 PASS HUP: log 'received SIGHUP' and sshd re-listened (Server listening lines 4 -> 5)
+G32 PASS USR1 USR2 ALRM PIPE WINCH TSTP TTIN URG (docker kill) and USR1 ALRM PIPE (from inside): running, PID 1 state 'S (sleeping)', login 'trader'
+G33 PASS after those signals docker stop is still graceful: exit 0 after 0.75 s
+   trader-vps: stopped (signal: TERM)|trader-vps: WARNING: still running after 8 s, now killed (pid:name): 190:python3 198:python3 205:sleep|
+G40 PASS ignoring SIGTERM (trader python, root python, trader sleep): stop after 8.67 s (8 to 10.5 s), exit 0
+G41 PASS the log names what was killed after 8 s (python3 and sleep)
+G42 FAIL same with a 10 s stop timeout: PID 1 ended by itself (exit 137, not 137) after 3.48 s
+G50 FAIL 100 orphans adopted by PID 1 (50 sleep children of PID 1 seen), after they end: 0 zombies, 0 left
+G51 PASS 50 orphans ending during the stop: exit 0 after 0.70 s, no 'still running'
+   trader-vps: WARNING: sshd ended on its own (exit status 137): stopping the container|trader-vps: stopped (signal: none)|
+G6KILL PASS sshd killed with SIGKILL: container exit 1 after 1.15 s, tmux program got SIGTERM (got-SIGHUP-tmux got-SIGTERM-tmux started-tmux )
+   trader-vps: WARNING: sshd ended on its own (exit status 0): stopping the container|trader-vps: stopped (signal: none)|
+G6TERM PASS sshd killed with SIGTERM: container exit 1 after 1.13 s, tmux program got SIGTERM (got-SIGHUP-tmux got-SIGTERM-tmux started-tmux )
+   trader-vps: WARNING: sshd ended on its own (exit status 139): stopping the container|trader-vps: stopped (signal: none)|
+G6SEGV PASS sshd killed with SIGSEGV: container exit 1 after 4.03 s, tmux program got SIGTERM (got-SIGTERM-tmux started-tmux )
+G64 PASS sshd death with a program ignoring SIGTERM: exit 1 after 8.67 s (8-10.5 s)
+G70 PASS whole container log (313 lines, 13 starts and stops, logins ok/refused/pty): 0 CR bytes
+G71 PASS sshd lines intact: 'Server listening on 0.0.0.0 port 22.' and 'Failed publickey' end with '.' or the key, no stray r
+G72 PASS sshd's log goes to stderr, the entrypoint's info to stdout
+TOTAL 26 PASS, 2 FAIL

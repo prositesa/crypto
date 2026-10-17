@@ -1,0 +1,27 @@
+{
+ "label": "MV-MV0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step install failed with exit 2"
+ ],
+ "started_utc": "2026-10-16T01:26:02.135744+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 54440,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.8,
+   "tail": "{\"files\": 702, \"directories\": 94, \"skipped\": 0}",
+   "files": 702,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 2,
+   "seconds": 0.7,
+   "tail": "    ...<4 lines>...\n        version=version,\n        ^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/candidates.py\", line 167, in __init__\n    self.dist = self._prepare()\n                ~~~~~~~~~~~~~^^\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/candidates.py\", line 245, in _prepare\n    dist = self._prepare_distribution()\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/candidates.py\", line 360, in _prepare_distribution\n    return self._factory.preparer.prepare_editable_requirement(self._ireq)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/operations/prepare.py\", line 861, in prepare_editable_requirement\n    dist = _get_prepared_distribution(\n        req,\n    ...<4 lines>...\n        self.allow_editables,\n    )\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/operations/prepare.py\", line 82, in _get_prepared_distribution\n    abstract_dist.prepare_distribution_metadata(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        build_env_installer, build_isolation, check_build_deps, allow_editables\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/distributions/sdist.py\", line 49, in prepare_distribution_metadata\n    self.req.load_pyproject_toml()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/req/req_install.py\", line 481, in load_pyproject_toml\n    pyproject_toml_data = load_pyproject_toml(\n        self.pyproject_toml_path, self.setup_py_path, str(self)\n    )\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/pyproject.py\", line 64, in load_pyproject_toml\n    pp_toml = tomllib.loads(f.read())\n  File \"/usr/local/lib/python3.14/tomllib/_parser.py\", line 182, in loads\n    pos = key_value_rule(src, pos, out, header, parse_float)\n  File \"/usr/local/lib/python3.14/tomllib/_parser.py\", line 434, in key_value_rule\n    raise TOMLDecodeError(\"Cannot overwrite a value\", src, pos)\ntomllib.TOMLDecodeError: Cannot overwrite a value (at line 508, column 300)"
+  }
+ }
+}

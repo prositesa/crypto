@@ -1,0 +1,17 @@
+R4-01  KILLED       2.4s L561   FAILED tests/unit/domain/test_market_quality_aggregation.py::test_a_global_input_that_was_not_supplied_is_unknown[LATENCY]
+R4-02  KILLED       2.2s L1392  FAILED tests/unit/domain/test_market_quality_rules.py::test_a_symbol_that_never_had_a_row_is_unknown_not_fresh
+R4-03  KILLED       2.1s L1172  FAILED tests/unit/domain/test_market_quality_rules.py::test_a_link_that_is_not_live_is_disconnected_or_unknown_whatever_frames_it_had[CONNEC
+R4-04  KILLED       2.1s L1210  FAILED tests/unit/domain/test_market_quality_rules.py::test_a_link_that_is_subscribing_is_unproven_even_with_a_frame
+R4-05  KILLED       2.1s L1650  FAILED tests/unit/domain/test_market_quality_rules.py::test_a_book_that_is_still_syncing_is_unknown[EMPTY]
+R4-06  KILLED       2.2s L1693  FAILED tests/unit/domain/test_market_quality_rules.py::test_a_decision_frame_with_no_series_or_no_bar_is_unknown
+R4-07  KILLED       2.3s L1789  FAILED tests/unit/domain/test_market_quality_rules.py::test_too_few_lag_samples_prove_nothing[0]
+R4-08  KILLED       2.3s L1827  FAILED tests/unit/domain/test_market_quality_rules.py::test_md_07_a_host_whose_samples_are_old_or_missing_is_unknown
+R4-09  KILLED       2.3s L1853  FAILED tests/unit/domain/test_market_quality_rules.py::test_md_08_too_few_samples_are_unknown
+R4-10  KILLED       2.2s L1933  FAILED tests/unit/domain/test_market_quality_rules.py::test_md_04_nothing_pending_is_fresh_and_a_pending_resync_is_unknown
+R4-11  KILLED       2.3s L1952  FAILED tests/unit/domain/test_market_quality_rules.py::test_md_52_no_scored_symbol_at_all_is_unknown
+R4-12  KILLED       2.3s L1761  FAILED tests/unit/domain/test_market_quality_rules.py::test_a_listing_older_than_three_refreshes_cannot_admit[900000000001-LISTING_UNKNOWN]
+R4-13  KILLED       2.2s L1590  FAILED tests/unit/domain/test_market_quality_rules.py::test_no_price_at_all_is_unknown_and_one_price_is_judged_alone
+R4-14  KILLED       2.2s L1230  FAILED tests/unit/domain/test_market_quality_rules.py::test_a_dead_or_unproven_link_decides_before_the_age
+R4-15  KILLED       2.1s L1437  FAILED tests/unit/domain/test_market_quality_rules.py::test_a_dead_link_an_unproven_link_and_a_missing_heartbeat_decide_first
+R4-17  KILLED       2.2s L1760  FAILED tests/unit/domain/test_market_quality_rules.py::test_a_listing_older_than_three_refreshes_cannot_admit[900000000001-LISTING_UNKNOWN]
+R4-18  KILLED       2.4s L2193  FAILED tests/unit/domain/test_market_quality_aggregation.py::test_a_stale_listing_makes_the_symbol_unknown_with_a_feed_code

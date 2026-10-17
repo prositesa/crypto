@@ -1,0 +1,131 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/store tests/unit/scaffold/test_hypothesis.py -x -q -p no:randomly
+........................................................................ [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 37%]
+........................................................................ [ 49%]
+........................................................................ [ 62%]
+........................................................................ [ 74%]
+........................................................................ [ 87%]
+........................................................................ [ 99%]
+F
+=================================== FAILURES ===================================
+____________ test_every_property_test_passes_under_a_fixed_seed[1] _____________
+
+seed = 1
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    def test_every_property_test_passes_under_a_fixed_seed(seed: int) -> None:
+        files = property_test_files()
+        assert files
+        done = run_under_seed(files, seed, cwd=PROJECT_ROOT)
+>       assert done.returncode == 0, f"seed {seed}:\n{done.stdout[-6000:]}\n{done.stderr[-2000:]}"
+E       AssertionError: seed 1:
+E         ^^^^^^
+E         E         File "/work/tests/unit/store/child_writer.py", line 111, in main
+E         E           _hold(data_dir, leave_transaction_open=False)
+E         E           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         E         File "/work/tests/unit/store/child_writer.py", line 61, in _hold
+E         E           writer = store.open_writer(settings, wait_for_dead_holder=True)
+E         E         File "/work/src/trader/store/store.py", line 162, in open_writer
+E         E           volume = self._precheck(settings)
+E         E         File "/work/src/trader/store/store.py", line 301, in _precheck
+E         E           return require_local_disk(path, self._mounts)
+E         E         File "/work/src/trader/store/volume.py", line 299, in require_local_disk
+E         E           raise StoreError(
+E         E           ...<3 lines>...
+E         E           )
+E         E       trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/pytest-of-tester/pytest-0/test_the_lock_is_released_when0/data/core.db resolves to /tmp/pytest-of-tester/pytest-0/test_the_lock_is_released_when0/data/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+E         
+E         tests/unit/store/support.py:307: AssertionError
+E         ______________ test_a_restart_path_asks_for_the_waiting_lock_mode ______________
+E         
+E         clock = <trader_domain.clock.ManualClock object at 0x78ca625557f0>
+E         core_settings = DatabaseSettings(path=PosixPath('/tmp/pytest-of-tester/pytest-0/test_a_restart_path_asks_for_t0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+E         
+E             def test_a_restart_path_asks_for_the_waiting_lock_mode(
+E                 clock: ManualClock, core_settings: DatabaseSettings
+E             ) -> None:
+E                 """``open_writer(wait_for_dead_holder=True)`` waits on the Store's waiter; the default never
+E                 waits."""
+E                 waiter = RecordingWaiter()
+E                 holder = WriterLock(core_settings.path, clock)
+E                 holder.acquire()
+E                 try:
+E                     with Store(clock, lock_waiter=waiter) as store:
+E                         with pytest.raises(WriterLockHeldError):
+E         >                   store.open_writer(core_settings, wait_for_dead_holder=True)
+E         
+E         tests/unit/store/test_writer_lock.py:586: 
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         src/trader/store/store.py:162: in open_writer
+E             volume = self._precheck(settings)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:301: in _precheck
+E             return require_local_disk(path, self._mounts)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         path = PosixPath('/tmp/pytest-of-tester/pytest-0/test_a_restart_path_asks_for_t0/data/core.db')
+E         mounts = <trader.store.volume.SystemMounts object at 0x78ca63584960>
+E         
+E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:
+E                 """Judge the volume of the database file ``path`` (module docstring) and grade it.
+E             
+E                 Raises:
+E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk or the
+E                         mount table cannot be read; ``PATH_INVALID`` when the path is a mount point itself.
+E                 """
+E                 source = SystemMounts() if mounts is None else mounts
+E                 resolved = os.path.realpath(path)
+E                 try:
+E                     table = source.read_mount_table()
+E                 except OSError as exc:
+E                     raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"cannot read the mount table {MOUNTINFO_PATH} ({exc}); the volume of {path} is "
+E                         "unknown, so it is refused (fail closed)",
+E                     ) from exc
+E                 entry = mount_of(resolved, parse_mount_table(table))
+E                 if entry is None:
+E                     raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)",
+E                     )
+E                 if entry.mount_point == resolved:
+E                     raise StoreError(
+E                         StoreRefusal.PATH_INVALID,
+E                         f"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a "
+E                         "second name of one file gets a second writer lock and its own -wal and -shm files "
+E                         "(SW-1)",
+E                     )
+E                 refusal = _refusal_kind(entry.file_system)
+E                 if refusal is not None:
+E         >           raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at "
+E                         f"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}",
+E                     )
+E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/pytest-of-tester/pytest-0/test_a_restart_path_asks_for_t0/data/core.db resolves to /tmp/pytest-of-tester/pytest-0/test_a_restart_path_asks_for_t0/data/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+E         
+E         src/trader/store/volume.py:299: StoreError
+E         =========================== short test summary info ============================
+E         FAILED tests/unit/store/test_store_properties.py::test_property_reader_sees_exactly_the_committed_values
+E         FAILED tests/unit/store/test_store_properties.py::test_property_values_round_trip_unchanged
+E         FAILED tests/unit/store/test_volume.py::test_the_basetemp_is_a_local_disk_end_to_end
+E         FAILED tests/unit/store/test_volume.py::test_a_store_reader_on_the_basetemp_end_to_end
+E         FAILED tests/unit/store/test_writer_lock.py::test_closing_another_descriptor_of_the_sidecar_keeps_the_lock
+E         FAILED tests/unit/store/test_writer_lock.py::test_the_lock_is_released_when_the_holder_is_killed
+E         FAILED tests/unit/store/test_writer_lock.py::test_a_restart_path_asks_for_the_waiting_lock_mode
+E         7 failed, 1876 passed in 33.37s
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/unit/binance_read/test_budget.py', '/work/...test_writer_lock.py::test_a_restart_path_asks_for_the_waiting_lock_mode\n7 failed, 1876 passed in 33.37s\n', stderr='').returncode
+
+tests/unit/scaffold/test_hypothesis.py:143: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T08:04:05.731847+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 165508, "steps": {"snapshot": {"exit": 0, "seconds": 4.6, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 65.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 576}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]", "kind": "failed"}], "skips": {}}}}}

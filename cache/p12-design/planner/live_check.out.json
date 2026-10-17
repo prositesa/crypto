@@ -1,0 +1,59 @@
+{
+ "time": {
+  "code": 200,
+  "serverTime": 1792092584859,
+  "used_weight": "1",
+  "ms": 444
+ },
+ "fapi_exchangeInfo": {
+  "code": 200,
+  "rows": 927,
+  "by_status_type": {
+   "PENDING_TRADING/PERPETUAL": 1,
+   "SETTLING/PERPETUAL": 133,
+   "TRADING/CURRENT_QUARTER": 2,
+   "TRADING/NEXT_QUARTER": 2,
+   "TRADING/PERPETUAL": 568,
+   "TRADING/TRADIFI_PERPETUAL": 221
+  },
+  "settling_delivery_min": 1655456400000,
+  "settling_delivery_max": 1791190800000,
+  "has_SRMUSDT": false,
+  "has_LUNAUSDT": false,
+  "liquidationFee": {
+   "0.015000": 554,
+   "0.020000": 182,
+   "0.025000": 29,
+   "0.012500": 28
+  },
+  "used_weight": "2"
+ },
+ "fundingInfo": {
+  "code": 200,
+  "rows": 809,
+  "interval_hours": {
+   "4": 470,
+   "8": 339
+  },
+  "used_weight": null,
+  "trading_perpetuals_incl_tradifi": 789
+ },
+ "aggTrades_3d_back": {
+  "code": 400,
+  "body": {
+   "code": -4166,
+   "msg": "Search window is restricted to recent 2 days only."
+  },
+  "used_weight": "22"
+ },
+ "dapi_exchangeInfo": {
+  "code": 200,
+  "rows": 30,
+  "by_status_type": {
+   "TRADING/CURRENT_QUARTER": 5,
+   "TRADING/NEXT_QUARTER": 5,
+   "TRADING/PERPETUAL": 20
+  },
+  "used_weight": "23"
+ }
+}

@@ -1,0 +1,583 @@
+{
+ "label": "MERGE-1-mutation",
+ "head": "7422441c11b2599bbea8ef6689ced4bfb92582dc",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+  "failed: tests/unit/config/test_loader_fail_closed.py::test_every_human_only_namespace_refuses_a_row_of_another_actor[system-risk.limits.]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.ai_invalid_trip_count]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.ai_malformed_trip_count]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.allowed_families]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.allowed_margin_types]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.controlled_live_capital_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.daily_loss_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.data_outage_trip_episodes]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.data_outage_trip_s]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.drawdown_breach_action]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.engine_fault_trip_count]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.initial_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.kelly_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.loss_velocity_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.loss_velocity_window_s]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_cluster_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_consecutive_losses]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_drawdown_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_gross_exposure_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_margin_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_net_exposure_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_notional_share_of_depth]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_notional_share_of_volume_24h]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_open_positions]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_open_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_portfolio_cvar_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_position_notional_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_position_stress_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_risk_per_trade_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_sector_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_stress_loss_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_underlying_notional_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_buffer_ratio]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_distance_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_sigma_multiple]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_quote_volume_24h]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_time_to_delivery_s]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.new_listing_cooldown_hours]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.probe_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.tradfi_closed_session_entries]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.tradfi_pre_close_cutoff_s]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.vol_multiplier_floor]"
+ ],
+ "started_utc": "2026-10-16T06:13:01.319439+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80924,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.3,
+   "tail": "{\"files\": 813, \"directories\": 104, \"skipped\": 0}",
+   "files": 813,
+   "directories": 104,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 59,
+     "passed": 5
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+      "kind": "failed",
+      "fingerprint": "e4b0f9c1a87ded17e217be4be55a6c7ab9e07fc04b0f0e9c9bf9acfc4fa2d2ac",
+      "lines": [
+       "E       AssertionError: assert {'promo.'} == {'promo.', 'risk.limits.'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'risk.limits.'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'promo.',",
+       "E         -     'risk.limits.',",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_loader_fail_closed.py::test_every_human_only_namespace_refuses_a_row_of_another_actor[system-risk.limits.]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.ai_invalid_trip_count]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.ai_malformed_trip_count]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.allowed_families]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.allowed_margin_types]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.controlled_live_capital_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.daily_loss_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.data_outage_trip_episodes]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.data_outage_trip_s]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.drawdown_breach_action]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.engine_fault_trip_count]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.initial_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.kelly_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.loss_velocity_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.loss_velocity_window_s]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_cluster_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_consecutive_losses]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_drawdown_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_gross_exposure_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_margin_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_net_exposure_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_notional_share_of_depth]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_notional_share_of_volume_24h]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_open_positions]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_open_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_portfolio_cvar_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_position_notional_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_position_stress_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_risk_per_trade_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_sector_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_stress_loss_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_underlying_notional_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_buffer_ratio]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_distance_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_sigma_multiple]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_quote_volume_24h]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_time_to_delivery_s]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.new_listing_cooldown_hours]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.probe_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.tradfi_closed_session_entries]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.tradfi_pre_close_cutoff_s]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.vol_multiplier_floor]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

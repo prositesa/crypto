@@ -1,0 +1,46 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py
+..................FF.....                                                [100%]
+=================================== FAILURES ===================================
+__________ test_phase_4_grants_name_a_file_that_exists_and_a_document __________
+
+    def test_phase_4_grants_name_a_file_that_exists_and_a_document() -> None:
+        """Vacuously true while PHASE_4_GRANTS is empty; binds the two rows that task R11 appends."""
+        for grant in PHASE_4_GRANTS:
+            assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+>           assert "AR-P-04" in grant.document, grant
+E           AssertionError: Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault')
+E           assert 'AR-P-04' in 'ARCHITECTURE AR-P-02; AR-D-06'
+E            +  where 'ARCHITECTURE AR-P-02; AR-D-06' = Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault').document
+
+tests/architecture/test_tripwires.py:268: AssertionError
+______ test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes _______
+
+    def test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes() -> None:
+        """The risk engine decides and never trades (Phase 4 plan section 3).
+    
+        The restricted rows that Phase 4 adds (by identity against the Phase 2 and Phase 3 tables)
+        are exactly PHASE_4_LATER_ROWS, counted with repeats, and every Phase 4 row names
+        SCOPE-LATER: no order, credential, process, network, URL or private-stream grant.
+        """
+        added = new_restricted_grants(PHASE_2_GRANTS + PHASE_3_GRANTS, PHASE_4_GRANTS)
+        rows = sorted((grant.path, grant.rule, grant.detail) for grant in added)
+        assert rows == sorted(PHASE_4_LATER_ROWS)
+>       assert {grant.rule for grant in PHASE_4_GRANTS} <= PHASE_4_GRANT_RULES
+E       AssertionError: assert {'SCOPE-NET'} <= frozenset({'SCOPE-LATER'})
+E         
+E         Extra items in the left set:
+E         'SCOPE-NET'
+
+tests/architecture/test_tripwires.py:282: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document
+FAILED tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes
+2 failed, 23 passed in 17.49s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:03:00.619612+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 68092, "steps": {"snapshot": {"exit": 0, "seconds": 7.4, "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}", "files": 658, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 18.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 23}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document", "kind": "failed", "fingerprint": "38e19259a9212745aea282d842627a6f1d131026068b3c80cc35e6af25b4471f", "lines": ["E           AssertionError: Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault')", "E           assert 'AR-P-04' in 'ARCHITECTURE AR-P-02; AR-D-06'", "E            +  where 'ARCHITECTURE AR-P-02; AR-D-06' = Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault').document"]}, {"id": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes", "kind": "failed", "fingerprint": "5e60690cd6ebb989c491d60c005e6ba09f36beaeb54b5f78dc66e59c1c1b78a4", "lines": ["E       AssertionError: assert {'SCOPE-NET'} <= frozenset({'SCOPE-LATER'})", "E", "E         Extra items in the left set:", "E         'SCOPE-NET'"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document
+  - failed: tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes
+RED P4-R0-mutation: pytest-B: 3 finding(s)

@@ -1,0 +1,61 @@
+{
+ "label": "P4-R1-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_families]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_margin_types]"
+ ],
+ "started_utc": "2026-10-15T19:46:40.953467+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78712,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.3,
+   "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}",
+   "files": 660,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 643
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_families]",
+      "kind": "failed",
+      "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32",
+      "lines": [
+       "E           Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_margin_types]",
+      "kind": "failed",
+      "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32",
+      "lines": [
+       "E           Failed: DID NOT RAISE ConfigError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

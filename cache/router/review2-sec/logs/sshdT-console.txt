@@ -1,0 +1,77 @@
+== diff 0.1.1 -> 0.1.2
+21c21
+< debianbanner yes
+---
+> debianbanner no
+== diff 0.1.2 -> 0.1.2 with -o StrictModes=no
+91c91
+< strictmodes yes
+---
+> strictmodes no
+== selected keys 0.1.2
+allowagentforwarding no
+allowstreamlocalforwarding no
+allowtcpforwarding no
+allowusers trader
+authenticationmethods publickey
+authorizedkeyscommand none
+authorizedkeyscommanduser none
+authorizedkeysfile /etc/ssh/authorized_keys/%u
+authorizedprincipalsfile none
+banner none
+chrootdirectory none
+ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com
+clientalivecountmax 3
+clientaliveinterval 60
+compression yes
+debianbanner no
+disableforwarding yes
+exposeauthinfo no
+forcecommand none
+gatewayports no
+gssapiauthentication no
+hostbasedauthentication no
+hostkey /etc/ssh/keys/ssh_host_ed25519_key
+hostkeyalgorithms ssh-ed25519
+kbdinteractiveauthentication no
+kexalgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org
+listenaddress 0.0.0.0:22
+listenaddress [::]:22
+logingracetime 30
+loglevel VERBOSE
+macs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+maxauthtries 3
+maxsessions 10
+maxstartups 10:30:60
+passwordauthentication no
+permitemptypasswords no
+permitlisten any
+permitopen any
+permitrootlogin no
+permittty yes
+permittunnel no
+permituserenvironment no
+permituserrc no
+persourcepenalties crash:90 authfail:5 noauth:1 grace-exceeded:10 refuseconnection:10 max:600 min:15 max-sources4:65536 max-sources6:65536 overflow:permissive overflow6:permissive
+persourcepenaltyexemptlist none
+pidfile /run/sshd.pid
+port 22
+printlastlog no
+printmotd no
+pubkeyacceptedalgorithms ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521
+pubkeyauthentication yes
+rekeylimit 0 0
+requiredrsasize 1024
+setenv LANG=C.UTF-8
+setenv NPM_CONFIG_PREFIX=/home/trader/.local
+setenv PATH=/home/trader/.local/bin:/usr/local/bin:/usr/bin:/bin
+setenv PYTHONUTF8=1
+setenv TZ=UTC
+strictmodes yes
+subsystem sftp internal-sftp
+syslogfacility AUTH
+tcpkeepalive yes
+usedns no
+usepam no
+versionaddendum none
+x11forwarding no

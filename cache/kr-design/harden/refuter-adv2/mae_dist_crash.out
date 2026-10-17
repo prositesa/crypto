@@ -1,0 +1,16 @@
+theta 200: n=95 total 34982 mean 368
+  MAE in [0,100) bps: n  48  sum  +17043  mean   +355  win 0.94
+  MAE in [100,300) bps: n  21  sum   +3113  mean   +148  win 0.90
+  MAE in [300,1000) bps: n  16  sum    -334  mean    -21  win 0.50
+  MAE in [1000,1000000) bps: n  10  sum  +15160  mean  +1516  win 0.80
+  MAE of the trades that widened >=100 bps: median 341, p25 193, p75 896, max 10801
+  top 10 winners (v, coin, z_entry, net, MAE): [('kr', 'AVAX', 5878, 4904, -2024), ('kr', 'DOGE', 4013, 4014, -2367), ('kr', 'LINK', 3566, 3608, -1918), ('kr', 'XRP', 3401, 3426, 0), ('kr', 'SUI', 3338, 3048, -10801), ('ok', 'AVAX', -3025, 2105, 0), ('kr', 'SOL', 1368, 1412, 0), ('kr', 'XRP', 1194, 1167, 0), ('ok', 'AVAX', -826, 793, -158), ('by', 'AVAX', -1012, 756, -1035)]
+  share of total from top 10: 72%
+theta 400: n=69 total 44578 mean 646
+  MAE in [0,100) bps: n  45  sum  +23051  mean   +512  win 0.96
+  MAE in [100,300) bps: n  10  sum   +2436  mean   +244  win 0.90
+  MAE in [300,1000) bps: n   8  sum    +887  mean   +111  win 0.62
+  MAE in [1000,1000000) bps: n   6  sum  +18204  mean  +3034  win 1.00
+  MAE of the trades that widened >=100 bps: median 583, p25 209, p75 1035, max 10801
+  top 10 winners (v, coin, z_entry, net, MAE): [('kr', 'AVAX', 5878, 5939, -2024), ('kr', 'DOGE', 4013, 4014, -2367), ('kr', 'LINK', 3566, 3608, -1918), ('kr', 'XRP', 3401, 3260, 0), ('kr', 'SUI', 3338, 3243, -10801), ('ok', 'SUI', -1802, 1657, 0), ('kr', 'SOL', 1368, 1448, 0), ('ok', 'AVAX', -2413, 1378, 0), ('kr', 'XRP', 1194, 1097, 0), ('by', 'AVAX', -1012, 1065, -1035)]
+  share of total from top 10: 60%

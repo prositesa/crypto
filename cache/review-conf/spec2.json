@@ -1,0 +1,285 @@
+[
+ {
+  "id": "T01_origin_allowlist_off",
+  "file": "src/trader/adapters/base/transport/wire.py",
+  "old": "    if request.origin not in settings.allowed_origins:\n        raise RequestRefusedError(f\"origin {request.origin} is not in the allowed origins\")",
+  "new": "    if False:\n        raise RequestRefusedError(\"x\")",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "T02_follow_redirects",
+  "file": "src/trader/adapters/base/transport/httpx2_transport.py",
+  "old": "            follow_redirects=False,\n            timeout=timeout,",
+  "new": "            follow_redirects=True,\n            timeout=timeout,",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "T04_encoding_check_off",
+  "file": "src/trader/adapters/base/transport/wire.py",
+  "old": "    if any(item not in (\"\", _IDENTITY) for item in encodings):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "T05_connect_fault_counts_as_sent",
+  "file": "src/trader/adapters/base/transport/faults.py",
+  "old": "        return self.phase is not FaultPhase.CONNECT",
+  "new": "        return True",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "T07_signature_not_scrubbed",
+  "file": "src/trader/adapters/base/transport/scrub.py",
+  "old": "        result = _SIGNATURE.sub(_GROUP_ONE, result)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "T11_exchange_info_cap",
+  "file": "src/trader/adapters/binance/settings.py",
+  "old": "max_response_bytes=max(self.max_response_bytes, self.exchange_info_max_bytes),",
+  "new": "max_response_bytes=self.max_response_bytes,",
+  "tests": [
+   "tests/unit/binance_read",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "T12_ban_min",
+  "file": "src/trader/adapters/binance/budget.py",
+  "old": "BAN_MINIMUM_S: Final = 120",
+  "new": "BAN_MINIMUM_S: Final = 12",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "T13_throttle_default",
+  "file": "src/trader/adapters/binance/budget.py",
+  "old": "THROTTLE_DEFAULT_S: Final = WEIGHT_WINDOW_S",
+  "new": "THROTTLE_DEFAULT_S: Final = 6",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "T14_symbol_check_off",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "    if not all(char.isalnum() or char in SYMBOL_EXTRA_CHARS for char in checked):\n        raise ValueError(\"not a valid exchange symbol\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "T15_step_detection_off",
+  "file": "src/trader_domain/clock.py",
+  "old": "        if abs(skew_ns) > self._allowance_ns(age_ns):\n            return OffsetReason.CLOCK_STEPPED",
+  "new": "        if False:\n            return OffsetReason.CLOCK_STEPPED",
+  "tests": [
+   "tests/unit/clock",
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "T16_stale_off",
+  "file": "src/trader_domain/clock.py",
+  "old": "        if age_ns > self._policy.max_sample_age_s * NS_PER_S:\n            return OffsetReason.SAMPLES_STALE",
+  "new": "        if False:\n            return OffsetReason.SAMPLES_STALE",
+  "tests": [
+   "tests/unit/clock",
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "T18_alarm_unknown_not_fail",
+  "file": "src/trader/sys/preflight/checks.py",
+  "old": "CheckStatus.UNKNOWN if only_no_sample else CheckStatus.FAIL,",
+  "new": "CheckStatus.UNKNOWN,",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "T21_secret_whitespace_ok",
+  "file": "src/trader/admin/vault/commands.py",
+  "old": "    if entered != entered.strip():",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/vault"
+  ]
+ },
+ {
+  "id": "T23_signature_plus_unencoded",
+  "file": "src/trader/adapters/base/transport/encoding.py",
+  "old": "    return quote(text, safe=\"\")",
+  "new": "    return quote(text, safe=\"/+=\")",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport",
+   "tests/unit/binance_read",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "T24_preset_ok",
+  "file": "src/trader/adapters/base/transport/signing.py",
+  "old": "            if name.lower() in _RESERVED_PARAMS:\n                raise SigningRefusedError(f\"the request already has the parameter {name}\")",
+  "new": "            pass",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "T26_leverage_default",
+  "file": "src/trader/adapters/binance/parse_account.py",
+  "old": "\"leverage\": required(obj, \"leverage\"),",
+  "new": "\"leverage\": obj.get(\"leverage\", 1),",
+  "tests": [
+   "tests/unit/binance_read",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "T27_cantrade_default",
+  "file": "src/trader/adapters/binance/parse_account.py",
+  "old": "\"can_trade\": _required_flag(obj, \"canTrade\"),",
+  "new": "\"can_trade\": obj.get(\"canTrade\", True),",
+  "tests": [
+   "tests/unit/binance_read",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "T29_leverage_cap_inclusive",
+  "file": "src/trader/sys/preflight/checks.py",
+  "old": "by_symbol[s].leverage > cap]",
+  "new": "by_symbol[s].leverage >= cap]",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "T31_5028_not_resync",
+  "file": "src/trader_domain/outcomes.py",
+  "old": "CLOCK_RESYNC_CODES: Final = frozenset({-1021, -5028})",
+  "new": "CLOCK_RESYNC_CODES: Final = frozenset({-1021})",
+  "tests": [
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "T32_reject_range_edge",
+  "file": "src/trader_domain/outcomes.py",
+  "old": "REJECTED_RANGES: Final = ((-1130, -1100), (-2028, -2024), (-4061, -4003))",
+  "new": "REJECTED_RANGES: Final = ((-1130, -1101), (-2028, -2024), (-4061, -4003))",
+  "tests": [
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "T33_refund_noop",
+  "file": "src/trader/adapters/binance/budget.py",
+  "old": "        self._charges = deque(c for c in self._charges if c.number != ticket.number)",
+  "new": "        pass",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "T35_apikeyid_not_masked",
+  "file": "src/trader/admin/ctl/exchange.py",
+  "old": "    ctx.masker.add(key.api_key_id)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "T37_public_adapter_keeps_spot",
+  "file": "src/trader/admin/ctl/real_wiring.py",
+  "old": "update={\"spot_origin\": None, \"clock_policy\": policy}",
+  "new": "update={\"clock_policy\": policy}",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "T40_ping_unverified_exit",
+  "file": "src/trader/sys/preflight/report.py",
+  "old": "        not_verified=public_not_verified_items(),",
+  "new": "        not_verified=(),",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "T41_wrong_signed_flag_time",
+  "file": "src/trader/adapters/binance/endpoints.py",
+  "old": "SERVER_TIME: Final = _endpoint(\n    \"server_time\",\n    \"/fapi/v1/time\",\n    signed=False,",
+  "new": "SERVER_TIME: Final = _endpoint(\n    \"server_time\",\n    \"/fapi/v1/time\",\n    signed=True,",
+  "tests": [
+   "tests/unit/binance_read",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "T42_balance_path_v2",
+  "file": "src/trader/adapters/binance/endpoints.py",
+  "old": "\"/fapi/v3/balance\"",
+  "new": "\"/fapi/v2/balance\"",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "T43_algo_path",
+  "file": "src/trader/adapters/binance/endpoints.py",
+  "old": "\"/fapi/v1/openAlgoOrders\"",
+  "new": "\"/fapi/v1/openOrders\"",
+  "tests": [
+   "tests/unit/binance_read",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "T44_spot_host_is_futures",
+  "file": "src/trader/adapters/binance/endpoints.py",
+  "old": "    host=HostKind.SPOT,\n",
+  "new": "    host=HostKind.FUTURES,\n",
+  "tests": [
+   "tests/unit/binance_read",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "T45_recvwindow_ignored",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "                settings.recv_window_ms,\n            )\n        )\n        self._budgets",
+  "new": "                5000,\n            )\n        )\n        self._budgets",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ }
+]

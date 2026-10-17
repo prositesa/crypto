@@ -1,0 +1,33 @@
+{
+ "label": "l5fix-noreport",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B wrote no pytest report (exit 0): its tests were not judged"
+ ],
+ "started_utc": "2026-10-15T13:16:47.907433+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 110824,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.3,
+   "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}",
+   "files": 658,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 42.1,
+   "tail": "no report was written",
+   "report": null
+  }
+ }
+}

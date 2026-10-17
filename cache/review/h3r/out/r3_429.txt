@@ -1,0 +1,14 @@
+﻿[A] upgrade attempts to fstream/public during the ban window: 1; seconds between them: []
+[A] HTTP 429 Retry-After 7200s from minute 30:
+    sink.throttles=[(<StreamHost.FSTREAM: 'fstream'>, 429, 7200)] sink.bans=[]
+    connect events on fstream/public total=1 (before ban 1)
+    fstream/public phase=RECONNECTING rotations=RotationCounters(started=0, switched=0, abandoned=0) reconnects_1h=0 attempts_1h=1 last_failure=LinkFailure(kind=<LinkFailureKind.THROTTLED: 'THROTTLED'>, detail='HANDSHAKE/REFUSED/HTTP_STATUS: upgrade answered with 429', http_status=429, retry_after_s=7200, close_code=None)
+    all links: [('dstream/market', 'LIVE'), ('dstream/public', 'LIVE'), ('fstream/market', 'LIVE'), ('fstream/public', 'RECONNECTING')]
+    last connect events: ['connect fstream.test/public/stream#1']
+[B] upgrade attempts to fstream/public during the ban window: 17; seconds between them: [301, 301, 301, 301, 301, 301, 301, 301, 301, 301, 301, 301, 301, 301, 301, 301]
+[B] HTTP 429 Retry-After 7200s from minute 59:
+    sink.throttles=[] sink.bans=[]
+    connect events on fstream/public total=1 (before ban 1)
+    fstream/public phase=LIVE rotations=RotationCounters(started=17, switched=0, abandoned=17) reconnects_1h=0 attempts_1h=13 last_failure=None
+    all links: [('dstream/market', 'LIVE'), ('dstream/public', 'LIVE'), ('fstream/market', 'LIVE'), ('fstream/public', 'LIVE')]
+    last connect events: ['connect fstream.test/public/stream#1']

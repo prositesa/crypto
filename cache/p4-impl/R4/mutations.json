@@ -1,0 +1,596 @@
+[
+ {
+  "id": "R4-M10",
+  "edit": "M10 MMR term dropped (linear liquidation)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "        denominator = quantity * (1 - sign * mmr)\n",
+  "new": "        denominator = quantity\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M10b",
+  "edit": "M10 MMR term dropped (inverse liquidation)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    numerator = contracts_usd * (1 + sign * mmr)\n",
+  "new": "    numerator = contracts_usd * (1 + sign * 0)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M11",
+  "edit": "M11 cum sign flipped",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    collateral = balance + Fraction(tier.cum)\n",
+  "new": "    collateral = balance - Fraction(tier.cum)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M12",
+  "edit": "M12 short side sign (linear: the wallet term taken as a long's)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "        numerator = quantity * entry - sign * collateral\n",
+  "new": "        numerator = quantity * entry - collateral\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M12b",
+  "edit": "M12 short side sign (inverse: MMR term taken as a long's)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    numerator = contracts_usd * (1 + sign * mmr)\n",
+  "new": "    numerator = contracts_usd * (1 + mmr)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M13",
+  "edit": "M13 tier boundary off by one (floor < size <= cap)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "        if Fraction(tier.floor) <= size < Fraction(tier.cap):\n",
+  "new": "        if Fraction(tier.floor) < size <= Fraction(tier.cap):\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M17",
+  "edit": "M17 linear formula for COIN-M",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    if cs is None:\n        numerator = quantity * entry - sign * collateral\n",
+  "new": "    if True:\n        numerator = quantity * entry - sign * collateral\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M18",
+  "edit": "M18 zero denominator accepted (1x inverse short divides by zero)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    if denominator > 0:\n",
+  "new": "    if denominator >= 0:\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M20",
+  "edit": "M20 coin value rounded up instead of cut",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return _snap(usd / _positive(price, \"the price\"), MONEY_QUANTUM, ROUND_FLOOR)\n",
+  "new": "    return _snap(usd / _positive(price, \"the price\"), MONEY_QUANTUM, ROUND_CEILING)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M21",
+  "edit": "M21 COIN-M notional = price x qty (maintenance margin, fees, funding)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return quantity * price if cs is None else quantity * cs / price\n",
+  "new": "    return quantity * price\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M22",
+  "edit": "M22 global context arithmetic (a / b) in the exact conversion",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return _EXACT.divide(Decimal(value.numerator), Decimal(value.denominator))\n",
+  "new": "    return Decimal(value.numerator) / Decimal(value.denominator)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M22b",
+  "edit": "M22 global context arithmetic (a * b) on the grid",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return _EXACT.multiply(Decimal(count), quantum)\n",
+  "new": "    return Decimal(count) * quantum\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M23",
+  "edit": "M23 contract size 100 assumed for all",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return _positive(value, \"the contract size\")\n",
+  "new": "    return _positive(value, \"the contract size\") * 0 + 100\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M24",
+  "edit": "M24 arithmetic VWAP entry for inverse",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    if inverse:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M25",
+  "edit": "M25 inverse loss rounded toward zero (and gain away)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return _snap(_sign(side) * usd * reciprocal_move, MONEY_QUANTUM, ROUND_FLOOR)\n",
+  "new": "    return _snap(_sign(side) * usd * reciprocal_move, MONEY_QUANTUM, ROUND_CEILING)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M26",
+  "edit": "HALF_UP rounding in place of ROUND_DOWN on the grid",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "        return math.floor(value)\n",
+  "new": "        return math.floor(value + Fraction(1, 2))\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-M27",
+  "edit": "the tier taken at the entry notional (no iteration)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "        if found == index:\n",
+  "new": "        if True:\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O1",
+  "edit": "own: stop rounded away from the entry",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    toward = TickRounding.UP if _sign(side) > 0 else TickRounding.DOWN\n",
+  "new": "    toward = TickRounding.DOWN if _sign(side) > 0 else TickRounding.UP\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O2",
+  "edit": "own: a pool under water read as never liquidated (IMMEDIATE -> NONE)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "        return (LiquidationStatus.NONE if sign > 0 else LiquidationStatus.IMMEDIATE), _ZERO\n",
+  "new": "        return LiquidationStatus.NONE, _ZERO\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O3",
+  "edit": "own: liquidation price rounded away from the entry",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "                _snap(root, tick, ROUND_CEILING if sign > 0 else ROUND_FLOOR)\n",
+  "new": "                _snap(root, tick, ROUND_FLOOR if sign > 0 else ROUND_CEILING)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O4",
+  "edit": "own: a limit short assumes its order price only",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return _exact_decimal(limit if sign > 0 else max(market_guess, mark, limit))\n",
+  "new": "    return _exact_decimal(limit)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O5",
+  "edit": "own: open loss sign flipped",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "        open_loss = size * max(_ZERO, -sign * (mark - filled))\n",
+  "new": "        open_loss = size * max(_ZERO, sign * (mark - filled))\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O6",
+  "edit": "own: favourable funding credited in the loss per unit",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    adverse_funding = max(_ZERO, sign * Fraction(costs.funding_rate))\n",
+  "new": "    adverse_funding = sign * Fraction(costs.funding_rate)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O7",
+  "edit": "own: an entry fee rebate lowers the loss per unit",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "        + max(_ZERO, Fraction(costs.entry_fee_rate)) * entry\n",
+  "new": "        + Fraction(costs.entry_fee_rate) * entry\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O8",
+  "edit": "own: stop slippage moved to the profit side",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    exit_price = stop - sign * Fraction(costs.slippage_k) * slippage\n",
+  "new": "    exit_price = stop + sign * Fraction(costs.slippage_k) * slippage\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O9",
+  "edit": "own: inverse loss per contract rounded down",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return _up(cs * loss / entry)\n",
+  "new": "    return _snap(cs * loss / entry, MONEY_QUANTUM, ROUND_FLOOR)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O10",
+  "edit": "own: the cum continuity report never flags a gap",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "        if Fraction(tier.cum) != expected:\n",
+  "new": "        if False:\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O11",
+  "edit": "own: a cum of unknown unit is used",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return tier.cum == 0 or (basis is BracketBasis.NOTIONAL) != inverse\n",
+  "new": "    return True\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O12",
+  "edit": "own: combined entry rounded in the position's favour",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return _significant(mean, ROUND_CEILING if sign > 0 else ROUND_FLOOR)\n",
+  "new": "    return _significant(mean, ROUND_FLOOR if sign > 0 else ROUND_CEILING)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O13",
+  "edit": "own: inverse maintenance margin rounded down",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return _exact_decimal(margin) if cs is None else _up(margin)\n",
+  "new": "    return _exact_decimal(margin) if cs is None else _snap(margin, MONEY_QUANTUM, ROUND_FLOOR)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O14",
+  "edit": "own: initial margin rounded down",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return _up(notional / _leverage(leverage))\n",
+  "new": "    return _snap(notional / _leverage(leverage), MONEY_QUANTUM, ROUND_FLOOR)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O15",
+  "edit": "own: a tier that never liquidates is taken as the answer (no look at the lowest tier)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "            found = 0 if _moves_with_price(table.basis, inverse=inverse) else index\n",
+  "new": "            found = index\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O16",
+  "edit": "own: fewer evaluations than the plan's eight",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    for iteration in range(1, MAX_TIER_ITERATIONS + 1):\n",
+  "new": "    for iteration in range(1, 3):\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-O17",
+  "edit": "own: the cross pool's maintenance margin added instead of subtracted",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "        balance = balance - Fraction(cross.other_maintenance) + Fraction(cross.other_upnl)\n",
+  "new": "        balance = balance + Fraction(cross.other_maintenance) + Fraction(cross.other_upnl)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A1",
+  "edit": "A5 Bybit extra margin not fee-adjusted (Extra in place of Extra / (1 - side f))",
+  "path": "src/trader_domain/venue_liquidation.py",
+  "old": "    collateral = margin + Fraction(terms.extra_margin) / (1 - sign * fee) + Fraction(tier.cum)\n",
+  "new": "    collateral = margin + Fraction(terms.extra_margin) + Fraction(tier.cum)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A2",
+  "edit": "A5 Bybit fee sign flipped (Extra / (1 + side f))",
+  "path": "src/trader_domain/venue_liquidation.py",
+  "old": "Fraction(terms.extra_margin) / (1 - sign * fee)",
+  "new": "Fraction(terms.extra_margin) / (1 + sign * fee)",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A3",
+  "edit": "A5 Bybit maintenance deduction (MMded) dropped",
+  "path": "src/trader_domain/venue_liquidation.py",
+  "old": "/ (1 - sign * fee) + Fraction(tier.cum)\n",
+  "new": "/ (1 - sign * fee)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A4",
+  "edit": "A5 OKX taker fee not added to the maintenance rate",
+  "path": "src/trader_domain/venue_liquidation.py",
+  "old": "    return collateral, Fraction(tier.maint_margin_ratio) + Fraction(terms.taker_fee_rate)\n",
+  "new": "    return collateral, Fraction(tier.maint_margin_ratio)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A5",
+  "edit": "A5 OKX tier with a maintenance deduction accepted",
+  "path": "src/trader_domain/venue_liquidation.py",
+  "old": "    if tier.cum != 0:\n        return None\n",
+  "new": "    if False:\n        return None\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A6",
+  "edit": "A5 OKX extra margin dropped",
+  "path": "src/trader_domain/venue_liquidation.py",
+  "old": "    collateral = margin + Fraction(terms.extra_margin)\n",
+  "new": "    collateral = margin\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A7",
+  "edit": "A5 OKX tiers counted in coin, not contracts (QUANTITY basis x contract value)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return quantity if cs is None else quantity * cs / price\n",
+  "new": "    return quantity * scale if cs is None else quantity * cs / price\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A8",
+  "edit": "A5 OKX notional without the contract value in the liquidation line",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "            else _root(sign, size * scale, entry, line, cs)\n",
+  "new": "            else _root(sign, size, entry, line, cs)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A9",
+  "edit": "A5 CONTRACT_LINEAR notional ignores the contract value",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    coin = count * _positive(contract_value, \"the contract value\")\n",
+  "new": "    coin = count + 0 * _positive(contract_value, \"the contract value\")\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A10",
+  "edit": "A5 funding interval a constant 8 h",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    interval = _integer(interval_ms, 1, \"the funding interval\")\n",
+  "new": "    interval = 8 * 3_600_000 + 0 * _integer(interval_ms, 1, \"the funding interval\")\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A11",
+  "edit": "A5 a funding time at the end of the hold not counted",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return (end - following) // interval + 1\n",
+  "new": "    return (end - following - 1) // interval + 1\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A12",
+  "edit": "A5 OKX funding without the contract value",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    size = _not_negative(quantity, \"the quantity\") * (_ONE if cv is None else cv)\n",
+  "new": "    size = _not_negative(quantity, \"the quantity\")\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A13",
+  "edit": "A5 the model's contract-size check dropped",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    if (contract_size is not None) != sized:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A14",
+  "edit": "A5 venue terms accepted on a Binance row",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    if value is not None:\n        raise ValueError(f\"the {model} row takes no VenueMarginTerms\")\n",
+  "new": "    if False:\n        raise ValueError(f\"the {model} row takes no VenueMarginTerms\")\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A15",
+  "edit": "A5 a cross pool accepted on a venue row",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "        if terms is not None:\n            raise ValueError(",
+  "new": "        if False:\n            raise ValueError(",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A16",
+  "edit": "A5 cost to open of a venue row computed with the USD-M row",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    if margin_model in VENUE_ROWS:\n        raise ValueError(\n",
+  "new": "    if False:\n        raise ValueError(\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A17",
+  "edit": "A5 a line with no meaning (OKX long, rate + fee >= 1) solved anyway",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "        if denominator <= 0:\n            return LiquidationStatus.CALC_FAILURE, _ZERO\n",
+  "new": "        if False:\n            return LiquidationStatus.CALC_FAILURE, _ZERO\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A18",
+  "edit": "A5 the Bybit and OKX lines swapped",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    if model is MarginModel.OKX_SWAP:\n        return okx_isolated_line(",
+  "new": "    if model is not MarginModel.OKX_SWAP:\n        return okx_isolated_line(",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A19",
+  "edit": "A5 a stale next funding time accepted",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    if following < start:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ },
+ {
+  "id": "R4-A20",
+  "edit": "A5 the model's contract-value check dropped",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    if (contract_value is not None) != valued:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py"
+  ]
+ }
+]

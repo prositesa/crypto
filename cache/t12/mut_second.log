@@ -1,0 +1,14 @@
+P2 unlimited snapshots in flight: KILLED by tests/unit/marketdata/test_snapshots.py::test_two_calls_are_the_most_in_flight_even_when_the_rest_side_is_slow
+P6 top check immediate, not late-binding: KILLED by tests/unit/marketdata/test_topcheck.py::test_an_event_waits_for_a_ticker_with_a_larger_id_not_for_an_equal_one
+A10 limited_until not kept: KILLED by tests/unit/marketdata/test_book_sync_core.py::test_a_limited_book_is_rebuilt_when_the_window_has_room_again
+A22 facts without the resync count: KILLED by tests/unit/marketdata/test_book_sync_core.py::test_the_facts_carry_the_rebuilds_of_the_last_hour
+A25 generation ready when any book usable: KILLED by tests/unit/marketdata/test_book_sync_generations.py::test_a_generation_is_ready_only_when_every_book_of_it_is_usable
+A26 first erosion look immediate: KILLED by tests/unit/marketdata/test_book_sync_generations.py::test_a_book_whose_known_range_is_eroding_is_refreshed_before_it_runs_thin
+R2 refund removes one entry only: KILLED by tests/unit/marketdata/test_resync.py::test_a_common_cause_gives_back_every_rebuild_of_the_burst_not_only_one
+R4 common threshold without the floor: KILLED by tests/unit/marketdata/test_resync.py::test_the_burst_needs_at_least_two_broken_books_however_small_the_fraction
+R5 bursts pooled across links: KILLED by tests/unit/marketdata/test_resync.py::test_a_break_on_another_link_does_not_make_a_common_cause_of_the_first
+S4 pace ignores the block: KILLED by tests/unit/marketdata/test_snapshots.py::test_a_request_that_waited_for_its_turn_does_not_start_inside_a_refusal
+S5 tasks not cancelled at stop: KILLED by tests/unit/marketdata/test_snapshots.py::test_cancelling_the_loop_cancels_the_calls_on_their_way_and_leaves_no_task
+S6 prepare always true: KILLED by tests/unit/marketdata/test_snapshots.py::test_prepare_of_a_generation_that_cannot_exist_is_false
+I3 restart without a session: KILLED by tests/unit/marketdata/test_book_hooks.py::test_a_link_that_is_still_connecting_is_not_restarted
+P6b top check resolves every pending event against the newest ticker: KILLED by tests/unit/marketdata/test_topcheck.py::test_an_event_is_compared_only_when_a_later_ticker_has_arrived

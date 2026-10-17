@@ -1,0 +1,14 @@
+﻿ready: Readiness(ready=True, missing=())
+t=     0s ws=    0.0MiB priv=    0.0MiB handles=0 gcobj=97885 aio_tasks=43 hub_tasks=37 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=4 threads=6 crashes=0/0
+    dstream/market=LIVE/r0/g1 dstream/public=SUBSCRIBING/r0/g1 fstream/market=LIVE/r0/g1 fstream/public=SUBSCRIBING/r0/g1
+    loop lag: WindowStats(n=11, p50=2.5316, p95=6.8574, p99=6.8574)
+t=    30s ws=    0.0MiB priv=    0.0MiB handles=0 gcobj=100150 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=4 threads=5 crashes=0/0
+    dstream/market=LIVE/r0/g1 dstream/public=LIVE/r0/g1 fstream/market=LIVE/r0/g1 fstream/public=LIVE/r0/g1
+    loop lag: WindowStats(n=282, p50=5.2851, p95=14.1665, p99=15.8376)
+stop took 0.00s hub_tasks=0 leaked=0 sessions=0 aio_tasks=1
+supervisor crashes: 0 <trader.marketdata.health.SampleTally object at 0x000001F92CF80050>
+session crashes: 0 <trader.marketdata.health.SampleTally object at 0x000001F92CF755E0>
+after runtime exit: srv_open=0 aio_tasks=1
+faults: ['abort:/market/stream']
+server open after: 0
+threads after: 1 (baseline 1)

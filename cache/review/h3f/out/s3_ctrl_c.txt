@@ -1,0 +1,23 @@
+﻿sigints=1 exit=1 escaped=None took=12.0s server_open_after=0
+   stdout tail: ['  2 items are listed under NOT VERIFIED: this run did not establish them and they are not part of', '  the result.', '  This command only reads public data. It used no key, placed no order and changed nothing on the', '  exchange or in your account.']
+   stderr: []
+python.exe : Traceback (most recent call last):
+At line:1 char:676
++ ... PATH=$null; & C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -X utf8  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3f\adv\s3_ctrl_c.py", line 77, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3f\adv\s3_ctrl_c.py", line 72, in main
+    run_once(streams, rig, 2)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3f\adv\s3_ctrl_c.py", line 60, in run_once
+    timer.join()
+    ~~~~~~~~~~^^
+  File "C:\Python314\Lib\threading.py", line 1133, in join
+    self._os_thread_handle.join(timeout)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+KeyboardInterrupt

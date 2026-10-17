@@ -1,0 +1,87 @@
+== per symbol ==
+sym  nd  from(1d)  sd_d  ann  ewma94_d  ewmaH_d  atr14_1d  atr14_1h  max|r1d|  worst_r1d  kurt_d  p(|r|>3sd)  maxz_1h  p(|z1h|>4)
+BTCUSDT      497 2025-06-04 0.0217 0.42 0.0181 0.0174 0.0274 0.0071 0.1404 -0.1404 8.9 0.0161 6.4 0.0085
+ETHUSDT      497 2025-06-04 0.0338 0.65 0.0239 0.0268 0.0389 0.0114 0.1748 -0.1500 6.5 0.0161 10.1 0.0085
+SOLUSDT      497 2025-06-04 0.0361 0.69 0.0294 0.0314 0.0497 0.0123 0.1501 -0.1501 4.6 0.0181 8.0 0.0085
+AVAXUSDT     497 2025-06-04 0.0415 0.79 0.0508 0.0438 0.0715 0.0161 0.2737 -0.2737 9.0 0.0121 6.1 0.0063
+XRPUSDT      497 2025-06-04 0.0348 0.67 0.0308 0.0295 0.0519 0.0114 0.2100 -0.1969 9.8 0.0161 9.0 0.0042
+DOGEUSDT     497 2025-06-04 0.0395 0.75 0.0357 0.0315 0.0589 0.0126 0.2226 -0.2226 6.4 0.0161 9.2 0.0063
+BNBUSDT      497 2025-06-04 0.0258 0.49 0.0189 0.0205 0.0313 0.0074 0.1480 -0.1275 8.5 0.0181 11.1 0.0042
+LINKUSDT     497 2025-06-04 0.0396 0.76 0.0381 0.0378 0.0625 0.0137 0.2143 -0.2143 5.7 0.0181 9.2 0.0106
+XAUUSDT      307 2025-12-11 0.0160 0.31 0.0097 0.0118 0.0146 0.0037 0.0992 -0.0992 9.5 0.0163 6.6 0.0106
+TSLAUSDT     259 2026-01-28 0.0234 0.45 0.0178 0.0205 0.0236 0.0058 0.0970 -0.0970 4.9 0.0116 9.6 0.0148
+BTCUSD_PERP  497 2025-06-04 0.0218 0.42 0.0183 0.0176 0.0274 0.0069 0.1400 -0.1400 8.8 0.0121 6.4 0.0085
+
+== TSLA / XAU weekend behaviour (1h bars with zero volume, open gaps) ==
+TSLAUSDT bars 498 zero-volume 0 max open gap 0.0002 gaps>0.5% 0
+   1d zero-volume 0 max 1d open gap 0.0002
+XAUUSDT bars 498 zero-volume 0 max open gap 0.0000 gaps>0.5% 0
+   1d zero-volume 0 max 1d open gap 0.0063
+BTCUSDT bars 498 zero-volume 0 max open gap 0.0000 gaps>0.5% 0
+   1d zero-volume 0 max 1d open gap 0.0000
+
+== correlation of simple returns, 1h (last ~20.7 days) ==
+n = 497
+       BTCUS  ETHUS  SOLUS  AVAXU  XRPUS  DOGEU  BNBUS  LINKU  XAUUS  TSLAU  BTCUS
+BTCUS   1.00   0.88   0.84   0.66   0.80   0.81   0.80   0.68   0.37   0.22   1.00
+ETHUS   0.88   1.00   0.85   0.72   0.81   0.83   0.84   0.71   0.32   0.21   0.88
+SOLUS   0.84   0.85   1.00   0.73   0.86   0.84   0.80   0.71   0.32   0.18   0.84
+AVAXU   0.66   0.72   0.73   1.00   0.72   0.77   0.72   0.69   0.22   0.22   0.66
+XRPUS   0.80   0.81   0.86   0.72   1.00   0.88   0.78   0.73   0.31   0.20   0.80
+DOGEU   0.81   0.83   0.84   0.77   0.88   1.00   0.83   0.75   0.28   0.19   0.80
+BNBUS   0.80   0.84   0.80   0.72   0.78   0.83   1.00   0.68   0.26   0.20   0.80
+LINKU   0.68   0.71   0.71   0.69   0.73   0.75   0.68   1.00   0.25   0.17   0.68
+XAUUS   0.37   0.32   0.32   0.22   0.31   0.28   0.26   0.25   1.00   0.15   0.37
+TSLAU   0.22   0.21   0.18   0.22   0.20   0.19   0.20   0.17   0.15   1.00   0.22
+BTCUS   1.00   0.88   0.84   0.66   0.80   0.80   0.80   0.68   0.37   0.22   1.00
+beta to BTCUSDT: BTCUSDT=1.00, ETHUSDT=1.15, SOLUSDT=1.48, AVAXUSDT=1.86, XRPUSDT=1.46, DOGEUSDT=1.60, BNBUSDT=0.89, LINKUSDT=1.75, XAUUSDT=0.22, TSLAUSDT=0.23, BTCUSD_PERP=1.01
+
+== correlation of simple returns, 1d (499 days, overlap) ==
+n = 259
+       BTCUS  ETHUS  SOLUS  AVAXU  XRPUS  DOGEU  BNBUS  LINKU  XAUUS  TSLAU  BTCUS
+BTCUS   1.00   0.91   0.88   0.69   0.88   0.81   0.81   0.82   0.46   0.43   1.00
+ETHUS   0.91   1.00   0.88   0.71   0.84   0.79   0.78   0.86   0.47   0.42   0.91
+SOLUS   0.88   0.88   1.00   0.73   0.82   0.79   0.80   0.85   0.39   0.41   0.88
+AVAXU   0.69   0.71   0.73   1.00   0.69   0.69   0.67   0.71   0.36   0.34   0.69
+XRPUS   0.88   0.84   0.82   0.69   1.00   0.85   0.76   0.80   0.45   0.43   0.88
+DOGEU   0.81   0.79   0.79   0.69   0.85   1.00   0.77   0.80   0.37   0.40   0.81
+BNBUS   0.81   0.78   0.80   0.67   0.76   0.77   1.00   0.76   0.37   0.41   0.81
+LINKU   0.82   0.86   0.85   0.71   0.80   0.80   0.76   1.00   0.39   0.37   0.82
+XAUUS   0.46   0.47   0.39   0.36   0.45   0.37   0.37   0.39   1.00   0.37   0.46
+TSLAU   0.43   0.42   0.41   0.34   0.43   0.40   0.41   0.37   0.37   1.00   0.43
+BTCUS   1.00   0.91   0.88   0.69   0.88   0.81   0.81   0.82   0.46   0.43   1.00
+beta to BTCUSDT: BTCUSDT=1.00, ETHUSDT=1.23, SOLUSDT=1.21, AVAXUSDT=1.10, XRPUSDT=1.24, DOGEUSDT=1.14, BNBUSDT=0.80, LINKUSDT=1.17, XAUUSDT=0.30, TSLAUSDT=0.42, BTCUSD_PERP=1.00
+
+== four LONGs (BTC, ETH, SOL, AVAX), equal risk 1 unit of daily sigma each ==
+sum of sigmas = 4.00, portfolio sigma = 3.68, diversification ratio = 1.09, N_eff = 1.18
+hist alpha=0.95: VaR=5.58 sigma-units, CVaR=8.21 (sum of four single CVaRs = 8.80)
+hist alpha=0.975: VaR=7.09 sigma-units, CVaR=10.35 (sum of four single CVaRs = 10.96)
+hist alpha=0.99: VaR=10.33 sigma-units, CVaR=14.26 (sum of four single CVaRs = 15.05)
+parametric normal CVaR97.5 = 8.61; ratio hist/normal at 97.5 = 1.20
+1h: portfolio sigma = 3.66 of 4.00, N_eff = 1.20
+
+== single-symbol historical CVaR (1d, simple returns), long side ==
+BTCUSDT      VaR97.5=0.0442 CVaR97.5=0.0607 normalCVaR=0.0508 ratio=1.19  short-side CVaR97.5=0.0648
+ETHUSDT      VaR97.5=0.0668 CVaR97.5=0.0910 normalCVaR=0.0789 ratio=1.15  short-side CVaR97.5=0.1027
+SOLUSDT      VaR97.5=0.0663 CVaR97.5=0.0960 normalCVaR=0.0843 ratio=1.14  short-side CVaR97.5=0.0994
+AVAXUSDT     VaR97.5=0.0827 CVaR97.5=0.1166 normalCVaR=0.0971 ratio=1.20  short-side CVaR97.5=0.1202
+XRPUSDT      VaR97.5=0.0600 CVaR97.5=0.0900 normalCVaR=0.0814 ratio=1.11  short-side CVaR97.5=0.1162
+DOGEUSDT     VaR97.5=0.0755 CVaR97.5=0.1060 normalCVaR=0.0923 ratio=1.15  short-side CVaR97.5=0.1194
+BNBUSDT      VaR97.5=0.0536 CVaR97.5=0.0774 normalCVaR=0.0603 ratio=1.28  short-side CVaR97.5=0.0806
+LINKUSDT     VaR97.5=0.0687 CVaR97.5=0.0994 normalCVaR=0.0925 ratio=1.07  short-side CVaR97.5=0.1160
+XAUUSDT      VaR97.5=0.0327 CVaR97.5=0.0510 normalCVaR=0.0374 ratio=1.36  short-side CVaR97.5=0.0473
+TSLAUSDT     VaR97.5=0.0559 CVaR97.5=0.0660 normalCVaR=0.0548 ratio=1.20  short-side CVaR97.5=0.0629
+BTCUSD_PERP  VaR97.5=0.0437 CVaR97.5=0.0605 normalCVaR=0.0510 ratio=1.19  short-side CVaR97.5=0.0651
+
+== 1-day adverse move frequencies (long side, low vs previous close) ==
+BTCUSDT      max long-adverse 0.165 max short-adverse 0.141 | >5%:17/19 >8%:3/5 >10%:3/1 >15%:1/0 >20%:0/0 >30%:0/0
+ETHUSDT      max long-adverse 0.221 max short-adverse 0.219 | >5%:64/56 >8%:17/20 >10%:6/6 >15%:4/3 >20%:1/1 >30%:0/0
+SOLUSDT      max long-adverse 0.360 max short-adverse 0.167 | >5%:79/79 >8%:19/23 >10%:11/9 >15%:3/1 >20%:1/0 >30%:1/0
+AVAXUSDT     max long-adverse 0.703 max short-adverse 0.241 | >5%:98/91 >8%:30/30 >10%:18/14 >15%:5/2 >20%:1/1 >30%:1/0
+XRPUSDT      max long-adverse 0.579 max short-adverse 0.270 | >5%:60/71 >8%:14/23 >10%:8/14 >15%:2/6 >20%:2/2 >30%:1/0
+DOGEUSDT     max long-adverse 0.662 max short-adverse 0.178 | >5%:101/85 >8%:25/34 >10%:12/21 >15%:4/9 >20%:1/0 >30%:1/0
+BNBUSDT      max long-adverse 0.344 max short-adverse 0.164 | >5%:31/30 >8%:10/8 >10%:7/4 >15%:1/1 >20%:1/0 >30%:1/0
+LINKUSDT     max long-adverse 0.629 max short-adverse 0.171 | >5%:93/88 >8%:28/31 >10%:13/17 >15%:5/3 >20%:1/0 >30%:1/0
+XAUUSDT      max long-adverse 0.129 max short-adverse 0.087 | >5%:7/3 >8%:1/1 >10%:1/0 >15%:0/0 >20%:0/0 >30%:0/0
+TSLAUSDT     max long-adverse 0.119 max short-adverse 0.085 | >5%:14/15 >8%:1/1 >10%:1/0 >15%:0/0 >20%:0/0 >30%:0/0
+BTCUSD_PERP  max long-adverse 0.167 max short-adverse 0.142 | >5%:17/19 >8%:3/5 >10%:3/1 >15%:1/0 >20%:0/0 >30%:0/0

@@ -1,0 +1,61 @@
+{
+ "label": "P4-R0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench glued around a field]"
+ ],
+ "started_utc": "2026-10-15T19:02:46.763042+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62608,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.0,
+   "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}",
+   "files": 658,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 226
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench glued around a field]",
+      "kind": "failed",
+      "fingerprint": "90865e2d417a87e104c10dc65defeb4bf412e8e58d68ac17b1d64fc1546e635e",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-5'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-5'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-5',",
+       "E         - }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

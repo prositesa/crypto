@@ -1,0 +1,77 @@
+﻿........................................................................ [ 37%]
+........................................................................ [ 74%]
+................................................F                        [100%]
+================================== FAILURES ===================================
+_ test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind _
+
+    def test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind() -> None:
+        out, err = io.StringIO(), io.StringIO()
+        with LoopbackStreams() as streams, loopback_rig() as rig:
+            serve_rest(rig)
+            read = production_read_settings().model_copy(
+                update={"futures_origin": rig.futures.origin, "coin_m_origin": rig.coin_m.origin}
+            )
+            wiring = BinanceMarketWiring(
+                production_market_config(),
+                read,
+                stream_origins=streams.origins,
+                allow_plaintext_loopback=True,
+            )
+            code = app.run_market(
+                MarketContext.create(SystemClock(), out, err),
+                wiring,
+                ["market", "check", "--seconds", str(WINDOW_S), "--symbols", "BTCUSDT,BTCUSD_PERP"],
+            )
+            gc.collect()
+            rest_requests = [*rig.futures.requests, *rig.coin_m.requests]
+            assert rest_requests
+            assert {request.method for request in rest_requests} == {"GET"}
+            assert all(not request.has_api_key_header for request in rest_requests)
+            assert all(
+                not {"signature", "timestamp", "recvWindow"} & set(request.query)
+                for request in rest_requests
+            )
+            assert rig.spot.requests == []
+        assert streams.fstream is not None
+        assert streams.dstream is not None
+        text = out.getvalue()
+        assert err.getvalue() == ""
+        assert code in {1, 3}, (code, text[-1500:])
+        assert text.isascii()
+    
+        # four links, each to the right host and the right route, none to any other path
+        for server in (streams.fstream, streams.dstream):
+            assert sorted(request.path for request in server.requests) == [
+                "/market/stream",
+                "/public/stream",
+            ]
+            for request in server.requests:
+                assert request.headers["user-agent"] == "trader-desktop"
+                assert "origin" not in request.headers
+                assert "authorization" not in request.headers
+        assert len(streams.fstream.peers) == len(streams.dstream.peers) == EXCHANGE_HOSTS
+    
+        # the control messages on the wire are the ones the catalog builds
+        by_route = {
+            (name, peer.request.path): controls_of(peer)
+            for name, server in (("f", streams.fstream), ("d", streams.dstream))
+            for peer in server.peers
+        }
+        first = {key: messages[0] for key, messages in by_route.items()}
+        assert first[("f", "/public/stream")]["params"][0] == "!bookTicker"
+>       assert set(first[("f", "/market/stream")]["params"]) == {"!markPrice@arr@1s", "tradingSession"}
+E       AssertionError: assert {'!markPrice@...adingSession'} == {'!markPrice@...adingSession'}
+E         
+E         Extra items in the left set:
+E         'btcusdt@kline_1m'
+E         Use -v to get more diff
+
+tests\unit\ctl\test_market_loopback_hub.py:288: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  asyncio:base_events.py:2051 Executing <Task pending name='Task-1907' coro=<_check.<locals>.go() running at C:\Users\NSDAA\CRYPTO\.cache\review\h3r\work\src\trader\admin\ctl\market.py:269> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\Python314\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at C:\Python314\Lib\asyncio\base_events.py:181] created at C:\Python314\Lib\asyncio\runners.py:110> took 0.288 seconds
+WARNING  asyncio:base_events.py:2051 Executing <Task pending name='market universe' coro=<MarketSession._guard() running at C:\Users\NSDAA\CRYPTO\.cache\review\h3r\work\src\trader\marketdata\session.py:446> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\Python314\Lib\asyncio\base_events.py:459> cb=[TaskGroup._on_task_done()] created at C:\Python314\Lib\asyncio\taskgroups.py:196> took 0.480 seconds
+WARNING  asyncio:base_events.py:2051 Executing <Task pending name='market publish' coro=<MarketSession._guard() running at C:\Users\NSDAA\CRYPTO\.cache\review\h3r\work\src\trader\marketdata\session.py:446> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\Python314\Lib\asyncio\base_events.py:459> cb=[TaskGroup._on_task_done()] created at C:\Python314\Lib\asyncio\taskgroups.py:196> took 0.139 seconds
+=========================== short test summary info ===========================
+FAILED tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind
+1 failed, 192 passed in 78.15s (0:01:18)
+exit 1

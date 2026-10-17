@@ -1,0 +1,63 @@
+{
+ "label": "MV-MUTMV-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_venue_inputs.py::test_the_rows_of_another_trade_never_bind_this_trade"
+ ],
+ "started_utc": "2026-10-16T04:44:54.706428+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78856,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": "{\"files\": 707, \"directories\": 96, \"skipped\": 0}",
+   "files": 707,
+   "directories": 96,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 84
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_venue_inputs.py::test_the_rows_of_another_trade_never_bind_this_trade",
+      "kind": "failed",
+      "fingerprint": "0c1aaffa560bdca6781c51af4882d0baa1e6f05d5677cd4465a4dd1527cab48a",
+      "lines": [
+       "E       AssertionError: assert frozenset({<ContractVenue.COIN_M: 'COIN_M'>, <ContractVenue.USD_M: 'USD_M'>}) == {<ContractVenue.USD_M: 'USD_M'>}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         <ContractVenue.COIN_M: 'COIN_M'>",
+       "E",
+       "E         Full diff:",
+       "E         - {",
+       "E         + frozenset({",
+       "E         +     <ContractVenue.COIN_M: 'COIN_M'>,",
+       "E               <ContractVenue.USD_M: 'USD_M'>,",
+       "E         - }",
+       "E         + })"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

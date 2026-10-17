@@ -1,0 +1,206 @@
+{
+ "executable": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venv-private\\Scripts\\python.exe",
+ "sqlite_version": "3.53.4",
+ "literal_vp07_command": {
+  "private venv (.cache/venv-private)": "3.53.4",
+  "private runtime base (.cache/private-runtime)": "3.53.4",
+  "project venv (.venv)": "3.50.4",
+  "system Python (C:/Python314)": "3.50.4"
+ },
+ "runtime_facts": {
+  "version_text": "3.53.4",
+  "source_id": "2026-07-24 19:02:57 bf7c7f30031888f4e796e429ab3978879485813aaca6f641c7b33e4e09459bcc",
+  "dbapi_threadsafety": 3,
+  "has_setconfig": true,
+  "has_getconfig": true,
+  "has_set_authorizer": true,
+  "defensive_round_trip": true,
+  "trusted_schema_round_trip": true,
+  "authorizer_denies": true,
+  "strict_tables_supported": true,
+  "compile_options": [
+   "ATOMIC_INTRINSICS=0",
+   "COMPILER=msvc-1939",
+   "DEFAULT_AUTOVACUUM",
+   "DEFAULT_CACHE_SIZE=-2000",
+   "DEFAULT_FILE_FORMAT=4",
+   "DEFAULT_JOURNAL_SIZE_LIMIT=-1",
+   "DEFAULT_MMAP_SIZE=0",
+   "DEFAULT_PAGE_SIZE=4096",
+   "DEFAULT_PCACHE_INITSZ=20",
+   "DEFAULT_RECURSIVE_TRIGGERS",
+   "DEFAULT_SECTOR_SIZE=4096",
+   "DEFAULT_SYNCHRONOUS=2",
+   "DEFAULT_WAL_AUTOCHECKPOINT=1000",
+   "DEFAULT_WAL_SYNCHRONOUS=2",
+   "DEFAULT_WORKER_THREADS=0",
+   "DIRECT_OVERFLOW_READ",
+   "ENABLE_BYTECODE_VTAB",
+   "ENABLE_CARRAY",
+   "ENABLE_COLUMN_METADATA",
+   "ENABLE_DBPAGE_VTAB",
+   "ENABLE_DBSTAT_VTAB",
+   "ENABLE_FTS3",
+   "ENABLE_FTS5",
+   "ENABLE_GEOPOLY",
+   "ENABLE_MATH_FUNCTIONS",
+   "ENABLE_PERCENTILE",
+   "ENABLE_PREUPDATE_HOOK",
+   "ENABLE_RBU",
+   "ENABLE_RTREE",
+   "ENABLE_SESSION",
+   "ENABLE_STMTVTAB",
+   "MALLOC_SOFT_LIMIT=1024",
+   "MAX_ATTACHED=10",
+   "MAX_COLUMN=2000",
+   "MAX_COMPOUND_SELECT=500",
+   "MAX_DEFAULT_PAGE_SIZE=8192",
+   "MAX_EXPR_DEPTH=1000",
+   "MAX_FUNCTION_ARG=1000",
+   "MAX_LENGTH=1000000000",
+   "MAX_LIKE_PATTERN_LENGTH=50000",
+   "MAX_MMAP_SIZE=0x7fff0000",
+   "MAX_PAGE_COUNT=0xfffffffe",
+   "MAX_PAGE_SIZE=65536",
+   "MAX_SQL_LENGTH=1000000000",
+   "MAX_TRIGGER_DEPTH=100",
+   "MAX_VARIABLE_NUMBER=32766",
+   "MAX_VDBE_OP=250000000",
+   "MAX_WORKER_THREADS=8",
+   "MUTEX_W32",
+   "SYSTEM_MALLOC",
+   "TEMP_STORE=1",
+   "THREADSAFE=1"
+  ]
+ },
+ "store": {
+  "grade_record": {
+   "version": "3.53.4",
+   "grade": "PASS",
+   "label": null,
+   "fixed_release": true,
+   "planned_writers_per_file": 1,
+   "invariants": [
+    {
+     "invariant_id": "SW-1",
+     "status": "VERIFIED",
+     "evidence": "2 read-write connection(s), at most one per file, each bound to its OS-level writer lock; pragmas read back; each file has exactly one name"
+    },
+    {
+     "invariant_id": "SW-2",
+     "status": "VERIFIED",
+     "evidence": "1 read-only connection(s): mode=ro, query_only on, authorizer refuses wal_checkpoint"
+    },
+    {
+     "invariant_id": "SW-3",
+     "status": "BUILD_VERIFIED",
+     "evidence": "the Store opens a database only through open_writer (one lock-guarded connection per file) or open_reader (read-only); no other read-write opener exists in trader.store; enforced by tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases"
+    },
+    {
+     "invariant_id": "SW-4",
+     "status": "BUILD_VERIFIED",
+     "evidence": "trader_shim, trader_harness and trader_lab import no database module; enforced by tests/unit/store/test_single_writer.py::test_satellite_packages_import_no_database_module"
+    },
+    {
+     "invariant_id": "SW-5",
+     "status": "VERIFIED",
+     "evidence": "every writer lock of this process is held; a maintenance tool cannot take it while core runs"
+    }
+   ],
+   "reasons": [
+    "SQLite 3.53.4 carries the WAL-reset fix; invariants not needed"
+   ],
+   "ts_utc_ns": 1791554721125227600
+  },
+  "core_pragmas": {
+   "journal_mode": "wal",
+   "synchronous": 2,
+   "foreign_keys": 1,
+   "busy_timeout": 5000,
+   "wal_autocheckpoint": 1000,
+   "trusted_schema": 0
+  },
+  "reader_sees_rows": 200,
+  "reader_checkpoint_probe_refused": true,
+  "reader_checkpoint_error": "ReadOnlyViolationError",
+  "second_writer": "refused: WriterLockHeldError",
+  "writer_passive_checkpoint": {
+   "busy": 0,
+   "wal_frames": 202,
+   "checkpointed_frames": 202
+  },
+  "verify_handles": [
+   [
+    "SW-1",
+    "VERIFIED"
+   ],
+   [
+    "SW-2",
+    "VERIFIED"
+   ],
+   [
+    "SW-3",
+    "BUILD_VERIFIED"
+   ],
+   [
+    "SW-4",
+    "BUILD_VERIFIED"
+   ],
+   [
+    "SW-5",
+    "VERIFIED"
+   ]
+  ]
+ },
+ "raw_engine": {
+  "journal_mode": "wal",
+  "strict_rejects_wrong_type": "IntegrityError code 3091",
+  "enable_load_extension_attr": true,
+  "json_ok": 2,
+  "fts5_match": 1,
+  "math_ok": 1.414214
+ },
+ "ar_vp01_raw": {
+  "ro_query_only_checkpoint": {
+   "outcome": "OperationalError: disk I/O error (code 778)",
+   "seconds": 1.46,
+   "files_before": [
+    4096,
+    41232,
+    "97e8d54f8a725510",
+    "8c157c64bc737386"
+   ],
+   "files_after": [
+    4096,
+    41232,
+    "97e8d54f8a725510",
+    "8c157c64bc737386"
+   ],
+   "unchanged": true,
+   "reader_rows_after": 200
+  },
+  "rw_query_only_checkpoint_truncate": {
+   "result": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "main_and_wal_size_after": [
+    32768,
+    0
+   ]
+  }
+ },
+ "sqlalchemy_core": {
+  "dialect": "sqlite",
+  "driver": "pysqlite",
+  "dbapi_sqlite_version": "3.53.4",
+  "rows": [
+   "a",
+   "b"
+  ],
+  "journal_mode": "wal"
+ }
+}

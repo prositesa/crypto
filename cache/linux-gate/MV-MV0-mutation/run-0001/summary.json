@@ -1,0 +1,115 @@
+{
+ "label": "MV-MV0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[BYBIT_LINEAR]",
+  "failed: tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[OKX_SWAP]",
+  "failed: tests/unit/venues/test_segment_guards.py::test_the_depth_and_klines_rows[BYBIT_LINEAR]",
+  "failed: tests/unit/venues/test_segment_guards.py::test_the_depth_and_klines_rows[OKX_SWAP]",
+  "failed: tests/unit/venues/test_segment_guards.py::test_the_market_client_sends_nothing_for_another_venue[BYBIT_LINEAR]",
+  "failed: tests/unit/venues/test_segment_guards.py::test_the_market_client_sends_nothing_for_another_venue[OKX_SWAP]",
+  "failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+ ],
+ "started_utc": "2026-10-16T01:24:31.606531+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 104704,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.8,
+   "tail": "{\"files\": 702, \"directories\": 94, \"skipped\": 0}",
+   "files": 702,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 80
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[BYBIT_LINEAR]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[OKX_SWAP]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/venues/test_segment_guards.py::test_the_depth_and_klines_rows[BYBIT_LINEAR]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/venues/test_segment_guards.py::test_the_depth_and_klines_rows[OKX_SWAP]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/venues/test_segment_guards.py::test_the_market_client_sends_nothing_for_another_venue[BYBIT_LINEAR]",
+      "kind": "failed",
+      "fingerprint": "5f01c9c8dfdbbebb4832e2a26b6c9898ddb4d371b20a535be72e95803af4051c",
+      "lines": [
+       "E           AssertionError: no script for /dapi/v1/depth"
+      ]
+     },
+     {
+      "id": "tests/unit/venues/test_segment_guards.py::test_the_market_client_sends_nothing_for_another_venue[OKX_SWAP]",
+      "kind": "failed",
+      "fingerprint": "5f01c9c8dfdbbebb4832e2a26b6c9898ddb4d371b20a535be72e95803af4051c",
+      "lines": [
+       "E           AssertionError: no script for /dapi/v1/depth"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "fingerprint": "405ae4665fcb0325e0d3f8e71e429d21932439eda5c5612c3f09406a05b3d32e",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/adapters/binance/market_endpoints.py:N [VEN-1] unguarded branch in _host_of'] == []",
+       "E",
+       "E         Left contains one more item: 'src/trader/adapters/binance/market_endpoints.py:N [VEN-1] unguarded branch in _host_of'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/adapters/binance/market_endpoints.py:N [VEN-1] unguarded '",
+       "E         +     'branch in _host_of',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

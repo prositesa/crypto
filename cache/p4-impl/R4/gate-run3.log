@@ -1,0 +1,11 @@
+gate P4-R4: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/P4-R4/run-0003
+started tools
+started pytest-A
+started pytest-B
+all slots are busy (other gates are running); waiting
+  note: owner order not checked: 'P4-R4' is not a task label (L<n>)
+  - new pytest error in leg B: tests/contract/transport/test_session.py::test_a_late_answer_is_never_read_as_the_answer_to_the_next_request[httpx2]
+  - new pytest failed in leg A: tests/unit/scaffold/test_layout.py::test_git_ignores_no_file_that_the_tree_holds_except_generated_ones
+  - new pytest failed in leg B: tests/unit/scaffold/test_layout.py::test_git_ignores_no_file_that_the_tree_holds_except_generated_ones
+RED P4-R4: 3 finding(s) against the ledger; pytest-B {'collect': 3, 'error': 1, 'failed': 6, 'passed': 17881, 'skipped': 115}; pytest-A {'collect': 3, 'failed': 6, 'passed': 17881, 'skipped': 115}; .cache/linux-gate/P4-R4/run-0003
+exit=1

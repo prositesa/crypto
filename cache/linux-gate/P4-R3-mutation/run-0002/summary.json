@@ -1,0 +1,124 @@
+{
+ "label": "P4-R3-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_fapi.json-BTCUSDT]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_fapi.json-BTCUSDT]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_fapi.json-BTCUSDT]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_fapi.json-BTCUSDT]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_parser_names_no_ignored_field_and_the_model_has_none"
+ ],
+ "started_utc": "2026-10-15T21:51:31.397486+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 87780,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": "{\"files\": 683, \"directories\": 90, \"skipped\": 0}",
+   "files": 683,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 9,
+     "passed": 79
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_fapi.json-BTCUSDT]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_fapi.json-BTCUSDT]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_fapi.json-BTCUSDT]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_fapi.json-BTCUSDT]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_parser_names_no_ignored_field_and_the_model_has_none",
+      "kind": "failed",
+      "fingerprint": "c9eb29dc230b041b45b8b58ef7cfd77e39d4d54fe060b5e1d7e1c7235d458ea9",
+      "lines": [
+       "E       AssertionError: assert not ['maintMarginPercent']"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

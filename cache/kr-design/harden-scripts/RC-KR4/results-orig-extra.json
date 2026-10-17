@@ -1,0 +1,34 @@
+[
+ {
+  "mutant": "M36 a ticker of another product is taken as the USDT index",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_kraken_usdt_index_at_most_once_a_second"
+  ]
+ },
+ {
+  "mutant": "M37 Bybit rows take ts, not cts",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_bybit_level_one_snapshots_and_subscribe_chunks"
+  ]
+ },
+ {
+  "mutant": "M38 the Kraken top is the worst, not the best, bid",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=3, skipped=9)"
+  ],
+  "failing": [
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row",
+   "test_kraken_local_book_gives_the_top_and_writes_only_on_a_top_change",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection"
+  ]
+ }
+]

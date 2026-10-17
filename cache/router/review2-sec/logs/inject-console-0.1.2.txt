@@ -1,0 +1,10 @@
+== ssh client version in the box
+OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.7 9 Jun 2026
+== 1: user name with LF (as trader, to 127.0.0.1:22, pre-auth)
+command-line line 0: keyword user extra arguments at end of line
+== 2: user name with CR LF
+command-line line 0: keyword user extra arguments at end of line
+== 3: user name with ESC sequence
+remote username contains invalid characters
+== container log lines around the attempts (trader-vps:0.1.2)
+3:trader-vps: SSH host key fingerprint: 256 SHA256:Zvmp7y5V60Xl4imqkjJyKzwPAY9gawvj/NaNuELbHPc trader-vps (ED25519)$

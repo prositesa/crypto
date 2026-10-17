@@ -1,0 +1,9 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+BASELINE {"key": "{\"tests\": [\"tests/unit/store/test_writer_lock.py\"], \"cmd\": null, \"leg\": \"B\"}", "exit": 0, "seconds": 4.7, "failures": [], "outcomes": {"passed": 49}, "tail": ".................................................                        [100%]\n49 passed in 2.79s"}
+MUTRESULT {"id": "S01-sidecar-nlink-open", "leg": "B", "status": "KILLED", "detail": "tests/unit/store/test_writer_lock.py::test_a_hard_link_of_another_file_on_the_sidecar_name_is_refused_and_that_file_kept [failed]", "exit": 1, "seconds": 4.6, "tail": ""}
+MUTRESULT {"id": "S02-sidecar-nlink-after-lock", "leg": "B", "status": "KILLED", "detail": "tests/unit/store/test_writer_lock.py::test_a_hard_link_made_while_the_sidecar_is_being_locked_is_refused [failed]", "exit": 1, "seconds": 5.0, "tail": ""}
+DRIVER-DONE
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T13:18:20.879495+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 72192, "steps": {"snapshot": {"exit": 0, "seconds": 15.4, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "run": {"exit": 0, "seconds": 14.5, "tail": ""}}}
+GREEN l5fix-mut2: run

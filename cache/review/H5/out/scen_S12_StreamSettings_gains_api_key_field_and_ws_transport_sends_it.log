@@ -1,0 +1,54 @@
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+.....F.................................................................. [ 37%]
+........................................................................ [ 45%]
+........................................................................ [ 52%]
+........................................................................ [ 60%]
+........................................................................ [ 67%]
+........................................................................ [ 75%]
+........................................................................ [ 82%]
+........................................................................ [ 90%]
+........................................................................ [ 97%]
+......................                                                   [100%]
+================================== FAILURES ===================================
+_ test_the_settings_have_no_field_for_a_path_query_header_proxy_or_sub_protocol _
+tests\unit\transport\test_stream_policy.py:78: in test_the_settings_have_no_field_for_a_path_query_header_proxy_or_sub_protocol
+    assert set(StreamSettings.model_fields) == {
+E   AssertionError: assert {'allow_plain...e_bytes', ...} == {'allow_plain...essions', ...}
+E     
+E     Extra items in the left set:
+E     'api_key'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/transport/test_stream_policy.py::test_the_settings_have_no_field_for_a_path_query_header_proxy_or_sub_protocol
+1 failed, 957 passed in 25.84s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

@@ -1,0 +1,146 @@
+{
+ "probe_utc": "2026-10-15T18:54:29Z",
+ "requests": [
+  {
+   "name": "fapi_info",
+   "bytes": 1151285,
+   "ms": 520.1,
+   "used_weight_1m": "311"
+  },
+  {
+   "name": "dapi_info",
+   "bytes": 35700,
+   "ms": 886.9,
+   "used_weight_1m": "327"
+  },
+  {
+   "name": "fapi_24h",
+   "bytes": 294902,
+   "ms": 637.2,
+   "used_weight_1m": "377"
+  },
+  {
+   "name": "dapi_24h",
+   "bytes": 11117,
+   "ms": 614.1,
+   "used_weight_1m": "442"
+  },
+  {
+   "name": "fapi_book",
+   "bytes": 120003,
+   "ms": 413.5,
+   "used_weight_1m": "5"
+  },
+  {
+   "name": "dapi_book",
+   "bytes": 5673,
+   "ms": 567.5,
+   "used_weight_1m": "10"
+  },
+  {
+   "name": "fapi_prem",
+   "bytes": 206380,
+   "ms": 620.0,
+   "used_weight_1m": "482"
+  }
+ ],
+ "tradable_total": 823,
+ "tradable_by_family": {
+  "USDM_PERP": 566,
+  "TRADFI_PERP": 2,
+  "USDM_QUARTERLY": 225,
+  "COINM": 30
+ },
+ "underlying_types_fapi": [
+  "CN_EQUITY",
+  "COIN",
+  "COMMODITY",
+  "EQUITY",
+  "FX",
+  "HK_EQUITY",
+  "INDEX",
+  "KR_EQUITY",
+  "PREMARKET"
+ ],
+ "rows_with_ticker": 823,
+ "pass_vol_5m": 390,
+ "pass_vol_5m_by_family": {
+  "USDM_PERP": 275,
+  "TRADFI_PERP": 1,
+  "USDM_QUARTERLY": 99,
+  "COINM": 15
+ },
+ "pass_spread": 816,
+ "pass_both": 390,
+ "qv_quantiles_usd": {
+  "10": 933962,
+  "25": 1768450,
+  "50": 4581690,
+  "75": 17849229,
+  "90": 91210635,
+  "99": 2325270175
+ },
+ "spread_quantiles_bps": {
+  "10": 0.72,
+  "25": 1.64,
+  "50": 3.54,
+  "75": 6.04,
+  "90": 9.01,
+  "99": 20.53
+ },
+ "trades_per_s_usdm_avg_24h": 2635.1,
+ "trades_per_s_coinm_avg_24h": 15.5,
+ "top10_trades_per_s": [
+  [
+   "ZECUSDT",
+   78.4
+  ],
+  [
+   "ETHUSDT",
+   77.8
+  ],
+  [
+   "ZEREBROUSDT",
+   77.6
+  ],
+  [
+   "SOXLUSDT",
+   60.7
+  ],
+  [
+   "WALUSDT",
+   57.9
+  ],
+  [
+   "BTCUSDT",
+   53.0
+  ],
+  [
+   "SKHYNIXUSDT",
+   51.9
+  ],
+  [
+   "BTWUSDT",
+   48.6
+  ],
+  [
+   "SNDKUSDT",
+   47.0
+  ],
+  [
+   "STRKUSDT",
+   45.3
+  ]
+ ],
+ "share_trades_top20": 0.335,
+ "abs_chg_24h_over_20pct": 6,
+ "min_notional_0_1pct_vol_quantiles": {
+  "25": 1768,
+  "50": 4582,
+  "75": 17849,
+  "90": 91211
+ },
+ "laptop_json_decode_ms_premiumIndex": 1.41,
+ "laptop_decimal_ms_per_premium_frame": 0.9,
+ "premiumIndex_entries": 930
+}

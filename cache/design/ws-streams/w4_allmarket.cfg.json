@@ -1,0 +1,35 @@
+{
+ "url": "wss://fstream.binance.com/market/stream?streams=!markPrice@arr/!ticker@arr/!miniTicker@arr/!forceOrder@arr",
+ "duration": 90,
+ "actions": [
+  {
+   "at": 1.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "!markPrice@arr@1s",
+     "!contractInfo",
+     "!assetIndex@arr",
+     "tradingSession"
+    ],
+    "id": 1
+   }
+  },
+  {
+   "at": 2.0,
+   "send": {
+    "method": "LIST_SUBSCRIPTIONS",
+    "id": 2
+   }
+  },
+  {
+   "at": 30,
+   "ping": true
+  },
+  {
+   "at": 60,
+   "ping": true
+  }
+ ],
+ "name": "w4_allmarket"
+}

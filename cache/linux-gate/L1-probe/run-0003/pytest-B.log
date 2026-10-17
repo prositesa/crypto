@@ -1,0 +1,121 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /work/.tmp/report-pytest-B.json --basetemp=/work/.tmp/basetemp --continue-on-collection-errors -q tests/unit/scaffold
+.......FF............................................................... [ 22%]
+....................F.................................F................. [ 44%]
+........................................................................ [ 66%]
+........................................................................ [ 88%]
+.......................................                                  [100%]
+=================================== FAILURES ===================================
+____________ test_every_property_test_passes_under_a_fixed_seed[1] _____________
+
+seed = 1
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    def test_every_property_test_passes_under_a_fixed_seed(seed: int) -> None:
+        files = property_test_files()
+        assert files
+        done = run_under_seed(files, seed, cwd=PROJECT_ROOT)
+>       assert done.returncode == 0, f"seed {seed}:\n{done.stdout[-6000:]}\n{done.stderr[-2000:]}"
+E       AssertionError: seed 1:
+E         
+E         ==================================== ERRORS ====================================
+E         ____________ ERROR collecting tests/unit/store/test_writer_lock.py _____________
+E         ImportError while importing test module '/work/tests/unit/store/test_writer_lock.py'.
+E         Hint: make sure your test modules/packages have valid Python names.
+E         Traceback:
+E         tests/unit/store/test_writer_lock.py:5: in <module>
+E             import msvcrt
+E         E   ModuleNotFoundError: No module named 'msvcrt'
+E         =========================== short test summary info ============================
+E         ERROR tests/unit/store/test_writer_lock.py
+E         !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+E         1 error in 1.78s
+E         
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/unit/binance_read/test_budget.py', '/work/...k.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 1.78s\n", stderr='').returncode
+
+tests/unit/scaffold/test_hypothesis.py:143: AssertionError
+____________ test_every_property_test_passes_under_a_fixed_seed[2] _____________
+
+seed = 2
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    def test_every_property_test_passes_under_a_fixed_seed(seed: int) -> None:
+        files = property_test_files()
+        assert files
+        done = run_under_seed(files, seed, cwd=PROJECT_ROOT)
+>       assert done.returncode == 0, f"seed {seed}:\n{done.stdout[-6000:]}\n{done.stderr[-2000:]}"
+E       AssertionError: seed 2:
+E         
+E         ==================================== ERRORS ====================================
+E         ____________ ERROR collecting tests/unit/store/test_writer_lock.py _____________
+E         ImportError while importing test module '/work/tests/unit/store/test_writer_lock.py'.
+E         Hint: make sure your test modules/packages have valid Python names.
+E         Traceback:
+E         tests/unit/store/test_writer_lock.py:5: in <module>
+E             import msvcrt
+E         E   ModuleNotFoundError: No module named 'msvcrt'
+E         =========================== short test summary info ============================
+E         ERROR tests/unit/store/test_writer_lock.py
+E         !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+E         1 error in 0.58s
+E         
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/unit/binance_read/test_budget.py', '/work/...k.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.58s\n", stderr='').returncode
+
+tests/unit/scaffold/test_hypothesis.py:143: AssertionError
+__ test_the_runner_dockerfile_installs_both_locks_with_hashes_and_checks_them __
+
+    def test_the_runner_dockerfile_installs_both_locks_with_hashes_and_checks_them() -> None:
+        text = (PROJECT_ROOT / "scripts" / "linux-runner.Dockerfile").read_text(encoding="utf-8")
+        assert "FROM ${BASE}" in text
+        assert "useradd --uid 1000" in text
+        assert "install -y --no-install-recommends git" in text
+>       assert text.count("--require-hashes") == 2
+E       AssertionError: assert 3 == 2
+E        +  where 3 = <built-in method count of str object at 0x64f25d680be0>('--require-hashes')
+E        +    where <built-in method count of str object at 0x64f25d680be0> = '# Linux test runner of the project (task L1 of the Linux port, .cache/linux-design/PLAN.md).\n#\n# Built ONLY by scri...=/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin \\\n    HOME=/home/tester\nWORKDIR /work\n'.count
+
+tests/unit/scaffold/test_linux_gate.py:213: AssertionError
+____ test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner ____
+
+    def test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner() -> None:
+        ledger, problems = load_ledger(LEDGER_PATH)
+        assert problems == []
+        assert {owner for owner, _ in ledger.owners()} <= set(OWNER_TASKS)
+>       document = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/pathlib/__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/work/scripts/linux_ledger.json'), mode = 'r', buffering = -1
+encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/work/scripts/linux_ledger.json'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]
+FAILED tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]
+FAILED tests/unit/scaffold/test_linux_gate.py::test_the_runner_dockerfile_installs_both_locks_with_hashes_and_checks_them
+FAILED tests/unit/scaffold/test_linux_gate.py::test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner
+4 failed, 323 passed in 11.19s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T05:33:41.688327+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 114912, "steps": {"snapshot": {"exit": 0, "seconds": 3.8, "tail": "{\"files\": 655, \"directories\": 86, \"skipped\": 0}", "files": 655, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 12.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 323}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]", "kind": "failed"}, {"id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]", "kind": "failed"}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_the_runner_dockerfile_installs_both_locks_with_hashes_and_checks_them", "kind": "failed"}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner", "kind": "failed"}], "skips": {}}}}}

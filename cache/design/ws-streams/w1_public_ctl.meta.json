@@ -1,0 +1,148 @@
+{
+ "name": "w1_public_ctl",
+ "url": "wss://fstream.binance.com/public/stream",
+ "start_utc": "2026-10-10T08:02:57.514521+00:00",
+ "duration_cfg": 90.0,
+ "sent": [
+  {
+   "at": 0.5064814001088962,
+   "wall_ns": 1791619378951481800,
+   "payload": "{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":1}"
+  },
+  {
+   "at": 1.005435600061901,
+   "wall_ns": 1791619379450576700,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@bookTicker\",\"ethusdt@bookTicker\",\"atomusdt@bookTicker\",\"ongusdt@bookTicker\",\"xauusdt@bookTicker\",\"tslausdt@bookTicker\",\"spyusdt@bookTicker\",\"btcusdt_261225@bookTicker\",\"ethusdt_261225@bookTicker\"],\"id\":2}"
+  },
+  {
+   "at": 1.501773600000888,
+   "wall_ns": 1791619379946669300,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@depth\",\"btcusdt@depth@100ms\",\"btcusdt@depth@500ms\",\"btcusdt@depth5\",\"btcusdt@depth5@100ms\",\"btcusdt@depth5@500ms\",\"btcusdt@depth10@100ms\",\"btcusdt@depth20\",\"btcusdt@depth20@100ms\",\"btcusdt@depth20@500ms\"],\"id\":3}"
+  },
+  {
+   "at": 2.001026300014928,
+   "wall_ns": 1791619380446028300,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"ethusdt@depth@100ms\",\"atomusdt@depth@100ms\",\"ongusdt@depth@100ms\",\"xauusdt@depth@100ms\",\"tslausdt@depth@100ms\",\"spyusdt@depth@100ms\",\"btcusdt_261225@depth@100ms\",\"ethusdt_261225@depth@100ms\",\"atomusdt@depth@500ms\",\"atomusdt@depth20@500ms\"],\"id\":4}"
+  },
+  {
+   "at": 3.0031490999972448,
+   "wall_ns": 1791619381448183800,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusd_perp@bookTicker\"],\"id\":6}"
+  },
+  {
+   "at": 3.5028648000443354,
+   "wall_ns": 1791619381947957200,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusd_perp@depth@100ms\"],\"id\":7}"
+  },
+  {
+   "at": 4.0010555000044405,
+   "wall_ns": 1791619382445997200,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusd_perp@depth5@100ms\"],\"id\":8}"
+  },
+  {
+   "at": 4.501392800011672,
+   "wall_ns": 1791619382946320800,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"!bookTicker\"],\"id\":9}"
+  },
+  {
+   "at": 6.009130400023423,
+   "wall_ns": 1791619384454505200,
+   "payload": "{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":5}"
+  },
+  {
+   "at": 62.00321049999911,
+   "wall_ns": 1791619440448501400,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"foobar\"],\"id\":100}"
+  },
+  {
+   "at": 63.000547900097445,
+   "wall_ns": 1791619441445904800,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"xxxyyyzzzusdt@bookTicker\"],\"id\":101}"
+  },
+  {
+   "at": 64.00112380005885,
+   "wall_ns": 1791619442446442700,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"BTCUSDT@bookTicker\"],\"id\":102}"
+  },
+  {
+   "at": 65.00071640009992,
+   "wall_ns": 1791619443445994900,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@markPrice\"],\"id\":103}"
+  },
+  {
+   "at": 66.00526480004191,
+   "wall_ns": 1791619444450781100,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@depth@250ms\"],\"id\":104}"
+  },
+  {
+   "at": 67.00041080010124,
+   "wall_ns": 1791619445445900200,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@bookTicker\"],\"id\":105}"
+  },
+  {
+   "at": 68.00050010008272,
+   "wall_ns": 1791619446446032300,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"adausdt@bookTicker\",\"foobar2\"],\"id\":118}"
+  },
+  {
+   "at": 69.00095560005866,
+   "wall_ns": 1791619447446275600,
+   "payload": "{\"method\":\"UNSUBSCRIBE\",\"params\":[\"ethusdt@depth@500ms\"],\"id\":106}"
+  },
+  {
+   "at": 70.00016210007016,
+   "wall_ns": 1791619448445922000,
+   "payload": "{\"method\":\"UNSUBSCRIBE\",\"params\":[\"btcusdt@depth10@100ms\"],\"id\":107}"
+  },
+  {
+   "at": 71.00041170010809,
+   "wall_ns": 1791619449445755900,
+   "payload": "{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":108}"
+  },
+  {
+   "at": 72.00016290007625,
+   "wall_ns": 1791619450445426700,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@depth5@500ms\"],\"id\":\"e9d6b4349871b40611412680b3445fac\"}"
+  },
+  {
+   "at": 73.0008484000573,
+   "wall_ns": 1791619451446219000,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@aggTrade\"]}"
+  },
+  {
+   "at": 74.00079790002201,
+   "wall_ns": 1791619452446142000,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[],\"id\":109}"
+  }
+ ],
+ "pings": [
+  {
+   "at": 20.00446060008835,
+   "rtt_ms": 257.96729989815503
+  },
+  {
+   "at": 50.002476699999534,
+   "rtt_ms": 207.63419999275357
+  }
+ ],
+ "error": "ConnectionClosedError: received 1008 (policy violation) Invalid request; then sent 1008 (policy violation) Invalid request",
+ "connect_ms": 929.3739000568166,
+ "resp_status": 101,
+ "resp_headers": {
+  "Date": "Sat, 10 Oct 2026 08:02:58 GMT",
+  "Connection": "upgrade",
+  "Upgrade": "websocket",
+  "Sec-WebSocket-Accept": "h912CchlgQ7ftfar3og1JTHpvmM=",
+  "Sec-WebSocket-Extensions": "permessage-deflate; server_no_context_takeover; client_max_window_bits=15"
+ },
+ "extensions": [
+  "PerMessageDeflate(remote_no_context_takeover=True, local_no_context_takeover=False, remote_max_window_bits=15, local_max_window_bits=15)"
+ ],
+ "t0_wall_ns": 1791619378444673100,
+ "elapsed": 79.26719400007278,
+ "frames": 36476,
+ "close_code_before_close": 1008,
+ "close_reason_before_close": "Invalid request",
+ "close_code": 1008,
+ "close_reason": "Invalid request"
+}

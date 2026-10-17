@@ -1,0 +1,43 @@
+== 1. Per-trade net R moments (bracket model, 400k draws) ==
+b=1.5 cost=0.05 mu_target=0.05: mean=+0.054 sd=1.138 skew=+0.20 kurt=1.31 p_tp=0.356 winrate~0.36
+b=1.5 cost=0.05 mu_target=0.10: mean=+0.100 sd=1.143 skew=+0.13 kurt=1.28 p_tp=0.375 winrate~0.38
+b=1.5 cost=0.05 mu_target=0.20: mean=+0.203 sd=1.146 skew=-0.03 kurt=1.26 p_tp=0.415 winrate~0.42
+b=1.5 cost=0.05 mu_target=0.30: mean=+0.301 sd=1.141 skew=-0.18 kurt=1.29 p_tp=0.455 winrate~0.45
+b=1.5 cost=0.10 mu_target=0.05: mean=+0.051 sd=1.143 skew=+0.13 kurt=1.28 p_tp=0.375 winrate~0.38
+b=1.5 cost=0.10 mu_target=0.10: mean=+0.098 sd=1.146 skew=+0.06 kurt=1.26 p_tp=0.395 winrate~0.40
+b=1.5 cost=0.10 mu_target=0.20: mean=+0.199 sd=1.145 skew=-0.10 kurt=1.26 p_tp=0.435 winrate~0.43
+b=1.5 cost=0.10 mu_target=0.30: mean=+0.300 sd=1.134 skew=-0.25 kurt=1.32 p_tp=0.475 winrate~0.47
+b=2.0 cost=0.05 mu_target=0.05: mean=+0.053 sd=1.322 skew=+0.55 kurt=1.58 p_tp=0.297 winrate~0.30
+b=2.0 cost=0.05 mu_target=0.10: mean=+0.099 sd=1.334 skew=+0.49 kurt=1.50 p_tp=0.313 winrate~0.31
+b=2.0 cost=0.05 mu_target=0.20: mean=+0.202 sd=1.357 skew=+0.34 kurt=1.36 p_tp=0.346 winrate~0.35
+b=2.0 cost=0.05 mu_target=0.30: mean=+0.305 sd=1.370 skew=+0.21 kurt=1.27 p_tp=0.379 winrate~0.38
+b=2.0 cost=0.10 mu_target=0.05: mean=+0.052 sd=1.335 skew=+0.48 kurt=1.49 p_tp=0.313 winrate~0.31
+b=2.0 cost=0.10 mu_target=0.10: mean=+0.098 sd=1.344 skew=+0.42 kurt=1.43 p_tp=0.330 winrate~0.33
+b=2.0 cost=0.10 mu_target=0.20: mean=+0.199 sd=1.363 skew=+0.28 kurt=1.32 p_tp=0.363 winrate~0.36
+b=2.0 cost=0.10 mu_target=0.30: mean=+0.298 sd=1.373 skew=+0.15 kurt=1.25 p_tp=0.396 winrate~0.40
+
+== 2. Trades needed to show mean > 0 (fixed n, power 0.80) and MinTRL ==
+b  cost  mu    sd    n(a=0.10) n(a=0.05) MinTRL(0.10) MinTRL(0.05)
+1.5 0.05 0.05 1.138      2016      2766          729         1200
+1.5 0.05 0.10 1.143       590       810          214          351
+1.5 0.05 0.20 1.146       144       198           54           88
+1.5 0.05 0.30 1.141        65        89           26           42
+1.5 0.10 0.05 1.143      2276      3121          826         1359
+1.5 0.10 0.10 1.146       621       852          226          372
+1.5 0.10 0.20 1.145       149       205           56           92
+1.5 0.10 0.30 1.134        64        88           26           42
+2.0 0.05 0.05 1.322      2779      3811          991         1632
+2.0 0.05 0.10 1.334       812      1113          286          471
+2.0 0.05 0.20 1.357       204       279           72          117
+2.0 0.05 0.30 1.370        91       125           33           53
+2.0 0.10 0.05 1.335      2948      4043         1055         1738
+2.0 0.10 0.10 1.344       847      1162          300          494
+2.0 0.10 0.20 1.363       212       291           75          124
+2.0 0.10 0.30 1.373        96       132           35           57
+
+== 3. CUSUM on net R: reference mu0, bad level mu1, k=(mu0-mu1)/(2 sd) ==
+in-control mu0=0.1 sd0=1.334 -> k=0.0562
+h=2.5: mu=+0.10: ARL      14 (median     11, capped 0) | mu=+0.05: ARL      13 (median     10, capped 0) | mu=+0.00: ARL      13 (median      9, capped 0) | mu=-0.05: ARL      11 (median      9, capped 0) | mu=-0.15: ARL      10 (median      8, capped 0)
+h=3.5: mu=+0.10: ARL      25 (median     19, capped 0) | mu=+0.05: ARL      23 (median     17, capped 0) | mu=+0.00: ARL      19 (median     15, capped 0) | mu=-0.05: ARL      18 (median     14, capped 0) | mu=-0.15: ARL      15 (median     12, capped 0)
+h=4.5: mu=+0.10: ARL      36 (median     26, capped 0) | mu=+0.05: ARL      33 (median     25, capped 0) | mu=+0.00: ARL      29 (median     23, capped 0) | mu=-0.05: ARL      26 (median     21, capped 0) | mu=-0.15: ARL      20 (median     17, capped 0)
+h=5.5: mu=+0.10: ARL      52 (median     40, capped 0) | mu=+0.05: ARL      45 (median     35, capped 0) | mu=+0.00: ARL      40 (median     31, capped 0) | mu=-0.05: ARL      34 (median     27, capped 0) | mu=-0.15: ARL      26 (median     21, capped 0)

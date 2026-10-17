@@ -1,0 +1,2386 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_risk_keys.py
+........................................................................ [ 11%]
+........................................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 22%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFF............................................. [ 33%]
+........................................................................ [ 44%]
+.........................................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 55%]
+FFFFFFFFFFFFFFFFFFFFFFFFFF.............................................. [ 66%]
+........................................................................ [ 78%]
+........................................................................ [ 89%]
+.....................................................................    [100%]
+=================================== FAILURES ===================================
+_________ test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool _________
+
+    def test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool() -> None:
+        rule = REGISTRY.rule_for("risk.limits.max_leverage")
+        assert rule is not None
+        assert rule.prefix == "risk.limits."
+        assert rule.owner == "RISK_PORTFOLIO"
+        assert rule.cls is KeyClass.H
+>       assert rule.ai_reach is AiReach.NEVER
+E       AssertionError: assert <AiReach.READ: 'READ'> is <AiReach.NEVER: 'NEVER'>
+E        +  where <AiReach.READ: 'READ'> = NamespaceRule(prefix='risk.limits.', cls=<KeyClass.H: 'H'>, ai_reach=<AiReach.READ: 'READ'>, owner='RISK_PORTFOLIO', write_tool=None, write_roles=frozenset(), read_tools=frozenset({'get_risk_limits'}), note='user-owned hard limits: M\xa710, M\xa725, M\xa738; RULES-PRECEDENCE resolved 2').ai_reach
+E        +  and   <AiReach.NEVER: 'NEVER'> = AiReach.NEVER
+
+tests/unit/config/test_risk_keys.py:281: AssertionError
+____________ test_k11_no_namespace_rule_names_the_void_limit_tools _____________
+
+    def test_k11_no_namespace_rule_names_the_void_limit_tools() -> None:
+        void = {"set_risk_limits", "get_risk_limits"}
+        for rule in NAMESPACE_RULES:
+            assert rule.write_tool not in void, rule.prefix
+>           assert not rule.read_tools & void, rule.prefix
+E           AssertionError: risk.limits.
+E           assert not (frozenset({'get_risk_limits'}) & {'set_risk_limits', 'get_risk_limits'})
+E            +  where frozenset({'get_risk_limits'}) = NamespaceRule(prefix='risk.limits.', cls=<KeyClass.H: 'H'>, ai_reach=<AiReach.READ: 'READ'>, owner='RISK_PORTFOLIO', write_tool=None, write_roles=frozenset(), read_tools=frozenset({'get_risk_limits'}), note='user-owned hard limits: M\xa710, M\xa725, M\xa738; RULES-PRECEDENCE resolved 2').read_tools
+
+tests/unit/config/test_risk_keys.py:295: AssertionError
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.ai_invalid_trip_count] _
+
+name = 'risk.limits.ai_invalid_trip_count'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.ai_malformed_trip_count] _
+
+name = 'risk.limits.ai_malformed_trip_count'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.allowed_families] _
+
+name = 'risk.limits.allowed_families'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.allowed_margin_types] _
+
+name = 'risk.limits.allowed_margin_types'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.controlled_live_capital_fraction] _
+
+name = 'risk.limits.controlled_live_capital_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.daily_loss_fraction] _
+
+name = 'risk.limits.daily_loss_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.data_outage_trip_episodes] _
+
+name = 'risk.limits.data_outage_trip_episodes'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.data_outage_trip_s] _
+
+name = 'risk.limits.data_outage_trip_s'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.drawdown_breach_action] _
+
+name = 'risk.limits.drawdown_breach_action'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.engine_fault_trip_count] _
+
+name = 'risk.limits.engine_fault_trip_count'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_leverage] _
+
+name = 'risk.limits.family.coin_m_delivery.max_leverage'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_risk_fraction] _
+
+name = 'risk.limits.family.coin_m_delivery.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_spread_bps] _
+
+name = 'risk.limits.family.coin_m_delivery.max_spread_bps'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_leverage] _
+
+name = 'risk.limits.family.coin_m_perpetual.max_leverage'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_risk_fraction] _
+
+name = 'risk.limits.family.coin_m_perpetual.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_spread_bps] _
+
+name = 'risk.limits.family.coin_m_perpetual.max_spread_bps'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_leverage] _
+
+name = 'risk.limits.family.crypto_perpetual.max_leverage'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_risk_fraction] _
+
+name = 'risk.limits.family.crypto_perpetual.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_spread_bps] _
+
+name = 'risk.limits.family.crypto_perpetual.max_spread_bps'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_leverage] _
+
+name = 'risk.limits.family.quarterly_delivery.max_leverage'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_risk_fraction] _
+
+name = 'risk.limits.family.quarterly_delivery.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_spread_bps] _
+
+name = 'risk.limits.family.quarterly_delivery.max_spread_bps'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_leverage] _
+
+name = 'risk.limits.family.tradifi_perpetual.max_leverage'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_risk_fraction] _
+
+name = 'risk.limits.family.tradifi_perpetual.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_spread_bps] _
+
+name = 'risk.limits.family.tradifi_perpetual.max_spread_bps'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.initial_risk_fraction] _
+
+name = 'risk.limits.initial_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.kelly_fraction] _
+
+name = 'risk.limits.kelly_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.loss_velocity_fraction] _
+
+name = 'risk.limits.loss_velocity_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.loss_velocity_window_s] _
+
+name = 'risk.limits.loss_velocity_window_s'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_cluster_risk_fraction] _
+
+name = 'risk.limits.max_cluster_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_consecutive_losses] _
+
+name = 'risk.limits.max_consecutive_losses'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_drawdown_fraction] _
+
+name = 'risk.limits.max_drawdown_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_gross_exposure_fraction] _
+
+name = 'risk.limits.max_gross_exposure_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_leverage] _
+
+name = 'risk.limits.max_leverage'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_margin_fraction] _
+
+name = 'risk.limits.max_margin_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_net_exposure_fraction] _
+
+name = 'risk.limits.max_net_exposure_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_notional_share_of_depth] _
+
+name = 'risk.limits.max_notional_share_of_depth'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_notional_share_of_volume_24h] _
+
+name = 'risk.limits.max_notional_share_of_volume_24h'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_open_positions] _
+
+name = 'risk.limits.max_open_positions'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_open_risk_fraction] _
+
+name = 'risk.limits.max_open_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_portfolio_cvar_fraction] _
+
+name = 'risk.limits.max_portfolio_cvar_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_position_notional_fraction] _
+
+name = 'risk.limits.max_position_notional_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_position_stress_fraction] _
+
+name = 'risk.limits.max_position_stress_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_risk_per_trade_fraction] _
+
+name = 'risk.limits.max_risk_per_trade_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_sector_risk_fraction] _
+
+name = 'risk.limits.max_sector_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_stress_loss_fraction] _
+
+name = 'risk.limits.max_stress_loss_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_underlying_notional_fraction] _
+
+name = 'risk.limits.max_underlying_notional_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_buffer_ratio] _
+
+name = 'risk.limits.min_liq_buffer_ratio'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_distance_fraction] _
+
+name = 'risk.limits.min_liq_distance_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_sigma_multiple] _
+
+name = 'risk.limits.min_liq_sigma_multiple'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_quote_volume_24h] _
+
+name = 'risk.limits.min_quote_volume_24h'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_time_to_delivery_s] _
+
+name = 'risk.limits.min_time_to_delivery_s'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.new_listing_cooldown_hours] _
+
+name = 'risk.limits.new_listing_cooldown_hours'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.probe_risk_fraction] _
+
+name = 'risk.limits.probe_risk_fraction'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.tradfi_closed_session_entries] _
+
+name = 'risk.limits.tradfi_closed_session_entries'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.tradfi_pre_close_cutoff_s] _
+
+name = 'risk.limits.tradfi_pre_close_cutoff_s'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.vol_multiplier_floor] _
+
+name = 'risk.limits.vol_multiplier_floor'
+
+    @pytest.mark.parametrize("name", LIMIT_NAMES)
+    def test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit(name: str) -> None:
+        for tool in ("set_risk_limits", "get_risk_limits", ""):
+>           with pytest.raises(ConfigError) as read:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:304: Failed
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.ai_invalid_trip_count] _
+
+name = 'risk.limits.ai_invalid_trip_count'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.ai_malformed_trip_count] _
+
+name = 'risk.limits.ai_malformed_trip_count'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.allowed_families] _
+
+name = 'risk.limits.allowed_families'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.allowed_margin_types] _
+
+name = 'risk.limits.allowed_margin_types'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.controlled_live_capital_fraction] _
+
+name = 'risk.limits.controlled_live_capital_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.daily_loss_fraction] _
+
+name = 'risk.limits.daily_loss_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.data_outage_trip_episodes] _
+
+name = 'risk.limits.data_outage_trip_episodes'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.data_outage_trip_s] _
+
+name = 'risk.limits.data_outage_trip_s'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.drawdown_breach_action] _
+
+name = 'risk.limits.drawdown_breach_action'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.engine_fault_trip_count] _
+
+name = 'risk.limits.engine_fault_trip_count'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_leverage] _
+
+name = 'risk.limits.family.coin_m_delivery.max_leverage'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_risk_fraction] _
+
+name = 'risk.limits.family.coin_m_delivery.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_spread_bps] _
+
+name = 'risk.limits.family.coin_m_delivery.max_spread_bps'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_leverage] _
+
+name = 'risk.limits.family.coin_m_perpetual.max_leverage'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_risk_fraction] _
+
+name = 'risk.limits.family.coin_m_perpetual.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_spread_bps] _
+
+name = 'risk.limits.family.coin_m_perpetual.max_spread_bps'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_leverage] _
+
+name = 'risk.limits.family.crypto_perpetual.max_leverage'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_risk_fraction] _
+
+name = 'risk.limits.family.crypto_perpetual.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_spread_bps] _
+
+name = 'risk.limits.family.crypto_perpetual.max_spread_bps'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_leverage] _
+
+name = 'risk.limits.family.quarterly_delivery.max_leverage'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_risk_fraction] _
+
+name = 'risk.limits.family.quarterly_delivery.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_spread_bps] _
+
+name = 'risk.limits.family.quarterly_delivery.max_spread_bps'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_leverage] _
+
+name = 'risk.limits.family.tradifi_perpetual.max_leverage'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_risk_fraction] _
+
+name = 'risk.limits.family.tradifi_perpetual.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_spread_bps] _
+
+name = 'risk.limits.family.tradifi_perpetual.max_spread_bps'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.initial_risk_fraction] _
+
+name = 'risk.limits.initial_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction] _
+
+name = 'risk.limits.kelly_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.loss_velocity_fraction] _
+
+name = 'risk.limits.loss_velocity_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.loss_velocity_window_s] _
+
+name = 'risk.limits.loss_velocity_window_s'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_cluster_risk_fraction] _
+
+name = 'risk.limits.max_cluster_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_consecutive_losses] _
+
+name = 'risk.limits.max_consecutive_losses'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_drawdown_fraction] _
+
+name = 'risk.limits.max_drawdown_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_gross_exposure_fraction] _
+
+name = 'risk.limits.max_gross_exposure_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_leverage] _
+
+name = 'risk.limits.max_leverage'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_margin_fraction] _
+
+name = 'risk.limits.max_margin_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_net_exposure_fraction] _
+
+name = 'risk.limits.max_net_exposure_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_notional_share_of_depth] _
+
+name = 'risk.limits.max_notional_share_of_depth'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_notional_share_of_volume_24h] _
+
+name = 'risk.limits.max_notional_share_of_volume_24h'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_open_positions] _
+
+name = 'risk.limits.max_open_positions'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_open_risk_fraction] _
+
+name = 'risk.limits.max_open_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_portfolio_cvar_fraction] _
+
+name = 'risk.limits.max_portfolio_cvar_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_position_notional_fraction] _
+
+name = 'risk.limits.max_position_notional_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_position_stress_fraction] _
+
+name = 'risk.limits.max_position_stress_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_risk_per_trade_fraction] _
+
+name = 'risk.limits.max_risk_per_trade_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_sector_risk_fraction] _
+
+name = 'risk.limits.max_sector_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_stress_loss_fraction] _
+
+name = 'risk.limits.max_stress_loss_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_underlying_notional_fraction] _
+
+name = 'risk.limits.max_underlying_notional_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_buffer_ratio] _
+
+name = 'risk.limits.min_liq_buffer_ratio'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_distance_fraction] _
+
+name = 'risk.limits.min_liq_distance_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_sigma_multiple] _
+
+name = 'risk.limits.min_liq_sigma_multiple'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_quote_volume_24h] _
+
+name = 'risk.limits.min_quote_volume_24h'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_time_to_delivery_s] _
+
+name = 'risk.limits.min_time_to_delivery_s'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.new_listing_cooldown_hours] _
+
+name = 'risk.limits.new_listing_cooldown_hours'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.probe_risk_fraction] _
+
+name = 'risk.limits.probe_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.tradfi_closed_session_entries] _
+
+name = 'risk.limits.tradfi_closed_session_entries'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.tradfi_pre_close_cutoff_s] _
+
+name = 'risk.limits.tradfi_pre_close_cutoff_s'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.vol_multiplier_floor] _
+
+name = 'risk.limits.vol_multiplier_floor'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+        assert key.source.startswith(f"{LABEL}. "), name
+        assert len(key.source) > len(LABEL) + 2  # a reason follows the label
+        if name.startswith("risk.limits."):
+>           assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E             
+E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>
+E             
+E             Full diff:
+E               (
+E                   <KeyClass.H: 'H'>,
+E             -     <AiReach.NEVER: 'NEVER'>,
+E             +     <AiReach.READ: 'READ'>,
+E               )
+
+tests/unit/config/test_risk_keys.py:366: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool
+FAILED tests/unit/config/test_risk_keys.py::test_k11_no_namespace_rule_names_the_void_limit_tools
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.ai_invalid_trip_count]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.ai_malformed_trip_count]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.allowed_families]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.allowed_margin_types]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.controlled_live_capital_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.daily_loss_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.data_outage_trip_episodes]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.data_outage_trip_s]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.drawdown_breach_action]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.engine_fault_trip_count]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_leverage]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_spread_bps]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_leverage]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_spread_bps]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_leverage]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_spread_bps]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_leverage]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_spread_bps]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_leverage]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_spread_bps]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.initial_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.kelly_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.loss_velocity_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.loss_velocity_window_s]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_cluster_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_consecutive_losses]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_drawdown_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_gross_exposure_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_leverage]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_margin_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_net_exposure_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_notional_share_of_depth]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_notional_share_of_volume_24h]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_open_positions]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_open_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_portfolio_cvar_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_position_notional_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_position_stress_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_risk_per_trade_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_sector_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_stress_loss_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_underlying_notional_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_buffer_ratio]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_distance_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_sigma_multiple]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_quote_volume_24h]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_time_to_delivery_s]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.new_listing_cooldown_hours]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.probe_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.tradfi_closed_session_entries]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.tradfi_pre_close_cutoff_s]
+FAILED tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.vol_multiplier_floor]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.ai_invalid_trip_count]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.ai_malformed_trip_count]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.allowed_families]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.allowed_margin_types]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.controlled_live_capital_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.daily_loss_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.data_outage_trip_episodes]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.data_outage_trip_s]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.drawdown_breach_action]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.engine_fault_trip_count]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_leverage]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_spread_bps]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_leverage]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_spread_bps]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_leverage]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_spread_bps]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_leverage]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_spread_bps]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_leverage]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_spread_bps]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.initial_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.loss_velocity_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.loss_velocity_window_s]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_cluster_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_consecutive_losses]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_drawdown_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_gross_exposure_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_leverage]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_margin_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_net_exposure_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_notional_share_of_depth]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_notional_share_of_volume_24h]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_open_positions]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_open_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_portfolio_cvar_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_position_notional_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_position_stress_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_risk_per_trade_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_sector_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_stress_loss_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_underlying_notional_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_buffer_ratio]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_distance_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_sigma_multiple]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_quote_volume_24h]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_time_to_delivery_s]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.new_listing_cooldown_hours]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.probe_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.tradfi_closed_session_entries]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.tradfi_pre_close_cutoff_s]
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.vol_multiplier_floor]
+116 failed, 529 passed in 2.10s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:43:49.272480+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78648, "steps": {"snapshot": {"exit": 0, "seconds": 5.7, "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}", "files": 660, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 116, "passed": 529}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_risk_keys.py::test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool", "kind": "failed", "fingerprint": "ec132417078e8fdfbb1bc2e8f5846f08157ea43bec1fadcb1a06c3c9fde5c9dd", "lines": ["E       AssertionError: assert <AiReach.READ: 'READ'> is <AiReach.NEVER: 'NEVER'>", "E        +  where <AiReach.READ: 'READ'> = NamespaceRule(prefix='risk.limits.', cls=<KeyClass.H: 'H'>, ai_reach=<AiReach.READ: 'READ'>, owner='RISK_PORTFOLIO', write_tool=None, write_roles=frozenset(), read_tools=frozenset({'get_risk_limits'}), note='user-owned hard limits: M\\xa710, M\\xa725, M\\xa738; RULES-PRECEDENCE resolved 2').ai_reach", "E        +  and   <AiReach.NEVER: 'NEVER'> = AiReach.NEVER"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k11_no_namespace_rule_names_the_void_limit_tools", "kind": "failed", "fingerprint": "f7c46e8261e46e4854364dc787d62d6c62a2ed452ac5afe6783b047b4ac3b403", "lines": ["E           AssertionError: risk.limits.", "E           assert not (frozenset({'get_risk_limits'}) & {'set_risk_limits', 'get_risk_limits'})", "E            +  where frozenset({'get_risk_limits'}) = NamespaceRule(prefix='risk.limits.', cls=<KeyClass.H: 'H'>, ai_reach=<AiReach.READ: 'READ'>, owner='RISK_PORTFOLIO', write_tool=None, write_roles=frozenset(), read_tools=frozenset({'get_risk_limits'}), note='user-owned hard limits: M\\xa710, M\\xa725, M\\xa738; RULES-PRECEDENCE resolved 2').read_tools"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.ai_invalid_trip_count]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.ai_malformed_trip_count]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.allowed_families]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.allowed_margin_types]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.controlled_live_capital_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.daily_loss_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.data_outage_trip_episodes]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.data_outage_trip_s]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.drawdown_breach_action]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.engine_fault_trip_count]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_leverage]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_spread_bps]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_leverage]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_spread_bps]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_leverage]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_spread_bps]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_leverage]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_spread_bps]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_leverage]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_spread_bps]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.initial_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.kelly_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.loss_velocity_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.loss_velocity_window_s]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_cluster_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_consecutive_losses]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_drawdown_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_gross_exposure_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_leverage]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_margin_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_net_exposure_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_notional_share_of_depth]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_notional_share_of_volume_24h]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_open_positions]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_open_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_portfolio_cvar_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_position_notional_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_position_stress_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_risk_per_trade_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_sector_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_stress_loss_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_underlying_notional_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_buffer_ratio]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_distance_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_sigma_multiple]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_quote_volume_24h]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_time_to_delivery_s]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.new_listing_cooldown_hours]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.probe_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.tradfi_closed_session_entries]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.tradfi_pre_close_cutoff_s]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.vol_multiplier_floor]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.ai_invalid_trip_count]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.ai_malformed_trip_count]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.allowed_families]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.allowed_margin_types]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.controlled_live_capital_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.daily_loss_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.data_outage_trip_episodes]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.data_outage_trip_s]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.drawdown_breach_action]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.engine_fault_trip_count]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_leverage]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_risk_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_spread_bps]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_leverage]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_risk_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_spread_bps]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_leverage]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_risk_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_spread_bps]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_leverage]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_risk_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_spread_bps]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_leverage]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_risk_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_spread_bps]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.initial_risk_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.loss_velocity_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.loss_velocity_window_s]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_cluster_risk_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_consecutive_losses]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_drawdown_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_gross_exposure_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_leverage]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_margin_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_net_exposure_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_notional_share_of_depth]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_notional_share_of_volume_24h]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_open_positions]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_open_risk_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_portfolio_cvar_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_position_notional_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_position_stress_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_risk_per_trade_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_sector_risk_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_stress_loss_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_underlying_notional_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_buffer_ratio]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_distance_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_sigma_multiple]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_quote_volume_24h]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_time_to_delivery_s]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.new_listing_cooldown_hours]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.probe_risk_fraction]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.tradfi_closed_session_entries]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.tradfi_pre_close_cutoff_s]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.vol_multiplier_floor]", "kind": "failed", "fingerprint": "6a1b567d8d4f357d8873d74762789590d1e573d7cafdad37f58557b1ad38e8f5", "lines": ["E           AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E             At index 1 diff: <AiReach.READ: 'READ'> != <AiReach.NEVER: 'NEVER'>", "E", "E             Full diff:", "E               (", "E                   <KeyClass.H: 'H'>,", "E             -     <AiReach.NEVER: 'NEVER'>,", "E             +     <AiReach.READ: 'READ'>,", "E               )"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/config/test_risk_keys.py::test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool
+  - failed: tests/unit/config/test_risk_keys.py::test_k11_no_namespace_rule_names_the_void_limit_tools
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.ai_invalid_trip_count]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.ai_malformed_trip_count]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.allowed_families]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.allowed_margin_types]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.controlled_live_capital_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.daily_loss_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.data_outage_trip_episodes]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.data_outage_trip_s]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.drawdown_breach_action]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.engine_fault_trip_count]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_leverage]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_spread_bps]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_leverage]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_spread_bps]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_leverage]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_spread_bps]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_leverage]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_spread_bps]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_leverage]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_spread_bps]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.initial_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.kelly_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.loss_velocity_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.loss_velocity_window_s]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_cluster_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_consecutive_losses]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_drawdown_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_gross_exposure_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_leverage]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_margin_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_net_exposure_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_notional_share_of_depth]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_notional_share_of_volume_24h]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_open_positions]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_open_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_portfolio_cvar_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_position_notional_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_position_stress_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_risk_per_trade_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_sector_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_stress_loss_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_underlying_notional_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_buffer_ratio]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_distance_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_sigma_multiple]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_quote_volume_24h]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_time_to_delivery_s]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.new_listing_cooldown_hours]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.probe_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.tradfi_closed_session_entries]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.tradfi_pre_close_cutoff_s]
+  - failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.vol_multiplier_floor]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.ai_invalid_trip_count]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.ai_malformed_trip_count]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.allowed_families]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.allowed_margin_types]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.controlled_live_capital_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.daily_loss_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.data_outage_trip_episodes]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.data_outage_trip_s]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.drawdown_breach_action]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.engine_fault_trip_count]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_leverage]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_spread_bps]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_leverage]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_spread_bps]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_leverage]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_spread_bps]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_leverage]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_spread_bps]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_leverage]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_spread_bps]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.initial_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.loss_velocity_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.loss_velocity_window_s]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_cluster_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_consecutive_losses]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_drawdown_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_gross_exposure_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_leverage]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_margin_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_net_exposure_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_notional_share_of_depth]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_notional_share_of_volume_24h]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_open_positions]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_open_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_portfolio_cvar_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_position_notional_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_position_stress_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_risk_per_trade_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_sector_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_stress_loss_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_underlying_notional_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_buffer_ratio]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_distance_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_sigma_multiple]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_quote_volume_24h]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_time_to_delivery_s]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.new_listing_cooldown_hours]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.probe_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.tradfi_closed_session_entries]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.tradfi_pre_close_cutoff_s]
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.vol_multiplier_floor]
+RED P4-R1-mutation: pytest-B: 117 finding(s)

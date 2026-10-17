@@ -1,0 +1,923 @@
+[
+ {
+  "id": "VSA-P0",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.10-11, 16, 36, 40-41, 56-57, 70-71, 129-134, 159, 185-186"
+  },
+  "kind": "indicator",
+  "title": "VSA bar primitives: relative volume, relative spread, close location",
+  "summary_en": "Every VSA rule reads three things from closed Binance klines: relative volume (volume over its 30-bar mean, divided by an hour-of-week factor), relative spread (range over its 30-bar mean) and where the close sits in the bar, plus close-to-close direction. The book discloses none of TradeGuider's thresholds, so these classes are ours and are frozen before testing. They are descriptive DATA features; they never trigger a trade or raise size.",
+  "use": "feature",
+  "verdict": "ADOPT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Class cuts are ours, not TradeGuider's; never claim equivalence",
+   "Binance is one venue: 'UltraHigh' means unusual on Binance only",
+   "The hour-of-week factor uses past weeks only (W = 12) and never bar t",
+   "Never compute on volume or dollar bars (T141); keep time bars",
+   "Shown to the brains only after the base-rate, leakage and quote/base/trade-count checks pass"
+  ]
+ },
+ {
+  "id": "VSA-G01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.31, 58-59, 64, 66-67, 71-73, 91, 97-98, 110-112, 128-129, 134-135"
+  },
+  "kind": "rule",
+  "title": "Trend state, timeframe alignment and trade grade",
+  "summary_en": "Replaces TradeGuider's undisclosed trend tools with our own: a medium-term EMA20/EMA50 state with slope and a short-term EMA8/EMA21 state on each timeframe of a three-timeframe stack such as 4h/1h/15m. A trade is graded G1 when every timeframe agrees, G2 when only the lower two agree, G3 otherwise. The book claims G1 trades are best but gives no counts. G3 and ranging markets default to NO_TRADE.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "No equivalence with TradeGuider's diamonds or coloured bars may be claimed",
+   "A VSA edge seen only under G1 may be plain trend-following",
+   "Higher-timeframe states come from the last closed bar only",
+   "Any live grade size factor is downward-only, through D-08, after M§72 calibration"
+  ],
+  "test_rule": "Freeze MT (EMA20 > EMA50, EMA50 slope over 10 bars > 0, close > EMA50; mirror for -1) and ST (EMA8 > EMA21, close > EMA21) and the grade before any W or S rule is tested. For every VSA rule report OOS net expectancy by grade (book predicts G1 > G2 > G3) and inside versus outside RANGE. Sweep EMA lengths across their ranges and reject a result that depends on one setting. Robustness: a swing-pivot trend definition. Compare with plain trend-following entries and T162 using identical stops. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-G02",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.35-36, 38-39, 43-44, 49, 57-59, 73-74, 80-81, 87-91, 98, 103, 114-115, 156, 162, 170-171"
+  },
+  "kind": "rule",
+  "title": "Right place against wrong place: background and bar-direction filter",
+  "summary_en": "The book's most transferable lesson: the same bar means different things in different places. Weakness detectors fire only on up bars and strength detectors only on down bars, and a signal counts only in the right place: shorts in a downtrend with recent weakness or just after a serious top signal, longs in the mirror case. Strength in the background vetoes shorts. Because the book explains every failure as 'wrong place', the filter must be frozen and tested.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Every filter in the book was added after a failure was seen; count each variant as a trial",
+   "Compute background flags in one causal forward pass with versioned state",
+   "Drop the gate if the signals it vetoes do no worse than the ones it keeps"
+  ],
+  "test_rule": "Pre-register N_bg = 50 bars [25-100], the 5- and 25-bar top windows, the SOW set {W03, W04, W06, W07, W08} and the SOS set {S05, S07, S01 ultra-high branch, S08, S04 uptrend form}. For each W and S rule compare (a) ungated, (b) bar-direction only, (c) the full right-place filter, OOS after costs. Report the counterfactual net R of every vetoed signal. Keep the gate only if (c) beats (a) and vetoed signals do worse than kept ones. Wrong-place trades should show expectancy at or below zero. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-G03",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.58-63, 91, 113-114, 156, 179"
+  },
+  "kind": "rule",
+  "title": "Wyckoff trend channel, quadrants and location zones",
+  "summary_en": "Location from a trend channel: anchored at an ultra-high-volume pivot low that follows two rising lows, with the highest-volume pullback as the second anchor and a parallel line through the high between them, split into quarters. Longs are preferred in the bottom quarter of an uptrend channel and shorts in the top quarter of a downtrend channel; outside the channel counts as overbought or oversold. The book draws channels by hand and gives no statistics.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Anchors only from pivots confirmed k bars later; never re-picked with later data",
+   "Report the rebuild rate: frequent rebuilds mean the location feature is noise",
+   "Merge with WYK-F07 (lines and channels) at the canonical merge"
+  ],
+  "test_rule": "Build only from pivots confirmed k = 3 bars later; NULL until both anchors exist; rebuild after a close below the lower line by more than a quarter of the channel width. Fallback: causal OLS of log price over 100 bars with +/- 2 sigma bands, flagged as fallback. Tests: (1) W and S entries inside the right zone against the same entries elsewhere; (2) anchored against regression channel; (3) a pull-back inside within 10 bars after a close outside, against a matched base rate. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-M01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.39, 44, 46-47, 55, 70, 76, 79-81, 84-87, 91, 93, 98-99, 102, 105, 109, 111-113, 156, 163, 171-172, 185"
+  },
+  "kind": "method-lesson",
+  "title": "Arm on the signal, enter beyond the bar, stamp events at the confirming close",
+  "summary_en": "Several of the book's signals need the next bar to close higher or lower, yet its charts mark them on the first bar, so hit counts read off those charts carry one bar of look-ahead. Our rule: every VSA event is stamped at the close of the bar that completes it; a signal bar only arms a plan and is never the entry bar; the entry is a stop order beyond the signal bar, evaluated by the deterministic fast layer.",
+  "use": "execution",
+  "verdict": "ADOPT",
+  "evidence_quality": "strong",
+  "warnings": [
+   "CI case: the build fails if any multi-bar pattern appears in its first bar's feature row",
+   "Pre-register the precedence: default A, the stop-entry fill is the confirmation; variant B, the confirming close first",
+   "Whether stop-entries beat market entries is untested: a Lab comparison with worse-of fills",
+   "Live path: the Phase 10-11 level-cross trigger with a price-capped IOC (T012); exchange conditional entries need algoOrder (Phase 5)"
+  ]
+ },
+ {
+  "id": "VSA-M02",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.54-55, 82, 89, 103-104, 109-111, 115, 118-119"
+  },
+  "kind": "rule",
+  "title": "Countermand, expiry, tested weakness and re-entry",
+  "summary_en": "An armed plan is cancelled when a confirmed opposite signal prints within 5 bars, when the trend never turns its way within 50 bars, or when its window expires. A weakness bar tested on falling volume instead of breaking down turns bullish, as in the silver case. Re-entry after a stop-out is allowed only as a fresh, independently valid plan at no larger size. These rules can also act as escape hatches, so they must prove their value.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "The book uses countermands to explain failed calls after the fact",
+   "Re-entries never exceed the original size (M§26, RK-54/55)"
+  ],
+  "test_rule": "Pre-register c = 5 bars [3-10], the 50-bar trend window [25-100] and the 60-bar TESTED_WEAKNESS window [20-120]. (1) Plans with and without the countermand cancel; keep it only if cancelled plans' counterfactual net R is worse than kept plans'. (2) Event study of TESTED_WEAKNESS: forward net returns at 10 and 20 bars against matched bars. (3) Re-entry against no re-entry; reject re-entry if CVaR or loss streaks rise without higher expectancy. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-W01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.57-58, 70-75, 77, 85, 166"
+  },
+  "kind": "strategy",
+  "title": "Up-thrust in the right place (short)",
+  "summary_en": "An up-thrust pushes into new short-term highs and closes at or near its low: the effort to rally failed. The book shorts it only in a downtrend with recent weakness, at the top of the channel, with the trend down on three timeframes. In an uptrend with strength behind it the bar is ignored; in an uptrend with weakness behind it, it only warns longs. Higher volume, best ultra high after a buying climax, is rated better.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Evidence: one E-mini session and the AIG chart, hand-picked",
+   "The checklist is close to a plain pullback short in a downtrend: trend-following baselines are mandatory",
+   "Many perpetual up-thrust wicks are short squeezes: split by liquidation tags",
+   "'It may be an up-thrust' never justifies widening or removing a stop (H3-W06)"
+  ],
+  "test_rule": "Signal bar t: H_t > max(H over t-j..t-1), j = 1 [1-5]; CL_t <= 0.3 [0.2-0.4]; rS_t >= 1.0 [0.7-1.5]; C_t >= C_{t-1} (strict variant L_t >= C_{t-1}); volume score 1 (low/average), 2 (high/very high), 3 (ultra high). Short gate: a SOW within 50 bars; MT = -1 on 3 TFs (2 for daily stacks); channel position >= 0.75 on 2 TFs; ST = -1 for 5 bars on TF3; MT = -1 for 3 bars on each TF. Entry: sell stop at L_t - max(1 tick, 0.05 ATR), live 3 bars; event stamped at t+1. Stop: max(H_t, high of the last ultra-high up bar within 50 bars if within 3 ATR) + 0.1 ATR. Cancel on a close above H_t or an S02/S03/S04 within 5 bars. Event study by volume class x context, net R at 5/10/20 bars. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-W02",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.55, 74, 109-111, 176"
+  },
+  "kind": "strategy",
+  "title": "Hidden up-thrust and Manby's second lower high (short)",
+  "summary_en": "A hidden up-thrust makes a higher high but closes below the previous close, inside the previous bar's body, near its low. Holmes shorts it only in a downtrend after weakness; Manby waits for a second, lower high and shorts below it. A later low-volume test that holds the bar's low cancels it. The book has no successful example: the silver case was negated, and Manby's chart returned to the old high within a month.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "No positive evidence in the book; expect INSUFFICIENT_DATA or a negative result",
+   "On 24/7 perpetuals the open equals the prior close, so 'inside the prior body' is read from closes"
+  ],
+  "test_rule": "Signal bar t: H_t > H_{t-1}; C_t < C_{t-1}; C_t between C_{t-2} and C_{t-1} (real opens only on TradFi perpetuals); CL_t <= 0.35 [0.2-0.4]; rV_t >= 1.3 [0.8-2.5]; rS_t >= 0.7; a SOW within 50 bars. Variant A: the W01 gate and a sell stop below L_t. Variant B (Manby, default): within 30 bars [10-60] a confirmed pivot high P2 below H_t, then a sell stop below the low of P2's bar; stop above H_t. In an uptrend weight 0.5 and also require a W08 within 25 bars. Negation: a narrow down bar with volume below the prior two, rV <= 0.8 and low >= L_t - 0.25 ATR, then an up bar: cancel shorts and emit TESTED_WEAKNESS. Pool T1/T2 and 1h/4h. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-W03",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.73-77, 79, 150-151, 171-172"
+  },
+  "kind": "strategy",
+  "title": "Buying climax: arms a short, confirmed by a break of its low",
+  "summary_en": "A buying climax is a wide up bar on very high volume that closes mid-range or off its high after a long advance, often on good news; the book reads it as professionals selling to an eager crowd. It is never traded on its own bar. It arms a short plan, confirmed only when a later close breaks the climax low, usually within 25 bars; shorts then come from up-thrusts, No Demand or Supply Coming In.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Momentum often carries price above the climax first (p.76): measure the excursion to size stops",
+   "Report the share of climaxes never confirmed; the book never does",
+   "A perpetual has no float to distribute, and many climaxes are liquidation cascades"
+  ],
+  "test_rule": "Bar t: up bar; rS >= 1.3 [1.15-1.8]; 0.2 <= CL <= 0.7; rV >= 1.8 (ultra high scored higher); MT = +1 and AdvUp. Score bonuses: a fresh 500-bar high; at resistance or a round number; narrowing spreads into t. Arms a short for 25 bars [10-50]. Confirmation: a close below L_t and ST on TF3 = -1 for 3 bars; entries only through W01, W05 or W06 stop-entries afterwards. Cancel on a close above H_t followed by S02/S03, or an S05 within 100 bars. Report P(close below L_t within 25 bars) against matched wide up bars without the volume condition, the never-confirmed share and the excursion above H_t; split by liquidation tags and by 1h/4h/1d. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-W04",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.8, 34, 39-43, 78, 91-92"
+  },
+  "kind": "strategy",
+  "title": "End of a Rising Market: ultra-high-volume narrow up bar in fresh high ground",
+  "summary_en": "The author's favourite short: an up bar on ultra-high volume with a narrow range and a middle close, into price not traded for at least 500 bars, after a long advance. Heavy activity with little progress is read as supply capping the market. He waits for a Gotcha bar and then shorts No Demand or up-thrusts; Williams shorts the first No Demand. The JPM figures do not hold, and prices later traded above both signal highs.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "A stop just above the signal bar would probably have been hit in both JPM examples and in oil 2008",
+   "Fresh ground needs 500 bars (about 1.4 years on 1d): report symbols that cannot be evaluated",
+   "Rare: pool tiers and timeframes; gaps are rare on perpetuals"
+  ],
+  "test_rule": "Bar t: up bar; rV >= 2.5 [2.0-4.0]; rS <= 0.7 [0.5-0.85]; 0.35 <= CL <= 0.65 [0.3-0.7]; H_t >= max H of the prior 500 bars (false if fewer exist; variant: at resistance); AdvUp. Arms a short for 25 bars [10-50]. Conservative trigger (default): a W08 Gotcha, then a sell stop below the first W05 or W01 bar after it. Aggressive: a No Demand within 5 bars of t, sell stop below its low. Stop default: highest high from t to entry + 0.1 ATR; variant H_t + 0.1 ATR. Cancel on a close above H_t + 0.5 ATR followed by S02/S03 within 5 bars. Pool T1/T2 on 4h/1d; ablate the narrow-spread and ultra-high conditions; record the excursion beyond H_t. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-W05",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.34, 40, 66-67, 78-85, 171-172, 179"
+  },
+  "kind": "strategy",
+  "title": "No Demand and its three contexts (short)",
+  "summary_en": "No Demand is a narrow up bar on volume below each of the two previous bars, confirmed when the next bar closes lower: buyers are absent. The book says it is not bearish in an uptrend with strength behind it, bearish within a few bars of a top climax, and best in a downtrend, especially when price returns to an earlier supply bar. Entry is a sell stop below the bar's low, with the stop above the last supply bar.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "'Volume below the previous two bars' fires constantly in quiet hours: use the hour-of-week factor and split by slot",
+   "The event exists only at the close of t+1",
+   "Chart VSA 23's failed No Demand bars were ruled out by context after the fact"
+  ],
+  "test_rule": "Bar t: C_t > C_{t-1}; rS <= 0.7 [0.5-0.85] (high quality <= 0.5); V_t < min(V_{t-1}, V_{t-2}); confirmed by C_{t+1} < C_t. Contexts: ND_UP (MT on TF1 = +1 and strength behind): feature only. ND_TOP: a W03, W04 or W07 1-5 bars before, in new ground or at resistance, and a SOW within 25 bars. ND_DOWN: MT = -1 on at least 2 TFs (3 intraday) and channel position >= 0.6 or a return into a prior ultra-high up bar or No Demand bar within 30 bars. Entry: sell stop at L_t - delta, live 2 bars; if an up-thrust prints first, move it below the up-thrust low. Stop: last ultra-high up bar high + 0.1 ATR, capped at 3 ATR, fallback H_t + 0.5 ATR. Compare contexts; ablate LV2, narrow spread and confirmation. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-W06",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.43, 73, 75, 77, 88-91, 178-179, 185"
+  },
+  "kind": "strategy",
+  "title": "Supply Coming In / supply overcoming demand (short in downtrends)",
+  "summary_en": "Supply Coming In is a wide up bar on high or ultra-high volume followed by a lower close: sellers met the buying. The book's own indicator text warns that the same bar can be a genuine breakout through an old top. It is a short only in a downtrend, best at the top of the downtrend channel, and only after price trades below the bar's low. With strength behind it in an uptrend, it is ignored.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Ambiguous by its own definition: label both branches",
+   "The book's uptrend examples failed (Chart VSA 28)"
+  ],
+  "test_rule": "Bar t: up bar; rV >= 1.3 [1.3-2.5]; rS >= 1.3 [1.15-1.6]; confirmed by C_{t+1} < C_t (stronger if CL_{t+1} <= 0.33). Gate: MT on TF1 = -1 and MT on TF3 <= 0; preferred channel position >= 0.75; forbidden when strength lies within 50 bars and MT on TF1 = +1. False-breakout check: if C_t closes above the highest confirmed pivot high of 100 bars, require C_{t+1} back below it, otherwise label GENUINE_BREAKOUT and do not short. Entry: sell stop at L_t - delta, live 5 bars [2-8]; stop above H_t. Label both branches with forward returns; compare gated with ungated and with and without the breakout check. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-W07",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.85-88"
+  },
+  "kind": "strategy",
+  "title": "Top two-bar reversal and Top Reversal at resistance (short)",
+  "summary_en": "At resistance after an uptrend, an up bar followed by a wide down bar closing on its low, with ultra-high volume on either bar, shows sellers overwhelming the rally; the strong form closes below the first bar's low and below the prior 20 closes. The book waits for price to rally back to the second bar's low and shorts a No Demand bar there. The Top Reversal variant is described only in words.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "One 6B chart sets the 20-bar threshold: treat it as a grid, not a constant",
+   "The same pair after a downtrend at support is strength (see VSA-S08)"
+  ],
+  "test_rule": "Bars A = t-1 (up) and B = t (down, rS >= 1.3, CL <= 0.25 [0.15-0.35]); max(rV_A, rV_B) >= 2.5; strong form C_B < L_A. Context: MT = +1 for the prior 20 bars [10-40], at resistance or in new ground, C_B below the lowest close of the prior 20 bars [10-40]. Event at B's close. Entry: within 30 bars [10-60] a No Demand bar with high <= L_B + 0.25 ATR, then a sell stop below its low. Top Reversal variant: AdvUp, rV_A >= 2.5 and C_B < L_A; once MT turns -1, short up bars with rV >= 2.5 or <= 0.5 via sell stops. Stop: max(H_A, H_B) + 0.1 ATR. Compare strong and weak forms, re-test and immediate entries; ablate the 20-bar condition. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-W08",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.35, 55, 77-78, 82, 92, 110"
+  },
+  "kind": "strategy",
+  "title": "Gotcha bar: the breakdown that activates a climax short",
+  "summary_en": "After a buying climax or End of a Rising Market, a Gotcha bar is a wide down bar closing on its low that breaks the support of many prior bars and the climax low, trapping late buyers. It moves an armed short plan to active; the entry comes later, on a rally into the bar that shows No Demand or an up-thrust. In practice it behaves like a channel breakdown, so it must add something beyond T162.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Its volume is Average on p.77 and High on p.92: use a floor and record the value",
+   "The PALM 'nearly $100' fall (p.82) does not fit its chart",
+   "Many breakdown bars on perpetuals are long-liquidation cascades"
+  ],
+  "test_rule": "Within 25 bars [10-50] after a W03 or W04 at bar s: a down bar g with rS >= 1.5 [1.3-2.0], CL <= 0.25, rV >= 0.8, C_g below the lowest low of the prior 20 bars [10-60] and below L_s. Then, within 40 bars [20-80], a rally into [C_g, H_g] that prints a W05 or W01 bar: sell stop below its low; stop above H_g (variant: above the climax high). Cancel on a close above H_g within 5 bars. Compare climax plans with and without the Gotcha requirement, and against T162 breakdowns with identical stops; keep only if it adds information. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-W09",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.56-58, 87, 117-118, 123, 170-171, 178-179, 185"
+  },
+  "kind": "strategy",
+  "title": "Effort versus result: early warning and No Result From Effort (T058)",
+  "summary_en": "High relative volume with little price progress means the push is failing. Rule A flags an ultra-high-volume wide up bar closing off its high, followed by a lower close, inside an uptrend: no short, only a warning for longs. Rule B covers a high-volume push into old supply: No Demand plus a close below the push bar's low within 10 bars is bearish; a quick low-volume test that holds is absorption (VSA-S09). This is TRIAGE T058.",
+  "use": "lab-candidate",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "weak",
+  "warnings": [
+   "The same bars can precede breakouts: the sign is estimated, never assumed",
+   "DIST_WARN (tighten or reduce longs) stays a Lab variant until calibrated",
+   "Same module as T036 and WYK-F02; merge at the canonical merge"
+  ],
+  "test_rule": "Part of T058. Features: ER_t = percentile rank of volume minus percentile rank of spread over 120 bars; RF_t = (new high or up bar) with rV >= 1.3, CL <= 0.8 [0.6-0.85] and C_{t+1} < C_t. Rule B: old supply = a prior pivot-high bar j within 500 bars with rV_j >= 1.8, zone [C_j, H_j]; push bar t up with rV >= 1.3 and H_t >= C_j; bearish branch within 10 bars [5-15] = a No Demand bar and a close below L_t, then a sell stop below that bar's low with the stop above the window high. Label both branches (with VSA-S09) by forward net returns, trend state and liquidity tier. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-Z01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.14-15, 38-39, 43-44, 48, 50, 66-69, 76, 170, 187-189"
+  },
+  "kind": "indicator",
+  "title": "Accumulation and distribution zones and the phase label",
+  "summary_en": "Distribution is heavy selling into up bars at a level, then a sideways stretch and a rounded roll-over that shows first on the lowest timeframe (the 'mushroom'); accumulation is the mirror (the 'saucer'). Our version labels each symbol and timeframe as accumulation, mark-up, distribution, mark-down or range from objective clusters of ultra-high-volume bars and a defined roll-over. It is a regime label for setting priorities, not an entry signal.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Shapes are recognised after the move; our definitions are an interpretation",
+   "Several zone definitions mean several trials",
+   "Reconcile with the T163 Wyckoff state machine (BATCH-7) at the merge"
+  ],
+  "test_rule": "Distribution zone: within 20 bars [10-40] at least 2 up bars with rV >= 2.5 (or 3 with >= 1.8) whose closes lie within 1.5 ATR [1-3], at resistance or in new ground, after AdvUp; then 10 bars spanning <= 4 ATR [3-6]. Roll-over: on TF3 a confirmed lower pivot high, EMA20 slope over 5 bars < 0 and close < EMA20, then the same on TF2 within 2 TF2 bars. Accumulation mirrors it, with mean rV of the last 10 down bars < 0.8. Labels ACCUM, MARKUP, DISTRIB, MARKDOWN, RANGE. Report the flip rate, per-phase forward returns and W/S expectancy inside versus outside the preferred phases; compare the roll-over with a lower-high-only rule. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-S01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.20-21, 50, 63, 93-97, 99, 174-175, 180"
+  },
+  "kind": "strategy",
+  "title": "Shakeout, with the book's conservative entry (long)",
+  "summary_en": "A shakeout is a sharp mark-down below support on a wide bar that closes back near its high, driving weak holders out. Low volume means supply has dried up; high volume means supply was absorbed but will be retested; ultra-high volume may start accumulation. The author does not buy the shakeout bar: he waits for price to close above its high in an uptrend, then buys a low-volume test or No Supply.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Flagship examples are hindsight labels (Flash Crash, Goldman Sachs 2008)",
+   "Crypto shakeouts are usually liquidation cascades, when fills are worst (T056, T079)",
+   "The conservative entry is a breakout entry: T162 is a mandatory baseline"
+  ],
+  "test_rule": "Bar t: L_t below the lowest low of the prior 10 bars [5-30]; rS >= 1.3 [1.15-1.8]; strict CL >= 0.7, general CL >= 0.4. Branches: rV <= 0.8, 1.3 <= rV < 2.5, rV >= 2.5. Downgrade on a gap down, rS < 1.0, or weak follow-through within 3 bars. Background: strength behind or MT on TF1 = +1. Conservative entry (default): after a close above H_t with MT on TF1 = +1, a buy stop above the first S02 or S03 within 60 bars [20-120]. Aggressive: a down bar testing C_t (low <= C_t + 0.25 ATR, rV <= 0.8) then an up close, buy stop above it. Stop L_t - 0.1 ATR. Compare branches, close forms and conservative, aggressive and immediate entries; split by long-liquidation tags. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-S02",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.44, 46-48, 97-100, 108"
+  },
+  "kind": "strategy",
+  "title": "No Supply with the author's long checklist",
+  "summary_en": "No Supply is a narrow down bar on low volume, below each of the two previous bars, closing on or near its low: sellers are absent. The book's long checklist adds an uptrend on three timeframes, a clear sign of strength within 50 bars, price already above the top of the climactic bar, and a next bar that closes up on more, but not ultra-high, volume. Entry is a buy stop a few ticks above the bar.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Evidence is two charts (AAPL, BP); the definition differs between pp.98 and 99",
+   "Most of the selection power may sit in the trend preconditions",
+   "Ultra-low volume can be a quiet-hour artefact: compare with and without the seasonal factor"
+  ],
+  "test_rule": "Bar t: C_t < C_{t-1}; rS <= 0.7 [0.5-0.85]; V_t < min(V_{t-1}, V_{t-2}) and rV <= 0.8 (ultra low scored higher); CL <= 0.33 (else it is a Test, VSA-S03). Confirmation at t+1: up bar, V_{t+1} > V_t, 0.8 <= rV_{t+1} < 2.5 (>= 2.5 sets DELAY). Preconditions: MT = +1 on 3 TFs (2 for daily stacks); strength within 50 bars on TF1 or TF2; C_t above the high of that climactic bar; 5 bars of MT and ST persistence on 2 TFs. Entry: buy stop at H_t + delta, live 2 bars. Stop: last ultra-high down bar low - 0.1 ATR, capped at 3 ATR; fallback L_t - 0.5 ATR. Ablation ladder: drop the trend, the background, 'above the climactic bar', LV2. Start Lab work here. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-S03",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.20, 48, 105-114, 163-165, 174-175"
+  },
+  "kind": "strategy",
+  "title": "Test: in a rising market, into an accumulation zone, after a shakeout",
+  "summary_en": "A test is a down bar on low volume and a narrow range, often marked down on bad news, showing that no supply is left; it succeeds when the next bar closes higher. The book's favourite long is a Test in a Rising Market at the bottom of an uptrend channel; Friston buys a test back into the earlier accumulation zone. The authors disagree on where the bar closes, so the close mode is a pre-registered parameter.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Definitions disagree across Holmes (p.112), Williams (p.106), Friston (p.163) and Manby (p.177)",
+   "Testing several definitions and keeping the best is data-snooping unless every variant is counted",
+   "The event exists at t+1"
+  ],
+  "test_rule": "Bar t: down bar; rS <= 0.7; V_t below the two prior bars and rV <= 0.6 [0.4-0.8]; close mode low (CL <= 0.33), mid_high (CL >= 0.33) or any (default any, CL kept as a feature); body containment C_t >= L_{t-1} on perpetuals. Location: (i) MT = +1 on 3 TFs with climactic buying on TF1 within 120 bars, best at channel position <= 0.25; (ii) inside a prior down bar j with rV_j >= 2.5 within 200 bars and V_t <= 0.3 V_j [0.2-0.5]; (iii) a test of a shakeout or weakness-bar low. Success: C_{t+1} > C_t with V_{t+1} > V_t and rV < 2.5. Entry: buy stop above H_t, live 2 bars; stop below the zone or test low - 0.1 ATR. High-volume tests: no entry, wait for a re-test. Report returns by test category. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-S04",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.20, 63, 68, 101-105, 170"
+  },
+  "kind": "strategy",
+  "title": "Stopping volume in three contexts",
+  "summary_en": "Stopping volume is heavy volume on a down bar that closes well off its low, or a high-volume down bar closing on its low followed by an up bar. The book reads it three ways: bullish in an uptrend with strength behind, bearish in a downtrend with weakness behind (a brief rally to sell into), and neutral in a range. Whether those three contexts really differ in sign is what this rule tests.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Never fully defined in the book",
+   "Crypto reversal returns concentrate in low-activity pairs (Bianchi, Babiak & Dickerson 2022), in tension with buying high-volume bars",
+   "Expect the range variant to fail after costs"
+  ],
+  "test_rule": "One-bar form: down bar, rV >= 1.8 [1.5-3.0], CL >= 0.4 [0.33-0.6]. Two-bar form: a down bar with rV >= 1.8 and CL <= 0.25 (ideally a 20-bar low), then an up bar; caution if that up bar has rV >= 1.3 and CL <= 0.6. Confirmation C_{t+1} > C_t. SV_UP (MT on TF1 = +1, strength behind): buy stop above H_t live 2 bars, stop L_t - 0.1 ATR. SV_DOWN (MT on TF1 = -1, weakness behind): no long; raise W05, W01 and W06 priority for 20 bars. SV_RANGE (MT on TF1 = 0 at support): no default trade; Lab variant long with a stop 0.25 ATR below support. Test whether the three contexts differ in sign. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-S05",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.17, 44-48, 79, 100-101, 107, 163-164, 170"
+  },
+  "kind": "strategy",
+  "title": "Selling climax / climactic action: arms a long",
+  "summary_en": "After a long fall, an ultra-high-volume down bar into new lows, often on very bad news, is read as panic selling absorbed by professional buyers; a middle close scores higher. The book never buys this bar, because supply remains inside it, and in its BP example price went lower first. The bar arms a long plan, triggered later by a low-volume test, No Supply, or a close above the climax high followed by a test.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "A stop under the signal bar would have been hit in the BP example",
+   "Many such bars overlap liquidation cascades: report with and without forceOrder bursts",
+   "The 9/11 example is a hypothetical script, not a trade"
+  ],
+  "test_rule": "Bar t: down bar; rV >= 2.5 [2.0-4.0]; AdvDn; L_t <= lowest low of the prior 100 bars [50-500] (fresh low ground scored); forms: general rS >= 1.3, SOS 33 rS >= 2.0 with any close, middle close CL >= 0.4 (scored higher). Arms a long for 50 bars [20-100]; fully armed if C_{t+1} > C_t. Triggers: (1) VSA-S06; (2) after a close above H_t with MT on TF3 = +1, an S02 or S03 buy stop; (3) aggressive S02 within 15 bars. Stop L_t - 0.25 ATR. Cancel on a close below L_t - 0.5 ATR with rV >= rV_t. Report P(new low within 20 bars) against matched ultra-high down bars outside a prolonged fall; compare triggers and close forms; crash replays included. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-S06",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.105-109"
+  },
+  "kind": "strategy",
+  "title": "High-volume test, W bottom and the longer-term test of supply",
+  "summary_en": "After a climactic down bar, price usually returns to its area. A return on fairly high but lower volume is a high-volume test that does not yet support a rally; a later return on much lower volume forms a 'W' and suggests supply is exhausted. Williams' longer-term test is a rally after strength, then a low-volume drift back into that zone. One weekly AAPL chart is the only evidence.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "One chart; expect few events on 4h and above",
+   "In that chart the second low undercut the climax on lower volume, so a slight undercut is allowed"
+  ],
+  "test_rule": "Given a climactic down bar c (VSA-S05, or VSA-S01 ultra-high branch) with zone [L_c, H_c] and volume V_c: track pull-backs into the zone within 120 bars [40-250]. High-volume test: 0.5 V_c <= V1 < V_c; no entry. W trigger: a pull-back whose largest in-zone volume <= 0.4 V_c [0.25-0.6], every bar rV <= 0.8, low >= L_c - 0.5 ATR, then an up close; entry through an S03 after a close above H_c with MT = +1. Longer-term variant: a rally of >= 3 ATR after S04 or S05, then a drift back into the zone with mean rV <= 0.7 arms the long. Cancel on a low below L_c - 0.5 ATR with volume >= V_c. Test whether shrinking pull-back volume adds to pull-back depth alone. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-S07",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.97, 100"
+  },
+  "kind": "strategy",
+  "title": "Bag holding: narrow ultra-high-volume down bar after a dramatic fall",
+  "summary_en": "Bag holding is the mirror of End of a Rising Market: after a dramatic fall, a narrow down bar on ultra-high volume closing in the middle or high, often gapping down on bad news, read as professionals absorbing all the panic selling. Williams buys immediately; Holmes waits for the trend to turn and then a No Supply or test. The book calls it rare and shows no chart.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "No chart example anywhere in the book",
+   "Gap conditions rarely apply on 24/7 perpetuals",
+   "Williams' immediate-buy variant has no evidence at all"
+  ],
+  "test_rule": "Bar t: down bar (a gap down scores); MT = -1 on TF1 and on the bar's TF, and AdvDn; rS <= 0.7 [0.5-0.85]; CL >= 0.45 [0.35-0.6]; rV >= 2.5; fresh low ground scores. Variant A (Williams): buy stop at H_t + delta live 3 bars, stop L_t - 0.25 ATR. Variant B (default): arm; require MT on TF3 to turn +1 with 5 bars of ST persistence, then an S02 or S03 buy stop. Cancel on a close below L_t. Pool symbols and timeframes; under 200 OOS events report INSUFFICIENT_DATA. Ablate the narrow spread against any ultra-high down bar. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-S08",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.63, 80, 115-117"
+  },
+  "kind": "strategy",
+  "title": "Bottom reversal: two-bar shakeout and reversal bars (long)",
+  "summary_en": "A two-bar reversal: a wide down bar on very high volume closing on its low, often a stop run below support, followed by a bar that closes above the whole range of the first. The book reads it as buying overwhelming the selling and calls it very bullish right after a shakeout at the bottom of an uptrend channel. Confirmation is a low-volume pull-back, a test or No Supply; aggressive traders buy above the second bar.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Stop runs 'almost to the tick' are anecdote; price often accelerates through stop clusters (Osler 2003)",
+   "The event exists only at bar B's close",
+   "The claim that small-timeframe reversals lead larger ones is untested"
+  ],
+  "test_rule": "A = t-1: down bar, rV >= 1.8 (ultra high scored), CL <= 0.25, rS >= 1.0, often below the 20-bar low. B = t: C_B > H_A (relaxed: C_B >= H_A - 0.1 S_A). Context: bottom reversal needs MT = -1 for 20 bars before A; in-uptrend form needs MT on TF1 = +1 and channel position <= 0.25. Confirmation: 1-2 pull-back bars with rV <= 0.6 [0.4-0.8], or an S03/S02. Aggressive entry: buy stop above H_B. Conservative (default): after a close above H_B, an S03 test of [L_B, H_B], then a buy stop above it. rV_B >= 2.5 sets DELAY. Stop L_A - 0.1 ATR; cancel on a close below L_A or no confirmation within 20 bars. Compare forms, entries and contexts. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-S09",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.117-119"
+  },
+  "kind": "strategy",
+  "title": "Absorption volume: pushing through old supply (long)",
+  "summary_en": "When price pushes back into an old supply area on high volume, the book warns that not every ultra-high-volume up bar is weakness: if professionals are bullish they absorb the trapped sellers and test quickly, within about 10 bars, on very low volume without breaking the push bar's low. That is the bullish branch; the bearish branch, No Demand and a close below the push bar, is No Result From Effort (VSA-W09).",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "The 10-bar window comes from one weekly PALM chart",
+   "Run jointly with VSA-W09 rule B as one T058 experiment"
+  ],
+  "test_rule": "Old supply: a prior pivot-high bar j within 500 bars [200-1000] with rV_j >= 1.8, zone [C_j - 0.5 ATR, H_j]. Push bar t: up, rV >= 1.3 (ultra high scored), C_t >= C_j - 0.5 ATR. Within 10 bars [5-15] a test bar u: down or slightly up, rV <= 0.6, volume below the prior two bars, rS <= 0.7, L_u >= L_t, then C_{u+1} > C_u. Entry: buy stop above H_{u+1} (variant above H_u); stop L_t - 0.1 ATR. Cancel on a close below L_t, no test in the window, or the bearish branch firing first. Estimate branch probabilities and forward net R by trend state. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-S10",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.176-177"
+  },
+  "kind": "strategy",
+  "title": "Higher low after a shakeout, selling climax or spring (Manby)",
+  "summary_en": "Manby's favourite long: after a low made by a shakeout, a selling climax or a spring, a later pull-back holds at a higher low, and the first up bar there triggers the trade, with the stop under the original low. His chart marks a high-volume bar at that point, while Friston's tests are low volume, so the book's own examples disagree. One daily spot-FX chart using tick volume is the only evidence.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Single anecdote from spot FX, where there is no central volume",
+   "Test both volume branches; do not assume either"
+  ],
+  "test_rule": "L1 = the low of an S01 or S05 bar, or of a spring (L_t below the 20-bar low [10-40] with a close back above it by t+2). L2 = a later confirmed pivot low (k = 2) 3-40 bars [3-60] after L1 with L1 < L2 <= L1 + 1.5 ATR [0.5-2.5]. Trigger: the first up bar at or after L2; volume branch low (rV <= 0.8) or high (rV >= 1.3). Entry: buy stop above the trigger bar's high; stop L1 - 0.1 ATR. Cancel on a close below L1 or no trigger within 10 bars after L2. Compare the volume branches and the L1 tags. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-L01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.159, 179-180"
+  },
+  "kind": "strategy",
+  "title": "Level approach: break, hold or absorb at old tops, bottoms and trend lines",
+  "summary_en": "Manby's rule for old tops, old bottoms and trend lines: a wide bar on rising volume into the level means it will break; a low-volume up bar at resistance (No Demand) or a low-volume narrow down bar at support (a test) means it will hold; low-volume narrow down bars just under an old top mean the supply there will be absorbed, so the top is likely to break. He says 'we know' but gives no numbers.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Levels only from confirmed pivots; a trend line fitted after the fact is look-ahead",
+   "'Fairly safe' and 'we know' are not quantified"
+  ],
+  "test_rule": "Levels: confirmed pivot highs and lows within 500 bars, and a causal trend line through the last two confirmed pivots. Approach: within 1.0 ATR [0.5-2] and moving toward the level. BREAK_EXPECTED: approach bar rS >= 1.3 and rV >= 1.3. HOLD at resistance: an up bar at the level with volume below the prior two bars and rV <= 0.8; sell stop below its low, stop at the level + 0.25 ATR. HOLD at support: the mirror with rS <= 0.7. ABSORB_EXPECTED: down bars below an old top with rS <= 0.7 and rV <= 0.8; vetoes shorts there. Measure P(break within 10 bars | class) against the unconditional rate at the same levels, and the expectancy of both HOLD trades. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-L02",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.49, 60-65, 128-129, 159, 171"
+  },
+  "kind": "strategy",
+  "title": "Trigger numbers, round numbers and the counter-trend gate",
+  "summary_en": "Trigger numbers are the high, low and close of past ultra-high-volume bars, projected forward as levels where the book expects a reaction; Dayton adds round numbers, citing silver failing near $50 twice. The book also allows a counter-trend short at such a level if five conditions hold. FX order data show orders clustering at round numbers, but Bitcoin prices cluster there with no return pattern after. Counter-trend use defaults to NO_TRADE.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "The book's fifth question (strength in the background) must be inverted: it must be absent",
+   "Counter-trend trades are grade G3: x0.25 size in the Lab and NO_TRADE live until they pass",
+   "Level memory overlaps T083; report jointly"
+  ],
+  "test_rule": "Level store: H, L and C of every bar with rV >= 2.5 on the level timeframe (1d for S15/S1h, 1w for S4h), kept 500 bars. Trigger high: an up bar with rV >= 2.5 and rS >= 1.3 at resistance, followed by a fall of >= 3 ATR within 20 bars. Round numbers: multiples of 10^floor(log10 P) x {1, 0.5, 0.25} within 1 ATR. Counter-trend short gate: within 0.5 ATR of a trigger high; TF1 channel position >= 0.75 (or > 1); a W01, W05, W06 or W07 on TF2/TF3; the VSA-Z01 roll-over on TF3; NO strength within 20 bars on TF1. Sell stop below the signal low. Test: a reversal of >= 1 ATR within 10 bars at stored levels against matched random levels and against non-round levels. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-T01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.46-47, 150-151, 171-172"
+  },
+  "kind": "strategy",
+  "title": "Multi-step plan templates: three-part long, climax-up-thrust-No Demand, topping process",
+  "summary_en": "Three multi-step plans taken from the book's famous episodes: T-A, BP's long (climactic selling, then No Supply, then an uptrend and a test); T-B, silver's 2011 top (a buying climax at resistance, an up-thrust, then a confirmed No Demand); T-C, Dayton's topping process (a climax, a reaction, then a low-volume narrow rally). They map onto our conditional plans, but each was fitted to one known outcome, so they are tested last.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Each template is reverse-engineered from one hindsight episode",
+   "Needs a state-machine primitive in the plan grammar (a human-approved release)",
+   "The brains must not invent new templates from other anecdotes without registering them first"
+  ],
+  "test_rule": "State machines with a 20-bar [10-50] expiry per state, NULL on invalid data. T-A: an S05 on TF1/TF2; within 50 bars an S02 or S03 at or above the climax zone; then MT on TF3 = +1 with 5 bars of ST persistence and a close above the climax high; buy stop above the next S02/S03. T-B: a W03 at resistance with the highest volume of 500 bars; a W01 above the climax high within 5 bars; a confirmed W05; sell stop below its low. T-C: a W03; a reaction of >= 1 ATR; a rally with mean rV <= 0.8 and mean rS <= 0.8 below the climax high; sell stop below the last No Demand bar, stop above the rally high. Compare each template with its single-step components; every template counts as extra trials. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-K01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.63-64, 85, 118, 121, 136-137, 154-156, 163-167"
+  },
+  "kind": "risk-lesson",
+  "title": "Structural stops, size from the stop, reward-to-risk floor, bounded partials and adds",
+  "summary_en": "VSA plans place the stop beyond the last point of supply (the most recent ultra-high-volume up bar, for shorts) or of demand (for longs), nudged off round numbers. They refuse trades whose stop exceeds 3 ATR or whose net reward-to-risk to the nearest obstacle is too small. Size always comes from the Phase 4 chain using that stop. The book's 2.5% and 3:1 are its authors' choices, never our defaults.",
+  "use": "risk",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "K01 supplies only the stop price; sizing stays in the Phase 4 chain (T023) under user-owned limits",
+   "Friston-style partial exits and buy-backs, and adds to winners, are Lab variants; a buy-back while the rest is under water is refused (RK-55)",
+   "Tight stops just above signal bars were hit in the book's own JPM and oil examples: compare structural and ATR stops by MAE",
+   "No averaging down, no martingale (M§26); an exchange-side stop on every entry (M§24)"
+  ]
+ },
+ {
+  "id": "VSA-N01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.8, 17, 21-22, 32-50, 64, 71, 81, 87-88, 91-93, 100-103, 134, 151, 156, 164, 171, 174, 178, 187-190"
+  },
+  "kind": "rule",
+  "title": "News: never a trigger; stand aside around events; seasonal spikes are not climaxes",
+  "summary_en": "The book's contrarian reading of news, good news at tops and bad news at bottoms, rests on hand-picked headlines and cannot be formalised point-in-time. What we keep: no new VSA entries around scheduled events, through the downward-only T008 multiplier; funding-time, 00:00 UTC and session-open volume spikes are normalised rather than read as climaxes; climaxes inside event windows or liquidation bursts are tagged for a later event study.",
+  "use": "risk",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "News is never a trigger, contrarian or otherwise (M§74, T013)",
+   "Event-window tags are for research only",
+   "Do not encode the 'bad news in the last two weeks of a bear market' timing (unverified)"
+  ]
+ },
+ {
+  "id": "VSA-X01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "p.186"
+  },
+  "kind": "rule",
+  "title": "VSA disagreement as a downward-only size modifier for other strategies",
+  "summary_en": "Williams suggests trading one or two contracts instead of ten when VSA disagrees with your main system. Our version: for any non-VSA plan, a confirmed, right-place VSA signal in the opposite direction within the last 10 bars cuts size to about 0.15 of normal; agreement never raises size. The factor is uncalibrated, and cutting size changes outcomes, so it may run live only after calibration.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Uses only VSA rules that have themselves passed validation",
+   "An uncalibrated factor can cut winners as easily as losers"
+  ],
+  "test_rule": "For every other Strategy Lab candidate's trades, compute VSA_agree in {-1, 0, +1} from confirmed, right-place, already validated VSA rules within 10 bars [5-20] on the entry TF or TF2. Size multiplier 0.15 [0.1-0.3] when -1, else 1. Accept only if OOS expectancy on the disagree subset is worse than on the rest and the whole book's risk-adjusted return rises. Live only through the D-08 downward-only slot after M§72 calibration. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-X02",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.123-124, 129"
+  },
+  "kind": "rule",
+  "title": "Relative strength against BTC and the 'cause' filter",
+  "summary_en": "Wyckoff's stock-selection rules, adapted to perpetuals: prefer VSA longs in symbols stronger than BTC when BTC trends up, and shorts in weaker symbols when BTC trends down, ideally after the symbol has spent at least 20 bars building a sideways 'cause'. Relative strength against BTC and sector rotation are already planned features; only the cause filter is new, as a counted variant.",
+  "use": "feature",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Report correlation with T032 sector features to avoid double counting",
+   "The cause filter is a Lab variant counted in the T164 ledger"
+  ]
+ },
+ {
+  "id": "VSA-X03",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.157, 160-161"
+  },
+  "kind": "indicator",
+  "title": "Point and Figure congestion count as a target",
+  "summary_en": "Weis and Holmes recommend Point and Figure charts: a box size and a three-box reversal filter out noise, sideways congestion builds a 'cause', and its width projects a target after the breakout. The book calls the signals very reliable but gives no numbers, and BATCH-7 found its only worked example drawn after the targets were met. For us it is a candidate target or obstacle, not a signal.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Box size, reversal and endpoint choices are all trials",
+   "Merge with WYK-X03 at the canonical merge"
+  ],
+  "test_rule": "Box = 0.5 x daily ATR(14) frozen at the congestion start [0.25-1.0], or 0.5% [0.25-1%]; reversal 3 boxes [2-5]; columns from closes (high/low variant). Congestion: at least 5 columns [4-12] within a 6-box band. Horizontal count target: congestion low + columns x box x reversal (mirror for down breaks); dropped after a close back inside. Measure target hit rates within 2x the congestion length against matched symmetric targets, and compare P&F exits with 2R and 3R exits on the same VSA entries. Tier 3. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-X04",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.164, 183, 188, 190"
+  },
+  "kind": "indicator",
+  "title": "Crowding proxy for reversal plans",
+  "summary_en": "Rayment's idea that the crowded trade is usually wrong, turned into Binance proxies: the crowd is long when the 90-day percentile of the funding rate and of the top-trader long/short ratio are both at least 0.9, and short in the mirror case. Climax-type reversal plans score higher when the crowd sits on the other side. It is a feature only, and the ratio history must be recorded before any test.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Rests on one sentence in a magazine reprint",
+   "REST history of the long/short ratio is about 30 days: record first (Q7)",
+   "Overlaps T017 and T020 features"
+  ],
+  "test_rule": "Crowded long: 90-day funding-rate percentile >= 0.9 and top-trader long/short account ratio percentile >= 0.9 [0.8-0.95]; crowded short mirrors it. Reversal plans (W03, W04, L02 at tops; S05, S07 at bottoms) get +1 score when the crowd is opposite. After enough recorded history, measure whether crowding changes the climax rules' OOS expectancy and report the overlap with T017 and T020. Never a trigger; never raises size before calibration. Protocol LP and costs CM-1 (BATCH-2 section 6.7): walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger, at least 200 OOS trades or INSUFFICIENT_DATA, baselines (a)-(g), crash replays, then PAPER."
+ },
+ {
+  "id": "VSA-D01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.60, 97-98, 120-129, 134-136, 156, 163, 166-167, 188-189"
+  },
+  "kind": "data-lesson",
+  "title": "Universe, timeframe and data-quality gate for VSA rules",
+  "summary_en": "VSA rules run only where volume means something: listed at least 180 days, at least 500 bars for fresh-ground rules, a tight median spread, liquidity tier T1 or T2, a clean market-integrity flag, and outside delisting, delivery and session-closure windows. Stale streams, missing bars, zero volume, zero-range bars or volume glitches give NO_TRADE. Timeframes whose median cost exceeds 0.15R are dropped. The gate can only remove trades.",
+  "use": "risk",
+  "verdict": "ADOPT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Merge with WYK-G03 into one volume-data gate at the canonical merge",
+   "Use a point-in-time universe including delisted symbols, or label results SURVIVORSHIP_RISK",
+   "It does not restrict the all-pairs scanner used by other strategies",
+   "Re-run daily results with the day boundary shifted by 8 and 16 h",
+   "Scanning every pair multiplies false signals compared with the 10-12 instruments Williams tracked by hand (H3-E04): Benjamini-Hochberg and per-tier OOS checks apply"
+  ]
+ },
+ {
+  "id": "HS1-C01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.7, 9-10, 32, 35-36, 40-42, 47, 70, 75, 113, 116, 125-127, 156"
+  },
+  "kind": "claim",
+  "title": "'Holy Grail' and universality claims: no evidence",
+  "summary_en": "The Foreword calls VSA the holy grail, if one exists, and the book repeats that it works the same in every liquid market and on every timeframe. It offers no sample, hit rate, costs or out-of-sample test anywhere in its 192 pages. Systematic studies of technical rules find in-sample edges disappear after data-snooping control and costs, including for Bitcoin. Every VSA rule must earn its place separately per timeframe and contract family.",
+  "use": "knowledge",
+  "verdict": "REJECT",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Also covers HS1-P10 and H2-P10 (universality) and HS1-P15 ('the chart never lies')",
+   "Source is the method's inventor and its vendor",
+   "Studies cited by the skeptic: Sullivan, Timmermann & White 1999; Bajgrowicz & Scaillet 2012; Hudson & Urquhart 2021"
+  ]
+ },
+ {
+  "id": "HS1-P16",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.9-10"
+  },
+  "kind": "claim",
+  "title": "'No parameters, no optimisation' is false",
+  "summary_en": "TradeGuider says its method needs no parameters or optimisation and that a method needing optimisation was never sound. The stance against curve-fitting is right, but the claim is false: 'ultra high', 'narrow', '500 bars' and '25 bars' are parameters, just undisclosed ones. Our VSA rules expose about 60 parameters with pre-registered ranges and freeze them before any out-of-sample test.",
+  "use": "knowledge",
+  "verdict": "REJECT",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Every grid point, variant and timeframe counts in the deflated Sharpe and PBO",
+   "Self-adjustment may later tune only inside the pre-registered ranges, through Lab and PAPER"
+  ]
+ },
+ {
+  "id": "HS1-C03",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.8, 130-134"
+  },
+  "kind": "claim",
+  "title": "'80% of volume is professional' is unsupported",
+  "summary_en": "Williams asserts that at least 80% of recorded volume is professional money, and later that 90% of tick volume comes from professionals and their dealers. Neither has a source. On crypto perpetuals much of the volume is market makers, arbitrage, forced liquidations and retail, and unregulated venues show heavy wash trading. The bot treats volume as activity, never as proof of 'smart money' intent.",
+  "use": "knowledge",
+  "verdict": "REJECT",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Also covers H2-C03",
+   "Binance is one venue and its share of derivatives volume drifts over time",
+   "Do not let the brains reason 'high volume means smart money'"
+  ]
+ },
+ {
+  "id": "H3-C01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.82, 88, 96, 103, 113, 136, 146-149, 153-154, 185-186, 188"
+  },
+  "kind": "claim",
+  "title": "'90% accurate' signals and other unsourced statistics",
+  "summary_en": "Williams says VSA signals are about 90% accurate while most traders' ideas work about 40% of the time; other passages claim 90% of traders lose and that belief alone separates winners. None is defined or sourced, and the same book mocks sales claims of '80% accurate' systems. A hit rate without payoff sizes and costs says nothing about profit; we judge rules by expectancy with confidence intervals.",
+  "use": "knowledge",
+  "verdict": "REJECT",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Also covers H2-C05, H2-C06 (unquantified probability words) and H3-C04 (loss statistics; its options reasoning is wrong)",
+   "Never cite; the Lab measures precision and expectancy after costs itself"
+  ]
+ },
+ {
+  "id": "HS1-C05",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.21, 34-35, 39-45, 48, 50, 53, 62, 70, 82, 85, 92, 94, 100-102, 151, 164, 171"
+  },
+  "kind": "claim",
+  "title": "The book's success stories are hand-picked, and several numbers are wrong",
+  "summary_en": "The book's proof is a set of famous calls chosen afterwards: JPM, BP, oil 2008, Goldman Sachs, AAPL, PALM, silver and the Flash Crash, with no count of failed signals. Several numbers do not hold: JPM's filings show a smaller fall than claimed and prices above both signal highs; Goldman's '400%' is about +308%, measured from a later low; PALM's '$100' fall does not fit its chart; BP's high is printed two ways.",
+  "use": "knowledge",
+  "verdict": "REJECT",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Covers HS1-C04, HS1-C06 to HS1-C09, H2-C01 and H3-C06",
+   "JPM figures were checked by the skeptic against JPM's SEC 10-Q tables; this writer did not re-fetch them",
+   "Use only as illustrations labelled HINDSIGHT; the stop lesson goes into the VSA-W04 tests"
+  ]
+ },
+ {
+  "id": "H3-C07",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.2, 5-6, 9-11, 16, 91, 96-97, 111, 122, 167-168, 172-173, 177, 181-183, 191-192"
+  },
+  "kind": "claim",
+  "title": "Vendor conflict of interest throughout the book",
+  "summary_en": "Holmes co-founded TradeGuider, which supplied the charts; Friston co-wrote its indicator texts and runs the paid VSA Club; the interviews promote the club, the software and websites, and the last page is an advert. The method's origin is chart-mining: rules were coded from patterns seen on charts and then illustrated with charts. Treat every performance or accuracy statement in this book as vendor-sourced.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "strong",
+  "warnings": [
+   "Covers HS1-C02, H2-C02, H3-C03, H3-C05 and HS1-E01",
+   "No subscriptions, software or downloads are implied for us",
+   "Only the bar logic is worth extracting, for independent testing"
+  ]
+ },
+ {
+  "id": "HS1-C11",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.13-15, 19-30, 38"
+  },
+  "kind": "claim",
+  "title": "'Markets are manipulated and never change': defensive use only",
+  "summary_en": "The book argues that markets are deliberately manipulated and have not changed for centuries, citing a syndicate story, a 2006 interview about pushing futures and planting stories, and the Flash Crash. The evidence is anecdotal, and 'markets never change' contradicts our regime-change and walk-forward design. The only use is defensive, through per-symbol integrity gates; the bot never pushes price, spreads stories or hunts others' stops.",
+  "use": "knowledge",
+  "verdict": "REJECT",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Also covers HS1-N02 (the T004 defensive gate, already planned)",
+   "Manipulation techniques stay rejected even if profitable (TRIAGE rule 1, T031)",
+   "Thin crypto order books are cheaper to push than the stocks in the book"
+  ]
+ },
+ {
+  "id": "HS1-C12",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.54-55, 109-111"
+  },
+  "kind": "method-lesson",
+  "title": "Silver 2010-11: confirmation kept the author out of a bad short",
+  "summary_en": "In late 2010 the author warned of a silver bubble and saw an ultra-high-volume hidden up-thrust, but the market tested that bar's low on falling volume instead of breaking down, and his short never got 'permission'; silver later rose. It is the book's one honest negative example and illustrates our rule: a signal only arms a plan, and a plan without confirmation expires.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "weak",
+  "warnings": [
+   "A single case, not evidence that the rule adds value",
+   "Illustration for VSA-M01, VSA-M02 and VSA-W02"
+  ]
+ },
+ {
+  "id": "H3-R03",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.164-165"
+  },
+  "kind": "risk-lesson",
+  "title": "Friston would not trade this way on a future",
+  "summary_en": "Friston says he would usually buy a test after a wide down bar on bad news, but not when trading a future: as an unlevered stock investor he can afford to be early and is paid dividends while he waits. Our perpetuals are leveraged, charge or pay funding, and use hard stops. Tolerance for early entries does not transfer, and funding belongs in every Lab cost.",
+  "use": "risk",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Applies to every S-family rule",
+   "His 2.5% per position is a portfolio allocation, not stop risk (see H2-K01)"
+  ]
+ },
+ {
+  "id": "H3-P11",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.10, 14-15, 76, 170, 187-189"
+  },
+  "kind": "method-lesson",
+  "title": "A perpetual has no float: the syndicate story does not transfer directly",
+  "summary_en": "The book's core story is a syndicate that quietly buys up a stock's floating supply, marks it up and sells it to the public. A perpetual has no float: every long has a short, and volume both opens and closes positions. Telling distribution from short covering needs open-interest change and funding, which the book never uses. 'The absorbing side is informed' is a hypothesis to test, not a fact.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Covers H3-P05 and HS1-P08",
+   "Add open-interest change as a split once recorded (Tier 2)",
+   "Many crypto 'climaxes' are forced liquidations (T011)"
+  ]
+ },
+ {
+  "id": "H2-P15",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.155-157"
+  },
+  "kind": "method-lesson",
+  "title": "The book's closing checklist as a discussion prompt",
+  "summary_en": "The book closes with questions a trader should ask of every chart: where is the signal in the channel, is this a reversal or a retracement, is the news good or bad, is demand beating supply, is volume extreme, what are professionals doing, how many bars confirm it, where is the stop. For the brains, each question maps to a computed feature, which makes the list a useful discussion prompt.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Answers must come from computed features, not from the brains reading charts",
+   "Not evidence that the checklist predicts anything"
+  ]
+ },
+ {
+  "id": "H3-P09",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.36, 58, 65, 177-180"
+  },
+  "kind": "method-lesson",
+  "title": "Stop hunts and hidden orders: defensive lessons only",
+  "summary_en": "Manby says professionals hide large orders, move price to trigger the crowd's stops and use whipsaws early in a rally; Holmes says late buyers are shaken out on pull-backs. These claims are unverified, but the defensive lessons are sound: do not chase high-volume breakouts, wait for a confirmation bar, and keep stops away from obvious clusters such as round numbers and just beyond swing points.",
+  "use": "execution",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Covers HS1-P09 and H3-P08",
+   "FX order research finds price often accelerates through stop clusters (Osler 2003)",
+   "The bot never hunts other traders' stops (T031)"
+  ]
+ },
+ {
+  "id": "H2-K01",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.64, 136, 165"
+  },
+  "kind": "risk-lesson",
+  "title": "The book's 2.5% and 3% are not our risk numbers",
+  "summary_en": "Holmes never risks more than 2.5% of capital on a position; Friston holds about 40 stocks at 2.5% each; Williams mentions 3%. The first is loss at the stop, the second a capital allocation, and Holmes' example switches account size mid-calculation. None is evidence. Our per-trade risk is a user-owned hard limit (the Phase 4 plan proposes 0.5% for paper), and size always comes from the stop distance.",
+  "use": "risk",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "strong",
+  "warnings": [
+   "Never copy 2.5% or 3% as a default",
+   "Covers H3-K02 and HS1-R02",
+   "Limits must express both risk at the stop and notional or margin per position"
+  ]
+ },
+ {
+  "id": "HS1-R06",
+  "source": {
+   "document": "Holmes 2011, Trading in the Shadow of the Smart Money (VSA; charts by TradeGuider Systems)",
+   "pages": "pp.19-21"
+  },
+  "kind": "data-lesson",
+  "title": "Flash Crash: prints and fills can be wrong or reversed",
+  "summary_en": "During the 6 May 2010 Flash Crash some stocks printed at a cent, and the exchange later cancelled many trades, so traders who thought they had profits lost them. Holmes reads the day as a giant shakeout, but the useful lesson is about data: in a crash, prints and fills can be wrong or reversed. That supports NO_TRADE on bad data, glitch filters and crash replays.",
+  "use": "risk",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "The 'giant shakeout' reading is hindsight (HS1-C08)",
+   "Crash replays: 2020-03-12, 2021-05-19, 2025-10-10 (T079); T056 stays Lab-only"
+  ]
+ }
+]

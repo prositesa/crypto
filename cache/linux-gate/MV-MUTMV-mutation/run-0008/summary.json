@@ -1,0 +1,100 @@
+{
+ "label": "MV-MUTMV-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[COIN_M-BTCUSD_PERP-BINANCE]",
+  "failed: tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[BYBIT_LINEAR-BTCUSDT-BYBIT]",
+  "failed: tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[OKX_SWAP-BTC-USDT-SWAP-OKX]"
+ ],
+ "started_utc": "2026-10-16T04:44:14.415450+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79236,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.6,
+   "tail": "{\"files\": 707, \"directories\": 96, \"skipped\": 0}",
+   "files": 707,
+   "directories": 96,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 82
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[COIN_M-BTCUSD_PERP-BINANCE]",
+      "kind": "failed",
+      "fingerprint": "c680dd6783a1dc47179c4cc2c902de83f19e1ff06a29a5e75b97392cf1c44751",
+      "lines": [
+       "E       AssertionError: assert InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSD_PERP') == InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP')",
+       "E",
+       "E         Matching attributes:",
+       "E         ['symbol']",
+       "E         Differing attributes:",
+       "E         ['segment']",
+       "E",
+       "E         Drill down into differing attribute segment:",
+       "E           segment: <ContractVenue.USD_M: 'USD_M'> != <ContractVenue.COIN_M: 'COIN_M'>",
+       "E           - COIN_M",
+       "E           + USD_M"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[BYBIT_LINEAR-BTCUSDT-BYBIT]",
+      "kind": "failed",
+      "fingerprint": "94e5a76529de776a59f63017b710163a2ec1ce72de1e04571d7a3e3db9193318",
+      "lines": [
+       "E       AssertionError: assert InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') == InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT')",
+       "E",
+       "E         Matching attributes:",
+       "E         ['symbol']",
+       "E         Differing attributes:",
+       "E         ['segment']",
+       "E",
+       "E         Drill down into differing attribute segment:",
+       "E           segment: <ContractVenue.USD_M: 'USD_M'> != <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>",
+       "E           - BYBIT_LINEAR",
+       "E           + USD_M"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[OKX_SWAP-BTC-USDT-SWAP-OKX]",
+      "kind": "failed",
+      "fingerprint": "c0e884dfe882d8e3ff9f104630a290b4472be1670bbaf53ec055ecf82e003120",
+      "lines": [
+       "E       AssertionError: assert InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTC-USDT-SWAP') == InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTC-USDT-SWAP')",
+       "E",
+       "E         Matching attributes:",
+       "E         ['symbol']",
+       "E         Differing attributes:",
+       "E         ['segment']",
+       "E",
+       "E         Drill down into differing attribute segment:",
+       "E           segment: <ContractVenue.USD_M: 'USD_M'> != <ContractVenue.OKX_SWAP: 'OKX_SWAP'>",
+       "E           - OKX_SWAP",
+       "E           + USD_M"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

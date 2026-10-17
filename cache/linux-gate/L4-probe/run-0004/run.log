@@ -1,0 +1,52 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== section turns
+PROBE turns_ws {"connect_returned": [12], "server_got_request": [8], "tcp_connected": [3]}
+PROBE turns_wss {"connect_returned": [14], "server_got_request": [10], "tcp_connected": [3]}
+PROBE cancel_sequential_ws {"0": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "1": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "2": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "3": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "4": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "5": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "6": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "7": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "8": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "9": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "10": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "11": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "12": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "13": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "14": [["connected", 1, 0], ["connected", 1, 0], ["connected", 1, 0]], "15": [["connected", 1, 0], ["connected", 1, 0], ["connected", 1, 0]]}
+PROBE cancel_sequential_wss {"0": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "1": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "2": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "3": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "4": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "5": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "6": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "7": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "8": [["cancelled", 0, 0], ["cancelled", 0, 0], ["cancelled", 0, 0]], "9": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "10": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "11": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "12": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "13": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "14": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]], "15": [["cancelled", 1, 0], ["cancelled", 1, 0], ["cancelled", 1, 0]]}
+Traceback (most recent call last):
+  File "/work/tests/contract/stream/scripted_server.py", line 233, in stop
+    await self._server.wait_closed()
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/server.py", line 439, in wait_closed
+    await asyncio.shield(self.handlers_waiter)
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+PROBE section_turns_error "TimeoutError()"
+  File "/src/.cache/l4/probe.py", line 622, in <module>
+    SECTIONS[name]()
+    ~~~~~~~~~~~~~~^^
+  File "/src/.cache/l4/probe.py", line 427, in section_turns
+    results.append(run(cancel_at(turns, secure, raced)))
+                   ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/contract/stream/loopback_kit.py", line 87, in run
+    result = asyncio.run(wrapper())
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/work/tests/contract/stream/loopback_kit.py", line 85, in wrapper
+    return await coroutine
+           ^^^^^^^^^^^^^^^
+  File "/src/.cache/l4/probe.py", line 386, in cancel_at
+    async with loopback(server, **options) as kit:
+               ~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+    await anext(self.gen)
+  File "/work/tests/contract/stream/loopback_kit.py", line 148, in loopback
+    await scripted.stop()
+  File "/work/tests/contract/stream/scripted_server.py", line 232, in stop
+    async with asyncio.timeout(SERVER_GUARD_S):
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T08:46:33.337973+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74792, "steps": {"snapshot": {"exit": 0, "seconds": 7.3, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "run": {"exit": 0, "seconds": 23.8, "tail": ""}}}

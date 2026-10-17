@@ -1,0 +1,42 @@
+# codex_cli capture: case4-exec-invalid-flag
+purpose: production exec flag set plus one invalid flag --no-such-flag (rejected by the argument parser; no model call). The --output-schema and -o paths point to a run dir that is NOT created (no-write variant): the parser fails before any file is opened.
+capture variant: no-write (nothing created on the router; outputs held in memory, redacted there, then copied); see README.md
+host: trader-vps router container, Linux 5.6.3 aarch64, user trader
+binary: /home/trader/.local/opt/codex-0.162.1/codex
+started_utc: 2026-10-15T14:13:10Z
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env (the PLAN.md 5.2 allow-list, built from constants; nothing inherited; TMPDIR=/tmp because this no-write variant creates no <run>/tmp):
+  PATH=/home/trader/.local/opt/codex-0.162.1:/usr/bin:/bin
+  HOME=/home/trader
+  LANG=C.UTF-8
+  LC_ALL=C.UTF-8
+  TZ=UTC
+  TERM=dumb
+  NO_COLOR=1
+  TMPDIR=/tmp
+  CODEX_HOME=/home/trader/.codex
+command (Popen argv, start_new_session=True, close_fds=True; outer timeout = /usr/bin/timeout -k 5):
+  /usr/bin/timeout -k 5 60 /usr/bin/setpriv --pdeathsig KILL --no-new-privs -- /usr/bin/prlimit --core=0 --nofile=1024 --nproc=512 --fsize=67108864 -- /home/trader/.local/opt/codex-0.162.1/codex exec - --json --ephemeral --skip-git-repo-check --sandbox read-only -c features.shell_tool=false -c features.unified_exec=false -c web_search=disabled -c check_for_update_on_startup=false -m gpt-6-luna --output-schema /nonexistent-codex-capture-run/in/schema.json -o /nonexistent-codex-capture-run/out/last.json --no-such-flag
+stdin (piped from memory):
+  Reply with only a JSON object that has exactly two keys: "ok" with the boolean value true, and "n" with the integer 4821. Do not use any tool and do not read or write files. No other text.
+exit: 2
+wall_s: <= 0.103 (upper bound; the launcher measured at its 0.1 s poll interval)
+peak_rss: UNMEASURED (the process exited within 0.1 s; the one sample saw only the timeout wrapper, VmHWM 800 kB). getrusage(RUSAGE_CHILDREN).ru_maxrss stayed at 132512 kB, the running maximum carried over from case 1, so this case's own peak is only known to be <= 132512 kB. /usr/bin/time is not installed.
+processes seen in the tree: timeout (only the wrapper was sampled)
+trader threads before/after (prlimit --nproc=512 counts them): 61 / 62
+stdout JSONL event types in order: (none)
+lockdown (item types other than agent_message/reasoning/error): none
+note: clap usage error, exit 2, stdout empty, no JSONL at all; a parser must classify "exit 2 + stderr starting 'error: unexpected argument'" as a spec or version mismatch, not as a model answer
+===== stdout (0 bytes after redaction) =====
+
+===== stderr (239 bytes after redaction) =====
+error: unexpected argument '--no-such-flag' found
+
+  tip: to pass '--no-such-flag' as a value, use '-- --no-such-flag'
+
+Usage: codex exec [OPTIONS] [PROMPT]
+       codex exec [OPTIONS] <COMMAND> [ARGS]
+
+For more information, try '--help'.
+===== end =====
+redactions applied: none

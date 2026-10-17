@@ -1,0 +1,185 @@
+{
+ "label": "MV-MV1-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+  "failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[strategy_version_id-brk_vol@v1.3#9f3a1c22]",
+  "failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[book-LIVE]",
+  "failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[symbol-ETHUSDT]",
+  "failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[venue-BYBIT_LINEAR]",
+  "failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[venue-COIN_M]",
+  "failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[action-ENTER_SHORT]",
+  "failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[trigger_ref-evt_01JC0000000000000000000000]",
+  "failed: tests/unit/risk/test_intent_schema.py::test_leg_trade_ref_and_target_ref_change_the_id",
+  "failed: tests/unit/risk/test_intent_schema.py::test_size_prices_decision_and_time_do_not_change_the_id",
+  "failed: tests/unit/risk/test_intent_schema.py::test_the_same_decision_on_two_segments_is_two_intents",
+  "failed: tests/unit/risk/test_intent_schema.py::test_a_non_ascii_symbol_is_hashed_escaped"
+ ],
+ "started_utc": "2026-10-16T02:15:04.564152+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77332,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": "{\"files\": 705, \"directories\": 95, \"skipped\": 0}",
+   "files": 705,
+   "directories": 95,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 12,
+     "passed": 126
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+      "kind": "failed",
+      "fingerprint": "1bd0bc80e9fa5157f98e6230b402e12b7a1e83c023a884946160010ce11fa159",
+      "lines": [
+       "E       AssertionError: assert 'ti_1DBZ1M0E1D7RFGRNE1YP84DX1A' == 'ti_J02WC314PP7HE3S7PNVZS58E0F'",
+       "E",
+       "E         - ti_J02WC314PP7HE3S7PNVZS58E0F",
+       "E         + ti_1DBZ1M0E1D7RFGRNE1YP84DX1A"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[strategy_version_id-brk_vol@v1.3#9f3a1c22]",
+      "kind": "failed",
+      "fingerprint": "53cee2f71d2873f2f03a5b48201252b9d402b9b0ed80b19b263439182739832c",
+      "lines": [
+       "E       AssertionError: assert 'ti_2RSBQSA819CPV51E024EF3SH54' == 'ti_R7ZC5V292ZWE1G4WV6VCPAXYNW'",
+       "E",
+       "E         - ti_R7ZC5V292ZWE1G4WV6VCPAXYNW",
+       "E         + ti_2RSBQSA819CPV51E024EF3SH54"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[book-LIVE]",
+      "kind": "failed",
+      "fingerprint": "7a70d8715b093f380b87bb7fa14388eabfad675d37b5cdb3c535ff981d1a87c3",
+      "lines": [
+       "E       AssertionError: assert 'ti_VCAS0WF5EBRR65QEC25RQJ2ZN3' == 'ti_21CNG6TWEPVSY8HKW443R09SSR'",
+       "E",
+       "E         - ti_21CNG6TWEPVSY8HKW443R09SSR",
+       "E         + ti_VCAS0WF5EBRR65QEC25RQJ2ZN3"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[symbol-ETHUSDT]",
+      "kind": "failed",
+      "fingerprint": "9ecc261137356235d4045641b83f61d21666c0009cf0215d311fab48f8413a13",
+      "lines": [
+       "E       AssertionError: assert 'ti_CE94MQTXDWDTEFD07D9BQXJQM7' == 'ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE'",
+       "E",
+       "E         - ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE",
+       "E         + ti_CE94MQTXDWDTEFD07D9BQXJQM7"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[venue-BYBIT_LINEAR]",
+      "kind": "failed",
+      "fingerprint": "708d08753d4d31b47793baad2e15c2d5048eb50d8dbc96cba657efecd5446828",
+      "lines": [
+       "E       AssertionError: assert 'ti_1DBZ1M0E1D7RFGRNE1YP84DX1A' == 'ti_0T42AW3BTZ0RHMJ6550YJGKGD6'",
+       "E",
+       "E         - ti_0T42AW3BTZ0RHMJ6550YJGKGD6",
+       "E         + ti_1DBZ1M0E1D7RFGRNE1YP84DX1A"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[venue-COIN_M]",
+      "kind": "failed",
+      "fingerprint": "fd66bd48d047ee117a1929f6d082dae4111b93f2648e3088202e17a40b544eab",
+      "lines": [
+       "E       AssertionError: assert 'ti_1DBZ1M0E1D7RFGRNE1YP84DX1A' == 'ti_N3YRSCXQ92E9DB3579QRE7VKCY'",
+       "E",
+       "E         - ti_N3YRSCXQ92E9DB3579QRE7VKCY",
+       "E         + ti_1DBZ1M0E1D7RFGRNE1YP84DX1A"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[action-ENTER_SHORT]",
+      "kind": "failed",
+      "fingerprint": "e50c59ed7d65407454c84cf38227e6e2c9ecd7abbe1d6f07acb3a343e6bbf790",
+      "lines": [
+       "E       AssertionError: assert 'ti_YDK2KZNQETZE8KMXS4MDF4KAEA' == 'ti_034YDX7SQCGM6HQDTVCQ3F72WX'",
+       "E",
+       "E         - ti_034YDX7SQCGM6HQDTVCQ3F72WX",
+       "E         + ti_YDK2KZNQETZE8KMXS4MDF4KAEA"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[trigger_ref-evt_01JC0000000000000000000000]",
+      "kind": "failed",
+      "fingerprint": "951cb42efd5a3911174ee2fd61459636d5ed1482c36d425fc1c3bce1bdb099dd",
+      "lines": [
+       "E       AssertionError: assert 'ti_RZN7ASSW5EZVQWPTJPFAKVETD5' == 'ti_QR7WJMD1AAEQ8CHQRV211RAVEQ'",
+       "E",
+       "E         - ti_QR7WJMD1AAEQ8CHQRV211RAVEQ",
+       "E         + ti_RZN7ASSW5EZVQWPTJPFAKVETD5"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_leg_trade_ref_and_target_ref_change_the_id",
+      "kind": "failed",
+      "fingerprint": "76d9266287a4b2e89429bdc8a672bf0114bb13d4ec91d3bdee7b965391b188d7",
+      "lines": [
+       "E       AssertionError: assert 'ti_8AF5N34GJBZ8SXFSRXTWTQ64PA' == 'ti_K5MSCMJ265M5SPBZ5AMN93041Y'",
+       "E",
+       "E         - ti_K5MSCMJ265M5SPBZ5AMN93041Y",
+       "E         + ti_8AF5N34GJBZ8SXFSRXTWTQ64PA"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_size_prices_decision_and_time_do_not_change_the_id",
+      "kind": "failed",
+      "fingerprint": "1bd0bc80e9fa5157f98e6230b402e12b7a1e83c023a884946160010ce11fa159",
+      "lines": [
+       "E       AssertionError: assert 'ti_1DBZ1M0E1D7RFGRNE1YP84DX1A' == 'ti_J02WC314PP7HE3S7PNVZS58E0F'",
+       "E",
+       "E         - ti_J02WC314PP7HE3S7PNVZS58E0F",
+       "E         + ti_1DBZ1M0E1D7RFGRNE1YP84DX1A"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_the_same_decision_on_two_segments_is_two_intents",
+      "kind": "failed",
+      "fingerprint": "1d4ef59874a16da7db557d0f1808d3c5b1e98b8a05cfab95f233eca565f6b895",
+      "lines": [
+       "E       AssertionError: assert 2 == 3",
+       "E        +  where 2 = len({'ti_1BWD3KW8VMWDRNG3HBPX21RWFK', 'ti_1DBZ1M0E1D7RFGRNE1YP84DX1A'})"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_a_non_ascii_symbol_is_hashed_escaped",
+      "kind": "failed",
+      "fingerprint": "60c3b3ff5441fcd35c60a41a38efae17f4f3c6db925d4377fe0fb4559173b1af",
+      "lines": [
+       "E       AssertionError: assert 'ti_NR94NWNZ3CK8JH7PMSP78CWV2E' == 'ti_FS6BP63V49QC1N3JN0BQXC5NCK'",
+       "E",
+       "E         - ti_FS6BP63V49QC1N3JN0BQXC5NCK",
+       "E         + ti_NR94NWNZ3CK8JH7PMSP78CWV2E"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

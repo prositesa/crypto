@@ -1,0 +1,387 @@
+1 ratia-06 | SMA crossover test is invalid (signal about 200 days stale) | breakout,donchian
+1 ratia-08 | Beating random is not enough: add cash, hold and exposure-matched base | flag
+1 CHAN2E-01 | Metalabeling: the AI judges your own validated setup, not the market | measured
+1 CHAN2E-03 | Alpha decays through crowding and regime shifts | measured
+1 CHAN2E-08 | Even published backtest code has major bugs | donchian
+1 CHAN2E-09 | Only fully encodable rules may become triggers | breakout
+1 CHAN2E-15 | Conditional Parameter Optimization: regime-chosen parameter sets | t162
+1 BUC-01 | Turtle System 1: 20-bar Donchian breakout with a 2-ATR stop | breakout,channel,donchian,flag,t162
+1 BUC-02 | Turtle System 2: 55-bar breakout, slower and more cost-robust | breakout,t162
+1 BUC-05 | Check whether one month or a few trades made the profit | flag
+1 BUC-06 | Costs in R grow as the timeframe shrinks | breakout
+1 BUC-07 | Size from drawdown measured in R, not from a fixed percent | measured
+1 BUC-08 | N: the 20-period Wilder ATR | range
+1 BUC-10 | Turtle pyramiding: add to winners every N/2 (untested) | breakout,support,t162
+1 BUC-13 | Hammer / shooting-star reversal with a 1:1 target: rejected | range,swing
+1 BUC-20 | Use only closed candles | flag
+1 BUC-36 | Path-dependent strategies need random start dates | support
+1 BUC-40 | Do not build strategies that depend on speed | breakout
+2 VSA-P0 | VSA bar primitives: relative volume, relative spread, close location | range
+2 VSA-G01 | Trend state, timeframe alignment and trade grade | pivot,range,swing,t162
+2 VSA-G02 | Right place against wrong place: background and bar-direction filter | flag
+2 VSA-G03 | Wyckoff trend channel, quadrants and location zones | channel,flag,pivot,pullback
+2 VSA-W01 | Up-thrust in the right place (short) | channel,pullback
+2 VSA-W02 | Hidden up-thrust and Manby's second lower high (short) | pivot
+2 VSA-W03 | Buying climax: arms a short, confirmed by a break of its low | range,resistance,round number
+2 VSA-W04 | End of a Rising Market: ultra-high-volume narrow up bar in fresh high  | range,resistance
+2 VSA-W05 | No Demand and its three contexts (short) | channel,resistance
+2 VSA-W06 | Supply Coming In / supply overcoming demand (short in downtrends) | breakout,channel,pivot
+2 VSA-W07 | Top two-bar reversal and Top Reversal at resistance (short) | resistance,support
+2 VSA-W08 | Gotcha bar: the breakdown that activates a climax short | channel,support,t162
+2 VSA-W09 | Effort versus result: early warning and No Result From Effort (T058) | breakout,flag,pivot
+2 VSA-Z01 | Accumulation and distribution zones and the phase label | pivot,range,resistance
+2 VSA-S01 | Shakeout, with the book's conservative entry (long) | breakout,flag,retest,support,t162
+2 VSA-S03 | Test: in a rising market, into an accumulation zone, after a shakeout | channel,range
+2 VSA-S04 | Stopping volume in three contexts | range,support
+2 VSA-S06 | High-volume test, W bottom and the longer-term test of supply | support
+2 VSA-S08 | Bottom reversal: two-bar shakeout and reversal bars (long) | channel,range,support
+2 VSA-S09 | Absorption volume: pushing through old supply (long) | pivot
+2 VSA-S10 | Higher low after a shakeout, selling climax or spring (Manby) | pivot
+2 VSA-L01 | Level approach: break, hold or absorb at old tops, bottoms and trend l | pivot,resistance,support,trend line
+2 VSA-L02 | Trigger numbers, round numbers and the counter-trend gate | channel,resistance,round number,t083
+2 VSA-T01 | Multi-step plan templates: three-part long, climax-up-thrust-No Demand | resistance
+2 VSA-K01 | Structural stops, size from the stop, reward-to-risk floor, bounded pa | round number
+2 VSA-X03 | Point and Figure congestion count as a target | breakout,point and figure
+2 VSA-D01 | Universe, timeframe and data-quality gate for VSA rules | flag,range
+2 HS1-P16 | 'No parameters, no optimisation' is false | range
+2 HS1-C03 | '80% of volume is professional' is unsupported | support
+2 HS1-C05 | The book's success stories are hand-picked, and several numbers are wr | measured
+2 H2-P15 | The book's closing checklist as a discussion prompt | channel,retracement
+2 H3-P09 | Stop hunts and hidden orders: defensive lessons only | breakout,round number,swing
+2 HS1-R06 | Flash Crash: prints and fills can be wrong or reversed | support
+3 NIS-C00 | Candle measurements and size classes from closed klines only | range
+3 NIS-C01 | Trend, extension and range context computed before the pattern | pivot,range
+3 NIS-C02 | A candle reversal against the major trend may only reduce, exit or tig | measured
+3 NIS-C05 | Candle-derived levels change state only on closes | breakout
+3 NIS-C07 | Veto entries with poor reward-to-risk, late completion or a nearby opp | resistance,retest
+3 NIS-C08 | Level memory and a convergence count as features | measured,round number,support,swing,trend line
+3 NIS-C09 | Detect pushes in a kline's last seconds that paint a candle | flag
+3 NIS-S01 | Spinning tops: a tentative loss-of-momentum clue | flag
+3 NIS-S02 | Doji: relative definition, rarity filter, tops versus bottoms | range
+3 NIS-S03 | Doji after a tall white candle, confirmed by a lower close | range,resistance
+3 NIS-S04 | High-wave candles and long-legged doji: the market has lost direction | flag,range
+3 NIS-S05 | Gravestone doji, tested only as a zero-body shooting star | resistance
+3 NIS-S06 | Dragonfly doji, tested only as a hammer at known support | support
+3 NIS-S07 | Hammer: long lower shadow after a decline | pullback,range,support
+3 NIS-S08 | Hanging man: hammer shape after an extended rally, confirmed and uncon | range
+3 NIS-S09 | Shooting star: long upper shadow after an advance | range
+3 NIS-S10 | Inverted hammer: needs a higher close next bar | support
+3 NIS-S11 | Belt-hold lines say little on 24/7 bars | flag
+3 NIS-S12 | Body size, close location and extension as momentum features | flag,range
+3 NIS-D01 | Bullish engulfing, with a three-outside-up arm | flag,support
+3 NIS-D02 | Bearish engulfing, tested first as an exit for longs | range,resistance
+3 NIS-D03 | Dark-cloud cover, 24/7 translation (our hypothesis) | range,resistance
+3 NIS-D04 | Piercing pattern, 24/7 translation (our hypothesis) | support
+3 NIS-D06 | Harami and harami cross, with a three-inside arm | range,support
+3 NIS-D07 | Inside bar (range-based), kept separate from the body-based harami | breakout,flag,range
+3 NIS-D08 | Tweezers: equal highs or lows, used only as a booster | flag
+3 NIS-D10 | Separating lines cannot occur on continuous bars; the substitute is re | resistance
+3 NIS-D11 | Outside reversal and reversal session as overlap flags | flag
+3 NIS-D12 | Failed follow-through: a long body followed by a small one | flag,measured
+3 NIS-T01 | Morning star and morning doji star, 24/7 translation | flag,support
+3 NIS-T02 | Evening star and evening doji star, 24/7 translation | measured,range,resistance,round number
+3 NIS-T03 | Three black crows: a late top signal | range
+3 NIS-T04 | Three white soldiers, entered on the pullback | pullback,range,support
+3 NIS-T06 | Tri-star: extraordinarily rare and single-source | flag
+3 NIS-T07 | Three mountain top, three Buddha (head and shoulders) and double top | double top,head and shoulders,neckline,pivot,resistance
+3 NIS-T08 | Three river bottom, inverted three Buddha and double bottom | double bottom,pivot,pullback,support
+3 NIS-T09 | Tower top and tower bottom | range
+3 NIS-T10 | Dumpling top and frypan bottom: substitute rejected | breakout,range
+3 NIS-T11 | Rising and falling three methods | flag,range
+3 NIS-T12 | Gapping plays become consolidation breakouts on 24/7 bars | breakout,flag
+3 NIS-W01 | Literal windows: tested only where enough real ones exist | resistance,support
+3 NIS-W02 | Impulse-zone proxies for windows (our hypothesis) | retest,support
+3 NIS-F01 | Shadow clusters: rejection overhead, support below | flag,support
+3 NIS-F02 | Rally-exhaustion and first-break flags | flag,measured,support
+3 NIS-X01 | Change of polarity: broken support becomes resistance | polarity,resistance,retest,support
+3 NIS-X02 | Springs, upthrusts and failed new extremes | breakout,resistance,round number,support
+3 NIS-X03 | Breakouts count only when held; a failed bearish pattern is a bullish  | breakout,resistance
+3 NIS-X04 | Trend lines through shadow extremes: tested before any use | pivot,resistance,support,trend line
+3 NIS-X05 | Fibonacci retracements: one slot in the convergence ablation at most | fibonacci,retracement,support,swing
+3 NIS-X07 | Oscillators arm a setup; a confirmed candle triggers it | pivot
+3 NIS-X10 | Distance to the nearest round number | round number,support
+3 NIS-X11 | A lower-timeframe pattern can confirm a higher-timeframe signal | flag
+3 NIS-X12 | Small bodies can relieve an overbought market without a price fall | breakout
+3 NIS-V02 | Entry choice for a high-volume hammer | pullback
+3 NIS-V03 | High-volume doji or spinning top: supply met, or absorption | breakout
+3 NIS-V04 | Volume on breakouts and windows | breakout
+3 NIS-M01 | Box breakout with a measured target | breakout,donchian,measured,resistance,support,t162
+3 NIS-M02 | Swing target: the next leg at least equals the first | pivot,swing,zigzag
+3 NIS-M03 | Flags and pennants with Nison's conservative target | breakout,flag,pennant,range
+3 NIS-M04 | Ascending and descending triangles | pivot,support,triangle,wedge
+3 NIS-M05 | Targets are exit-only zones | resistance,support
+3 NIS-BRAIN-01 | Named candle patterns are hypotheses until our Lab validates them | flag,measured
+3 NIS1-002 | 'Candles signal turns earlier' is not evidence | point-and-figure
+3 NIS1-021 | Homma's 100 consecutive winning trades is a legend | flag,support
+3 B3P2-14 | Nison's ranking of pattern strength has no counts behind it | support
+4 B4-R00 | One cost, fill and validation protocol for every batch-4 rule | donchian
+4 B4-R01 | Causal swing-pivot engine (merges with BATCH-7 WYK-F01) | pivot,support,swing,trendline,zigzag
+4 B4-R02 | Breakout-filter grammar: close beyond the level by max(p%, k·ATR) | breakout
+4 B4-R03 | Relative volume, taker share and leg volume; breakout volume gate as a | breakout,measured
+4 B4-R04 | Open-interest units, aggregation, as-of joins and exclusions | flag
+4 B4-R05 | Trend state per degree, alignment score, two-series confirmation | range,support,swing
+4 B4-R06 | Two-degree pullback: trade the intermediate trend, enter on the minor  | donchian,pullback,support,swing
+4 B4-R07 | Dow failure swings and double tops/bottoms, traded only on completion | double top,pivot,retracement,swing
+4 B4-R08 | False-breakout and stop-run flags, used only to avoid traps | breakout,flag,round number
+4 B4-R09 | Support/resistance registry and the role-reversal retest entry | breakout,pivot,pullback,resistance,retest,support
+4 B4-R10 | Round-number grid: keep stops and limits off obvious levels | flag,round number,round-number
+4 B4-R11 | Causal trendlines: bounce entry, break exit, fan principle | swing,trendline
+4 B4-R12 | Trend channels: take-profit line, acceleration, shortfall warning | breakout,channel,trendline
+4 B4-R13 | Retracement-zone pullback entry with confluence | fibonacci,pullback,retracement,trendline
+4 B4-R14 | Speed lines, Fibonacci fans and Gann angles: rejected | fibonacci
+4 B4-R15 | Reversal, outside and climax bars, restated for 24/7 klines | range
+4 B4-R17 | Head and shoulders: neckline break, return move, failure exit | head and shoulders,neckline,pivot,retracement
+4 B4-R18 | Rectangle and triple top/bottom: breakout branch and range-fade branch | breakout,range,rectangle,t162
+4 B4-R19 | Triangles, wedges and the broadening top with a time window | donchian,pivot,triangle,wedge
+4 B4-R20 | Flags and pennants after a sharp pole, with the half-mast target | breakout,channel,donchian,flag,pennant,retracement,t162
+4 B4-R21 | Measured move: the second leg roughly equals the first | measured,support
+4 B4-R24 | Open-interest and basis crowding gate (defensive) | flag,support
+4 B4-R25 | OI built up during a consolidation grades the breakout | breakout
+4 B4-R26 | Blowoff top and selling-climax flag | flag,swing
+4 B4-R27 | Positioning contrarian with Murphy's open-interest filter | swing
+4 B4-R29 | Donchian 4-week rule: new variants for the T162 ledger | breakout,channel,donchian,range,t162
+4 B4-R30 | Volatility bands: Keltner breakout and pullback, Bollinger squeeze, ST | breakout,donchian,pullback,range,t162
+4 B4-R31 | Kaufman efficiency ratio as a cheap regime input | range
+4 B4-R32 | Time-series momentum: the best-supported idea in the book | pullback,support
+4 B4-R33 | Oscillator divergence, built causally | pivot
+4 B4-R34 | RSI rules: regime thresholds, re-cross, failure swing, midline | range,swing
+4 B4-R35 | Oscillators come second to the trend: a plan validator | breakout,range
+4 B4-R36 | Stochastics and CCI (Williams %R removed as a duplicate) | range
+4 B4-R38 | Point and figure with percentage boxes | breakout,donchian,point and figure,support,t162
+4 B4-R40 | Elliott waves and Fibonacci ratio targets: no input to trading or sizi | fibonacci,support,swing,zigzag
+4 B4-R41 | ADX and DMI as regime inputs; Parabolic only as a trailing exit | measured,range
+4 B4-R42 | Money management mapped onto the Risk Engine | measured
+4 B4-R43 | Breakout entry tranches: anticipate, break, retest | breakout,pullback,retest
+4 B4-R44 | Murphy's intraday pivot timing needs a session close | pivot
+4 B4-R45 | Relative-strength ratio lines, sector rotation and lead-lag | support,trendline
+4 B4-R48 | Cycle-tuned indicator lengths and crest translation (causal only) | fibonacci,range
+4 B4-R49 | Market Profile features on a UTC-day session | range,support,t083
+4 B4-R50 | Zweig/Davis percent-reversal trend model | donchian,t162
+4 MUR1-36 | Dow theory 'caught 68% of moves': not a performance prior | retest
+4 MUR1-53 | Every plan names the trend degree and timeframe it means | zigzag
+4 M2-17 | 45-degree lines, the number three and internal trendlines: rejected | trendline
+4 M2-36 | What every pattern detector must output | breakout,flag,measured,pivot,retracement
+4 M2-50 | Head and shoulders is not 'the most reliable' pattern | head and shoulders,support
+4 M2-55 | No trigger on a 'potential' pattern | double top
+4 M2-75 | A trendline break means exit, not reverse | neckline,trendline
+4 M2-77 | The book has no statistics; what systematic tests say instead | breakout
+4 MUR3-048 | Use log price for long-span trendlines, channels and targets | channel,measured,trendline
+4 M4-054 | Six point-and-figure chart wins are not evidence | point and figure,point-and-figure,support
+4 M4-066 | 'Filtered candles almost always signal first' is unsupported | measured,support
+4 B4P5-10 | Fibonacci time counts fit almost anything | fibonacci
+4 B4P5-33 | Cycles, seasonals and calendar lore are rejected | range
+4 M6-38 | Murphy's checklist as the brains' analysis template | fibonacci,retracement,trendline
+4 M6-43 | The Federal Reserve research cited is narrow and dated | head and shoulders
+4 M6-74 | No single-order stop-and-reverse | donchian
+4 M7-32 | Errors in the book that code must not copy | fibonacci
+5 W5-P01 | Weis wave builder: zig-zag on closes with held volume, confirmed only  | zig-zag,zigzag
+5 W5-P03 | Frozen, versioned trading range built from confirmed pivots | pivot,range,resistance,support
+5 W5-P04 | Bar primitives shared with the batch-2 VSA rules | measured,range
+5 W5-R01 | Spring: a failed washout of frozen range support (long) | flag,measured,range,support
+5 W5-R02 | Upthrust: a failed breakout above frozen range resistance (short), onl | breakout,flag,range,resistance
+5 W5-R03 | Secondary test: a lower-volume retest that holds near the spring or cl | flag,range,retest
+5 W5-R04 | Breakout test: buy the narrowing, low-volume pullback into the high-vo | breakout,donchian,flag,pullback,range,resistance,support,swing,t162
+5 W5-R05 | Shortening of the thrust: each new push extends less than the one befo | breakout,flag,pivot,range,zig-zag
+5 W5-R06 | Effort versus result per wave and per bar, read by location | flag,retest
+5 W5-R07 | Change of behaviour: the first counter-wave larger than any since the  | pivot
+5 W5-R08 | Post-CoB entry: low-volume retest or direct break, at a scale that cle | flag,range,retest
+5 W5-R09 | Trend-wave shrinkage exit: Wyckoff's wave rule | pivot
+5 W5-R10 | Climax and exhaustion exits that only reduce exposure | channel,measured,range
+5 W5-R11 | Absorption under resistance: a state with a discriminator, a timeout a | flag,pullback,resistance,t162
+5 W5-R12 | Failed springs and hugging the low: follow the real break of support ( | flag,range,support
+5 W5-R13 | The two-bar grammar: ten daily bar pairs as reading practice, not temp | range
+5 W5-R14 | Narrow-range compression: NR4, NR7, inside bars and two- and three-bar | flag,range,support,swing
+5 W5-R15 | Climax chain: selling or buying climax, automatic reaction, secondary  | flag
+5 W5-R16 | Point-in-time trend lines and channels (Tier 3 feature screen) | channel,pivot,swing,trend line,wedge
+5 W5-R17 | Horizontal level store: axis lines, crisscross levels, ice lines and v | pivot,range,resistance,retest,round number,round-number,support,swing,t083
+5 W5-R18 | Leader wave context: BTC, ETH and a leader index as a downward-only ve | flag
+5 W5-R20 | Point-and-figure and renko counts are unmeasured targets | measured,point-and-figure
+5 W5-R21 | Trend health from failed threats, and an add-on only to winning positi | t162
+5 W5-R22 | Venue-independent proxies and a volume integrity gate | range
+5 W5P1-05 | The seven things a Wyckoff chart reader watches, and where each lives  | range,resistance,support,trend line
+5 W5P1-07 | Trades cluster at range edges; a breach is judged by follow-through | breakout,range,rectangle,retest
+5 W5P1-09 | The book's lines were drawn in hindsight: our structure objects must b | channel,range
+5 W5P1-13 | Three ways a trading range ends | breakout,range,swing
+5 W5P1-14 | Never trade a bare line or level break; require follow-through | breakout,trend line
+5 W5P1-25 | Reading example: eight clues of an ending uptrend (soybean oil 2002) | breakout,channel,pullback,range,support
+5 W5P1-50 | Reading volume: effort against reward, not the textbook formulas | range
+5 W5P1-69 | Bar rules from session markets must be re-expressed for 24/7 perpetual | range
+5 W5P2-36 | Lack of follow-through is the common core of springs, upthrusts and SO | measured,resistance,support
+5 W5P2-44 | Not every turn is signalled | channel
+5 W5P2-62 | The book's only count: upthrusts in an uptrend paid little | support
+5 W5P2-106 | Stops go behind the structure that invalidates the setup | breakout,support
+5 W5P3-11 | Orders cluster at the prior close, round numbers and session extremes | round number,support
+5 W5P3-59 | The 'composite operator' and stop-run stories are for spotting traps o | breakout,range,support
+6 W6-F03 | Spread classes, with Williams' VeryWide (merged into VSA-P0) | range
+6 W6-F04 | Trend state, move size and new ground (into VSA-G01 and P0 helpers) | flag,pivot,swing,t162
+6 W6-F05 | Trend channels from confirmed pivots (Tier 3 screen, into VSA-G03) | channel,pivot,t162,trend line
+6 W6-F06 | Trend clusters: parked until simple channels pass | channel,resistance,support,trend line
+6 W6-F07 | High-volume zones, old ranges and volume-at-price (T083 level ledger) | range,t083,t162
+6 W6-F08 | Background ledger and Distribution/Accumulation scores (into VSA-G02,  | flag,t162
+6 W6-F10 | Bullish and bearish volume, and the healthy-trend volume band | flag,pullback,range,resistance,swing,t162
+6 W6-F11 | Support runs and reaction-low structure | pivot,support
+6 W6-F12 | Strength against the parent index: BTC for perpetuals | flag,resistance,swing
+6 W6-S01 | No Demand: Williams settings of VSA-W05 | range,t162
+6 W6-S02 | No Supply: Williams settings of VSA-S02 | breakout,channel,pullback,range,t162
+6 W6-S03 | Test: Williams' probe that closes on the high (VSA-S03) | t162
+6 W6-S04 | Failed test and 'negative action' as forward invalidation rules | t162
+6 W6-S05 | Up-thrust: Williams settings of VSA-W01, including a down-closing bar | breakout,channel,range,t162
+6 W6-S06 | End of a rising market: narrow spread, high volume, new highs (VSA-W04 | flag,t162
+6 W6-S07 | Buying climax: Williams' shapes of VSA-W03 | t162
+6 W6-S08 | Selling climax: Williams' shapes of VSA-S05, and a short veto | t162
+6 W6-S09 | Shake-out and reverse up-thrust: Williams' high-volume settings of VSA | range,retest,support,t162
+6 W6-S10 | Two-bar top reversal, the fifth sign of supply (VSA-W07) | retest,t162
+6 W6-S11 | Two-bar bottom forms and professional support (VSA-S08, S04 two-bar fo | channel,flag,support,t162,trend line
+6 W6-S12 | Stopping and absorption volume: does context change the sign? (VSA-S04 | flag,range,t162
+6 W6-S13 | Bag holding: narrow, high-volume down bar after a big fall (VSA-S07) | t162
+6 W6-S14 | Effort versus result: Williams' settings inside T058 | range,t162
+6 W6-S15 | Low-volume down bars: falling pressure and fewer sellers | pivot,t162
+6 W6-S16 | Low-volume return into an earlier high-volume zone (VSA-S06) | retest,t162
+6 W6-S17 | Pushing through supply, then buying the test (VSA-S09, W5-R04) | breakout,donchian,range,t162
+6 W6-S18 | Several high-volume bars with no progress; the mushroom top | flag,pivot,t162
+6 W6-S19 | Volume at a trend line: hold, punch through, fail, role reversal (VSA- | channel,pivot,pullback,support,t162,trend line
+6 W6-K01 | Long-entry checklist as a code gate (VSA-family plans only) | breakout,channel,range,support,t162
+6 W6-K02 | Short-entry checklist and 'short only on up bars' (VSA-family plans on | channel,t162
+6 W6-K03 | Supply-present and demand-present flags (shadow-first veto) | flag
+6 W6-K04 | Campaign state: accumulation, markup, distribution, markdown (VSA-Z01) | flag,range,t162
+6 W6-K05 | Agreement across timeframes as a downward-only size grade (VSA-G01) | t162,trend line
+6 W6-X01 | Stops under the last reaction low, clear of round-number clusters | measured,round number,round-number
+6 W6-X03 | Trap-risk context: thin hours, funding times, bursts into new highs | measured
+6 W6-X04 | Bad bars give NO_TRADE and leave the baselines | flag
+6 W6-X05 | Adds only as plan steps; scale out at supply; never average down | resistance
+6 W6A-046 | Unsupported general market claims | support
+6 W6A-012 | Path of least resistance: who is absent on low volume | resistance
+6 W6A-034 | 'Markets fall faster than they rise': measure, do not assume | measured,support
+6 W6A-045 | The author admits trend lines have no research behind them | channel,trend line
+6 W6A-032 | Transfers between weak and strong holders, and cause and effect | point-and-figure,range
+6 W6P2-34 | Rotation, and tops forming more slowly than bottoms | measured
+6 W6P2-43 | 'Bull markets run longer than you think' | flag,measured
+6 W6A-073 | TradeGuider labels and signal numbers: names only | measured,rectangle,triangle
+7 WYK-F01 | Swing segmentation: ATR zigzag with confirmation timestamps | flag,pullback,swing,zigzag
+7 WYK-F02 | Effort versus result per bar (T058 module) | breakout,range
+7 WYK-F03 | Wave volume (Weis waves), absorption and dominance flip | zigzag
+7 WYK-F04 | Significant bar (SOS bar / SOW bar) | pivot,range,resistance
+7 WYK-F05 | Reversal of movement: a close beyond the last significant bar | swing,zigzag
+7 WYK-F07 | Lines, channels, wedges and polarity levels | channel,flag,polarity,pullback,resistance,retest,support,swing,wedge
+7 WYK-F08 | Volume profile and VWAP levels (T083) | flag,range,t083
+7 WYK-S01 | Trading range: event-anchored bounds, Creek and ICE | breakout,channel,donchian,range
+7 WYK-S02 | Preliminary stop candidates (PS / PSY) | support
+7 WYK-S03 | Climax candidate (selling or buying climax, or exhaustion) | range
+7 WYK-S04 | Automatic rally or reaction (AR): the first change of character | flag,range,swing,zigzag
+7 WYK-S05 | Secondary test (ST): end of Phase A | range
+7 WYK-S06 | Phase B events, maturity and the Phase C prior | range
+7 WYK-S07 | Range character score: accumulation, distribution or undetermined | range,rectangle,swing
+7 WYK-S08 | Spring or UTAD candidate (the Phase C shake) | breakout,range
+7 WYK-S09 | Test of the spring or UTAD (Phase C to Phase D) | pullback,range
+7 WYK-S10 | Sign of strength (SOS/JAC) and major sign of weakness: breakout accept | breakout,donchian,range,t162
+7 WYK-S11 | Confirmation event: back-up to the creek (BUEC/LPS) or LPSY under the  | breakout,pullback,range
+7 WYK-S12 | Wyckoff phase state machine A to E (no look-ahead) | breakout,range
+7 WYK-E01 | Entry 1: buy a type-3 spring directly, or sell an upthrust without vol | range,support
+7 WYK-E03 | Entry 3: Phase D continuation inside the range | range,swing
+7 WYK-E04 | Entry 4: the break test (BUEC/LPS long, LPSY under the ice short) | breakout,donchian,pullback,range,t162
+7 WYK-E05 | Entry 5: Phase E trend continuation | pullback,range
+7 WYK-E06 | Entry 6 (off by default): fading the range edges in Phase B | donchian,range
+7 WYK-X01 | Stops where the scenario fails; protective orders sent on fill | range
+7 WYK-X02 | Exits: Creek first, range projection, liquidity zones, climactic and s | pivot,range,swing
+7 WYK-X03 | Point-and-figure cause-count targets (test only) | measured,point-and-figure,range,support
+7 WYK-X04 | Cause and effect: does a bigger cause give a bigger move? | breakout,range
+7 WMD1-META-01 | The source: Villahermosa 2019, an English translation with misleading  | polarity,support
+7 WMD1-CLAIM-01 | Rejected: 'a century of use proves the method' | support
+7 WMD1-PRIN-02 | The price cycle and its range types | range
+7 WMD1-ACC-02 | Trap anatomy in accumulation and distribution: detect, never imitate | range,support
+7 WMD1-ER-02 | Do not assume 'harmony continues, divergence reverses' | breakout
+7 WMD1-PF-03 | Rejected: 'targets are met because algorithms use the same premises' | fibonacci,range,support
+7 W7P2-04 | A wide bar on peak volume after a long move: a reading, not evidence | channel
+7 W7P2-05 | Our own breakout entries and obvious stops are the liquidity others ta | breakout,range
+7 W7P2-40 | Rejected: 'every significant trend is preceded by a shake' | measured,range
+7 W7P2-73 | Phases A to E give structure, not higher odds | measured,range,support
+7 B7P3-09 | Wyckoff labels are retroactive: trade only on candidates | breakout,flag,range,support
+7 B7P3-17 | Rejected: entering at a Phase C 'last point of support' with no shake | support
+7 B7P3-36 | The seven case studies are illustrations, not evidence | range
+7 B7P3-40 | The BTCUSDT case: a single venue, with labels decided by what came nex | breakout,pullback
+7 B7P3-49 | Evidence grade: the book has no quantitative evidence | range
+8 B8-R00 | Retest harness for Bulkowski's patterns on Binance futures | breakout,donchian,retest
+8 B8-R01 | Look-ahead-free pivots replace Bulkowski's eye-picked minor highs and  | flag,pivot,swing,zigzag
+8 B8-R02 | Explicit tolerances for touches, 'equal' prices, flat, parallel and co | flag
+8 B8-R03 | Breakout = first closed bar beyond the boundary; premature breakouts c | breakout,double bottom
+8 B8-R04 | Bulkowski's outcome labels are offline replication targets, never feat | flag,throwback
+8 B8-R05 | Pattern context features: yearly position, size, volume shape, regime, | breakout,pivot,range
+8 B8-R06 | Exit and risk template; target-feasibility gate; skip a trade whose st | range
+8 B8-R07 | Busted pattern: follow the second, opposite breakout | breakout,measured,t162
+8 B8-R08 | Throwbacks hurt: test distance to the nearest opposing level and a res | breakout,measured,pivot,retest,t162,throwback
+8 B8-R09 | Partial rise or decline: early direction hint inside broadening patter | breakout,pivot,rectangle,t162,wedge
+8 B8-R10 | Broadening bottom (megaphone after a decline) | breakout,pivot,t162
+8 B8-R11 | Broadening top: no bearish bias in the data | breakout,pivot,t162
+8 B8-R12 | Right-angled ascending broadening: never pre-short the flat base | breakout,pivot,t162
+8 B8-R13 | Right-angled descending broadening | breakout,t162
+8 B8-R14 | Ascending broadening wedge | breakout,pivot,t162,wedge
+8 B8-R15 | Descending broadening wedge | breakout,pivot,t162,wedge
+8 B8-R16 | Bump-and-run reversal bottom | breakout,pivot,t162
+8 B8-R17 | Bump-and-run reversal top and parallel sell lines | pivot,t162
+8 B8-R18 | Cup with handle: log every exit direction | t162
+8 B8-R19 | Inverted cup with handle (bear regime only) | support,t162
+8 B8-R20 | Diamond bottoms and tops | breakout,pivot,swing,t162
+8 B8-R21 | Double bottoms (Adam and Eve variants) | double bottom,t162
+8 B8-R22 | Double tops (Adam and Eve variants) | double top,t162,trendline
+8 B8-R23 | Triple bottom | breakout,double bottom,t162,throwback,trendline
+8 B8-R24 | Triple top | t162
+8 B8-R25 | Head-and-shoulders bottom (simple and complex) | head-and-shoulders,neckline,t162
+8 B8-R26 | Head-and-shoulders top (simple and complex) | flag,head-and-shoulders,neckline,t162
+8 B8-R27 | Flags (half-staff continuation) | breakout,channel,flag,measured,support,t162
+8 B8-R28 | Pennants | flag,pennant,t162
+8 B8-R29 | High and tight flag (trap-prone) | breakout,flag,t162,trendline
+8 B8-R30 | Horn bottoms and tops (weekly): descriptive only | range
+8 B8-R31 | Pipe bottoms and tops (weekly twin spikes) | t162
+8 B8-R32 | Rectangles: does the flat range add anything over Donchian? | breakout,donchian,range,rectangle,t162
+8 B8-R33 | Ascending triangle: 30% break down | breakout,measured,pivot,t162,throwback,triangle
+8 B8-R34 | Descending triangle: best cell is the up breakout | breakout,flag,pivot,pullback,t162,triangle
+8 B8-R35 | Symmetrical triangle | breakout,pivot,t162,throwback,triangle
+8 B8-R36 | Falling wedge | pivot,t162,wedge
+8 B8-R37 | Rising wedge | breakout,t162,wedge
+8 B8-R38 | Rounding bottom (saucer) | pivot,resistance,retest,t162
+8 B8-R39 | Rounding top (rounding turn) | breakout,t162
+8 B8-R40 | Ascending scallop: context only | breakout
+8 B8-R41 | Ascending-and-inverted scallop | t162
+8 B8-R42 | Descending scallop: context only | breakout,resistance,throwback
+8 B8-R43 | Descending-and-inverted scallop (bear regime) | t162
+8 B8-R44 | Three falling peaks | pivot,t162
+8 B8-R45 | Three rising valleys | breakout,t162
+8 B8-R46 | Measured move up: a fresh hypothesis | measured,t162,trendline
+8 B8-R47 | Measured move down and a counter-trend block | measured,t162,trendline
+8 B8-R48 | Gaps and islands do not port to 24/7 perpetuals | breakout
+8 B8-R49 | Shock-bar proxy for event patterns; event risk window already planned | breakout,range,t162
+8 B8-R50 | Impulse flag (proxy for the earnings flag) | flag,t162
+8 B8-R51 | Dead-cat bounce after an idiosyncratic crash | t162,trendline
+8 B8-R52 | Large one-day jump: replicate the profile, test a day-2 take-profit | t162
+8 B8-R53 | Bar reversals from the pattern index: features only | pivot
+8 B8-R54 | Structure context: extended lines, shortening series, accelerating tre | breakout,measured,t083,trendline
+8 B8-R55 | Evidence-weighted testing order for the pattern family | double top,flag,head and shoulders,rectangle,triangle,wedge
+8 B8-R56 | Acceptance checklist before any Bulkowski pattern can leave the Lab | breakout,donchian,pivot
+8 B8-R57 | When patterns overlap or conflict | swing
+8 B8-P12-15 | Every Bulkowski average is a perfect trade | breakout
+8 B8-P01-007 | The book's sample trades are fictional | retest
+8 B8-P03-74 | Check wick-defined pivots against a second price source | pivot
+8 B8-P01-023 | Doubling before confirmation is rejected | retest,round-number
+8 B8-P07-037 | Doubling at a retest of the low is rejected | retest,round number,round-number
+8 B8-P01-058 | 'Change after trend ends' cannot be traded | measured
+8 B8P06-47 | Measured-move statistics are selected on success | measured
+8 B8P05-017 | High-and-tight-flag statistics are not a prior | breakout,flag
+8 B8-P07-062 | Pre-formation rise and drop splits are data mining | rectangle
+8 B8P04-017 | Never enter a double top or bottom before confirmation | double top
+8 B8-P09-76 | Bulkowski's counts correct several textbook biases | breakout,measured,triangle
+8 B8-P03-83 | Heavy breakout volume is not a universal confirmation | breakout,double bottom,flag
+8 B8-P11-75 | What recurs across Bulkowski's chapters | range,throwback
+8 B8-P03-88 | Trend turns cluster 4-7 weeks after the breakout | breakout,t162
+8 B8P02-29 | Stop floor of 1.5 times the average daily range | pivot,range,support,t162
+8 B8-P01-014 | Confirm on other timeframes and in sector peers | breakout,t162
+8 B8P04-086 | Resting entry just beyond the level | breakout,measured,t162
+8 B8P10-62 | Exit a long that fails to join a strong market | pennant,t162
+8 B8P08-53 | Bear-market declines are faster than bull-market rises | support
+8 B8-P11-04 | The author's own filter contradicts his tables | flag
+8 B8-P07-107 | Do not hope after a failed breakout | breakout,retest
+8 B8-P11-41 | Pre-committed target orders beat greed | flag
+8 B8P08-32 | Round numbers: targets in front, stops away from clusters | round number,round-number
+8 B8P02-22 | Pattern statistics change with definitions and editions | wedge
+8 B8-P09-68 | Patterns work only if the crowd sees them | head-and-shoulders,round number,support
+8 B8-P12-13 | Down breakouts do better in bear markets, up breakouts in bull markets | breakout
+8 B8-LIT-01 | What rigorous tests of chart patterns found | flag,head-and-shoulders

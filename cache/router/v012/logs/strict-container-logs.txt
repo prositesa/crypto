@@ -1,0 +1,311 @@
+===== docker logs s0 (trader-vps:0.1.2 plain)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:1Byi6Z7Xk/3hto90Tz68HjvkB9bbmDNzfm0LzYTgOSk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+===== docker logs so-router (0.1.1 router)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:jZJjmJQlpQfWMyBndZFSy4SVHj7v0HHUbyqmb5iDPwI trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 48232 on 172.17.0.2 port 22 rdomain ""
+Authentication refused: bad ownership or modes for directory /etc/ssh
+Failed publickey for trader from 172.17.0.1 port 48232 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+Connection closed by authenticating user trader 172.17.0.1 port 48232 [preauth]
+srclimit_penalise: ipv4: new 172.17.0.1/32 deferred penalty of 5 seconds for penalty: failed authentication
+===== docker logs sn-router (0.1.2 router)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /etc/ssh: owner and mode set to 0:0 755 (were 65534:65534 755)
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:s8iqzavbxNhWU4mhAI6Dejkr4bnnsuWYNuZYvI5YqzA trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 54374 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 54374 ssh2 [preauth]
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 54374 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+User child is on pid 227
+Starting session: command for trader from 172.17.0.1 port 54374 id 0
+Received disconnect from 172.17.0.1 port 54374:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 54374
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /etc: owner and mode set to 0:0 755 (were 1000:1000 775)
+trader-vps: /etc/ssh: owner and mode set to 0:0 755 (were 65534:65534 777)
+trader-vps: SSH host key fingerprint: 256 SHA256:s8iqzavbxNhWU4mhAI6Dejkr4bnnsuWYNuZYvI5YqzA trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 54388 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 54388 ssh2 [preauth]
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 54388 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+User child is on pid 203
+Starting session: command for trader from 172.17.0.1 port 54388 id 0
+Received disconnect from 172.17.0.1 port 54388:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 54388
+===== docker logs so-m777 (0.1.1 m777)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:2DJEsaCSWTj5o495JJnWPJ3jTJIhP8BZiNZY98AA0zc trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 54318 on 172.17.0.2 port 22 rdomain ""
+Authentication refused: bad ownership or modes for directory /etc/ssh
+Failed publickey for trader from 172.17.0.1 port 54318 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+Connection closed by authenticating user trader 172.17.0.1 port 54318 [preauth]
+srclimit_penalise: ipv4: new 172.17.0.1/32 deferred penalty of 5 seconds for penalty: failed authentication
+===== docker logs sn-m777 (0.1.2 m777)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /etc/ssh: owner and mode set to 0:0 755 (were 0:0 777)
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:q1iGKHFbJKjSDSZfSavU1VnWhAQImr0pKYdh/d/4JXE trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 54322 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 54322 ssh2 [preauth]
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 54322 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+User child is on pid 227
+Starting session: command for trader from 172.17.0.1 port 54322 id 0
+Received disconnect from 172.17.0.1 port 54322:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 54322
+===== docker logs so-m775 (0.1.1 m775)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:50lo5e4ho4ed31lR4NrqQ8xHPwWMeW9ztObqgmDZi5Q trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 33040 on 172.17.0.2 port 22 rdomain ""
+Authentication refused: bad ownership or modes for directory /etc/ssh
+Failed publickey for trader from 172.17.0.1 port 33040 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+Connection closed by authenticating user trader 172.17.0.1 port 33040 [preauth]
+srclimit_penalise: ipv4: new 172.17.0.1/32 deferred penalty of 5 seconds for penalty: failed authentication
+===== docker logs sn-m775 (0.1.2 m775)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /etc/ssh: owner and mode set to 0:0 755 (were 0:0 775)
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:Of9FjBMV36DFBghOlkvQp80IEivMDuJKpfH5IxPA6pE trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 37760 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 37760 ssh2 [preauth]
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 37760 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+User child is on pid 227
+Starting session: command for trader from 172.17.0.1 port 37760 id 0
+Received disconnect from 172.17.0.1 port 37760:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 37760
+===== docker logs so-all (0.1.1 all)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+cp: cannot stat '/home/trader/': Permission denied
+trader-vps: WARNING: could not copy the skeleton files to /home/trader
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:lnZPRu2OOHFVAMuH8F8TiNQNshidBUWWqpAfQk7Yo/0 trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 37774 on 172.17.0.2 port 22 rdomain ""
+Authentication refused: bad ownership or modes for directory /etc/ssh/authorized_keys
+Failed publickey for trader from 172.17.0.1 port 37774 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+Connection closed by authenticating user trader 172.17.0.1 port 37774 [preauth]
+srclimit_penalise: ipv4: new 172.17.0.1/32 deferred penalty of 5 seconds for penalty: failed authentication
+===== docker logs sn-all (0.1.2 all)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /etc: owner and mode set to 0:0 755 (were 1000:1000 775)
+trader-vps: /etc/ssh: owner and mode set to 0:0 755 (were 65534:65534 2777)
+trader-vps: /etc/ssh/authorized_keys: owner and mode set to 0:0 755 (were 1000:0 757)
+trader-vps: /home: owner and mode set to 0:0 755 (were 65534:65534 700)
+trader-vps: /run/sshd: owner and mode set to 0:0 755 (were 0:0 1777)
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:yIN6FXAVlJjPX8ifCW8mvcU9/942GuNDfjsjrU//bw8 trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44974 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44974 ssh2 [preauth]
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 44974 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+User child is on pid 283
+Starting session: command for trader from 172.17.0.1 port 44974 id 0
+Received disconnect from 172.17.0.1 port 44974:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 44974
+===== docker logs so-root (0.1.1 / 777)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:91w85QrWC6Z4b0pNmdw9jGdgY+tQx7x59yOyC4LMzbU trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44984 on 172.17.0.2 port 22 rdomain ""
+Authentication refused: bad ownership or modes for directory /
+Failed publickey for trader from 172.17.0.1 port 44984 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+Connection closed by authenticating user trader 172.17.0.1 port 44984 [preauth]
+srclimit_penalise: ipv4: new 172.17.0.1/32 deferred penalty of 5 seconds for penalty: failed authentication
+===== docker logs sn-root (0.1.2 / 777)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /: owner and mode set to 0:0 755 (were 0:0 777)
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:x2qQHkL4RQNRDNyJrq9SLt12RI6PmvhdwEf0HWJ57+k trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 43178 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 43178 ssh2 [preauth]
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 43178 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+User child is on pid 231
+Starting session: command for trader from 172.17.0.1 port 43178 id 0
+Received disconnect from 172.17.0.1 port 43178:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 43178
+===== docker logs s10 (0.1.2 odd volumes)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 1000:1000 777)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 1000:1000 750)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 777)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: /etc/ssh/keys/ssh_host_ed25519_key: owner and mode set to 0:0 600 (were 1000:1000 644)
+trader-vps: SSH host key fingerprint: 256 SHA256:T+Mk4YDo5uIx/+ylruZYVaTI2/oBkR2Xjrsl/O3EYnk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 41992 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 41992 ssh2 [preauth]
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 41992 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+User child is on pid 242
+Starting session: command for trader from 172.17.0.1 port 41992 id 0
+Received disconnect from 172.17.0.1 port 41992:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 41992
+===== docker logs s20 (0.1.2 router, no CHOWN/FOWNER/DAC_OVERRIDE)
+trader-vps: root powers: CapEff 00000000a80425f0; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: WARNING: capability CAP_CHOWN is missing: an empty volume cannot be given to trader (first start)
+trader-vps: WARNING: capability CAP_FOWNER is missing: an empty volume cannot be given to trader (first start)
+trader-vps: WARNING: the key path for sshd is not right: cannot give /etc/ssh to 0:0 (now 65534:65534 755): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container)
+trader-vps: SSH host key fingerprint: 256 SHA256:kFmFHdPO2DqFpU+ItzAfXj7jAY6A20pHNxJQU7egiaE trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: WARNING: sshd's StrictModes would refuse the key because of: /etc/ssh (65534:65534 755).
+trader-vps: WARNING: trader cannot write /etc/ssh/authorized_keys/trader or any directory above it (checked as trader), so this start runs sshd with StrictModes=no.
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 42000 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 42000 ssh2 [preauth]
+Accepted key ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 42000 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+User child is on pid 208
+Starting session: command for trader from 172.17.0.1 port 42000 id 0
+Received disconnect from 172.17.0.1 port 42000:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 42000
+===== docker logs s23 (0.1.2 o777, no CHOWN/FOWNER/DAC_OVERRIDE)
+trader-vps: root powers: CapEff 00000000a80425f0; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: WARNING: capability CAP_CHOWN is missing: an empty volume cannot be given to trader (first start)
+trader-vps: WARNING: capability CAP_FOWNER is missing: an empty volume cannot be given to trader (first start)
+trader-vps: WARNING: the key path for sshd is not right: cannot give /etc/ssh to 0:0 (now 65534:65534 777): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container)
+trader-vps: SSH host key fingerprint: 256 SHA256:kFmFHdPO2DqFpU+ItzAfXj7jAY6A20pHNxJQU7egiaE trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+trader-vps: WARNING: sshd's StrictModes will refuse the key because of: /etc/ssh (65534:65534 777); trader can write: /etc/ssh.
+trader-vps: WARNING: StrictModes stays on: NOBODY CAN LOG IN over SSH until those owners and modes are right.
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44016 on 172.17.0.2 port 22 rdomain ""
+Authentication refused: bad ownership or modes for directory /etc/ssh
+Failed publickey for trader from 172.17.0.1 port 44016 ssh2: ED25519 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w
+Connection closed by authenticating user trader 172.17.0.1 port 44016 [preauth]
+srclimit_penalise: ipv4: new 172.17.0.1/32 deferred penalty of 5 seconds for penalty: failed authentication
+===== docker logs s24 (0.1.2 akother, no CHOWN/FOWNER/DAC_OVERRIDE)
+trader-vps: root powers: CapEff 00000000a80425f0; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: WARNING: capability CAP_CHOWN is missing: an empty volume cannot be given to trader (first start)
+trader-vps: WARNING: capability CAP_FOWNER is missing: an empty volume cannot be given to trader (first start)
+trader-vps: WARNING: the key path for sshd is not right: cannot give /etc/ssh/authorized_keys to 0:0 (now 65534:65534 755): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container)
+trader-vps: SSH host key fingerprint: 256 SHA256:kFmFHdPO2DqFpU+ItzAfXj7jAY6A20pHNxJQU7egiaE trader-vps (ED25519)
+install: cannot create regular file '/etc/ssh/authorized_keys/trader': Permission denied
+trader-vps: WARNING: cannot write /etc/ssh/authorized_keys/trader as root:root 644: NOBODY CAN LOG IN over SSH.
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.

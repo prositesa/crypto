@@ -1,0 +1,26 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_intent_schema.py
+........................................................................ [ 52%]
+.................................................................F       [100%]
+=================================== FAILURES ===================================
+___ test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol ___
+
+    def test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol() -> None:
+        """Multi-venue task MV1 (mutation M1-2): the brains write reference symbols, so an intent
+        routed to OKX BTC-USDT-SWAP or to Bybit SHIB1000USDT is covered by a scope of BTCUSDT or
+        1000SHIBUSDT, and never by a scope that names the venue symbol."""
+        long, short = PositionDirection.LONG, PositionDirection.SHORT
+        crypto = ContractFamily.CRYPTO_PERPETUAL
+        okx = make_intent(venue="OKX_SWAP", symbol="BTC-USDT-SWAP")
+>       assert okx.authority_covers(crypto, long)
+E       AssertionError: assert False
+E        +  where False = authority_covers(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <PositionDirection.LONG: 'LONG'>)
+E        +    where authority_covers = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTC-USDT-SWAP', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760.00'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.60'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='dec_01JA0000000000000000000000', authority_kind=<AuthorityKind.PLAN: 'PLAN'>, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1791619200000000000).authority_covers
+
+tests/unit/risk/test_intent_schema.py:556: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_intent_schema.py::test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol
+1 failed, 137 passed in 0.60s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T02:14:50.278067+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76700, "steps": {"snapshot": {"exit": 0, "seconds": 6.6, "tail": "{\"files\": 705, \"directories\": 95, \"skipped\": 0}", "files": 705, "directories": 95, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 137}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_intent_schema.py::test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol", "kind": "failed", "fingerprint": "6be7e969e3ce8b2bfc471c87ea2951ccc1f90c74485d16587a893c31d35bcb82", "lines": ["E       AssertionError: assert False", "E        +  where False = authority_covers(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <PositionDirection.LONG: 'LONG'>)", "E        +    where authority_covers = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTC-USDT-SWAP', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, t"]}], "skips": {}}}}}

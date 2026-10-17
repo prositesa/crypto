@@ -1,0 +1,67 @@
+def test_the_stop_bounds_of_the_supervisor_are_the_planned_numbers() -> None:
+    """Review B-04 (T11-59, T11-60): a control send waits 5 s at most; stop tries three rounds."""
+    assert supervisor_module.SEND_TIMEOUT_S == 5
+    assert supervisor_module.STOP_TIMEOUT_S == 10
+    assert supervisor_module.STOP_ROUNDS == 3
+
+
+def test_stop_asks_a_task_that_resists_three_times_and_then_counts_it_as_leaked(
+    monkeypatch: Any,
+) -> None:
+    """Review B-04 (T11-60, T11-72): acceptance A3, a bounded stop that reports what it left."""
+    monkeypatch.setattr(supervisor_module, "STOP_TIMEOUT_S", 0.05)  # real seconds per round
+    rig = make_rig()
+    cancels: list[int] = []
+
+    async def main() -> None:
+        release = asyncio.Event()
+
+        async def stubborn() -> None:
+            while not release.is_set():
+                try:
+                    await release.wait()
+                except asyncio.CancelledError:
+                    cancels.append(1)  # a task that does not obey
+
+        rig.carry([])
+        await rig.supervisor.start()
+        await rig.driver.seconds(1)
+        task = rig.supervisor._spawn(stubborn(), "stubborn")
+        await asyncio.sleep(0)
+        async with asyncio.timeout(5):
+            await rig.supervisor.stop()
+        assert len(cancels) == 3  # one cancellation per round, three rounds
+        assert rig.supervisor.leaked_tasks == 1
+        assert rig.supervisor.live_tasks == 1  # still registered: it was not forgotten
+        assert rig.open_sessions() == 0
+        release.set()  # let the test end cleanly
+        await task
+        assert rig.supervisor.live_tasks == 0
+
+    run_async(main())
+
+
+def test_a_task_that_resists_only_the_first_cancellation_is_not_leaked(monkeypatch: Any) -> None:
+    monkeypatch.setattr(supervisor_module, "STOP_TIMEOUT_S", 0.05)
+    rig = make_rig()
+    cancels: list[int] = []
+
+    async def main() -> None:
+        async def reluctant() -> None:
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                cancels.append(1)  # the first cancellation is ignored ...
+            await asyncio.Event().wait()  # ... the second one ends the task
+
+        rig.carry([])
+        await rig.supervisor.start()
+        await rig.driver.seconds(1)
+        rig.supervisor._spawn(reluctant(), "reluctant")
+        await asyncio.sleep(0)
+        await rig.supervisor.stop()
+        assert cancels == [1]
+        assert rig.supervisor.leaked_tasks == 0
+        assert rig.supervisor.live_tasks == 0
+
+    run_async(main())

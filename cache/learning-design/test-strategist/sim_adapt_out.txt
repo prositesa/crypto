@@ -1,0 +1,30 @@
+
+REF known-edge world, mean level per rule (mu = (0.2, 0.15, 0.1, 0.0, 0.0, 0.0, 0.0, -0.1, -0.15, -0.2))
+  after   250 trades/rule: [0.65, 0.55, 0.5, 0.38, 0.4, 0.39, 0.4, 0.21, 0.11, 0.06]  alloc-weighted mu = +0.0576 (uniform +0.0000)
+  after   500 trades/rule: [0.87, 0.7, 0.51, 0.25, 0.25, 0.23, 0.26, 0.04, 0.0, 0.0]  alloc-weighted mu = +0.1047 (uniform +0.0000)
+  after  1000 trades/rule: [0.96, 0.88, 0.53, 0.08, 0.09, 0.07, 0.09, 0.0, 0.0, 0.0]  alloc-weighted mu = +0.1396 (uniform +0.0000)
+  after  2000 trades/rule: [0.98, 0.91, 0.5, 0.01, 0.01, 0.01, 0.01, 0.0, 0.0, 0.0]  alloc-weighted mu = +0.1582 (uniform +0.0000)
+  after  3000 trades/rule: [0.99, 0.92, 0.51, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  alloc-weighted mu = +0.1597 (uniform +0.0000)
+  up-steps/rule over 3000: [1.23, 1.55, 1.47, 0.03, 0.02, 0.04, 0.01, 0.0, 0.0, 0.0]
+  flip-flops/rule over 3000: [0.41, 1.08, 1.46, 0.04, 0.03, 0.07, 0.02, 0.0, 0.0, 0.0]
+
+NAIVE known-edge world, mean level per rule (mu = (0.2, 0.15, 0.1, 0.0, 0.0, 0.0, 0.0, -0.1, -0.15, -0.2))
+  after   250 trades/rule: [0.87, 0.76, 0.69, 0.42, 0.45, 0.47, 0.45, 0.2, 0.1, 0.07]  alloc-weighted mu = +0.0689 (uniform +0.0000)
+  after   500 trades/rule: [0.86, 0.75, 0.71, 0.42, 0.43, 0.44, 0.42, 0.18, 0.12, 0.06]  alloc-weighted mu = +0.0698 (uniform +0.0000)
+  after  1000 trades/rule: [0.87, 0.81, 0.67, 0.44, 0.43, 0.43, 0.47, 0.2, 0.11, 0.06]  alloc-weighted mu = +0.0697 (uniform +0.0000)
+  after  2000 trades/rule: [0.88, 0.75, 0.73, 0.44, 0.44, 0.41, 0.44, 0.15, 0.1, 0.07]  alloc-weighted mu = +0.0717 (uniform +0.0000)
+  after  3000 trades/rule: [0.87, 0.78, 0.69, 0.45, 0.42, 0.43, 0.45, 0.15, 0.11, 0.06]  alloc-weighted mu = +0.0717 (uniform +0.0000)
+  up-steps/rule over 3000: [19.34, 25.93, 31.64, 37.27, 37.27, 37.67, 37.48, 29.9, 22.92, 17.81]
+  flip-flops/rule over 3000: [30.17, 37.93, 43.75, 49.5, 49.03, 49.93, 49.88, 43.42, 35.4, 29.08]
+
+REF null world mu=0: up-steps per 1000 trades = 0.010, flip-flops per 1000 = 0.017, mean level end = 0.00
+REF negative world mu=-0.05: up-steps per 1000 = 0.001, mean level end = 0.00
+
+NAIVE null world mu=0: up-steps per 1000 trades = 12.513, flip-flops per 1000 = 16.630, mean level end = 0.42
+NAIVE negative world mu=-0.05: up-steps per 1000 = 11.694, mean level end = 0.32
+
+REF regime switch +0.15 -> -0.15 -> +0.15 (median, p90): down delay, recovery-to-0.5 delay = (97, 194, 1501, 1501)
+
+NAIVE regime switch +0.15 -> -0.15 -> +0.15 (median, p90): down delay, recovery-to-0.5 delay = (30, 90, 60, 150)
+
+seconds 10.1

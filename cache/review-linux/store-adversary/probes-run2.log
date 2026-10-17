@@ -1,0 +1,49 @@
+PROBE P1b-hardlinked-sidecar {"core_open_writer": ["REFUSED", "SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: market.db: database file has 2 names (a hard link): a second name gets a second writer lock and its own -wal and -shm files (SW-1 forbids two writers on one file)"], "market_db_head_after": "b''", "market_query_after": ["OK", [[50]]], "market_size_after_close": 0, "release": "affected-3.46.1"}
+PROBE P1b-hardlinked-sidecar {"core_open_writer": ["OK", "opened"], "market_db_head_after": "b'{\"pid\":7,\"acquired_ts_utc_ns\":1791504000000000000}'", "market_query_after": ["OK", [[50]]], "market_size_after_close": 0, "release": "fixed-3.51.3"}
+PROBE P2b-two-writers-two-wals {"both_held": [true, true], "core_sees": [["first,from-core"]], "mount": [0, ""], "shm_files": ["state/core.db-shm", "tool/core.db-shm"], "tool_journal_mode": "Traceback (most recent call last):", "tool_sees": "File \"<string>\", line 4, in <module>", "tool_writer_lock": ["OK", "acquired"], "wal_files": ["state/core.db-wal", "tool/core.db-wal"]}
+PROBE p6b CRASHED OSError [Errno 36] File name too long: '/scratch/probe/p6b-503/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/scratch/probe/p6b-503/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/review/probes2.py", line 217, in <module>
+    PROBES[name]()
+    ~~~~~~~~~~~~^^
+  File "/review/probes2.py", line 132, in p6b
+    directory.mkdir(parents=True)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 1016, in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+OSError: [Errno 36] File name too long: '/scratch/probe/p6b-503/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'
+PROBE P7b-split-view {"new_reader_after_20_commits": [0, "10"], "reader_after_open_close": [0, "10"], "reader_before_open_close": [0, "10"], "verify_handles": ["VERIFIED", "VERIFIED", "BUILD_VERIFIED", "BUILD_VERIFIED", "VERIFIED"], "wal_exists_after_that_reader_closed": false, "writer_count": 20}
+PROBE p9b CRASHED TimeoutExpired Command '['/opt/venv/bin/python', '-B', '-c', 'import os, signal, sys; from pathlib import Path; from trader.store import WriterLock;from trader_domain.clock import ManualClock\nlock = WriterLock(Path(sys.argv[1]), ManualClock(1)); lock.acquire()\npid = os.fork()\nif pid == 0:\n    signal.pause(); os._exit(0)\nprint(pid, flush=True); os._exit(0)\n', '/scratch/probe/p9b/core.db']' timed out after 60 seconds
+Traceback (most recent call last):
+  File "/review/probes2.py", line 217, in <module>
+    PROBES[name]()
+    ~~~~~~~~~~~~^^
+  File "/review/probes2.py", line 188, in p9b
+    done = subprocess.run([sys.executable, "-B", "-c", FORKER, str(d / "core.db")],
+                          capture_output=True, text=True, env=ENV, check=False, timeout=60)
+  File "/usr/local/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/opt/venv/bin/python', '-B', '-c', 'import os, signal, sys; from pathlib import Path; from trader.store import WriterLock;from trader_domain.clock import ManualClock\nlock = WriterLock(Path(sys.argv[1]), ManualClock(1)); lock.acquire()\npid = os.fork()\nif pid == 0:\n    signal.pause(); os._exit(0)\nprint(pid, flush=True); os._exit(0)\n', '/scratch/probe/p9b/core.db']' timed out after 60 seconds

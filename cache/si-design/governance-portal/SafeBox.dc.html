@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الصندوق الآمن - موافقة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Noto+Naskh+Arabic:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F8F6F1}
+button:focus-visible,a:focus-visible{outline:2px solid #6E4C0F;outline-offset:2px}
+</style>
+</helmet>
+<div dir="rtl" lang="ar" style="min-height: 100vh; box-sizing: border-box; background: #F8F6F1; color: #1F1E1B; font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; font-size: 15px; line-height: 1.6; padding: 0 16px 40px; border-top: 6px solid #6E4C0F;">
+
+  <header style="display: flex; flex-direction: column; gap: 8px; padding: 18px 0 12px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span aria-hidden="true" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #F7EDD5; color: #6E4C0F;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10V7a6 6 0 0 1 12 0v3M5 10h14v11H5zM12 14v3"></path></svg>
+      </span>
+      <div style="display: flex; flex-direction: column; line-height: 1.3;">
+        <h1 style="margin: 0; font-family: 'Noto Naskh Arabic', serif; font-size: 26px; font-weight: 700;">الصندوق الآمن</h1>
+        <span style="font-size: 12px; color: #6B6862;" dir="ltr">https://172.31.0.2:844</span>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #4A4740;">هذه الصفحة يقدّمها الصندوق الآمن نفسه، والبوت لا يستطيع تعديلها. الأرقام هنا يحسبها الصندوق الآمن، لا البوت. لن نطلب منك هنا كلمة سر ولا مفتاحاً.</p>
+    <div role="group" aria-label="الأقسام" style="display: flex; gap: 6px; flex-wrap: wrap;">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+        <button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; {{t.style}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+  </header>
+
+  <sc-if value="{{tabApprovals}}" hint-placeholder-val="{{ true }}">
+    <article style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid #E4DFD5; border-radius: 16px; background: #FFFFFF;">
+      <span style="align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: #F7EDD5; color: #6E4C0F; font-size: 12px; font-weight: 700;">تغيير برمجي في الصندوق الآمن · sb-1.0.3</span>
+      <h2 style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.5;">حارس الحدود: حساب أدق لمسافة التصفية في عقود COIN-M</h2>
+
+      <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; {{wideStyle}}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 18px;"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"></path></svg>
+        <strong style="font-size: 14px;">{{wideText}}</strong>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <strong style="font-size: 14px;">ما الذي يتغير</strong>
+        <span style="font-size: 12px; color: #6B6862;">ملخص كتبه مراجع آلي (Codex، من شركة غير الكاتب). قد يخطئ؛ الحقائق تحته محسوبة.</span>
+        <p style="margin: 0; font-size: 15px; color: #33312C;">الحارس كان يحسب مسافة التصفية في عقود COIN-M بسعر العلامة فقط، فرفض 3 أوامر سليمة يوم 14 أكتوبر. التعديل يحسبها بالطريقة المنشورة لعقود COIN-M العكسية، ويبقي شرط أن تكون التصفية أبعد من 3 أضعاف مسافة الوقف. لا يسمح بأي أمر كان مرفوضاً بسبب سقوفك.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid #ECE8E0; border-radius: 12px; background: #FBFAF7;">
+        <strong style="font-size: 14px;">حقائق يحسبها الصندوق الآمن بنفسه</strong>
+        <sc-for list="{{facts}}" as="f" hint-placeholder-count="8">
+          <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px;">
+            <span style="color: #4A4740;">{{f.k}}</span>
+            <span style="text-align: end; font-weight: 600; color: {{f.color}};">{{f.v}}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <strong style="font-size: 14px;">المراجعان (من شركتين غير الكاتب)</strong>
+        <sc-for list="{{reviewers}}" as="r" hint-placeholder-count="2">
+          <span style="font-size: 14px;"><strong>{{r.n}}</strong> · <span style="color: #24613C; font-weight: 600;">{{r.v}}</span> · <span style="color: #4A4740;">{{r.note}}</span></span>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #EEF5F0;">
+        <span style="font-size: 14px; color: #24613C; font-weight: 700;">التوصية: موافق</span>
+        <span style="font-size: 12px; color: #4A4740;">إذا لم تفعل شيئاً يبقى كل شيء كما هو</span>
+      </div>
+
+      <sc-if value="{{pending}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; gap: 10px;">
+          <button type="button" onClick="{{askApprove}}" style="flex: 1; min-height: 52px; border: 0; border-radius: 12px; background: #2E8B57; color: #FFFFFF; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;">موافق</button>
+          <button type="button" onClick="{{reject}}" style="flex: 1; min-height: 52px; border: 1.5px solid #DDD7CB; border-radius: 12px; background: #FFFFFF; color: #1F1E1B; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;">رفض</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{showSheet}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-label="تأكيد الموافقة" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid #C9A659; border-radius: 14px; background: #FFFDF7;">
+          <span style="font-size: 15px;">توافق على sb-1.0.3؟ يُنشر بعدها بنفس الفحوص والتجربة الصغيرة والرجوع التلقائي، ويصلك بريد بالنتيجة.</span>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" onClick="{{approve}}" style="flex: 1; min-height: 48px; border: 0; border-radius: 12px; background: #2E8B57; color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer;">نعم، موافق</button>
+            <button type="button" onClick="{{cancel}}" style="flex: 1; min-height: 48px; border: 1px solid #DDD7CB; border-radius: 12px; background: #FFFFFF; color: #1F1E1B; font: inherit; font-weight: 600; cursor: pointer;">إلغاء</button>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; {{doneStyle}}">{{doneText}}</div>
+      </sc-if>
+      <span style="font-size: 12px; color: #6B6862;">طُلب 15 أكتوبر 22:10 · ينتهي 14 نوفمبر · رقم الطلب <span dir="ltr">sba_01JAD7Q3M2</span></span>
+    </article>
+  </sc-if>
+
+  <sc-if value="{{tabOther}}" hint-placeholder-val="{{ false }}">
+    <div style="padding: 16px; border: 1px solid #E4DFD5; border-radius: 16px; background: #FFFFFF; font-size: 14px; color: #33312C;">{{otherText}}</div>
+  </sc-if>
+
+  <section aria-label="متاح دائماً" style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px; padding: 16px; border: 1px solid #E4DFD5; border-radius: 16px; background: #FFFFFF;">
+    <strong style="font-size: 14px;">متاح هنا دائماً، حتى لو تعطلت البوابة</strong>
+    <button type="button" onClick="{{stop}}" style="min-height: 48px; border: 1.5px solid #E3B4AE; border-radius: 12px; background: #FFFFFF; color: #A1271C; font: inherit; font-weight: 700; cursor: pointer;">إيقاف التداول <span dir="ltr" style="font-size: 12px;">STOP LIVE</span></button>
+    <button type="button" onClick="{{rollbackLast}}" style="min-height: 48px; border: 1px solid #DDD7CB; border-radius: 12px; background: #FFFFFF; color: #1F1E1B; font: inherit; font-weight: 700; cursor: pointer;">رجوع آخر نسخة نشرها البوت</button>
+    <button type="button" onClick="{{freeze}}" style="min-height: 48px; border: 1px solid #DDD7CB; border-radius: 12px; background: #FFFFFF; color: #1F1E1B; font: inherit; font-weight: 700; cursor: pointer;">تجميد التطوير الذاتي</button>
+    <sc-if value="{{showNote}}" hint-placeholder-val="{{ false }}">
+      <span role="status" style="font-size: 13px; color: #6E1F17;">{{noteText}}</span>
+    </sc-if>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var s = this.state || {};
+    var tab = s.tab || 'ap';
+    var st = s.st || 'pending';
+    var note = s.note || '';
+    var tabDefs = [
+      { id: 'ap', label: 'موافقات (1)' },
+      { id: 'lim', label: 'حدودك' },
+      { id: 'run', label: 'التشغيل والاستئناف' }
+    ];
+    var tabs = tabDefs.map(function (t) {
+      var on = tab === t.id;
+      return { label: t.label, on: on,
+        style: on ? 'border: 1px solid #1F1E1B; background: #1F1E1B; color: #FFFFFF; font-weight: 700;' : 'border: 1px solid #DDD7CB; background: #FFFFFF; color: #33312C;',
+        pick: function () { self.setState({ tab: t.id }); } };
+    });
+    var facts = [
+      { k: 'ملفات الصندوق الآمن المتغيرة', v: '1 (+28، −6 سطراً)', color: '#1F1E1B' },
+      { k: 'قائمة المنافذ المسموحة', v: 'لم تتغير', color: '#24613C' },
+      { k: 'سقوفك', v: 'لم تتغير', color: '#24613C' },
+      { k: 'مكتبات جديدة', v: 'لا شيء', color: '#24613C' },
+      { k: 'فحوص الصندوق الآمن', v: '412 من 412 نجحت', color: '#24613C' },
+      { k: 'كل فحوص البرنامج', v: '18,345 نجحت', color: '#24613C' },
+      { k: 'الظل 48 ساعة: أوامر سُمح بها زيادة', v: '0', color: '#24613C' },
+      { k: 'الظل 48 ساعة: رفض زيادة', v: '3 (كلها تصفية أقرب من 3 أضعاف الوقف)', color: '#1F1E1B' }
+    ];
+    var reviewers = [
+      { n: 'Codex (ChatGPT)', v: 'موافق', note: 'التغيير يرفض أكثر ولا يسمح بأكثر' },
+      { n: 'Grok', v: 'موافق', note: 'المعادلة تطابق طريقة العقود العكسية' }
+    ];
+    var others = {
+      lim: 'هنا تعدّل سقوفك (الخسارة اليومية، المخاطرة للصفقة، التراجع، الرافعة، الخسارة الإجمالية، عدد المراكز). التخفيض والرفع كلاهما من هنا، مع عرض القيمة القديمة والجديدة وتأكيد واحد وبريد إيصال.',
+      run: 'هنا زر الانطلاق GO LIVE ضغطة واحدة، واستئناف التوقفات التي تنتظرك (إيقافك، عطل داخلي، فرق غير مفهوم مع منصة، تصفية مركز، تفعيل السحب، تغيير مفتاح، خسارة 40%). البوت يستطيع أن يوقف، ولا يستطيع أن يستأنف هذه.'
+    };
+    return {
+      tabs: tabs,
+      tabApprovals: tab === 'ap',
+      tabOther: tab !== 'ap',
+      otherText: others[tab] || '',
+      wideText: 'لا يوسّع أي صلاحية للبوت',
+      wideStyle: 'background: #EEF5F0; color: #24613C;',
+      facts: facts,
+      reviewers: reviewers,
+      pending: st === 'pending',
+      showSheet: st === 'sheet',
+      done: st === 'approved' || st === 'rejected',
+      doneText: st === 'approved' ? 'تمت الموافقة (نموذج). يُنشر في نافذة النشر التالية ويصلك بريد بالنتيجة.' : 'رُفض (نموذج). لن يتغير شيء، ولن يُعاد اقتراح التغيير نفسه 30 يوماً.',
+      doneStyle: st === 'approved' ? 'background: #E1F0E6; color: #24613C;' : 'background: #EFEDE8; color: #33312C;',
+      askApprove: function () { self.setState({ st: 'sheet' }); },
+      approve: function () { self.setState({ st: 'approved' }); },
+      cancel: function () { self.setState({ st: 'pending' }); },
+      reject: function () { self.setState({ st: 'rejected' }); },
+      stop: function () { self.setState({ note: 'نموذج: في الصفحة الفعلية يضع هذا الزر قفل الإيقاف في الصندوق الآمن فوراً.' }); },
+      rollbackLast: function () { self.setState({ note: 'نموذج: يرجع آخر نسخة نشرها البوت إلى ما قبلها، بتأكيد واحد.' }); },
+      freeze: function () { self.setState({ note: 'نموذج: يوقف كتابة أي تغيير جديد ونشره، والرجوع التلقائي يبقى يعمل.' }); },
+      showNote: note !== '',
+      noteText: note
+    };
+  }
+}
+</script>
+</body>
+</html>

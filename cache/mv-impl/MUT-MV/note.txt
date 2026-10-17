@@ -1,0 +1,50 @@
+MUT-MV fix round note (findings MUT-MV-01..05 of the MV0/MV1 mutation review,
+.cache/review-MV/mut), multi-venue plan .cache/mv-design/PLAN.md, 2026-10-16
+
+MUT-MV-01 (OKX/Bybit V5 writes escaped every scope rule):
+- tests/architecture/rules/scope.py: the enumerated Bybit/OKX write alternatives of
+  _STREAM_WRITE_PATH are replaced by a DEFAULT-DENY rule, venue_path_denied(), wired into
+  _stream_literal_hit (SCOPE-STREAM). Every whitespace-free constant holding a V5 path
+  ((?i)(?<![\w.-])(?:(?:api|ws)/)?v5(?:/[\w.-]*)*; Bybit v5/..., OKX api/v5/..., OKX ws/v5/...;
+  bare, in a URL, upper case, with a query) is a finding unless it is in VENUE_READ_GROUPS
+  (Bybit market, public; OKX REST public, market, support; OKX WS public) or VENUE_READS
+  (Bybit announcements/index, system/status, position/list, account/wallet-balance,
+  account/fee-rate, account/info, user/query-api; OKX system/status, account/balance,
+  account/positions, account/config, account/trade-fee, trade/orders-pending,
+  trade/orders-history, trade/orders-algo-pending, trade/fills, asset/balances). A `..` segment,
+  the bare base (/api/v5, /v5/, /ws/v5) and ws/v5/business are findings; a bare word "v5" is not.
+  Both tables are read-only (MappingProxyType) and pinned by a test.
+- tests/unit/boundary/data/okx_v5_post_paths.txt (+ README.md): the 142 unique "POST /api/v5/..."
+  paths of .cache/mv-design/okx-v5/okx-docs-v5-en.txt, written by extract_okx_post.py here
+  (identical to the review's okx_post_paths.txt).
+- tests/unit/boundary/test_scope_mv_rule.py: every one of the 142 is SCOPE-STREAM (bare, no
+  slash upper case, inside a full URL); base paths, traversals, ws/v5/business, Bybit /v5/trade
+  and unlisted Bybit paths are findings; a hypothesis property: any /{prefix}v5/{group}/{name}
+  outside the tables is denied; the tables are pinned and disjoint from the 142; more clean reads.
+- Plan amended in place (MV0 bullet on _STREAM_WRITE_PATH, mutation M0-6, mutation M0-8).
+- NOT checked: Bybit against a doc list (no Bybit doc copy exists in .cache; no downloads).
+
+MUT-MV-02 (VEN-1/VEN-3 blind to other member spellings):
+- tests/architecture/test_venue_static.py: EnumNames/enum_names() collects every name bound to
+  ContractVenue (import as, assignment, annotated, walrus, chains) and every name bound to a
+  member; _member() recognises ContractVenue.X through those names or an attribute ending in
+  .ContractVenue, ContractVenue("X"), ContractVenue["X"], getattr(ContractVenue, "X"), a name bound
+  to a member, and a str constant equal to a member value or name; _members_of also unwraps
+  tuple/list/set/frozenset calls; a compared x.value / x.name is x for the guard check; VEN-2 and
+  VEN-3 use the same names. VIOLATING gains the three planted snippets P02, P03, P04 verbatim plus
+  14 more spellings; CLEAN gains 4 cases. The real tree has no new finding.
+
+MUT-MV-03: tests/unit/risk/test_venue_inputs.py
+- test_an_approval_names_the_account_and_the_instrument_of_its_own_segment (4 segments:
+  venue_id and key), test_every_instrument_input_carries_its_segment_and_key gains the outcome of
+  USD-M, Bybit and OKX (+ a Bybit reservation, a COIN-M position).
+MUT-MV-04: test_the_rows_of_another_trade_never_bind_this_trade (another trade's Bybit
+  reservation and COIN-M position; trade_segments(TRADE_ID) == {USD_M}; ADD on USD-M passes).
+MUT-MV-05: tests/unit/domain/test_contract_segments.py: @example with the three 40-digit numbers
+  of the review's check b05 on the OKX notional property.
+
+Mutations (mutate.py here, leg B, label MV-MUTMV-mutation; mutations.log): K01, K02, K03, P02,
+P03, P04, G01, G02, E22, E09, E10, B05 all KILLED.
+
+Gate: run 1 (.cache/linux-gate/MV-MUTMV/run-0001): GREEN, ledger-exact (16 pytest, 4 mypy, 2 skip
+entries); legs A and B each: passed 18550, failed 5 (ledger), collect 3 (ledger), skipped 115.

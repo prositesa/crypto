@@ -1,0 +1,103 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/domain/test_venues.py tests/architecture/test_venue_static.py
+...F.F.........F............F........................................... [ 50%]
+...................................................................F...  [100%]
+=================================== FAILURES ===================================
+________ test_venue_of_names_the_account_of_each_segment[OKX_SWAP-OKX] _________
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>, venue = <VenueId.OKX: 'OKX'>
+
+    @pytest.mark.parametrize(("segment", "venue"), sorted(VENUE_OF.items()))
+    def test_venue_of_names_the_account_of_each_segment(segment: ContractVenue, venue: VenueId) -> None:
+>       assert venue_of(segment) is venue
+E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.OKX: 'OKX'>
+E        +  where <VenueId.BINANCE: 'BINANCE'> = venue_of(<ContractVenue.OKX_SWAP: 'OKX_SWAP'>)
+
+tests/unit/domain/test_venues.py:98: AssertionError
+_________ test_segments_of_is_the_inverse_of_venue_of_in_member_order __________
+
+    def test_segments_of_is_the_inverse_of_venue_of_in_member_order() -> None:
+        assert dict(SEGMENTS_OF) == {
+            VenueId.BINANCE: (USD_M, COIN_M),
+            VenueId.BYBIT: (BYBIT_LINEAR,),
+            VenueId.OKX: (OKX_SWAP,),
+        }
+        for venue, segments in SEGMENTS_OF.items():
+>           assert segments == tuple(s for s in ContractVenue if venue_of(s) is venue)
+E           AssertionError: assert (<ContractVenue.USD_M: 'USD_M'>, <ContractVenue.COIN_M: 'COIN_M'>) == (<ContractVenue.USD_M: 'USD_M'>, <ContractVenue.COIN_M: 'COIN_M'>, <ContractVenue.OKX_SWAP: 'OKX_SWAP'>)
+E             
+E             Right contains one more item: <ContractVenue.OKX_SWAP: 'OKX_SWAP'>
+E             
+E             Full diff:
+E               (
+E                   <ContractVenue.USD_M: 'USD_M'>,
+E                   <ContractVenue.COIN_M: 'COIN_M'>,
+E             -     <ContractVenue.OKX_SWAP: 'OKX_SWAP'>,
+E               )
+
+tests/unit/domain/test_venues.py:108: AssertionError
+_ test_the_guard_refuses_the_segment_of_another_venue_and_names_it[OKX_SWAP-OKX] _
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>, venue = 'OKX'
+
+    @pytest.mark.parametrize(("segment", "venue"), [(BYBIT_LINEAR, "BYBIT"), (OKX_SWAP, "OKX")])
+    def test_the_guard_refuses_the_segment_of_another_venue_and_names_it(
+        segment: ContractVenue, venue: str
+    ) -> None:
+>       with pytest.raises(ValueError, match=f"{segment.value} belongs to {venue}, not to Binance"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'OKX_SWAP belongs to OKX, not to Binance'
+E         Actual message: 'the listing segment OKX_SWAP belongs to BINANCE, not to Binance: this path serves the Binance segments only'
+
+tests/unit/domain/test_venues.py:135: AssertionError
+_ test_the_text_form_of_an_instrument_key_and_its_parse[OKX_SWAP-BTC-USDT-SWAP-OKX_SWAP:BTC-USDT-SWAP] _
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol = 'BTC-USDT-SWAP'
+text = 'OKX_SWAP:BTC-USDT-SWAP'
+
+    @pytest.mark.parametrize(
+        ("segment", "symbol", "text"),
+        [
+            (USD_M, "BTCUSDT", "USD_M:BTCUSDT"),
+            (COIN_M, "BTCUSD_PERP", "COIN_M:BTCUSD_PERP"),
+            (BYBIT_LINEAR, "BTCUSDT", "BYBIT_LINEAR:BTCUSDT"),
+            (BYBIT_LINEAR, "SHIB1000USDT", "BYBIT_LINEAR:SHIB1000USDT"),
+            (OKX_SWAP, "BTC-USDT-SWAP", "OKX_SWAP:BTC-USDT-SWAP"),
+            (USD_M, "币安人生USDT", "USD_M:币安人生USDT"),
+            (USD_M, "哈基米USDT", "USD_M:哈基米USDT"),
+        ],
+    )
+    def test_the_text_form_of_an_instrument_key_and_its_parse(
+        segment: ContractVenue, symbol: str, text: str
+    ) -> None:
+        key = InstrumentKey(segment, symbol)
+        assert key.text == text == str(key)
+        assert InstrumentKey.parse(text) == key
+>       assert key.venue is VENUE_OF[segment]
+E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.OKX: 'OKX'>
+E        +  where <VenueId.BINANCE: 'BINANCE'> = InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTC-USDT-SWAP').venue
+
+tests/unit/domain/test_venues.py:174: AssertionError
+___________ test_the_venue_and_segment_tables_are_total_and_inverse ____________
+
+    def test_the_venue_and_segment_tables_are_total_and_inverse() -> None:
+        assert set(SEGMENTS_OF) == set(VenueId)
+        listed = [segment for segments in SEGMENTS_OF.values() for segment in segments]
+        assert sorted(listed) == sorted(ContractVenue)  # each segment exactly once
+        for venue, segments in SEGMENTS_OF.items():
+>           assert all(venue_of(segment) is venue for segment in segments)
+E           assert False
+E            +  where False = all(<generator object test_the_venue_and_segment_tables_are_total_and_inverse.<locals>.<genexpr> at 0x7d175c13b920>)
+
+tests/architecture/test_venue_static.py:583: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment[OKX_SWAP-OKX]
+FAILED tests/unit/domain/test_venues.py::test_segments_of_is_the_inverse_of_venue_of_in_member_order
+FAILED tests/unit/domain/test_venues.py::test_the_guard_refuses_the_segment_of_another_venue_and_names_it[OKX_SWAP-OKX]
+FAILED tests/unit/domain/test_venues.py::test_the_text_form_of_an_instrument_key_and_its_parse[OKX_SWAP-BTC-USDT-SWAP-OKX_SWAP:BTC-USDT-SWAP]
+FAILED tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse
+5 failed, 138 passed in 3.96s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T01:24:48.461786+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 97956, "steps": {"snapshot": {"exit": 0, "seconds": 7.5, "tail": "{\"files\": 702, \"directories\": 94, \"skipped\": 0}", "files": 702, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 138}, "deselected": 0, "failures": [{"id": "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment[OKX_SWAP-OKX]", "kind": "failed", "fingerprint": "c1beb8443fd6cc5af62837664d9d2881fbbe2ba4eeb92c92836d1158316d7926", "lines": ["E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.OKX: 'OKX'>", "E        +  where <VenueId.BINANCE: 'BINANCE'> = venue_of(<ContractVenue.OKX_SWAP: 'OKX_SWAP'>)"]}, {"id": "tests/unit/domain/test_venues.py::test_segments_of_is_the_inverse_of_venue_of_in_member_order", "kind": "failed", "fingerprint": "ebca16f3449bfff1ee584234133f7aaa4daa64f42a06f009fd101623c9e04c9f", "lines": ["E           AssertionError: assert (<ContractVenue.USD_M: 'USD_M'>, <ContractVenue.COIN_M: 'COIN_M'>) == (<ContractVenue.USD_M: 'USD_M'>, <ContractVenue.COIN_M: 'COIN_M'>, <ContractVenue.OKX_SWAP: 'OKX_SWAP'>)", "E", "E             Right contains one more item: <ContractVenue.OKX_SWAP: 'OKX_SWAP'>", "E", "E             Full diff:", "E               (", "E                   <ContractVenue.USD_M: 'USD_M'>,", "E                   <ContractVenue.COIN_M: 'COIN_M'>,", "E             -     <ContractVenue.OKX_SWAP: 'OKX_SWAP'>,", "E               )"]}, {"id": "tests/unit/domain/test_venues.py::test_the_guard_refuses_the_segment_of_another_venue_and_names_it[OKX_SWAP-OKX]", "kind": "failed", "fingerprint": "d0fa5904a3528f0a4c09b203f8ab1006ae361c32f547884572ee12179a4a0f09", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'OKX_SWAP belongs to OKX, not to Binance'", "E         Actual message: 'the listing segment OKX_SWAP belongs to BINANCE, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/domain/test_venues.py::test_the_text_form_of_an_instrument_key_and_its_parse[OKX_SWAP-BTC-USDT-SWAP-OKX_SWAP:BTC-USDT-SWAP]", "kind": "failed", "fingerprint": "1c082e5f5dc099aa9f4cf15b2655eb8da88f3a3a06584b5f043793746d5f90c5", "lines": ["E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.OKX: 'OKX'>", "E        +  where <VenueId.BINANCE: 'BINANCE'> = InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTC-USDT-SWAP').venue"]}, {"id": "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse", "kind": "failed", "fingerprint": "b5ff4b637b56c50fe91e028cedaecd4378757a38ecded7df73f6724a12e00fc4", "lines": ["E           assert False", "E            +  where False = all(<generator object test_the_venue_and_segment_tables_are_total_and_inverse.<locals>.<genexpr> at 0x?>)"]}], "skips": {}}}}}

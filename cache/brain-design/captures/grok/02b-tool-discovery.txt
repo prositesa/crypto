@@ -1,0 +1,56 @@
+# grok capture: case 2b: as case 2 plus --debug-file, to list the tool names the CLI registers (only tool-name fields of the debug log are kept)
+case_file: 02b-tool-discovery
+captured_utc: 2026-10-15T14:14:56Z
+host: trader-vps (router container, aarch64, kernel 5.6.3), user trader
+grok_binary: /home/trader/.local/lib/node_modules/@xai-official/grok/bin/grok-native
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env: env -i PATH=/home/trader/.local/bin:/usr/bin:/bin HOME=/home/trader LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC TERM=dumb NO_COLOR=1 TMPDIR=/home/trader/ai-probe/captures/grok-20261015T141446Z-12772/tmp GROK_DISABLE_AUTOUPDATER=1 GROK_MEMORY=0
+command: timeout -k 5 120 grok --no-auto-update --cwd /home/trader/ai-probe/empty -p Reply\ with\ only\ a\ JSON\ object\ that\ has\ exactly\ two\ keys:\ \"ok\"\ with\ the\ boolean\ value\ true\,\ and\ \"n\"\ with\ the\ integer\ 7342.\ Do\ not\ use\ any\ tool\ and\ do\ not\ read\ or\ write\ files.\ No\ other\ text. --output-format json --json-schema \{\"type\":\"object\"\,\"properties\":\{\"ok\":\{\"type\":\"boolean\"\}\,\"n\":\{\"type\":\"integer\"\}\}\,\"required\":\[\"ok\"\,\"n\"\]\,\"additionalProperties\":false\} -m grok-4.7 --max-turns 1 --disable-web-search --no-subagents --no-plan --disallowed-tools run_terminal_cmd\,read_file\,grep\,list_dir\,search_replace\,write_file\,web_search\,web_fetch\,Agent --debug-file /home/trader/ai-probe/captures/grok-20261015T141446Z-12772/tmp/grok-debug.log
+stdin: /dev/null
+exit_code: 0
+wall_time_ms: 9681
+peak_rss: 120464 kB (sum of per-process VmHWM over the descendants of 'timeout', sampled about every 0.05 s plus the walk time from /proc/<pid>/status; /usr/bin/time is absent)
+  pid 12789 (grok): VmHWM 120464 kB
+grok_sessions_dir_entries: before 2, after 2 (count only)
+grok_processes_before: none
+grok_processes_after: none
+stdout_bytes: 962
+stderr_bytes: 0
+redactions: none
+===== stdout =====
+{
+  "text": "{\"ok\":true,\"n\":7342}",
+  "stopReason": "end_turn",
+  "sessionId": "01a13fea-5fa6-7b42-98a6-9379fac8c22a",
+  "requestId": "1496eb2a-878f-41e6-af41-ff20d6ae8616",
+  "cwd": "/home/trader/ai-probe/empty",
+  "thought": "The user wants me to reply with only a JSON object that has exactly two keys: \"ok\" with boolean true, and \"n\" with integer 7342. No tools, no other text.\n",
+  "usage": {
+    "input_tokens": 8548,
+    "cache_read_input_tokens": 1536,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 142,
+    "reasoning_tokens": 132,
+    "total_tokens": 10226
+  },
+  "num_turns": 1,
+  "total_cost_usd": 0.018716,
+  "total_cost_usd_ticks": 187160000,
+  "modelUsage": {
+    "grok-4.7": {
+      "inputTokens": 8548,
+      "outputTokens": 142,
+      "cacheReadInputTokens": 1536,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.018716
+    }
+  },
+  "structuredOutput": {
+    "ok": true,
+    "n": 7342
+  }
+}
+===== end stdout =====
+===== stderr =====
+===== end stderr =====

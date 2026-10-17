@@ -1,0 +1,90 @@
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 73%]
+........................................................................ [ 78%]
+........................................................................ [ 83%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+...................................F.................................... [ 98%]
+.....F...............                                                    [100%]
+================================== FAILURES ===================================
+E   AssertionError: forbidden_modules
+    assert {'_socket', '...sniffio', ...} == frozenset({'_...niffio', ...})
+      
+      Extra items in the right set:
+      'websockets'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\architecture\test_import_contracts.py:69: AssertionError: forbidden_modules
+E   AssertionError: 
+      ---------
+      Contracts
+      ---------
+      
+      Analyzed 38 files, 1 dependencies.
+      ----------------------------------
+      
+      AR-R-01: satellite processes never import the process core KEPT
+      AR-R-01: satellite processes do not import each other KEPT
+      AR-D-01: trader_domain (L0) imports no other project package KEPT
+      SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+      AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+      AR-R-01: engines never import adapters KEPT
+      AR-R-01: SQL lives in the store package only KEPT
+      AR-B-01: only the admin package may reach the Credential Manager KEPT
+      AR-D-01: core sub-packages form no import cycle KEPT
+      AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+      AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+      AR-D-06: only the transport package speaks WebSocket KEPT
+      AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+      
+      Contracts: 13 kept, 0 broken.
+      
+    assert set() == {'AR-D-06: on...ks WebSocket'}
+      
+      Extra items in the right set:
+      'AR-D-06: only the transport package speaks WebSocket'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\architecture\test_import_contracts.py:111: AssertionError:
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-WS]
+FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-WS]
+2 failed, 1459 passed in 83.39s (0:01:23)
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF

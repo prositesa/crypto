@@ -1,0 +1,71 @@
+{
+ "timeout_s": 1800,
+ "mutants": [
+  {
+   "id": "P01",
+   "what": "planted VEN-4: a comment naming fapi in an L0 risk file",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "_VAU_ID: Final = r\"^vau_[0-9A-HJKMNP-TV-Z]{26}$\"\n",
+     "new": "_VAU_ID: Final = r\"^vau_[0-9A-HJKMNP-TV-Z]{26}$\"  # shaped like the fapi ids\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "P02",
+   "what": "planted VEN-1 bypass: an unguarded two-way branch by string compare in restmeter",
+   "edits": [
+    {
+     "file": "src/trader/marketdata/restmeter.py",
+     "old": "class MeteredRest:\n",
+     "new": "def _host_by_value(venue: ContractVenue) -> str:\n    \"\"\"Reviewer mutant P02.\"\"\"\n    return HOST_FAPI if venue == \"USD_M\" else HOST_DAPI\n\n\nclass MeteredRest:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/architecture",
+    "tests/unit/venues",
+    "tests/unit/marketdata"
+   ]
+  },
+  {
+   "id": "P03",
+   "what": "planted VEN-1 bypass: an unguarded two-way branch through an alias of the enum",
+   "edits": [
+    {
+     "file": "src/trader/marketdata/restmeter.py",
+     "old": "class MeteredRest:\n",
+     "new": "def _host_by_alias(venue: ContractVenue) -> str:\n    \"\"\"Reviewer mutant P03.\"\"\"\n    segment = ContractVenue\n    return HOST_FAPI if venue is segment.USD_M else HOST_DAPI\n\n\nclass MeteredRest:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/architecture",
+    "tests/unit/venues",
+    "tests/unit/marketdata"
+   ]
+  },
+  {
+   "id": "P04",
+   "what": "planted VEN-1 bypass: a match on a member's value",
+   "edits": [
+    {
+     "file": "src/trader/marketdata/restmeter.py",
+     "old": "class MeteredRest:\n",
+     "new": "def _host_by_match(venue: ContractVenue) -> str:\n    \"\"\"Reviewer mutant P04.\"\"\"\n    match venue.value:\n        case \"USD_M\":\n            return HOST_FAPI\n        case _:\n            return HOST_DAPI\n\n\nclass MeteredRest:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/architecture",
+    "tests/unit/venues",
+    "tests/unit/marketdata"
+   ]
+  }
+ ]
+}

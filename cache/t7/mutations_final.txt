@@ -1,0 +1,83 @@
+KILLED   lower() on non-ASCII letters
+         FAILED tests/unit/binance_market/test_stream_names.py::test_a_non_ascii_letter_is_kept_and_only_ascii_letters_are_lowered[\u0130USDT-\u0130usdt@bookTicker]
+KILLED   '@250ms' emitted for the default depth speed
+         FAILED tests/unit/binance_market/test_stream_names.py::test_every_template_gives_exactly_the_text_the_exchange_delivers_on[<lambda>-btcusdt@depth]
+KILLED   '@3s' emitted for the default mark price speed
+         FAILED tests/unit/binance_market/test_stream_names.py::test_every_template_gives_exactly_the_text_the_exchange_delivers_on[<lambda>-btcusdt@markPrice]
+KILLED   kline '1s' accepted
+         FAILED tests/unit/binance_market/test_stream_names.py::test_a_kline_interval_outside_the_eight_is_refused[1s]
+KILLED   symbol kept in upper case
+         FAILED tests/unit/binance_market/test_stream_names.py::test_every_template_gives_exactly_the_text_the_exchange_delivers_on[<lambda>-btcusdt@bookTicker0]
+KILLED   tradingSession routed to PUBLIC
+         FAILED tests/unit/binance_market/test_stream_names.py::test_every_kind_is_registered_under_exactly_one_route
+KILLED   depth routed to MARKET
+         FAILED tests/unit/binance_market/test_stream_names.py::test_the_catalog_is_a_stream_catalog_for_the_type_checker_and_at_run_time
+KILLED   soft cap 900 -> 901
+         FAILED tests/unit/binance_market/test_stream_names.py::test_a_plan_beyond_900_streams_is_refused_and_900_is_the_soft_cap
+KILLED   plan allows a name twice
+         FAILED tests/unit/binance_market/test_stream_names.py::test_a_name_twice_in_one_plan_is_refused
+KILLED   plan accepts any text as a name
+         FAILED tests/unit/binance_market/test_stream_names.py::test_a_plan_refuses_a_name_that_no_template_builds[BTCUSDT@bookTicker]
+KILLED   frames of 51 names
+         FAILED tests/unit/binance_market/test_stream_names.py::test_a_plan_is_cut_into_frames_of_at_most_50_names_in_order[51-sizes4]
+KILLED   dstream PUBLIC canary is the mark price
+         FAILED tests/unit/binance_market/test_stream_names.py::test_the_canary_of_each_connection_is_the_stream_that_flows_at_least_once_a_second[dstream-PUBLIC-BTCUSD_PERP-100-1-btcusd_perp@depth@100ms]
+KILLED   canary ignores the mark price speed
+         FAILED tests/unit/binance_market/test_stream_names.py::test_the_canary_of_each_connection_is_the_stream_that_flows_at_least_once_a_second[fstream-MARKET-None-100-3-!markPrice@arr]
+KILLED   route_for accepts text for host and kind
+         FAILED tests/unit/binance_market/test_stream_names.py::test_route_for_refuses_anything_that_is_not_a_host_and_a_kind[fstream-DEPTH0]
+KILLED   kind_of accepts an upper-case symbol
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_a_stream_the_catalog_does_not_name_gives_an_unknown_event_whatever_the_payload
+KILLED   a bool is a mark price speed
+         FAILED tests/unit/binance_market/test_stream_names.py::test_a_depth_speed_outside_100_250_500_is_refused[100.0]
+KILLED   symbol may hold '@' and '/'
+         FAILED tests/unit/binance_market/test_stream_names.py::test_a_symbol_that_could_change_the_meaning_of_a_name_is_refused[ ]
+KILLED   mark price single object treated as an array
+         FAILED tests/unit/binance_market/test_parse_stream.py::test_a_single_mark_price_frame_has_one_tick_and_t_is_the_next_funding_time
+KILLED   envelope required for control replies
+         FAILED tests/unit/binance_market/test_parse_stream.py::test_the_decoder_is_a_stream_decoder_for_the_type_checker
+KILLED   bool accepted as int
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_the_integer_reader_refuses_by_itself_a_bool_a_float_text_and_a_value_out_of_range
+KILLED   NaN accepted in JSON
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_text_that_is_not_json_is_malformed[NaN]
+KILLED   NaN accepted as a number text
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_the_number_reader_refuses_by_itself_what_the_records_would_refuse_anyway
+KILLED   E and T swapped for the mark price
+         FAILED tests/unit/binance_market/test_parse_stream.py::test_a_single_mark_price_frame_has_one_tick_and_t_is_the_next_funding_time
+KILLED   error reply treated as success
+         FAILED tests/unit/binance_market/test_parse_stream.py::test_the_control_replies_of_the_exchange_decode_without_an_envelope[ctl_error_code_2-expected3]
+KILLED   unreadable error member treated as no error
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_an_unreadable_error_member_is_still_an_error_reply_and_never_an_acknowledgement[{"error":"boom","id":3}]
+KILLED   qty 0.000 rejected
+         FAILED tests/unit/binance_market/test_parse_stream.py::test_a_diff_depth_frame_keeps_the_ids_the_times_and_the_zero_quantities
+KILLED   symbol versus stream check removed
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_the_symbol_of_the_event_must_be_the_symbol_in_the_stream_name[usdm_perp_book_ticker]
+KILLED   event type versus stream check removed
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_an_event_of_another_type_than_its_stream_is_malformed
+KILLED   bare data frame gets the unrecognised reason
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_a_data_frame_without_the_stream_envelope_is_malformed[usdm_perp_book_ticker]
+KILLED   rejected share '>' -> '>='
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_an_object_on_an_array_stream_is_one_tick_and_an_empty_array_is_no_tick
+KILLED   sample cap removed
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_at_most_three_samples_are_kept_and_each_is_short_and_printable
+KILLED   depth bids and asks swapped
+         FAILED tests/unit/binance_market/test_parse_stream.py::test_a_diff_depth_frame_keeps_the_ids_the_times_and_the_zero_quantities
+KILLED   depth U and pu swapped
+         FAILED tests/unit/binance_market/test_parse_stream.py::test_a_diff_depth_frame_keeps_the_ids_the_times_and_the_zero_quantities
+KILLED   kline closed flag always true
+         FAILED tests/unit/binance_market/test_parse_stream.py::test_a_kline_frame_carries_the_bar_and_the_closed_flag
+KILLED   venue tag required
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_the_venue_tag_may_be_absent_but_a_present_one_must_be_an_integer[usdm_perp_book_ticker-path0]
+KILLED   stream gating removed (any stream decodes by event type)
+         FAILED tests/unit/binance_market/test_parse_stream.py::test_a_stream_the_catalog_never_builds_is_unknown_even_when_the_payload_is_valid
+KILLED   reply id accepts a bool
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_the_request_id_of_a_reply_is_an_integer_or_nothing[{"result":null,"id":true}-None]
+KILLED   malformed sample not shortened
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_text_that_is_not_json_is_malformed[\x00]
+KILLED   number exponent bound removed
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_the_number_reader_refuses_by_itself_what_the_records_would_refuse_anyway
+KILLED   fast number path up to 64 characters
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_the_number_reader_refuses_by_itself_what_the_records_would_refuse_anyway
+KILLED   array on a per-symbol stream accepted as unknown
+         FAILED tests/unit/binance_market/test_parse_stream_rejections.py::test_an_array_on_a_stream_that_sends_objects_is_malformed
+SURVIVORS: []

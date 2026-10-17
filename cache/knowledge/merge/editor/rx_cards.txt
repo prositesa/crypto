@@ -1,0 +1,136 @@
+## ratia-10 B1 risk-lesson | ALREADY PLANNED | ev moderate | pp.29, 33-35, 80-91
+  T: Adding every bar with no stop wiped out up to 97% of capital
+  S: Every Ratia rule added 1,000 USD on each row while its condition held, until the cash ran out, with no stop and no short side. The mean-reversion rules therefore kept buying while price fell, and the worst runs lost 92-97%. This is exactly what M§26 and M§24 forbid. A futures bot can also short or stay flat in a downtrend.
+  U: risk
+## ratia-11 B1 rule | ALREADY PLANNED | ev weak | p.33
+  T: Fixed-percent stops ignore volatility; scale stops by ATR
+  S: Ratia suggests, without testing, a stop 1-5% below entry, a take-profit 2-10% above and a ratcheting trailing stop. A fixed percentage turns normal noise into stop-outs on volatile symbols and is too loose on quiet ones. Our plan sets stop distance in ATR units chosen out of sample, keeps a fixed exchange-side STOP_MARKET, and adds a trailing stop only on top of it (T006).
+  U: execution
+## ratia-21 B1 risk-lesson | ALREADY PLANNED | ev weak | pp.20-21, 34, 48-51
+  T: Single-narrative tokens can collapse on one event
+  S: Two tokens tied to one game (YGG and SLP, Axie Infinity) were Ratia's worst category, about -83% on average; SLP went almost to zero after the 2022 Ronin hack and the macro shocks. Tokens built on one game or protocol can collapse whatever the indicators say. Cluster caps, the downward-only event filter (T008), liquidity gates and delisting notices cover this risk.
+  U: risk
+## BUC-07 B1 risk-lesson | ALREADY PLANNED | ev moderate | printed pp.33-35, Tables 5.10-5.16
+  T: Size from drawdown measured in R, not from a fixed percent
+  S: Buček's 'successful' Turtle runs had maximum drawdowns of 14-37R on 1H and 7-14R on 4H, even without fees. At 2% risk per trade, 37R compounds to about a 53% equity drawdown. Rough rule: risk per trade at most the drawdown limit divided by the 95th-percentile maximum drawdown in R from Monte Carlo; for example, 20R against a 10% limit allows about 0.5% per trade.
+  U: risk
+## BUC-09 B1 rule | ALREADY PLANNED | ev strong | printed p.26
+  T: Size to the stop; inverse contracts need their own formula
+  S: Buček sizes each trade so that hitting the stop loses a fixed fraction of the deposit: size = entry x deposit x risk / |entry - stop|, in quote currency. Our Phase 4 chain already sizes to equal risk at the stop, with leverage setting only the margin. The formula holds for linear USDⓈ-M contracts; COIN-M inverse contracts need the inverse PnL formula and their own test case.
+  U: risk
+## BUC-15 B1 strategy | REJECT | ev strong | printed pp.17-20, Figure 4.1, Table 4.1
+  T: Martingale 'zone recovery' hedge: rejected
+  S: Buček's zone recovery opens an opposite, larger trade each time price crosses a 1% trigger, keeping both sides open until one take-profit nets 0.5% of the deposit. Sizes grow very fast: four legs reach about 11 times the deposit in gross exposure, and a margin call loses everything. It is martingale (M§26), and our engine refuses hedge mode, so it cannot run.
+  U: risk
+## BUC-16 B1 risk-lesson | ALREADY PLANNED | ev strong | printed pp.18-20, Table 4.1
+  T: Martingale arithmetic: 11x exposure to earn 0.5%
+  S: From Buček's own example: after four legs inside a 2% band, gross open notional is 21,850 on a 2,000 deposit, about 10.9 times, all to earn 10 (0.5%). Opening and closing it costs about 21.9 in taker fees at 0.05%, more than the target, and the next leg roughly doubles again. Encode this sequence as a test the Risk Engine must refuse at the first add.
+  U: risk
+## BUC-17 B1 strategy | REJECT | ev strong | printed pp.20-24, Tables 4.2-4.4
+  T: Constant-value DCA grid on spot: rejected
+  S: Buček's grid holds BTC worth a fixed 50,000 USD, selling a slice at each 10% rise and buying at each 10% fall; one up-and-down cycle earns about 0.9% of the position, and a USD reserve funds the buying. It needs spot holdings, which our futures-only scope excludes, and buying more as price falls is averaging down (M§26). Consistent with TRIAGE T021.
+  U: risk
+## BUC-18 B1 risk-lesson | KNOWLEDGE ONLY | ev strong | printed p.23
+  T: Inventory schemes need exact worst-case arithmetic
+  S: Buček sized the grid's reserve at 1.5 times the position for an 85% fall. Reaching -85% takes about 20 ten-percent steps at 4,545 USD each, about 1.8 times the position, so his reserve runs out near -78%. Any scheme that builds inventory must be stress-tested with exact arithmetic through the worst historical decline plus a margin, and that worst decline is itself in-sample.
+  U: risk
+## VSA-K01 B2 risk-lesson | ALREADY PLANNED | ev moderate | pp.63-64, 85, 118, 121, 136-137, 154-156, 163-167
+  T: Structural stops, size from the stop, reward-to-risk floor, bounded partials and adds
+  S: VSA plans place the stop beyond the last point of supply (the most recent ultra-high-volume up bar, for shorts) or of demand (for longs), nudged off round numbers. They refuse trades whose stop exceeds 3 ATR or whose net reward-to-risk to the nearest obstacle is too small. Size always comes from the Phase 4 chain using that stop. The book's 2.5% and 3:1 are its authors' choices, never our defaults.
+  U: risk
+## H2-K01 B2 risk-lesson | ALREADY PLANNED | ev strong | pp.64, 136, 165
+  T: The book's 2.5% and 3% are not our risk numbers
+  S: Holmes never risks more than 2.5% of capital on a position; Friston holds about 40 stocks at 2.5% each; Williams mentions 3%. The first is loss at the stop, the second a capital allocation, and Holmes' example switches account size mid-calculation. None is evidence. Our per-trade risk is a user-owned hard limit (the Phase 4 plan proposes 0.5% for paper), and size always comes from the stop distance.
+  U: risk
+## B4-R42 B4 risk-rule | ALREADY PLANNED | ev strong | pp.6-7, 393-399, 403, 408-409, 455
+  T: Money management mapped onto the Risk Engine
+  S: Size comes from the stop: risk budget divided by the distance to a structural stop, never the reverse. A plan states horizon, side, size, risk, target, entry, order type and stop. Trades need a reward-to-risk floor using measured targets and costs. Short-term units take early profit; trend units trail wide. Adds go only to winners and get smaller each time. Never add collateral to save a losing position; cut losers f
+  U: risk
+## MUR1-07 B4 principle | KNOWLEDGE ONLY | ev weak | pp.2-6, 260-261
+  T: Price leads the known news; news is context, not a trigger
+  S: Murphy argues that known fundamentals are already in the price and that big moves often start before anyone can explain them. He watches how price reacts to news: failing to rise on good news at a sentiment extreme is a warning. For the bot, news and narratives are risk context, such as event windows, and never override a price-based trigger. A validated plan is not dropped just because consensus disagrees.
+  U: knowledge
+## B4P5-53 B4 risk-lesson | ALREADY PLANNED | ev strong | pp.395-397
+  T: Murphy's money-management structure is right; his numbers are not
+  S: Murphy's futures guidelines keep half the capital in reserve, cap margin per market at 10-15% and per correlated group at 20-25%, and cap the loss per market at 5% of equity. The structure matches our Risk Engine. The numbers do not fit leveraged crypto: margin caps mean little when leverage is free to choose, and at a 40% hit rate ten straight 5% losses, about 40% of equity, are quite likely over a hundred trades.
+  U: risk
+## B4P5-59 B4 risk-lesson | REJECT | ev strong | p.399
+  T: Never add size after an equity dip
+  S: Murphy suggests treating the equity curve like a price chart and committing more after a drawdown rather than after a winning streak. Raising size into losses escalates like a martingale and conflicts with our rules: size steps up only at a new equity high and falls as drawdown deepens. The only valid part kept is not to scale up straight after a hot streak, since recent wins may be luck.
+  U: risk
+## M6-74 B4 plan-rule | ADOPT | ev moderate | p.496
+  T: No single-order stop-and-reverse
+  S: Schutzman prefers systems that exit first and enter the opposite trade separately, and stresses that exits matter more than entries. For the bot, no order both closes a position and opens the opposite one. The position is flattened and confirmed, and any opposite entry is evaluated as a new plan with its own Risk Engine check. Parameters stay few and shared across markets.
+  U: execution
+## MUR1-08 B4 risk-lesson | ALREADY PLANNED | ev strong | pp.6-7, 13-14
+  T: Under leverage you can be right on direction and still lose
+  S: Murphy separates forecasting from timing. With margin around 10% of contract value, a 10% adverse move wipes out the stake even if the trend later goes your way, so an entry a little early can turn a correct view into a loss. For the bot, position size follows from the stop distance, never from conviction, and the liquidation price must lie well beyond the exchange-side stop.
+  U: risk
+## W5P2-106 B5 risk-lesson | ALREADY PLANNED | ev moderate | pp.44, 46, 49, 57-58, 65-67, 74-79, 90-99, 109-110, 118, 131-134
+  T: Stops go behind the structure that invalidates the setup
+  S: Every trade in the book places its stop just beyond the extreme that would prove the setup wrong: below the spring or test low, below the low of the breakout bars, above the upthrust or recovery-bar high, or below a climax pair's low. Stops are then raised under each new support. Our version: exchange-side stops beyond that extreme plus a buffer, never exactly on an obvious level, with size taken from the stop distan
+  U: risk
+## W5P3-12 B5 risk-lesson | ALREADY PLANNED | ev weak | pp.71, 148, 166
+  T: When in doubt, tighten the stop rather than exit on noise
+  S: Weis advises holding through a mild contrary bar that does not outweigh the evidence; he calls the risk accepted 'finding out expense'. When uncertain, he moves the stop to lower risk instead of exiting, and he filters data heavily so noisy bars do not shake him out. For our plans, tightening rules for ambiguous states are written in advance and executed mechanically, and stops move only in the safe direction.
+  U: risk
+## W6-X01 B6 risk-lesson | ALREADY PLANNED | ev moderate | pp.25, 30, 46, 78-79, 107, 112, 118
+  T: Stops under the last reaction low, clear of round-number clusters
+  S: Williams puts the first stop under the last reaction low, where price dipped and then continued, and warns that professionals hunt stops placed at even numbers, especially in thin trading. This is BATCH-2's structural stop with an ATR buffer. One correction: stop orders cluster just beyond round numbers, so a small nudge can land inside the cluster; the offset must clear the measured cluster or not be used.
+  U: risk
+## W6-X05 B6 risk-lesson | ALREADY PLANNED | ev moderate | pp.21, 40, 105, 109, 113, 152
+  T: Adds only as plan steps; scale out at supply; never average down
+  S: Williams defines money management as adding to a winning position and fading out at old resistance or on weakness, and stresses small, fast losses. Our version is BATCH-2's bounded adds: only to winners at 1R or more, only after the parent rule passes Lab and paper, on a new confirmed strength sign, with the combined stop risk inside the original budget and Risk Engine approval. Never add to a loser.
+  U: risk
+## WYK-X01 B7 rule | ALREADY PLANNED | ev strong | p.95-96, 139-140, 170-171, 212-213, 216-220, 226
+  T: Stops where the scenario fails; protective orders sent on fill
+  S: Each Wyckoff plan puts its stop where being hit would prove the idea wrong: below the spring low; below both the trigger bar and the broken Creek for a break test; below the minor structure's low for in-range entries. An ATR buffer and the spread are added. Entry, stop and target are fixed before entry, and the exchange-side stop and target go out as soon as the entry fills, so a dropped home link never leaves a posi
+  U: execution
+## WYK-G04 B7 rule | ALREADY PLANNED | ev strong | p.18-19, 26, 212-214
+  T: Position handling for Wyckoff plans
+  S: Size equals the risk budget divided by the stop distance, so leverage never changes the risk per trade. The budget is the user's own maximum risk per trade (the Phase 4 paper proposal is 0.5%), capped by the book's 1% ceiling (p.214), times the Risk Engine's downward-only factors. Net reward-to-risk after fees, slippage and expected funding must be at least 1.5. No averaging down; one side per symbol; entry, stop and
+  U: risk
+## B8P02-37 B8 risk-lesson | ADOPT | ev moderate | pp.128-130, 800
+  T: Lock the holding horizon at entry
+  S: In the bump-and-run sample a novice turned a losing short-term trade into a 'long-term holding' to avoid the stop and lost 35%; the author repeats that deciding the horizon before entry matters more than the entry. For the bot, a plan's horizon, time stop and invalidation are fixed at entry; any later amendment on an open position may only tighten them.
+  U: risk
+## B8-P01-012 B8 risk-lesson | REJECT | ev strong | pp.7-8
+  T: Adding to a falling position is rejected
+  S: In a long-term example the author kept buying as the stock fell and left a standing buy order lower. That is averaging down, forbidden by M§26. It becomes a negative test: the Risk Engine refuses any add while a position is under water. The rest of the item, preferring setups that reach their target quickly, survives as a time-exit trial.
+  U: risk
+## B8-P01-023 B8 risk-lesson | REJECT | ev strong | pp.25-26
+  T: Doubling before confirmation is rejected
+  S: In a broadening-bottom sample trade the trader doubles her short at 12.75, before any confirmation, under a single stop, and the author says it was too early. Adding risk on an unconfirmed signal is a negative test case for the Risk Engine; the breakeven-stop and round-number-target ideas from the same trade are covered elsewhere.
+  U: risk
+## B8-P07-037 B8 risk-lesson | REJECT | ev strong | pp.547-549
+  T: Doubling at a retest of the low is rejected
+  S: In the pipe sample trade the trader doubled his position at a retest of the pipe low while under water, and the trade later worked. It is still averaging down (M§26). Only the idea of keeping stops away from round numbers survives, as part of the already planned round-number grid (T031, B4-R10).
+  U: risk
+## B8-P07-108 B8 risk-lesson | ALREADY PLANNED | ev moderate | pp.518, 569, 585, 600
+  T: Large give-backs after a move ends
+  S: After the ultimate high, bullish patterns gave back 26-37% on average, and after the ultimate low bearish patterns rebounded 35-63%. Buy-and-hold gives back most of the gain, so every open position needs a trailing stop or profit lock and a time limit.
+  U: risk
+## B8P10-64 B8 risk-lesson | ALREADY PLANNED | ev moderate | pp.853, 876
+  T: No new entry whose hold spans a scheduled event
+  S: The author keeps a trading journal and avoids trades within three weeks of an earnings date. For us, journaling every plan is M§47, and avoiding holds across FOMC, CPI or quarterly delivery windows is the downward-only event multiplier T008.
+  U: risk
+## B8-P07-107 B8 psychology | ALREADY PLANNED | ev moderate | pp.593, 289, 800
+  T: Do not hope after a failed breakout
+  S: When a breakout fails and price closes back inside the pattern, the author takes the retest as a second chance to exit and says hoped-for recoveries do not come. Exits are code conditions: after a close back inside, the plan exits on the retest or on a close beyond the opposite side, and the stop is never widened.
+  U: risk
+## B8-P11-41 B8 psychology | ALREADY PLANNED | ev moderate | pp.918-920
+  T: Pre-committed target orders beat greed
+  S: A sample trader held past her flag target out of greed and kept 13% instead of 31%. Resting target and stop orders placed by the fast layer, not AI hope, handle this; exit changes on open positions may only tighten.
+  U: execution
+## B8-P11-59 B8 psychology | ALREADY PLANNED | ev moderate | pp.945-947
+  T: Boredom and counter-trend shorts
+  S: A profitable long-only trader got bored in a bear market, shorted a rising stock after a downgrade without a stop, and lost 44% and 29%. Trade frequency is never a goal, stops are mandatory, and event shorts against a rising trend are not allowed without a validated rule.
+  U: risk
+## B8-P01-008 B8 principle | ALREADY PLANNED | ev moderate | pp.ix-xi
+  T: Paper first, stops always, and sometimes no trade
+  S: The author's preface: paper-trade a method before using money, learn why stops matter, cut losses and let profits run, and accept that the best trade is sometimes none. These match PAPER before promotion, exchange-side stops and NO_TRADE on doubt.
+  U: knowledge
+## W6-X02 B6 method-lesson | ALREADY PLANNED | ev moderate | pp.40-41, 72-73, 106, 108, 112, 114, 175
+  T: Entries at pre-set levels, no chasing, time stops and exits
+  S: Moves between levels often happen in one or two bars and then rest, so entries come from levels set in advance, never from chasing a burst. Stop-style entries are trigger-engine level crossings sent as price-capped IOC orders, and the engine refuses a fill far beyond its trigger. Time stops and exit styles are counted variants of each rule; long and short parameters are fitted separately.
+  U: execution

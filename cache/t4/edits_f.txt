@@ -1,0 +1,59 @@
+    assert raw["case"] == name
+    assert "dev" not in raw["source"]
+    for key in
+-----
+    assert raw["case"] == name
+    assert any(area in raw["source"] for area in ("ws-streams", "live-shapes", "dq-rules"))
+    for key in
+=====
+    older = case.snapshot.__class__(
+        last_update_id=case.snapshot_id - 1,
+        event_ms=case.snapshot.event_ms,
+        tx_ms=case.snapshot.tx_ms,
+        bids=case.snapshot.bids,
+        asks=case.snapshot.asks,
+        requested_limit=case.requested_limit,
+    )
+-----
+    older = dataclasses.replace(case.snapshot, last_update_id=case.snapshot_id - 1)
+=====
+def test_every_case_produces_non_empty_depth_on_both_sides() -> None:
+    parsed: list[Any] = []
+    for name in CASE_NAMES:
+        case = case_of(name)
+        book, _, _ = replay(case, case.deltas, case.snapshot_after)
+        bids, asks = view_levels(book)
+        assert bids
+        assert asks
+        assert bids[0][0] < asks[0][0]
+        parsed.append(parse_levels([["1", "1"]]))
+    assert len(parsed) == len(CASE_NAMES)
+-----
+def test_every_case_ends_with_depth_on_both_sides_and_an_uncrossed_touch() -> None:
+    for name in CASE_NAMES:
+        case = case_of(name)
+        book, _, _ = replay(case, case.deltas, case.snapshot_after)
+        bids, asks = view_levels(book)
+        assert bids
+        assert asks
+        assert bids[0][0] < asks[0][0]
+=====
+import functools
+import json
+-----
+import dataclasses
+import functools
+import json
+=====
+from typing import Any, Final
+-----
+from typing import Final
+=====
+    load_case,
+    make_delta,
+    parse_levels,
+    state_of,
+-----
+    load_case,
+    make_delta,
+    state_of,

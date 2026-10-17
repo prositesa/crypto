@@ -1,0 +1,52 @@
+{
+ "label": "MV-MV0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/domain/test_contract_segments.py::test_each_segment_carries_exactly_its_size_fields[make_record-changes0-a USD-M contract has no contract value]"
+ ],
+ "started_utc": "2026-10-16T01:25:21.837950+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 70180,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.9,
+   "tail": "{\"files\": 702, \"directories\": 94, \"skipped\": 0}",
+   "files": 702,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 47
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/domain/test_contract_segments.py::test_each_segment_carries_exactly_its_size_fields[make_record-changes0-a USD-M contract has no contract value]",
+      "kind": "failed",
+      "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValidationError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

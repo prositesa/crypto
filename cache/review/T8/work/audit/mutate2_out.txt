@@ -1,0 +1,48 @@
+S01 book stamp before request                    SURVIVED    8.9s  97%] | ..............................................                           [100%] | 1630 passed in 7.93s
+S02 mark stamp before request                    SURVIVED    9.7s  97%] | ..............................................                           [100%] | 1630 passed in 8.66s
+S03 schedule stamp before request                SURVIVED    9.1s  97%] | ..............................................                           [100%] | 1630 passed in 7.97s
+S04 klines stamp before request                  SURVIVED    9.1s  97%] | ..............................................                           [100%] | 1630 passed in 8.02s
+S05 rule throttle not mapped                     SURVIVED    8.5s  97%] | ..............................................                           [100%] | 1630 passed in 7.55s
+S06 rule ban not mapped                          KILLED      2.7s 
+S07 estimator usable check dropped               KILLED      2.8s 
+S08 clock retry 1s -> 0                          SURVIVED    9.1s  97%] | ..............................................                           [100%] | 1630 passed in 8.07s
+S09 deadline not TIMEOUT                         KILLED      3.0s 
+S10 too-large not UNREADABLE                     KILLED      3.2s 
+S11 encoding fault not UNREADABLE                KILLED      3.1s 
+S12 malformed not UNREADABLE                     KILLED      3.0s 
+S13 wait for retry_after fallback dropped        SURVIVED    9.6s  97%] | ..............................................                           [100%] | 1630 passed in 8.56s
+S14 REJECTED class mapping dropped               KILLED      2.8s 
+S15 RETRYABLE mapping dropped                    SURVIVED    8.5s  97%] | ..............................................                           [100%] | 1630 passed in 7.55s
+S16 waiting faults lose BUDGET_REFUSED           KILLED      2.8s 
+S17 waiting faults lose THROTTLED                KILLED      2.8s 
+S18 symbol_given forced True in wait             KILLED      7.6s 
+S19 diagnostics faults mutable                   KILLED      3.1s 
+S20 message not shortened                        SURVIVED    8.6s  97%] | ..............................................                           [100%] | 1630 passed in 7.65s
+S21 fetch_server_time unparsed                   KILLED      2.4s 
+S22 klines page interval from request not normalised SURVIVED    8.1s  97%] | ..............................................                           [100%] | 1630 passed in 7.18s
+S23 klines end_ms stored None                    KILLED      2.7s 
+S24 klines requested_limit constant              KILLED      2.5s 
+S25 book batch venue swapped                     KILLED      2.7s 
+S26 mark batch venue swapped                     SURVIVED    8.9s  97%] | ..............................................                           [100%] | 1630 passed in 7.89s
+S27 listing venue swapped                        KILLED      2.7s 
+S28 schedule update_ms dropped                   KILLED      6.3s 
+S29 settle price ignored                         KILLED      6.1s 
+S30 mark source REST->STREAM-ish                 NO-OP mutant (identical text)
+S31 book rejected_rows zero                      KILLED      2.7s 
+S32 mark rejected_rows zero                      SURVIVED    8.6s  97%] | ..............................................                           [100%] | 1630 passed in 7.57s
+S33 sample limit unbounded                       KILLED      6.6s 
+S34 schedule rejection of group not noted        KILLED      7.1s 
+S35 percent price filter unread                  KILLED      2.5s 
+S36 min_notional unread                          KILLED      6.2s 
+S37 depth dapi symbol not compared (None body symbol) KILLED      2.9s 
+S38 tick_size from wrong filter key              KILLED      6.1s 
+S39 step_size from minQty                        KILLED      6.1s 
+S40 onboard from delivery                        KILLED      6.1s 
+S41 klines taker quote swapped                   NOT APPLIED (matches=0)
+S42 klines quote volume wrong slot               KILLED      6.5s 
+S43 klines trades wrong slot                     SURVIVED    8.6s  97%] | ..............................................                           [100%] | 1630 passed in 7.69s
+S44 book qty swapped                             KILLED      6.5s 
+S45 mark/index swapped                           KILLED      6.4s 
+S46 depth E/T swapped                            KILLED      6.3s 
+S47 depth bids/asks swapped                      KILLED      2.4s 
+restored all; survivors: ['S01 book stamp before request', 'S02 mark stamp before request', 'S03 schedule stamp before request', 'S04 klines stamp before request', 'S05 rule throttle not mapped', 'S08 clock retry 1s -> 0', 'S13 wait for retry_after fallback dropped', 'S15 RETRYABLE mapping dropped', 'S20 message not shortened', 'S22 klines page interval from request not normalised', 'S26 mark batch venue swapped', 'S30 mark source REST->STREAM-ish', 'S32 mark rejected_rows zero', 'S41 klines taker quote swapped', 'S43 klines trades wrong slot']

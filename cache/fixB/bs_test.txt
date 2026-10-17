@@ -1,0 +1,50 @@
+def test_the_alignment_tries_five_snapshots_and_not_fewer() -> None:
+    """Review B-09 (T12-43): four stale snapshots do not fail the build, the fifth does."""
+    assert MAX_SNAPSHOT_ATTEMPTS == 5
+    world = make_sync_world()
+    world.sync.link_live(PUBLIC, 1)
+    world.feed(BTC, 200, 210, 190)
+    for attempt in range(1, 5):
+        (request,) = world.poll()
+        assert request.attempt == attempt
+        world.sync.snapshot_arrived(request, ok(snapshot(100)))
+        assert state_of(world) is BookState.STALE_SNAPSHOT
+        assert world.sync.counters.desyncs == {}
+    (fifth,) = world.poll()
+    assert fifth.attempt == 5
+    world.sync.snapshot_arrived(fifth, ok(snapshot(100)))
+    assert state_of(world) is BookState.DESYNC
+    assert world.sync.counters.desyncs == {"ALIGN_FAILED": 1}
+
+
+def test_twenty_events_in_a_row_ignored_make_a_synced_book_stuck_and_nineteen_do_not() -> None:
+    """Review B-09 (T12-47): the plan number, typed in; the test above builds it from the constant."""
+    assert MAX_CONSECUTIVE_IGNORED == 20
+    world = synced()
+    for _ in range(19):
+        world.feed(BTC, 50, 60, 40)
+    assert state_of(world) is BookState.SYNCED
+    assert world.sync.counters.desyncs == {}
+    world.feed(BTC, 50, 60, 40)
+    assert state_of(world) is BookState.DESYNC
+    assert world.sync.counters.desyncs == {"STUCK": 1}
+
+
+def test_an_unanswered_request_is_given_up_after_two_alignment_deadlines_and_not_before() -> None:
+    """Review B-09 (T12-50): twice 30 s are 60 s, not twenty deadlines."""
+    assert ABANDON_FACTOR == 2
+    world = single_world()
+    assert world.settings.book_align_deadline_s == 30
+    world.sync.link_live(PUBLIC, 1)
+    world.feed(BTC, 90, 105, 80)
+    (request,) = world.poll()
+    world.advance(60)
+    assert world.poll() == ()
+    assert world.sync.is_wanted(request)  # exactly 60 s: still waiting
+    assert world.sync.counters.snapshots_abandoned == 0
+    world.advance(0.001)
+    world.poll()
+    assert world.sync.counters.snapshots_abandoned == 1
+    assert not world.sync.is_wanted(request)
+
+

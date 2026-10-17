@@ -1,0 +1,2068 @@
+  /futures/data/basis:
+    get:
+      summary: Basis
+      description: Query basis
+      operationId: basis
+      x-ip-weight: 1
+      parameters:
+        - name: pair
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Pair.
+        - name: contractType
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - PERPETUAL
+              - CURRENT_QUARTER
+              - NEXT_QUARTER
+          description: Contract type.
+        - name: period
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - 5m
+              - 15m
+              - 30m
+              - 1h
+              - 2h
+              - 4h
+              - 6h
+              - 12h
+              - 1d
+          description: Period interval.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 30
+            maximum: 500
+          description: Maximum number of records to return.
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      x-parameters-notes: |-
+        - If startTime and endTime are not sent, the most recent data is returned.
+        - Only the data of the latest 30 days is available.
+      responses:
+        "200":
+          description: Basis
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    indexPrice:
+                      type: string
+                      description: index price
+                    contractType:
+                      type: string
+                      description: Contract type.
+                    basisRate:
+                      type: string
+                      description: Basis rate.
+                    futuresPrice:
+                      type: string
+                      description: Futures price.
+                    annualizedBasisRate:
+                      type: string
+                      description: Annualized basis rate.
+                    basis:
+                      type: string
+                      description: Basis value.
+                    pair:
+                      type: string
+                      description: Pair
+                    timestamp:
+                      type: integer
+                      format: int64
+                      description: Start time of the period, in milliseconds.
+  /dapi/v1/time:
+    get:
+      summary: Check Server time
+      description: Test connectivity to the Rest API and get the current server time.
+      operationId: checkServerTime
+      x-ip-weight: 1
+      parameters: []
+      responses:
+        "200":
+          description: Check Server time
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  serverTime:
+                    type: integer
+                    format: int64
+                    description: Ignore please. If you want to check current server time, please check via "GET /dapi/v1/time"
+  /dapi/v1/aggTrades:
+    get:
+      summary: Compressed/Aggregate Trades List
+      description: |-
+        Get compressed, aggregate trades. Market trades that fill in 100ms with
+        the same price and the same taking side will have the quantity
+        aggregated.
+      operationId: compressedAggregateTradesList
+      x-ip-weight: 20
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Symbol
+        - name: fromId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: ID to get aggregate trades from INCLUSIVE.
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: Timestamp in ms to get aggregate trades from INCLUSIVE.
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: Timestamp in ms to get aggregate trades until INCLUSIVE.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 500
+            maximum: 1000
+          description: Maximum number of records to return.
+      x-parameters-notes: >-
+        - only trade histories within the past 48 hours (counted from now) can be queried
+
+        - If both `startTime` and `endTime` are sent, time between `startTime` and `endTime` must be less than 1 hour.
+
+        - If `fromId`, `startTime`, and `endTime` are not sent, the most recent aggregate trades will be returned.
+
+        - Only market trades will be aggregated and returned, which means the insurance fund trades and ADL trades won't
+        be aggregated.
+
+        - Sending both `startTime`/`endTime` and `fromId` might cause response timeout, please send either `fromId` or
+        `startTime`/`endTime`
+      responses:
+        "200":
+          description: Compressed/Aggregate Trades List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    a:
+                      type: integer
+                      format: int64
+                      description: Aggregate tradeId
+                    p:
+                      type: string
+                      description: Price
+                    q:
+                      type: string
+                      description: Quantity
+                    f:
+                      type: integer
+                      format: int64
+                      description: First tradeId
+                    l:
+                      type: integer
+                      format: int64
+                      description: Last tradeId
+                    T:
+                      type: integer
+                      format: int64
+                      description: Timestamp
+                    m:
+                      type: boolean
+                      description: Was the buyer the maker?
+  /dapi/v1/continuousKlines:
+    get:
+      summary: Continuous Contract Kline/Candlestick Data
+      description: Kline/candlestick bars for a specific contract type. Klines are uniquely identified by their open time.
+      operationId: continuousContractKlineCandlestickData
+      x-weight: |-
+        based on parameter `LIMIT`
+
+        | LIMIT | weight |
+        | --- | --- |
+        | [1,100) | 1 |
+        | [100, 500) | 2 |
+        | [500, 1000] | 5 |
+        | > 1000 | 10 |
+      parameters:
+        - name: pair
+          in: query
+          required: true
+          schema:
+            type: string
+          description: After CM migration, accepts both CM and UM pair values.
+        - name: contractType
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - PERPETUAL
+              - CURRENT_QUARTER
+              - NEXT_QUARTER
+        - name: interval
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - 1m
+              - 3m
+              - 5m
+              - 15m
+              - 30m
+              - 1h
+              - 2h
+              - 4h
+              - 6h
+              - 8h
+              - 12h
+              - 1d
+              - 3d
+              - 1w
+              - 1M
+          description: Interval
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: Start time
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: End time
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 500
+            maximum: 1500
+          description: Maximum number of records to return.
+      x-parameters-notes: |-
+        - The difference between `startTime` and `endTime` can only be up to 200 days
+        - Between `startTime` and `endTime`, the most recent `limit` data from `endTime` will be returned:
+          - If `startTime` and `endTime` are not sent, current timestamp will be set as `endTime`, and the most recent data will be returned.
+          - If `startTime` is sent only, the timestamp of 200 days after `startTime` will be set as `endTime`(up to the current time)
+          - If `endTime` is sent only, the timestamp of 200 days before `endTime` will be set as `startTime`
+      responses:
+        "200":
+          description: Continuous Contract Kline/Candlestick Data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: array
+                  minItems: 12
+                  maxItems: 12
+                  items:
+                    oneOf:
+                      - type: integer
+                        format: int64
+                        description: Open time
+                      - type: string
+                        description: Open
+                      - type: string
+                        description: High
+                      - type: string
+                        description: Low
+                      - type: string
+                        description: Close
+                      - type: string
+                        description: Volume
+                      - type: integer
+                        format: int64
+                        description: Close time
+                      - type: string
+                        description: Base asset volume
+                      - type: integer
+                        description: Number of trades
+                      - type: string
+                        description: Taker buy volume
+                      - type: string
+                        description: Taker buy base asset volume
+                      - type: string
+                        description: Ignore
+  /dapi/v1/exchangeInfo:
+    get:
+      summary: Exchange Information
+      description: Current exchange trading rules and symbol information
+      operationId: exchangeInformation
+      x-ip-weight: 1
+      parameters: []
+      responses:
+        "200":
+          description: Exchange Information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  exchangeFilters:
+                    type: array
+                    items:
+                      type: string
+                    description: Exchange filters.
+                  rateLimits:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        interval:
+                          type: string
+                          description: Rate limit interval.
+                        intervalNum:
+                          type: integer
+                          format: int64
+                          description: Rate limit interval multiplier.
+                        limit:
+                          type: integer
+                          format: int64
+                          description: Maximum allowed orders for this rule.
+                        rateLimitType:
+                          type: string
+                          description: Rate limit type.
+                    description: Rate limit definitions.
+                  serverTime:
+                    type: integer
+                    format: int64
+                    description: Ignore please. If you want to check current server time, please check via "GET /dapi/v1/time"
+                  symbols:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        filters:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              filterType:
+                                type: string
+                                description: Filter type.
+                              maxPrice:
+                                type: string
+                                description: Maximum price.
+                              minPrice:
+                                type: string
+                                description: Minimum price.
+                              tickSize:
+                                type: string
+                                description: Tick size.
+                              maxQty:
+                                type: string
+                                description: maximum quantity of base asset
+                              minQty:
+                                type: string
+                                description: Minimum quantity.
+                              stepSize:
+                                type: string
+                                description: Step size.
+                              limit:
+                                type: integer
+                                format: int64
+                                description: Maximum allowed orders for this rule.
+                              multiplierUp:
+                                type: string
+                                description: Upper multiplier bound.
+                              multiplierDown:
+                                type: string
+                                description: Lower multiplier bound.
+                              multiplierDecimal:
+                                type: string
+                                description: Multiplier decimal precision.
+                          description: Trading filters and constraints.
+                        orderTypes:
+                          type: array
+                          items:
+                            type: string
+                          description: Supported order types.
+                        timeInForce:
+                          type: array
+                          items:
+                            type: string
+                          description: Time in force
+                        liquidationFee:
+                          type: string
+                          description: liquidation fee rate
+                        marketTakeBound:
+                          type: string
+                          description: the max price difference rate( from mark price) a market order can make
+                        symbol:
+                          type: string
+                          description: Trading symbol
+                        pair:
+                          type: string
+                          description: Pair
+                        contractType:
+                          type: string
+                          description: Contract type.
+                        deliveryDate:
+                          type: integer
+                          format: int64
+                          description: Delivery timestamp.
+                        onboardDate:
+                          type: integer
+                          format: int64
+                          description: Onboard timestamp.
+                        contractStatus:
+                          type: string
+                          description: Contract status.
+                        contractSize:
+                          type: integer
+                          format: int64
+                          description: Contract size.
+                        quoteAsset:
+                          type: string
+                          description: Quote asset symbol.
+                        baseAsset:
+                          type: string
+                          description: Base asset symbol.
+                        marginAsset:
+                          type: string
+                          description: Margin asset.
+                        pricePrecision:
+                          type: integer
+                          format: int64
+                          description: please do not use it as tickSize
+                        quantityPrecision:
+                          type: integer
+                          format: int64
+                          description: please do not use it as stepSize
+                        baseAssetPrecision:
+                          type: integer
+                          format: int64
+                          description: Base asset precision.
+                        quotePrecision:
+                          type: integer
+                          format: int64
+                          description: Quote asset precision.
+                        equalQtyPrecision:
+                          type: integer
+                          format: int64
+                          description: ignore
+                        triggerProtect:
+                          type: string
+                          description: threshold for algo order with "priceProtect"
+                        maintMarginPercent:
+                          type: string
+                          description: ignore
+                        requiredMarginPercent:
+                          type: string
+                          description: ignore
+                        underlyingType:
+                          type: string
+                          description: Underlying asset type.
+                        underlyingSubType:
+                          type: array
+                          items:
+                            type: string
+                          description: Underlying asset sub-type.
+                    description: Supported trading symbols.
+                  timezone:
+                    type: string
+                    description: Timezone of market data.
+  /dapi/v1/fundingRate:
+    get:
+      summary: Get Funding Rate History of Perpetual Futures
+      description: Get Funding Rate History of Perpetual Futures
+      operationId: getFundingRateHistoryOfPerpetualFutures
+      x-ip-weight: 1
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Symbol
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: Timestamp in ms to get funding rate from INCLUSIVE.
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: Timestamp in ms to get funding rate until INCLUSIVE.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 100
+            maximum: 1000
+          description: Maximum number of records to return.
+      x-parameters-notes: "- empty array will be returned for delivery symbols."
+      responses:
+        "200":
+          description: Get Funding Rate History of Perpetual Futures
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    symbol:
+                      type: string
+                      description: Trading symbol
+                    fundingTime:
+                      type: integer
+                      format: int64
+                      description: Funding time.
+                    fundingRate:
+                      type: string
+                      description: Funding rate.
+  /dapi/v1/fundingInfo:
+    get:
+      summary: Get Funding Rate Info
+      description: Query funding rate info for symbols that had FundingRateCap/FundingRateFloor/fundingIntervalHours adjustment
+      operationId: getFundingRateInfo
+      parameters: []
+      responses:
+        "200":
+          description: Get Funding Rate Info
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    symbol:
+                      type: string
+                      description: Trading symbol
+                    adjustedFundingRateCap:
+                      type: string
+                      description: Adjusted funding rate cap.
+                    adjustedFundingRateFloor:
+                      type: string
+                      description: Adjusted funding rate floor.
+                    fundingIntervalHours:
+                      type: integer
+                      format: int64
+                      description: Funding interval in hours.
+                    disclaimer:
+                      type: boolean
+                      description: Disclaimer text.
+  /dapi/v1/premiumIndex:
+    get:
+      summary: Index Price and Mark Price
+      description: Query index price and mark price
+      operationId: indexPriceAndMarkPrice
+      x-ip-weight: 10
+      parameters:
+        - name: symbol
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: pair
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Index Price and Mark Price
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    symbol:
+                      type: string
+                      description: Trading symbol
+                    pair:
+                      type: string
+                      description: Pair
+                    markPrice:
+                      type: string
+                      description: mark price
+                    indexPrice:
+                      type: string
+                      description: index price
+                    estimatedSettlePrice:
+                      type: string
+                      description: Estimated Settle Price, only useful in the last hour before the settlement starts.
+                    lastFundingRate:
+                      type: string
+                      description: >-
+                        the lasted funding rate, for perpetual contract symbols only. For delivery symbols, "" will be
+                        shown.
+                    interestRate:
+                      type: string
+                      description: >-
+                        the base asset interest rate, for perpetual contract symbols only. For delivery symbols, "" will
+                        be shown.
+                    nextFundingTime:
+                      type: integer
+                      format: int64
+                      description: For perpetual contract symbols only. For delivery symbols, 0 will be shown
+                    time:
+                      type: integer
+                      format: int64
+                      description: Time
+  /dapi/v1/indexPriceKlines:
+    get:
+      summary: Index Price Kline/Candlestick Data
+      description: Kline/candlestick bars for the index price of a pair. Klines are uniquely identified by their open time.
+      operationId: indexPriceKlineCandlestickData
+      x-weight: |-
+        Based on parameter `LIMIT`
+
+        | LIMIT | weight |
+        | --- | --- |
+        | [1,100) | 1 |
+        | [100, 500) | 2 |
+        | [500, 1000] | 5 |
+        | > 1000 | 10 |
+      parameters:
+        - name: pair
+          in: query
+          required: true
+          schema:
+            type: string
+          description: After CM migration, accepts both CM and UM pair values.
+        - name: interval
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - 1m
+              - 3m
+              - 5m
+              - 15m
+              - 30m
+              - 1h
+              - 2h
+              - 4h
+              - 6h
+              - 8h
+              - 12h
+              - 1d
+              - 3d
+              - 1w
+              - 1M
+          description: Interval
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: Start time
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: End time
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 500
+            maximum: 1500
+          description: Maximum number of records to return.
+      x-parameters-notes: |-
+        - The difference between `startTime` and `endTime` can only be up to 200 days
+        - Between `startTime` and `endTime`, the most recent `limit` data from `endTime` will be returned:
+          - If `startTime` and `endTime` are not sent, current timestamp will be set as `endTime`, and the most recent data will be returned.
+          - If `startTime` is sent only, the timestamp of 200 days after `startTime` will be set as `endTime`(up to the current time)
+          - If `endTime` is sent only, the timestamp of 200 days before `endTime` will be set as `startTime`
+      responses:
+        "200":
+          description: Index Price Kline/Candlestick Data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: array
+                  minItems: 12
+                  maxItems: 12
+                  items:
+                    oneOf:
+                      - type: integer
+                        format: int64
+                        description: Open time
+                      - type: string
+                        description: Open
+                      - type: string
+                        description: High
+                      - type: string
+                        description: Low
+                      - type: string
+                        description: Close
+                      - type: string
+                        description: Ignore
+                      - type: integer
+                        format: int64
+                        description: Close time
+                      - type: string
+                        description: Ignore
+                      - type: integer
+                        description: Number of bisic data
+                      - type: string
+                        description: Ignore
+                      - type: string
+                        description: Ignore
+                      - type: string
+                        description: Ignore
+  /dapi/v1/klines:
+    get:
+      summary: Kline/Candlestick Data
+      description: Kline/candlestick bars for a symbol. Klines are uniquely identified by their open time.
+      operationId: klineCandlestickData
+      x-weight: |-
+        Based on parameter `LIMIT`
+
+        | LIMIT | weight |
+        | --- | --- |
+        | [1,100) | 1 |
+        | [100, 500) | 2 |
+        | [500, 1000] | 5 |
+        | > 1000 | 10 |
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+          description: After CM migration, accepts both CM and UM symbols.
+        - name: interval
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - 1m
+              - 3m
+              - 5m
+              - 15m
+              - 30m
+              - 1h
+              - 2h
+              - 4h
+              - 6h
+              - 8h
+              - 12h
+              - 1d
+              - 3d
+              - 1w
+              - 1M
+          description: Interval
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: Start time
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: End time
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 500
+            maximum: 1500
+          description: Maximum number of records to return.
+      x-parameters-notes: |-
+        - The difference between `startTime` and `endTime` can only be up to 200 days
+        - Between `startTime` and `endTime`, the most recent `limit` data from `endTime` will be returned:
+          - If `startTime` and `endTime` are not sent, current timestamp will be set as `endTime`, and the most recent data will be returned.
+          - If `startTime` is sent only, the timestamp of 200 days after `startTime` will be set as `endTime`(up to the current time)
+          - If `endTime` is sent only, the timestamp of 200 days before `endTime` will be set as `startTime`
+      responses:
+        "200":
+          description: Kline/Candlestick Data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: array
+                  minItems: 12
+                  maxItems: 12
+                  items:
+                    oneOf:
+                      - type: integer
+                        format: int64
+                        description: Open time
+                      - type: string
+                        description: Open
+                      - type: string
+                        description: High
+                      - type: string
+                        description: Low
+                      - type: string
+                        description: Close
+                      - type: string
+                        description: Volume
+                      - type: integer
+                        format: int64
+                        description: Close time
+                      - type: string
+                        description: Base asset volume
+                      - type: integer
+                        description: Number of trades
+                      - type: string
+                        description: Taker buy volume
+                      - type: string
+                        description: Taker buy base asset volume
+                      - type: string
+                        description: Ignore
+  /futures/data/globalLongShortAccountRatio:
+    get:
+      summary: Long/Short Ratio
+      description: Query symbol Long/Short Ratio
+      operationId: longShortRatio
+      x-ip-weight: 1
+      parameters:
+        - name: pair
+          in: query
+          required: true
+          schema:
+            type: string
+          description: BTCUSD
+        - name: period
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - 5m
+              - 15m
+              - 30m
+              - 1h
+              - 2h
+              - 4h
+              - 6h
+              - 12h
+              - 1d
+        - name: contractType
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - PERPETUAL
+              - CURRENT_QUARTER
+              - NEXT_QUARTER
+          description: Contract type filter. If omitted, returns aggregated data across all contract types.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 30
+            maximum: 500
+          description: Maximum number of records to return.
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      x-parameters-notes: |-
+        - If startTime and endTime are not sent, the most recent data is returned.
+        - Only the data of the latest 30 days is available.
+      responses:
+        "200":
+          description: Long/Short Ratio
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    pair:
+                      type: string
+                      description: Pair
+                    longShortRatio:
+                      type: string
+                      description: Long/short ratio.
+                    longAccount:
+                      type: string
+                      description: 64.42%
+                    shortAccount:
+                      type: string
+                      description: 35.58%
+                    timestamp:
+                      type: integer
+                      format: int64
+                      description: End time of the period, in milliseconds.
+  /dapi/v1/markPriceKlines:
+    get:
+      summary: Mark Price Kline/Candlestick Data
+      description: Kline/candlestick bars for the mark price of a symbol. Klines are uniquely identified by their open time.
+      operationId: markPriceKlineCandlestickData
+      x-weight: |-
+        Based on parameter `LIMIT`
+
+        | LIMIT | weight |
+        | --- | --- |
+        | [1,100) | 1 |
+        | [100, 500) | 2 |
+        | [500, 1000] | 5 |
+        | > 1000 | 10 |
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+          description: After CM migration, accepts both CM and UM symbols.
+        - name: interval
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - 1m
+              - 3m
+              - 5m
+              - 15m
+              - 30m
+              - 1h
+              - 2h
+              - 4h
+              - 6h
+              - 8h
+              - 12h
+              - 1d
+              - 3d
+              - 1w
+              - 1M
+          description: Interval
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: Start time
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: End time
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 500
+            maximum: 1500
+          description: Maximum number of records to return.
+      x-parameters-notes: |-
+        - The difference between `startTime` and `endTime` can only be up to 200 days
+        - Between `startTime` and `endTime`, the most recent `limit` data from `endTime` will be returned:
+          - If `startTime` and `endTime` are not sent, current timestamp will be set as `endTime`, and the most recent data will be returned.
+          - If `startTime` is sent only, the timestamp of 200 days after `startTime` will be set as `endTime`(up to the current time)
+          - If `endTime` is sent only, the timestamp of 200 days before `endTime` will be set as `startTime`
+      responses:
+        "200":
+          description: Mark Price Kline/Candlestick Data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: array
+                  minItems: 12
+                  maxItems: 12
+                  items:
+                    oneOf:
+                      - type: integer
+                        format: int64
+                        description: Open time
+                      - type: string
+                        description: Open
+                      - type: string
+                        description: High
+                      - type: string
+                        description: Low
+                      - type: string
+                        description: Close
+                      - type: string
+                        description: Ignore
+                      - type: integer
+                        format: int64
+                        description: Close time
+                      - type: string
+                        description: Ignore
+                      - type: integer
+                        description: Number of bisic data
+                      - type: string
+                        description: Ignore
+                      - type: string
+                        description: Ignore
+                      - type: string
+                        description: Ignore
+  /dapi/v1/historicalTrades:
+    get:
+      summary: Old Trades Lookup (MARKET_DATA)
+      description: Get older market historical trades.
+      operationId: oldTradesLookup
+      x-ip-weight: 200
+      x-security-type: MARKET_DATA
+      parameters:
+        - name: X-MBX-APIKEY
+          in: header
+          required: true
+          description: >-
+            An API Key is required to access this endpoint and must be included in the request headers. To create an API
+            Key, refer to:
+            [https://www.binance.com/en/support/faq/detail/360002502072](https://www.binance.com/en/support/faq/detail/360002502072).
+          schema:
+            type: string
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Symbol
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 100
+            maximum: 500
+          description: Maximum number of records to return.
+        - name: fromId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: TradeId to fetch from. Default gets most recent trades.
+      x-parameters-notes: >-
+        - Market trades means trades filled in the order book. Only market trades will be returned, which means the
+        insurance fund trades and ADL trades won't be returned.
+
+        - Only supports data from within the last one month
+      responses:
+        "200":
+          description: Old Trades Lookup
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      format: int64
+                      description: positionId
+                    price:
+                      type: string
+                      description: Latest token price.
+                    qty:
+                      type: string
+                      description: Quantity.
+                    baseQty:
+                      type: string
+                      description: Base asset quantity.
+                    time:
+                      type: integer
+                      format: int64
+                      description: Time
+                    isBuyerMaker:
+                      type: boolean
+                      description: Whether buyer is market maker.
+  /dapi/v1/openInterest:
+    get:
+      summary: Open Interest
+      description: Get present open interest of a specific symbol.
+      operationId: openInterest
+      x-ip-weight: 1
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Symbol
+      responses:
+        "200":
+          description: Open Interest
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  symbol:
+                    type: string
+                    description: Trading symbol
+                  pair:
+                    type: string
+                    description: Pair
+                  openInterest:
+                    type: string
+                    description: Open interest.
+                  contractType:
+                    type: string
+                    description: Contract type.
+                  time:
+                    type: integer
+                    format: int64
+                    description: Time
+  /futures/data/openInterestHist:
+    get:
+      summary: Open Interest Statistics
+      description: Query open interest stats
+      operationId: openInterestStatistics
+      x-ip-weight: 1
+      parameters:
+        - name: pair
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: contractType
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - PERPETUAL
+              - CURRENT_QUARTER
+              - NEXT_QUARTER
+          description: Contract type filter. If omitted, returns aggregated data across all contract types.
+        - name: period
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - 5m
+              - 15m
+              - 30m
+              - 1h
+              - 2h
+              - 4h
+              - 6h
+              - 12h
+              - 1d
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 30
+            maximum: 500
+          description: Maximum number of records to return.
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      x-parameters-notes: |-
+        - If startTime and endTime are not sent, the most recent data is returned.
+        - Only the data of the latest 30 days is available.
+      responses:
+        "200":
+          description: Open Interest Statistics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    pair:
+                      type: string
+                      description: Pair
+                    contractType:
+                      type: string
+                      description: Contract type.
+                    sumOpenInterest:
+                      type: string
+                      description: "unit: cont"
+                    sumOpenInterestValue:
+                      type: string
+                      description: "unit: base asset"
+                    timestamp:
+                      type: integer
+                      format: int64
+                      description: End time of the period, in milliseconds.
+  /dapi/v1/depth:
+    get:
+      summary: Order Book
+      description: Query orderbook on specific symbol
+      operationId: orderBook
+      x-weight: |-
+        Adjusted based on the limit:
+
+        | Limit | Weight |
+        | ------------ | ------------ |
+        | 5, 10, 20, 50 | 2 |
+        | 100 | 5 |
+        | 500 | 10 |
+        | 1000 | 20 |
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Symbol
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 500
+            maximum: 1000
+          description: Valid limits:[5, 10, 20, 50, 100, 500, 1000].
+      responses:
+        "200":
+          description: Order Book
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lastUpdateId:
+                    type: integer
+                    format: int64
+                    description: Last update ID.
+                  symbol:
+                    type: string
+                    description: Trading symbol
+                  pair:
+                    type: string
+                    description: Pair
+                  E:
+                    type: integer
+                    format: int64
+                    description: Message output time
+                  T:
+                    type: integer
+                    format: int64
+                    description: Transaction time
+                  bids:
+                    type: array
+                    items:
+                      type: array
+                      minItems: 2
+                      maxItems: 2
+                      items:
+                        oneOf:
+                          - type: string
+                            description: Price
+                          - type: string
+                            description: Quantity
+                    description: Bid orders. Each entry is [price, quantity].
+                  asks:
+                    type: array
+                    items:
+                      type: array
+                      minItems: 2
+                      maxItems: 2
+                      items:
+                        oneOf:
+                          - type: string
+                            description: Price
+                          - type: string
+                            description: Quantity
+                    description: Ask orders. Each entry is [price, quantity].
+  /dapi/v1/premiumIndexKlines:
+    get:
+      summary: Premium index Kline Data
+      description: Premium index kline bars of a symbol. Klines are uniquely identified by their open time.
+      operationId: premiumIndexKlineData
+      x-weight: |-
+        Based on parameter `LIMIT`
+
+        | LIMIT       | weight |
+        | ----------- | ------ |
+        | [1,100)     | 1      |
+        | [100, 500)  | 2      |
+        | [500, 1000] | 5      |
+        | > 1000      | 10     |
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+          description: After CM migration, accepts both CM and UM symbols.
+        - name: interval
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - 1m
+              - 3m
+              - 5m
+              - 15m
+              - 30m
+              - 1h
+              - 2h
+              - 4h
+              - 6h
+              - 8h
+              - 12h
+              - 1d
+              - 3d
+              - 1w
+              - 1M
+          description: Interval
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: Start time
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: End time
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 500
+            maximum: 1500
+          description: Maximum number of records to return.
+      x-parameters-notes: "- If startTime and endTime are not sent, the most recent klines are returned."
+      responses:
+        "200":
+          description: Premium index Kline Data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: array
+                  minItems: 12
+                  maxItems: 12
+                  items:
+                    oneOf:
+                      - type: integer
+                        format: int64
+                        description: Open time
+                      - type: string
+                        description: Open
+                      - type: string
+                        description: High
+                      - type: string
+                        description: Low
+                      - type: string
+                        description: Close
+                      - type: string
+                        description: Ignore
+                      - type: integer
+                        format: int64
+                        description: Close time
+                      - type: string
+                        description: Ignore
+                      - type: integer
+                        description: Ignore
+                      - type: string
+                        description: Ignore
+                      - type: string
+                        description: Ignore
+                      - type: string
+                        description: Ignore
+  /dapi/v1/constituents:
+    get:
+      summary: Query Index Price Constituents
+      description: Query index price constituents
+      operationId: queryIndexPriceConstituents
+      x-ip-weight: 1
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Symbol
+      responses:
+        "200":
+          description: Index Price Constituents
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  symbol:
+                    type: string
+                    description: Trading symbol
+                  time:
+                    type: integer
+                    format: int64
+                    description: Time
+                  constituents:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        exchange:
+                          type: string
+                          description: Exchange identifier.
+                        symbol:
+                          type: string
+                          description: Trading symbol
+                        price:
+                          type: string
+                          description: Price
+                        weight:
+                          type: string
+                          description: Weight
+                    description: Constituent list.
+  /dapi/v1/trades:
+    get:
+      summary: Recent Trades List
+      description: Get recent market trades
+      operationId: recentTradesList
+      x-ip-weight: 5
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Symbol
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 500
+            maximum: 1000
+          description: Maximum number of records to return.
+      x-parameters-notes: >-
+        - Market trades means trades filled in the order book. Only market trades will be returned, which means the
+        insurance fund trades and ADL trades won't be returned.
+      responses:
+        "200":
+          description: Recent Trades List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      format: int64
+                      description: positionId
+                    price:
+                      type: string
+                      description: Latest token price.
+                    qty:
+                      type: string
+                      description: Quantity.
+                    baseQty:
+                      type: string
+                      description: Base asset quantity.
+                    time:
+                      type: integer
+                      format: int64
+                      description: Time
+                    isBuyerMaker:
+                      type: boolean
+                      description: Whether buyer is market maker.
+  /dapi/v1/ticker/bookTicker:
+    get:
+      summary: Symbol Order Book Ticker
+      description: Best price/qty on the order book for a symbol or symbols.
+      operationId: symbolOrderBookTicker
+      x-weight: "**2** for a single symbol, **5** when the symbol parameter is omitted"
+      parameters:
+        - name: symbol
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Symbol
+        - name: pair
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Symbol
+      x-parameters-notes: |-
+        - Symbol and pair cannot be sent together
+        - If a pair is sent,tickers for all symbols of the pair will be returned
+        - If either a pair or symbol is sent, tickers for all symbols of all pairs will be returned
+      responses:
+        "200":
+          description: Symbol Order Book Ticker
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    lastUpdateId:
+                      type: integer
+                      format: int64
+                      description: Last update ID.
+                    symbol:
+                      type: string
+                      description: Trading symbol
+                    pair:
+                      type: string
+                      description: Pair
+                    bidPrice:
+                      type: string
+                      description: Best bid price.
+                    bidQty:
+                      type: string
+                      description: Best bid quantity.
+                    askPrice:
+                      type: string
+                      description: Best ask price.
+                    askQty:
+                      type: string
+                      description: Best ask quantity.
+                    time:
+                      type: integer
+                      format: int64
+                      description: Time
+  /dapi/v1/ticker/price:
+    get:
+      summary: Symbol Price Ticker
+      description: Latest price for a symbol or symbols.
+      operationId: symbolPriceTicker
+      x-weight: "**1** for a single symbol, **2** when the symbol parameter is omitted"
+      parameters:
+        - name: symbol
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Symbol
+        - name: pair
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Pair
+      x-parameters-notes: |-
+        - Symbol and pair cannot be sent together
+        - If a pair is sent,tickers for all symbols of the pair will be returned
+        - If either a pair or symbol is sent, tickers for all symbols of all pairs will be returned
+      responses:
+        "200":
+          description: Symbol Price Ticker
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    symbol:
+                      type: string
+                      description: Trading symbol
+                    ps:
+                      type: string
+                      description: Pair
+                    price:
+                      type: string
+                      description: Latest token price.
+                    time:
+                      type: integer
+                      format: int64
+                      description: Time
+  /futures/data/takerBuySellVol:
+    get:
+      summary: Taker Buy/Sell Volume
+      description: |-
+        Taker Buy Volume: the total volume of buy orders filled by takers within
+        the period.
+
+        Taker Sell Volume: the total volume of sell orders filled by takers
+        within the period.
+      operationId: takerBuySellVolume
+      x-ip-weight: 1
+      parameters:
+        - name: pair
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: contractType
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - ALL
+              - PERPETUAL
+              - CURRENT_QUARTER
+              - NEXT_QUARTER
+        - name: period
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - 5m
+              - 15m
+              - 30m
+              - 1h
+              - 2h
+              - 4h
+              - 6h
+              - 12h
+              - 1d
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 30
+            maximum: 500
+          description: Maximum number of records to return.
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      x-parameters-notes: |-
+        - If startTime and endTime are not sent, the most recent data is returned.
+        - Only the data of the latest 30 days is available.
+      responses:
+        "200":
+          description: Taker Buy/Sell Volume
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    pair:
+                      type: string
+                      description: Pair
+                    contractType:
+                      type: string
+                      description: Contract type.
+                    takerBuyVol:
+                      type: string
+                      description: "unit: cont"
+                    takerSellVol:
+                      type: string
+                      description: "unit: cont"
+                    takerBuyVolValue:
+                      type: string
+                      description: "unit: base asset"
+                    takerSellVolValue:
+                      type: string
+                      description: "unit: base asset"
+                    timestamp:
+                      type: integer
+                      format: int64
+                      description: Start time of the period, in milliseconds.
+  /dapi/v1/ping:
+    get:
+      summary: Test Connectivity
+      description: Test connectivity to the Rest API.
+      operationId: testConnectivity
+      x-ip-weight: 1
+      parameters: []
+      responses:
+        "200":
+          description: OK
+  /dapi/v1/ticker/24hr:
+    get:
+      summary: 24hr Ticker Price Change Statistics
+      description: 24 hour rolling window price change statistics.
+      operationId: ticker24hrPriceChangeStatistics
+      x-weight: |-
+        **1** for a single symbol, **40** when the symbol parameter is omitted
+        **Careful** when accessing this with no symbol.
+      parameters:
+        - name: symbol
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Symbol
+        - name: pair
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Pair
+      x-parameters-notes: |-
+        - Symbol and pair cannot be sent together
+        - If a pair is sent,tickers for all symbols of the pair will be returned
+        - If either a pair or symbol is sent, tickers for all symbols of all pairs will be returned
+      responses:
+        "200":
+          description: 24hr Ticker Price Change Statistics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    symbol:
+                      type: string
+                      description: Trading symbol
+                    pair:
+                      type: string
+                      description: Pair
+                    priceChange:
+                      type: string
+                      description: Absolute price change in the 24h window.
+                    priceChangePercent:
+                      type: string
+                      description: Percentage price change in the 24h window.
+                    weightedAvgPrice:
+                      type: string
+                      description: Weighted average price in the 24h window.
+                    lastPrice:
+                      type: string
+                      description: Latest traded price.
+                    lastQty:
+                      type: string
+                      description: Quantity of the latest trade.
+                    openPrice:
+                      type: string
+                      description: Opening price of the 24h window.
+                    highPrice:
+                      type: string
+                      description: Highest price in the 24h window.
+                    lowPrice:
+                      type: string
+                      description: Lowest price in the 24h window.
+                    volume:
+                      type: string
+                      description: Base asset volume in the 24h window.
+                    baseVolume:
+                      type: string
+                      description: Base asset volume.
+                    openTime:
+                      type: integer
+                      format: int64
+                      description: Start time of the 24h window (milliseconds).
+                    closeTime:
+                      type: integer
+                      format: int64
+                      description: End time of the 24h window (milliseconds).
+                    firstId:
+                      type: integer
+                      format: int64
+                      description: First tradeId
+                    lastId:
+                      type: integer
+                      format: int64
+                      description: Last tradeId
+                    count:
+                      type: integer
+                      format: int64
+                      description: Total number of trades in the 24h window.
+  /futures/data/topLongShortAccountRatio:
+    get:
+      summary: Top Trader Long/Short Account Ratio
+      description: |-
+        The proportion of net long and net short accounts to total accounts of
+        the top 20% users with the highest margin balance. Each account is
+        counted once only.
+
+        Long Account % = Accounts of top traders with net long positions / Total
+        accounts of top traders with open positions
+
+        Short Account % = Accounts of top traders with net short positions /
+        Total accounts of top traders with open positions
+
+        Long/Short Ratio (Accounts) = Long Account % / Short Account %
+      operationId: topTraderLongShortRatioAccounts
+      x-ip-weight: 1
+      x-security-type: Accounts
+      parameters:
+        - name: pair
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Pair
+        - name: period
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - 5m
+              - 15m
+              - 30m
+              - 1h
+              - 2h
+              - 4h
+              - 6h
+              - 12h
+              - 1d
+        - name: contractType
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - PERPETUAL
+              - CURRENT_QUARTER
+              - NEXT_QUARTER
+          description: Contract type filter. If omitted, returns aggregated data across all contract types.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 30
+            maximum: 500
+          description: Maximum number of records to return.
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      x-parameters-notes: |-
+        - If startTime and endTime are not sent, the most recent data is returned.
+        - Only the data of the latest 30 days is available.
+      responses:
+        "200":
+          description: Top Trader Long/Short Ratio
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    pair:
+                      type: string
+                      description: Pair
+                    longShortRatio:
+                      type: string
+                      description: Long/short ratio.
+                    longAccount:
+                      type: string
+                      description: 64.42%
+                    shortAccount:
+                      type: string
+                      description: 35.58%
+                    timestamp:
+                      type: integer
+                      format: int64
+                      description: End time of the period, in milliseconds.
+  /futures/data/topLongShortPositionRatio:
+    get:
+      summary: Top Trader Long/Short Position Ratio
+      description: |-
+        The proportion of net long and net short positions to total open
+        positions of the top 20% users with the highest margin balance.
+
+        Long Position % = Long positions of top traders / Total open positions
+        of top traders
+
+        Short Position % = Short positions of top traders / Total open positions
+        of top traders
+
+        Long/Short Ratio (Positions) = Long Position % / Short Position %
+      operationId: topTraderLongShortRatioPositions
+      x-ip-weight: 1
+      x-security-type: Positions
+      parameters:
+        - name: pair
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - 5m
+              - 15m
+              - 30m
+              - 1h
+              - 2h
+              - 4h
+              - 6h
+              - 12h
+              - 1d
+        - name: contractType
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - PERPETUAL
+              - CURRENT_QUARTER
+              - NEXT_QUARTER
+          description: Contract type filter. If omitted, returns aggregated data across all contract types.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 30
+            maximum: 500
+          description: Maximum number of records to return.
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      x-parameters-notes: |-
+        - If startTime and endTime are not sent, the most recent data is returned.
+        - Only the data of the latest 30 days is available.
+      responses:
+        "200":
+          description: Top Trader Long/Short Ratio
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    pair:
+                      type: string
+                      description: Pair
+                    longShortRatio:
+                      type: string
+                      description: Long/short ratio.
+                    longPosition:
+                      type: string
+                      description: 64.42%
+                    shortPosition:
+                      type: string
+                      description: 44.04%
+                    timestamp:
+                      type: integer
+                      format: int64
+                      description: End time of the period, in milliseconds.

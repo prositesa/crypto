@@ -1,0 +1,164 @@
+[
+ {
+  "id": "R2-M1",
+  "edit": "a code removed: LIMIT_CVAR becomes an alias and leaves the catalogue (plan R2)",
+  "path": "src/trader_domain/risk_codes.py",
+  "old": "    LIMIT_CVAR = \"RISK.LIMIT_CVAR\"\n",
+  "new": "    LIMIT_CVAR = \"RISK.LIMIT_CORRELATION\"\n",
+  "tests": [
+   "tests/unit/risk/test_reason_codes.py"
+  ]
+ },
+ {
+  "id": "R2-M2",
+  "edit": "an NTC value re-spelled: NTC.EXCHANGE_DEGRADED -> NTC.EXCHANGE_DEGRADE (plan R2)",
+  "path": "src/trader_domain/risk_codes.py",
+  "old": "    EXCHANGE_DEGRADED = \"NTC.EXCHANGE_DEGRADED\"\n",
+  "new": "    EXCHANGE_DEGRADED = \"NTC.EXCHANGE_DEGRADE\"\n",
+  "tests": [
+   "tests/unit/risk/test_reason_codes.py"
+  ]
+ },
+ {
+  "id": "R2-M2b",
+  "edit": "a market-data NTC value re-spelled and no longer taken from NoTradeCode (plan R2)",
+  "path": "src/trader_domain/risk_codes.py",
+  "old": "    STALE_MARKET_DATA = NoTradeCode.STALE_MARKET_DATA.value\n",
+  "new": "    STALE_MARKET_DATA = \"NTC.STALE_DATA\"\n",
+  "tests": [
+   "tests/unit/risk/test_reason_codes.py"
+  ]
+ },
+ {
+  "id": "R2-M3",
+  "edit": "one direction flipped: min_liq_buffer_ratio LOWER_IS_TIGHTER (plan R2)",
+  "path": "src/trader_domain/risk_limits.py",
+  "old": "        \"min_liq_buffer_ratio\": _HIGHER,\n",
+  "new": "        \"min_liq_buffer_ratio\": _LOWER,\n",
+  "tests": [
+   "tests/unit/risk/test_limit_set.py"
+  ]
+ },
+ {
+  "id": "R2-M4",
+  "edit": "the hash computed over unsorted keys: canonical_json sort_keys=False (plan R2)",
+  "path": "src/trader_domain/risk_records.py",
+  "old": "        plain(value), sort_keys=True, separators=(\",\", \":\"), ensure_ascii=True, allow_nan=False\n",
+  "new": "        plain(value), sort_keys=False, separators=(\",\", \":\"), ensure_ascii=True, allow_nan=False\n",
+  "tests": [
+   "tests/unit/risk/test_records.py",
+   "tests/unit/risk/test_limit_set.py"
+  ]
+ },
+ {
+  "id": "R2-M4b",
+  "edit": "the intent id over unsorted keys: trade_intent_id sort_keys=False (plan R2)",
+  "path": "src/trader_domain/risk_intent.py",
+  "old": "    text = json.dumps(fields, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=True)\n",
+  "new": "    text = json.dumps(fields, sort_keys=False, separators=(\",\", \":\"), ensure_ascii=True)\n",
+  "tests": [
+   "tests/unit/risk/test_intent_schema.py"
+  ]
+ },
+ {
+  "id": "R2-M5",
+  "edit": "a balance field added to AiRiskView (plan R2)",
+  "path": "src/trader_domain/risk_verdict.py",
+  "old": "    headroom: tuple[LimitHeadroom, ...]\n",
+  "new": "    headroom: tuple[LimitHeadroom, ...]\n    wallet_balance: ExactDecimal | None = None\n",
+  "tests": [
+   "tests/unit/risk/test_records.py"
+  ]
+ },
+ {
+  "id": "R2-M6",
+  "edit": "parse_float omitted from parse_intent_json (plan R2)",
+  "path": "src/trader_domain/risk_intent.py",
+  "old": "            parse_float=Decimal,\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_intent_schema.py"
+  ]
+ },
+ {
+  "id": "R2-M7",
+  "edit": "KELLY_NO_EDGE kind by book inverted (own)",
+  "path": "src/trader_domain/risk_codes.py",
+  "old": "        return _R if live else _I\n",
+  "new": "        return _I if live else _R\n",
+  "tests": [
+   "tests/unit/risk/test_reason_codes.py",
+   "tests/unit/risk/test_records.py"
+  ]
+ },
+ {
+  "id": "R2-M8",
+  "edit": "ApprovedOrderIntent.verify skips the hash comparison (own)",
+  "path": "src/trader_domain/risk_verdict.py",
+  "old": "        if self.approval_hash == UNSEALED or self.approval_hash != self.computed_hash():\n",
+  "new": "        if self.approval_hash == UNSEALED:\n",
+  "tests": [
+   "tests/unit/risk/test_records.py"
+  ]
+ },
+ {
+  "id": "R2-M9",
+  "edit": "verify_chain no longer checks the link to the record before (own)",
+  "path": "src/trader_domain/risk_records.py",
+  "old": "        if record.prev_hash != expected:\n",
+  "new": "        if record.prev_hash != expected and not record:\n",
+  "tests": [
+   "tests/unit/risk/test_records.py"
+  ]
+ },
+ {
+  "id": "R2-M10",
+  "edit": "a rejection accepted with any code, also an information code (own)",
+  "path": "src/trader_domain/risk_verdict.py",
+  "old": "            if not any(CodeKind.R in kind for kind in kinds):\n",
+  "new": "            if not kinds:\n",
+  "tests": [
+   "tests/unit/risk/test_records.py"
+  ]
+ },
+ {
+  "id": "R2-M11",
+  "edit": "the status hashed with the limit numbers (own)",
+  "path": "src/trader_domain/risk_limits.py",
+  "old": "        return content_hash({\"v\": LIMIT_SET_VERSION, \"limits\": self.to_values()})\n",
+  "new": "        return content_hash({\"v\": LIMIT_SET_VERSION, \"status\": self.status, \"limits\": self.to_values()})\n",
+  "tests": [
+   "tests/unit/risk/test_limit_set.py"
+  ]
+ },
+ {
+  "id": "R2-M12",
+  "edit": "authority_ref_valid ignores the authority kind (own)",
+  "path": "src/trader_domain/risk_intent.py",
+  "old": "    return ref.startswith(AUTHORITY_PREFIX[kind]) and _DECISION_RE.fullmatch(ref) is not None\n",
+  "new": "    return _DECISION_RE.fullmatch(ref) is not None\n",
+  "tests": [
+   "tests/unit/risk/test_intent_schema.py"
+  ]
+ },
+ {
+  "id": "R2-M13",
+  "edit": "an unknown hard-limit key is ignored by from_values (own)",
+  "path": "src/trader_domain/risk_limits.py",
+  "old": "            key for key in values if key.startswith(LIMIT_PREFIX) and key not in _KNOWN_KEYS\n",
+  "new": "            key for key in values if key.startswith(LIMIT_PREFIX) and key in ()\n",
+  "tests": [
+   "tests/unit/risk/test_limit_set.py"
+  ]
+ },
+ {
+  "id": "R2-M14",
+  "edit": "a money field accepts a JSON number turned into a Decimal (own)",
+  "path": "src/trader_domain/risk_intent.py",
+  "old": "    if not isinstance(value, str) or _PLAIN_DECIMAL.fullmatch(value) is None:\n",
+  "new": "    if isinstance(value, Decimal):\n        return value\n    if not isinstance(value, str) or _PLAIN_DECIMAL.fullmatch(value) is None:\n",
+  "tests": [
+   "tests/unit/risk/test_intent_schema.py"
+  ]
+ }
+]

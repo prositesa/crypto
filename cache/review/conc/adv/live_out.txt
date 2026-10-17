@@ -1,0 +1,94 @@
+LIVE run start; hub owns 2 tasks before start; budget 78.0s
+running time 78.1s; stop reason: None
+
+== readiness: Readiness(ready=True, missing=())
+
+== connections
+  dstream/market                     LIVE gen=1 streams=2 frames=81 (1.0/s) bytes=18720 (0.2 KiB/s) gaps=0 reconnects_1h=0 compression=True last_failure=None unknown=0 malformed=0
+  dstream/public                     LIVE gen=1 streams=2 frames=845 (10.8/s) bytes=343490 (4.3 KiB/s) gaps=0 reconnects_1h=0 compression=True last_failure=None unknown=0 malformed=0
+  fstream/market                     LIVE gen=1 streams=4 frames=664 (8.5/s) bytes=12311659 (153.9 KiB/s) gaps=0 reconnects_1h=0 compression=True last_failure=None unknown=0 malformed=0
+  fstream/public                     LIVE gen=1 streams=5 frames=12735 (163.0/s) bytes=3359062 (42.0 KiB/s) gaps=0 reconnects_1h=0 compression=True last_failure=None unknown=0 malformed=0
+
+== store counters
+  counters                           StoreCounters(tops_applied=12669, marks_applied=71625, sessions_applied=456, klines_seen=66, klines_unhandled=66, ghost_rows=600, st_mismatches=0, nonpositive_quotes=0, overage_dropped=0, age_unchecked=0, id_regressions=2, duplicate_tops=39, mark_regressions=0, malformed_frames=0, mark_rows_rejected=0, unknown_events=0, overflow_resyncs=0, listing_updates=2, connection_downs=0, invalidations=0, ghost_samples=('BDXNUSDT', 'AERGOUSDT', 'EOSUSDT', 'SXPUSDT', 'MATICUSDT', 'BTCSTUSDT', 'BNBBTC', 'FRONTUSDT'), mismatch_samples=(), malformed_samples=())
+
+== lag / loop lag / rest pool
+  event-time lag (corrected)         LagStats(n=4818, p50=124.98615, p95=176.24585, p99=205.11785, trailing_min=124.98615, excess_p50=0.0)
+  loop lag                           WindowStats(n=271, p50=3.0486, p95=74.8387, p99=88.9167)
+  clock estimate                     OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=-20945250, uncertainty_ns=178807997, rtt_ns=341245900, sample_age_ns=76850472600, samples_usable=8, samples_held=8)
+
+== books
+  BTCUSDT g1                         SYNCED last_id=11785334797182 buffered=0 verified_age_ms=77 top_matched=715 top_mismatched=0 resyncs_in_window=0 anomaly=None
+  BTCUSD_PERP g1                     SYNCED last_id=11785334795395 buffered=0 verified_age_ms=1466 top_matched=549 top_mismatched=0 resyncs_in_window=0 anomaly=None
+  XAUUSDT g1                         SYNCED last_id=11785334779219 buffered=0 verified_age_ms=1 top_matched=331 top_mismatched=0 resyncs_in_window=0 anomaly=None
+  sync counters                      SyncCounters(depth_events=1726, depth_unwatched=0, depth_stale_generation=0, depth_venue_mismatches=0, depth_dropped_while_withdrawn=0, events_applied=1700, events_ignored_old=0, book_tops_checked=1624, desyncs={}, resyncs_scheduled=0, resyncs_limited=0, common_cause_events=0, link_restarts_asked=0, fault_sink_errors=0, snapshots_requested=3, snapshots_loaded=3, snapshots_stale=0, snapshots_failed=0, snapshots_discarded=0, snapshots_abandoned=0, snapshot_faults={}, builds_started=3, builds_completed=3, builds_failed=0, build_overflows=0, fetch_deadline_restarts=0, proactive_refreshes=0, refresh_failures=0, links_lost=0, generations_committed=0, generations_discarded=0, attach_refused=0, books_restarted=0)
+  scheduler                          SchedulerCounters(started=3, completed=3, failed=0, throttled=0, refused=0, skipped_unwanted=0, crashes=0, high_water=2)
+
+== reconcile / clock / universe / schedule / fallback
+  reconcile                          ReconcileCounters(passes=4, passes_failed=0, rows=1638, rows_rejected=0, rows_unlisted=14, rows_not_trading=0, seeded=819, current=778, followed_up=501, gaps=41, books_behind=0, mismatches=0, reseeds=41, resubscribes=0, resyncs_demanded=0, recoveries_limited=0, pending_overflow=0, throttled=0, failures={})
+  clock sync                         ClockSyncCounters(rounds=1, rounds_without_sample=0, probes=9, probe_failures=0, probes_rejected=0, samples_accepted=9, invalidations=0)
+  universe                           UniverseCounters(listings=2, failures={})
+  schedule                           ScheduleCounters(reads=1, failures=0, applied=6, confirmed=0, mismatches=0, unknown_groups=0)
+  fallback                           FallbackCounters(polls=0, failures=0, rows=0, rows_unlisted=0, rows_not_trading=0)
+
+== REST
+  requests                           {'listing': 2, 'time': 9, 'schedule': 1, 'book_tickers': 4, 'depth': 3}
+  approx weight                      96
+  faults                             {}
+  market client diagnostics          MarketReadDiagnostics(unreadable_answers=0, rejected_rows=0, faults=mappingproxy({}), samples=())
+  budget snapshot                    BudgetSnapshot(limit_per_minute=2400, cap_non_protect=1200, used_estimate=11, own_in_window=11, observed_used=1, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=0, unreadable_weight_headers=0, order_counts=())
+
+== verdicts now
+  BTCUSDT                            FRESH status=PASS gate=True reasons=[]
+  XAUUSDT                            FRESH status=PASS gate=True reasons=[]
+  BTCUSD_PERP                        FRESH status=PASS gate=True reasons=[]
+  GLOBAL                             OK floor=FRESH reasons=[] ntc=[]
+     global input LATENCY            FRESH [] (('samples', 4946), ('lag_p95_ms', 170), ('excess_ms', 0), ('lag_plus_uncertainty_ms', 349))
+     global input REST_RTT           FRESH [] (('rtt_dapi_ms', 778), ('rtt_fapi_ms', 347))
+     global input LOOP_LAG           FRESH [] (('samples', 271), ('loop_p99_ms', 89))
+     global input RECONNECTS         FRESH [] (('reconnects', 0), ('storm_n', 5))
+     global input RESUME             FRESH [] ()
+     global input BREADTH            FRESH [] (('scored', 819), ('counted', 819), ('bad', 0))
+     link verdict                    ConnectionVerdict(connection_id='dstream/market', verdict=InputVerdict(kind=<InputKind.CONNECTION: 'CONNECTION'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=819578825635400, evidence=(('silence_ms', 533), ('limit_ms', 3000)), enter_hold_ms=0))
+     link verdict                    ConnectionVerdict(connection_id='dstream/public', verdict=InputVerdict(kind=<InputKind.CONNECTION: 'CONNECTION'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=819579826410400, evidence=(('silence_ms', 36), ('limit_ms', 3000)), enter_hold_ms=0))
+     link verdict                    ConnectionVerdict(connection_id='fstream/market', verdict=InputVerdict(kind=<InputKind.CONNECTION: 'CONNECTION'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=819578825635400, evidence=(('silence_ms', 523), ('limit_ms', 3000)), enter_hold_ms=0))
+     link verdict                    ConnectionVerdict(connection_id='fstream/public', verdict=InputVerdict(kind=<InputKind.CONNECTION: 'CONNECTION'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=819579826410400, evidence=(('silence_ms', 26), ('limit_ms', 3000)), enter_hold_ms=0))
+
+== flags / crashes: [] 0 ()
+  BTCUSDT top                        bid=82975.70 ask=82975.80 id=11785334796335
+  BTCUSDT book                       levels 5x5 best ((Decimal('82975.70'), Decimal('9.362')),) ((Decimal('82975.80'), Decimal('4.655')),)
+  XAUUSDT top                        bid=4196.79 ask=4196.80 id=11785334798096
+  XAUUSDT book                       levels 5x5 best ((Decimal('4196.79'), Decimal('26.447')),) ((Decimal('4196.80'), Decimal('55.147')),)
+  BTCUSD_PERP top                    bid=82894.0 ask=82894.1 id=11785334708730
+  BTCUSD_PERP book                   levels 5x5 best ((Decimal('82894.0'), Decimal('2916')),) ((Decimal('82894.1'), Decimal('1571')),)
+
+== timeline (every 5 s)
+   {'t': 0.4, 'tasks': 12, 'frames': {}, 'state': {}, 'ready': ('listing:USD_M', 'listing:COIN_M', 'mark_heartbeat'), 'loop_lag': 'WindowStats(n=2, p50=2.4893, p95=14.1827, p99=14.1827)'}
+   {'t': 5.0, 'tasks': 40, 'frames': {'dstream/market': 4, 'dstream/public': 12, 'fstream/market': 13, 'fstream/public': 72}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=45, p50=3.208, p95=20.6361, p99=46.0272)'}
+   {'t': 10.1, 'tasks': 37, 'frames': {'dstream/market': 9, 'dstream/public': 65, 'fstream/market': 56, 'fstream/public': 841}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=91, p50=4.297, p95=43.6043, p99=100.6503)'}
+   {'t': 15.2, 'tasks': 37, 'frames': {'dstream/market': 15, 'dstream/public': 117, 'fstream/market': 106, 'fstream/public': 1637}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=137, p50=3.8295, p95=49.251, p99=76.8739)'}
+   {'t': 20.1, 'tasks': 37, 'frames': {'dstream/market': 20, 'dstream/public': 162, 'fstream/market': 142, 'fstream/public': 2316}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=182, p50=3.7664, p95=46.0272, p99=100.6503)'}
+   {'t': 25.1, 'tasks': 37, 'frames': {'dstream/market': 25, 'dstream/public': 220, 'fstream/market': 190, 'fstream/public': 3129}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=227, p50=3.6681, p95=60.352, p99=100.6503)'}
+   {'t': 30.2, 'tasks': 37, 'frames': {'dstream/market': 31, 'dstream/public': 274, 'fstream/market': 233, 'fstream/public': 3813}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=273, p50=3.4054, p95=65.9471, p99=100.6503)'}
+   {'t': 35.1, 'tasks': 37, 'frames': {'dstream/market': 36, 'dstream/public': 322, 'fstream/market': 271, 'fstream/public': 4451}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=271, p50=3.5626, p95=68.9595, p99=100.6503)'}
+   {'t': 40.2, 'tasks': 37, 'frames': {'dstream/market': 42, 'dstream/public': 373, 'fstream/market': 321, 'fstream/public': 5148}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=272, p50=3.5241, p95=67.9013, p99=90.0257)'}
+   {'t': 45.2, 'tasks': 37, 'frames': {'dstream/market': 47, 'dstream/public': 468, 'fstream/market': 365, 'fstream/public': 6831}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=272, p50=3.5167, p95=70.1426, p99=90.0257)'}
+   {'t': 50.0, 'tasks': 37, 'frames': {'dstream/market': 52, 'dstream/public': 526, 'fstream/market': 403, 'fstream/public': 7940}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=270, p50=3.3156, p95=70.1513, p99=88.712)'}
+   {'t': 55.2, 'tasks': 37, 'frames': {'dstream/market': 57, 'dstream/public': 575, 'fstream/market': 454, 'fstream/public': 9178}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=270, p50=3.2279, p95=72.7125, p99=88.712)'}
+   {'t': 60.0, 'tasks': 37, 'frames': {'dstream/market': 62, 'dstream/public': 643, 'fstream/market': 494, 'fstream/public': 10078}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=271, p50=3.3148, p95=70.1426, p99=88.848)'}
+   {'t': 65.1, 'tasks': 37, 'frames': {'dstream/market': 67, 'dstream/public': 695, 'fstream/market': 541, 'fstream/public': 10747}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=271, p50=3.0486, p95=74.8387, p99=88.848)'}
+   {'t': 70.2, 'tasks': 37, 'frames': {'dstream/market': 72, 'dstream/public': 747, 'fstream/market': 592, 'fstream/public': 11431}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=271, p50=3.0486, p95=75.6654, p99=88.848)'}
+   {'t': 75.1, 'tasks': 37, 'frames': {'dstream/market': 78, 'dstream/public': 813, 'fstream/market': 632, 'fstream/public': 12231}, 'state': {'dstream/market': 'LIVE', 'dstream/public': 'LIVE', 'fstream/market': 'LIVE', 'fstream/public': 'LIVE'}, 'ready': (), 'loop_lag': 'WindowStats(n=271, p50=2.8462, p95=75.6654, p99=88.9167)'}
+
+== verdict / global changes during the run
+      0.1s GLOBAL  state=UNKNOWN floor=UNKNOWN reasons=['MD-05.LAG_SAMPLES_INSUFFICIENT', 'MD-07.REST_RTT_UNMEASURED', 'MD-08.LOOP_LAG_UNMEASURED'] ntc=['NTC.STALE_MARKET_DATA', 'NTC.ABNORMAL_LATENCY']
+      2.2s VERDICT BTCUSDT      UNKNOWN      gate=False reasons=['MD-01.LINK_NOT_LIVE', 'MD-10.DEPENDENCY_UNKNOWN', 'MD-20.NO_PRICE_YET'] ntc=['NTC.STALE_MARKET_DATA', 'NTC.ABNORMAL_LATENCY']
+      2.2s VERDICT XAUUSDT      UNKNOWN      gate=False reasons=['MD-01.LINK_NOT_LIVE', 'MD-10.DEPENDENCY_UNKNOWN', 'MD-20.NO_PRICE_YET'] ntc=['NTC.STALE_MARKET_DATA', 'NTC.ABNORMAL_LATENCY']
+      3.2s VERDICT BTCUSD_PERP  UNKNOWN      gate=False reasons=['MD-01.LINK_NOT_LIVE', 'MD-10.DEPENDENCY_UNKNOWN', 'MD-20.NO_PRICE_YET'] ntc=['NTC.STALE_MARKET_DATA', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY']
+      5.2s VERDICT BTCUSDT      FRESH        gate=True reasons=[] ntc=[]
+      5.2s GLOBAL  state=OK floor=FRESH reasons=[] ntc=[]
+      6.2s VERDICT XAUUSDT      FRESH        gate=True reasons=[] ntc=[]
+      6.2s VERDICT BTCUSD_PERP  FRESH        gate=True reasons=[] ntc=[]
+
+stopped after 78.1s total; live_tasks=0 leaked=0 other asyncio tasks=[]
+sink events: []

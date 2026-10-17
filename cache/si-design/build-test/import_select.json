@@ -1,0 +1,293 @@
+{
+ "src_modules": 193,
+ "test_files": 269,
+ "test_defs": 6351,
+ "modules_with_no_test_reach": [
+  "trader.adapters.bybit",
+  "trader.adapters.okx",
+  "trader.adapters.paper",
+  "trader.adapters.sim",
+  "trader.admin.ctl.__main__",
+  "trader.agent",
+  "trader.bus",
+  "trader.execution",
+  "trader.intel",
+  "trader.learn",
+  "trader.recon",
+  "trader.risk",
+  "trader.tools",
+  "trader_ctl",
+  "trader_dash",
+  "trader_harness",
+  "trader_harness.providers",
+  "trader_harness.providers.chatgpt",
+  "trader_harness.providers.claude",
+  "trader_harness.providers.gemini",
+  "trader_harness.providers.local",
+  "trader_harness.supervisor",
+  "trader_lab",
+  "trader_shim"
+ ],
+ "count_no_test_reach": 24,
+ "dynamic_import_sites": [
+  "tests.architecture.test_venue_static",
+  "tests.unit.binance_read.test_scope_law",
+  "tests.unit.config.test_engineering_bounds",
+  "tests.unit.exchange_core.test_read_only_guard",
+  "tests.unit.scaffold.test_layout",
+  "tests.unit.vault.test_no_secret_leak"
+ ],
+ "top_reach": [
+  [
+   "trader_domain",
+   248,
+   5975
+  ],
+  [
+   "trader_domain.clock",
+   248,
+   5975
+  ],
+  [
+   "trader_domain.exchange_models",
+   221,
+   5510
+  ],
+  [
+   "trader_domain.order_book",
+   217,
+   5426
+  ],
+  [
+   "trader",
+   223,
+   5332
+  ],
+  [
+   "trader_domain.contract_family",
+   210,
+   5261
+  ],
+  [
+   "trader_domain.market_models",
+   210,
+   5261
+  ],
+  [
+   "trader_domain.venues",
+   210,
+   5261
+  ],
+  [
+   "trader_domain.candles",
+   206,
+   5123
+  ],
+  [
+   "trader_domain.stream_seam",
+   203,
+   5053
+  ],
+  [
+   "trader_domain.market_quality",
+   204,
+   5024
+  ],
+  [
+   "trader_domain.market_ports",
+   200,
+   4964
+  ],
+  [
+   "trader_domain.risk_codes",
+   201,
+   4956
+  ],
+  [
+   "trader_domain.key_model",
+   200,
+   4942
+  ],
+  [
+   "trader_domain.risk_intent",
+   200,
+   4940
+  ]
+ ],
+ "groups": {
+  "trader_domain": {
+   "modules": 22,
+   "median_def_share": 0.782,
+   "max_def_share": 0.941,
+   "min_def_share": 0.011
+  },
+  "trader.risk": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader.execution": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader.recon": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader.admin": {
+   "modules": 32,
+   "median_def_share": 0.136,
+   "max_def_share": 0.199,
+   "min_def_share": 0.0
+  },
+  "trader.adapters": {
+   "modules": 47,
+   "median_def_share": 0.497,
+   "max_def_share": 0.55,
+   "min_def_share": 0.0
+  },
+  "trader.adapters.binance": {
+   "modules": 18,
+   "median_def_share": 0.431,
+   "max_def_share": 0.431,
+   "min_def_share": 0.072
+  },
+  "trader.adapters.bybit": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader.adapters.okx": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader.marketdata": {
+   "modules": 27,
+   "median_def_share": 0.276,
+   "max_def_share": 0.39,
+   "min_def_share": 0.245
+  },
+  "trader.config": {
+   "modules": 14,
+   "median_def_share": 0.774,
+   "max_def_share": 0.774,
+   "min_def_share": 0.004
+  },
+  "trader.store": {
+   "modules": 12,
+   "median_def_share": 0.264,
+   "max_def_share": 0.264,
+   "min_def_share": 0.264
+  },
+  "trader.sys": {
+   "modules": 19,
+   "median_def_share": 0.187,
+   "max_def_share": 0.204,
+   "min_def_share": 0.187
+  },
+  "trader.learn": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader.intel": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader.agent": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader.tools": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader_lab": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader_dash": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader_ctl": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader_harness": {
+   "modules": 7,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  },
+  "trader_shim": {
+   "modules": 1,
+   "median_def_share": 0.0,
+   "max_def_share": 0.0,
+   "min_def_share": 0.0
+  }
+ },
+ "sample": {
+  "trader.adapters.binance.parse_market_rest": [
+   27,
+   612
+  ],
+  "trader.config.keys": [
+   198,
+   4918
+  ],
+  "trader.config.registry": [
+   198,
+   4918
+  ],
+  "trader.marketdata.book_sync": [
+   75,
+   1693
+  ],
+  "trader.marketdata.state": [
+   106,
+   2407
+  ],
+  "trader.store.volume": [
+   72,
+   1678
+  ],
+  "trader_domain.clock": [
+   248,
+   5975
+  ],
+  "trader_domain.market_models": [
+   210,
+   5261
+  ],
+  "trader_domain.order_book": [
+   217,
+   5426
+  ],
+  "trader_domain.risk_limits": [
+   200,
+   4940
+  ]
+ }
+}

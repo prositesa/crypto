@@ -1,0 +1,12 @@
+# help-text check for PLAN 5.2 production flags and any status/auth subcommand
+flag -p: listed in --help
+flag --output-format: listed in --help
+flag --json-schema: listed in --help
+flag --print-timeout: listed in --help
+flag --model: listed in --help
+flag --sandbox: listed in --help
+lines mentioning status/auth/login/logout/whoami/account/models:
+    --model                         Model for the current CLI session
+    models          List available models
+    remote-control  Manage the remote-control background daemon (start, status, stop)
+

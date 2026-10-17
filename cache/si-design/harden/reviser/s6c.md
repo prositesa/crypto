@@ -1,0 +1,85 @@
+### 6.C OTHER HAND-OFFS (short texts for the lead to append to the owning plans)
+
+- **LX AMENDMENT 6 (2026-10-16, SAFE BOX).**
+  - L6 builds the vault as trader_safebox/vault (SI3) with the temporary grant TMP-SB-L6.
+  - L8: core gets no fd 3 after SI9.
+  - L9:
+    - ROLE=sbox and ROLE=workshop;
+    - uids 1007 sictl, 1010 sbox, 1011 sbgk, 1012 sbweb, 1013 sbtest, 1201-1206 coders, 1210 bench, 1211 mirror, 1212-1213 shadow, 1214 signin, 1221-1226 testrun; in trader-brain 1120 attestd and 1131-1139 runners;
+    - the vault key moves to the trader-sbox env;
+    - the trader-vps entrypoint exits 78 on TRADER_VAULT_KEY*;
+    - the wrappers run in trader-sbox.
+  - L10: trader-release gains si-install, activate --canary, promote, rollback, staged activation, repo-receive and repo-export; services start from the resolved release path (H-SI-02); /data/releases/current uses the pending/tries rule of the safe-box slot protocol, so an activation interrupted by a power cut boots back to the parent; prune keeps 10 plus LKG.
+  - C1-C2 are re-pointed to C-SB1..C-SB3.
+  - Kit: the sbox and workshop blocks; the relay rule for 172.31.2.2 and the REMOVAL of the 172.31.0.2 relay rule (static-ip RECOMMENDATION.md:244; do-not-run-before-SI9); the phone peer's client-allowed-address=172.31.0.2/32,172.31.2.2/32 (D5 and R7 :719 amended: the phone's AllowedIPs are 172.31.0.2/32 and 172.31.2.2/32, his edit in the WireGuard app); the WireGuard forward line to 172.31.2.2 tcp/844 placed before the WG: drop rule.
+- **MV ADDENDUM (2026-10-16, SAFE BOX).**
+  - The MV5 signer implementations live in trader_safebox/sign; MV9 and MV10 keep their key-type decisions.
+  - MV17 and MV18 build WriteRequests; their tables are planning SUBSETS of the safe-box allow-list. Every protective stop uses the VALID_STOP forms of si-design 4.5 (Bybit order/create Market with triggerBy MarkPrice, reduceOnly and closeOnTrigger; OKX slOrdPx -1 and slTriggerPxType mark).
+  - MV19 private streams go through the sbox relay.
+  - MV22: the verb table is cut as in P5 AMENDMENT 5 E17. vault/intake.py moves to trader_safebox/vault/intake.py (SI4); the mutations and tests for the removed verbs move to SI8. "The switch turns ON by itself after a successful connect" (:1707) becomes sbox setting venue_switch STARTED on key.activate. The vau_ re-mint on renewal (:1708) is triggered by sbox's key.activate. Row "key or account change not made through the portal" (:390) reads "not made through the safe-box page".
+  - MV28: the exchanges page keeps the cards, the displays, "أوقف الكل", every STOP button and "إغلاق كل شيء على هذه المنصة". "تداول على الكل", each TRADING-switch ON and the KEY button (ربط or تجديد) are links that open the safe-box page. The exchanges/connect page, static/js/seal.mjs and every sealed-secret input are removed from the portal and built in SI8; the static rule becomes "no portal page holds a secret input". MV-M01, MV-M06, MV-M20 and MV-M24 move to SI8. The FN4 GO LIVE per-venue sub-rows are rendered by SI8 from sbox's facts. T-MV-03 moves from "portal compromise" to "phishing", contained by the phrase, the receipt and the relay-rule change.
+  - MV29 drills go through the gate; MV29 D4 "tighten the stop" uses gate.replace_stop and must pass with and without TWO_STOPS_COEXIST.
+  - The split-egress addendum becomes "the sbox address through the relay; no other container on the relay IP".
+  - MV17 must not use batch endpoints.
+  - The NAV-unit ledger of MV 4.4 is the guard's drawdown basis (GR-1 HWM_v).
+- **Brain AMENDMENT 6 (2026-10-16, SAFE BOX and SI).**
+  - B6: runners (now brn-<id>, uids 1131-1139) send call.run to attestd (uid 1120, safe-box code) on /run/brain/attestd.sock; they no longer spawn decision CLIs or send attest frames. attestd runs each CLI through the supervisor's root spawn helper as ai-<id>, hashes the bytes it wrote and read, and sends the attest frame for FINAL, RISK, BULL, BEAR, ARMING, DRILL_CONSENT and CODE_REVIEW results to /run/trader-attest/attest.sock.
+  - B5: trader_domain.brain_specs becomes a pinned SUBSET copy of trader_safebox/attestd/data/deciders.toml.
+  - B10: the supervisor brain table gains attestd, the per-call spawn helper and the uids brn-<id> 1131-1139 and 1120; brain.sock peers become 1131-1139, one connection per uid; the link/sbrel mount (read-only) and its SF-1 statement check; sign-in (pty_signin) runs as ai-<id> only through a supervisor-spawned process with a frozen argv, and the runner sees only the PTY relay. Egress also blocks the Kraken hosts.
+  - B4: the account homes /home/ai/<id> are writable only by ai-<id>.
+  - **BR-AUTH (new, size S, brain lane, main tree)** (CA-19). Slot: after MERGE-A (#26) and SI0, together with B8 (#48), in the same change as the AMENDMENT 5 exclude_venues and TWO_LEG appends, before KR25. It never touches CRYPTO-brain.
+    - DecisionV1 (trader_domain/brain_outputs.py) gains a required `authority` field typed by the trader_domain/guard_wire.py mirror of AuthorityStatementV1 (append-only, schema version bumped).
+    - The B2 validator refuses a FINAL answer whose sub-object is missing, malformed or disagrees with the parsed plan fields (symbol, side, size_factor, valid_until, exclude_venues).
+    - The AMENDMENT 5 DRILL consent template carries the sub-object with kind DRILL.
+    - Prompt templates (B8) ask for the sub-object.
+    - Tests: golden FINAL answers for PLAN, TWO_LEG and DRILL go through the brain validator, then trader_safebox's AuthorityStatementV1 decoder, then SI6A's authority.register with a fake ledger, and must register; a FINAL answer without the sub-object is INVALID_OUTPUT.
+  - B8: the charter core block is stored in sbox (charter.get) and placed first by attestd; prompts.py composes the core rules plus the validated additions; registration happens when the decision is journaled.
+  - New call kinds ENGINEERING and CODE_REVIEW, both in lockdown with no tools; their schemas are append-only extensions of the B2 output module, made by SI18 and SI20 in the main tree.
+  - B7: CODING and REVIEW budget lanes below decisions; the CODING lane also has the weekly ledger and the vendor usage thresholds of si-design 4.16.
+  - B11: the sign-in flows serve the trading CLIs; the workshop coder accounts sign in through the workshop's own signin ForceCommand account (si-design SI19).
+- **P10 AMENDMENT 3 (2026-10-16, SAFE BOX).**
+  - OP13 SpareWriteConnection lives in the gate. exec.write.spare_per_host and exec.write.spare_max_age_s retire from core; the gate's frozen constants (2 spares per write host, GENERAL and PROTECT) replace them. OP13's perf step gains a two-process mode (core plus a stub sbox over a real Unix socket), so K6 (b) includes the hop.
+  - K6 (b) includes the gate; K6 (a) is unchanged; K6 (c) perf runs with the CIJ journal on.
+  - The trigger and fast paths are CORE class.
+  - Missed-opportunity reasons gain GATE_REFUSED and GUARD_BLOCKED (counted on LIVE only).
+  - OP10: ArmingV1 carries the AuthorityStatement v1 sub-object, kind ARMING, and the arming RISK answer carries objection_level with the AdvisorV1 enum, so sbox applies the risk veto to armings too (si-design 4.7 rule 4). FINAL emits it; core's re-validation refuses an arming without it. Its golden must register under SI6A's authority.register.
+- **P12 AMENDMENT 2 (2026-10-16).** The shadow engine (BT-20 = LE9) also serves the SI shadow twins (SI21). BACKTEST and SIMULATION use the pinned CeilingView fixture and PaperGuardFacts.
+- **P17 AMENDMENT 3 (2026-10-16, SAFE BOX).**
+  - FN4: the GO LIVE page, the ceilings and settings Save, resumes and START move to the safe-box page; the portal keeps the displays and the links.
+  - FN12: the sender moves into sbox; core uses mail.send. notify.email.to, notify.email.from and notify.smtp.* leave core configuration and the settings.set pin; they live in sbox mail_identity. FN34's e-mail step becomes the trader-sbox wrapper `trader-safebox mail set` plus the sbox test mail. The other notify.* keys stay core keys.
+  - FN13: the Updates page becomes النسخ المنشورة within "التطوير الذاتي".
+  - FN16: the key gate facts come from sbox.
+  - FN17: a NEW private CA is generated inside sbox at SI9 with nameConstraints (critical: iPAddress 172.31.0.0/16 and 10.77.0.0/24, plus the Q25 name if chosen); the portal leaf is re-issued from it; the old CA key files in trader-vps are shredded and excluded from .tbk1; FN34 gains the step "install the new root, remove the old one".
+  - FN18 covers uids 1007, 1010-1013, 1120, 1131-1139 and 1201-1226. It adds --seccomp-filter (svc profile) to the trader-sbox supervisor table built by SI9, adds the seccomp clause to C-SB3 with the mutation "sbox started without the filter", and V18 must not be GREEN without it.
+  - FN19 and C9 are amended by readme :173: the SI package path is automatic outside the safe box.
+  - FN31: G0 "safe box READY"; the stage from the sbgk token; the G8 refinement for SI releases; the si peer; staged activation at his START; /data/releases/current uses the pending/tries rule.
+  - FN32: .tbk1 is encrypted to sbox's X25519 public key, and never contains a CA key.
+  - FN33 (SAFE BOX):
+    - start-trader.rsc, after the nvme1 and NTP waits: (a) start trader-sbox; (b) wait up to 60 s for `[/container find where name="trader-sbox" and running and healthy]`; on timeout queue a CRITICAL "safe box not healthy after boot" alert and continue (core waits at E13 S0 for READY, and the portal must come up to show the state); (c) start trader-vps, then trader-brain 20 s later (as before); (d) start trader-workshop 60 s after brain, never waited on;
+    - stop-trader.rsc: stop workshop, then brain, then vps, then sbox last, each with its own stop-time;
+    - an image upgrade of trader-sbox runs only under UPDATE_HOLD with no write in flight; the new container starts only after the old one has stopped; two trader-sbox containers never run at once;
+    - watch.rsc: trader-sbox must be running and healthy (CRITICAL with the same 3-minute and 15-minute repeat rules); trader-workshop must be running (a WARN e-mail once a day, never CRITICAL);
+    - alert.rsc shares the sender mailbox's Gmail limit (more than about 500 a day blocks sending for 1-24 h, DOC support.google.com/mail/answer/22839): CRITICAL repeats every 15 min for the first hour, then every 6 h, at most 48 a day;
+    - test_routeros_static.py asserts the start order sbox, vps, brain, workshop, the reverse stop order, and that both new containers carry start-on-boot=no and restart-policy=on-failure.
+  - FN34: the wizard step "pair your phone with the safe box" points to the safe-box page and the WinBox terminal approval; the step "trust the sbgk and bench keys" is removed (image code pins them); the step "install the new safe-box root certificate".
+  - FN35 runs together with SI28.
+  - RS8 (FN22 hygiene.rsc): if he accepts P17 Q2, it re-creates the phone peer with client-allowed-address=172.31.0.2/32,172.31.2.2/32 (and keeps that value if phone tcp/22 is dropped).
+  - New portal page "التطوير الذاتي".
+- **LEARNING AMENDMENT (2026-10-16, SI).**
+  - N8 becomes "code changes only through the self-improvement pipeline; automatically outside the safe box".
+  - The governance code (LE10 ChangeGate, ProbationMonitor, RollbackGuard, PromotionDesk) is CORE class.
+  - The DSR worked example (SR0 0.1132, DSR 0.9004) and the PBO all-noise ≈ 0.5 goldens become frozen invariants in tests/invariants.
+  - Every record carries release_id.
+  - L12 strategy plugins arrive as LIGHT releases and trade only after the learning gates.
+  - Working limits stay at or below the guard steps, per venue.
+  - The storage governor (item 3 of the 2026-10-16 amendment) also governs the CIJ, the shadow outputs, the SI logs and the coder transcripts (si-design 4.12, 4.16).
+- **KR hand-off.** The Kraken write table, signer, private WebSocket relay and permission read (Withdrawal API "No Access") are safe-box modules. Their tasks follow kr-design's numbering and land in SI2, SI4, SI5 and SI6 as data rows. kr-design pins also: reads free for GET under /derivatives/api/v3 plus the exact READ row POST orders/status; triggerSignal=mark on stp, take_profit and trailing_stop; the leverage preference with maxLeverage (no preference means cross margin); E_v = portfolioValue including unrealizedFunding; the PnL currency preference USD; f_v stays the 0.0006 ceiling because the futures fee-schedule endpoints are deprecated from 2026-06-22.
+- **H-SI-02 to H-SI-08** (named in the tasks above):
+  - per-service resolved release paths;
+  - the linux_gate per-test durations;
+  - the P4 R9 m_release-free canary (the guard enforces it);
+  - the P5 CIJ hook (SI21);
+  - the P17 FN31 si peer and G8 refinement;
+  - H3 recording durations and RSS;
+  - the 600 s nested Hypothesis timeout re-budgeted from a measured factor.
+

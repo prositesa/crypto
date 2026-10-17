@@ -1,0 +1,176 @@
+This command makes about 46 REST requests (weight 132) and opens 2 to 4 read-only public WebSocket
+connections for 30 seconds. No key. No order.
+MARKET CHECK 2026-10-14 22:58:39 UTC  window 30 s  public data, no key, read only
+CLOCK   offset -469 ms +/-177 ms  NO_TRADE   REST rtt dapi 1104 ms  fapi 408 ms
+LATENCY lag p50 223 ms  p95 489 ms  (n 15084)   loop lag p99 408 ms
+GLOBAL  DEGRADED  entry gate OPEN   reasons: MD-07.REST_RTT_WARN
+WATCH   2 symbols: BTCUSDT, BTCUSD_PERP
+FEEDS   link             phase          msgs/s     KB/s  last frame canary
+        fstream/public   LIVE            468.0    115.5  0.00 s     !bookTicker
+        fstream/market   LIVE              9.3    164.8  0.06 s     !markPrice@arr@1s
+        dstream/public   LIVE             50.7     14.5  0.07 s     btcusd_perp@depth@100ms
+        dstream/market   LIVE              1.1      0.3  0.30 s     btcusd_perp@markPrice@1s
+REST    reconcile passes 2 (failed 0)   gaps 0  mismatches 0   weight 152 of 2400 per minute (6.3%)
+STATES  FRESH 820  QUIET 0  LAGGING 2  STALE 0  GAP 0  DESYNC 0  CROSSED 0  INVALID 1  DISCONNECTED
+        0  UNKNOWN 0 | EXCLUDED 134
+FAMILY               scored  FRESH  QUIET  other
+  USDT/USDC perpetual    568    567      0      1
+  quarterly               4      4      0      0
+  TradFi                221    219      0      2
+  COIN-M                 30     30      0      0
+  SYMBOL             FAM  STATE          SILENT MARK-AGE DEV bps BOOK           CANDLE   NOTE
+  BTCUSDT            PERP FRESH          0.03 s   0.35 s     0.3 synced         ok reference
+  BTCUSD_PERP        CM   FRESH          0.36 s   0.35 s     0.0 synced         ok reference
+  CSOPSAMSUNG2LUSDT  TFI  INVALID        3.52 s   0.53 s   100.2 -              -
+      MD-24.DEVIATION_MID_OUTLIER
+  CSOPSKHYNIX2LUSDT  TFI  LAGGING        0.53 s   0.53 s    63.6 -              -
+      MD-24.DEVIATION_MID_OUTLIER
+  EPICUSDT           PERP LAGGING        4.21 s   0.35 s    71.2 -              -
+      MD-24.DEVIATION_MID_OUTLIER
+
+CHECKS
+  [PASS]    MD.hub.ready  The hub came up
+             observed: ready
+  [PASS]    MD.watch  The watch set is what was asked for
+             observed: 2 symbols watched (requested): BTCUSDT, BTCUSD_PERP
+  [UNKNOWN] MD.clock  Clock offset against the exchange
+             observed: offset -469 ms (exchange minus this PC), uncertainty +/-177 ms, state
+             NO_TRADE
+             required: state OK (state NO_TRADE blocks new entries; a signed read needs a usable
+             offset)
+             why/fix:  OFFSET_UNRESOLVED: the true offset may be as large as 646 ms (offset plus
+             uncertainty), which cannot be told apart from the alarm, so entries stay blocked. The
+             PC clock is at least 292 ms off the exchange clock. Fix: start the Windows Time service
+             and sync (BX-TIME-04), then repeat. The round trip to the exchange (346 ms at its
+             shortest) leaves the offset open to +/-177 ms: the exchange read its clock somewhere
+             inside it. That part is the distance to the exchange.
+  [PASS]    MD.listing.parse  Every listed symbol is read and classified
+             observed: USD_M: 927 symbols read, 0 unknown; COIN_M: 30 symbols read, 0 unknown
+  [PASS]    MD.listing.families  The four contract families exist in the listing
+             observed: USDT/USDC perpetual 702 listed / 568 TRADING; quarterly 4 listed / 4 TRADING;
+             TradFi 221 listed / 221 TRADING; COIN-M 30 listed / 30 TRADING
+  [PASS]    MD.listing.cross  USD_M listing matches the live order books
+             observed: 927 symbols, 793 in status TRADING; every TRADING symbol has a live book row;
+             795 live book rows, 2 of them expired delivery contracts
+             note:     2 expired delivery contracts still in the book: BTCUSDT_260925,
+             ETHUSDT_260925. 0 of 793 TRADING symbols have a book time older than 10 minutes
+             (information only: a TradFi perpetual is quiet outside its market hours).
+  [PASS]    MD.listing.cross.coinm  COIN_M listing matches the live order books
+             observed: 30 symbols, 30 in status TRADING; every TRADING symbol has a live book row;
+             35 live book rows, 5 of them expired delivery contracts
+             note:     5 expired delivery contracts still in the book: BNBUSD_260925, BTCUSD_260925,
+             ETHUSD_260925, SOLUSD_260925, XRPUSD_260925. 0 of 30 TRADING symbols have a book time
+             older than 10 minutes (information only: a TradFi perpetual is quiet outside its market
+             hours).
+  [PASS]    MD.route.fstream.public.book_top  First frame on fstream/public: book_top (dense, the
+             canary of the link)
+             observed: 13747 frames in 30 s (458.2/s), 13747 since the hub started
+  [PASS]    MD.route.fstream.public.depth  First frame on fstream/public: depth (sparse)
+             observed: 293 frames in 30 s (9.8/s), 293 since the hub started
+  [PASS]    MD.route.fstream.market.mark  First frame on fstream/market: mark (dense, the canary of
+             the link)
+             observed: 60 frames in 30 s (2.0/s), 62 since the hub started
+  [PASS]    MD.route.fstream.market.session  First frame on fstream/market: session (dense)
+             observed: 180 frames in 30 s (6.0/s), 186 since the hub started
+  [PASS]    MD.route.fstream.market.kline  First frame on fstream/market: kline (sparse)
+             observed: 40 frames in 30 s (1.3/s), 41 since the hub started
+  [PASS]    MD.route.dstream.public.depth  First frame on dstream/public: depth (dense, the canary
+             of the link)
+             observed: 271 frames in 30 s (9.0/s), 271 since the hub started
+  [PASS]    MD.route.dstream.public.book_top  First frame on dstream/public: book_top (sparse)
+             observed: 1247 frames in 30 s (41.6/s), 1247 since the hub started
+  [PASS]    MD.route.dstream.market.mark  First frame on dstream/market: mark (dense, the canary of
+             the link)
+             observed: 30 frames in 30 s (1.0/s), 31 since the hub started
+  [PASS]    MD.route.dstream.market.kline  First frame on dstream/market: kline (sparse)
+             observed: 4 frames in 30 s (0.1/s), 4 since the hub started
+  [PASS]    MD.stream.control  The subscription echo equals the subscription asked for
+             observed: fstream/public LIVE; fstream/market LIVE; dstream/public LIVE; dstream/market
+             LIVE
+  [PASS]    MD.feed.fstream-public  Feed fstream/public is alive and loses nothing
+             observed: LIVE; 14042 frames in 30 s (468.0/s); last frame 0.0 s ago; canary
+             !bookTicker last seen 0.0 s ago; 0 frame gaps; 0 reconnects; deflate on
+  [PASS]    MD.feed.fstream-market  Feed fstream/market is alive and loses nothing
+             observed: LIVE; 280 frames in 30 s (9.3/s); last frame 0.0 s ago; canary
+             !markPrice@arr@1s last seen 0.2 s ago; 0 frame gaps; 0 reconnects; deflate on
+  [PASS]    MD.feed.dstream-public  Feed dstream/public is alive and loses nothing
+             observed: LIVE; 1520 frames in 30 s (50.7/s); last frame 0.0 s ago; canary
+             btcusd_perp@depth@100ms last seen 0.0 s ago; 0 frame gaps; 0 reconnects; deflate on
+  [PASS]    MD.feed.dstream-market  Feed dstream/market is alive and loses nothing
+             observed: LIVE; 34 frames in 30 s (1.1/s); last frame 0.2 s ago; canary
+             btcusd_perp@markPrice@1s last seen 0.2 s ago; 0 frame gaps; 0 reconnects; deflate on
+  [PASS]    MI-Q01.mark  Mark price rows are fresh
+             observed: 823 scored symbols: FRESH 823; EXCLUDED 134 (not scored)
+  [PASS]    MI-Q01.book-top  Book tops are fresh or proven quiet
+             observed: 823 scored symbols: FRESH 823; EXCLUDED 134 (not scored)
+  [FAIL]    MI-Q02.price  Prices are sane
+             observed: 823 scored symbols: FRESH 820, LAGGING 2, INVALID 1; EXCLUDED 134 (not
+             scored)
+             required: each TRADING symbol: positive finite prices, bid below ask, on the tick,
+             inside the percent band, within data.max_dev_bps of the mark
+             why/fix:  price: 2 symbols LAGGING (CSOPSKHYNIX2LUSDT, EPICUSDT); rules
+             MD-24.DEVIATION_MID_OUTLIER. price: 1 symbol INVALID (CSOPSAMSUNG2LUSDT); rules
+             MD-24.DEVIATION_MID_OUTLIER.
+  [PASS]    MI-Q03.book.0  Local order book is synchronised and verified
+             observed: BTCUSDT: SYNCED, verified 0.2 s ago, 0 resyncs in the last hour, 0 buffered
+             events, top check 277 matched and 0 mismatched
+  [PASS]    MI-Q03.book.1  Local order book is synchronised and verified
+             observed: BTCUSD_PERP: SYNCED, verified 0.2 s ago, 0 resyncs in the last hour, 0
+             buffered events, top check 252 matched and 0 mismatched
+  [PASS]    MI-Q03.pu-chain  Depth events chain without a break
+             observed: 2 books, 533 depth events applied, 0 ignored as old, 0 chain breaks, 0
+             resyncs scheduled
+  [PASS]    MI-Q03.top-crosscheck  Book tops equal the bookTicker stream
+             observed: 529 comparisons matched, 0 mismatched, 0 books withdrawn for two mismatches
+             in a row
+  [PASS]    MI-Q05.candles  Closed bars of the decision frames are complete
+             observed: 2 scored symbols: FRESH 2; EXCLUDED 134 (not scored)
+  [PASS]    MI-Q06.latency  Stream lag is normal
+             observed: lag p50 223 ms, p95 489 ms over 15084 frames; excess over the baseline
+             minimum 30 ms; clock uncertainty +/-177 ms
+  [WARN]    MI-Q06.rest-rtt  REST round trip is normal
+             observed: dapi 1104 ms, fapi 408 ms
+             required: the median of the last 8 small public reads, per host, below
+             data.rest_rtt_warn_ms
+             why/fix:  the REST round trip is LAGGING: MD-07.REST_RTT_WARN (rtt_dapi_ms=1104,
+             rtt_fapi_ms=408).
+  [PASS]    MD.loop-lag  The event loop is not blocked
+             observed: p99 408 ms over 199 ticks
+  [PASS]    MD.reconnects  No reconnect storm
+             observed: reconnects 0, storm_n 5
+  [PASS]    MD.resume  No clock step or resume is pending
+             observed: FRESH
+  [PASS]    MD.rest.reconcile  REST proves the streams
+             observed: 2 passes (0 failed); 823 rows compared, 7 unlisted, 0 not TRADING, 0
+             unreadable; 0 current, 0 behind, 0 mismatches; weight used about 152 of 2400 a minute
+  [WARN]    MD.hub.counters  The hub loses nothing it cannot account for
+             observed: 15805 tops and 30491 marks applied; ghost 248; st mismatches 0; parse errors
+             0; dropped 0; conflated 0; overflow resyncs 0; unread kinds 0
+             required: every drop, filter and parse failure is counted; none of them is a flood
+             why/fix:  248 rows of symbols that are not in the listing were dropped (first:
+             BDXNUSDT, AERGOUSDT, EOSUSDT, SXPUSDT, MATICUSDT, BTCSTUSDT, BNBBTC, FRONTUSDT); the
+             mark array carries such ghost symbols all day. 30 mark prices went back in event time.
+  [PASS]    MD.breadth  Few symbols are stale at once
+             observed: scored 823, counted 823, bad 0; states: FRESH 820, LAGGING 2, INVALID 1
+
+NOT VERIFIED BY THIS RUN (UNPROVEN; none of these is judged above)
+  - MD.window: The feed stays healthy for longer than this run lasted.
+      why not:  Only 30 s were observed. The 23 h rotation of a connection and the server's 24 h
+      connection cut are not exercised by a short run (UNVERIFIED live, plan decision D6), and slow
+      degradations do not show.
+      to close: Run the hub for a day under the application supervisor and read its health.
+  - MD.deep-book: A deep level of a local order book is right.
+      why not:  The update id chain and the top cross-check guard the touch. A wrong deep level with
+      an intact chain is found only by a periodic re-snapshot compare, which Phase 3 does not make.
+      to close: Phase 4 may add the compare for the books that size orders.
+
+RESULT
+  FAILED: 1 of 37 checks failed (33 PASS, 2 WARN, 1 FAIL, 1 UNKNOWN).
+  WARN (it passes; read its reason under CHECKS): MI-Q06.rest-rtt, MD.hub.counters.
+  exit code 1
+  This says only that the listed checks gave this result in this run, over this window. It is not a
+  statement about any other moment.
+  2 items are listed under NOT VERIFIED: this run did not establish them and they are not part of
+  the result.
+  This command only reads public data. It used no key, placed no order and changed nothing on the
+  exchange or in your account.

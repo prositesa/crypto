@@ -1,0 +1,1214 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py
+.FF.F..F.FF.F..F...F..FF..F...................................F.F.F...F. [ 28%]
+...F..............F.F.F...F....F......F................................. [ 56%]
+.....F.F....F........................................................... [ 85%]
+..............................F.FF.F.                                    [100%]
+=================================== FAILURES ===================================
+_ test_a_quantity_is_rounded_down_to_its_step_never_up[0.0377766-0.001-0.037] __
+
+value = '0.0377766', step = '0.001', expected = '0.037'
+
+    @pytest.mark.parametrize(
+        ("value", "step", "expected"),
+        [
+            # G15 (DERIVED, plan test list): q_risk 0.037777... BTC is 0.037 on the BTCUSDT step
+            ("0.0377766", "0.001", "0.037"),
+            ("0.0379999", "0.001", "0.037"),
+            ("0.037", "0.001", "0.037"),
+            ("0.0009999", "0.001", "0"),
+            ("0", "0.001", "0"),
+            ("12.5", "0.5", "12.5"),
+            ("12.99", "0.5", "12.5"),
+            ("123456.789", "1000", "123000"),
+            ("0.00000001999", "0.00000001", "0.00000001"),
+            ("7.9", "1", "7"),
+        ],
+    )
+    def test_a_quantity_is_rounded_down_to_its_step_never_up(
+        value: str, step: str, expected: str
+    ) -> None:
+        result = floor_to_step(Decimal(value), Decimal(step))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('0.038') == Decimal('0.037')
+E        +  where Decimal('0.037') = Decimal('0.037')
+
+tests/unit/risk/test_risk_math_golden.py:192: AssertionError
+_ test_a_quantity_is_rounded_down_to_its_step_never_up[0.0379999-0.001-0.037] __
+
+value = '0.0379999', step = '0.001', expected = '0.037'
+
+    @pytest.mark.parametrize(
+        ("value", "step", "expected"),
+        [
+            # G15 (DERIVED, plan test list): q_risk 0.037777... BTC is 0.037 on the BTCUSDT step
+            ("0.0377766", "0.001", "0.037"),
+            ("0.0379999", "0.001", "0.037"),
+            ("0.037", "0.001", "0.037"),
+            ("0.0009999", "0.001", "0"),
+            ("0", "0.001", "0"),
+            ("12.5", "0.5", "12.5"),
+            ("12.99", "0.5", "12.5"),
+            ("123456.789", "1000", "123000"),
+            ("0.00000001999", "0.00000001", "0.00000001"),
+            ("7.9", "1", "7"),
+        ],
+    )
+    def test_a_quantity_is_rounded_down_to_its_step_never_up(
+        value: str, step: str, expected: str
+    ) -> None:
+        result = floor_to_step(Decimal(value), Decimal(step))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('0.038') == Decimal('0.037')
+E        +  where Decimal('0.037') = Decimal('0.037')
+
+tests/unit/risk/test_risk_math_golden.py:192: AssertionError
+___ test_a_quantity_is_rounded_down_to_its_step_never_up[0.0009999-0.001-0] ____
+
+value = '0.0009999', step = '0.001', expected = '0'
+
+    @pytest.mark.parametrize(
+        ("value", "step", "expected"),
+        [
+            # G15 (DERIVED, plan test list): q_risk 0.037777... BTC is 0.037 on the BTCUSDT step
+            ("0.0377766", "0.001", "0.037"),
+            ("0.0379999", "0.001", "0.037"),
+            ("0.037", "0.001", "0.037"),
+            ("0.0009999", "0.001", "0"),
+            ("0", "0.001", "0"),
+            ("12.5", "0.5", "12.5"),
+            ("12.99", "0.5", "12.5"),
+            ("123456.789", "1000", "123000"),
+            ("0.00000001999", "0.00000001", "0.00000001"),
+            ("7.9", "1", "7"),
+        ],
+    )
+    def test_a_quantity_is_rounded_down_to_its_step_never_up(
+        value: str, step: str, expected: str
+    ) -> None:
+        result = floor_to_step(Decimal(value), Decimal(step))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('0.001') == Decimal('0')
+E        +  where Decimal('0') = Decimal('0')
+
+tests/unit/risk/test_risk_math_golden.py:192: AssertionError
+_____ test_a_quantity_is_rounded_down_to_its_step_never_up[12.99-0.5-12.5] _____
+
+value = '12.99', step = '0.5', expected = '12.5'
+
+    @pytest.mark.parametrize(
+        ("value", "step", "expected"),
+        [
+            # G15 (DERIVED, plan test list): q_risk 0.037777... BTC is 0.037 on the BTCUSDT step
+            ("0.0377766", "0.001", "0.037"),
+            ("0.0379999", "0.001", "0.037"),
+            ("0.037", "0.001", "0.037"),
+            ("0.0009999", "0.001", "0"),
+            ("0", "0.001", "0"),
+            ("12.5", "0.5", "12.5"),
+            ("12.99", "0.5", "12.5"),
+            ("123456.789", "1000", "123000"),
+            ("0.00000001999", "0.00000001", "0.00000001"),
+            ("7.9", "1", "7"),
+        ],
+    )
+    def test_a_quantity_is_rounded_down_to_its_step_never_up(
+        value: str, step: str, expected: str
+    ) -> None:
+        result = floor_to_step(Decimal(value), Decimal(step))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('13.0') == Decimal('12.5')
+E        +  where Decimal('12.5') = Decimal('12.5')
+
+tests/unit/risk/test_risk_math_golden.py:192: AssertionError
+_ test_a_quantity_is_rounded_down_to_its_step_never_up[0.00000001999-0.00000001-0.00000001] _
+
+value = '0.00000001999', step = '0.00000001', expected = '0.00000001'
+
+    @pytest.mark.parametrize(
+        ("value", "step", "expected"),
+        [
+            # G15 (DERIVED, plan test list): q_risk 0.037777... BTC is 0.037 on the BTCUSDT step
+            ("0.0377766", "0.001", "0.037"),
+            ("0.0379999", "0.001", "0.037"),
+            ("0.037", "0.001", "0.037"),
+            ("0.0009999", "0.001", "0"),
+            ("0", "0.001", "0"),
+            ("12.5", "0.5", "12.5"),
+            ("12.99", "0.5", "12.5"),
+            ("123456.789", "1000", "123000"),
+            ("0.00000001999", "0.00000001", "0.00000001"),
+            ("7.9", "1", "7"),
+        ],
+    )
+    def test_a_quantity_is_rounded_down_to_its_step_never_up(
+        value: str, step: str, expected: str
+    ) -> None:
+        result = floor_to_step(Decimal(value), Decimal(step))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('2E-8') == Decimal('1E-8')
+E        +  where Decimal('1E-8') = Decimal('0.00000001')
+
+tests/unit/risk/test_risk_math_golden.py:192: AssertionError
+________ test_a_quantity_is_rounded_down_to_its_step_never_up[7.9-1-7] _________
+
+value = '7.9', step = '1', expected = '7'
+
+    @pytest.mark.parametrize(
+        ("value", "step", "expected"),
+        [
+            # G15 (DERIVED, plan test list): q_risk 0.037777... BTC is 0.037 on the BTCUSDT step
+            ("0.0377766", "0.001", "0.037"),
+            ("0.0379999", "0.001", "0.037"),
+            ("0.037", "0.001", "0.037"),
+            ("0.0009999", "0.001", "0"),
+            ("0", "0.001", "0"),
+            ("12.5", "0.5", "12.5"),
+            ("12.99", "0.5", "12.5"),
+            ("123456.789", "1000", "123000"),
+            ("0.00000001999", "0.00000001", "0.00000001"),
+            ("7.9", "1", "7"),
+        ],
+    )
+    def test_a_quantity_is_rounded_down_to_its_step_never_up(
+        value: str, step: str, expected: str
+    ) -> None:
+        result = floor_to_step(Decimal(value), Decimal(step))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('8') == Decimal('7')
+E        +  where Decimal('7') = Decimal('7')
+
+tests/unit/risk/test_risk_math_golden.py:192: AssertionError
+_ test_a_price_moves_to_the_tick_in_the_named_direction[81518.65-DOWN-81518.6] _
+
+price = '81518.65', rounding = <TickRounding.DOWN: 'DOWN'>, expected = '81518.6'
+
+    @pytest.mark.parametrize(
+        ("price", "rounding", "expected"),
+        [
+            ("81518.65", TickRounding.UP, "81518.7"),
+            ("81518.65", TickRounding.DOWN, "81518.6"),
+            ("81518.60", TickRounding.UP, "81518.6"),
+            ("81518.60", TickRounding.DOWN, "81518.6"),
+            ("0.05", TickRounding.DOWN, "0"),
+            ("0.05", TickRounding.UP, "0.1"),
+        ],
+    )
+    def test_a_price_moves_to_the_tick_in_the_named_direction(
+        price: str, rounding: TickRounding, expected: str
+    ) -> None:
+>       assert price_on_tick(Decimal(price), captured_spec("BTCUSDT").tick, rounding) == Decimal(
+            expected
+        )
+E       AssertionError: assert Decimal('81518.70') == Decimal('81518.6')
+E        +  where Decimal('81518.70') = price_on_tick(Decimal('81518.65'), Decimal('0.10'), <TickRounding.DOWN: 'DOWN'>)
+E        +    where Decimal('81518.65') = Decimal('81518.65')
+E        +    and   Decimal('0.10') = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=0).tick
+E        +      where InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=0) = captured_spec('BTCUSDT')
+E        +  and   Decimal('81518.6') = Decimal('81518.6')
+
+tests/unit/risk/test_risk_math_golden.py:211: AssertionError
+______ test_a_price_moves_to_the_tick_in_the_named_direction[0.05-DOWN-0] ______
+
+price = '0.05', rounding = <TickRounding.DOWN: 'DOWN'>, expected = '0'
+
+    @pytest.mark.parametrize(
+        ("price", "rounding", "expected"),
+        [
+            ("81518.65", TickRounding.UP, "81518.7"),
+            ("81518.65", TickRounding.DOWN, "81518.6"),
+            ("81518.60", TickRounding.UP, "81518.6"),
+            ("81518.60", TickRounding.DOWN, "81518.6"),
+            ("0.05", TickRounding.DOWN, "0"),
+            ("0.05", TickRounding.UP, "0.1"),
+        ],
+    )
+    def test_a_price_moves_to_the_tick_in_the_named_direction(
+        price: str, rounding: TickRounding, expected: str
+    ) -> None:
+>       assert price_on_tick(Decimal(price), captured_spec("BTCUSDT").tick, rounding) == Decimal(
+            expected
+        )
+E       AssertionError: assert Decimal('0.10') == Decimal('0')
+E        +  where Decimal('0.10') = price_on_tick(Decimal('0.05'), Decimal('0.10'), <TickRounding.DOWN: 'DOWN'>)
+E        +    where Decimal('0.05') = Decimal('0.05')
+E        +    and   Decimal('0.10') = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=0).tick
+E        +      where InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=0) = captured_spec('BTCUSDT')
+E        +  and   Decimal('0') = Decimal('0')
+
+tests/unit/risk/test_risk_math_golden.py:211: AssertionError
+_______ test_a_stop_is_rounded_toward_the_entry[SHORT-83999.99-83999.9] ________
+
+side = <PositionDirection.SHORT: 'SHORT'>, stop = '83999.99'
+expected = '83999.9'
+
+    @pytest.mark.parametrize(
+        ("side", "stop", "expected"),
+        [
+            (LONG, "81518.61", "81518.7"),
+            (LONG, "81518.60", "81518.6"),
+            (SHORT, "83999.99", "83999.9"),
+            (SHORT, "84000.00", "84000.0"),
+        ],
+    )
+    def test_a_stop_is_rounded_toward_the_entry(
+        side: PositionDirection, stop: str, expected: str
+    ) -> None:
+        tick = captured_spec("BTCUSDT").tick
+>       assert stop_toward_entry(Decimal(stop), side=side, tick=tick) == Decimal(expected)
+E       AssertionError: assert Decimal('84000.00') == Decimal('83999.9')
+E        +  where Decimal('84000.00') = stop_toward_entry(Decimal('83999.99'), side=<PositionDirection.SHORT: 'SHORT'>, tick=Decimal('0.10'))
+E        +    where Decimal('83999.99') = Decimal('83999.99')
+E        +  and   Decimal('83999.9') = Decimal('83999.9')
+
+tests/unit/risk/test_risk_math_golden.py:229: AssertionError
+_ test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-55000-exact0-0.01818181] _
+
+side = <PositionDirection.LONG: 'LONG'>, exit_price = '55000'
+exact = Fraction(1, 55), expected = '0.01818181'
+
+    @pytest.mark.parametrize(
+        ("side", "exit_price", "exact", "expected"),
+        [
+            # G9 (DOC FAQ 3a55a237): long 100 x 100 USD, 50,000 -> 55,000 is 1/55 BTC, cut 0.01818181
+            (LONG, "55000", Fraction(1, 55), "0.01818181"),
+            # G10 (DOC FAQ 3a55a237): short 100 x 100 USD, 50,000 -> 45,500 is 9/455 BTC
+            (SHORT, "45500", Fraction(9, 455), "0.01978021"),
+            # the same moves against the position: a loss is rounded AWAY from zero
+            (SHORT, "55000", -Fraction(1, 55), "-0.01818182"),
+            (LONG, "45500", -Fraction(9, 455), "-0.01978022"),
+        ],
+    )
+    def test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account(
+        side: PositionDirection, exit_price: str, exact: Fraction, expected: str
+    ) -> None:
+        result = inverse_pnl(side, Decimal(100), Decimal(100), Decimal(50_000), Decimal(exit_price))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('0.01818182') == Decimal('0.01818181')
+E        +  where Decimal('0.01818181') = Decimal('0.01818181')
+
+tests/unit/risk/test_risk_math_golden.py:263: AssertionError
+_ test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-45500-exact1-0.01978021] _
+
+side = <PositionDirection.SHORT: 'SHORT'>, exit_price = '45500'
+exact = Fraction(9, 455), expected = '0.01978021'
+
+    @pytest.mark.parametrize(
+        ("side", "exit_price", "exact", "expected"),
+        [
+            # G9 (DOC FAQ 3a55a237): long 100 x 100 USD, 50,000 -> 55,000 is 1/55 BTC, cut 0.01818181
+            (LONG, "55000", Fraction(1, 55), "0.01818181"),
+            # G10 (DOC FAQ 3a55a237): short 100 x 100 USD, 50,000 -> 45,500 is 9/455 BTC
+            (SHORT, "45500", Fraction(9, 455), "0.01978021"),
+            # the same moves against the position: a loss is rounded AWAY from zero
+            (SHORT, "55000", -Fraction(1, 55), "-0.01818182"),
+            (LONG, "45500", -Fraction(9, 455), "-0.01978022"),
+        ],
+    )
+    def test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account(
+        side: PositionDirection, exit_price: str, exact: Fraction, expected: str
+    ) -> None:
+        result = inverse_pnl(side, Decimal(100), Decimal(100), Decimal(50_000), Decimal(exit_price))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('0.01978022') == Decimal('0.01978021')
+E        +  where Decimal('0.01978021') = Decimal('0.01978021')
+
+tests/unit/risk/test_risk_math_golden.py:263: AssertionError
+____________ test_g11_live_2026_10_10_coin_value_is_cut_not_rounded ____________
+
+    def test_g11_live_2026_10_10_coin_value_is_cut_not_rounded() -> None:
+        cs = captured_spec("BTCUSD_PERP").contract_size
+        assert cs is not None
+        assert cs == Decimal(100)
+        # exact 0.3107076881...: the exchange's baseQty was 0.31070768
+>       assert coin_value(Decimal(257), cs, Decimal("82714.4")) == Decimal("0.31070768")
+E       AssertionError: assert Decimal('0.31070769') == Decimal('0.31070768')
+E        +  where Decimal('0.31070769') = coin_value(Decimal('257'), Decimal('100'), Decimal('82714.4'))
+E        +    where Decimal('257') = Decimal(257)
+E        +    and   Decimal('82714.4') = Decimal('82714.4')
+E        +  and   Decimal('0.31070768') = Decimal('0.31070768')
+
+tests/unit/risk/test_risk_math_golden.py:272: AssertionError
+__ test_liquidation_goldens_and_worked_examples[G14-DERIVED-linear-10x-short] __
+
+case_id = 'G14-DERIVED-linear-10x-short'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_liquidation_goldens_and_worked_examples(case_id: str) -> None:
+        case = LIQUIDATION_CASES[case_id]
+        status, price, tier, documented = case[7:]
+        estimate = _estimate(case)
+        assert (estimate.status, estimate.tier_index) == (status, tier)
+>       assert estimate.price == (None if price is None else Decimal(price))
+E       AssertionError: assert Decimal('54780.88') == Decimal('54780.87')
+E        +  where Decimal('54780.88') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('54780.88'), tier_index=0, iterations=1).price
+
+tests/unit/risk/test_risk_math_golden.py:609: AssertionError
+__ test_liquidation_goldens_and_worked_examples[G14-DERIVED-linear-20x-short] __
+
+case_id = 'G14-DERIVED-linear-20x-short'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_liquidation_goldens_and_worked_examples(case_id: str) -> None:
+        case = LIQUIDATION_CASES[case_id]
+        status, price, tier, documented = case[7:]
+        estimate = _estimate(case)
+        assert (estimate.status, estimate.tier_index) == (status, tier)
+>       assert estimate.price == (None if price is None else Decimal(price))
+E       AssertionError: assert Decimal('52290.84') == Decimal('52290.83')
+E        +  where Decimal('52290.84') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('52290.84'), tier_index=0, iterations=1).price
+
+tests/unit/risk/test_risk_math_golden.py:609: AssertionError
+___ test_liquidation_goldens_and_worked_examples[L2-WORKED-ethusdt-short-5x] ___
+
+case_id = 'L2-WORKED-ethusdt-short-5x'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_liquidation_goldens_and_worked_examples(case_id: str) -> None:
+        case = LIQUIDATION_CASES[case_id]
+        status, price, tier, documented = case[7:]
+        estimate = _estimate(case)
+        assert (estimate.status, estimate.tier_index) == (status, tier)
+>       assert estimate.price == (None if price is None else Decimal(price))
+E       AssertionError: assert Decimal('4776.12') == Decimal('4776.11')
+E        +  where Decimal('4776.12') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('4776.12'), tier_index=0, iterations=1).price
+
+tests/unit/risk/test_risk_math_golden.py:609: AssertionError
+_ test_liquidation_goldens_and_worked_examples[C2-WORKED-btcusd-perp-short-10x] _
+
+case_id = 'C2-WORKED-btcusd-perp-short-10x'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_liquidation_goldens_and_worked_examples(case_id: str) -> None:
+        case = LIQUIDATION_CASES[case_id]
+        status, price, tier, documented = case[7:]
+        estimate = _estimate(case)
+        assert (estimate.status, estimate.tier_index) == (status, tier)
+>       assert estimate.price == (None if price is None else Decimal(price))
+E       AssertionError: assert Decimal('110666.67') == Decimal('110666.66')
+E        +  where Decimal('110666.67') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('110666.67'), tier_index=0, iterations=1).price
+
+tests/unit/risk/test_risk_math_golden.py:609: AssertionError
+_ test_liquidation_goldens_and_worked_examples[X1-WORKED-usd-m-cross-eth-short] _
+
+case_id = 'X1-WORKED-usd-m-cross-eth-short'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_liquidation_goldens_and_worked_examples(case_id: str) -> None:
+        case = LIQUIDATION_CASES[case_id]
+        status, price, tier, documented = case[7:]
+        estimate = _estimate(case)
+        assert (estimate.status, estimate.tier_index) == (status, tier)
+>       assert estimate.price == (None if price is None else Decimal(price))
+E       AssertionError: assert Decimal('8845.02') == Decimal('8845.01')
+E        +  where Decimal('8845.02') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('8845.02'), tier_index=0, iterations=1).price
+
+tests/unit/risk/test_risk_math_golden.py:609: AssertionError
+_ test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G14-DERIVED-linear-10x-short] _
+
+case_id = 'G14-DERIVED-linear-10x-short'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_the_plan_formula_puts_the_balance_on_the_maintenance_margin(case_id: str) -> None:
+        """Plug-back residual 0 at the Fraction price, and the engine is that price on the safe tick."""
+        case = LIQUIDATION_CASES[case_id]
+        table, side, quantity, entry, wallet, cs, cross, status, _, tier_index, _ = case
+        sign = SIDE_SIGN[side]
+        size = Fraction(Decimal(quantity))
+        entry_price = Fraction(Decimal(entry))
+        contract_size = None if cs is None else Fraction(Decimal(cs))
+        rest = (
+            Fraction(0)
+            if cross is None
+            else Fraction(cross.other_upnl) - Fraction(cross.other_maintenance)
+        )
+        balance = Fraction(Decimal(wallet)) + rest
+        tiers = oracle_tiers(table)
+        _, _, rate, cum = tiers[tier_index]
+        root = plan_root(balance, cum, sign, size, entry_price, rate, contract_size)
+        estimate = _estimate(case)
+        if status is LiquidationStatus.NONE:
+            # no positive price: the denominator is zero or the formula's price is not above zero
+            assert root is None or root <= 0
+            return
+        assert root is not None
+        assert root > 0
+        assert oracle_tier_of(tiers, bracket_size(table.basis, size, root, contract_size)) == (
+            tier_index
+        )
+        residual = balance_at(balance, sign, size, entry_price, root, contract_size) - maintenance_at(
+            rate, cum, size, root, contract_size
+        )
+        assert residual == 0
+        assert estimate.price is not None
+>       assert Fraction(estimate.price) == toward_entry(root, Fraction(CENT), sign)
+E       AssertionError: assert Fraction(1369522, 25) == Fraction(5478087, 100)
+E        +  where Fraction(1369522, 25) = Fraction(Decimal('54780.88'))
+E        +    where Decimal('54780.88') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('54780.88'), tier_index=0, iterations=1).price
+E        +  and   Fraction(5478087, 100) = toward_entry(Fraction(13750000, 251), Fraction(1, 100), -1)
+E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))
+
+tests/unit/risk/test_risk_math_golden.py:649: AssertionError
+_ test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G14-DERIVED-linear-20x-short] _
+
+case_id = 'G14-DERIVED-linear-20x-short'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_the_plan_formula_puts_the_balance_on_the_maintenance_margin(case_id: str) -> None:
+        """Plug-back residual 0 at the Fraction price, and the engine is that price on the safe tick."""
+        case = LIQUIDATION_CASES[case_id]
+        table, side, quantity, entry, wallet, cs, cross, status, _, tier_index, _ = case
+        sign = SIDE_SIGN[side]
+        size = Fraction(Decimal(quantity))
+        entry_price = Fraction(Decimal(entry))
+        contract_size = None if cs is None else Fraction(Decimal(cs))
+        rest = (
+            Fraction(0)
+            if cross is None
+            else Fraction(cross.other_upnl) - Fraction(cross.other_maintenance)
+        )
+        balance = Fraction(Decimal(wallet)) + rest
+        tiers = oracle_tiers(table)
+        _, _, rate, cum = tiers[tier_index]
+        root = plan_root(balance, cum, sign, size, entry_price, rate, contract_size)
+        estimate = _estimate(case)
+        if status is LiquidationStatus.NONE:
+            # no positive price: the denominator is zero or the formula's price is not above zero
+            assert root is None or root <= 0
+            return
+        assert root is not None
+        assert root > 0
+        assert oracle_tier_of(tiers, bracket_size(table.basis, size, root, contract_size)) == (
+            tier_index
+        )
+        residual = balance_at(balance, sign, size, entry_price, root, contract_size) - maintenance_at(
+            rate, cum, size, root, contract_size
+        )
+        assert residual == 0
+        assert estimate.price is not None
+>       assert Fraction(estimate.price) == toward_entry(root, Fraction(CENT), sign)
+E       AssertionError: assert Fraction(1307271, 25) == Fraction(5229083, 100)
+E        +  where Fraction(1307271, 25) = Fraction(Decimal('52290.84'))
+E        +    where Decimal('52290.84') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('52290.84'), tier_index=0, iterations=1).price
+E        +  and   Fraction(5229083, 100) = toward_entry(Fraction(13125000, 251), Fraction(1, 100), -1)
+E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))
+
+tests/unit/risk/test_risk_math_golden.py:649: AssertionError
+_ test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[L2-WORKED-ethusdt-short-5x] _
+
+case_id = 'L2-WORKED-ethusdt-short-5x'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_the_plan_formula_puts_the_balance_on_the_maintenance_margin(case_id: str) -> None:
+        """Plug-back residual 0 at the Fraction price, and the engine is that price on the safe tick."""
+        case = LIQUIDATION_CASES[case_id]
+        table, side, quantity, entry, wallet, cs, cross, status, _, tier_index, _ = case
+        sign = SIDE_SIGN[side]
+        size = Fraction(Decimal(quantity))
+        entry_price = Fraction(Decimal(entry))
+        contract_size = None if cs is None else Fraction(Decimal(cs))
+        rest = (
+            Fraction(0)
+            if cross is None
+            else Fraction(cross.other_upnl) - Fraction(cross.other_maintenance)
+        )
+        balance = Fraction(Decimal(wallet)) + rest
+        tiers = oracle_tiers(table)
+        _, _, rate, cum = tiers[tier_index]
+        root = plan_root(balance, cum, sign, size, entry_price, rate, contract_size)
+        estimate = _estimate(case)
+        if status is LiquidationStatus.NONE:
+            # no positive price: the denominator is zero or the formula's price is not above zero
+            assert root is None or root <= 0
+            return
+        assert root is not None
+        assert root > 0
+        assert oracle_tier_of(tiers, bracket_size(table.basis, size, root, contract_size)) == (
+            tier_index
+        )
+        residual = balance_at(balance, sign, size, entry_price, root, contract_size) - maintenance_at(
+            rate, cum, size, root, contract_size
+        )
+        assert residual == 0
+        assert estimate.price is not None
+>       assert Fraction(estimate.price) == toward_entry(root, Fraction(CENT), sign)
+E       AssertionError: assert Fraction(119403, 25) == Fraction(477611, 100)
+E        +  where Fraction(119403, 25) = Fraction(Decimal('4776.12'))
+E        +    where Decimal('4776.12') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('4776.12'), tier_index=0, iterations=1).price
+E        +  and   Fraction(477611, 100) = toward_entry(Fraction(320000, 67), Fraction(1, 100), -1)
+E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))
+
+tests/unit/risk/test_risk_math_golden.py:649: AssertionError
+_ test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C2-WORKED-btcusd-perp-short-10x] _
+
+case_id = 'C2-WORKED-btcusd-perp-short-10x'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_the_plan_formula_puts_the_balance_on_the_maintenance_margin(case_id: str) -> None:
+        """Plug-back residual 0 at the Fraction price, and the engine is that price on the safe tick."""
+        case = LIQUIDATION_CASES[case_id]
+        table, side, quantity, entry, wallet, cs, cross, status, _, tier_index, _ = case
+        sign = SIDE_SIGN[side]
+        size = Fraction(Decimal(quantity))
+        entry_price = Fraction(Decimal(entry))
+        contract_size = None if cs is None else Fraction(Decimal(cs))
+        rest = (
+            Fraction(0)
+            if cross is None
+            else Fraction(cross.other_upnl) - Fraction(cross.other_maintenance)
+        )
+        balance = Fraction(Decimal(wallet)) + rest
+        tiers = oracle_tiers(table)
+        _, _, rate, cum = tiers[tier_index]
+        root = plan_root(balance, cum, sign, size, entry_price, rate, contract_size)
+        estimate = _estimate(case)
+        if status is LiquidationStatus.NONE:
+            # no positive price: the denominator is zero or the formula's price is not above zero
+            assert root is None or root <= 0
+            return
+        assert root is not None
+        assert root > 0
+        assert oracle_tier_of(tiers, bracket_size(table.basis, size, root, contract_size)) == (
+            tier_index
+        )
+        residual = balance_at(balance, sign, size, entry_price, root, contract_size) - maintenance_at(
+            rate, cum, size, root, contract_size
+        )
+        assert residual == 0
+        assert estimate.price is not None
+>       assert Fraction(estimate.price) == toward_entry(root, Fraction(CENT), sign)
+E       AssertionError: assert Fraction(11066667, 100) == Fraction(5533333, 50)
+E        +  where Fraction(11066667, 100) = Fraction(Decimal('110666.67'))
+E        +    where Decimal('110666.67') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('110666.67'), tier_index=0, iterations=1).price
+E        +  and   Fraction(5533333, 50) = toward_entry(Fraction(332000, 3), Fraction(1, 100), -1)
+E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))
+
+tests/unit/risk/test_risk_math_golden.py:649: AssertionError
+_ test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[X1-WORKED-usd-m-cross-eth-short] _
+
+case_id = 'X1-WORKED-usd-m-cross-eth-short'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_the_plan_formula_puts_the_balance_on_the_maintenance_margin(case_id: str) -> None:
+        """Plug-back residual 0 at the Fraction price, and the engine is that price on the safe tick."""
+        case = LIQUIDATION_CASES[case_id]
+        table, side, quantity, entry, wallet, cs, cross, status, _, tier_index, _ = case
+        sign = SIDE_SIGN[side]
+        size = Fraction(Decimal(quantity))
+        entry_price = Fraction(Decimal(entry))
+        contract_size = None if cs is None else Fraction(Decimal(cs))
+        rest = (
+            Fraction(0)
+            if cross is None
+            else Fraction(cross.other_upnl) - Fraction(cross.other_maintenance)
+        )
+        balance = Fraction(Decimal(wallet)) + rest
+        tiers = oracle_tiers(table)
+        _, _, rate, cum = tiers[tier_index]
+        root = plan_root(balance, cum, sign, size, entry_price, rate, contract_size)
+        estimate = _estimate(case)
+        if status is LiquidationStatus.NONE:
+            # no positive price: the denominator is zero or the formula's price is not above zero
+            assert root is None or root <= 0
+            return
+        assert root is not None
+        assert root > 0
+        assert oracle_tier_of(tiers, bracket_size(table.basis, size, root, contract_size)) == (
+            tier_index
+        )
+        residual = balance_at(balance, sign, size, entry_price, root, contract_size) - maintenance_at(
+            rate, cum, size, root, contract_size
+        )
+        assert residual == 0
+        assert estimate.price is not None
+>       assert Fraction(estimate.price) == toward_entry(root, Fraction(CENT), sign)
+E       AssertionError: assert Fraction(442251, 50) == Fraction(884501, 100)
+E        +  where Fraction(442251, 50) = Fraction(Decimal('8845.02'))
+E        +    where Decimal('8845.02') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('8845.02'), tier_index=0, iterations=1).price
+E        +  and   Fraction(884501, 100) = toward_entry(Fraction(2220100, 251), Fraction(1, 100), -1)
+E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))
+
+tests/unit/risk/test_risk_math_golden.py:649: AssertionError
+________ test_the_coin_m_cross_rests_are_the_engines_own_rounded_values ________
+
+    def test_the_coin_m_cross_rests_are_the_engines_own_rounded_values() -> None:
+        # X2: each leg's MM is rounded UP and its uPnL DOWN to 1E-8 BTC (the safe side of the pool)
+        cs = Decimal(100)
+        assert maintenance_margin(
+            COIN_M_ONE_TIER, quantity=Decimal(10), price=Decimal(97_800), contract_size=cs
+        ) == Decimal("0.00004090")  # exact 0.0000408997955...
+>       assert inverse_pnl(SHORT, Decimal(10), cs, Decimal(102_000), Decimal(97_800)) == Decimal(
+            "0.00042102"
+        )
+E       AssertionError: assert Decimal('0.00042103') == Decimal('0.00042102')
+E        +  where Decimal('0.00042103') = inverse_pnl(<PositionDirection.SHORT: 'SHORT'>, Decimal('10'), Decimal('100'), Decimal('102000'), Decimal('97800'))
+E        +    where Decimal('10') = Decimal(10)
+E        +    and   Decimal('102000') = Decimal(102000)
+E        +    and   Decimal('97800') = Decimal(97800)
+E        +  and   Decimal('0.00042102') = Decimal('0.00042102')
+
+tests/unit/risk/test_risk_math_golden.py:752: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY2-ESTIMATE-bybit-btc-short-10x] _
+
+case_id = 'BY2-ESTIMATE-bybit-btc-short-10x'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109638.2'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109638.1'), 0, 1)
+E         
+E         At index 1 diff: Decimal('109638.2') != Decimal('109638.1')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('109638.1'),
+E         ?                     ^
+E         +     Decimal('109638.2'),
+E         ?                     ^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5] _
+
+case_id = 'BY4-ESTIMATE-bybit-btc-short-10x-extra-5'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110136.3'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110136.2'), 0, 1)
+E         
+E         At index 1 diff: Decimal('110136.3') != Decimal('110136.2')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('110136.2'),
+E         ?                     ^
+E         +     Decimal('110136.3'),
+E         ?                     ^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1] _
+
+case_id = 'OK4-ESTIMATE-okx-eth-short-5x-extra-1'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4779.33'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4779.32'), 0, 1)
+E         
+E         At index 1 diff: Decimal('4779.33') != Decimal('4779.32')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('4779.32'),
+E         ?                    ^
+E         +     Decimal('4779.33'),
+E         ?                    ^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1382: AssertionError
+_ test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account __
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 106, in test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account
+  |     contracts=CONTRACTS,
+  |                ^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2215, in wrapped_test
+  |     _raise_to_user(errors, state.settings, [], " in explicit examples")
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1691, in _raise_to_user
+  |     raise the_error_hypothesis_found
+  | ExceptionGroup: Hypothesis found 2 distinct failures in explicit examples. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 122, in test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account
+    |     assert Fraction(coin_value(count, contract_size, entry)) == floor_to(
+    |         usd / Fraction(entry), QUANTUM
+    |     )
+    | AssertionError: assert Fraction(31070769, 100000000) == Fraction(1941923, 6250000)
+    |  +  where Fraction(31070769, 100000000) = Fraction(Decimal('0.31070769'))
+    |  +    where Decimal('0.31070769') = coin_value(Decimal('257'), Decimal('100'), Decimal('82714.40'))
+    |  +  and   Fraction(1941923, 6250000) = floor_to((Fraction(25700, 1) / Fraction(413572, 5)), Fraction(1, 100000000))
+    |  +    where Fraction(413572, 5) = Fraction(Decimal('82714.40'))
+    | Failing explicit example: test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account(
+    |     contracts=257,
+    |     contract_size=Decimal('100'),
+    |     entry_ticks=8271440,
+    |     exit_ticks=8271440,
+    | )
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 129, in test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account
+    |     assert Fraction(gain_short) == floor_to(-exact, QUANTUM)
+    | AssertionError: assert Fraction(989011, 50000000) == Fraction(1978021, 100000000)
+    |  +  where Fraction(989011, 50000000) = Fraction(Decimal('0.01978022'))
+    |  +  and   Fraction(1978021, 100000000) = floor_to(-Fraction(-9, 455), Fraction(1, 100000000))
+    | Failing explicit example: test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account(
+    |     contracts=100,
+    |     contract_size=Decimal('100'),
+    |     entry_ticks=5000000,
+    |     exit_ticks=4550000,
+    | )
+    +------------------------------------
+______ test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin ______
+
+    @given(
+>       side=SIDES,
+                   ^
+        inverse=st.booleans(),
+        size=st.integers(min_value=1, max_value=10**6),
+        entry_ticks=st.integers(min_value=100, max_value=10**7),
+        leverage=st.integers(min_value=1, max_value=125),
+        rate_bp=st.integers(min_value=1, max_value=2_500),
+        tick=st.sampled_from(TICKS),
+    )
+
+tests/unit/risk/test_risk_math_properties.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+side = <PositionDirection.SHORT: 'SHORT'>, inverse = False, size = 1
+entry_ticks = 100, leverage = 1, rate_bp = 1, tick = Decimal('0.1')
+
+    @given(
+        side=SIDES,
+        inverse=st.booleans(),
+        size=st.integers(min_value=1, max_value=10**6),
+        entry_ticks=st.integers(min_value=100, max_value=10**7),
+        leverage=st.integers(min_value=1, max_value=125),
+        rate_bp=st.integers(min_value=1, max_value=2_500),
+        tick=st.sampled_from(TICKS),
+    )
+    # the 1x inverse short: the denominator is exactly zero, there is no price
+    @example(
+        side=SHORT, inverse=True, size=100, entry_ticks=500_000, leverage=1, rate_bp=40, tick=Decimal(1)
+    )
+    # the 1x linear long: the numerator is exactly zero, there is no price
+    @example(
+        side=LONG, inverse=False, size=2, entry_ticks=500_000, leverage=1, rate_bp=40, tick=Decimal(1)
+    )
+    @example(
+        side=SHORT,
+        inverse=False,
+        size=10**6,
+        entry_ticks=10**7,
+        leverage=125,
+        rate_bp=2_500,
+        tick=Decimal(1),
+    )
+    def test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin(
+        side: PositionDirection,
+        inverse: bool,
+        size: int,
+        entry_ticks: int,
+        leverage: int,
+        rate_bp: int,
+        tick: Decimal,
+    ) -> None:
+        sign = SIGN[side]
+        rate = Fraction(rate_bp, BP)
+        basis = BracketBasis.QUANTITY if inverse else BracketBasis.NOTIONAL
+        table = make_table([("0", "1E+30", _text(rate), "0", 125)], basis=basis)
+        cs = Decimal(100) if inverse else None
+        quantity = Decimal(size) if inverse else Decimal(_text(Fraction(size, 1_000)))
+        entry = _price(entry_ticks, Decimal("0.1"))
+        notional = (
+            Fraction(quantity) * Fraction(entry)
+            if cs is None
+            else Fraction(quantity) * Fraction(cs) / Fraction(entry)
+        )
+        wallet = _wallet(notional, leverage)
+        estimate = liquidation_price(
+            table,
+            model=binance_model(cs),
+            side=side,
+            quantity=quantity,
+            entry_price=entry,
+            wallet=wallet,
+            contract_size=cs,
+            contract_value=None,
+            tick=tick,
+            cross=None,
+            venue_terms=None,
+        )
+        contract_size = None if cs is None else Fraction(cs)
+        root = plan_root(
+            Fraction(wallet),
+            Fraction(0),
+            sign,
+            Fraction(quantity),
+            Fraction(entry),
+            rate,
+            contract_size,
+        )
+        if root is None or root <= 0:
+            # an isolated wallet is never under water: no price means never liquidated
+            assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)
+            return
+        balance = balance_at(
+            Fraction(wallet), sign, Fraction(quantity), Fraction(entry), root, contract_size
+        )
+        assert balance == maintenance_at(rate, Fraction(0), Fraction(quantity), root, contract_size)
+        assert estimate.status is LiquidationStatus.PRICE
+        assert estimate.price is not None
+>       assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)
+E       AssertionError: assert Fraction(20, 1) == Fraction(199, 10)
+E        +  where Fraction(20, 1) = Fraction(Decimal('20.0'))
+E        +    where Decimal('20.0') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('20.0'), tier_index=0, iterations=1).price
+E        +  and   Fraction(199, 10) = toward_entry(Fraction(200000, 10001), Fraction(1, 10), -1)
+E        +    where Fraction(1, 10) = Fraction(Decimal('0.1'))
+E       Failing test case: test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin(
+E           # The test always failed when commented parts were varied together.
+E           side=<PositionDirection.SHORT: 'SHORT'>,
+E           inverse=False,
+E           size=1,  # or any other generated value
+E           entry_ticks=100,
+E           leverage=1,
+E           rate_bp=1,
+E           tick=Decimal('0.1'),  # or any other generated value
+E       )
+
+tests/unit/risk/test_risk_math_properties.py:268: AssertionError
+____ test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price ____
+
+    @given(
+>       model=st.sampled_from(sorted(VENUE_ROWS)),
+                   ^^^
+        side=SIDES,
+        units=st.integers(min_value=1, max_value=10**6),
+        entry_ticks=st.integers(min_value=100, max_value=10**7),
+        leverage=st.integers(min_value=1, max_value=125),
+        rate_bp=st.integers(min_value=1, max_value=2_500),
+        fee_bp=st.integers(min_value=0, max_value=100),
+        extra_cents=st.integers(min_value=0, max_value=10**6),
+        deduction=st.integers(min_value=0, max_value=1_000),
+        tick=st.sampled_from(TICKS),
+    )
+
+tests/unit/risk/test_risk_math_properties.py:274: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'>
+side = <PositionDirection.SHORT: 'SHORT'>, units = 1000000
+entry_ticks = 10000000, leverage = 125, rate_bp = 2500, fee_bp = 100
+extra_cents = 1000000, deduction = 1000, tick = Decimal('1')
+
+    @given(
+        model=st.sampled_from(sorted(VENUE_ROWS)),
+        side=SIDES,
+        units=st.integers(min_value=1, max_value=10**6),
+        entry_ticks=st.integers(min_value=100, max_value=10**7),
+        leverage=st.integers(min_value=1, max_value=125),
+        rate_bp=st.integers(min_value=1, max_value=2_500),
+        fee_bp=st.integers(min_value=0, max_value=100),
+        extra_cents=st.integers(min_value=0, max_value=10**6),
+        deduction=st.integers(min_value=0, max_value=1_000),
+        tick=st.sampled_from(TICKS),
+    )
+    # a 1x long on either venue is never liquidated: the margin is the whole position
+    @example(
+        model=MarginModel.OKX_SWAP, side=LONG, units=100, entry_ticks=500_000, leverage=1,
+        rate_bp=40, fee_bp=5, extra_cents=0, deduction=0, tick=Decimal("0.1"),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.BYBIT_LINEAR, side=LONG, units=100, entry_ticks=500_000, leverage=1,
+        rate_bp=33, fee_bp=6, extra_cents=0, deduction=0, tick=Decimal("0.1"),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.BYBIT_LINEAR, side=SHORT, units=10**6, entry_ticks=10**7, leverage=125,
+        rate_bp=2_500, fee_bp=100, extra_cents=10**6, deduction=1_000, tick=Decimal(1),
+    )  # fmt: skip
+    def test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(  # noqa: PLR0913
+        *,
+        model: MarginModel,
+        side: PositionDirection,
+        units: int,
+        entry_ticks: int,
+        leverage: int,
+        rate_bp: int,
+        fee_bp: int,
+        extra_cents: int,
+        deduction: int,
+        tick: Decimal,
+    ) -> None:
+        sign = SIGN[side]
+        rate, fee = Fraction(rate_bp, BP), Fraction(fee_bp, BP)
+        extra = Fraction(extra_cents, 100)
+        okx = model is MarginModel.OKX_SWAP
+        # OKX: units / 100 contracts (lot 0.01) of 0.01 coin, tiers in contracts, no deduction;
+        # Bybit: units / 1,000 coin (step 0.001), tiers on the notional, with a deduction
+        quantity = Fraction(units, 100) if okx else Fraction(units, 1_000)
+        value = Fraction(1, 100) if okx else None
+        base = quantity * value if value is not None else quantity
+        cum = Fraction(0) if okx else Fraction(deduction)
+        table = make_table(
+            [("0", "1E+30", _text(rate), _text(cum), 125)],
+            basis=BracketBasis.QUANTITY if okx else BracketBasis.NOTIONAL,
+        )
+        entry = Fraction(_price(entry_ticks, Decimal("0.1")))
+        margin = _wallet(base * entry, leverage)
+        estimate = liquidation_price(
+            table,
+            model=model,
+            side=side,
+            quantity=Decimal(_text(quantity)),
+            entry_price=Decimal(_text(entry)),
+            wallet=margin,
+            contract_size=None,
+            contract_value=None if value is None else Decimal(_text(value)),
+            tick=tick,
+            cross=None,
+            venue_terms=VenueMarginTerms(
+                taker_fee_rate=Decimal(_text(fee)), extra_margin=Decimal(_text(extra))
+            ),
+        )
+        im = Fraction(margin)
+        if okx:
+            assert value is not None
+            root = okx_plan_root(sign, quantity, value, entry, im + extra, fee, rate)
+            assert root is not None  # mmr + f stays below 1 here
+            due = base * root * (rate + fee)  # maintenance plus the closing fee
+            held = im + extra
+        else:
+            root = bybit_plan_root(
+                sign, base, entry, initial_margin=im, extra=extra, fee=fee, rate=rate, deduction=cum
+            )
+            due = base * root * rate - cum
+            held = im + extra / (1 - sign * fee)
+        if root <= 0:
+            # an isolated margin is never under water: no price means never liquidated (a long)
+            assert sign > 0
+            assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)
+            return
+        assert held + sign * base * (root - entry) == due
+        assert estimate.status is LiquidationStatus.PRICE
+        assert estimate.price is not None
+>       assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)
+E       AssertionError: assert Fraction(806409, 1) == Fraction(806408, 1)
+E        +  where Fraction(806409, 1) = Fraction(Decimal('806409'))
+E        +    where Decimal('806409') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('806409'), tier_index=0, iterations=1).price
+E        +  and   Fraction(806408, 1) = toward_entry(Fraction(407236404, 505), Fraction(1, 1), -1)
+E        +    where Fraction(1, 1) = Fraction(Decimal('1'))
+E       Failing explicit example: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(
+E           model=<MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'>,
+E           side=<PositionDirection.SHORT: 'SHORT'>,
+E           units=1000000,
+E           entry_ticks=10000000,
+E           leverage=125,
+E           rate_bp=2500,
+E           fee_bp=100,
+E           extra_cents=1000000,
+E           deduction=1000,
+E           tick=Decimal('1'),
+E       )
+
+tests/unit/risk/test_risk_math_properties.py:363: AssertionError
+____ test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table _____
+
+    @given(
+>       data=st.data(),
+                   ^^^
+        inverse=st.booleans(),
+        side=SIDES,
+        entry_ticks=st.integers(min_value=1_000, max_value=10**6),
+        share=st.integers(min_value=1, max_value=999),
+        leverage=st.integers(min_value=1, max_value=20),
+    )
+
+tests/unit/risk/test_risk_math_properties.py:441: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = data(...), inverse = False, side = <PositionDirection.SHORT: 'SHORT'>
+entry_ticks = 1002, share = 1, leverage = 1
+
+    @given(
+        data=st.data(),
+        inverse=st.booleans(),
+        side=SIDES,
+        entry_ticks=st.integers(min_value=1_000, max_value=10**6),
+        share=st.integers(min_value=1, max_value=999),
+        leverage=st.integers(min_value=1, max_value=20),
+    )
+    def test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(
+        data: st.DataObject,
+        inverse: bool,
+        side: PositionDirection,
+        entry_ticks: int,
+        share: int,
+        leverage: int,
+    ) -> None:
+        sign = SIGN[side]
+        entry = _price(entry_ticks, Decimal("0.1"))
+        if inverse:
+            table = data.draw(continuous_tables(BracketBasis.QUANTITY, Decimal("0.001")))
+            cs: Decimal | None = Decimal(100)
+            top = oracle_tiers(table)[-1][1]
+            # contracts whose coin size is about ``share`` per mille of the table, at least one
+            contracts = max(1, int(top * share / 1_000 * Fraction(entry) / 100))
+            quantity = Decimal(contracts)
+            notional = Fraction(quantity) * 100 / Fraction(entry)
+        else:
+            table = data.draw(continuous_tables(BracketBasis.NOTIONAL, Decimal(10)))
+            cs = None
+            top = oracle_tiers(table)[-1][1]
+            thousandths = floor_to(top * share / 1_000 / Fraction(entry), Fraction(1, 1_000))
+            quantity = Decimal(_text(max(Fraction(1, 1_000), thousandths)))
+            notional = Fraction(quantity) * Fraction(entry)
+        wallet = _wallet(notional, leverage)
+        estimate = liquidation_price(
+            table,
+            model=binance_model(cs),
+            side=side,
+            quantity=quantity,
+            entry_price=entry,
+            wallet=wallet,
+            contract_size=cs,
+            contract_value=None,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=None,
+        )
+        contract_size = None if cs is None else Fraction(cs)
+        entry_size = bracket_size(table.basis, Fraction(quantity), Fraction(entry), contract_size)
+        if oracle_tier_of(oracle_tiers(table), entry_size) is None:
+            assert (estimate.status, estimate.iterations) == (LiquidationStatus.CALC_FAILURE, 0)
+            return
+        roots = consistent_roots(
+            table, Fraction(wallet), sign, Fraction(quantity), Fraction(entry), contract_size
+        )
+        assert len(roots) <= 1  # a continuous table has one price at most
+        assert estimate.status is not LiquidationStatus.IMMEDIATE  # an isolated wallet is never under
+        if not roots:
+            assert estimate.status is not LiquidationStatus.PRICE
+            return
+        tier_index, root = roots[0]
+        assert (estimate.status, estimate.tier_index) == (LiquidationStatus.PRICE, tier_index)
+        assert estimate.price is not None
+>       assert Fraction(estimate.price) == toward_entry(root, Fraction(1, 10), sign)
+E       AssertionError: assert Fraction(1001, 5) == Fraction(2001, 10)
+E        +  where Fraction(1001, 5) = Fraction(Decimal('200.2'))
+E        +    where Decimal('200.2') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('200.2'), tier_index=0, iterations=1).price
+E        +  and   Fraction(2001, 10) = toward_entry(Fraction(200400, 1001), Fraction(1, 10), -1)
+E        +    where Fraction(1, 10) = Fraction(1, 10)
+E       Failing test case: test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(
+E           data=data(...),
+E           inverse=False,
+E           side=<PositionDirection.SHORT: 'SHORT'>,
+E           entry_ticks=1002,
+E           share=1,
+E           leverage=1,
+E       )
+E       Draw 1: BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000)
+
+tests/unit/risk/test_risk_math_properties.py:503: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0377766-0.001-0.037]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0379999-0.001-0.037]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0009999-0.001-0]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[12.99-0.5-12.5]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.00000001999-0.00000001-0.00000001]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[7.9-1-7]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_price_moves_to_the_tick_in_the_named_direction[81518.65-DOWN-81518.6]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_price_moves_to_the_tick_in_the_named_direction[0.05-DOWN-0]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_stop_is_rounded_toward_the_entry[SHORT-83999.99-83999.9]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-55000-exact0-0.01818181]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-45500-exact1-0.01978021]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_g11_live_2026_10_10_coin_value_is_cut_not_rounded
+FAILED tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G14-DERIVED-linear-10x-short]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G14-DERIVED-linear-20x-short]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[L2-WORKED-ethusdt-short-5x]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[C2-WORKED-btcusd-perp-short-10x]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[X1-WORKED-usd-m-cross-eth-short]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G14-DERIVED-linear-10x-short]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G14-DERIVED-linear-20x-short]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[L2-WORKED-ethusdt-short-5x]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C2-WORKED-btcusd-perp-short-10x]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[X1-WORKED-usd-m-cross-eth-short]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY2-ESTIMATE-bybit-btc-short-10x]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table
+30 failed, 223 passed in 9.54s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T23:50:13.469429+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 151652, "steps": {"snapshot": {"exit": 0, "seconds": 13.4, "tail": "{\"files\": 690, \"directories\": 91, \"skipped\": 0}", "files": 690, "directories": 91, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 12.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 30, "passed": 223}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0377766-0.001-0.037]", "kind": "failed", "fingerprint": "2392eb4797ed8acce5092285e23df2fbc4d6595ecc26b1f166eac87371e06b4f", "lines": ["E       AssertionError: assert Decimal('0.038') == Decimal('0.037')", "E        +  where Decimal('0.037') = Decimal('0.037')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0379999-0.001-0.037]", "kind": "failed", "fingerprint": "2392eb4797ed8acce5092285e23df2fbc4d6595ecc26b1f166eac87371e06b4f", "lines": ["E       AssertionError: assert Decimal('0.038') == Decimal('0.037')", "E        +  where Decimal('0.037') = Decimal('0.037')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0009999-0.001-0]", "kind": "failed", "fingerprint": "e4a82088fbfe8e43e896e81ffacf1a3272e894e0a1cb2188b2e6ea20c44bdb0a", "lines": ["E       AssertionError: assert Decimal('0.001') == Decimal('0')", "E        +  where Decimal('0') = Decimal('0')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[12.99-0.5-12.5]", "kind": "failed", "fingerprint": "b1915a9f383816a1b0958bb67a2d3ec4cee115c5115f2ebeae64c00f6fd69814", "lines": ["E       AssertionError: assert Decimal('13.0') == Decimal('12.5')", "E        +  where Decimal('12.5') = Decimal('12.5')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.00000001999-0.00000001-0.00000001]", "kind": "failed", "fingerprint": "60eff88858b2bd05db742e9c2b29c68d44b8b12e345fbbe46e0e31c18261f31d", "lines": ["E       AssertionError: assert Decimal('2E-8') == Decimal('1E-8')", "E        +  where Decimal('1E-8') = Decimal('0.00000001')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[7.9-1-7]", "kind": "failed", "fingerprint": "e2cde7573c3ac9bb53952c96c59ab88e676cbdcc3b5a99e9cbf6bd556bac088a", "lines": ["E       AssertionError: assert Decimal('8') == Decimal('7')", "E        +  where Decimal('7') = Decimal('7')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_a_price_moves_to_the_tick_in_the_named_direction[81518.65-DOWN-81518.6]", "kind": "failed", "fingerprint": "a3d3f2bd993fc4f2ac2aca851faf69b6687f88041597314cfde62a8c32563e56", "lines": ["E       AssertionError: assert Decimal('81518.70') == Decimal('81518.6')", "E        +  where Decimal('81518.70') = price_on_tick(Decimal('81518.65'), Decimal('0.10'), <TickRounding.DOWN: 'DOWN'>)", "E        +    where Decimal('81518.65') = Decimal('81518.65')", "E        +    and   Decimal('0.10') = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decim", "E        +      where InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), mar", "E        +  and   Decimal('81518.6') = Decimal('81518.6')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_a_price_moves_to_the_tick_in_the_named_direction[0.05-DOWN-0]", "kind": "failed", "fingerprint": "750a1d15fdee0607bfd26494186d0d855f6b22d7f4f37c2102ac28f8248ba793", "lines": ["E       AssertionError: assert Decimal('0.10') == Decimal('0')", "E        +  where Decimal('0.10') = price_on_tick(Decimal('0.05'), Decimal('0.10'), <TickRounding.DOWN: 'DOWN'>)", "E        +    where Decimal('0.05') = Decimal('0.05')", "E        +    and   Decimal('0.10') = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decim", "E        +      where InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), mar", "E        +  and   Decimal('0') = Decimal('0')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_a_stop_is_rounded_toward_the_entry[SHORT-83999.99-83999.9]", "kind": "failed", "fingerprint": "508a30fba4ea7748372e3f5cbf0b479053edd3530eef6feba39a8d07f5e24bc5", "lines": ["E       AssertionError: assert Decimal('84000.00') == Decimal('83999.9')", "E        +  where Decimal('84000.00') = stop_toward_entry(Decimal('83999.99'), side=<PositionDirection.SHORT: 'SHORT'>, tick=Decimal('0.10'))", "E        +    where Decimal('83999.99') = Decimal('83999.99')", "E        +  and   Decimal('83999.9') = Decimal('83999.9')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-55000-exact0-0.01818181]", "kind": "failed", "fingerprint": "b9d79f43bd5f492d55500677c73af8150c9d2362598068ab8dbc212e69a14d04", "lines": ["E       AssertionError: assert Decimal('0.01818182') == Decimal('0.01818181')", "E        +  where Decimal('0.01818181') = Decimal('0.01818181')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-45500-exact1-0.01978021]", "kind": "failed", "fingerprint": "b109a6294ce514443b34fb7b605381069348a6d79552f50295597f01ecde3a2e", "lines": ["E       AssertionError: assert Decimal('0.01978022') == Decimal('0.01978021')", "E        +  where Decimal('0.01978021') = Decimal('0.01978021')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_g11_live_2026_10_10_coin_value_is_cut_not_rounded", "kind": "failed", "fingerprint": "2ee26adfa648f2d82c93825fe36316ce3e9eb40e110694faa0ba134a0268b1eb", "lines": ["E       AssertionError: assert Decimal('0.31070769') == Decimal('0.31070768')", "E        +  where Decimal('0.31070769') = coin_value(Decimal('257'), Decimal('100'), Decimal('82714.4'))", "E        +    where Decimal('257') = Decimal(257)", "E        +    and   Decimal('82714.4') = Decimal('82714.4')", "E        +  and   Decimal('0.31070768') = Decimal('0.31070768')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G14-DERIVED-linear-10x-short]", "kind": "failed", "fingerprint": "c70692bd191d34dd5b78e81f9558c00053fa0a97df771ccfbdfd349752d9dbf3", "lines": ["E       AssertionError: assert Decimal('54780.88') == Decimal('54780.87')", "E        +  where Decimal('54780.88') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('54780.88'), tier_index=0, iterations=1).price"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G14-DERIVED-linear-20x-short]", "kind": "failed", "fingerprint": "447138b16df38650ec826cba1089a3bcee409131dc4d82348865a590386edfbf", "lines": ["E       AssertionError: assert Decimal('52290.84') == Decimal('52290.83')", "E        +  where Decimal('52290.84') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('52290.84'), tier_index=0, iterations=1).price"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[L2-WORKED-ethusdt-short-5x]", "kind": "failed", "fingerprint": "b6571422ff2eb58f1a1bb7db944dcd1a3676af1c31b6ba237f7ba492a700daab", "lines": ["E       AssertionError: assert Decimal('4776.12') == Decimal('4776.11')", "E        +  where Decimal('4776.12') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('4776.12'), tier_index=0, iterations=1).price"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[C2-WORKED-btcusd-perp-short-10x]", "kind": "failed", "fingerprint": "5e361128fb59659e0ebceee430b2ed88a3cdc2b6bb4d145f24b09b9711abc32c", "lines": ["E       AssertionError: assert Decimal('110666.67') == Decimal('110666.66')", "E        +  where Decimal('110666.67') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('110666.67'), tier_index=0, iterations=1).price"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[X1-WORKED-usd-m-cross-eth-short]", "kind": "failed", "fingerprint": "7931a5b3a24914f543224edf785276d42b077a59839f0c0d7e61144180a5fcbe", "lines": ["E       AssertionError: assert Decimal('8845.02') == Decimal('8845.01')", "E        +  where Decimal('8845.02') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('8845.02'), tier_index=0, iterations=1).price"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G14-DERIVED-linear-10x-short]", "kind": "failed", "fingerprint": "27b7461afb040aa66dce118ec136925119ba9b0ec8f864d44d0dad40c7f3ac57", "lines": ["E       AssertionError: assert Fraction(1369522, 25) == Fraction(5478087, 100)", "E        +  where Fraction(1369522, 25) = Fraction(Decimal('54780.88'))", "E        +    where Decimal('54780.88') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('54780.88'), tier_index=0, iterations=1).price", "E        +  and   Fraction(5478087, 100) = toward_entry(Fraction(13750000, 251), Fraction(1, 100), -1)", "E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G14-DERIVED-linear-20x-short]", "kind": "failed", "fingerprint": "bf3a92a857105c4743e2190217d33dd477fa69b84652399245c5aaab03490b09", "lines": ["E       AssertionError: assert Fraction(1307271, 25) == Fraction(5229083, 100)", "E        +  where Fraction(1307271, 25) = Fraction(Decimal('52290.84'))", "E        +    where Decimal('52290.84') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('52290.84'), tier_index=0, iterations=1).price", "E        +  and   Fraction(5229083, 100) = toward_entry(Fraction(13125000, 251), Fraction(1, 100), -1)", "E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[L2-WORKED-ethusdt-short-5x]", "kind": "failed", "fingerprint": "cc4cd8d4be3d7330b3bb1f8d52b7537baa70e48e250b0049ade12c21a4ce11eb", "lines": ["E       AssertionError: assert Fraction(119403, 25) == Fraction(477611, 100)", "E        +  where Fraction(119403, 25) = Fraction(Decimal('4776.12'))", "E        +    where Decimal('4776.12') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('4776.12'), tier_index=0, iterations=1).price", "E        +  and   Fraction(477611, 100) = toward_entry(Fraction(320000, 67), Fraction(1, 100), -1)", "E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C2-WORKED-btcusd-perp-short-10x]", "kind": "failed", "fingerprint": "3e36c636db24976b8019eed71c0a1d29a4e42e3946332fe9b94fcac10956cf92", "lines": ["E       AssertionError: assert Fraction(11066667, 100) == Fraction(5533333, 50)", "E        +  where Fraction(11066667, 100) = Fraction(Decimal('110666.67'))", "E        +    where Decimal('110666.67') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('110666.67'), tier_index=0, iterations=1).price", "E        +  and   Fraction(5533333, 50) = toward_entry(Fraction(332000, 3), Fraction(1, 100), -1)", "E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[X1-WORKED-usd-m-cross-eth-short]", "kind": "failed", "fingerprint": "2d2a475736d7db4dad65371c3bff9910a6f9b8b332e23da8c09b45b97639c8dd", "lines": ["E       AssertionError: assert Fraction(442251, 50) == Fraction(884501, 100)", "E        +  where Fraction(442251, 50) = Fraction(Decimal('8845.02'))", "E        +    where Decimal('8845.02') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('8845.02'), tier_index=0, iterations=1).price", "E        +  and   Fraction(884501, 100) = toward_entry(Fraction(2220100, 251), Fraction(1, 100), -1)", "E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values", "kind": "failed", "fingerprint": "9f4805caf0c193264fdead5dd9565ef1af88f0c1a381dc09fdbab703fa04200e", "lines": ["E       AssertionError: assert Decimal('0.00042103') == Decimal('0.00042102')", "E        +  where Decimal('0.00042103') = inverse_pnl(<PositionDirection.SHORT: 'SHORT'>, Decimal('10'), Decimal('100'), Decimal('102000'), Decimal('97800'))", "E        +    where Decimal('10') = Decimal(10)", "E        +    and   Decimal('102000') = Decimal(102000)", "E        +    and   Decimal('97800') = Decimal(97800)", "E        +  and   Decimal('0.00042102') = Decimal('0.00042102')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY2-ESTIMATE-bybit-btc-short-10x]", "kind": "failed", "fingerprint": "e4c7bcf12e1603fab1bb6d507318fac84c589043c84a153604067eaec6d11cba", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109638.2'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109638.1'), 0, 1)", "E", "E         At index 1 diff: Decimal('109638.2') != Decimal('109638.1')", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('109638.1'),", "E         ?                     ^", "E         +     Decimal('109638.2'),", "E         ?                     ^", "E               0,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5]", "kind": "failed", "fingerprint": "defdd046845009e7a3020f739f50ad618a637975dd688364ad537ee8ad373d5a", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110136.3'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110136.2'), 0, 1)", "E", "E         At index 1 diff: Decimal('110136.3') != Decimal('110136.2')", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('110136.2'),", "E         ?                     ^", "E         +     Decimal('110136.3'),", "E         ?                     ^", "E               0,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]", "kind": "failed", "fingerprint": "eb910be0505ecd77117992ca7fb70a5156b05c5dc21add35871c9bb634658837", "lines": ["E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4779.33'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4779.32'), 0, 1)", "E", "E         At index 1 diff: Decimal('4779.33') != Decimal('4779.32')", "E", "E         Full diff:", "E           (", "E               <LiquidationStatus.PRICE: 'PRICE'>,", "E         -     Decimal('4779.32'),", "E         ?                    ^", "E         +     Decimal('4779.33'),", "E         ?                    ^", "E               0,", "E               1,", "E           )"]}, {"id": "tests/unit/risk/test_risk_math_properties.py::test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account", "kind": "failed", "fingerprint": "b74415fdf0a3708c6839a5952a510e5ffc35a566fdb3c64a9f89472f10120730", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account", "  |     contracts=CONTRACTS,", "  |                ^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/core.py\", line N, in wrapped_test", "  |     _raise_to_user(errors, state.settings, [], \" in explicit examples\")", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/core.py\", line N, in _raise_to_user", "  |     raise the_error_hypothesis_found", "  | ExceptionGroup: Hypothesis found 2 distinct failures in explicit examples. (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account", "    |     assert Fraction(coin_value(count, contract_size, entry)) == floor_to(", "    |         usd / Fraction(entry), QUANTUM", "    |     )", "    | AssertionError: assert Fraction(31070769, 100000000) == Fraction(1941923, 6250000)", "    |  +  where Fraction(31070769, 100000000) = Fraction(Decimal('0.31070769'))", "    |  +    where Decimal('0.31070769') = coin_value(Decimal('257'), Decimal('100'), Decimal('82714.40'))", "    |  +  and   Fraction(1941923, 6250000) = floor_to((Fraction(25700, 1) / Fraction(413572, 5)), Fraction(1, 100000000))", "    |  +    where Fraction(413572, 5) = Fraction(Decimal('82714.40'))", "    | Failing explicit example: test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account(", "    |     contracts=257,", "    |     contract_size=Decimal('100'),", "    |     entry_ticks=8271440,", "    |     exit_ticks=8271440,", "    | )", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account", "    |     assert Fraction(gain_short) == floor_to(-exact, QUANTUM)", "    | AssertionError: assert Fraction(989011, 50000000) == Fraction(1978021, 100000000)", "    |  +  where Fraction(989011, 50000000) = Fraction(Decimal('0.01978022'))", "    |  +  and   Fraction(1978021, 100000000) = floor_to(-Fraction(-9, 455), Fraction(1, 100000000))", "    | Failing explicit example: test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account(", "    |     contracts=100,", "    |     contract_size=Decimal('100'),", "    |     entry_ticks=5000000,", "    |     exit_ticks=4550000,", "    | )", "    +------------------------------------"]}, {"id": "tests/unit/risk/test_risk_math_properties.py::test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin", "kind": "failed", "fingerprint": "737cf365ef4b8daadbdfef5d354cc5169b31e2aea7789ed6ee9e0853e5fbc31c", "lines": ["E       AssertionError: assert Fraction(20, 1) == Fraction(199, 10)", "E        +  where Fraction(20, 1) = Fraction(Decimal('20.0'))", "E        +    where Decimal('20.0') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('20.0'), tier_index=0, iterations=1).price", "E        +  and   Fraction(199, 10) = toward_entry(Fraction(200000, 10001), Fraction(1, 10), -1)", "E        +    where Fraction(1, 10) = Fraction(Decimal('0.1'))", "E       Failing test case: test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin(", "E           # The test always failed when commented parts were varied together.", "E           side=<PositionDirection.SHORT: 'SHORT'>,", "E           inverse=False,", "E           size=1,  # or any other generated value", "E           entry_ticks=100,", "E           leverage=1,", "E           rate_bp=1,", "E           tick=Decimal('0.1'),  # or any other generated value", "E       )"]}, {"id": "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price", "kind": "failed", "fingerprint": "1a61bd90498bb268698b33933018e38e1b2b68ab0b50cff35f33f19b59b2c6b6", "lines": ["E       AssertionError: assert Fraction(806409, 1) == Fraction(806408, 1)", "E        +  where Fraction(806409, 1) = Fraction(Decimal('806409'))", "E        +    where Decimal('806409') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('806409'), tier_index=0, iterations=1).price", "E        +  and   Fraction(806408, 1) = toward_entry(Fraction(407236404, 505), Fraction(1, 1), -1)", "E        +    where Fraction(1, 1) = Fraction(Decimal('1'))", "E       Failing explicit example: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(", "E           model=<MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'>,", "E           side=<PositionDirection.SHORT: 'SHORT'>,", "E           units=1000000,", "E           entry_ticks=10000000,", "E           leverage=125,", "E           rate_bp=2500,", "E           fee_bp=100,", "E           extra_cents=1000000,", "E           deduction=1000,", "E           tick=Decimal('1'),", "E       )"]}, {"id": "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table", "kind": "failed", "fingerprint": "fbcf4e61d2357e31d27d6bc0db70a186e0cc093f321d95c046eb567b5fc51ad6", "lines": ["E       AssertionError: assert Fraction(1001, 5) == Fraction(2001, 10)", "E        +  where Fraction(1001, 5) = Fraction(Decimal('200.2'))", "E        +    where Decimal('200.2') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('200.2'), tier_index=0, iterations=1).price", "E        +  and   Fraction(2001, 10) = toward_entry(Fraction(200400, 1001), Fraction(1, 10), -1)", "E        +    where Fraction(1, 10) = Fraction(1, 10)", "E       Failing test case: test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(", "E           data=data(...),", "E           inverse=False,", "E           side=<PositionDirection.SHORT: 'SHORT'>,", "E           entry_ticks=1002,", "E           share=1,", "E           leverage=1,", "E       )", "E       Draw 1: BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000)"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0377766-0.001-0.037]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0379999-0.001-0.037]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0009999-0.001-0]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[12.99-0.5-12.5]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.00000001999-0.00000001-0.00000001]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[7.9-1-7]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_a_price_moves_to_the_tick_in_the_named_direction[81518.65-DOWN-81518.6]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_a_price_moves_to_the_tick_in_the_named_direction[0.05-DOWN-0]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_a_stop_is_rounded_toward_the_entry[SHORT-83999.99-83999.9]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-55000-exact0-0.01818181]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-45500-exact1-0.01978021]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_g11_live_2026_10_10_coin_value_is_cut_not_rounded
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G14-DERIVED-linear-10x-short]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G14-DERIVED-linear-20x-short]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[L2-WORKED-ethusdt-short-5x]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[C2-WORKED-btcusd-perp-short-10x]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[X1-WORKED-usd-m-cross-eth-short]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G14-DERIVED-linear-10x-short]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G14-DERIVED-linear-20x-short]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[L2-WORKED-ethusdt-short-5x]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C2-WORKED-btcusd-perp-short-10x]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[X1-WORKED-usd-m-cross-eth-short]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY2-ESTIMATE-bybit-btc-short-10x]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5]
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]
+  - failed: tests/unit/risk/test_risk_math_properties.py::test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account
+  - failed: tests/unit/risk/test_risk_math_properties.py::test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin
+  - failed: tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+  - failed: tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table
+RED P4-R4-mutation: pytest-B: 31 finding(s)

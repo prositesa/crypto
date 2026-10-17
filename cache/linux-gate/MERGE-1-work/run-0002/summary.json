@@ -1,0 +1,85 @@
+{
+ "label": "MERGE-1-work",
+ "head": "7422441c11b2599bbea8ef6689ced4bfb92582dc",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+  "failed: tests/architecture/test_tripwires.py::test_no_float_in_a_money_field"
+ ],
+ "started_utc": "2026-10-16T05:56:03.529066+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 245984,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.9,
+   "tail": "{\"files\": 812, \"directories\": 104, \"skipped\": 0}",
+   "files": 812,
+   "directories": 104,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 317.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 10158
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed",
+      "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+       "E",
+       "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+       "E         +     'distribution provides it',",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+       "E         +     'distribution provides it',",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+       "E         +     'distribution provides it',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "kind": "failed",
+      "fingerprint": "98641bc21daa38e7428605ed8c11e7d8389f58c017644322d4b1084aea878de0",
+      "lines": [
+       "E       AssertionError: assert ['src/trader_domain/brain_calibration.py:N [MON-3] float(LOG_LOSS_FLOOR)', 'src/trader_domain/brain_calibration.py:N [MON-1] _loss_table() returns a float', 'src/trader_domain/brain_calibration.py:N [MON-1] losses: float'] == []",
+       "E",
+       "E         Left contains 3 more items, first extra item: 'src/trader_domain/brain_calibration.py:N [MON-3] float(LOG_LOSS_FLOOR)'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader_domain/brain_calibration.py:N [MON-3] float(LOG_LOSS_FLOOR)',",
+       "E         +     'src/trader_domain/brain_calibration.py:N [MON-1] _loss_table() returns '",
+       "E         +     'a float',",
+       "E         +     'src/trader_domain/brain_calibration.py:N [MON-1] losses: float',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

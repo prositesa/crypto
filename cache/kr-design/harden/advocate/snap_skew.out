@@ -1,0 +1,22 @@
+observations 232440 net-positive 603
+  net-positive with venue receive skew <= 0.5s: 6  (all obs with skew<=lim: 152178 )
+  net-positive with venue receive skew <= 1.0s: 7  (all obs with skew<=lim: 175384 )
+  net-positive with venue receive skew <= 2.0s: 7  (all obs with skew<=lim: 188924 )
+  net-positive with venue receive skew <= 5.0s: 10  (all obs with skew<=lim: 192056 )
+skew of net-positive: median 39.84 p90 40.17
+net-positive involving kraken: 133
+by pair: [(('o', 'b'), 121), (('o', 'y'), 109), (('y', 'o'), 104), (('b', 'o'), 65), (('y', 'b'), 56), (('o', 'k'), 54), (('y', 'k'), 36), (('k', 'o'), 31), (('b', 'y'), 15), (('k', 'y'), 7), (('k', 'b'), 4), (('b', 'k'), 1)]
+by coin: [('INJ', 46), ('TIA', 34), ('BAT', 30), ('W', 30), ('GRASS', 20), ('PYTH', 19), ('STRK', 19), ('ZRO', 19), ('APT', 15), ('ZK', 15), ('ENA', 13), ('SOXL', 13), ('SOXS', 13), ('FIL', 12), ('JTO', 12)]
+snapshot indices spanned by net-positive: 48 of 150
+--- net-positive with skew <= 5 s:
+   gap 22.1 net 2.1 coin FLOW sell o buy k snap 126 skew 0.11s
+   gap 24.1 net 3.1 coin FLOW sell y buy k snap 142 skew 0.12s
+   gap 20.6 net 0.6 coin BRETT sell k buy o snap 57 skew 0.13s
+   gap 22.1 net 2.1 coin FLOW sell o buy k snap 115 skew 0.17s
+   gap 21.5 net 1.5 coin BRETT sell k buy b snap 57 skew 0.23s
+   gap 22.6 net 2.6 coin BRETT sell k buy o snap 56 skew 0.32s
+   gap 22.5 net 1.5 coin POL sell b buy y snap 113 skew 0.87s
+   gap 36.9 net 16.9 coin PYTH sell b buy o snap 27 skew 2.81s
+   gap 37.8 net 16.8 coin BAT sell b buy y snap 30 skew 3.88s
+   gap 40.1 net 19.1 coin PYTH sell b buy y snap 27 skew 4.57s
+net-positive on floor coins: 43 ; of them skew<=1s: 0

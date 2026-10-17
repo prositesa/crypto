@@ -1,0 +1,46 @@
+M00 PASS fresh start: modes as documented (/ 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 0:0 700;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;)
+   M01 before: / 0:0 755;/etc 0:0 755;/etc/ssh 65534:65534 777;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 0:0 700;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;
+   M01 repairs: /etc/ssh: owner and mode set to 0:0 755 (were 65534:65534 777)|
+M01 PASS /etc/ssh 65534:65534 777 (the router's error, overflow uid): repaired and logged, StrictModes on, login works, host key kept
+   M02 before: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 1000:1000 2777;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 0:0 700;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;
+   M02 repairs: /etc/ssh/authorized_keys: owner and mode set to 0:0 755 (were 1000:1000 2777)|
+M02 PASS /etc/ssh/authorized_keys 1000:1000 2777: repaired and logged, StrictModes on, login works, host key kept
+   M03 before: / 1000:1000 777;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 0:0 700;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;
+   M03 repairs: /: owner and mode set to 0:0 755 (were 1000:1000 777)|
+M03 PASS / 1000:1000 777: repaired and logged, StrictModes on, login works, host key kept
+   M04 before: / 0:0 755;/etc 0:1000 775;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 0:0 700;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;
+   M04 repairs: /etc: owner and mode set to 0:0 755 (were 0:1000 775)|
+M04 PASS /etc 0:1000 775: repaired and logged, StrictModes on, login works, host key kept
+   M05 before: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 3755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 0:0 700;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;
+   M05 repairs: /etc/ssh: owner and mode set to 0:0 755 (were 0:0 3755)|
+M05 PASS /etc/ssh 0:0 3755 (set-gid and sticky only): repaired and logged, StrictModes on, login works, host key kept
+   M06 before: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 757;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 0:0 700;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;
+   M06 repairs: /etc/ssh: owner and mode set to 0:0 755 (were 0:0 757)|
+M06 PASS /etc/ssh 0:0 757 (writable by others only): repaired and logged, StrictModes on, login works, host key kept
+   M10 before: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 1000:1000 777;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;
+   M10 repairs: /etc/ssh/keys: owner and mode set to 0:0 700 (were 1000:1000 777)|
+M10 PASS /etc/ssh/keys mount point 1000:1000 777: repaired and logged, StrictModes on, login works, host key kept
+   M11 before: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 0:0 1777;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;
+   M11 repairs: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 1777)|
+M11 PASS /etc/ssh/keys mount point 0:0 1777 (sticky, like /tmp): repaired and logged, StrictModes on, login works, host key kept
+   M12 before: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 65534:65534 2770;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;
+   M12 repairs: /etc/ssh/keys: owner and mode set to 0:0 700 (were 65534:65534 2770)|
+M12 PASS /etc/ssh/keys mount point 65534:65534 2770: repaired and logged, StrictModes on, login works, host key kept
+   M13 before: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 0:0 0;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;
+   M13 repairs: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 0)|
+M13 PASS /etc/ssh/keys mount point 0:0 000: repaired and logged, StrictModes on, login works, host key kept
+   M14 before: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 0:0 755;/etc/ssh/keys/ssh_host_ed25519_key 0:0 600;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;
+   M14 repairs: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)|
+M14 PASS /etc/ssh/keys mount point 0:0 755 (a fresh Docker or RouterOS directory): repaired and logged, StrictModes on, login works, host key kept
+   M15 before: / 0:0 755;/etc 0:0 755;/etc/ssh 0:0 755;/etc/ssh/authorized_keys 0:0 755;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 0:0 700;/etc/ssh/keys/ssh_host_ed25519_key 1000:1000 644;/etc/ssh/keys/ssh_host_ed25519_key.pub 1000:0 666;/home 0:0 755;/home/trader 1000:1000 700;/data 1000:1000 750;/run/sshd 0:0 755;
+   M15 repairs: /etc/ssh/keys/ssh_host_ed25519_key: owner and mode set to 0:0 600 (were 1000:1000 644)|
+M15 PASS host key 1000:1000 644 and its .pub 1000:0 666: repaired and logged, StrictModes on, login works, host key kept
+   M20 before: / 1000:1000 777;/etc 0:1000 775;/etc/ssh 65534:65534 3777;/etc/ssh/authorized_keys 1000:1000 2777;/etc/ssh/authorized_keys/trader 0:0 644;/etc/ssh/keys 1000:1000 1777;/etc/ssh/keys/ssh_host_ed25519_key 1000:1000 644;/etc/ssh/keys/ssh_host_ed25519_key.pub 0:0 644;/home 65534:65534 700;/home/trader 0:0 777;/data 0:0 777;/run/sshd 0:0 1777;
+   M20 repairs: /: owner and mode set to 0:0 755 (were 1000:1000 777)|/etc: owner and mode set to 0:0 755 (were 0:1000 775)|/etc/ssh: owner and mode set to 0:0 755 (were 65534:65534 3777)|/etc/ssh/authorized_keys: owner and mode set to 0:0 755 (were 1000:1000 2777)|/home: owner and mode set to 0:0 755 (were 65534:65534 700)|/run/sshd: owner and mode set to 0:0 755 (were 0:0 1777)|/etc/ssh/keys: owner and mode set to 0:0 700 (were 1000:1000 1777)|/home/trader: owner and mode set to 1000:1000 700 (were 0:0 777)|/data: owner and mode set to 1000:1000 750 (were 0:0 777)|/etc/ssh/keys/ssh_host_ed25519_key: owner and mode set to 0:0 600 (were 1000:1000 644)|
+M20 PASS everything at once: / 1000 777, /etc 0:1000 775, /etc/ssh 65534 3777, authorized_keys 1000 2777, keys 1000 1777, host key 1000 644, /home 65534 700, /run/sshd 1777, home 0:0 777, data 0:0 777: repaired and logged, StrictModes on, login works, host key kept
+   M30 log: WARNING: the key path for sshd is not right: cannot read the owner and mode of /etc/ssh/authorized_keys|WARNING: cannot write /etc/ssh/authorized_keys/trader as root:root 644: NOBODY CAN LOG IN over SSH.|
+M30 FAIL /etc/ssh/authorized_keys moved away: re-created and the key works (login 'trader@127.0.0.1: Permission denied (publickey).')
+   M31 log: trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them|/etc/ssh/sshd_config: line 58: Bad configuration option: BogusOption|/etc/ssh/sshd_config: terminating, 1 bad configuration options|trader-vps: ERROR: the sshd configuration test failed|
+M31 PASS broken sshd_config: exit 1, sshd's error line in the log, 0 CR bytes
+M32 PASS sshd_config put back: login 'trader'
+TOTAL 16 PASS, 1 FAIL

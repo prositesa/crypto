@@ -1,0 +1,123 @@
+{
+ "label": "g2-probe",
+ "head": "unknown",
+ "started_utc": "2026-10-15T10:43:46.833241+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 174812,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.4,
+   "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}",
+   "files": 657,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 160.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 3,
+     "failed": 17,
+     "passed": 3768,
+     "skipped": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_entry.py",
+      "kind": "collect"
+     },
+     {
+      "id": "tests/unit/ctl/test_key_model_wiring.py",
+      "kind": "collect"
+     },
+     {
+      "id": "tests/unit/ctl/test_market_entry.py",
+      "kind": "collect"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_an_unsafe_directory_refuses_the_start[the home of the AI tools]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_an_unsafe_directory_refuses_the_start[inside the home of the AI tools]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_an_unsafe_directory_refuses_the_start[deep inside the home of the AI tools]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_a_refusal_never_echoes_the_directory",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-data_dir]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-backups_dir]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-logs_dir]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-run_dir]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-data_dir]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-backups_dir]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-logs_dir]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-run_dir]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-data_dir]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-backups_dir]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-logs_dir]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-run_dir]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed"
+     }
+    ],
+    "skips": {
+     "needs the Windows APIs": 1
+    }
+   }
+  }
+ }
+}

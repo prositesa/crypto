@@ -1,0 +1,386 @@
+{
+ "dapi_picks": {
+  "BTCUSD_261225": {
+   "contractSize": 100,
+   "contractStatus": "TRADING",
+   "contractType": "CURRENT_QUARTER",
+   "deliveryDate": 1798185600000,
+   "filters": [
+    {
+     "filterType": "MAX_NUM_ORDERS",
+     "limit": 200
+    },
+    {
+     "filterType": "MAX_NUM_ALGO_ORDERS",
+     "limit": 20
+    },
+    {
+     "filterType": "PERCENT_PRICE",
+     "multiplierDecimal": "4",
+     "multiplierDown": "0.9500",
+     "multiplierUp": "1.0500"
+    }
+   ],
+   "orderTypes": [
+    "LIMIT",
+    "MARKET",
+    "STOP",
+    "STOP_MARKET",
+    "TAKE_PROFIT",
+    "TAKE_PROFIT_MARKET",
+    "TRAILING_STOP_MARKET"
+   ],
+   "timeInForce": [
+    "GTC",
+    "IOC",
+    "FOK",
+    "GTX"
+   ],
+   "triggerProtect": "0.0500"
+  },
+  "BTCUSD_PERP": {
+   "contractSize": 100,
+   "contractStatus": "TRADING",
+   "contractType": "PERPETUAL",
+   "deliveryDate": 4133404800000,
+   "filters": [
+    {
+     "filterType": "MAX_NUM_ORDERS",
+     "limit": 200
+    },
+    {
+     "filterType": "MAX_NUM_ALGO_ORDERS",
+     "limit": 20
+    },
+    {
+     "filterType": "PERCENT_PRICE",
+     "multiplierDecimal": "4",
+     "multiplierDown": "0.9500",
+     "multiplierUp": "1.0500"
+    }
+   ],
+   "orderTypes": [
+    "LIMIT",
+    "MARKET",
+    "STOP",
+    "STOP_MARKET",
+    "TAKE_PROFIT",
+    "TAKE_PROFIT_MARKET",
+    "TRAILING_STOP_MARKET"
+   ],
+   "timeInForce": [
+    "GTC",
+    "IOC",
+    "FOK",
+    "GTX"
+   ],
+   "triggerProtect": "0.0500"
+  }
+ },
+ "dapi_rateLimits": [
+  {
+   "interval": "MINUTE",
+   "intervalNum": 1,
+   "limit": 2400,
+   "rateLimitType": "REQUEST_WEIGHT"
+  },
+  {
+   "interval": "MINUTE",
+   "intervalNum": 1,
+   "limit": 1200,
+   "rateLimitType": "ORDERS"
+  }
+ ],
+ "dapi_time": [
+  {
+   "bound_hi_ms": -358.9,
+   "bound_lo_ms": -944.6,
+   "offset_ms_server_minus_local_mid": -651.7,
+   "rtt_ms": 585.7,
+   "used_weight_1m": 8.0
+  },
+  {
+   "bound_hi_ms": -341.7,
+   "bound_lo_ms": -951.8,
+   "offset_ms_server_minus_local_mid": -646.8,
+   "rtt_ms": 610.2,
+   "used_weight_1m": 9.0
+  },
+  {
+   "bound_hi_ms": -332.9,
+   "bound_lo_ms": -948.3,
+   "offset_ms_server_minus_local_mid": -640.6,
+   "rtt_ms": 615.4,
+   "used_weight_1m": 10.0
+  }
+ ],
+ "dapi_used_weight_after_exchangeInfo": "7",
+ "fapi_exchangeFilters": [],
+ "fapi_picks": {
+  "BTCUSDT": {
+   "contractType": "PERPETUAL",
+   "deliveryDate": 4133404800000,
+   "filters": [
+    {
+     "filterType": "MAX_NUM_ORDERS",
+     "limit": 200
+    },
+    {
+     "filterType": "MIN_NOTIONAL",
+     "notional": "50"
+    },
+    {
+     "filterType": "PERCENT_PRICE",
+     "multiplierDecimal": "4",
+     "multiplierDown": "0.9500",
+     "multiplierUp": "1.0500"
+    }
+   ],
+   "liquidationFee": "0.012500",
+   "marketTakeBound": "0.05",
+   "orderTypes": [
+    "LIMIT",
+    "MARKET",
+    "STOP",
+    "STOP_MARKET",
+    "TAKE_PROFIT",
+    "TAKE_PROFIT_MARKET",
+    "TRAILING_STOP_MARKET"
+   ],
+   "status": "TRADING",
+   "timeInForce": [
+    "GTC",
+    "IOC",
+    "FOK",
+    "GTX",
+    "GTD"
+   ],
+   "triggerProtect": "0.0500",
+   "underlyingType": "COIN"
+  },
+  "BTCUSDT_261225": {
+   "contractType": "CURRENT_QUARTER",
+   "deliveryDate": 1798185600000,
+   "filters": [
+    {
+     "filterType": "MAX_NUM_ORDERS",
+     "limit": 200
+    },
+    {
+     "filterType": "MIN_NOTIONAL",
+     "notional": "5"
+    },
+    {
+     "filterType": "PERCENT_PRICE",
+     "multiplierDecimal": "4",
+     "multiplierDown": "0.9500",
+     "multiplierUp": "1.0500"
+    }
+   ],
+   "liquidationFee": "0.012500",
+   "marketTakeBound": "0.05",
+   "orderTypes": [
+    "LIMIT",
+    "MARKET",
+    "STOP",
+    "STOP_MARKET",
+    "TAKE_PROFIT",
+    "TAKE_PROFIT_MARKET",
+    "TRAILING_STOP_MARKET"
+   ],
+   "status": "TRADING",
+   "timeInForce": [
+    "GTC",
+    "IOC",
+    "FOK",
+    "GTX",
+    "GTD"
+   ],
+   "triggerProtect": "0.0500",
+   "underlyingType": "COIN"
+  },
+  "ETHUSDC": {
+   "contractType": "PERPETUAL",
+   "deliveryDate": 4133404800000,
+   "filters": [
+    {
+     "filterType": "MAX_NUM_ORDERS",
+     "limit": 200
+    },
+    {
+     "filterType": "MIN_NOTIONAL",
+     "notional": "20"
+    },
+    {
+     "filterType": "PERCENT_PRICE",
+     "multiplierDecimal": "4",
+     "multiplierDown": "0.9500",
+     "multiplierUp": "1.0500"
+    }
+   ],
+   "liquidationFee": "0.012500",
+   "marketTakeBound": "0.05",
+   "orderTypes": [
+    "LIMIT",
+    "MARKET",
+    "STOP",
+    "STOP_MARKET",
+    "TAKE_PROFIT",
+    "TAKE_PROFIT_MARKET",
+    "TRAILING_STOP_MARKET"
+   ],
+   "status": "TRADING",
+   "timeInForce": [
+    "GTC",
+    "IOC",
+    "FOK",
+    "GTX",
+    "GTD"
+   ],
+   "triggerProtect": "0.0500",
+   "underlyingType": "COIN"
+  },
+  "TSLAUSDT": {
+   "contractType": "TRADIFI_PERPETUAL",
+   "deliveryDate": 4133404800000,
+   "filters": [
+    {
+     "filterType": "MAX_NUM_ORDERS",
+     "limit": 200
+    },
+    {
+     "filterType": "MIN_NOTIONAL",
+     "notional": "5"
+    },
+    {
+     "filterType": "PERCENT_PRICE",
+     "multiplierDecimal": "4",
+     "multiplierDown": "0.9700",
+     "multiplierUp": "1.0300"
+    }
+   ],
+   "liquidationFee": "0.015000",
+   "marketTakeBound": "0.03",
+   "orderTypes": [
+    "LIMIT",
+    "MARKET",
+    "STOP",
+    "STOP_MARKET",
+    "TAKE_PROFIT",
+    "TAKE_PROFIT_MARKET",
+    "TRAILING_STOP_MARKET"
+   ],
+   "status": "TRADING",
+   "timeInForce": [
+    "GTC",
+    "IOC",
+    "FOK",
+    "GTX",
+    "GTD"
+   ],
+   "triggerProtect": "0.0300",
+   "underlyingType": "EQUITY"
+  },
+  "XAUUSDT": {
+   "contractType": "TRADIFI_PERPETUAL",
+   "deliveryDate": 4133404800000,
+   "filters": [
+    {
+     "filterType": "MAX_NUM_ORDERS",
+     "limit": 200
+    },
+    {
+     "filterType": "MIN_NOTIONAL",
+     "notional": "5"
+    },
+    {
+     "filterType": "PERCENT_PRICE",
+     "multiplierDecimal": "4",
+     "multiplierDown": "0.9800",
+     "multiplierUp": "1.0200"
+    }
+   ],
+   "liquidationFee": "0.015000",
+   "marketTakeBound": "0.02",
+   "orderTypes": [
+    "LIMIT",
+    "MARKET",
+    "STOP",
+    "STOP_MARKET",
+    "TAKE_PROFIT",
+    "TAKE_PROFIT_MARKET",
+    "TRAILING_STOP_MARKET"
+   ],
+   "status": "TRADING",
+   "timeInForce": [
+    "GTC",
+    "IOC",
+    "FOK",
+    "GTX",
+    "GTD"
+   ],
+   "triggerProtect": "0.0200",
+   "underlyingType": "COMMODITY"
+  }
+ },
+ "fapi_rateLimits": [
+  {
+   "interval": "MINUTE",
+   "intervalNum": 1,
+   "limit": 2400,
+   "rateLimitType": "REQUEST_WEIGHT"
+  },
+  {
+   "interval": "MINUTE",
+   "intervalNum": 1,
+   "limit": 1200,
+   "rateLimitType": "ORDERS"
+  },
+  {
+   "interval": "SECOND",
+   "intervalNum": 10,
+   "limit": 300,
+   "rateLimitType": "ORDERS"
+  }
+ ],
+ "fapi_symbol_count": 927,
+ "fapi_time": [
+  {
+   "bound_hi_ms": -521.3,
+   "bound_lo_ms": -991.1,
+   "offset_ms_server_minus_local_mid": -756.2,
+   "rtt_ms": 469.8,
+   "used_weight_1m": 1.0
+  },
+  {
+   "bound_hi_ms": -638.2,
+   "bound_lo_ms": -991.4,
+   "offset_ms_server_minus_local_mid": -814.8,
+   "rtt_ms": 353.2,
+   "used_weight_1m": 2.0
+  },
+  {
+   "bound_hi_ms": -643.5,
+   "bound_lo_ms": -993.3,
+   "offset_ms_server_minus_local_mid": -818.4,
+   "rtt_ms": 349.8,
+   "used_weight_1m": 3.0
+  },
+  {
+   "bound_hi_ms": -625.4,
+   "bound_lo_ms": -988.1,
+   "offset_ms_server_minus_local_mid": -806.8,
+   "rtt_ms": 362.7,
+   "used_weight_1m": 4.0
+  },
+  {
+   "bound_hi_ms": -640.2,
+   "bound_lo_ms": -987.3,
+   "offset_ms_server_minus_local_mid": -813.7,
+   "rtt_ms": 347.1,
+   "used_weight_1m": 5.0
+  }
+ ],
+ "fapi_used_weight_after_exchangeInfo": "6",
+ "local_utc": "2026-10-15T11:24:22Z"
+}

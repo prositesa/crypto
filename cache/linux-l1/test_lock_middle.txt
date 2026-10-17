@@ -1,0 +1,350 @@
+    for command in (plain, cut):  # the cutoff never weakens the wheels-only resolution
+        assert {"--only-binary=:all:", "--dry-run", "--isolated", "--no-cache-dir"} <= set(command)
+
+
+def _no_subprocess(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
+    raise AssertionError("a refused resolution must not run pip")
+
+
+def test_resolve_refuses_a_bad_cutoff_before_it_touches_the_network_or_the_files(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(lock_module.subprocess, "run", _no_subprocess)
+    before = {path: path.read_bytes() for path in [*all_lock_files(), MANIFEST]}
+    with pytest.raises(LockError, match="cutoff"):
+        resolve_arch("x86_64", python=Path("no-such-python"), uploaded_prior_to="P14D")
+    assert before == {path: path.read_bytes() for path in before}
+
+
+def test_the_cutoff_belongs_to_resolve_only() -> None:
+    with pytest.raises(SystemExit) as caught:
+        lock_main(["verify", "--uploaded-prior-to", "2026-09-25T00:00:00Z"])
+    assert caught.value.code == 2
+
+
+# --- resolution only on Linux, on the named machine, with glibc 2.41 (L1) -------------------------
+def test_the_target_platform_passes_the_guard() -> None:
+    for arch in ARCHES:
+        assert platform_problems("Linux", arch, ("glibc", "2.41"), arch) == []
+
+
+@pytest.mark.parametrize(
+    ("system", "machine", "libc", "arch", "needle"),
+    [
+        ("Windows", "AMD64", ("", ""), "x86_64", "Linux only"),
+        ("Darwin", "arm64", ("", ""), "aarch64", "Linux only"),
+        ("Linux", "x86_64", ("glibc", "2.41"), "aarch64", "on that machine"),
+        ("Linux", "x86_64", ("glibc", "2.36"), "x86_64", "glibc 2.41"),
+        ("Linux", "x86_64", ("musl", "1.2"), "x86_64", "glibc 2.41"),
+        ("Linux", "armv7l", ("glibc", "2.41"), "armv7l", "unknown architecture"),
+    ],
+)
+def test_resolve_is_refused_off_its_target(
+    system: str, machine: str, libc: tuple[str, str], arch: str, needle: str
+) -> None:
+    assert any(needle in problem for problem in platform_problems(system, machine, libc, arch))
+
+
+def test_resolve_refuses_to_run_on_windows_before_pip(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A resolution on Windows would evaluate the win32 markers (pywin32, colorama)."""
+    monkeypatch.setattr(lock_module.platform, "system", lambda: "Windows")
+    monkeypatch.setattr(lock_module.platform, "machine", lambda: "AMD64")
+    monkeypatch.setattr(lock_module.platform, "libc_ver", lambda: ("", ""))
+    monkeypatch.setattr(lock_module.subprocess, "run", _no_subprocess)
+    with pytest.raises(LockError, match="Linux only"):
+        resolve_arch("x86_64", python=Path("python"))
+
+
+# --- the Windows-only distributions are refused everywhere (L1) --------------------------------
+def test_the_windows_only_names() -> None:
+    assert frozenset({"pywin32", "pywin32-ctypes", "pypiwin32"}) == WINDOWS_ONLY_NAMES
+    assert {"pywin32", "colorama", "pyside6", "shiboken6"} <= DROPPED_ON_LINUX
+
+
+@pytest.mark.parametrize("requirement", ["pywin32==312", "pywin32-ctypes==0.2.3", "PyPiWin32==223"])
+def test_a_windows_only_requirement_is_refused_in_pyproject(
+    tmp_path: Path, requirement: str
+) -> None:
+    problems = _problems_of_pyproject(tmp_path, _pyproject_text(dash=(requirement,)))
+    assert any("Windows-only" in problem for problem in problems)
+
+
+def test_a_windows_only_distribution_is_refused_in_the_manifest() -> None:
+    wheel = {"wheel": "pywin32-312-py3-none-any.whl", "sha256": HASH_A, "arch": "any"}
+    rows = [{"name": "pywin32", "version": "312", "wheels": [wheel]}]
+    assert any("Windows-only" in problem for problem in check_linux_wheels({"x.lock": rows}))
+
+
+def test_the_repository_holds_no_windows_only_distribution() -> None:
+    names = {name for path in all_lock_files() for name in parse_lock(path.read_text("utf-8"))}
+    assert names.isdisjoint(DROPPED_ON_LINUX)
+    assert not (GROUP_LOCK_DIR / "ui-shell.lock").exists()
+
+
+# --- the wheel tags of a Linux lock (L1) -------------------------------------------------------
+@pytest.mark.parametrize(
+    ("wheel", "arch"),
+    [
+        ("cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", "x86_64"),
+        ("cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl", "aarch64"),
+        ("ast_serialize-0.12.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", "x86_64"),
+        (
+            "coverage-7.16.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64."
+            "manylinux_2_5_x86_64.whl",
+            "x86_64",
+        ),
+        ("ruff-0.16.10-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", "aarch64"),
+        ("pydantic-2.13.5-py3-none-any.whl", "any"),
+        ("sortedcontainers-2.4.0-py2.py3-none-any.whl", "any"),
+        ("edge-1.0-cp314-cp314-manylinux_2_41_aarch64.whl", "aarch64"),
+        ("built-1.0-1b-cp314-cp314-manylinux_2_28_x86_64.whl", "x86_64"),
+    ],
+)
+def test_a_linux_wheel_for_cpython_314_is_accepted(wheel: str, arch: str) -> None:
+    assert wheel_problems(wheel) == []
+    assert wheel_arch(wheel) == arch
+
+
+@pytest.mark.parametrize(
+    "wheel",
+    [
+        "x-1.0-cp314-cp314-win_amd64.whl",
+        "x-1.0-cp314-cp314-win32.whl",
+        "x-1.0-cp314-cp314-win_arm64.whl",
+        "x-1.0-cp314-cp314-macosx_11_0_arm64.whl",
+        "x-1.0-cp314-cp314-musllinux_1_2_x86_64.whl",
+        "x-1.0-cp314-cp314-musllinux_1_2_aarch64.whl",
+        "x-1.0-cp314-cp314-linux_x86_64.whl",
+        "x-1.0-cp314-cp314-manylinux_2_17_armv7l.whl",
+        "x-1.0-cp314-cp314-manylinux_2_17_i686.whl",
+        "x-1.0-cp314-cp314-manylinux_2_42_x86_64.whl",
+        "x-1.0-cp314-cp314t-manylinux_2_17_x86_64.whl",
+        "x-1.0-cp313-cp313-manylinux_2_17_x86_64.whl",
+        "x-1.0-cp315-abi3-manylinux_2_17_x86_64.whl",
+        "x-1.0-py2-none-any.whl",
+        "x-1.0-cp314-cp314-manylinux_2_17_x86_64.manylinux_2_17_aarch64.whl",
+        "x-1.0-py3-none-any.manylinux_2_17_x86_64.whl",
+        "x-1.0.tar.gz",
+        "x-1.0-py3-any.whl",
+    ],
+)
+def test_a_wheel_this_project_cannot_run_on_linux_is_refused(wheel: str) -> None:
+    assert wheel_problems(wheel)
+    with pytest.raises(LockError):
+        wheel_arch(wheel)
+
+
+def _row(*wheels: tuple[str, str, str]) -> dict[str, object]:
+    return {
+        "name": "x",
+        "version": "1.0",
+        "wheels": [{"wheel": w, "sha256": h, "arch": a} for w, h, a in wheels],
+    }
+
+
+X86 = ("x-1.0-cp314-cp314-manylinux_2_17_x86_64.whl", HASH_A, "x86_64")
+ARM = ("x-1.0-cp314-cp314-manylinux_2_17_aarch64.whl", HASH_B, "aarch64")
+PURE = ("x-1.0-py3-none-any.whl", HASH_A, "any")
+X86_NEWER = ("x-1.0-cp314-cp314-manylinux_2_28_x86_64.whl", HASH_B, "x86_64")
+
+
+@pytest.mark.parametrize(("label", "row"), [("pure", _row(PURE)), ("both arches", _row(X86, ARM))])
+def test_one_pure_wheel_or_one_wheel_per_arch_is_covered(label: str, row: dict[str, object]) -> None:
+    assert check_linux_wheels({"x.lock": [row]}) == [], label
+
+
+@pytest.mark.parametrize(
+    ("label", "row"),
+    [
+        ("x86_64 only", _row(X86)),
+        ("aarch64 only", _row(ARM)),
+        ("binary on one arch, pure on the other", _row(X86, PURE)),
+        ("two x86_64 wheels", _row(X86, X86_NEWER)),
+        ("no wheel", _row()),
+    ],
+)
+def test_an_architecture_without_its_wheel_is_refused(label: str, row: dict[str, object]) -> None:
+    assert check_linux_wheels({"x.lock": [row]}), label
+
+
+def test_the_repository_manifest_names_both_linux_targets() -> None:
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    assert set(manifest["targets"]) == set(ARCHES)
+    for target in manifest["targets"].values():
+        assert target["python"] == TARGET_PYTHON
+        assert target["pip"] == TARGET_PIP
+        assert target["glibc"] == TARGET_GLIBC
+    assert check_linux_wheels(manifest["locks"]) == []
+
+
+# The compiled pins named by the Linux design (runtime and dev): each needs both wheels.
+COMPILED_PINS = frozenset(
+    {
+        "cffi", "cryptography", "pydantic-core", "websockets", "numpy", "sqlalchemy",
+        "markupsafe", "rpds-py", "mypy", "ruff", "grimp", "librt", "ast-serialize",
+        "coverage", "hypothesis",
+    }
+)  # fmt: skip
+
+
+def test_every_compiled_pin_of_the_repository_has_one_hash_per_architecture() -> None:
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    rows = manifest["locks"]["requirements-dev.lock"]
+    for row in rows:
+        arches = sorted(wheel["arch"] for wheel in row["wheels"])
+        assert arches in ([ANY_ARCH], sorted(ARCHES)), row["name"]
+    binary = {row["name"] for row in rows if len(row["wheels"]) == len(ARCHES)}
+    assert binary == COMPILED_PINS
+
+
+def test_every_lock_file_says_it_is_a_linux_lock() -> None:
+    for path in all_lock_files():
+        text = path.read_text(encoding="utf-8")
+        assert text.splitlines()[: len(HEADER_LINES)] == list(HEADER_LINES), path.name
+        assert "win_amd64" not in text, path.name
+
+
+# --- merge: two native resolutions become one multi-architecture lock (L1) -----------------------
+def _resolution(
+    arch: str, pins: dict[str, tuple[str, str, str]], **fields: object
+) -> dict[str, Any]:
+    rows = {name: {"version": v, "wheel": w, "sha256": h} for name, (v, w, h) in pins.items()}
+    runtime = {n: ["core"] for n in rows}
+    document: dict[str, Any] = {
+        "format": 1,
+        "arch": arch,
+        "python": TARGET_PYTHON,
+        "pip": TARGET_PIP,
+        "glibc": "2.41",
+        "image": f"sha256:{arch}",
+        "uploaded_prior_to": "2026-10-12T00:00:00Z",
+        "locks": {
+            "requirements.lock": {"pins": rows, "groups_of": runtime},
+            "requirements-dev.lock": {"pins": rows, "groups_of": {n: ["core", "dev"] for n in rows}},
+            "deps/locks/core.lock": {"pins": rows, "groups_of": runtime},
+        },
+    }
+    return document | fields
+
+
+PURE_PIN = ("2.0", "purepkg-2.0-py3-none-any.whl", "c" * 64)
+
+
+def _binary(arch: str, digest: str) -> tuple[str, str, str]:
+    return ("1.0", f"binpkg-1.0-cp314-cp314-manylinux_2_17_{arch}.whl", digest)
+
+
+def _merge_case(
+    tmp_path: Path, x86: dict[str, Any], arm: dict[str, Any]
+) -> tuple[Layout, dict[str, Path]]:
+    layout = Layout(tmp_path)
+    layout.group_lock_dir.mkdir(parents=True)
+    paths = {"x86_64": tmp_path / "x86.json", "aarch64": tmp_path / "arm.json"}
+    paths["x86_64"].write_text(json.dumps(x86), encoding="utf-8")
+    paths["aarch64"].write_text(json.dumps(arm), encoding="utf-8")
+    pyproject = _pyproject_text(base=("binpkg==1.0", "purepkg==2.0"), dash=())
+    layout.pyproject.write_text(pyproject, encoding="utf-8")
+    return layout, paths
+
+
+def test_merge_writes_one_hash_per_architecture_and_one_for_a_pure_wheel(tmp_path: Path) -> None:
+    x86 = _resolution("x86_64", {"binpkg": _binary("x86_64", HASH_A), "purepkg": PURE_PIN})
+    arm = _resolution("aarch64", {"binpkg": _binary("aarch64", HASH_B), "purepkg": PURE_PIN})
+    layout, paths = _merge_case(tmp_path, x86, arm)
+    written = merge(layout, paths)
+    assert written == ["deps/locks/core.lock", "requirements-dev.lock", "requirements.lock"]
+    pins = parse_lock(layout.runtime_lock.read_text(encoding="utf-8"))
+    assert pins == {"binpkg": ("1.0", (HASH_A, HASH_B)), "purepkg": ("2.0", ("c" * 64,))}
+    manifest = json.loads(layout.manifest.read_text(encoding="utf-8"))
+    assert manifest["targets"]["aarch64"]["image"] == "sha256:aarch64"
+    assert manifest["uploaded_prior_to"] == "2026-10-12T00:00:00Z"
+    assert verify(layout) == []
+
+
+def test_render_lock_has_one_comment_and_one_hash_line_per_wheel() -> None:
+    wheels = (
+        Wheel("binpkg-1.0-cp314-cp314-manylinux_2_17_aarch64.whl", HASH_B, "aarch64"),
+        Wheel("binpkg-1.0-cp314-cp314-manylinux_2_17_x86_64.whl", HASH_A, "x86_64"),
+    )
+    text = render_lock({"binpkg": LockedPackage("binpkg", "1.0", wheels)}, {"binpkg": ["core"]})
+    body = text.splitlines()[len(HEADER_LINES) + len(GLOBAL_OPTIONS) + 1 :]
+    assert body == [
+        "# binpkg-1.0-cp314-cp314-manylinux_2_17_x86_64.whl  (x86_64; groups: core)",
+        "# binpkg-1.0-cp314-cp314-manylinux_2_17_aarch64.whl  (aarch64; groups: core)",
+        "binpkg==1.0 \\",
+        f"    --hash=sha256:{HASH_A} \\",
+        f"    --hash=sha256:{HASH_B}",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("label", "x86_pins", "arm_pins", "needle"),
+    [
+        (
+            "a package on one arch only",
+            {"binpkg": _binary("x86_64", HASH_A), "purepkg": PURE_PIN},
+            {"binpkg": _binary("aarch64", HASH_B)},
+            "only on x86_64",
+        ),
+        (
+            "different versions",
+            {"purepkg": PURE_PIN},
+            {"purepkg": ("2.1", "purepkg-2.1-py3-none-any.whl", "d" * 64)},
+            "different versions",
+        ),
+        (
+            "binary on one arch, pure on the other",
+            {"binpkg": _binary("x86_64", HASH_A)},
+            {"binpkg": ("1.0", "binpkg-1.0-py3-none-any.whl", HASH_B)},
+            "neither one pure",
+        ),
+        (
+            "an x86_64 wheel resolved on aarch64",
+            {"binpkg": _binary("x86_64", HASH_A)},
+            {"binpkg": _binary("x86_64", HASH_A)},
+            "does not install on aarch64",
+        ),
+        (
+            "a Windows wheel",
+            {"binpkg": ("1.0", "binpkg-1.0-cp314-cp314-win_amd64.whl", HASH_A)},
+            {"binpkg": _binary("aarch64", HASH_B)},
+            "win_amd64",
+        ),
+    ],
+)
+def test_merge_fails_closed_when_the_architectures_disagree(
+    tmp_path: Path, label: str, x86_pins: dict[str, Any], arm_pins: dict[str, Any], needle: str
+) -> None:
+    x86, arm = _resolution("x86_64", x86_pins), _resolution("aarch64", arm_pins)
+    layout, paths = _merge_case(tmp_path, x86, arm)
+    with pytest.raises(LockError, match=needle):
+        merge(layout, paths)
+    assert not layout.runtime_lock.exists(), label
+
+
+def test_merge_refuses_different_cutoffs_a_stale_group_lock_and_a_wrong_arch(
+    tmp_path: Path,
+) -> None:
+    pins = {"purepkg": PURE_PIN}
+    x86 = _resolution("x86_64", pins)
+    arm = _resolution("aarch64", pins, uploaded_prior_to="2026-10-01T00:00:00Z")
+    layout, paths = _merge_case(tmp_path, x86, arm)
+    with pytest.raises(LockError, match="cutoff"):
+        merge(layout, paths)
+    paths["aarch64"].write_text(json.dumps(_resolution("aarch64", pins)), encoding="utf-8")
+    (layout.group_lock_dir / "ui-shell.lock").write_text("x", encoding="utf-8")
+    with pytest.raises(LockError, match="ui-shell.lock"):
+        merge(layout, paths)
+    paths["aarch64"].write_text(json.dumps(_resolution("x86_64", pins)), encoding="utf-8")
+    with pytest.raises(LockError, match="not 'aarch64'"):
+        merge(layout, paths)
+
+
+def test_a_held_resolution_must_equal_the_current_lock_minus_the_windows_names() -> None:
+    current = {"pytest": "9.1.1", "colorama": "0.4.6", "pywin32": "312"}
+    assert expected_set_problems("dev", {"pytest": "9.1.1"}, current) == []
+    problems = expected_set_problems("dev", {"pytest": "9.2.0", "newdep": "1.0"}, current)
+    assert any("pytest moved from 9.1.1 to 9.2.0" in problem for problem in problems)
+    assert any("newdep 1.0 is new" in problem for problem in problems)
+    missing = expected_set_problems("dev", {}, current)
+    assert missing == ["dev: pytest 9.1.1 is missing from the resolution"]

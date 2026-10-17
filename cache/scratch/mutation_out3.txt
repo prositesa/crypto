@@ -1,0 +1,18 @@
+M31 REST equal to local is treated as ahead: killed by tests/unit/marketdata/test_reconcile.py::test_the_same_id_and_the_same_top_is_current
+M32 REST older than local is treated as ahead: killed by tests/unit/marketdata/test_reconcile.py::test_a_row_older_than_the_local_state_is_current
+M33 REST equal to book id is treated as book behind: SURVIVED
+M34 publisher scores symbols that are not admitted: SURVIVED
+M35 mismatch demands no resync: killed by tests/unit/marketdata/test_reconcile.py::test_the_same_id_with_another_top_demands_a_resync_of_the_book
+M36 symbols without a top are not seeded: killed by tests/unit/marketdata/test_reconcile.py::test_a_symbol_without_a_top_is_seeded_from_its_row_and_a_symbol_with_one_is_not
+M37 resubscribe not rationed: killed by tests/unit/marketdata/test_hub_api.py::test_a_resubscription_is_rationed_and_only_a_watched_symbol_can_have_one
+M38 no patience for the second listing: killed by tests/unit/marketdata/test_hub_startup.py::test_a_host_whose_listing_cannot_be_read_does_not_keep_the_other_one_from_streaming
+M39 wait_until_ready returns at once: killed by tests/unit/marketdata/test_hub_startup.py::test_the_hub_becomes_ready_when_listings_heartbeat_proofs_and_verdicts_are_in
+M40 clock sync retries without backoff: killed by tests/unit/marketdata/test_clock_sync.py::test_a_failing_round_stops_after_three_probes_and_waits_5_10_20_s
+M41 clock sync single probes removed: killed by tests/unit/marketdata/test_clock_sync.py::test_between_two_rounds_there_is_one_probe_a_minute_and_a_round_every_300_s
+M42 trading schedule read only once: SURVIVED
+M43 resume tracker ignores a new epoch: killed by tests/unit/marketdata/test_publisher.py::test_a_new_epoch_is_pending_until_the_repair_is_complete_since_that_moment
+M44 repair does not need a fresh REST proof: SURVIVED
+M45 replan ignores paused symbols: killed by tests/unit/marketdata/test_hub_verdicts.py::test_a_depth_stream_that_died_is_found_through_the_exchange_and_its_streams_are_renewed
+M46 paused symbols are never resumed: killed by tests/unit/marketdata/test_hub_verdicts.py::test_a_depth_stream_that_died_is_found_through_the_exchange_and_its_streams_are_renewed
+M47 many broken books do not restart the link: SURVIVED
+finished

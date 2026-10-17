@@ -1,0 +1,97 @@
+{
+ "test_files": 269,
+ "test_defs": 6345,
+ "always_files": 15,
+ "always_def_share": 0.048,
+ "dynamic_import_test_files": [
+  "tests.architecture.test_venue_static",
+  "tests.unit.binance_read.test_scope_law",
+  "tests.unit.config.test_engineering_bounds",
+  "tests.unit.exchange_core.test_read_only_guard",
+  "tests.unit.scaffold.test_layout",
+  "tests.unit.vault.test_no_secret_leak"
+ ],
+ "src_modules_with_code": 163,
+ "selected_share_percentiles": {
+  "p10": 0.144,
+  "p25": 0.226,
+  "p50": 0.312,
+  "p75": 0.541,
+  "p90": 0.817
+ },
+ "selected_share_buckets": {
+  "<=0.10": 13,
+  "0.10-0.25": 42,
+  "0.25-0.50": 57,
+  "0.50-0.80": 25,
+  ">0.80": 26
+ },
+ "highest": [
+  [
+   "trader_domain.clock",
+   0.979
+  ],
+  [
+   "trader_domain.exchange_models",
+   0.906
+  ],
+  [
+   "trader_domain.order_book",
+   0.895
+  ],
+  [
+   "trader_domain.contract_family",
+   0.869
+  ],
+  [
+   "trader_domain.market_models",
+   0.869
+  ],
+  [
+   "trader_domain.venues",
+   0.869
+  ],
+  [
+   "trader_domain.candles",
+   0.847
+  ],
+  [
+   "trader_domain.stream_seam",
+   0.839
+  ]
+ ],
+ "lowest": [
+  [
+   "trader.admin.ctl.__main__",
+   0.048
+  ],
+  [
+   "trader.config.export",
+   0.052
+  ],
+  [
+   "trader.config.phase_gate",
+   0.052
+  ],
+  [
+   "trader.admin.ctl.entry",
+   0.054
+  ],
+  [
+   "trader_domain.risk_money",
+   0.059
+  ],
+  [
+   "trader_domain.venue_liquidation",
+   0.059
+  ],
+  [
+   "trader_domain.risk_ports",
+   0.06
+  ],
+  [
+   "trader.admin.vault.__main__",
+   0.06
+  ]
+ ]
+}

@@ -1,0 +1,62 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py
+......F..F...................                                            [100%]
+=================================== FAILURES ===================================
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       assert ["src/trader/adapters/okx/transfer_mut.py:3 [SCOPE-STREAM] literal '/api/v5/asset/subaccount/transfer'"] == []
+E         
+E         Left contains one more item: "src/trader/adapters/okx/transfer_mut.py:3 [SCOPE-STREAM] literal '/api/v5/asset/subaccount/transfer'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/adapters/okx/transfer_mut.py:3 [SCOPE-STREAM] literal '
+E         +     "'/api/v5/asset/subaccount/transfer'",
+E         + ]
+
+tests/architecture/test_tripwires.py:143: AssertionError
+_ test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it _
+
+    def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it() -> None:
+        """SCOPE-STREAM (Phase 3): no listenKey, user-data stream, private path or HTTP write verb.
+    
+        Checked on the raw findings, before any grant is applied: the rule has no grant at all, and
+        the standing test below keeps it that way. The probe sentences of the Phase 2 preflight report
+        that say "listenKey" are prose (whitespace) and docstrings; they are not findings.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render([finding for finding in findings if finding.rule == "SCOPE-STREAM"]) == []
+E       assert ["src/trader/adapters/okx/transfer_mut.py:3 [SCOPE-STREAM] literal '/api/v5/asset/subaccount/transfer'"] == []
+E         
+E         Left contains one more item: "src/trader/adapters/okx/transfer_mut.py:3 [SCOPE-STREAM] literal '/api/v5/asset/subaccount/transfer'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/adapters/okx/transfer_mut.py:3 [SCOPE-STREAM] literal '
+E         +     "'/api/v5/asset/subaccount/transfer'",
+E         + ]
+
+tests/architecture/test_tripwires.py:171: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+2 failed, 27 passed in 20.25s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:42:32.117027+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 68420, "steps": {"snapshot": {"exit": 0, "seconds": 6.4, "tail": "{\"files\": 708, \"directories\": 96, \"skipped\": 0}", "files": 708, "directories": 96, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 27}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "08f399e79cedec324eb1f7eeda263ffd4a0a64200033b5824699ce1876f82825", "lines": ["E       assert [\"src/trader/adapters/okx/transfer_mut.py:N [SCOPE-STREAM] literal '/api/v5/asset/subaccount/transfer'\"] == []", "E", "E         Left contains one more item: \"src/trader/adapters/okx/transfer_mut.py:N [SCOPE-STREAM] literal '/api/v5/asset/subaccount/transfer'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/adapters/okx/transfer_mut.py:N [SCOPE-STREAM] literal '", "E         +     \"'/api/v5/asset/subaccount/transfer'\",", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it", "kind": "failed", "fingerprint": "08f399e79cedec324eb1f7eeda263ffd4a0a64200033b5824699ce1876f82825", "lines": ["E       assert [\"src/trader/adapters/okx/transfer_mut.py:N [SCOPE-STREAM] literal '/api/v5/asset/subaccount/transfer'\"] == []", "E", "E         Left contains one more item: \"src/trader/adapters/okx/transfer_mut.py:N [SCOPE-STREAM] literal '/api/v5/asset/subaccount/transfer'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/adapters/okx/transfer_mut.py:N [SCOPE-STREAM] literal '", "E         +     \"'/api/v5/asset/subaccount/transfer'\",", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+  - failed: tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+RED MV-MUTMV-mutation: pytest-B: 3 finding(s)

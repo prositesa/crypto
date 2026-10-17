@@ -1,0 +1,10 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+baseline exit 0 failed []
+M01 lstat symlink refusal removed: KILLED exit 1; 5 failing: ['tests/unit/store/test_database_aliases.py::test_a_symbolic_link_to_the_database_file_is_refused', 'tests/unit/store/test_database_aliases.py::test_a_dangling_symbolic_link_is_refused_and_its_target_is_not_created', 'tests/unit/store/test_database_aliases.py::test_a_symbolic_link_loop_is_refused', 'tests/unit/store/test_database_aliases.py::test_a_proc_fd_alias_of_the_open_file_is_refused']
+M02 realpath equality removed: KILLED exit 1; 2 failing: ['tests/unit/store/test_database_aliases.py::test_a_symbolic_link_in_the_directory_part_is_refused', 'tests/unit/store/test_database_aliases.py::test_a_relative_or_double_slash_spelling_is_refused']
+M03 (st_dev, st_ino) identity check removed: KILLED exit 1; 1 failing: ['tests/unit/store/test_database_aliases.py::test_a_file_replaced_while_it_is_examined_is_refused']
+M04 st_nlink == 1 check removed in the resolver: KILLED exit 1; 1 failing: ['tests/unit/store/test_database_aliases.py::test_a_file_that_already_has_two_names_is_refused_under_both']
+M05 file st_dev == directory st_dev check removed in the resolver: KILLED exit 1; 1 failing: ['tests/unit/store/test_database_aliases.py::test_a_file_bind_mount_is_refused']
+M06 O_EXCL dropped on create: KILLED exit 1; 1 failing: ['tests/unit/store/test_database_aliases.py::test_a_link_that_appears_before_the_create_is_not_followed']
+M07 database created with the default mode 0777: KILLED exit 1; 1 failing: ['tests/unit/store/test_database_aliases.py::test_a_created_database_gets_the_mode_sqlite_gives_its_own_files']

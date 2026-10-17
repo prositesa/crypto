@@ -1,0 +1,39 @@
+{
+ "name": "w6_legacy_ws",
+ "url": "wss://fstream.binance.com/ws/btcusdt@depth",
+ "start_utc": "2026-10-10T08:12:21.646583+00:00",
+ "duration_cfg": 20.0,
+ "sent": [
+  {
+   "at": 2.0040242000250146,
+   "wall_ns": 1791619944571901300,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@markPrice\",\"btcusdt@aggTrade\"],\"id\":1}"
+  },
+  {
+   "at": 3.0075031999731436,
+   "wall_ns": 1791619945575437000,
+   "payload": "{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":2}"
+  }
+ ],
+ "pings": [],
+ "error": null,
+ "connect_ms": 920.1746999751776,
+ "resp_status": 101,
+ "resp_headers": {
+  "Date": "Sat, 10 Oct 2026 08:12:22 GMT",
+  "Connection": "upgrade",
+  "Upgrade": "websocket",
+  "Sec-WebSocket-Accept": "y8KHeMWAVpIEP666a4ZNlpmzkS0=",
+  "Sec-WebSocket-Extensions": "permessage-deflate; server_no_context_takeover; client_max_window_bits=15"
+ },
+ "extensions": [
+  "PerMessageDeflate(remote_no_context_takeover=True, local_no_context_takeover=False, remote_max_window_bits=15, local_max_window_bits=15)"
+ ],
+ "t0_wall_ns": 1791619942567427700,
+ "elapsed": 20.003715300001204,
+ "frames": 81,
+ "close_code_before_close": null,
+ "close_reason_before_close": null,
+ "close_code": 1000,
+ "close_reason": ""
+}

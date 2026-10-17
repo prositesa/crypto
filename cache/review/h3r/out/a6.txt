@@ -1,0 +1,93 @@
+﻿(a) close() cancelled after k turns, peer never answers Close
+   k= 0 first=cancelled                                aborted_after_cancel=False second_close=None/LOCAL receive=StreamClosedError live=0 server_saw_end=True
+   k= 1 first=cancelled                                aborted_after_cancel=True second_close=None/LOCAL receive=StreamClosedError live=0 server_saw_end=True
+   k= 2 first=cancelled                                aborted_after_cancel=True second_close=None/LOCAL receive=StreamClosedError live=0 server_saw_end=True
+   k= 3 first=cancelled                                aborted_after_cancel=True second_close=None/LOCAL receive=StreamClosedError live=0 server_saw_end=True
+   k= 4 first=cancelled                                aborted_after_cancel=True second_close=None/LOCAL receive=StreamClosedError live=0 server_saw_end=True
+   k= 5 first=cancelled                                aborted_after_cancel=True second_close=None/LOCAL receive=StreamClosedError live=0 server_saw_end=True
+   k= 6 first=cancelled                                aborted_after_cancel=True second_close=None/LOCAL receive=StreamClosedError live=0 server_saw_end=True
+   k= 7 first=cancelled                                aborted_after_cancel=True second_close=None/LOCAL receive=StreamClosedError live=0 server_saw_end=True
+   k= 8 first=cancelled                                aborted_after_cancel=True second_close=None/LOCAL receive=StreamClosedError live=0 server_saw_end=True
+   k= 9 first=cancelled                                aborted_after_cancel=True second_close=None/LOCAL receive=StreamClosedError live=0 server_saw_end=True
+   k=10 first=cancelled                                aborted_after_cancel=True second_close=None/LOCAL receive=StreamClosedError live=0 server_saw_end=True
+   k=11 first=cancelled                                aborted_after_cancel=True second_close=None/LOCAL receive=StreamClosedError live=0 server_saw_end=True
+(b) hub.start() cancelled after k turns
+   k= 0 start->cancelled running=False after-5s tasks=0 sessions=0 | after stop tasks=0 sessions=0 leaked=0
+   k= 1 start->cancelled running=False after-5s tasks=0 sessions=0 | after stop tasks=0 sessions=0 leaked=0
+   k= 2 start->cancelled running=False after-5s tasks=0 sessions=0 | after stop tasks=0 sessions=0 leaked=0
+   k= 3 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k= 4 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k= 5 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k= 6 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k= 7 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k= 8 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k= 9 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k=10 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k=11 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k=12 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k=13 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k=14 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k=15 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k=20 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k=30 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+   k=50 start->started   running=False after-5s tasks=35 sessions=4 | after stop tasks=0 sessions=0 leaked=0
+(c) hub.stop() cancelled after k turns, then stop() again
+   k= 0 stop->cancelled after-5s tasks/sessions=(35, 4) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k= 1 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k= 2 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k= 3 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k= 4 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k= 5 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k= 6 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k= 7 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k= 8 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k= 9 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k=10 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k=11 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k=12 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k=13 stop->cancelled after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k=14 stop->stopped   after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k=15 stop->stopped   after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k=20 stop->stopped   after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k=30 stop->stopped   after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+   k=50 stop->stopped   after-5s tasks/sessions=(0, 0) | after 2nd stop tasks=0 sessions=0 leaked=0
+(d) transport.aclose() cancelled after k turns
+C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe : Traceback (most recent call last):
+At line:1 char:373
++ ... UTF8=$null; C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -X utf8 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3r\adv\a6_cancel_sweep.py", line 172, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3r\adv\a6_cancel_sweep.py", line 168, in main
+    print("  ", asyncio.run(aclose_sweep(k)))
+                ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\asyncio\runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Python314\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3r\adv\a6_cancel_sweep.py", line 144, in aclose_sweep
+    await kit.connect()
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3r\work\tests\contract\stream\loopback_kit.py", line 123, in connect
+    return await self.transport.connect(target, deadlines)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3r\work\src\trader\adapters\base\transport\ws_transport.py", line 531, in 
+connect
+    connection = await self._open_tracked(checked, deadlines, tls)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3r\work\src\trader\adapters\base\transport\ws_transport.py", line 574, in 
+_open_tracked
+    return await task
+           ^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3r\work\src\trader\adapters\base\transport\ws_transport.py", line 619, in 
+_open
+    raise self._open_fault(exc) from None
+trader_domain.stream_seam.StreamFault: HANDSHAKE/REFUSED/HTTP_STATUS: upgrade answered with HTTP 503

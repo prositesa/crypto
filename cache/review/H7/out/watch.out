@@ -1,0 +1,160 @@
+This command makes about 46 REST requests (weight 132) and opens 2 to 4 read-only public WebSocket
+connections for 60 seconds. No key. No order.
+MARKET WATCH 2026-10-11 14:28:19 UTC  window 60 s, a block every 15 s  public data, no key, read
+  only
+WATCH   2 symbols: XAUUSDT, \u9f99\u867eUSDT
+  Ctrl+C ends the window early; the verdict then covers the seconds observed.
+14:28:32 +  15 s  OK  gate OPEN  FRESH 819  QUIET 0 | EXCLUDED 135
+         worst  none (no symbol is worse than QUIET)
+         feed   lag p50 118 ms  p95 280 ms  loop lag p99 181 ms  msgs/s fstream/market 9/s
+                fstream/public 108/s
+         pipes  REST weight 132 of 2400 a minute (5.5%)  reconnects 0  resyncs 0
+14:28:47 +  30 s  OK  gate OPEN  FRESH 819  QUIET 0 | EXCLUDED 135
+         worst  none (no symbol is worse than QUIET)
+         feed   lag p50 118 ms  p95 218 ms  loop lag p99 175 ms  msgs/s fstream/market 9/s
+                fstream/public 140/s
+         pipes  REST weight 132 of 2400 a minute (5.5%)  reconnects 0  resyncs 0
+14:29:02 +  45 s  OK  gate OPEN  FRESH 819  QUIET 0 | EXCLUDED 135
+         worst  none (no symbol is worse than QUIET)
+         feed   lag p50 118 ms  p95 198 ms  loop lag p99 92 ms  msgs/s fstream/market 8/s
+                fstream/public 130/s
+         pipes  REST weight 132 of 2400 a minute (5.5%)  reconnects 0  resyncs 0
+
+WATCH ENDED after 60 s: the window elapsed. Final verdict:
+
+MARKET CHECK 2026-10-11 14:29:17 UTC  window 60 s  public data, no key, read only
+CLOCK   offset -10 ms +/-174 ms  OK   REST rtt dapi 614 ms  fapi 347 ms
+LATENCY lag p50 118 ms  p95 213 ms  (n 3560)   loop lag p99 215 ms
+GLOBAL  OK  entry gate OPEN
+WATCH   2 symbols: XAUUSDT, \u9f99\u867eUSDT
+FEEDS   link             phase          msgs/s     KB/s  last frame canary
+        fstream/public   LIVE            126.7     27.8  0.00 s     !bookTicker
+        fstream/market   LIVE              8.5    164.1  0.12 s     !markPrice@arr@1s
+REST    reconcile passes 3 (failed 0)   gaps 0  mismatches 0   weight 92 of 2400 per minute (3.8%)
+STATES  FRESH 819  QUIET 0  LAGGING 0  STALE 0  GAP 0  DESYNC 0  CROSSED 0  INVALID 0  DISCONNECTED
+        0  UNKNOWN 0 | EXCLUDED 135
+FAMILY               scored  FRESH  QUIET  other
+  USDT/USDC perpetual    568    568      0      0
+  quarterly               4      4      0      0
+  TradFi                217    217      0      0
+  COIN-M                 30     30      0      0
+  SYMBOL             FAM  STATE          SILENT MARK-AGE DEV bps BOOK           CANDLE   NOTE
+  XAUUSDT            TFI  FRESH          0.18 s   0.79 s     0.0 synced         ok reference
+  \u9f99\u867eUSDT   PERP FRESH          4.29 s   0.49 s     7.0 synced         ok reference
+
+CHECKS
+  [PASS]    MD.hub.ready  The hub came up
+             observed: ready
+  [PASS]    MD.watch  The watch set is what was asked for
+             observed: 2 symbols watched (requested): XAUUSDT, \u9f99\u867eUSDT
+  [PASS]    MD.clock  Clock offset against the exchange
+             observed: offset -10 ms (exchange minus this PC), uncertainty +/-174 ms, state OK
+  [PASS]    MD.listing.parse  Every listed symbol is read and classified
+             observed: USD_M: 924 symbols read, 0 unknown; COIN_M: 30 symbols read, 0 unknown
+  [PASS]    MD.listing.families  The four contract families exist in the listing
+             observed: USDT/USDC perpetual 703 listed / 568 TRADING; quarterly 4 listed / 4 TRADING;
+             TradFi 217 listed / 217 TRADING; COIN-M 30 listed / 30 TRADING
+  [PASS]    MD.listing.cross  USD_M listing matches the live order books
+             observed: 924 symbols, 789 in status TRADING; every TRADING symbol has a live book row;
+             791 live book rows, 2 of them expired delivery contracts
+             note:     2 expired delivery contracts still in the book: BTCUSDT_260925,
+             ETHUSDT_260925. 9 of 789 TRADING symbols have a book time older than 10 minutes
+             (information only: a TradFi perpetual is quiet outside its market hours).
+  [PASS]    MD.listing.cross.coinm  COIN_M listing matches the live order books
+             observed: 30 symbols, 30 in status TRADING; every TRADING symbol has a live book row;
+             35 live book rows, 5 of them expired delivery contracts
+             note:     5 expired delivery contracts still in the book: BNBUSD_260925, BTCUSD_260925,
+             ETHUSD_260925, SOLUSD_260925, XRPUSD_260925. 3 of 30 TRADING symbols have a book time
+             older than 10 minutes (information only: a TradFi perpetual is quiet outside its market
+             hours).
+  [PASS]    MD.route.fstream.public.book_top  First frame on fstream/public: book_top (dense, the
+             canary of the link)
+             observed: 6834 frames in 60 s (113.9/s), 6834 since the hub started
+  [PASS]    MD.route.fstream.public.depth  First frame on fstream/public: depth (sparse)
+             observed: 768 frames in 60 s (12.8/s), 768 since the hub started
+  [PASS]    MD.route.fstream.market.mark  First frame on fstream/market: mark (dense, the canary of
+             the link)
+             observed: 120 frames in 60 s (2.0/s), 121 since the hub started
+  [PASS]    MD.route.fstream.market.session  First frame on fstream/market: session (dense)
+             observed: 360 frames in 60 s (6.0/s), 366 since the hub started
+  [PASS]    MD.route.fstream.market.kline  First frame on fstream/market: kline (sparse)
+             observed: 33 frames in 60 s (0.5/s), 33 since the hub started
+  [PASS]    MD.stream.control  The subscription echo equals the subscription asked for
+             observed: fstream/public LIVE; fstream/market LIVE
+  [PASS]    MD.feed.fstream-public  Feed fstream/public is alive and loses nothing
+             observed: LIVE; 7604 frames in 60 s (126.7/s); last frame 0.0 s ago; canary !bookTicker
+             last seen 0.0 s ago; 0 frame gaps; 0 reconnects; deflate on
+  [PASS]    MD.feed.fstream-market  Feed fstream/market is alive and loses nothing
+             observed: LIVE; 513 frames in 60 s (8.5/s); last frame 0.1 s ago; canary
+             !markPrice@arr@1s last seen 0.3 s ago; 0 frame gaps; 0 reconnects; deflate on
+  [PASS]    MI-Q01.mark  Mark price rows are fresh
+             observed: 819 scored symbols: FRESH 819; EXCLUDED 135 (not scored)
+  [PASS]    MI-Q01.book-top  Book tops are fresh or proven quiet
+             observed: 819 scored symbols: FRESH 819; EXCLUDED 135 (not scored)
+  [PASS]    MI-Q02.price  Prices are sane
+             observed: 819 scored symbols: FRESH 819; EXCLUDED 135 (not scored)
+  [PASS]    MI-Q03.book.0  Local order book is synchronised and verified
+             observed: XAUUSDT: SYNCED, verified 0.0 s ago, 0 resyncs in the last hour, 0 buffered
+             events, top check 299 matched and 0 mismatched
+  [PASS]    MI-Q03.book.1  Local order book is synchronised and verified
+             observed: \u9f99\u867eUSDT: SYNCED, verified 0.2 s ago, 0 resyncs in the last hour, 0
+             buffered events, top check 374 matched and 0 mismatched
+  [PASS]    MI-Q03.pu-chain  Depth events chain without a break
+             observed: 2 books, 753 depth events applied, 0 ignored as old, 0 chain breaks, 0
+             resyncs scheduled
+  [PASS]    MI-Q03.top-crosscheck  Book tops equal the bookTicker stream
+             observed: 673 comparisons matched, 0 mismatched, 0 books withdrawn for two mismatches
+             in a row
+  [PASS]    MI-Q05.candles  Closed bars of the decision frames are complete
+             observed: 2 scored symbols: FRESH 2; EXCLUDED 135 (not scored)
+  [PASS]    MI-Q06.latency  Stream lag is normal
+             observed: lag p50 118 ms, p95 213 ms over 3560 frames; excess over the baseline minimum
+             0 ms; clock uncertainty +/-174 ms
+  [PASS]    MI-Q06.rest-rtt  REST round trip is normal
+             observed: dapi 614 ms, fapi 347 ms
+  [PASS]    MD.loop-lag  The event loop is not blocked
+             observed: p99 215 ms over 254 ticks
+  [PASS]    MD.reconnects  No reconnect storm
+             observed: reconnects 0, storm_n 5
+  [PASS]    MD.resume  No clock step or resume is pending
+             observed: FRESH
+  [PASS]    MD.rest.reconcile  REST proves the streams
+             observed: 3 passes (0 failed); 1608 rows compared, 9 unlisted, 0 not TRADING, 0
+             unreadable; 279 current, 0 behind, 0 mismatches; weight used about 92 of 2400 a minute
+  [WARN]    MD.hub.counters  The hub loses nothing it cannot account for
+             observed: 7631 tops and 57977 marks applied; ghost 488; st mismatches 0; parse errors
+             0; dropped 0; conflated 0; overflow resyncs 0; unread kinds 0
+             required: every drop, filter and parse failure is counted; none of them is a flood
+             why/fix:  488 rows of symbols that are not in the listing were dropped (first:
+             BDXNUSDT, AERGOUSDT, EOSUSDT, SXPUSDT, MATICUSDT, BTCSTUSDT, BNBBTC, FRONTUSDT); the
+             mark array carries such ghost symbols all day. 3 tops went back in update id and were
+             dropped.
+  [PASS]    MD.breadth  Few symbols are stale at once
+             observed: scored 819, counted 819, bad 0; states: FRESH 819
+
+NOT VERIFIED BY THIS RUN (UNPROVEN; none of these is judged above)
+  - MD.weekend: The rates and thresholds seen in this run hold on a weekday.
+      why not:  The exchange day is Sunday (UTC): rates and TradFi sessions are weekend values
+      (crypto flow is quiet, the equity, commodity and FX sessions are NO_TRADING), the baseline of
+      the Phase 3 design measured on Saturday 2026-10-10.
+      to close: Repeat the check on a weekday during the US session and compare.
+  - MD.window: The feed stays healthy for longer than this run lasted.
+      why not:  Only 60 s were observed. The 23 h rotation of a connection and the server's 24 h
+      connection cut are not exercised by a short run (UNVERIFIED live, plan decision D6), and slow
+      degradations do not show.
+      to close: Run the hub for a day under the application supervisor and read its health.
+  - MD.deep-book: A deep level of a local order book is right.
+      why not:  The update id chain and the top cross-check guard the touch. A wrong deep level with
+      an intact chain is found only by a periodic re-snapshot compare, which Phase 3 does not make.
+      to close: Phase 4 may add the compare for the books that size orders.
+
+RESULT
+  PASSED with WARN: 31 of 31 checks passed (30 PASS, 1 WARN).
+  WARN (it passes; read its reason under CHECKS): MD.hub.counters.
+  exit code 0
+  This says only that the listed checks gave this result in this run, over this window. It is not a
+  statement about any other moment.
+  3 items are listed under NOT VERIFIED: this run did not establish them and they are not part of
+  the result.
+  This command only reads public data. It used no key, placed no order and changed nothing on the
+  exchange or in your account.

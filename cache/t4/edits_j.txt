@@ -1,0 +1,31 @@
+def build_world(rng: random.Random, update_count: int, max_group: int) -> World:
+    bids = {
+-----
+def build_world(seed: int, update_count: int, max_group: int) -> World:
+    rng = random.Random(seed)  # noqa: S311 - a model exchange, not a secret
+    bids = {
+=====
+rngs = st.randoms(use_true_random=False)
+-----
+seeds = st.integers(min_value=0, max_value=SEED_LIMIT)
+=====
+    world = build_world(draw(rngs), update_count, draw(group_sizes))
+-----
+    world = build_world(draw(seeds), update_count, draw(group_sizes))
+=====
+    rng=rngs,
+-----
+    seed=seeds,
+=====
+    rng: random.Random, update_count: int, max_group: int, kind: str, where: int, earlier: int
+-----
+    seed: int, update_count: int, max_group: int, kind: str, where: int, earlier: int
+=====
+    world = build_world(rng, update_count, max_group)
+-----
+    world = build_world(seed, update_count, max_group)
+=====
+BUFFER_LIMIT: Final = 1_000
+-----
+BUFFER_LIMIT: Final = 1_000
+SEED_LIMIT: Final = 2**32 - 1

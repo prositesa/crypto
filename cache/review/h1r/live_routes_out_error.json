@@ -1,0 +1,63 @@
+[
+ {
+  "url": "wss://fstream.binance.com/public/stream",
+  "names": [],
+  "replies": [
+   {
+    "t": 1.125,
+    "doc": {
+     "result": null,
+     "id": 1
+    }
+   },
+   {
+    "t": 4.429,
+    "doc": {
+     "error": {
+      "code": 2,
+      "msg": "Invalid request: invalid stream"
+     },
+     "id": 2
+    }
+   }
+  ],
+  "sent": [
+   {
+    "t": 0.842,
+    "doc": {
+     "method": "SUBSCRIBE",
+     "id": 1,
+     "params": [
+      "btcusdt@bookTicker"
+     ]
+    }
+   },
+   {
+    "t": 4.156,
+    "doc": {
+     "method": "SUBSCRIBE",
+     "params": [
+      ""
+     ],
+     "id": 2
+    }
+   }
+  ],
+  "open_s": 0.842,
+  "frames_before_error": 3256,
+  "closed_after_error_s": 9.089,
+  "error_close": [
+   1008,
+   "Invalid request"
+  ],
+  "frames_after_error": 33,
+  "close_code_local": 1008,
+  "counts": {
+   "btcusdt@bookTicker": 3289
+  },
+  "first_at": {
+   "btcusdt@bookTicker": 1.187
+  },
+  "duration_s": 13.245
+ }
+]

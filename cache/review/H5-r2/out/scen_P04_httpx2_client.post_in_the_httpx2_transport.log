@@ -1,0 +1,90 @@
+......F..F.............................................................. [  2%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+...........................................F............................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+..................................................................       [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert ['src/trader/...te call post'] == []
+      
+      Left contains one more item: 'src/trader/adapters/base/transport/httpx2_transport.py:379 [SCOPE-STREAM] http write call post'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\architecture\test_tripwires.py:121: AssertionError: assert ['src/trader/...te call post'] == []
+E   AssertionError: assert ['src/trader/...te call post'] == []
+      
+      Left contains one more item: 'src/trader/adapters/base/transport/httpx2_transport.py:379 [SCOPE-STREAM] http write call post'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\architecture\test_tripwires.py:149: AssertionError: assert ['src/trader/...te call post'] == []
+E   AssertionError: httpx2_transport.py names ['.post(']
+    assert ['.post('] == []
+      
+      Left contains one more item: '.post('
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\transport\test_surface.py:101: AssertionError: httpx2_transport.py names ['.post(']
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+FAILED tests/unit/transport/test_surface.py::test_no_state_changing_method_endpoint_or_retry_is_named[httpx2_transport.py]
+3 failed, 2871 passed in 42.80s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

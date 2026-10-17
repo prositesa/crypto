@@ -1,0 +1,40 @@
+#	1791620066652429100	{"k": "connect_start"}
+#	1791620067459774300	{"k": "open", "connect_ms": 807.3145999806002, "raw_bytes": 166, "payload_bytes": 0}
+#	1791620067459876800	{"k": "send", "frame": "{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":1}", "n_params": 0, "raw_bytes": 166, "payload_bytes": 0}
+1791620067737484200	{"result":[],"id":1}
+#	1791620067737549300	{"k": "ack", "id": 1, "ack_ms": 277.65269996598363, "raw_bytes": 188, "payload_bytes": 20}
+#	1791620067737638100	{"k": "send", "frame": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@aggTrade\"],\"id\":2}", "n_params": 1, "raw_bytes": 188, "payload_bytes": 20}
+1791620067941417700	{"result":null,"id":2}
+#	1791620067941495600	{"k": "ack", "id": 2, "ack_ms": 203.840900096111, "raw_bytes": 212, "payload_bytes": 42}
+#	1791620068011272300	{"k": "send", "frame": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@aggTrade\"],\"id\":3}", "n_params": 1, "raw_bytes": 420, "payload_bytes": 246}
+1791620068238178000	{"result":null,"id":3}
+#	1791620068238249200	{"k": "ack", "id": 3, "ack_ms": 226.96200001519173, "raw_bytes": 444, "payload_bytes": 268}
+#	1791620068281008200	{"k": "send", "frame": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@bogus\"],\"id\":4}", "n_params": 1, "raw_bytes": 444, "payload_bytes": 268}
+1791620068539231600	{"result":null,"id":4}
+#	1791620068539308700	{"k": "ack", "id": 4, "ack_ms": 258.2860999973491, "raw_bytes": 468, "payload_bytes": 290}
+#	1791620068553045600	{"k": "send", "frame": "{\"method\":\"SUBSCRIBE\",\"params\":[\"nosuchusdt@aggTrade\"],\"id\":5}", "n_params": 1, "raw_bytes": 468, "payload_bytes": 290}
+1791620068838498700	{"result":null,"id":5}
+#	1791620068838560200	{"k": "ack", "id": 5, "ack_ms": 285.50120000727475, "raw_bytes": 701, "payload_bytes": 517}
+#	1791620068838625800	{"k": "send", "frame": "{\"method\":\"SUBSCRIBE\",\"params\":[\"BTCUSDT@aggTrade\"],\"id\":6}", "n_params": 1, "raw_bytes": 701, "payload_bytes": 517}
+1791620069038452500	{"result":null,"id":6}
+#	1791620069038496600	{"k": "ack", "id": 6, "ack_ms": 199.8547000112012, "raw_bytes": 725, "payload_bytes": 539}
+#	1791620069110649700	{"k": "send", "frame": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@bookTicker\"],\"id\":7}", "n_params": 1, "raw_bytes": 725, "payload_bytes": 539}
+1791620069338811800	{"result":null,"id":7}
+#	1791620069338862100	{"k": "ack", "id": 7, "ack_ms": 228.19449997041374, "raw_bytes": 958, "payload_bytes": 766}
+#	1791620069382147100	{"k": "send", "frame": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@markPrice@1s\",\"garbage@@\"],\"id\":8}", "n_params": 2, "raw_bytes": 958, "payload_bytes": 766}
+1791620069638992900	{"result":null,"id":8}
+#	1791620069639066200	{"k": "ack", "id": 8, "ack_ms": 256.89459999557585, "raw_bytes": 982, "payload_bytes": 788}
+#	1791620069653059000	{"k": "send", "frame": "{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":9}", "n_params": 0, "raw_bytes": 982, "payload_bytes": 788}
+1791620069939150000	{"result":["btcusdt@aggTrade","btcusdt@bogus","nosuchusdt@aggTrade","BTCUSDT@aggTrade","btcusdt@bookTicker","btcusdt@markPrice@1s","garbage@@"],"id":9}
+#	1791620069939215900	{"k": "ack", "id": 9, "ack_ms": 286.1294000176713, "raw_bytes": 1137, "payload_bytes": 939}
+#	1791620069939281200	{"k": "send", "frame": "{\"method\":\"UNSUBSCRIBE\",\"params\":[\"ethusdt@aggTrade\"],\"id\":10}", "n_params": 1, "raw_bytes": 1137, "payload_bytes": 939}
+1791620070139908400	{"result":null,"id":10}
+#	1791620070139974000	{"k": "ack", "id": 10, "ack_ms": 200.67339995875955, "raw_bytes": 1371, "payload_bytes": 1167}
+#	1791620070211204500	{"k": "send", "frame": "{\"method\":\"SUBSCRIBE\",\"params\":[\"ethusdt@aggTrade\"],\"id\":\"e9d6b4349871b40611412680b3445fac\"}", "n_params": 1, "raw_bytes": 1371, "payload_bytes": 1167}
+1791620070439707400	{"result":null,"id":"e9d6b4349871b40611412680b3445fac"}
+#	1791620070439770500	{"k": "ack", "id": "e9d6b4349871b40611412680b3445fac", "ack_ms": 228.5381000256166, "raw_bytes": 1656, "payload_bytes": 1446}
+#	1791620070482548500	{"k": "send", "frame": "{\"method\":\"SUBSCRIBE\",\"params\":[],\"id\":12}", "n_params": 0, "raw_bytes": 1656, "payload_bytes": 1446}
+1791620070739952100	{"error":{"code":2,"msg":"Invalid request: streams must have non-zero length"},"id":12}
+#	1791620070740016800	{"k": "ack", "id": 12, "ack_ms": 257.44469999335706, "raw_bytes": 2181, "payload_bytes": 1942}
+#	1791620070754120600	{"k": "send", "frame": "{\"method\":\"SUBSCRIBE\",\"params\":[123],\"id\":13}", "n_params": 1, "raw_bytes": 2181, "payload_bytes": 1942}
+#	1791620072745875100	{"k": "closed", "code": 1008, "reason": "Invalid request", "sent": 1008, "exc": "ConnectionClosedError", "at_s": 5.286091600079089, "raw_bytes": 2181, "payload_bytes": 1942}

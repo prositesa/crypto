@@ -1,0 +1,39 @@
+== A) trader's view of the key path and log plumbing
+/                                          owner=root mode=755 trader-writable=no
+/etc                                       owner=root mode=755 trader-writable=no
+/etc/ssh                                   owner=root mode=755 trader-writable=no
+/etc/ssh/authorized_keys                   owner=root mode=755 trader-writable=no
+/etc/ssh/authorized_keys/trader            owner=root mode=644 trader-writable=no
+/etc/ssh/keys                              owner=root mode=700 trader-writable=no
+/etc/ssh/keys/ssh_host_ed25519_key         owner=? mode=? trader-writable=no
+/run/trader-vps                            owner=root mode=700 trader-writable=no
+/run/trader-vps/sshd-log                   owner=? mode=? trader-writable=no
+/run/sshd                                  owner=root mode=755 trader-writable=no
+-- try to append a fake line to the log FIFO as trader:
+sh: 8: cannot create /run/trader-vps/sshd-log: Permission denied
+  blocked (cannot open FIFO)
+-- try to overwrite the authorized key file as trader:
+sh: 10: cannot create /etc/ssh/authorized_keys/trader: Permission denied
+  blocked
+-- try to drop a second key file as trader:
+sh: 12: cannot create /etc/ssh/authorized_keys/root: Permission denied
+  blocked
+
+== B) ordering in the container log (repair lines must precede Server listening)
+4:trader-vps: authorized key for trader: 256 SHA256:avcPO2TXYOP8+NZYtMF4/yhyum1LlTEo5/FW+U/7S1w throwaway-good_ed25519 (ED25519)
+5:trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+7:Server listening on 0.0.0.0 port 22.
+8:Server listening on :: port 22.
+
+== C) FIFO writer identity
+lr-x------ 1 root root 64 Oct 15 03:22 0 -> /run/trader-vps/sshd-log
+l-wx------ 1 root root 64 Oct 15 03:22 2 -> /run/trader-vps/sshd-log
+--- pid1 comm:
+trader-vps-entr
+--- processes:
+  PID USER     COMMAND
+    1 root     trader-vps-entr
+  168 root     sed
+  170 root     sshd
+  288 root     sh
+  304 root     ps

@@ -1,0 +1,54 @@
+{
+ "label": "P4-R3-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_inputs.py::test_a_dry_run_a_rejection_never_carry_an_approval"
+ ],
+ "started_utc": "2026-10-15T21:54:28.166660+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 91212,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": "{\"files\": 683, \"directories\": 90, \"skipped\": 0}",
+   "files": 683,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 153
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_inputs.py::test_a_dry_run_a_rejection_never_carry_an_approval",
+      "kind": "failed",
+      "fingerprint": "6348f01ff15a4b2ea2c9fdfd96bd384b5125d9b08d2b46a2e0249be67e96bfeb",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer",
+       "E         Value error, an approval comes exactly with an approved entry that is not a dry run [type=value_error, input_value={'verdict': RiskVerdict(i...None), 'approval': None}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

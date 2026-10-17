@@ -1,0 +1,6 @@
+   sleep orphans of PID 1 by user:      50 root      50 trader 
+O01 PASS 100 orphans (50 trader via SSH, 50 root via exec;      50 root      50 trader ): all ended and collected, 0 zombies now, 0 left, highest zombie count seen while they ended: 0
+O02 PASS burst: 50 orphans ending at the same instant: 0 zombies, 0 left after 3 s
+O03 PASS burst of 50 during a SIGHUP to PID 1: 0 zombies, 0 left
+O04 PASS ignorer, docker stop -t 10: PID 1 ended by itself, exit 0 after 8.54 s
+TOTAL 4 PASS, 0 FAIL

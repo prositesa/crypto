@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\rev-safety\mutate.py", line 87, in <module>
+    prepare()
+    ~~~~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\rev-safety\mutate.py", line 55, in prepare
+    shutil.rmtree(COPY)
+    ~~~~~~~~~~~~~^^^^^^
+  File "C:\Python314\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\shutil.py", line 711, in _rmtree_unsafe
+    onexc(os.rmdir, path, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\shutil.py", line 707, in _rmtree_unsafe
+    os.rmdir(path)
+    ~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\rev-safety\\mutcopy'

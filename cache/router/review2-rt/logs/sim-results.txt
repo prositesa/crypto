@@ -1,0 +1,34 @@
+   a: trader-vps: root powers: CapEff 000001ffffffffff; uid map (inside outside count) 0 32768 1878523903; unprivileged ports start at 1024
+U01 PASS first line: uid map 0 32768 1878523903, unprivileged ports from 1024, every capability
+U02 PASS no WARNING and no repair on a correctly shifted image and volumes (only first-start lines)
+U03 PASS login inside the user namespace (trader 1000 )
+U04 PASS a session with a terminal stays open in the user namespace (audit refused by the kernel as ECONNREFUSED: /dev/pts/0 )
+U05 PASS PID 1 in the user namespace: SigIgn: 0000000000000000 SigCgt: 0000000c000144df  -> TERM=1 INT=1 QUIT=1 HUP=1
+U06 PASS 30 orphans in the pid namespace ended: zombies and sleeps left: 0 0 
+U07 PASS SIGINT from outside: exit status 0, log 'received SIGINT'
+U07b PASS the tmux program got SIGTERM
+U08 PASS SIGQUIT from outside: exit status 0, log 'received SIGQUIT'
+   a: *** stop: SigCgt 0000000c000144df catches SIGTERM: SIGTERM, then up to 10 s *** exit status 0 after 8.05 s 
+U09 PASS RouterOS-like stop (stop-time 10 s) with a program ignoring SIGTERM: SIGTERM path, killed after 8 s, exit 0 (*** stop: SigCgt 0000000c000144df catches SIGTERM: SIGTERM, then up to 10 s *** exit status 0 after 8.05 s )
+U10 PASS sshd killed: exit status 1 (1 expected), log 'sshd ended on its own'
+   a restart 1: fp same repairs/warnings 0 login trader exit status 0
+   a restart 2: fp same repairs/warnings 0 login trader exit status 0
+   a restart 3: fp same repairs/warnings 0 login trader exit status 0
+   a restart 4: fp same repairs/warnings 0 login trader exit status 0
+   a restart 5: fp same repairs/warnings 0 login trader exit status 0
+U11 PASS 5 restarts on the same volumes in the user namespace: 0 bad
+U12 PASS no CR byte in the entrypoint's output in the user namespace (0)
+   0.1.1: Authentication refused: bad ownership or modes for directory /etc/ssh|Failed publickey for trader from 127.0.0.1 port 39654 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0|
+U20 PASS 0.1.1 control reproduces the router: 'Authentication refused: bad ownership or modes for directory /etc/ssh', login refused (trader@127.0.0.1: Permission denied (publickey).)
+U21 FAIL 0.1.1 control reproduces the router's stop: tini does not catch SIGTERM -> SIGKILL at once (*** stop: SigCgt 0000000c000144df catches SIGTERM: SIGTERM, then up to 10 s *** exit status 0 after 0.28 s ); its log has 6 CR bytes
+   0.1.2: WARNING: the key path for sshd is not right: cannot give / to 0:0 (now 65534:65534 755): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container)|WARNING: the key path for sshd is not right: cannot give /etc to 0:0 (now 65534:65534 755): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container)|WARNING: the key path for sshd is not right: cannot give /etc/ssh to 0:0 (now 65534:65534 755): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container)|WARNING: sshd's StrictModes would refuse the key because of: /etc/ssh (65534:65534 755) /etc (65534:65534 755) / (65534:65534 755).|WARNING: trader cannot write /etc/ssh/authorized_keys/trader or any directory above it (checked as trader), so this start runs sshd with StrictModes=no.|
+U22 PASS 0.1.2 with the same unmapped /, /etc, /etc/ssh: a WARNING with the 65534 hint for each, StrictModes=no for this start, login works (trader)
+U23 PASS sshd really runs with StrictModes=no (/usr/bin/qemu-aarch64 /usr/sbin/sshd /usr/sbin/sshd -D -e -o StrictModes=no )
+   0.1.2 (/etc/ssh 65534 777): WARNING: the key path for sshd is not right: cannot give / to 0:0 (now 65534:65534 755): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container)|WARNING: the key path for sshd is not right: cannot give /etc to 0:0 (now 65534:65534 755): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container)|WARNING: the key path for sshd is not right: cannot give /etc/ssh to 0:0 (now 65534:65534 777): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container)|WARNING: sshd's StrictModes will refuse the key because of: /etc/ssh (65534:65534 777) /etc (65534:65534 755) / (65534:65534 755); trader can write: /etc/ssh.|WARNING: StrictModes stays on: NOBODY CAN LOG IN over SSH until those owners and modes are right.|
+U24 PASS unmapped /etc/ssh with mode 777: the log says NOBODY CAN LOG IN and names what trader can write; the container keeps running (login: trader@127.0.0.1: Permission denied (publickey).)
+   0.1.2 (volumes 65534 755): ERROR: cannot give /etc/ssh/keys to 0:0 (now 65534:65534 755): is CAP_CHOWN missing or the uid map short?| exit status 1
+U30 PASS volumes owned by an uid outside the map: the container stops with a clear reason (exit status 1)
+   d: SigIgn: 0000000000004002 SigCgt: 0000000c000104dd ; *** signal 15 (Terminated) not caught, kill immediately (SigCgt 0000000c000104dd) *** exit status 1 after 0.12 s 
+U40 FAIL PID 1 started with SIGTERM ignored: the entrypoint warns that it cannot catch SIGTERM (SigIgn: 0000000000004002 SigCgt: 0000000c000104dd )
+TOTAL 18 PASS, 2 FAIL
+U21b PASS 0.1.1 under tini in the user namespace reproduces both router lines: the key refused for /etc/ssh, and on a stop '*** signal 15 (Terminated) not caught, kill immediately (SigCgt 0000000c000004dc) *** exit status 1 after 0.11 s ' (log 7 CR bytes)

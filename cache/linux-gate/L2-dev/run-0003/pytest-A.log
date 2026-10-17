@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/store/test_volume.py tests/unit/store/test_database_names.py tests/unit/store/test_database_aliases.py tests/unit/store/test_settings.py tests/unit/store/test_opener.py
+........................................................................ [ 38%]
+..........................................s.ss........................ss [ 76%]
+sss...............sssssssssssssssssssssssssss                            [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/unit/store/test_database_aliases.py:62: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_database_aliases.py:100: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_database_aliases.py:118: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_database_aliases.py:417: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_database_aliases.py:443: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_database_aliases.py:461: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_database_aliases.py:480: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_database_aliases.py:509: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:67: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:82: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:91: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:104: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:115: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:125: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:137: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:148: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:164: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:177: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:188: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:201: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:213: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:230: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:241: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:252: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:266: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:275: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:290: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:299: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:314: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:334: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:350: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:360: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:370: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:391: the writer lock and volume checks are Windows-only (Step 1b)
+SKIPPED [1] tests/unit/store/test_opener.py:397: the writer lock and volume checks are Windows-only (Step 1b)
+154 passed, 35 skipped in 0.58s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T07:05:38.671498+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75900, "steps": {"snapshot": {"exit": 0, "seconds": 3.8, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 2.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 154, "skipped": 35}, "deselected": 0, "failures": [], "skips": {"the writer lock and volume checks are Windows-only (Step 1b)": 35}}}}}

@@ -1,0 +1,6 @@
+gate L1: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/L1/run-0002
+started tools
+started pytest-A
+started pytest-B
+GREEN L1: ledger-exact (38 pytest, 24 mypy, 4 skip entries); pytest-A {'collect': 8, 'error': 1, 'failed': 10, 'passed': 15349, 'skipped': 302}; pytest-B {'collect': 8, 'error': 1, 'failed': 10, 'passed': 15349, 'skipped': 302}; .cache/linux-gate/L1/run-0002
+exit 0

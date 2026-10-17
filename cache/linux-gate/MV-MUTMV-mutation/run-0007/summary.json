@@ -1,0 +1,63 @@
+{
+ "label": "MV-MUTMV-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[BYBIT_LINEAR-BTCUSDT-BYBIT]",
+  "failed: tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[OKX_SWAP-BTC-USDT-SWAP-OKX]"
+ ],
+ "started_utc": "2026-10-16T04:44:01.229086+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79220,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.6,
+   "tail": "{\"files\": 707, \"directories\": 96, \"skipped\": 0}",
+   "files": 707,
+   "directories": 96,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 83
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[BYBIT_LINEAR-BTCUSDT-BYBIT]",
+      "kind": "failed",
+      "fingerprint": "e735c2e764d0714a6f6ed9e04b3cabb4b702b6893ecfaa04609a9a37d9ec929e",
+      "lines": [
+       "E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.BYBIT: 'BYBIT'>",
+       "E        +  where <VenueId.BINANCE: 'BINANCE'> = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='8a028bfc4acb6c3aa1234b4b2ac08e6e208fba23529d3c3aaeef7839b6433e04', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[OKX_SWAP-BTC-USDT-SWAP-OKX]",
+      "kind": "failed",
+      "fingerprint": "729730ba22f5174eef8761a4b178b97624ddfe2bf4d29a20e256610096d61515",
+      "lines": [
+       "E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.OKX: 'OKX'>",
+       "E        +  where <VenueId.BINANCE: 'BINANCE'> = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='8a028bfc4acb6c3aa1234b4b2ac08e6e208fba23529d3c3aaeef7839b6433e04', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTC-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.0"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

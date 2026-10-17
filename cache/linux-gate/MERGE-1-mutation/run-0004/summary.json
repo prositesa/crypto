@@ -1,0 +1,77 @@
+{
+ "label": "MERGE-1-mutation",
+ "head": "7422441c11b2599bbea8ef6689ced4bfb92582dc",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_one_encoder.py::test_only_the_encoder_writes_sorted_json_or_a_crockford_id",
+  "failed: tests/unit/risk/test_one_encoder.py::test_no_risk_module_writes_json_itself"
+ ],
+ "started_utc": "2026-10-16T06:13:45.325215+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 109880,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.4,
+   "tail": "{\"files\": 813, \"directories\": 104, \"skipped\": 0}",
+   "files": 813,
+   "directories": 104,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 114
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_only_the_encoder_writes_sorted_json_or_a_crockford_id",
+      "kind": "failed",
+      "fingerprint": "7fccdc06b38d09e2960ceb4f7569c2b7fd49bd3022e7720dbb1ff7269cfd4e15",
+      "lines": [
+       "E       AssertionError: assert ['risk_records.py:N json.dumps(sort_keys=...)'] == []",
+       "E",
+       "E         Left contains one more item: 'risk_records.py:N json.dumps(sort_keys=...)'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'risk_records.py:N json.dumps(sort_keys=...)',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_no_risk_module_writes_json_itself",
+      "kind": "failed",
+      "fingerprint": "c10e4c31e2ba7afe37fe21891298cac1e52a79daededc24f4537e35394d9e977",
+      "lines": [
+       "E       AssertionError: assert ['risk_records.py:N'] == []",
+       "E",
+       "E         Left contains one more item: 'risk_records.py:N'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'risk_records.py:N',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

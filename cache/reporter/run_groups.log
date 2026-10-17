@@ -1,0 +1,15 @@
+runtime: lock=requirements.lock install_exit=0 pip_check_exit=0 installed_incl_pip=38
+runtime: vp08 import exit=0
+shim: lock=deps/locks/shim.lock install_exit=0 pip_check_exit=0 installed_incl_pip=30
+shim: group import check exit=1
+harness: lock=deps/locks/harness.lock install_exit=0 pip_check_exit=0 installed_incl_pip=13
+harness: group import check exit=0
+ctl: lock=deps/locks/ctl.lock install_exit=0 pip_check_exit=0 installed_incl_pip=6
+ctl: group import check exit=0
+lab: lock=deps/locks/lab.lock install_exit=0 pip_check_exit=0 installed_incl_pip=7
+lab: group import check exit=0
+dash: lock=deps/locks/dash.lock install_exit=0 pip_check_exit=0 installed_incl_pip=16
+dash: group import check exit=0
+core: lock=deps/locks/core.lock install_exit=0 pip_check_exit=0 installed_incl_pip=21
+core: group import check exit=0
+ALL DONE status=0

@@ -1,0 +1,893 @@
+[
+  {
+    "id": "ratia-01",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.34-36"},
+    "kind": "result",
+    "title": "Single-indicator long-only TA lost money in a 2022-23 small-cap spot test",
+    "summary_en": "Ratia backtested Bollinger, price-vs-EMA, MACD, RSI and SMA crossover rules (51 settings) on 22 small Binance spot coins with a 0.075% fee. The average end result was -44.9% of capital and the median -61.8%; every method's median was negative and no setting stood out. Most of the loss is the coins' own fall: the rules were long-only, kept buying, had no stops and no buy-and-hold benchmark. Weak negative evidence only.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "In-sample, one falling-market window; the tested dates are uncertain (charts suggest a 2021 start, unverified)",
+      "The Bollinger and SMA scripts read indicators about 200 days stale, so those two methods were never validly tested",
+      "Spot, long-only, small caps: does not transfer to perpetuals",
+      "Do not propose these rules as standalone triggers; cite only as weak evidence"
+    ]
+  },
+  {
+    "id": "ratia-02",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.29-30, 36-37, 90-93"},
+    "kind": "strategy",
+    "title": "Bollinger band fade as coded: repeated buying near the lower band",
+    "summary_en": "The code bought 1,000 USD on every row with price within 1% of the lower band and sold near the upper band (BBANDS period 20-22, 2-3 SD, SMA/EMA/WMA). All 27 settings gave a median near -62%, and the worst result was identical across every SD and average type within a period, so the settings did not matter. The bands were read about 200 days stale, so this is no test of Bollinger Bands.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Repeated buying into a fall is averaging down, forbidden by M§26",
+      "Invalid test (stale bands): evidence neither for nor against bands",
+      "TRIAGE T110 stays the only Bollinger strategy candidate; bandwidth stays a feature (MI-F01)"
+    ]
+  },
+  {
+    "id": "ratia-03",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.30-31, 37-38, 88-90"},
+    "kind": "strategy",
+    "title": "Price-below-EMA accumulation rule (periods 5-200) lost money",
+    "summary_en": "The coded rule bought 1,000 USD on every row where price was below its EMA and sold where it was above: a buy-the-dip accumulator, not trend following. Periods 5, 10, 20, 50, 100 and 200 all lost (averages -41% to -46%, medians -46% to -57%), with no period clearly better. Signals were aligned correctly, but the results mostly track the coins' fall.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Averaging down (M§26)",
+      "The EMA stays a feature and the T072 Kalman baseline; no price/EMA trigger"
+    ]
+  },
+  {
+    "id": "ratia-04",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.31-32, 38, 61, 85-88"},
+    "kind": "strategy",
+    "title": "MACD-above-signal state rule: the worst method in the study",
+    "summary_en": "Buying 1,000 USD on every row while MACD was above its signal line (10 settings from 5/35/5 to 21/55/8) lost -39.7% to -55.6% on average, and several settings did worse than random on average. Signals were aligned correctly, so this negative is a little more trustworthy than the SMA and Bollinger results. MACD's information is already in the EMA stack, slope and ROC features.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "In-sample, long-only, one bear window, no benchmark",
+      "Add MACD as a feature only if a Lab ablation shows extra value"
+    ]
+  },
+  {
+    "id": "ratia-05",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.32, 39, 61, 83-85"},
+    "kind": "strategy",
+    "title": "RSI 30/70 rule lost least, likely because it was rarely invested",
+    "summary_en": "Buying while RSI was at or below 30 and selling while at or above 70 (periods 7, 14, 21) was the least bad method: averages -39.1%, -31.6% and -17.6%. Its lead over the other rules and over random most likely reflects being in the market less during a falling market, not skill. It still lost money, and it kept adding every hour while the coin stayed oversold.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Averaging down (M§26)",
+      "Compare any RSI rule with an exposure-matched random baseline and with cash",
+      "RSI extremes belong only inside the T069 z-score trial family: one entry, exchange-side stop, no adding",
+      "Table 49 repeats one max value for all periods (spreadsheet error)"
+    ]
+  },
+  {
+    "id": "ratia-06",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.30, 39-40, 80-82"},
+    "kind": "strategy",
+    "title": "SMA crossover test is invalid (signal about 200 days stale)",
+    "summary_en": "The script bought while the fast SMA was above the slow SMA (pairs 10/20, 10/50, 20/50, 50/100, 50/200) but compared SMA values from about 200 days earlier while trading at today's price. The losses (-35% to -53% on average) therefore say nothing for or against SMA crossovers. Useful only as a comparison rule, with the same ATR stop and exits, beside the Donchian breakout test.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Not adopted as a trigger",
+      "If used as a comparator, count it as a trial"
+    ]
+  },
+  {
+    "id": "ratia-07",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.80-82, 85-87, 88-92 (code appendices)"},
+    "kind": "method-lesson",
+    "title": "Backtests must test signal freshness, not only look-ahead",
+    "summary_en": "Two of Ratia's five scripts computed indicators over the whole series, then read them with an index offset equal to the warm-up, so each trade used a signal about 200 days old at today's price. Future-perturbation and shuffled-label checks do not catch this. Our engine adds three checks: changing the newest closed bar must change that bar's features; signal time must equal the decision-bar close; NaN inputs give NO_TRADE.",
+    "use": "knowledge",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Applies to Phase 12 CI (the LR 6.4 no-look-ahead row) and to every Lab report",
+      "Plot signals and fills on price for sample windows before trusting any metric",
+      "LR-17 shared code lowers but does not remove the risk"
+    ]
+  },
+  {
+    "id": "ratia-08",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.57-62"},
+    "kind": "method-lesson",
+    "title": "Beating random is not enough: add cash, hold and exposure-matched baselines",
+    "summary_en": "Ratia's rules beat a random buy/sell baseline by about 8 points, but in a falling market a rule that is invested less simply loses less; against cash every rule lost. Some random baselines were implausible: similar collapses gave very different results. Our Lab adds cash at 0R, buy-and-hold and short-and-hold of the same perpetual at matched volatility, random entries matched on exposure and side mix, and a baseline sanity check.",
+    "use": "knowledge",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "A candidate passes only if its OOS expectancy lower bound beats cash after costs AND the matched random baseline",
+      "A symbol whose random baseline does not track its own price path is flagged until explained"
+    ]
+  },
+  {
+    "id": "ratia-09",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.17-22, 40-56, 62-68"},
+    "kind": "result",
+    "title": "Coin category made no usable difference",
+    "summary_en": "Ratia grouped 22 coins into ten self-made categories of one to four coins. Privacy and smart-contract coins lost least, gaming and DeFi most, but the author himself concludes that the categories cannot be said to differ: too few coins, overlapping labels, and gaps driven by the random baseline. Sector labels are context only; no rule may depend on a coin's category.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The best categories rest on a suspect data series (the 'Drc' file)"
+    ]
+  },
+  {
+    "id": "ratia-10",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.29, 33-35, 80-91"},
+    "kind": "risk-lesson",
+    "title": "Adding every bar with no stop wiped out up to 97% of capital",
+    "summary_en": "Every Ratia rule added 1,000 USD on each row while its condition held, until the cash ran out, with no stop and no short side. The mean-reversion rules therefore kept buying while price fell, and the worst runs lost 92-97%. This is exactly what M§26 and M§24 forbid. A futures bot can also short or stay flat in a downtrend.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Use this pattern as a negative test: every add after the first fill must be refused (PLAN RK-54/55)"
+    ]
+  },
+  {
+    "id": "ratia-11",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "p.33"},
+    "kind": "rule",
+    "title": "Fixed-percent stops ignore volatility; scale stops by ATR",
+    "summary_en": "Ratia suggests, without testing, a stop 1-5% below entry, a take-profit 2-10% above and a ratcheting trailing stop. A fixed percentage turns normal noise into stop-outs on volatile symbols and is too loose on quiet ones. Our plan sets stop distance in ATR units chosen out of sample, keeps a fixed exchange-side STOP_MARKET, and adds a trailing stop only on top of it (T006).",
+    "use": "execution",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "No evidence in the source",
+      "A trailing stop never replaces the fixed stop"
+    ]
+  },
+  {
+    "id": "ratia-12",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.29, 33, 58, 69-70, 80-91"},
+    "kind": "data-lesson",
+    "title": "The losses were not caused by fees: show gross and net side by side",
+    "summary_en": "Ratia concluded that the indicators worked but the 0.075% fee turned profit into loss. His own Table 44 shows the average loss was -44.3% before fees and only about 0.6 points worse after, so the signals had no edge. His printed scripts even had the fee set to zero. Never explain away a losing backtest by fees without showing the gross result next to the net one.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "For high-turnover rules costs do dominate (see BUC-06); this case is the opposite",
+      "Costs come from the account commissionRate and funding history and are recorded per run (cost_model_version)"
+    ]
+  },
+  {
+    "id": "ratia-13",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.12, 18, 27-28, 58, 69-70"},
+    "kind": "data-lesson",
+    "title": "Spot trade-print results do not transfer to perpetuals",
+    "summary_en": "Ratia ran indicators on Binance spot trade prints, apparently thinned to one print per hour, with no OHLC bars, so an indicator period was a count of rows rather than a stated timeframe. Perpetuals add funding, leverage and liquidation. Our Lab uses futures klines on stated timeframes, uses a bar only after it closes, and uses bulk archives only with the user's file-by-file approval.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "It is unclear whether the thinning applied to the TA runs"
+    ]
+  },
+  {
+    "id": "ratia-14",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.11, 17-18, 27-28, 41, 68"},
+    "kind": "data-lesson",
+    "title": "A universe chosen by file size leaves thin narrative coins",
+    "summary_en": "Ratia's 22 coins were picked because their trade files were under 3 GB, and to fill categories. That excludes the liquid majors and keeps thin, narrative-driven tokens, most of which fell 75% or more; only still-listed coins were used. Results from such a universe must not be generalised. Our Lab uses a point-in-time admissible universe and also splits results by liquidity bucket.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Survivorship: keep delisted symbols where data allow (SURVIVORSHIP_RISK tag)",
+      "Liquidity buckets: terciles of 30-day median quote volume or of depth cover at the reference notional"
+    ]
+  },
+  {
+    "id": "ratia-15",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.37, 43-44, 66"},
+    "kind": "data-lesson",
+    "title": "Uncleaned price anomalies drove the 'best' results",
+    "summary_en": "A series labelled Decred jumps from 0.006 to 3.3 and then falls 86%; it made that coin the best performer for several methods. Its price scale does not match Decred's usual tens of USD, so the file is probably mislabelled or redenominated. A WAVES pump and an NKN spike were also left in. Lab data needs symbol-identity checks, listing-period exclusion, outlier screens, and results with and without the top outlier symbol.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "The Decred price mismatch is the reviewers' outside knowledge, unverified",
+      "Apply MI-Q02 price sanity and the warm-up gate to history point in time; M§55 NO_TRADE on bad data"
+    ]
+  },
+  {
+    "id": "ratia-16",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.12, 34-35, 41-56, 61, 69-70"},
+    "kind": "method-lesson",
+    "title": "One falling-market window, in-sample only",
+    "summary_en": "Ratia's whole test is one bear-market path with no walk-forward or out-of-sample test, and the author warns the results may not hold elsewhere. The price charts even suggest the files began in 2021, not 2022 as stated. Long-only rules lose heavily when everything falls; a futures bot's short side and NO_TRADE matter most there. Any single-regime result stays REGIME_SPECIFIC (M§35).",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "The 2021 start is inferred from chart peaks and is unverified"
+    ]
+  },
+  {
+    "id": "ratia-17",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.36-39, 62, 70"},
+    "kind": "method-lesson",
+    "title": "A flat parameter grid means no edge, not robustness",
+    "summary_en": "Ratia ran 51 settings on 22 coins, about 1,122 backtests, with no multiple-testing control. The +99.9% best run is simply the maximum of many draws. All 27 Bollinger medians sat near -62%: a flat grid like that shows there was nothing to tune. Our Lab counts every run as a trial and requires a deflated Sharpe of at least 0.95 and a PBO of at most 0.20.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Never report a best run without the trial count"
+    ]
+  },
+  {
+    "id": "ratia-18",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.34-36, 62, 81-92"},
+    "kind": "method-lesson",
+    "title": "End P&L alone hides risk; require per-trade records",
+    "summary_en": "Ratia reports only end profit or loss: no drawdown, Sharpe, trade count, exposure or holding time, and his win counter counts only adjacent buy-then-sell pairs. One useful point: the median matters when trading one coin at a time, the average when trading many at once. Our spec already requires per-trade MAE and MFE, expectancy with confidence intervals, drawdown and CVaR.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Win rate alone is meaningless; use expectancy in R with a lower confidence bound (M§42)"
+    ]
+  },
+  {
+    "id": "ratia-19",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.29-32, 34, 39-40, 57-58, 70"},
+    "kind": "method-lesson",
+    "title": "Generate strategy descriptions from the spec actually run",
+    "summary_en": "Ratia's text, tables and code disagree in many places: rule directions, setting lists, signal descriptions, medians in two tables, fee figures and setting counts. Our Lab avoids this by keeping strategies as data in a closed grammar and storing a run manifest with data, code, cost-model, seed and spec hashes. Descriptions shown to the brains or the user are generated from that spec, never typed by hand.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "A report whose text cannot be traced to a spec hash is not evidence"
+    ]
+  },
+  {
+    "id": "ratia-20",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.27, 70"},
+    "kind": "claim",
+    "title": "Combining indicators multiplies the number of trials",
+    "summary_en": "Ratia suggests combining several indicators and re-selecting the best method as the market changes, without evidence. Both ideas are already planned: a calibrated multi-factor opportunity score (T059) and regime switching only among Lab-validated strategies (T016). Every indicator combination and every switching rule counts as a trial for the deflated Sharpe and PBO.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Opinion only in the source"
+    ]
+  },
+  {
+    "id": "ratia-21",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.20-21, 34, 48-51"},
+    "kind": "risk-lesson",
+    "title": "Single-narrative tokens can collapse on one event",
+    "summary_en": "Two tokens tied to one game (YGG and SLP, Axie Infinity) were Ratia's worst category, about -83% on average; SLP went almost to zero after the 2022 Ronin hack and the macro shocks. Tokens built on one game or protocol can collapse whatever the indicators say. Cluster caps, the downward-only event filter (T008), liquidity gates and delisting notices cover this risk.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A two-coin anecdote"
+    ]
+  },
+  {
+    "id": "ratia-23",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.69-70"},
+    "kind": "data-lesson",
+    "title": "Never load raw trade tapes whole on the router",
+    "summary_en": "Ratia's raw trade files needed 128-160 GB of RAM, and one method on one coin took up to 12 hours. Our router has ARM64 cores, 14 GiB of RAM and no GPU. Lab jobs run as separate low-priority CPU workers on klines, streaming data by symbol and day instead of loading whole tapes.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "LR-19 still has desktop-era wording; the router worker needs its own check when Phase 12 is designed"
+    ]
+  },
+  {
+    "id": "ratia-24",
+    "source": {"document": "Ratia 2023, Technical Analysis in Cryptocurrency Trading (OAMK bachelor thesis)", "pages": "pp.29, 33, 80-93"},
+    "kind": "parameter-set",
+    "title": "Ratia simulator settings: tag every number from this thesis",
+    "summary_en": "Every Ratia result comes from: 100,000 USD start, 1,000 USD per signal row, 1-minute cooldown, 200-day warm-up, 0.075% fee per side (zero in the printed code), fills at the row's trade price, long-only spot, no leverage, no stops, no slippage or funding, valued at the last price. Treat any number from it as spot, long-only, no stops, small caps, 2022-23, in-sample.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Nothing in this setup resembles our futures execution model"
+    ]
+  },
+  {
+    "id": "CHAN2E-01",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "PDF p.14 (xii); PDF p.23 (xxi)"},
+    "kind": "method-lesson",
+    "title": "Metalabeling: the AI judges your own validated setup, not the market",
+    "summary_en": "Chan says AI/ML worked for his team only when it estimated the chance that their own simple strategy's next trade would profit, not when it predicted the market, because a private track record has better signal-to-noise than public prices. For our bot the brains take, skip or shrink a named Lab-validated setup's next trade instead of making raw direction calls; their value is measured against a random skip filter.",
+    "use": "knowledge",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "An assertion with no data; the author's company (PredictNow.ai) sells this service",
+      "Until 50 closed outcomes per bucket and a passing reliability check, the brains may only skip or shrink (T009, M§72)",
+      "Skipped trades are scored with counterfactual R labelled HYPOTHETICAL (LR-13); labels purged and embargoed",
+      "Adopted as a role framing, not as evidence of edge"
+    ]
+  },
+  {
+    "id": "CHAN2E-02",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "PDF p.14 (xii)"},
+    "kind": "risk-lesson",
+    "title": "AI direction calls from public data have low signal-to-noise",
+    "summary_en": "Chan writes that applying AI to finance was as hard in 2021 as in 2009, and that the AI trading platform described in his first book went out of business. Millions of participants model the same public prices, so direct prediction rarely works. The brains' direction calls from price and news never raise risk on their own; an uncalibrated confidence is only recorded (M§44).",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Opinion and one anecdote, no data"
+    ]
+  },
+  {
+    "id": "CHAN2E-03",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "PDF pp.14-15 (xii-xiii)"},
+    "kind": "risk-lesson",
+    "title": "Alpha decays through crowding and regime shifts",
+    "summary_en": "Chan names two roughly equal causes of alpha decay: too many traders running the same strategy, and regime shifts from market-structure or macro change; strategies must adapt or die. Our plan handles this with decay monitors that only throttle (T034), regime switching among validated strategies (T016) and Champion/Challenger. Binance structure changes such as RPI orders, funding-interval changes and new listings should be logged as regime events.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Concept only; no decay rates are measured"
+    ]
+  },
+  {
+    "id": "CHAN2E-04",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "PDF p.15 (xiii)"},
+    "kind": "rule",
+    "title": "Retiring a strategy is a pre-committed rule, not a judgement call",
+    "summary_en": "Chan treats abandoning a strategy in a long drawdown as a discretionary decision based on whether a fundamental reason explains the failure. Our design fixes it in advance: stage-drawdown demotion, CUSUM on expectancy, retirement after repeated demotions, and the account DRAWDOWN trip. The brains may write a note on the likely reason and recommend retirement, but can only lower risk; a halted strategy returns only through the Lab and PAPER.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Social-media inputs stay off (TRIAGE Q5)"
+    ]
+  },
+  {
+    "id": "CHAN2E-06",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "PDF p.13 (xi); PDF pp.18-19 (xvi-xvii)"},
+    "kind": "method-lesson",
+    "title": "Start with simple strategies",
+    "summary_en": "Chan advises beginners to start with the simplest profitable strategies and to focus on practical details and risk management rather than sophisticated theory; basic statistics are enough. This matches our parsimony rules: a cap on free parameters, the simpler spec wins ties (M§35), and simple base triggers are validated before any AI meta-layer is added.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Opinion"
+    ]
+  },
+  {
+    "id": "CHAN2E-07",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "PDF p.15 (xiii); TOC PDF p.10 (viii)"},
+    "kind": "method-lesson",
+    "title": "Show how many trades are needed to prove an edge",
+    "summary_en": "Chan's Chapter 3 reportedly gives a rigorous minimum backtest and paper-trading length, but the method is not in the excerpt. Our promotion gates already set trade floors and a lower confidence bound on expectancy. Each Lab report should also show the trades needed, n = (1.645 x sd_R / mean_R)^2: about 610 trades at a 0.1R mean and 1.5R sd, about 120 at 0.3R and 2R.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Slow strategies (about 10 trades per symbol per year on 1D) need pooling across correlated symbols and a long PAPER period",
+      "Compare with Chan's exact procedure when the user supplies Chapter 3"
+    ]
+  },
+  {
+    "id": "CHAN2E-08",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "PDF p.15 (xiii); PDF p.23 (xxi)"},
+    "kind": "data-lesson",
+    "title": "Even published backtest code has major bugs",
+    "summary_en": "Chan's second edition removes a major bug from his own Chapter 3 backtest code and thanks readers who reported bugs. No backtest is trusted until its code has been independently checked. Our Phase 12 acceptance tests add hand-computed golden backtests, for example a small Donchian spec on a fixture of about 200 bars with known trades, next to the leakage and freshness checks.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "The nature and size of Chan's bug are not described"
+    ]
+  },
+  {
+    "id": "CHAN2E-09",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "PDF p.25 (printed p.1)"},
+    "kind": "rule",
+    "title": "Only fully encodable rules may become triggers",
+    "summary_en": "Chan defines quantitative trading as acting only on rules a computer can execute and that were tested on history; subjective chart patterns do not qualify until made precise. Every brains' conditional plan must reduce to deterministic, machine-checkable triggers in our closed spec grammar, backtested in that exact form. A plan that names an undefined pattern, such as 'a breakout looks likely', gets no trigger and becomes NO_TRADE.",
+    "use": "execution",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "A new grammar primitive is a human-approved software release (LR 6.1)"
+    ]
+  },
+  {
+    "id": "CHAN2E-11",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "TOC PDF pp.9-10 (vii-viii)"},
+    "kind": "method-lesson",
+    "title": "Strategy plausibility checklist",
+    "summary_en": "Chan's Chapter 2 headings give a screening checklist: compare with a benchmark; check consistency; drawdown depth and length; the effect of costs; survivorship in the data; decay over the years; data snooping; and whether the strategy is small enough to stay uncrowded by big funds. Our Lab already covers each item; it adds cash and hold benchmarks (ratia-08) and shows drawdown length next to depth.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Headings only; the chapter body was not supplied",
+      "On Binance, delisted perpetuals are missing from today's exchangeInfo (SURVIVORSHIP_RISK)"
+    ]
+  },
+  {
+    "id": "CHAN2E-12",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "TOC PDF p.10 (viii)"},
+    "kind": "data-lesson",
+    "title": "Crypto versions of classic backtest data pitfalls",
+    "summary_en": "Chan's Chapter 3 lists adjusted data, survivorship-free data, misuse of High/Low prices, look-ahead, snooping and costs. Our crypto analogues, already in LR 6.4: stitching quarterlies with continuousKlines, charging funding at every funding time, point-in-time universes with delisted symbols, and fills at the worse of trigger and next price, because wick highs and lows in cascades could not have been traded.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Chan's own reasoning on High/Low data is not in the excerpt; the crypto mapping is ours"
+    ]
+  },
+  {
+    "id": "CHAN2E-14",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "TOC PDF p.11 (ix); PDF p.16 (xiv)"},
+    "kind": "risk-lesson",
+    "title": "Gaussian Kelly understates crypto tail risk",
+    "summary_en": "Chan's Chapter 6 covers Kelly allocation derived under Gaussian returns and splits risk into model, software and natural-disaster risk. Gaussian Kelly understates crypto's fat tails, which is why our plan uses quarter-Kelly on a lower confidence bound (T081), CVaR, crash replays (T079) and ISOLATED margin. For a home router, natural-disaster risk means power or line outages, covered by exchange-side stops and fault injection.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Headings and preface only; no Kelly fraction or leverage figures are given"
+    ]
+  },
+  {
+    "id": "CHAN2E-15",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "PDF p.14 (xii); PDF p.16 (xiv); PDF p.23 (xxi); TOC PDF p.11 (ix)"},
+    "kind": "method-lesson",
+    "title": "Conditional Parameter Optimization: regime-chosen parameter sets",
+    "summary_en": "Chan names Conditional Parameter Optimization, an ML method from his firm that picks a strategy's parameters according to the current market regime instead of using one global set. The excerpt gives no algorithm, data or results. For us it is a low-priority Lab idea: a small fixed menu of pre-validated parameter sets for an already validated strategy, chosen by the stored regime state, which must beat the best single set out of sample.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Named only; commercial conflict of interest (PredictNow.ai)",
+      "Multiplies the number of trials; high overfitting risk",
+      "Needs a regime-conditional parameter primitive (human-approved release)",
+      "Ask the user for Chapter 7, pp.137-147 (Example 7.1), before designing it"
+    ],
+    "test_rule": "Tier 3, Phase 15. Only after a T162 variant has passed LAB_to_PAPER. Pre-register a menu of at most 3 parameter sets taken from the stable region of the passed variant's grid. Selector: a fixed lookup from the stored MI RegimeState at decision time (trend axis x volatility axis, past data only, never relabelled) to one set, fitted on TRAIN only. A switch applies only to new entries; open positions keep their parameters. Compare with the single best global parameter set on concatenated walk-forward out-of-sample results, net of all costs (fees from commissionRate, funding at every funding timestamp, stressed slippage). Every menu x regime cell counts as a trial: deflated Sharpe >= 0.95 and PBO <= 0.20. Pass only if the out-of-sample expectancy lower bound improves on the global set and drawdown and CVaR are no worse (LR-24 margin 0.10), with all other LR 8.3 LAB_to_PAPER keys met. Then PAPER as a Challenger."
+  },
+  {
+    "id": "CHAN2E-16",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "TOC PDF p.11 (ix); PDF p.16 (xiv)"},
+    "kind": "strategy",
+    "title": "Chan's Chapter 7 strategy families already have homes",
+    "summary_en": "Chan's Chapter 7 headings cover mean reversion versus momentum, cointegration, factor models and PCA, exit design, seasonal strategies with reportedly surprising out-of-sample results, high-frequency trading, and leverage versus beta. In our plan mean reversion is T069, cointegration pairs T084, PCA stat-arb T050 and the hour-of-week profile T008; exit design belongs to Phase 11/15. High-frequency trading is infeasible at our 0.29 s round trip.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Headings only; ask the user for Chapter 7 before opening any new candidate",
+      "The seasonal results are mentioned but not shown"
+    ]
+  },
+  {
+    "id": "CHAN2E-17",
+    "source": {"document": "Chan 2021, Quantitative Trading 2nd ed. (Wiley), front-matter excerpt", "pages": "PDF p.20 (xviii)"},
+    "kind": "data-lesson",
+    "title": "The book's numbers come from US equities; re-estimate on Binance",
+    "summary_en": "Chan says his examples focus on statistical arbitrage in US stocks, which have different microstructure, sessions and costs, and no funding. Any parameter or result from the full book is an equity-market prior only. It must be re-estimated on Binance futures data with Binance fees and funding before use, and must never be imported as a default.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Applies to every later Chan chapter the user supplies"
+    ]
+  },
+  {
+    "id": "BUC-01",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.25-27 and 32-34 (PDF pp.32-34 and 39-41)"},
+    "kind": "strategy",
+    "title": "Turtle System 1: 20-bar Donchian breakout with a 2-ATR stop",
+    "summary_en": "Go long on a break above the 20-bar high and short below the 20-bar low; exit on the opposite 10-bar extreme; initial stop 2N from entry, where N is Wilder ATR(20). Buček tested it without pyramiding on BTCUSD, ETHUSD, ETHBTC and BNBBTC (2017-2021) with zero fees. It was profitable on 1D, 4H and 1H in R, but with deep drawdowns, profit concentrated in one month, and most of the 1H edge lost to costs.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Zero fees, in-sample, 4 BTC-tied pairs, bull-dominated window, no benchmark",
+      "The fill rule and intrabar order are not described",
+      "Size only through the Phase 4 chain, never a fixed 2%",
+      "Needs a channel_exit grammar primitive (human-approved release)",
+      "May trade only after the full pipeline and PAPER"
+    ],
+    "test_rule": "T162a (proposed TRIAGE id, Tier 1, Phase 15). Data: closed 4h and 1d klines aggregated from 1m by the MI code (1h only as a cost-stress variant). Signal at the close of bar t: LONG if close_t > max(high of bars t-20..t-1); SHORT if close_t < min(low of bars t-20..t-1); none if a position is already open on the symbol (one-way mode). Fill at the open of t+1 plus sampled 100-500 ms latency plus stressed slippage (variant: resting stop-entry at the channel, filled at the worse of trigger and next price). Stop: exchange-side STOP_MARKET on mark price at fill - 2N (long) or fill + 2N (short), N = Wilder ATR(20) at t with TR_t = max(H-L, |H-C_t-1|, |L-C_t-1|) and N_t = (19*N_t-1 + TR_t)/20; never widened or moved. Exit: LONG when a close is below min(low of the prior 10 bars), SHORT when a close is above max(high of the prior 10 bars), filled at the next open; the stop counts first if both fall in one bar. No adds. Size: Phase 4 chain only (lab.ref_risk_fraction in the Lab); results in R. Costs: taker fees from commissionRate on both legs, funding at every funding timestamp, slippage stressed by lab.slip.stress_multiple. Universe: point-in-time admissible USD-M perpetuals (MI-D15), COIN-M perpetuals with inverse PnL, quarterlies via continuousKlines with the PLAN D-05 48 h delivery cutoff; listing-period bars excluded; TradFi perpetuals INSUFFICIENT DATA. Trial grid: entry 15/20/25/30, exit 7/10/15, stop 1.5/2/2.5/3 N, both timeframes, counted in one family ledger with T162b. Pass: every LR 8.3 LAB_to_PAPER key (>= 200 pooled trades, >= 365 days, >= 3 regimes, oos_expectancy_lcb_R >= 0 under stressed costs, dsr >= 0.95, pbo <= 0.20, baseline_p <= 0.05, mc_drawdown_pctl_fraction <= 0.30, leakage_flags 0 including STALE_SIGNAL); out of sample it must also beat cash, buy-and-hold and short-and-hold at matched volatility, an exposure-matched random baseline and an SMA crossover with the same stop and exits; no CONCENTRATED flag; no LIQUIDATION_PATH in the 2020-03-12, 2021-05-19 and 2025-10-10 replays. Then PAPER as a Challenger."
+  },
+  {
+    "id": "BUC-02",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.26-27 and 34-36 (PDF pp.33-34 and 41-43)"},
+    "kind": "strategy",
+    "title": "Turtle System 2: 55-bar breakout, slower and more cost-robust",
+    "summary_en": "Same as System 1 but entering on a 55-bar breakout. The thesis prints the exit as the entry condition again, an obvious error, so its results cannot be reproduced; the classic Turtle exit is the opposite 20-bar extreme. On 1H BTC it earned about 1.9 times System 1's gross R per trade (0.39R against 0.21R), so it should cope better with costs.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The exit actually coded is unknown",
+      "Count it with System 1 as one family for the deflated Sharpe and PBO",
+      "Zero fees and in-sample, like System 1"
+    ],
+    "test_rule": "T162b (same family as T162a, Tier 1, Phase 15). Identical to T162a except: LONG if close_t > max(high of bars t-55..t-1); SHORT if close_t < min(low of bars t-55..t-1); exit LONG when a close is below min(low of the prior 20 bars), SHORT when a close is above max(high of the prior 20 bars); stop at 2N (Wilder ATR(20)), exchange-side, never widened. Timeframes 4h and 1d. Trial grid: entry 45/55/65, exit 15/20/25, stop 1.5/2/2.5/3 N, all counted in the same family ledger as T162a. Same costs, universe, comparators and LR 8.3 LAB_to_PAPER pass criteria as T162a, then PAPER as a Challenger."
+  },
+  {
+    "id": "BUC-03",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.32-34, Tables 5.9-5.12"},
+    "kind": "result",
+    "title": "Turtle System 1 results: low win rate, edge shrinks on lower timeframes",
+    "summary_en": "Fee-free System 1 results: 1D made +38R to +102R over 35-44 trades per pair; 4H +133R to +149R over about 265 trades; 1H +228R to +316R over about 1,080 trades, with 35-45% win rates. For BTC the gross edge per trade fell from 2.42R (1D) to 0.51R (4H) and 0.21R (1H). More trades on lower timeframes did not mean more edge per trade.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Zero fees, in-sample, no benchmark; BTC rose roughly tenfold over the window",
+      "1D samples per symbol are below our 50-trade floors",
+      "The weekly timeframe had 5-8 trades per pair: unusable"
+    ]
+  },
+  {
+    "id": "BUC-04",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.34-36, Tables 5.13-5.16"},
+    "kind": "result",
+    "title": "Turtle System 2 results: fewer trades, more gross R per trade",
+    "summary_en": "Fee-free System 2 results: 1D +19R to +100R over 19-23 trades per pair; 4H +110R to +151R over about 130 trades; 1H +214R to +266R over about 560 trades, with 27-37% win rates on 4H and 1H. It traded about half as often as System 1 and earned more per trade. The weekly timeframe gave zero winners on every pair.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The exit rule is unknown (the printed exit repeats the entry)",
+      "A non-integer trade count (517.77) shows table errors"
+    ]
+  },
+  {
+    "id": "BUC-05",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed p.34; also pp.29, 32"},
+    "kind": "risk-lesson",
+    "title": "Check whether one month or a few trades made the profit",
+    "summary_en": "In Buček's 1D System 1 run on BTCUSD, October 2020 alone gave about +60R of +94R, roughly 64% of the result. Our walk-forward gates can miss one dominant month. Every Lab and PAPER report shows R per month, the share of total R from the best month and the best 5 trades, and the expectancy lower bound recomputed without them. A CONCENTRATED flag can block promotion but never cause one.",
+    "use": "knowledge",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "A single-symbol anecdote in the source",
+      "The proposed month-share threshold of 0.4 is a policy proposal through GOVERN, not a set value"
+    ]
+  },
+  {
+    "id": "BUC-06",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed p.34"},
+    "kind": "data-lesson",
+    "title": "Costs in R grow as the timeframe shrinks",
+    "summary_en": "After fees and slippage, Buček's 1H System 1 result on BTCUSD fell from +671% to about +90%, roughly 0.13R of cost per trade against a 0.21R gross edge. Percentage costs stay fixed while ATR stops shrink on lower timeframes. A rough Binance futures estimate (taker fee plus slippage, before funding) is about 0.11R per trade on 1H, 0.05R on 4H and 0.02R on 1D. Prefer 4H and 1D for breakouts.",
+    "use": "execution",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "The fee level and slippage model are not stated in the source; 0.13R is back-computed assuming 1% risk per trade",
+      "Funding adds roughly 0.06-0.12R for a 2-4 week 1D hold at baseline rates (paid by longs when funding is positive), several times more in euphoric phases",
+      "Refuse trades whose expected cost eats the expectancy (T051)"
+    ]
+  },
+  {
+    "id": "BUC-07",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.33-35, Tables 5.10-5.16"},
+    "kind": "risk-lesson",
+    "title": "Size from drawdown measured in R, not from a fixed percent",
+    "summary_en": "Buček's 'successful' Turtle runs had maximum drawdowns of 14-37R on 1H and 7-14R on 4H, even without fees. At 2% risk per trade, 37R compounds to about a 53% equity drawdown. Rough rule: risk per trade at most the drawdown limit divided by the 95th-percentile maximum drawdown in R from Monte Carlo; for example, 20R against a 10% limit allows about 0.5% per trade.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Real drawdowns with costs would be larger",
+      "Sizing always goes through the Phase 4 chain and the user-owned limits"
+    ]
+  },
+  {
+    "id": "BUC-08",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed p.26"},
+    "kind": "indicator",
+    "title": "N: the 20-period Wilder ATR",
+    "summary_en": "Turtle's N is the 20-period Wilder-smoothed true range: TR = max(high - low, |high - previous close|, |low - previous close|) and N = (19 x previous N + TR) / 20. It sets the stop distance (2N) and normalises position size. ATR is already a standard feature; pin the Wilder smoothing and period in the feature version, and test the stop multiple between 1.5N and 3N out of sample.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Unstated smoothing choices break reproducibility"
+    ]
+  },
+  {
+    "id": "BUC-09",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed p.26"},
+    "kind": "rule",
+    "title": "Size to the stop; inverse contracts need their own formula",
+    "summary_en": "Buček sizes each trade so that hitting the stop loses a fixed fraction of the deposit: size = entry x deposit x risk / |entry - stop|, in quote currency. Our Phase 4 chain already sizes to equal risk at the stop, with leverage setting only the margin. The formula holds for linear USDⓈ-M contracts; COIN-M inverse contracts need the inverse PnL formula and their own test case.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "The risk fraction comes from the Phase 4 chain and the user-owned limits, not from the thesis's 1-2%"
+    ]
+  },
+  {
+    "id": "BUC-10",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed p.27"},
+    "kind": "rule",
+    "title": "Turtle pyramiding: add to winners every N/2 (untested)",
+    "summary_en": "The original Turtle rules add one unit each time price moves N/2 in the trade's favour and move every stop to 2N from the newest fill. Buček could not test this. Adding to winners is not martingale, but every add raises open risk until the stops tighten, and the original caps on units were left out. It is a low-priority Lab variant, tested only after the base breakout passes.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Adds only while the whole position is in profit (RK-55 forbids adding on the losing side)",
+      "The Risk Engine re-approves the whole position's risk on every add; stops may only tighten",
+      "The backtester must support adds and tighten-only stop amendments"
+    ],
+    "test_rule": "T162c (low priority, Phase 15). Only after T162a or T162b passes LAB_to_PAPER. Base rule of the passed variant unchanged, plus: each unit is one quarter of the Phase 4 size for the trade (at most 4 units in total); add one unit each time price moves +N/2 beyond the last fill in the trade's favour, with N fixed at entry, at most 3 adds, and only while the whole position shows unrealised profit. After each add, move every unit's stop to newest fill - 2N (long) or + 2N (short) only if that is tighter; never widen. Before each add the Risk Engine re-approves the whole position: the sum of quantity x distance to stop must stay within the user's max risk per trade, the cluster cap (R7) and every other cap; an add that does not fit is refused, never resized upward. Pass: out-of-sample expectancy lower bound (in R of the approved trade risk) above the no-add parent's, drawdown and CVaR no worse than the parent's (LR-24 margin 0.10), all LR 8.3 LAB_to_PAPER keys met, every variant counted as a trial. Then PAPER as a Challenger."
+  },
+  {
+    "id": "BUC-11",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.16-17"},
+    "kind": "strategy",
+    "title": "MA(12/50) + RSI(40) crossover rule: rejected",
+    "summary_en": "Buček's MA+RSI rule enters on a 12/50 moving-average cross with RSI(40) below 50, stops at the lowest open of the last 20 candles and exits on the next cross. The short rule is printed as a copy of the long rule, which would put a short's stop on the wrong side. It showed no edge even with zero fees. RSI and moving averages stay context features only.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Do not propose it"
+    ]
+  },
+  {
+    "id": "BUC-12",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.29-30, Tables 5.1-5.4"},
+    "kind": "result",
+    "title": "MA+RSI results: no edge even before costs",
+    "summary_en": "On 1H the MA+RSI rule made between -0.04R and +0.09R per trade over 214-275 trades per pair, with 24-34% win rates, before any cost; its losses were spread evenly across months. Any realistic cost of 0.05-0.15R per trade makes every 1H variant negative. The author concludes the rule has no potential.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The numbers are unreliable: specification errors and a 142R drawdown against a +15R total"
+    ]
+  },
+  {
+    "id": "BUC-13",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.24-25, Figure 4.2"},
+    "kind": "strategy",
+    "title": "Hammer / shooting-star reversal with a 1:1 target: rejected",
+    "summary_en": "A swing low (a red then a green candle) containing a hammer, with a lower wick of at least 70% of the range, triggers a long with the stop at the swing low and a 1:1 target; a shooting star at a swing high triggers the mirror short. The entry moment is not specified, and the rule showed no edge. Wick ratios may at most be descriptive candle features.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "The sweep-and-reverse idea stays in the MI sweep_rev setup and TRIAGE T029"
+    ]
+  },
+  {
+    "id": "BUC-14",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.31-32, Tables 5.5-5.8"},
+    "kind": "result",
+    "title": "With a 1:1 payoff, candle patterns behaved like coin flips",
+    "summary_en": "On 4H and 1H the hammer/shooting-star rule took 596 to 2,517 trades per pair with 44-50% win rates at a 1:1 payoff and lost money before costs (for example -77R on BTC 4H). With a 1:1 payoff the win rate must clearly beat 50% plus costs; these patterns never did. Large samples make this negative fairly robust despite the in-sample, fee-free test.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Table errors (a duplicated row, a sign error) do not change the verdict"
+    ]
+  },
+  {
+    "id": "BUC-15",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.17-20, Figure 4.1, Table 4.1"},
+    "kind": "strategy",
+    "title": "Martingale 'zone recovery' hedge: rejected",
+    "summary_en": "Buček's zone recovery opens an opposite, larger trade each time price crosses a 1% trigger, keeping both sides open until one take-profit nets 0.5% of the deposit. Sizes grow very fast: four legs reach about 11 times the deposit in gross exposure, and a margin call loses everything. It is martingale (M§26), and our engine refuses hedge mode, so it cannot run.",
+    "use": "risk",
+    "verdict": "REJECT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Never propose loss-recovery sizing in any form"
+    ]
+  },
+  {
+    "id": "BUC-16",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.18-20, Table 4.1"},
+    "kind": "risk-lesson",
+    "title": "Martingale arithmetic: 11x exposure to earn 0.5%",
+    "summary_en": "From Buček's own example: after four legs inside a 2% band, gross open notional is 21,850 on a 2,000 deposit, about 10.9 times, all to earn 10 (0.5%). Opening and closing it costs about 21.9 in taker fees at 0.05%, more than the target, and the next leg roughly doubles again. Encode this sequence as a test the Risk Engine must refuse at the first add.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Refused by RK-54/55 (INV_NO_MARTINGALE) and by the hedge-mode check"
+    ]
+  },
+  {
+    "id": "BUC-17",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.20-24, Tables 4.2-4.4"},
+    "kind": "strategy",
+    "title": "Constant-value DCA grid on spot: rejected",
+    "summary_en": "Buček's grid holds BTC worth a fixed 50,000 USD, selling a slice at each 10% rise and buying at each 10% fall; one up-and-down cycle earns about 0.9% of the position, and a USD reserve funds the buying. It needs spot holdings, which our futures-only scope excludes, and buying more as price falls is averaging down (M§26). Consistent with TRIAGE T021.",
+    "use": "risk",
+    "verdict": "REJECT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Not backtested in the source"
+    ]
+  },
+  {
+    "id": "BUC-18",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed p.23"},
+    "kind": "risk-lesson",
+    "title": "Inventory schemes need exact worst-case arithmetic",
+    "summary_en": "Buček sized the grid's reserve at 1.5 times the position for an 85% fall. Reaching -85% takes about 20 ten-percent steps at 4,545 USD each, about 1.8 times the position, so his reserve runs out near -78%. Any scheme that builds inventory must be stress-tested with exact arithmetic through the worst historical decline plus a margin, and that worst decline is itself in-sample.",
+    "use": "risk",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Add the crash days 2020-03-12, 2021-05-19 and 2025-10-10 (T079) to any such stress test"
+    ]
+  },
+  {
+    "id": "BUC-19",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed p.16"},
+    "kind": "indicator",
+    "title": "Pin every indicator constant",
+    "summary_en": "Buček gives SMA, EMA and RSI formulas but leaves the EMA smoothing constant and the RSI averaging method unstated, so his results cannot be reproduced exactly. Every feature in our bot carries a versioned method id; fix the constants, for example EMA smoothing 2/(n+1) and Wilder RSI, so the Lab and live trading compute the same values.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "The Lab and live trading share one implementation (LR-17)"
+    ]
+  },
+  {
+    "id": "BUC-20",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed p.12"},
+    "kind": "method-lesson",
+    "title": "Use only closed candles",
+    "summary_en": "Buček warns that a function returning the n-th previous candle may include the still-forming current candle, which leaks future data into a backtest. Our design uses a bar only after it closes, decides at close t and sends the order at t+1 plus latency; live triggers use only closed klines (the stream's closed flag). Add the freshness checks from ratia-07 as well.",
+    "use": "execution",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Bar-close triggers in the fast layer must match the backtest rule exactly"
+    ]
+  },
+  {
+    "id": "BUC-22",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.28-29"},
+    "kind": "method-lesson",
+    "title": "Measure results in R",
+    "summary_en": "Buček scores each trade as (exit - entry) / (entry - stop), so a stop-out is -1R, and measures drawdown in R; money gained equals deposit x risk x R. This makes results independent of account size and comparable across strategies. Our learning records already use R. The printed formula is for longs; flip the sign for shorts.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Use expectancy in R with a lower confidence bound, not win rate (M§42)"
+    ]
+  },
+  {
+    "id": "BUC-24",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.28-29, 34"},
+    "kind": "data-lesson",
+    "title": "Buček dataset limits: tag every number",
+    "summary_en": "All Buček results come from four pairs, three closely tied to BTC, over one window from August 2017 to September 2021 dominated by bull markets, using spot-style candles with no funding or liquidation, zero fees, no out-of-sample test and no buy-and-hold benchmark. The same risk was used on every timeframe. The Turtle 1D BTC result of about +121% probably trailed simply holding BTC.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Fill prices and the intrabar order of stop and target are not described"
+    ]
+  },
+  {
+    "id": "BUC-25",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.16-18, 20, 22, 27-28, 30-35, 37"},
+    "kind": "data-lesson",
+    "title": "The Buček thesis has many internal errors",
+    "summary_en": "Reviewers found at least 13 errors: a copied short rule, a System 2 exit identical to its entry, a non-integer trade count, a duplicated table row, a sign error, quoted figures that match no table, and an absolute-profit column that fits 1% risk rather than the stated 2%. Discount every number in this thesis and never use its absolute-profit column.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Several errors were confirmed by re-reading the pages"
+    ]
+  },
+  {
+    "id": "BUC-26",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed p.34, Tables 5.1, 5.5, 5.9, 5.13"},
+    "kind": "data-lesson",
+    "title": "Too few trades means INSUFFICIENT DATA",
+    "summary_en": "On the weekly timeframe every Buček strategy made 0-12 trades per pair in four years, so the results reflected a few market moments, not the strategy. Even the 1D Turtle runs (35-44 trades per symbol) fall below our trade floors. Pool trades across symbols and bootstrap in date blocks, because crypto symbols move together strongly.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "LAB_to_PAPER needs 200 trades, 365 days and 3 regimes (LR 8.3)"
+    ]
+  },
+  {
+    "id": "BUC-30",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed p.9"},
+    "kind": "method-lesson",
+    "title": "Every plan states its trigger, exit and sizing input",
+    "summary_en": "Buček says a strategy draft must name the market, its basis and an algorithmic description of entry, exit and size conditions before any tool is chosen. Every brains' conditional plan must likewise state its trigger, its exit and invalidation, and its sizing input, refer to a validated spec, and be versioned (M§36).",
+    "use": "execution",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "A plan missing any of these gets no trigger (NO_TRADE)"
+    ]
+  },
+  {
+    "id": "BUC-36",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.20, 24, 27, 36"},
+    "kind": "method-lesson",
+    "title": "Path-dependent strategies need random start dates",
+    "summary_en": "Buček could not backtest the martingale and grid schemes because their outcome depends on when trading starts, and his tool lacked adds, stop moves, trailing stops and a trade timeline. Our Phase 12 backtester supports adds, tighten-only stop amendments and every order type in use, randomises start dates for path-dependent strategies, and shows a trade-timeline chart to reveal clustering.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Monte Carlo with stationary bootstrap and protection-failure injection is already planned (LR 6.2)"
+    ]
+  },
+  {
+    "id": "BUC-37",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed pp.23-24"},
+    "kind": "claim",
+    "title": "Fear & Greed index: never a trigger",
+    "summary_en": "Buček suggests timing buy-and-hold with the Fear & Greed index and RSI, keeping a grid for sideways markets, without testing it. Switching among validated strategies by regime is already T016. Fear & Greed is third-party, forward-only context (MI-F13): it cannot serve as backtest or promotion evidence and must never trigger a trade.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Buy-and-hold timing is spot and long-only, outside our scope"
+    ]
+  },
+  {
+    "id": "BUC-40",
+    "source": {"document": "Buček 2022, Analyzing trading strategies for cryptocurrencies charts (Masaryk University bachelor thesis)", "pages": "printed p.14"},
+    "kind": "data-lesson",
+    "title": "Do not build strategies that depend on speed",
+    "summary_en": "Buček notes that on 1- and 3-minute charts the speed of order creation becomes decisive. Our round trip to Binance is 100-500 ms and AI decisions take seconds, so we would lose every race. No strategy may depend on very low-timeframe speed; together with the cost lesson (BUC-06), this points breakout tests to 1H and slower, preferably 4H and 1D.",
+    "use": "execution",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Market detectors work at 1-minute-close resolution (MI-D07)"
+    ]
+  }
+]

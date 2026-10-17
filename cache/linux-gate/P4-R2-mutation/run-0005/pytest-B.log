@@ -1,0 +1,48 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_records.py tests/unit/risk/test_limit_set.py
+F..................F.................................................... [ 27%]
+........................................................................ [ 55%]
+........................................................................ [ 83%]
+....................F.......................                             [100%]
+=================================== FAILURES ===================================
+__________ test_the_canonical_text_sorts_keys_and_has_no_white_space ___________
+
+    def test_the_canonical_text_sorts_keys_and_has_no_white_space() -> None:
+        value = {"b": 1, "a": {"d": [True, None], "c": "x"}}
+>       assert canonical_json(value) == '{"a":{"c":"x","d":[true,null]},"b":1}'
+E       assert '{"b":1,"a":{"d":[true,null],"c":"x"}}' == '{"a":{"c":"x","d":[true,null]},"b":1}'
+E         
+E         - {"a":{"c":"x","d":[true,null]},"b":1}
+E         + {"b":1,"a":{"d":[true,null],"c":"x"}}
+
+tests/unit/risk/test_records.py:80: AssertionError
+__________ test_the_content_hash_is_the_sha256_of_the_canonical_text ___________
+
+    def test_the_content_hash_is_the_sha256_of_the_canonical_text() -> None:
+        value = {"b": [1, D("2.0")], "a": "z"}
+        expected = hashlib.sha256(b'{"a":"z","b":[1,"2"]}').hexdigest()
+>       assert content_hash(value) == expected
+E       AssertionError: assert '5f1adbfcb09a2a73f1c63322a7fccb1fd387e9b014964bb90d09261f54e4d1d3' == 'af81e03e77e2929ba16913064134f4370ae098ea3440c7cbf035db520de0175f'
+E         
+E         - af81e03e77e2929ba16913064134f4370ae098ea3440c7cbf035db520de0175f
+E         + 5f1adbfcb09a2a73f1c63322a7fccb1fd387e9b014964bb90d09261f54e4d1d3
+
+tests/unit/risk/test_records.py:134: AssertionError
+__________ test_the_hash_is_the_sha256_of_the_sorted_canonical_values __________
+
+    def test_the_hash_is_the_sha256_of_the_sorted_canonical_values() -> None:
+>       assert make_limits().content_hash == _oracle_hash(LIMIT_VALUES)
+E       AssertionError: assert '9eaaee5773e940eab51316a2781f34e28138fa99092b1c856efd7422443c5434' == '43dd76907dbbe349aff915e810e82c3503147600aea02fe2230c00fc0c671d86'
+E         
+E         - 43dd76907dbbe349aff915e810e82c3503147600aea02fe2230c00fc0c671d86
+E         + 9eaaee5773e940eab51316a2781f34e28138fa99092b1c856efd7422443c5434
+
+tests/unit/risk/test_limit_set.py:254: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space
+FAILED tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text
+FAILED tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values
+3 failed, 257 passed in 0.72s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T20:46:50.645794+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77724, "steps": {"snapshot": {"exit": 0, "seconds": 4.5, "tail": "{\"files\": 671, \"directories\": 87, \"skipped\": 0}", "files": 671, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 257}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space", "kind": "failed", "fingerprint": "8c0ddb1d3f5639e6d073ad042dad649c2b13d9ca63b94e89293172795a570f07", "lines": ["E       assert '{\"b\":1,\"a\":{\"d\":[true,null],\"c\":\"x\"}}' == '{\"a\":{\"c\":\"x\",\"d\":[true,null]},\"b\":1}'", "E", "E         - {\"a\":{\"c\":\"x\",\"d\":[true,null]},\"b\":1}", "E         + {\"b\":1,\"a\":{\"d\":[true,null],\"c\":\"x\"}}"]}, {"id": "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text", "kind": "failed", "fingerprint": "a3bc7f4ba7665e0585fb6a06e9d6c6f953a6c827efdf09a43c6a2a92cfb17bde", "lines": ["E       AssertionError: assert '5f1adbfcb09a2a73f1c63322a7fccb1fd387e9b014964bb90d09261f54e4d1d3' == 'af81e03e77e2929ba16913064134f4370ae098ea3440c7cbf035db520de0175f'", "E", "E         - af81e03e77e2929ba16913064134f4370ae098ea3440c7cbf035db520de0175f", "E         + 5f1adbfcb09a2a73f1c63322a7fccb1fd387e9b014964bb90d09261f54e4d1d3"]}, {"id": "tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values", "kind": "failed", "fingerprint": "5eb2083926741803197d193f064d9802db1d207f53116be14c7dc5f3895101f7", "lines": ["E       AssertionError: assert '9eaaee5773e940eab51316a2781f34e28138fa99092b1c856efd7422443c5434' == '43dd76907dbbe349aff915e810e82c3503147600aea02fe2230c00fc0c671d86'", "E", "E         - 43dd76907dbbe349aff915e810e82c3503147600aea02fe2230c00fc0c671d86", "E         + 9eaaee5773e940eab51316a2781f34e28138fa99092b1c856efd7422443c5434"]}], "skips": {}}}}}

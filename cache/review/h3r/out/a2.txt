@@ -1,0 +1,57 @@
+﻿[1a slow loris 1 byte/100ms] outcome=OPEN_TIMEOUT phase=CONNECT after 2.00s server_saw_end=True
+[1b endless headers] outcome=OPEN_TIMEOUT phase=CONNECT after 5.00s server_saw_end=True
+[1c TLS server never answers] outcome=StreamFault OPEN_TIMEOUT after 1.52s server_saw_end=True
+[1d 429 with a 2 MB body] outcome=PROTOCOL_ERROR class=PROTOCOL http=None retry_after=None
+[2a length 2^64-1] outcome=no fault in 10 s after 12.02s peak=0.0MiB stall=22ms server_saw_end=False
+C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe : Traceback (most recent call last):
+At line:1 char:373
++ ... UTF8=$null; C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -X utf8 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\websockets\asyncio\messages.py", line 168, in get
+    frame = await self.frames.get(not self.closed)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\websockets\asyncio\messages.py", line 51, in get
+    await self.get_waiter
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3r\adv\a2_hostile.py", line 523, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "C:\Python314\Lib\asyncio\runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Python314\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3r\adv\a2_hostile.py", line 496, in main
+    await raw_after_upgrade(big_frags, "2b 1-byte fragments past the 1 MiB cap")
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3r\adv\a2_hostile.py", line 270, in raw_after_upgrade
+    await session.receive()
+  File "C:\Users\NSDAA\CRYPTO\.cache\review\h3r\work\src\trader\adapters\base\transport\ws_transport.py", line 285, in 
+receive
+    message = await self._connection.recv()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\websockets\asyncio\connection.py", line 298, in recv
+    return await self.recv_messages.get(decode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\websockets\asyncio\messages.py", line 172, in get
+    self.frames.reset(frames)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\websockets\asyncio\messages.py", line 60, in reset
+    assert not self.queue, "cannot reset() while queue isn't empty"
+           ^^^^^^^^^^^^^^
+AssertionError: cannot reset() while queue isn't empty
+C:\Python314\Lib\asyncio\proactor_events.py:116: ResourceWarning: unclosed transport <_ProactorSocketTransport fd=780>

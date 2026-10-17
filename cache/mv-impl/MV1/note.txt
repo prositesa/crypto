@@ -1,0 +1,86 @@
+MV1 note (multi-venue plan .cache/mv-design/PLAN.md, task MV1), 2026-10-16
+
+Done (L0 risk inputs across venues):
+- risk_inputs.py: every per-instrument input carries its listing segment (field `venue`) and a
+  `key` (InstrumentKey): InstrumentRiskSpec (+ quantity_unit, contract_value, venue_id,
+  margin_model), FeeRates, BracketTable, SymbolQuality (of(..., venue=...)), MarketFacts (its
+  quality must be the same instrument), HeldPosition, WorkingEntry, ReservationView (+ trade_ref),
+  TradeOutcome (+ venue: the per-venue loss trips of MV14 need it). Every _distinct is over the key
+  (or (key, source) for brackets); RiskInputs accessors take an InstrumentKey.
+  _FAMILIES_OF_VENUE and the two-way size rules -> ONE total table _SEGMENT_RULES (USD_M, COIN_M,
+  BYBIT_LINEAR {CRYPTO_PERPETUAL, UNKNOWN} + min notional, OKX_SWAP {CRYPTO_PERPETUAL, UNKNOWN} +
+  contract_value, no min notional); a missing row is a refusal, never a KeyError;
+  segment_families(); is_inverse reads the quantity unit (no member branch left: PENDING_MV1 of
+  test_venue_static emptied and removed, _FAMILIES_OF_VENUE row removed).
+  AccountState: venue_id, rows only of SEGMENTS_OF[venue_id], positions distinct by key,
+  position(key), modes: AccountModes{one_way, single_asset_ok, trading_locked} (bool | None) with
+  AccountModes.of_flags(hedge_mode, multi_assets_margin, api_trading_locked) for the USD-M/COIN-M
+  flags (no Binance word in L0). RiskInputs.accounts (distinct by venue_id, account(venue)).
+  OperatingFacts (global: ai_available, db_ok, audit_ok, malformed_ai_response) +
+  VenueOperatingFacts per venue_id (network_down, exchange_degraded, exchange_inconsistent,
+  reconciliation, unknown_position_symbols, clock_usable, withdrawal_permission_detected,
+  live_lock_passed; position_unknown(key)); RiskInputs.venue_operating + operating_of(venue).
+  VenueAuthorization (vau_ id pattern ^vau_<ULID>$) {venue_id, lva_id, account_fingerprint,
+  key_fingerprint, signing_algorithm (a CredentialKind the venue uses), permissions_hash,
+  limit_set_hash, recon_clean_utc_ns <= issued_utc_ns, drill_evidence_hash | None,
+  issued_utc_ns}; bound_to(lva); RiskInputs.venue_authorizations + venue_authorization(venue).
+  RiskInputs.trade_segments(trade_ref) and venue_binding_code(intent, inputs): a trade binds to
+  the segment of its first reservation; another segment is RISK.VENUE_MISMATCH (a trade found on
+  two segments refuses entry-placing actions, lets reductions through on its own segments).
+  depth_sample(..., contract_value=...): OKX notional = price x contracts x contract value.
+- risk_intent.py: TradeIntent.venue (segment) + reference_symbol (Symbol without a dash);
+  IntentKey.venue; INTENT_ID_VERSION 2 with "venue" in the canonical object; instrument_key;
+  authority_covers(family, side) asks AuthorityScope.covers with reference_symbol.
+- risk_codes.py: appended after SYS.AUDIT_WRITE_FAILED (append-only, never re-sorted):
+  RISK.UNDERLYING_HELD_ON_OTHER_VENUE, VENUE_NOT_ACTIVE, VENUE_HALTED, VENUE_MISMATCH,
+  INSTRUMENT_UNMAPPED, ROUTE_NO_ELIGIBLE_VENUE, ROUTE_DISLOCATED, NTC.VENUE_STATE_UNKNOWN (all R).
+  RISK.ACCOUNT_MODE_UNSUPPORTED existed (R2, D-10) and keeps its meaning (not re-added).
+- risk_verdict.py: RiskVerdict.venue; ApprovedOrderIntent.key / venue_id; check_record refuses a
+  verdict of another segment. risk_ports.py: every per-instrument port takes an InstrumentKey,
+  AccountReader.account(book, venue); GateAnswer checks approval.venue == verdict.venue.
+- R4 (C2: R4 had already run): risk_money.CumContinuity carries venue. Binance parser
+  parse_instrument_risk fills quantity_unit_of(venue) and contract_value None (no other change).
+- GLOSSARY 2.1 rows (reference symbol, AccountModes/VenueOperatingFacts, VenueAuthorization,
+  trade binding), 2.12 NTC row (scope V) and the MV codes table, 2.13 trade_intent_id v2 and
+  venue_auth_id vau_.
+- Tests: tests/unit/risk/test_venue_inputs.py (new), test_inputs, test_intent_schema,
+  test_reason_codes, test_records, money_support, test_risk_math_golden, support, input_support,
+  fakes; tests/unit/risk/data/venue_risk_rows_mv1.json + README (trimmed LA-MV1 Bybit BTCUSDT and
+  OKX BTC-USDT-SWAP rows, written by trim_fixtures.py); tests/architecture/test_risk_static.py
+  rule RSK-7 (no _distinct key by the bare symbol); test_venue_static (PENDING_MV1 removed,
+  risk_inputs._SEGMENT_RULES checked total and read-only, risk_inputs has no member branch).
+
+Intent id vector (re-pinned once, GLOSSARY 2.13):
+- OLD (v1, no venue): ti_NYXJT73P47Z0ZTAMGW56VMAGS2 for the example ENTER_LONG of
+  tests/unit/risk/support.py.
+- NEW (v2, venue USD_M): ti_J02WC314PP7HE3S7PNVZS58E0F. No other R0-R4 golden changed.
+
+Interpretations (deviations recorded for the lead):
+- IntentKey gains `venue` only: the plan's v2 canonical object adds only "venue", and IntentKey is
+  exactly the id inputs; reference_symbol lives on TradeIntent (a function of segment + symbol).
+- ACCOUNT_MODE_UNSUPPORTED not appended (it exists; an alias would break the closed set).
+- Additions beyond the plan's list: TradeOutcome.venue, ReservationView.trade_ref (the binding
+  rule needs it), RiskVerdict.venue (P4 multi-venue note: venue in verdicts), depth_sample
+  contract_value, CumContinuity.venue, AccountModes.of_flags, VenueOperatingFacts.position_unknown,
+  segment_families, RSK-7.
+- unknown_position_symbols stays the plan's name: inside VenueOperatingFacts it is keyed by
+  (venue_id, symbol), as P5 AMENDMENT 4 E4 locks per (venue_id, symbol).
+
+For later tasks:
+- MV2: AccountModes is defined in risk_inputs (MV1); venue_keys.py should import it, not define a
+  second one. The Binance verdict maps PositionMode/MultiAssetsMode via AccountModes.of_flags.
+- MV14: TradeOutcome.venue and AccountState.venue_id give the scopes; RiskInputs holds no
+  aggregate logic. R5-R7: take InstrumentKey everywhere; statistics per CoinKey from the reference
+  instrument (MarketFacts.series is still the instrument's own series: R5 decides).
+- R10: gates read venue_binding_code (VENUE_MISMATCH), operating_of(venue), account(venue).modes,
+  venue_authorization(venue).bound_to(live_authorization), intent.authority_covers(...).
+
+Mutations (mutate.py, leg B, label MV-MV1-mutation): M1-1..M1-5 all KILLED (mutations.log).
+
+Gate:
+- run 1 (.cache/linux-gate/MV1/run-0001): RED, one finding in both legs:
+  tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 (ENC-3:
+  tests/unit/risk/input_support.py read the fixture with encoding "ascii"). Fixed at the root:
+  encoding "utf-8" (the fixture is ASCII). Tools were green.
+- run 2 (.cache/linux-gate/MV1/run-0002): GREEN, ledger-exact (16 pytest, 4 mypy, 2 skip entries);
+  legs A and B each: passed 18345, failed 5 (ledger), collect 3 (ledger), skipped 115.

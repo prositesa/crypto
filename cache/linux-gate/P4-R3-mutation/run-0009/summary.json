@@ -1,0 +1,67 @@
+{
+ "label": "P4-R3-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[LONG-True-False]",
+  "failed: tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[SHORT-False-True]"
+ ],
+ "started_utc": "2026-10-15T21:52:58.886935+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 94824,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.8,
+   "tail": "{\"files\": 683, \"directories\": 90, \"skipped\": 0}",
+   "files": 683,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 240
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[LONG-True-False]",
+      "kind": "failed",
+      "fingerprint": "7166f2b6fddf15ab15a43ba2f7f9a4cedcb521d140dc5821466c7fda3e56b64a",
+      "lines": [
+       "E       AssertionError: assert False is True",
+       "E        +  where False = entry_side_blocked(<PositionDirection.LONG: 'LONG'>)",
+       "E        +    where entry_side_blocked = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=De",
+       "E        +    and   <PositionDirection.LONG: 'LONG'> = PositionDirection.LONG"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[SHORT-False-True]",
+      "kind": "failed",
+      "fingerprint": "887a53dd865f38abd95680d9a7a00c0f4a242e082a94ea6069c0f2c39201ab89",
+      "lines": [
+       "E       AssertionError: assert True is False",
+       "E        +  where True = entry_side_blocked(<PositionDirection.LONG: 'LONG'>)",
+       "E        +    where entry_side_blocked = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=De",
+       "E        +    and   <PositionDirection.LONG: 'LONG'> = PositionDirection.LONG"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

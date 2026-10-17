@@ -1,0 +1,70 @@
+{
+ "label": "P4-R4-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_an_inverse_combined_entry_is_the_harmonic_mean_rounded_against_the_position",
+  "failed: tests/unit/risk/test_risk_math_properties.py::test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too"
+ ],
+ "started_utc": "2026-10-15T23:05:24.071013+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93252,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": "{\"files\": 688, \"directories\": 91, \"skipped\": 0}",
+   "files": 688,
+   "directories": 91,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 182
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_an_inverse_combined_entry_is_the_harmonic_mean_rounded_against_the_position",
+      "kind": "failed",
+      "fingerprint": "951ead21278bb4a2b2d7e2de80ae6ad96f1a970a8c1710378caca14f8d0c5323",
+      "lines": [
+       "E       AssertionError: assert Decimal('47500') == Decimal('47368.42105263157894736842105263157894737')",
+       "E        +  where Decimal('47368.42105263157894736842105263157894737') = Decimal('47368.42105263157894736842105263157894737')"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_properties.py::test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too",
+      "kind": "failed",
+      "fingerprint": "76add7b8f4c8c990f8ad75142f33d2372f92d7bb81f4094e6ca3fe2cf3c5ca95",
+      "lines": [
+       "E       assert Fraction(3255143165365859674994000119997600047999, 3255143230469374987500249995000099998) < Fraction(1, 10000000000000000000000000)",
+       "E        +  where Fraction(3255143165365859674994000119997600047999, 3255143230469374987500249995000099998) = abs((Fraction(81380207519531249999999999999999999999999000, 1627571615234687493750124997500049999) - Fraction(99999999, 2)))",
+       "E       (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)",
+       "E       Failing explicit example: test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too(",
+       "E           legs=[(1, 1), (50000, 100000000)],",
+       "E           side=<PositionDirection.SHORT: 'SHORT'>,",
+       "E           exit_ticks=1,",
+       "E           contract_size=Decimal('10'),",
+       "E       )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

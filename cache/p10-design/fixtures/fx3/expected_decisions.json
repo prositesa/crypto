@@ -1,0 +1,225 @@
+{
+ "label": "SYNTHETIC (DRAFT goldens from oracles/fraction_eval.py)",
+ "epoch_ms": 1792000020000,
+ "shapes": {
+  "STEP": {
+   "about": "+700 bps in 800 ms, then holds (anchor: AGTUSDT 2026-10-15 16:50, 555 bps, 450 bps in 1 s)",
+   "events": 4776,
+   "decision_hash": "e7bb6d1043c9197c80b11cacaa08a63dc7556c884e91c8f4d96685f687032e8b",
+   "expected_by_hand": {
+    "PUMP_LONG": [
+     "FIRE",
+     40150,
+     40250
+    ],
+    "PUMP_REDUCE": [
+     "FIRE",
+     40150,
+     40250
+    ]
+   },
+   "decisions": [
+    {
+     "seq": 1526,
+     "t_ms": 40176,
+     "plan": "PUMP_LONG",
+     "kind": "FIRE",
+     "code": ""
+    },
+    {
+     "seq": 1526,
+     "t_ms": 40176,
+     "plan": "PUMP_REDUCE",
+     "kind": "FIRE",
+     "code": ""
+    }
+   ]
+  },
+  "RAMP": {
+   "about": "+800 bps over 40 s (20 bps/s): only the 30 s branch reaches its bar (anchor: NXPCUSDT 16:45, 790 bps)",
+   "events": 5598,
+   "decision_hash": "b116cca79fe5237eb9ad6fda0dbac6deb9cff0872f82dc8221b416185dacc836",
+   "expected_by_hand": {
+    "PUMP_LONG": [
+     "FIRE",
+     54800,
+     55600
+    ],
+    "PUMP_REDUCE": [
+     "FIRE",
+     54800,
+     55600
+    ]
+   },
+   "decisions": [
+    {
+     "seq": 2837,
+     "t_ms": 55241,
+     "plan": "PUMP_LONG",
+     "kind": "FIRE",
+     "code": ""
+    },
+    {
+     "seq": 2837,
+     "t_ms": 55241,
+     "plan": "PUMP_REDUCE",
+     "kind": "FIRE",
+     "code": ""
+    }
+   ]
+  },
+  "SPIKE_REVERT_2S": {
+   "about": "+300 bps in 200 ms, back to base by 1.5 s; COLD symbol (hot streams start 1.6 s after the move)",
+   "events": 2236,
+   "decision_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "expected_by_hand": {
+    "PUMP_LONG": [
+     "LATE",
+     null,
+     null
+    ],
+    "PUMP_REDUCE": [
+     "LATE",
+     null,
+     null
+    ]
+   },
+   "decisions": []
+  },
+  "SPIKE_REVERT_2S_HOT": {
+   "about": "the same spike on a symbol already hot: the 5 s branch fires inside the spike",
+   "events": 3173,
+   "decision_hash": "c7d69c94b92b1ea36a45c5127df853de11c9e60b254acaed54ce4a372102415d",
+   "expected_by_hand": {
+    "PUMP_LONG": [
+     "FIRE",
+     40090,
+     40130
+    ],
+    "PUMP_REDUCE": [
+     "FIRE",
+     40090,
+     40130
+    ]
+   },
+   "decisions": [
+    {
+     "seq": 1484,
+     "t_ms": 40101,
+     "plan": "PUMP_LONG",
+     "kind": "FIRE",
+     "code": ""
+    },
+    {
+     "seq": 1484,
+     "t_ms": 40101,
+     "plan": "PUMP_REDUCE",
+     "kind": "FIRE",
+     "code": ""
+    }
+   ]
+  },
+  "THIN_BOOK_PUMP": {
+   "about": "the STEP move on a thin book: spread 8 bps passes the trigger, the liquidity pre-check (G7) fails",
+   "events": 3044,
+   "decision_hash": "091f2cc7d2f6cbf5df740f1635295e4c448a8ac46693a40582fe558d00130a8c",
+   "expected_by_hand": {
+    "PUMP_LONG": [
+     "SKIP:G7_LIQUIDITY",
+     40150,
+     40350
+    ],
+    "PUMP_REDUCE": [
+     "FIRE",
+     40150,
+     40350
+    ]
+   },
+   "decisions": [
+    {
+     "seq": 1352,
+     "t_ms": 40175,
+     "plan": "PUMP_LONG",
+     "kind": "SKIP",
+     "code": "G7_LIQUIDITY"
+    },
+    {
+     "seq": 1352,
+     "t_ms": 40175,
+     "plan": "PUMP_REDUCE",
+     "kind": "FIRE",
+     "code": ""
+    }
+   ]
+  },
+  "THIN_BOOK_WIDE": {
+   "about": "the STEP move with a 30 bps spread: SPREAD <= 10 bps keeps the trigger FALSE",
+   "events": 3044,
+   "decision_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "expected_by_hand": {
+    "PUMP_LONG": [
+     "NO_FIRE",
+     null,
+     null
+    ],
+    "PUMP_REDUCE": [
+     "NO_FIRE",
+     null,
+     null
+    ]
+   },
+   "decisions": []
+  },
+  "BTC_SHOCK": {
+   "about": "BTC -250 bps over 60 s (BTC_STATE SHOCK_DOWN from 30 s, as OP7 would latch it), then an alt STEP at 40 s",
+   "events": 8377,
+   "decision_hash": "d916c667d4046d2384cb6429338a3806f859a3be297bcf68dbb3bf531ff00dd5",
+   "expected_by_hand": {
+    "PUMP_LONG": [
+     "SKIP:G6_BTC_SHOCK",
+     40150,
+     40250
+    ],
+    "PUMP_REDUCE": [
+     "FIRE",
+     40150,
+     40250
+    ]
+   },
+   "decisions": [
+    {
+     "seq": 3337,
+     "t_ms": 40176,
+     "plan": "PUMP_LONG",
+     "kind": "SKIP",
+     "code": "G6_BTC_SHOCK"
+    },
+    {
+     "seq": 3337,
+     "t_ms": 40176,
+     "plan": "PUMP_REDUCE",
+     "kind": "FIRE",
+     "code": ""
+    }
+   ]
+  },
+  "STEP_IN_WARMUP": {
+   "about": "STEP with the move at 20 s, inside the 30 s warm-up: no edge, no fire",
+   "events": 4456,
+   "decision_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "expected_by_hand": {
+    "PUMP_LONG": [
+     "NO_FIRE",
+     null,
+     null
+    ],
+    "PUMP_REDUCE": [
+     "NO_FIRE",
+     null,
+     null
+    ]
+   },
+   "decisions": []
+  }
+ }
+}

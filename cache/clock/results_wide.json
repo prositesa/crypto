@@ -1,0 +1,240 @@
+[
+ {
+  "id": "A01",
+  "what": "default alarm back to 300",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_alarm_default.py::test_the_default_alarm_is_500_ms",
+  "secs": 9
+ },
+ {
+  "id": "A02",
+  "what": "default alarm 501",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_alarm_default.py::test_the_default_alarm_is_500_ms",
+  "secs": 9
+ },
+ {
+  "id": "A03",
+  "what": "OFFSET_UNRESOLVED boundary strict (> instead of >=)",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_alarm_default.py::test_what_the_slow_link_can_prove_with_the_default_alarm[1-354-NO_TRADE-reasons4]",
+  "secs": 9
+ },
+ {
+  "id": "A04",
+  "what": "degraded fraction 0.5 -> 0.6",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_alarm_default.py::test_what_the_slow_link_can_prove_with_the_default_alarm[1-250-DEGRADED-reasons2]",
+  "secs": 9
+ },
+ {
+  "id": "A05",
+  "what": "OFFSET_UNRESOLVED no longer blocks entries",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_alarm_default.py::test_the_same_bound_could_not_be_ok_at_the_proposed_300_ms",
+  "secs": 9
+ },
+ {
+  "id": "A06",
+  "what": "config key default decoupled (keys.py says 300)",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/binance_read/test_adapter_behaviour.py::test_the_adapter_defaults_are_the_registry_definitions_and_not_copies",
+  "secs": 9
+ },
+ {
+  "id": "A07",
+  "what": "wiring ignores the configured alarm",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/ctl/test_real_wiring.py::test_a_configured_value_reaches_the_read_settings",
+  "secs": 90
+ },
+ {
+  "id": "A08",
+  "what": "defaults.export.toml says 300",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+  "secs": 111
+ },
+ {
+  "id": "A09",
+  "what": "binance.md BX-CFG-03 row says 300",
+  "verdict": "SURVIVED",
+  "detail": "3863 passed in 118.57s (0:01:58)",
+  "secs": 122
+ },
+ {
+  "id": "S01",
+  "what": "uncertainty drops the 1 ms resolution term",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_alarm_default.py::test_what_the_slow_link_can_prove_with_the_default_alarm[1-354-NO_TRADE-reasons4]",
+  "secs": 8
+ },
+ {
+  "id": "S02",
+  "what": "midpoint replaced by the receive instant",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_alarm_default.py::test_a_whole_round_on_the_slow_link_at_300_ms_is_the_blocked_state_of_the_user",
+  "secs": 8
+ },
+ {
+  "id": "S03",
+  "what": "no wall/monotonic check inside a probe",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_estimator.py::test_a_step_during_a_probe_rejects_the_sample",
+  "secs": 8
+ },
+ {
+  "id": "S04",
+  "what": "no wall/monotonic check since the sample",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_estimator.py::test_a_wall_clock_step_after_the_sample_invalidates_it",
+  "secs": 8
+ },
+ {
+  "id": "S05",
+  "what": "wall-clock allowance 20 ms -> 400 ms",
+  "verdict": "SURVIVED",
+  "detail": "3863 passed in 117.21s (0:01:57)",
+  "secs": 120
+ },
+ {
+  "id": "S06",
+  "what": "no age growth of the uncertainty",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_estimator.py::test_uncertainty_growing_with_age_can_turn_a_resolved_offset_unresolved",
+  "secs": 8
+ },
+ {
+  "id": "S07",
+  "what": "signing timestamp not reduced by the uncertainty",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_estimator.py::test_an_unresolved_alarm_blocks_entries_but_not_a_corrected_timestamp",
+  "secs": 8
+ },
+ {
+  "id": "S08",
+  "what": "best sample = newest, not smallest round trip",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_estimator.py::test_the_sample_with_the_smallest_round_trip_is_used",
+  "secs": 8
+ },
+ {
+  "id": "S09",
+  "what": "negative monotonic age no longer a step",
+  "verdict": "SURVIVED",
+  "detail": "3863 passed in 117.43s (0:01:57)",
+  "secs": 120
+ },
+ {
+  "id": "S10",
+  "what": "uncertainty cap 1000 -> 1500 ms",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_estimator.py::test_the_alarm_is_judged_on_offset_plus_uncertainty[0-500000000-NO_TRADE-reasons2-1]",
+  "secs": 8
+ },
+ {
+  "id": "S11",
+  "what": "drift bound 100 -> 1 ppm",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_estimator.py::test_uncertainty_growing_with_age_can_turn_a_resolved_offset_unresolved",
+  "secs": 8
+ },
+ {
+  "id": "S12",
+  "what": "negative round trip accepted",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_estimator.py::test_the_monotonic_clock_going_backwards_inside_a_probe_is_rejected",
+  "secs": 9
+ },
+ {
+  "id": "S13",
+  "what": "anchor taken before the response is read (stale anchor)",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/clock/test_offset_alarm_default.py::test_a_whole_round_on_the_slow_link_is_ok_under_the_default",
+  "secs": 8
+ },
+ {
+  "id": "W01",
+  "what": "no warm-up request",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/binance_read/test_loopback_reads.py::test_connect_measures_the_clock_offset_once_when_asked",
+  "secs": 19
+ },
+ {
+  "id": "W02",
+  "what": "probes ignore the session (one connection each)",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/binance_read/test_warm_clock_probes.py::test_the_warm_up_comes_first_and_costs_one_weight",
+  "secs": 42
+ },
+ {
+  "id": "W03",
+  "what": "session never closed",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/binance_read/test_warm_clock_probes.py::test_one_session_is_opened_per_round_for_the_futures_host_and_closed_after_it",
+  "secs": 42
+ },
+ {
+  "id": "W04",
+  "what": "a rate limit on the warm-up is swallowed",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/binance_read/test_warm_clock_probes.py::test_a_rate_limited_warm_up_ends_the_round_with_its_real_cause",
+  "secs": 41
+ },
+ {
+  "id": "W05",
+  "what": "a rate limit on a probe no longer aborts the round",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/unit/binance_read/test_clock_offset.py::test_a_429_on_the_first_probe_ends_the_round_and_names_the_limiter_not_a_local_refusal",
+  "secs": 10
+ },
+ {
+  "id": "W06",
+  "what": "stdlib: kept connection reused without the idle-socket test",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/contract/transport/test_session.py::test_a_connection_the_server_closed_while_idle_is_replaced_before_the_next_request[stdlib]",
+  "secs": 78
+ },
+ {
+  "id": "W07",
+  "what": "stdlib: TLS pending bytes ignored by the idle test",
+  "verdict": "SURVIVED",
+  "detail": "3863 passed in 116.95s (0:01:56)",
+  "secs": 120
+ },
+ {
+  "id": "W08",
+  "what": "stdlib: connection kept after a fault or deadline",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/contract/transport/test_session.py::test_a_cancelled_request_ends_the_connection_and_the_next_one_gets_a_fresh_answer[stdlib]",
+  "secs": 88
+ },
+ {
+  "id": "W09",
+  "what": "stdlib: connection kept after an aborted job",
+  "verdict": "SURVIVED",
+  "detail": "3863 passed in 118.64s (0:01:58)",
+  "secs": 122
+ },
+ {
+  "id": "W10",
+  "what": "httpx2: client kept after a fault or deadline",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/contract/transport/test_session.py::test_the_session_itself_lets_go_of_a_connection_that_saw_a_fault[httpx2]",
+  "secs": 88
+ },
+ {
+  "id": "W11",
+  "what": "stdlib: a second request in a session is accepted",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/contract/transport/test_session.py::test_a_second_request_while_one_is_in_flight_is_refused_and_the_first_still_completes[stdlib]",
+  "secs": 90
+ },
+ {
+  "id": "W12",
+  "what": "httpx2: a second request in a session is accepted",
+  "verdict": "KILLED",
+  "detail": "FAILED tests/contract/transport/test_session.py::test_a_second_request_while_one_is_in_flight_is_refused_and_the_first_still_completes[httpx2]",
+  "secs": 91
+ }
+]

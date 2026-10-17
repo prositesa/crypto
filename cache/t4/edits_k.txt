@@ -1,0 +1,27 @@
+def _join_index(case: Case) -> int:
+    return first_covering_index(case)
+
+-----
+def _join_index(case: Case) -> int:
+    return first_covering_index(case)
+
+
+@pytest.mark.parametrize(
+    "name", ["btcusdt_straddle", "btcusd_perp_coinm", "xauusdt_chain", "nvdausdt_equal_end"]
+)
+def test_a_hole_inside_the_buffer_is_a_gap_when_the_snapshot_finally_arrives(name: str) -> None:
+    """Every event arrived before the snapshot response, but one of them was lost on the way."""
+    case = case_of(name)
+    join = _join_index(case)
+    lost = join + 2
+    assert lost < len(case.deltas) - 1
+    stream = [delta for index, delta in enumerate(case.deltas) if index != lost]
+    book = new_replay_book(case)
+    for delta in stream:
+        assert book.buffer(delta) is BookState.BUFFERING
+    assert book.load_snapshot(case.snapshot) is SyncOutcome.GAP
+    assert state_of(book) is BookState.DESYNC
+    assert book.counters.gaps == 1
+    assert book.buffered_events == 0
+    assert book.top() is None
+

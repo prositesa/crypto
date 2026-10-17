@@ -1,0 +1,1382 @@
+{
+ "url": "wss://futures.kraken.com/ws/v1",
+ "duration_s": 55.0,
+ "n_symbols_trade_and_ticker_lite": 207,
+ "messages_by_feed": {
+  "book_snapshot": 2,
+  "ticker": 87,
+  "ticker_lite": 5850,
+  "trade_snapshot": 207,
+  "book": 46960,
+  "trade": 251,
+  "heartbeat": 4
+ },
+ "bytes_total": 10648207,
+ "bytes_per_s": 193589,
+ "msgs_per_s": 970.1,
+ "seq_gaps": {},
+ "seq_backwards_or_dup": {},
+ "trade_types": {
+  "snapshot:fill": 18979,
+  "snapshot:partialLiquidation": 246,
+  "snapshot:partial liquidation": 157,
+  "snapshot:assignment": 9,
+  "snapshot:liquidation": 9,
+  "fill": 251
+ },
+ "lag_ms_recv_minus_exchange_ts_after_clock_fix": {
+  "book_snapshot": {
+   "n": 2,
+   "p50": 276.4,
+   "p90": 276.4,
+   "p99": 276.4
+  },
+  "ticker": {
+   "n": 87,
+   "p50": 186.7,
+   "p90": 620.8,
+   "p99": 1088.7
+  },
+  "book": {
+   "n": 46960,
+   "p50": 64.5,
+   "p90": 71.8,
+   "p99": 474.9
+  },
+  "trade": {
+   "n": 251,
+   "p50": 66.0,
+   "p90": 88.4,
+   "p99": 527.7
+  },
+  "heartbeat": {
+   "n": 4,
+   "p50": 63.9,
+   "p90": 64.3,
+   "p99": 64.3
+  }
+ },
+ "book_replay": {
+  "PF_ETHUSD": {
+   "snapshot_depth_bids_asks": [
+    677,
+    565
+   ],
+   "deltas": 14025,
+   "zero_qty_deltas": 499,
+   "final_best_bid": 2436.5,
+   "final_best_ask": 2436.6,
+   "crossed": false,
+   "levels_now": [
+    669,
+    574
+   ]
+  },
+  "PF_XBTUSD": {
+   "snapshot_depth_bids_asks": [
+    1807,
+    1459
+   ],
+   "deltas": 32935,
+   "zero_qty_deltas": 1862,
+   "final_best_bid": 82037.0,
+   "final_best_ask": 82038.0,
+   "crossed": false,
+   "levels_now": [
+    1754,
+    1513
+   ]
+  }
+ },
+ "events": [
+  {
+   "event": "info",
+   "version": 1,
+   "n_products": 0
+  },
+  {
+   "event": "subscribed",
+   "feed": "heartbeat",
+   "n_products": 0
+  },
+  {
+   "event": "subscribed",
+   "feed": "book",
+   "n_products": 1
+  },
+  {
+   "event": "subscribed",
+   "feed": "book",
+   "n_products": 1
+  },
+  {
+   "event": "subscribed",
+   "feed": "ticker",
+   "n_products": 1
+  },
+  {
+   "event": "subscribed",
+   "feed": "ticker_lite",
+   "n_products": 1
+  },
+  {
+   "event": "subscribed",
+   "feed": "ticker_lite",
+   "n_products": 1
+  },
+  {
+   "event": "subscribed",
+   "feed": "ticker_lite",
+   "n_products": 1
+  },
+  {
+   "event": "subscribed",
+   "feed": "ticker_lite",
+   "n_products": 1
+  },
+  {
+   "event": "subscribed",
+   "feed": "ticker_lite",
+   "n_products": 1
+  },
+  {
+   "event": "subscribed",
+   "feed": "ticker_lite",
+   "n_products": 1
+  },
+  {
+   "event": "subscribed",
+   "feed": "ticker_lite",
+   "n_products": 1
+  }
+ ],
+ "samples": {
+  "book_snapshot": {
+   "feed": "book_snapshot",
+   "product_id": "PF_ETHUSD",
+   "timestamp": 1792122978765,
+   "seq": 31006909,
+   "tickSize": null,
+   "bids": [
+    {
+     "price": 2437.9,
+     "qty": 0.164
+    },
+    {
+     "price": 2437.8,
+     "qty": 0.131
+    },
+    {
+     "price": 2437.7,
+     "qty": 0.828
+    },
+    {
+     "price": 2437.6,
+     "qty": 0.111
+    },
+    {
+     "price": 2437.5,
+     "qty": 8.293
+    }
+   ],
+   "asks": [
+    {
+     "price": 2438.0,
+     "qty": 1.435
+    },
+    {
+     "price": 2438.1,
+     "qty": 1.027
+    },
+    {
+     "price": 2438.2,
+     "qty": 0.37
+    },
+    {
+     "price": 2438.3,
+     "qty": 6.481
+    },
+    {
+     "price": 2438.4,
+     "qty": 4.278
+    }
+   ]
+  },
+  "ticker": {
+   "time": 1792122978712,
+   "product_id": "PF_XBTUSD",
+   "funding_rate": 1.4749901469794022,
+   "funding_rate_prediction": 1.521002618530306,
+   "relative_funding_rate": 1.8001504166667e-05,
+   "relative_funding_rate_prediction": 1.8535195833333e-05,
+   "next_funding_rate_time": 1792123200000,
+   "leverage": "100x",
+   "premium": 0.0,
+   "feed": "ticker",
+   "bid": 82102.0,
+   "ask": 82103.0,
+   "bid_size": 0.0451,
+   "ask_size": 0.1416,
+   "volume": 5817.51,
+   "dtm": 0,
+   "index": 82088.21,
+   "last": 82102.0,
+   "change": 1.58,
+   "suspended": false,
+   "tag": "perpetual",
+   "pair": "XBT:USD",
+   "openInterest": 2240.1682,
+   "markPrice": 82106.6562296597,
+   "maturityTime": 0,
+   "post_only": false,
+   "volumeQuote": 473506384.0214,
+   "open": 80824.0,
+   "high": 82570.0,
+   "low": 79616.0
+  },
+  "ticker_lite": {
+   "premium": 0.1,
+   "product_id": "PF_ALGOUSD",
+   "feed": "ticker_lite",
+   "bid": 0.11656,
+   "ask": 0.11669,
+   "change": 6.82,
+   "volume": 4122618.0,
+   "tag": "perpetual",
+   "pair": "ALGO:USD",
+   "dtm": 0,
+   "maturityTime": 0,
+   "volumeQuote": 462938.77165
+  },
+  "trade_snapshot": {
+   "feed": "trade_snapshot",
+   "product_id": "PF_AAVEUSD",
+   "trades": [
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "8d2d9541-bd46-40b5-a654-603740a8fc0e",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792122722209,
+     "qty": 0.99,
+     "price": 158.09,
+     "seq": 7442
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "e325e7c0-b5f3-472f-be94-de2ec327b06b",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122664890,
+     "qty": 1.66,
+     "price": 158.29,
+     "seq": 7441
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "a96a7670-cb39-4f1d-bc05-5d2d361b2e4a",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122664773,
+     "qty": 3.15,
+     "price": 158.28,
+     "seq": 7440
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "a1179174-f5cb-49f1-8230-3a5c9bd277ef",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122615892,
+     "qty": 0.01,
+     "price": 158.08,
+     "seq": 7439
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "49d23ba9-1756-4917-a127-b67d8a2997b7",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122298846,
+     "qty": 0.32,
+     "price": 157.64,
+     "seq": 7438
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "de34655b-ece5-4433-86cf-74f165af606b",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122298846,
+     "qty": 1.01,
+     "price": 157.64,
+     "seq": 7437
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "c4ade1b9-3191-4974-b56e-b36fb9312805",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122205627,
+     "qty": 0.01,
+     "price": 157.0,
+     "seq": 7436
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "90308031-d3e7-417a-9064-9a3bf8d4eab4",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792122148949,
+     "qty": 0.71,
+     "price": 156.91,
+     "seq": 7435
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "e849b2ef-bf2d-4de4-b5d6-fb49eb6d9793",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792122144149,
+     "qty": 0.16,
+     "price": 157.09,
+     "seq": 7434
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "0d7606e9-a606-44a7-b44b-2f4d6a663cc5",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792122142760,
+     "qty": 0.07,
+     "price": 157.18,
+     "seq": 7433
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "2967b0cb-0b95-461a-a4f2-69729564a671",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122142663,
+     "qty": 0.02,
+     "price": 157.19,
+     "seq": 7432
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "1348a47b-8acb-488c-9aeb-81bc4dc74c88",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122060438,
+     "qty": 1.21,
+     "price": 157.65,
+     "seq": 7431
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "92fe8bfa-7ec3-4b97-aa0e-41dddeaa4b43",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122060438,
+     "qty": 0.97,
+     "price": 157.65,
+     "seq": 7430
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "ccf89b38-b66c-4b50-85f4-18609f89a388",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122060438,
+     "qty": 0.97,
+     "price": 157.63,
+     "seq": 7429
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "5ecd6f04-edb0-467f-be93-8e9c97bbef74",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122000542,
+     "qty": 0.01,
+     "price": 157.45,
+     "seq": 7428
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "6b1dce91-ef0e-4a8a-9965-3ff87d6aa8ff",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122000542,
+     "qty": 0.02,
+     "price": 157.41,
+     "seq": 7427
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "db06f951-9c6e-4be6-ad4a-91d4b92a224a",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121946754,
+     "qty": 2.26,
+     "price": 157.5,
+     "seq": 7426
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "6425dd18-85b6-41ce-8693-9acde7618d32",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121946754,
+     "qty": 1.58,
+     "price": 157.5,
+     "seq": 7425
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "9b1963be-6e2b-4dad-9765-5a2a713589b3",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121797387,
+     "qty": 0.06,
+     "price": 157.56,
+     "seq": 7424
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "d49c6de0-7a87-437e-a9e5-fd20446294a5",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121787270,
+     "qty": 0.04,
+     "price": 157.62,
+     "seq": 7423
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "ff7bfc74-ab0d-4405-981f-a0365854fb9c",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121787123,
+     "qty": 0.01,
+     "price": 157.63,
+     "seq": 7422
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "4ec53b6e-29d1-459f-b495-251372b5fcfb",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121783196,
+     "qty": 0.04,
+     "price": 157.7,
+     "seq": 7421
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "352011b1-851e-48bc-b761-ddc063a8ca06",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121766360,
+     "qty": 0.05,
+     "price": 157.78,
+     "seq": 7420
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "cb17c9e8-88d4-43da-a0d2-2337c2bfa70a",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121765584,
+     "qty": 0.05,
+     "price": 157.9,
+     "seq": 7419
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "d6ca66c1-024d-4966-b4cb-e0f0758799b4",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121661909,
+     "qty": 3.0,
+     "price": 158.1,
+     "seq": 7418
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "6a2b8093-cd25-47df-9c39-924adaa66c36",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121634845,
+     "qty": 0.11,
+     "price": 157.89,
+     "seq": 7417
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "f2969499-1119-47ce-89cf-881329c34d83",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 30.1,
+     "price": 157.65,
+     "seq": 7416
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "684545c8-fe92-4104-b6be-1140387bafde",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 16.93,
+     "price": 157.65,
+     "seq": 7415
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "7119aaff-ba71-47fd-98ca-baf1e0169309",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 0.98,
+     "price": 157.65,
+     "seq": 7414
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "c65c6320-917b-451e-be69-58e8119e1a4c",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 1.0,
+     "price": 157.66,
+     "seq": 7413
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "98070605-5b47-45b7-a540-7f7d4179573b",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 0.99,
+     "price": 157.67,
+     "seq": 7412
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "5baca63f-bd1e-44b2-9bd6-3eab15da9305",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 1.0,
+     "price": 157.68,
+     "seq": 7411
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "9793a1c2-1179-4fb5-b7d9-a36846217f16",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 0.48,
+     "price": 157.68,
+     "seq": 7410
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "020d7c29-d667-4f56-8d97-77d4899c7455",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 0.99,
+     "price": 157.69,
+     "seq": 7409
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "0ce8695c-7300-40d9-a8c5-fd5b8cc45f67",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 6.34,
+     "price": 157.72,
+     "seq": 7408
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "8ed04c72-eecd-459b-b39d-f91feb93b05f",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 0.97,
+     "price": 157.73,
+     "seq": 7407
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "7344dde6-229f-4c16-920c-668bb57e94d8",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 3.84,
+     "price": 157.74,
+     "seq": 7406
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "343633a7-6bd6-4490-a16d-f2cf3b1a578e",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 1.02,
+     "price": 157.75,
+     "seq": 7405
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "130a65cb-aa6a-476f-8011-9930ed95dfbc",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 6.33,
+     "price": 157.76,
+     "seq": 7404
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "48f59a59-09f9-4a13-95ef-5a302e83525b",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121591000,
+     "qty": 0.99,
+     "price": 157.77,
+     "seq": 7403
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "04f457b5-df25-481b-a1ff-d139e076b11a",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121589101,
+     "qty": 0.03,
+     "price": 157.94,
+     "seq": 7402
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "7b20c624-70c5-486d-b8b2-627122dd5b39",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121589101,
+     "qty": 0.03,
+     "price": 157.94,
+     "seq": 7401
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "2e4dd166-4553-4d35-a113-2d80f530fb50",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121587515,
+     "qty": 0.03,
+     "price": 157.95,
+     "seq": 7400
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "00c5e55e-bbcc-480e-af84-5952907a3e0b",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121587515,
+     "qty": 0.03,
+     "price": 157.95,
+     "seq": 7399
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "d6f1995d-9e21-4f02-b21a-fa54342e3a6c",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121489030,
+     "qty": 0.09,
+     "price": 158.39,
+     "seq": 7398
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "15c4bc69-cb18-4aed-81f8-2a33b6b016e4",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121359051,
+     "qty": 3.14,
+     "price": 159.04,
+     "seq": 7397
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "a7762112-64dc-4a12-a41b-1a2dd4352297",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121359051,
+     "qty": 0.97,
+     "price": 159.04,
+     "seq": 7396
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "0b959548-5e6a-470f-ab34-0fd33eb5b84c",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121359051,
+     "qty": 3.14,
+     "price": 159.03,
+     "seq": 7395
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "7f938efc-4e17-468b-8d7e-9ae5a84523e6",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121359051,
+     "qty": 0.97,
+     "price": 159.02,
+     "seq": 7394
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "99e0f82f-11f5-4c64-bd97-79dfca2852e0",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121359051,
+     "qty": 0.48,
+     "price": 159.01,
+     "seq": 7393
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "a2c2813f-02e0-4545-8c8b-7dc5d9d6491c",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121359050,
+     "qty": 19.2,
+     "price": 159.0,
+     "seq": 7392
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "53234cc3-5ca2-4d50-9f21-8c27b771c6c9",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121359050,
+     "qty": 0.89,
+     "price": 159.0,
+     "seq": 7391
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "1cd7ce93-05d0-4a2c-b128-15f32c2b2df3",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121359050,
+     "qty": 0.08,
+     "price": 159.0,
+     "seq": 7390
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "2338e3de-06a6-40f0-8286-cd8398f7b1ad",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121359050,
+     "qty": 0.64,
+     "price": 158.98,
+     "seq": 7389
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "33c589c8-54f6-400e-93e6-9e5a37d24dee",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121359050,
+     "qty": 0.7,
+     "price": 158.98,
+     "seq": 7388
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "14d9d57d-4ed0-44c4-a29f-b3654e74c4af",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121359050,
+     "qty": 0.28,
+     "price": 158.98,
+     "seq": 7387
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "9d801f7c-f8a1-4810-9e00-f23f98c1a899",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121313357,
+     "qty": 0.99,
+     "price": 158.92,
+     "seq": 7386
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "1c3d2244-ff0e-4d71-baae-bb781acc0a74",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121313355,
+     "qty": 1.62,
+     "price": 158.89,
+     "seq": 7385
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "16000003-c436-483d-a9f4-0730cf8b455b",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121313355,
+     "qty": 0.99,
+     "price": 158.88,
+     "seq": 7384
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "c952ea7e-0324-44d7-afe9-2748db21117e",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121313354,
+     "qty": 0.18,
+     "price": 158.87,
+     "seq": 7383
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "e88f4615-56c2-438a-a079-f11278976cd5",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792121275205,
+     "qty": 0.01,
+     "price": 158.66,
+     "seq": 7382
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "6b7b7928-43fc-47c6-bc03-2d0aa3e0c912",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121246919,
+     "qty": 0.04,
+     "price": 158.65,
+     "seq": 7381
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "f05cff98-a520-4c73-b8b1-569c46e0f098",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121151187,
+     "qty": 3.15,
+     "price": 158.52,
+     "seq": 7380
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "8656de50-b230-468d-bd91-53927527db9e",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121151187,
+     "qty": 3.15,
+     "price": 158.54,
+     "seq": 7379
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "3dd4b351-c2ec-4e11-b50c-67cf3a722455",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121151183,
+     "qty": 0.98,
+     "price": 158.67,
+     "seq": 7378
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "81ce40f4-b8f0-49bd-9268-342e8af49679",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121151183,
+     "qty": 3.84,
+     "price": 158.67,
+     "seq": 7377
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "10d684ea-fee0-4abc-8c3e-a257feef2cd2",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121151183,
+     "qty": 0.61,
+     "price": 158.69,
+     "seq": 7376
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "3abe0895-64f0-4f69-83e3-01047d447527",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121151183,
+     "qty": 0.14,
+     "price": 158.69,
+     "seq": 7375
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "23c97f61-a00c-4b5a-afa0-30d2a257cc47",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121151183,
+     "qty": 0.23,
+     "price": 158.69,
+     "seq": 7374
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "94cb34eb-a46c-4c6a-a6a6-9165b3a75b86",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121151183,
+     "qty": 3.14,
+     "price": 158.7,
+     "seq": 7373
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "d62d71aa-6ed5-43df-ae30-e0f970a67af2",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121139551,
+     "qty": 1.01,
+     "price": 158.79,
+     "seq": 7372
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "70749edd-2abe-45cd-85c0-9ed1b2cef4cb",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121061228,
+     "qty": 0.28,
+     "price": 159.07,
+     "seq": 7371
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "3c8805e5-6704-498c-aa4d-bd8857cbe13f",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792121061223,
+     "qty": 3.84,
+     "price": 159.09,
+     "seq": 7370
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "ba53b6ad-95a8-4f50-94a8-a5e33f47f633",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120964266,
+     "qty": 0.02,
+     "price": 159.38,
+     "seq": 7369
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "d038c1f2-183c-4297-8b2d-1887aac12eeb",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120614440,
+     "qty": 0.02,
+     "price": 159.51,
+     "seq": 7368
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "9c6d67a7-2eb7-49a7-a099-8f9ad3910ab3",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120532558,
+     "qty": 0.02,
+     "price": 159.35,
+     "seq": 7367
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "467e606f-6e51-4e6b-833a-7279663d6699",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120487169,
+     "qty": 0.02,
+     "price": 159.34,
+     "seq": 7366
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "28d27a00-8c50-480c-982c-acdd5e1ccba4",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120437464,
+     "qty": 1.46,
+     "price": 159.29,
+     "seq": 7365
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "97a6826f-2bb7-4016-8bb1-899def9cf358",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428825,
+     "qty": 1.44,
+     "price": 159.18,
+     "seq": 7364
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "2cdaf2ae-9ea3-408c-b575-ef7c25620155",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428825,
+     "qty": 1.7,
+     "price": 159.18,
+     "seq": 7363
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "a7a7841d-7377-41f7-b526-8d0ff936f6e6",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428825,
+     "qty": 2.83,
+     "price": 159.16,
+     "seq": 7362
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "f4ebfd28-7448-4f7f-8233-88d9ca504485",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428825,
+     "qty": 0.31,
+     "price": 159.16,
+     "seq": 7361
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "c162b58b-7ec8-4d23-9f82-1973a42f1b0e",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428825,
+     "qty": 3.84,
+     "price": 159.15,
+     "seq": 7360
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "8b2b4d6b-4293-4004-a7ae-e4601aacda79",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428825,
+     "qty": 15.36,
+     "price": 159.15,
+     "seq": 7359
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "8fbacba2-544e-412a-a1f2-7597981851cf",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428825,
+     "qty": 3.84,
+     "price": 159.11,
+     "seq": 7358
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "ec979bf2-bf75-4875-868c-578859d76f7b",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428824,
+     "qty": 19.2,
+     "price": 159.11,
+     "seq": 7357
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "4ef0a7b0-cf70-4b37-94b0-9cada1700993",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428823,
+     "qty": 19.2,
+     "price": 159.1,
+     "seq": 7356
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "240cbfb0-d710-4855-96dc-af0343a9b2c2",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428823,
+     "qty": 0.53,
+     "price": 159.09,
+     "seq": 7355
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "859796ca-d48e-453b-b7b6-7d4d4d9f0555",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428822,
+     "qty": 1.01,
+     "price": 159.08,
+     "seq": 7354
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "e297f519-5f08-417f-af1b-b9200bd15765",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428822,
+     "qty": 3.84,
+     "price": 159.07,
+     "seq": 7353
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "da7d8c3a-79ff-4d1c-9ebf-ac1b8af6f335",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428821,
+     "qty": 1.0,
+     "price": 159.06,
+     "seq": 7352
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "9f567ba4-89a0-44df-bd3b-860064080f59",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428821,
+     "qty": 1.02,
+     "price": 159.06,
+     "seq": 7351
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "d27f38fe-9d1c-4cbc-b7ed-6bea8e3a7160",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428821,
+     "qty": 1.0,
+     "price": 159.05,
+     "seq": 7350
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "c4a99639-87aa-4102-a8bb-6cf3262729c3",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428821,
+     "qty": 0.97,
+     "price": 159.04,
+     "seq": 7349
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "2d042737-7d3c-42b5-bcaa-44a6eece798b",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428821,
+     "qty": 0.45,
+     "price": 159.04,
+     "seq": 7348
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "1de15c2e-3499-463e-b3e3-078846c9fe08",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120428821,
+     "qty": 0.56,
+     "price": 159.04,
+     "seq": 7347
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "b8955486-eede-4f38-91ed-2c95404078e8",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120414068,
+     "qty": 1.0,
+     "price": 158.92,
+     "seq": 7346
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "f5b179a5-631b-4a46-9c3b-5036fab4c8a8",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120414067,
+     "qty": 3.47,
+     "price": 158.91,
+     "seq": 7345
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "bcd65e6e-1ec0-4a37-813b-ce955c64662d",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120414067,
+     "qty": 0.31,
+     "price": 158.91,
+     "seq": 7344
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "95a24ba8-9822-4dae-b475-a367f40bf945",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792120414067,
+     "qty": 1.0,
+     "price": 158.91,
+     "seq": 7343
+    }
+   ]
+  },
+  "book": {
+   "feed": "book",
+   "product_id": "PF_XBTUSD",
+   "side": "sell",
+   "seq": 61315583,
+   "price": 82114.0,
+   "qty": 0.074,
+   "timestamp": 1792122978803
+  },
+  "trade": {
+   "product_id": "PF_ONDOUSD",
+   "feed": "trade",
+   "uid": "9c3d62d1-6aea-4a5a-b0a3-de4ea97520fc",
+   "side": "sell",
+   "type": "fill",
+   "time": 1792122978852,
+   "qty": 1669.0,
+   "price": 0.4649,
+   "seq": 11571
+  },
+  "heartbeat": {
+   "feed": "heartbeat",
+   "time": 1792122985816
+  }
+ }
+}

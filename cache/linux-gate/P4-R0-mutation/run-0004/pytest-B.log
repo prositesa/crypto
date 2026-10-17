@@ -1,0 +1,65 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_import_contracts.py tests/architecture/test_tripwires.py tests/architecture/test_risk_static.py
+.............................................F.......................... [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 64%]
+........................................................................ [ 85%]
+................................................                         [100%]
+=================================== FAILURES ===================================
+___________________ test_the_real_tree_keeps_every_contract ____________________
+
+real_tree_run = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: sate...core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\n\n')
+
+    def test_the_real_tree_keeps_every_contract(real_tree_run: LinterRun) -> None:
+>       assert real_tree_run.returncode == 0, real_tree_run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 233 files, 1351 dependencies.
+E         --------------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite BROKEN
+E         
+E         Contracts: 13 kept, 1 broken.
+E         
+E         
+E         ----------------
+E         Broken contracts
+E         ----------------
+E         
+E         AR-P-04: the risk engine imports no other core package and no satellite
+E         -----------------------------------------------------------------------
+E         
+E         trader.risk is not allowed to import trader.config:
+E         
+E         -   trader.risk -> trader.config (l.8)
+E         
+E         
+E         AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: only the admin package may reach the Credential Manager': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'KEPT', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'BROKEN'}, files=233, edges=1351, output='\n---------\nContracts\n---------\n\nAnalyzed 233 files, 1351 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: only the admin package may reach the Credential Manager KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite BROKEN\n\nContracts: 13 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-P-04: the risk engine imports no other core package and no satellite\n-----------------------------------------------------------------------\n\ntrader.risk is not allowed to import trader.config:\n\n-   trader.risk -> trader.config (l.8)\n\n\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\n\n').returncode
+
+tests/architecture/test_import_contracts.py:97: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+1 failed, 335 passed in 32.03s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T18:58:20.757712+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 70044, "steps": {"snapshot": {"exit": 0, "seconds": 6.8, "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}", "files": 658, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 33.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 335}, "deselected": 0, "failures": [{"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "5a85fac0a3033c0d8291f74c8ec68cc276039b91bbfcc7c143bfd2336f2d5058", "lines": ["E       AssertionError:", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 233 files, 1351 dependencies.", "E         --------------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: only the admin package may reach the Credential Manager KEPT", "E         AR-D-01: core sub-packages form no import cycle KEPT", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite BROKEN", "E", "E         Contracts: 13 kept, 1 broken.", "E", "E", "E         ----------------", "E         Broken contracts", "E         ----------------", "E", "E         AR-P-04: the risk engine imports no other core package and no satellite", "E         -----------------------------------------------------------------------", "E", "E         trader.risk is not allowed to import trader.config:", "E", "E         -   trader.risk -> trader.config (l.8)", "E", "E", "E         AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satelli", "E", "E", "E       assert 1 == 0", "E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared do"]}], "skips": {}}}}}

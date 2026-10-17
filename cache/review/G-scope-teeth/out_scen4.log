@@ -1,0 +1,113 @@
+=== P01 CONTROL_FRAMES_PER_SECOND 4->5: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_the_bounds_are_the_planned_ones
+=== P02 limiter refuses on > not >=: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_the_fifth_frame_inside_one_second_is_refused_and_the_window_reopens_at_one_second
+=== P03 limiter window boundary >= -> >: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_the_fifth_frame_inside_one_second_is_refused_and_the_window_reopens_at_one_second
+=== P04 MAX_PARAMS_PER_FRAME 50->51: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_the_bounds_are_the_planned_ones
+=== P05 space allowed in a param (Z category dropped): CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_invalid_subscribe_and_unsubscribe_are_refused[space-inside-SUBSCRIBE]
+=== P06 control chars allowed in a param (C category dropped): CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_invalid_subscribe_and_unsubscribe_are_refused[tab-SUBSCRIBE]
+=== P07 empty SUBSCRIBE allowed: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_invalid_subscribe_and_unsubscribe_are_refused[empty-list-SUBSCRIBE]
+=== P08 LIST gets a params key: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_encode_control_is_the_exact_compact_text[list]
+=== P09 ControlMethod gains GET_PROPERTY: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_there_are_exactly_three_control_methods
+=== P10 StreamRoute gains member (bare): CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_route_has_exactly_the_two_members_and_their_paths
+=== P11 request_id accepts bool: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_request_id_must_be_a_real_int_from_one[True]
+=== P12 MIN_REQUEST_ID 1->0: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_request_id_must_be_a_real_int_from_one[0]
+=== P13 double quote allowed: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_invalid_subscribe_and_unsubscribe_are_refused[double-quote-SUBSCRIBE]
+=== P14 backslash allowed: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_invalid_subscribe_and_unsubscribe_are_refused[backslash-SUBSCRIBE]
+=== P16 origin path allowed: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_origin_with_a_path_credentials_or_odd_syntax_is_refused[wss://fstream.binance.com/public/stream]
+=== P18 origin host syntax unchecked: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_origin_with_a_path_credentials_or_odd_syntax_is_refused[wss://-bad.example]
+=== P19 origin scheme unchecked: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_origin_with_a_path_credentials_or_odd_syntax_is_refused[//fstream.binance.com]
+=== P20 StreamTarget accepts a string route: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_a_target_accepts_only_a_route_member_never_a_path_or_a_string[/private/ws]
+=== P21 MAX_CONTROL_FRAMES_PER_SECOND 10->11: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/domain/test_stream_seam.py::test_the_bounds_are_the_planned_ones
+=== Q01 check_target ignores non-canonical origin: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_an_origin_forged_around_the_constructor_is_refused[WSS://FSTREAM.BINANCE.COM]
+=== Q02 check_target ignores the allow-list: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_an_origin_that_is_not_listed_is_refused[wss://dstream.binance.com]
+=== Q03 check_target ignores plaintext: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_plaintext_is_refused_when_the_settings_were_forged_around_their_validators
+=== Q04 plaintext allowed on any host when the switch is on: CAUGHT (exit 1, 1 failing, 3s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_plaintext_is_refused_when_the_settings_were_forged_around_their_validators
+=== Q05 check_target ignores the route type: CAUGHT (exit 1, 1 failing, 3s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_a_route_forged_into_a_string_is_refused_whatever_it_says[/private/ws]
+=== Q06 check_target ignores the target type: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_only_a_stream_target_is_a_target[wss://fstream.binance.com/public/stream]
+=== Q07 ceiling off by one: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_the_ceiling_refuses_exactly_when_the_open_sessions_fill_it
+=== Q08 require_control lets any object through: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_a_stream_control_passes_and_anything_else_is_refused
+=== Q09 Retry-After digits unbounded: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_retry_after_is_read_as_whole_ascii_seconds_or_not_at_all[9999999999-None]
+=== Q10 is_secure always False: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_only_a_wss_target_is_secure[wss://fstream.binance.com-True]
+=== R01 control rate le 10: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_a_value_out_of_bounds_or_of_the_wrong_type_is_refused[options3]
+=== R02 max_sessions le 100: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_a_value_out_of_bounds_or_of_the_wrong_type_is_refused[options1]
+=== R03 settings allow any plaintext origin: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_a_plaintext_origin_needs_the_loopback_switch_and_a_loopback_host[ws://127.0.0.1:9000]
+=== R04 duplicate origin spellings merged silently: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_two_spellings_of_one_origin_are_an_error_not_a_silent_merge
+=== R05 user agent may hold a newline: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_a_value_out_of_bounds_or_of_the_wrong_type_is_refused[options7]
+=== R06 settings ignore unknown fields: CAUGHT (exit 1, 1 failing, 2s)
+    FAILED tests/unit/transport/test_stream_policy.py::test_a_value_out_of_bounds_or_of_the_wrong_type_is_refused[options10]
+=== W01 proxy=None removed: CAUGHT (exit 1, 1 failing, 7s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_a_proxy_in_the_environment_is_ignored
+=== W02 redirect override removed: CAUGHT (exit 1, 1 failing, 6s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_a_redirect_is_never_followed
+=== W03 proto=6 removed: CAUGHT (exit 1, 1 failing, 5s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_tcp_nodelay_is_on_when_the_host_is_a_name
+=== W04 max_size removed: CAUGHT (exit 1, 1 failing, 5s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_a_compressed_bomb_is_rejected_at_the_frame_cap_as_frame_too_large[65536-500000]
+=== W05 compression always on: CAUGHT (exit 1, 1 failing, 5s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_compression_is_offered_and_negotiated_only_when_the_settings_say_so[False]
+=== W06 rate limiter skipped: CAUGHT (exit 1, 1 failing, 4s)
+    FAILED tests/contract/stream/test_ws_transport.py::TestWebSocketTransport::test_the_fifth_control_in_one_second_is_refused_sends_nothing_and_the_window_reopens
+=== W07 require_control skipped: CAUGHT (exit 1, 1 failing, 5s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_a_raw_text_is_not_a_control_message_and_nothing_reaches_the_wire
+=== W08 check_target skipped: CAUGHT (exit 1, 1 failing, 4s)
+    FAILED tests/contract/stream/test_ws_transport.py::TestWebSocketTransport::test_an_unlisted_origin_is_refused_before_any_io
+=== W09 ceiling skipped: CAUGHT (exit 1, 1 failing, 5s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_the_session_ceiling_counts_open_sessions_and_a_closed_one_frees_its_place
+=== W10 keepalive on (ping options removed): CAUGHT (exit 1, 1 failing, 5s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_the_library_keepalive_is_off_and_the_queue_and_size_limits_are_ours
+=== W11 max_queue removed: CAUGHT (exit 1, 1 failing, 5s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_the_library_keepalive_is_off_and_the_queue_and_size_limits_are_ours
+=== W12 user_agent_header removed: CAUGHT (exit 1, 1 failing, 5s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_the_user_agent_is_the_setting_and_no_origin_cookie_or_credential_is_sent
+=== W13 tls options not passed: CAUGHT (exit 1, 1 failing, 5s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_wss_with_the_project_ca_connects_and_carries_frames
+=== W14 abort removed from close finally: CAUGHT (exit 1, 1 failing, 8s)
+    FAILED tests/contract/stream/test_ws_transport_live.py::test_close_against_a_peer_that_never_answers_returns_within_close_ms_and_aborts
+=== W15 bytes treated as text: CAUGHT (exit 1, 1 failing, 4s)
+    FAILED tests/contract/stream/test_ws_transport.py::TestWebSocketTransport::test_a_binary_frame_is_a_bad_frame_fault_never_skipped_and_ends_the_session
+=== W17 open_timeout removed: CAUGHT (exit 1, 1 failing, 16s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_an_upgrade_that_is_never_answered_ends_at_the_connect_deadline
+=== W18 happy_eyeballs removed: CAUGHT (exit 1, 1 failing, 7s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_tcp_nodelay_is_on_when_the_host_is_a_name
+=== W21 redirect classified as plain HTTP status: CAUGHT (exit 1, 1 failing, 6s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_a_redirect_is_never_followed
+=== W22 sequence starts at 2: CAUGHT (exit 1, 1 failing, 3s)
+    FAILED tests/contract/stream/test_ws_transport.py::TestWebSocketTransport::test_frames_arrive_in_order_with_a_gap_free_sequence_and_nondecreasing_stamps
+=== W23 aclose does not refuse later connects: CAUGHT (exit 1, 1 failing, 5s)
+    FAILED tests/contract/stream/test_ws_transport.py::TestWebSocketTransport::test_aclose_aborts_every_session_and_refuses_later_connects
+=== W24 close_timeout removed: NOT-CAUGHT (exit 0, 0 failing, 8s)
+=== W26 wss connects without our TLS context: CAUGHT (exit 1, 1 failing, 5s)
+    FAILED tests/contract/stream/test_ws_transport.py::test_wss_with_the_project_ca_connects_and_carries_frames

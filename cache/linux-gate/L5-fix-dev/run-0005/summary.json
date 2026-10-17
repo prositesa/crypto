@@ -1,0 +1,39 @@
+{
+ "label": "L5-fix-dev",
+ "head": "f3d76a2109983317de69818dc778b354ef5ddebb",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-15T13:13:09.411178+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80720,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}",
+   "files": 657,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 6.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 284
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

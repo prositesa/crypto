@@ -1,0 +1,121 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_venue_inputs.py
+........................................................................ [ 84%]
+..........FFF                                                            [100%]
+=================================== FAILURES ===================================
+_ test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[COIN_M-BTCUSD_PERP-BINANCE] _
+
+segment = <ContractVenue.COIN_M: 'COIN_M'>, symbol = 'BTCUSD_PERP'
+venue_id = <VenueId.BINANCE: 'BINANCE'>
+
+    @pytest.mark.parametrize(
+        ("segment", "symbol", "venue_id"),
+        [
+            (USD_M, "BTCUSDT", VenueId.BINANCE),
+            (COIN_M, "BTCUSD_PERP", VenueId.BINANCE),
+            (BYBIT, "BTCUSDT", VenueId.BYBIT),
+            (OKX, "BTC-USDT-SWAP", VenueId.OKX),
+        ],
+    )
+    def test_an_approval_names_the_account_and_the_instrument_of_its_own_segment(
+        segment: ContractVenue, symbol: str, venue_id: VenueId
+    ) -> None:
+        """Finding MUT-MV-03 (mutants G01 and G02): Phase 5 sends an approved entry to the account
+        ``venue_id`` names, on the instrument ``key`` names; a Bybit or OKX approval is never
+        Binance's."""
+        approval = make_approval(venue=segment, symbol=symbol)
+        assert approval.venue_id is venue_id
+>       assert approval.key == InstrumentKey(segment, symbol)
+E       AssertionError: assert InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSD_PERP') == InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP')
+E         
+E         Matching attributes:
+E         ['symbol']
+E         Differing attributes:
+E         ['segment']
+E         
+E         Drill down into differing attribute segment:
+E           segment: <ContractVenue.USD_M: 'USD_M'> != <ContractVenue.COIN_M: 'COIN_M'>
+E           - COIN_M
+E           + USD_M
+
+tests/unit/risk/test_venue_inputs.py:650: AssertionError
+_ test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[BYBIT_LINEAR-BTCUSDT-BYBIT] _
+
+segment = <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol = 'BTCUSDT'
+venue_id = <VenueId.BYBIT: 'BYBIT'>
+
+    @pytest.mark.parametrize(
+        ("segment", "symbol", "venue_id"),
+        [
+            (USD_M, "BTCUSDT", VenueId.BINANCE),
+            (COIN_M, "BTCUSD_PERP", VenueId.BINANCE),
+            (BYBIT, "BTCUSDT", VenueId.BYBIT),
+            (OKX, "BTC-USDT-SWAP", VenueId.OKX),
+        ],
+    )
+    def test_an_approval_names_the_account_and_the_instrument_of_its_own_segment(
+        segment: ContractVenue, symbol: str, venue_id: VenueId
+    ) -> None:
+        """Finding MUT-MV-03 (mutants G01 and G02): Phase 5 sends an approved entry to the account
+        ``venue_id`` names, on the instrument ``key`` names; a Bybit or OKX approval is never
+        Binance's."""
+        approval = make_approval(venue=segment, symbol=symbol)
+        assert approval.venue_id is venue_id
+>       assert approval.key == InstrumentKey(segment, symbol)
+E       AssertionError: assert InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') == InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT')
+E         
+E         Matching attributes:
+E         ['symbol']
+E         Differing attributes:
+E         ['segment']
+E         
+E         Drill down into differing attribute segment:
+E           segment: <ContractVenue.USD_M: 'USD_M'> != <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>
+E           - BYBIT_LINEAR
+E           + USD_M
+
+tests/unit/risk/test_venue_inputs.py:650: AssertionError
+_ test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[OKX_SWAP-BTC-USDT-SWAP-OKX] _
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol = 'BTC-USDT-SWAP'
+venue_id = <VenueId.OKX: 'OKX'>
+
+    @pytest.mark.parametrize(
+        ("segment", "symbol", "venue_id"),
+        [
+            (USD_M, "BTCUSDT", VenueId.BINANCE),
+            (COIN_M, "BTCUSD_PERP", VenueId.BINANCE),
+            (BYBIT, "BTCUSDT", VenueId.BYBIT),
+            (OKX, "BTC-USDT-SWAP", VenueId.OKX),
+        ],
+    )
+    def test_an_approval_names_the_account_and_the_instrument_of_its_own_segment(
+        segment: ContractVenue, symbol: str, venue_id: VenueId
+    ) -> None:
+        """Finding MUT-MV-03 (mutants G01 and G02): Phase 5 sends an approved entry to the account
+        ``venue_id`` names, on the instrument ``key`` names; a Bybit or OKX approval is never
+        Binance's."""
+        approval = make_approval(venue=segment, symbol=symbol)
+        assert approval.venue_id is venue_id
+>       assert approval.key == InstrumentKey(segment, symbol)
+E       AssertionError: assert InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTC-USDT-SWAP') == InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTC-USDT-SWAP')
+E         
+E         Matching attributes:
+E         ['symbol']
+E         Differing attributes:
+E         ['segment']
+E         
+E         Drill down into differing attribute segment:
+E           segment: <ContractVenue.USD_M: 'USD_M'> != <ContractVenue.OKX_SWAP: 'OKX_SWAP'>
+E           - OKX_SWAP
+E           + USD_M
+
+tests/unit/risk/test_venue_inputs.py:650: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[COIN_M-BTCUSD_PERP-BINANCE]
+FAILED tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[BYBIT_LINEAR-BTCUSDT-BYBIT]
+FAILED tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[OKX_SWAP-BTC-USDT-SWAP-OKX]
+3 failed, 82 passed in 0.63s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:44:14.415450+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79236, "steps": {"snapshot": {"exit": 0, "seconds": 6.6, "tail": "{\"files\": 707, \"directories\": 96, \"skipped\": 0}", "files": 707, "directories": 96, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 82}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[COIN_M-BTCUSD_PERP-BINANCE]", "kind": "failed", "fingerprint": "c680dd6783a1dc47179c4cc2c902de83f19e1ff06a29a5e75b97392cf1c44751", "lines": ["E       AssertionError: assert InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSD_PERP') == InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP')", "E", "E         Matching attributes:", "E         ['symbol']", "E         Differing attributes:", "E         ['segment']", "E", "E         Drill down into differing attribute segment:", "E           segment: <ContractVenue.USD_M: 'USD_M'> != <ContractVenue.COIN_M: 'COIN_M'>", "E           - COIN_M", "E           + USD_M"]}, {"id": "tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[BYBIT_LINEAR-BTCUSDT-BYBIT]", "kind": "failed", "fingerprint": "94e5a76529de776a59f63017b710163a2ec1ce72de1e04571d7a3e3db9193318", "lines": ["E       AssertionError: assert InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') == InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT')", "E", "E         Matching attributes:", "E         ['symbol']", "E         Differing attributes:", "E         ['segment']", "E", "E         Drill down into differing attribute segment:", "E           segment: <ContractVenue.USD_M: 'USD_M'> != <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>", "E           - BYBIT_LINEAR", "E           + USD_M"]}, {"id": "tests/unit/risk/test_venue_inputs.py::test_an_approval_names_the_account_and_the_instrument_of_its_own_segment[OKX_SWAP-BTC-USDT-SWAP-OKX]", "kind": "failed", "fingerprint": "c0e884dfe882d8e3ff9f104630a290b4472be1670bbaf53ec055ecf82e003120", "lines": ["E       AssertionError: assert InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTC-USDT-SWAP') == InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTC-USDT-SWAP')", "E", "E         Matching attributes:", "E         ['symbol']", "E         Differing attributes:", "E         ['segment']", "E", "E         Drill down into differing attribute segment:", "E           segment: <ContractVenue.USD_M: 'USD_M'> != <ContractVenue.OKX_SWAP: 'OKX_SWAP'>", "E           - OKX_SWAP", "E           + USD_M"]}], "skips": {}}}}}

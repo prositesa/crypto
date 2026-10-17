@@ -1,0 +1,63 @@
+{
+ "label": "P4-R1-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule10-data.max_age_ms.depth_snapshot]"
+ ],
+ "started_utc": "2026-10-15T19:45:05.982068+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78652,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.3,
+   "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}",
+   "files": 660,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 644
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule10-data.max_age_ms.depth_snapshot]",
+      "kind": "failed",
+      "fingerprint": "84264b9e8ad6ca3b3b641cc84d942d4292ad3982617cf0619826afe82504e4cd",
+      "lines": [
+       "E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'data.max_age_ms.depth_snapshot')]",
+       "E",
+       "E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'data.max_age_ms.depth_snapshot')",
+       "E",
+       "E         Full diff:",
+       "E         + []",
+       "E         - [",
+       "E         -     (",
+       "E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,",
+       "E         -         'data.max_age_ms.depth_snapshot',",
+       "E         -     ),",
+       "E         - ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

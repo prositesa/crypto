@@ -1,0 +1,61 @@
+......F................................................................. [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 87%]
+........................................................................ [ 93%]
+.....................................F.................................. [ 98%]
+........................                                                 [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert ['src/trader/...s websockets'] == []
+      
+      Left contains one more item: 'src/trader/marketdata/zz_plant.py:9 [SCOPE-NET] imports websockets'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\architecture\test_tripwires.py:121: AssertionError: assert ['src/trader/...s websockets'] == []
+E   AssertionError: zz_plant imports importlib
+    assert 'importlib' in frozenset({'array', 'asyncio', 'bisect', 'collections', 'dataclasses', 'decimal', ...})
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\marketdata\test_static_rules.py:141: AssertionError: zz_plant imports importlib
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[zz_plant]
+2 failed, 1390 passed in 69.19s (0:01:09)
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 234 files, 1338 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

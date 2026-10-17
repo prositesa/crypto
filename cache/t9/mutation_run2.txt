@@ -1,0 +1,70 @@
+KILLED   | conn silence > to >= | tests/unit/domain/test_market_quality_rules.py::test_a_link_is_dead_only_when_its_canary_has_been_silent_longer_than_the_limit[3000000000-FRESH]
+KILLED   | mark age > to >= | tests/unit/domain/test_market_quality_rules.py::test_a_stream_mark_is_stale_only_beyond_four_seconds[4000000000-FRESH]
+KILLED   | mark default 4000 to 7000 | tests/unit/domain/test_market_quality.py::test_the_policy_carries_the_documented_numbers
+KILLED   | QUIET without a proof | tests/unit/domain/test_market_quality_rules.py::test_without_a_proof_silence_beyond_the_limit_is_stale_never_quiet[2000000001-STALE]
+KILLED   | proof age ignored | tests/unit/domain/test_market_quality_rules.py::test_a_proof_keeps_a_silent_symbol_quiet_for_180_seconds_only[180000000001-STALE]
+KILLED   | proof before the silence accepted | tests/unit/domain/test_market_quality_rules.py::test_a_proof_taken_before_the_silence_began_proves_nothing_about_it
+KILLED   | grace ignored | tests/unit/domain/test_market_quality_rules.py::test_a_proof_is_read_only_after_the_grace_of_its_stream[1999000000-False-STALE]
+KILLED   | grace boundary >= to > | tests/unit/domain/test_market_quality_rules.py::test_a_proof_is_read_only_after_the_grace_of_its_stream[2000000000-False-QUIET]
+KILLED   | throttled floor replaced by realtime floor | tests/unit/domain/test_market_quality.py::test_the_silence_limit_follows_the_rate_between_the_floor_and_the_cap[100.0-True-12000]
+KILLED   | throttled grace replaced by realtime grace | tests/unit/domain/test_market_quality_rules.py::test_a_proof_is_read_only_after_the_grace_of_its_stream[3000000000-True-STALE]
+KILLED   | session turns STALE into QUIET | tests/unit/domain/test_market_quality_rules.py::test_a_closed_session_only_annotates_a_quiet_symbol
+KILLED   | UNKNOWN mapped to PASS | tests/unit/domain/test_market_quality.py::test_every_state_maps_to_its_status[UNKNOWN-UNKNOWN]
+KILLED   | EXCLUDED scored | tests/unit/domain/test_market_quality_rules.py::test_an_excluded_symbol_is_shown_never_scored_and_raises_no_code
+SKIPPED (snippet found 0 times): hysteresis clear hold removed
+SKIPPED (snippet found 0 times): hysteresis clear hold >= to >
+KILLED   | hysteresis long clear factor removed | tests/unit/domain/test_market_quality_aggregation.py::test_desync_and_crossed_clear_after_twice_the_hold[DESYNC]
+KILLED   | hold of a statistical failure ignored | tests/unit/domain/test_market_quality_aggregation.py::test_a_held_failure_shows_lagging_until_it_has_lasted_its_hold
+KILLED   | deviation against the index | tests/unit/domain/test_market_quality_rules.py::test_the_captured_prices_are_sane
+KILLED   | absolute latency without uncertainty | tests/unit/domain/test_market_quality_rules.py::test_a_healthy_lag_is_fresh_whatever_the_clock_uncertainty
+KILLED   | breadth counts QUIET in the denominator | tests/unit/domain/test_market_quality_rules.py::test_md_52_quiet_symbols_are_outside_the_numerator_and_the_denominator
+KILLED   | tick check applied to the mark | tests/unit/domain/test_market_quality_rules.py::test_the_captured_prices_are_sane
+KILLED   | latency max > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_05_the_absolute_limits_apply_to_the_p95_lag_plus_the_clock_uncertainty[2853.0-LAGGING]
+KILLED   | latency warn > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_05_the_absolute_limits_apply_to_the_p95_lag_plus_the_clock_uncertainty[1353.0-FRESH]
+KILLED   | excess fail > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_06_the_excess_of_the_median_over_its_baseline_does_not_need_the_clock[2500.0-LAGGING]
+KILLED   | excess warn > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_06_the_excess_of_the_median_over_its_baseline_does_not_need_the_clock[800.0-FRESH]
+KILLED   | rest rtt fail > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_07_the_median_round_trip_has_a_warn_limit_and_a_fail_limit[4000.0-LAGGING]
+KILLED   | rest rtt warn > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_07_the_median_round_trip_has_a_warn_limit_and_a_fail_limit[1000.0-FRESH]
+KILLED   | loop lag fail > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_08_the_p99_scheduling_delay_has_a_warn_limit_and_a_fail_limit[2000.0-LAGGING]
+KILLED   | loop lag warn > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_08_the_p99_scheduling_delay_has_a_warn_limit_and_a_fail_limit[500.0-FRESH]
+KILLED   | deviation fail > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_24_the_mid_may_differ_from_the_mark_by_50_bps_and_must_not_by_100[bid3-ask3-LAGGING-10000]
+KILLED   | deviation warn > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_24_the_mid_may_differ_from_the_mark_by_50_bps_and_must_not_by_100[bid1-ask1-FRESH-5000]
+KILLED   | silence limit <= to < | tests/unit/domain/test_market_quality_rules.py::test_without_a_proof_silence_beyond_the_limit_is_stale_never_quiet[2000000000-FRESH]
+KILLED   | book verify age > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_35_a_book_not_verified_for_180_seconds_is_unknown[180000000000-FRESH]
+KILLED   | book resyncs > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_34_more_than_six_resyncs_an_hour_keep_the_book_out[6-FRESH]
+KILLED   | backfill deadline > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_41_a_hole_unresolved_after_thirty_seconds_makes_the_series_a_gap[30000000000-LAGGING-MD-41.BACKFILL_PENDING]
+KILLED   | storm >= to > | tests/unit/domain/test_market_quality_rules.py::test_md_03_three_reconnects_in_ten_minutes_degrade_and_five_are_a_storm[5-STALE]
+KILLED   | burst >= to > | tests/unit/domain/test_market_quality_rules.py::test_md_03_three_reconnects_in_ten_minutes_degrade_and_five_are_a_storm[3-LAGGING]
+KILLED   | reconnect window >= to > | tests/unit/domain/test_market_quality_rules.py::test_md_03_a_reconnect_counts_for_exactly_the_window
+KILLED   | breadth fault >= to > | tests/unit/domain/test_market_quality_rules.py::test_md_52_a_fifth_of_the_symbols_degrade_the_feed_and_half_declare_a_fault[5-STALE]
+KILLED   | breadth warn >= to > | tests/unit/domain/test_market_quality_rules.py::test_md_52_a_fifth_of_the_symbols_degrade_the_feed_and_half_declare_a_fault[2-LAGGING]
+KILLED   | listing age > to >= | tests/unit/domain/test_market_quality_rules.py::test_a_listing_older_than_three_refreshes_cannot_admit[900000000000-SCORED]
+KILLED   | overage > to >= | tests/unit/domain/test_market_quality.py::test_a_message_is_overage_only_above_the_limit
+KILLED   | subscription deadline > to >= | tests/unit/domain/test_market_quality_rules.py::test_an_acknowledgement_is_never_proof_and_a_silent_subscription_is_named_after_the_deadline[10000000000-MD-02.AWAITING_FIRST_FRAME]
+KILLED   | clock step > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_04_the_wall_clock_may_differ_from_the_monotonic_one_by_the_allowance_only
+KILLED   | band high > to >= | tests/unit/domain/test_market_quality_rules.py::test_md_22_a_book_price_outside_the_percent_band_is_invalid_after_a_hold
+KILLED   | band low < to <= | tests/unit/domain/test_market_quality_rules.py::test_md_22_a_book_price_outside_the_percent_band_is_invalid_after_a_hold
+KILLED   | window prune < to <= | tests/unit/domain/test_market_quality.py::test_a_sample_exactly_one_window_old_is_kept_and_an_older_one_is_not
+KILLED   | rest rtt age >= to > | tests/unit/domain/test_market_quality.py::test_a_sample_older_than_the_limit_does_not_count
+KILLED   | ordering strict >= to > | tests/unit/domain/test_market_quality.py::test_a_strict_ordering_between_thresholds_is_enforced[lag_warn_ms-max_lag_ms]
+KILLED   | ordering non-strict > to >= | tests/unit/domain/test_market_quality.py::test_the_realtime_floor_may_equal_but_not_exceed_the_throttled_floor
+KILLED   | latency class codes ignored | tests/unit/domain/test_market_quality.py::test_each_failing_input_raises_the_code_of_its_class[LATENCY-STALE-NTC.ABNORMAL_LATENCY]
+KILLED   | floor ignores latency fail | tests/unit/domain/test_market_quality_aggregation.py::test_the_symbol_floor_follows_latency_and_unknown_only
+KILLED   | gate opens on unknown feed | tests/unit/domain/test_market_quality_aggregation.py::test_the_gate_is_open_only_for_a_good_symbol_in_a_feed_that_is_ok_or_degraded[FRESH-UNKNOWN]
+KILLED   | missing input counted fresh | tests/unit/domain/test_market_quality_aggregation.py::test_a_global_input_that_was_not_supplied_is_unknown[LATENCY]
+KILLED   | silence cap removed | tests/unit/domain/test_market_quality.py::test_the_silence_limit_follows_the_rate_between_the_floor_and_the_cap[0.0666-False-180000]
+KILLED   | percentile rank off by one | tests/unit/domain/test_market_quality.py::test_the_nearest_rank_percentile_is_exact_at_every_boundary[100-50-50.0]
+KILLED   | baseline never recorded | tests/unit/domain/test_market_quality.py::test_a_rise_in_lag_shows_as_the_excess_of_the_median_over_its_baseline
+KILLED   | proof GAP check skipped | tests/unit/domain/test_market_quality_rules.py::test_a_rest_row_ahead_of_the_local_state_is_a_gap_only_after_the_grace[2000000000-False-GAP]
+KILLED   | desync check skipped | tests/unit/domain/test_market_quality_rules.py::test_the_same_id_with_a_different_top_is_desync_and_an_older_rest_row_is_fine
+KILLED   | heartbeat check skipped | tests/unit/domain/test_market_quality_rules.py::test_a_dead_link_an_unproven_link_and_a_missing_heartbeat_decide_first
+KILLED   | connection dependency skipped for top | tests/unit/domain/test_market_quality_rules.py::test_a_dead_link_an_unproven_link_and_a_missing_heartbeat_decide_first
+KILLED   | empty side check skipped | tests/unit/domain/test_market_quality_rules.py::test_md_20_a_price_and_a_quantity_must_be_above_zero[fields4-CROSSED-MD-23.EMPTY_SIDE]
+KILLED   | crossed check skipped | tests/unit/domain/test_market_quality_rules.py::test_md_23_a_bid_at_or_above_the_ask_is_crossed_at_once[fields0]
+KILLED   | percent band skipped | tests/unit/domain/test_market_quality_rules.py::test_md_22_a_book_price_outside_the_percent_band_is_invalid_after_a_hold
+KILLED   | hold of band removed | tests/unit/domain/test_market_quality_rules.py::test_md_22_a_book_price_outside_the_percent_band_is_invalid_after_a_hold
+KILLED   | hold of latency removed | tests/unit/domain/test_market_quality_rules.py::test_md_05_the_absolute_limits_apply_to_the_p95_lag_plus_the_clock_uncertainty[2853.001-STALE]
+KILLED   | bar due without allowance | tests/unit/domain/test_market_quality_rules.py::test_md_13_a_closed_bar_is_due_eight_seconds_after_its_close[1791620106999-FRESH]
+KILLED   | resync pending ignored | tests/unit/domain/test_market_quality_rules.py::test_md_04_nothing_pending_is_fresh_and_a_pending_resync_is_unknown
+KILLED   | rest fallback mark not degraded | tests/unit/domain/test_market_quality_rules.py::test_a_rest_fallback_mark_is_a_degraded_source_until_its_own_limit[0-LAGGING]
+survivors: []

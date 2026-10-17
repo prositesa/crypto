@@ -1,0 +1,889 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/store/test_writer_lock.py tests/unit/store/test_faults_inprocess.py tests/unit/store/test_fail_closed_paths.py tests/unit/store/test_single_writer.py -q -p no:cacheprovider
+..............F..FF......FFFFFFFFF.............FFF......FFF............. [ 77%]
+...........FFFFFFFFFF                                                    [100%]
+=================================== FAILURES ===================================
+_______________ test_verify_still_held_tells_held_from_not_held ________________
+
+db_path = PosixPath('/scratch/basetemp/test_verify_still_held_tells_h0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x724f100ea7b0>
+
+    def test_verify_still_held_tells_held_from_not_held(db_path: Path, clock: ManualClock) -> None:
+        lock = WriterLock(db_path, clock)
+        assert lock.verify_still_held() is False  # not acquired
+        lock.acquire()
+        try:
+>           assert lock.verify_still_held() is True
+E           assert False is True
+E            +  where False = verify_still_held()
+E            +    where verify_still_held = <trader.store.writer_lock.WriterLock object at 0x724f101803c0>.verify_still_held
+
+tests/unit/store/test_writer_lock.py:197: AssertionError
+________ test_closing_another_descriptor_of_the_sidecar_keeps_the_lock _________
+
+clock = <trader_domain.clock.ManualClock object at 0x724f100c93d0>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_closing_another_descripto0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+data_dir = PosixPath('/scratch/basetemp/test_closing_another_descripto0/data')
+children = []
+
+    def test_closing_another_descriptor_of_the_sidecar_keeps_the_lock(
+        clock: ManualClock, core_settings: DatabaseSettings, data_dir: Path, children: list[Child]
+    ) -> None:
+        """The probe of ``verify_still_held`` opens and closes the sidecar on every start check. With a
+        POSIX record lock that close would drop the lock of the whole process; another process must
+        still be refused afterwards."""
+        with Store(clock) as store:
+>           writer = store.open_writer(core_settings)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_writer_lock.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f102fc980>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+_____________ test_the_lock_is_released_when_the_holder_is_killed ______________
+
+clock = <trader_domain.clock.ManualClock object at 0x724f10180c00>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_the_lock_is_released_when0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+data_dir = PosixPath('/scratch/basetemp/test_the_lock_is_released_when0/data')
+children = [<tests.unit.store.support.Child object at 0x724f102fd7f0>]
+
+    def test_the_lock_is_released_when_the_holder_is_killed(
+        clock: ManualClock, core_settings: DatabaseSettings, data_dir: Path, children: list[Child]
+    ) -> None:
+        """SIGKILL: no cleanup runs in the holder, the kernel frees the lock as part of its death."""
+        child = start_child("hold", data_dir)
+        children.append(child)
+>       real_pid = child.read_ready()
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_writer_lock.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/store/support.py:311: in read_ready
+    fields = self.read_line().split()
+             ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.store.support.Child object at 0x724f102fd7f0>
+
+    def read_line(self) -> str:
+        """Wait for a line of the child; fail with its stderr when it ends or stays silent."""
+        try:
+            line = self._stdout.next_line(timeout_s())
+        except TimeoutError:
+            message = (
+                f"child printed nothing within {timeout_s()} s; "
+                f"stderr so far: {self._stderr.text_so_far(0.0)}"
+            )
+            raise TimeoutError(message) from None
+        text = "" if line is None else line.strip()
+        if text:
+            return text
+        try:
+            code: int | None = self.process.wait(timeout=timeout_s())
+        except subprocess.TimeoutExpired:
+            code = None
+        message = (
+            f"child ended its output before answering (exit code {code}): "
+            f"{self._stderr.text_so_far(timeout_s())}"
+        )
+>       raise AssertionError(message)
+E       AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):
+E         File "/work/tests/unit/store/child_writer.py", line 125, in <module>
+E           sys.exit(main(sys.argv))
+E                    ~~~~^^^^^^^^^^
+E         File "/work/tests/unit/store/child_writer.py", line 111, in main
+E           _hold(data_dir, leave_transaction_open=False)
+E           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         File "/work/tests/unit/store/child_writer.py", line 61, in _hold
+E           writer = store.open_writer(settings, wait_for_dead_holder=True)
+E         File "/work/src/trader/store/store.py", line 181, in open_writer
+E           self._enforce_grade()
+E           ~~~~~~~~~~~~~~~~~~~^^
+E         File "/work/src/trader/store/store.py", line 306, in _enforce_grade
+E           raise SqliteGradeBlockerError(
+E               "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+E           )
+E       trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+tests/unit/store/support.py:307: AssertionError
+_ test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EIO] _
+
+db_path = PosixPath('/scratch/basetemp/test_a_probe_error_that_is_not0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x724f101292b0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f1010bf00>
+code = 5
+
+    @pytest.mark.parametrize("code", NOT_CONTENTION, ids=[errno.errorcode[c] for c in NOT_CONTENTION])
+    def test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held(
+        db_path: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, code: int
+    ) -> None:
+        """Fail closed: when the probe cannot tell, the lock is not reported as held."""
+        lock = WriterLock(db_path, clock)
+        lock.acquire()
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(FLOCK, flock_fails_with(code))
+                assert lock.verify_still_held() is False
+>           assert lock.verify_still_held() is True  # the lock itself was never touched
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert False is True
+E            +  where False = verify_still_held()
+E            +    where verify_still_held = <trader.store.writer_lock.WriterLock object at 0x724f1033b2d0>.verify_still_held
+
+tests/unit/store/test_writer_lock.py:417: AssertionError
+_ test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EINVAL] _
+
+db_path = PosixPath('/scratch/basetemp/test_a_probe_error_that_is_not1/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x724f1012a3c0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f1017b350>
+code = 22
+
+    @pytest.mark.parametrize("code", NOT_CONTENTION, ids=[errno.errorcode[c] for c in NOT_CONTENTION])
+    def test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held(
+        db_path: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, code: int
+    ) -> None:
+        """Fail closed: when the probe cannot tell, the lock is not reported as held."""
+        lock = WriterLock(db_path, clock)
+        lock.acquire()
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(FLOCK, flock_fails_with(code))
+                assert lock.verify_still_held() is False
+>           assert lock.verify_still_held() is True  # the lock itself was never touched
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert False is True
+E            +  where False = verify_still_held()
+E            +    where verify_still_held = <trader.store.writer_lock.WriterLock object at 0x724f102841d0>.verify_still_held
+
+tests/unit/store/test_writer_lock.py:417: AssertionError
+_ test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EBADF] _
+
+db_path = PosixPath('/scratch/basetemp/test_a_probe_error_that_is_not2/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x724f1012d1f0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f1036aa80>
+code = 9
+
+    @pytest.mark.parametrize("code", NOT_CONTENTION, ids=[errno.errorcode[c] for c in NOT_CONTENTION])
+    def test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held(
+        db_path: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, code: int
+    ) -> None:
+        """Fail closed: when the probe cannot tell, the lock is not reported as held."""
+        lock = WriterLock(db_path, clock)
+        lock.acquire()
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(FLOCK, flock_fails_with(code))
+                assert lock.verify_still_held() is False
+>           assert lock.verify_still_held() is True  # the lock itself was never touched
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert False is True
+E            +  where False = verify_still_held()
+E            +    where verify_still_held = <trader.store.writer_lock.WriterLock object at 0x724f102b7a50>.verify_still_held
+
+tests/unit/store/test_writer_lock.py:417: AssertionError
+_ test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[ENOENT] _
+
+db_path = PosixPath('/scratch/basetemp/test_a_probe_error_that_is_not3/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x724f10162870>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f100eb4d0>
+code = 2
+
+    @pytest.mark.parametrize("code", NOT_CONTENTION, ids=[errno.errorcode[c] for c in NOT_CONTENTION])
+    def test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held(
+        db_path: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, code: int
+    ) -> None:
+        """Fail closed: when the probe cannot tell, the lock is not reported as held."""
+        lock = WriterLock(db_path, clock)
+        lock.acquire()
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(FLOCK, flock_fails_with(code))
+                assert lock.verify_still_held() is False
+>           assert lock.verify_still_held() is True  # the lock itself was never touched
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert False is True
+E            +  where False = verify_still_held()
+E            +    where verify_still_held = <trader.store.writer_lock.WriterLock object at 0x724f10622ad0>.verify_still_held
+
+tests/unit/store/test_writer_lock.py:417: AssertionError
+_ test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[ENOMEM] _
+
+db_path = PosixPath('/scratch/basetemp/test_a_probe_error_that_is_not4/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x724f100dc950>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f100c9550>
+code = 12
+
+    @pytest.mark.parametrize("code", NOT_CONTENTION, ids=[errno.errorcode[c] for c in NOT_CONTENTION])
+    def test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held(
+        db_path: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, code: int
+    ) -> None:
+        """Fail closed: when the probe cannot tell, the lock is not reported as held."""
+        lock = WriterLock(db_path, clock)
+        lock.acquire()
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(FLOCK, flock_fails_with(code))
+                assert lock.verify_still_held() is False
+>           assert lock.verify_still_held() is True  # the lock itself was never touched
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert False is True
+E            +  where False = verify_still_held()
+E            +    where verify_still_held = <trader.store.writer_lock.WriterLock object at 0x724f10124dd0>.verify_still_held
+
+tests/unit/store/test_writer_lock.py:417: AssertionError
+_ test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[ENOLCK] _
+
+db_path = PosixPath('/scratch/basetemp/test_a_probe_error_that_is_not5/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x724f100def30>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f10182d00>
+code = 37
+
+    @pytest.mark.parametrize("code", NOT_CONTENTION, ids=[errno.errorcode[c] for c in NOT_CONTENTION])
+    def test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held(
+        db_path: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, code: int
+    ) -> None:
+        """Fail closed: when the probe cannot tell, the lock is not reported as held."""
+        lock = WriterLock(db_path, clock)
+        lock.acquire()
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(FLOCK, flock_fails_with(code))
+                assert lock.verify_still_held() is False
+>           assert lock.verify_still_held() is True  # the lock itself was never touched
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert False is True
+E            +  where False = verify_still_held()
+E            +    where verify_still_held = <trader.store.writer_lock.WriterLock object at 0x724f1033a050>.verify_still_held
+
+tests/unit/store/test_writer_lock.py:417: AssertionError
+_ test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EACCES] _
+
+db_path = PosixPath('/scratch/basetemp/test_a_probe_error_that_is_not6/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x724f100dd4f0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f100d0ff0>
+code = 13
+
+    @pytest.mark.parametrize("code", NOT_CONTENTION, ids=[errno.errorcode[c] for c in NOT_CONTENTION])
+    def test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held(
+        db_path: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, code: int
+    ) -> None:
+        """Fail closed: when the probe cannot tell, the lock is not reported as held."""
+        lock = WriterLock(db_path, clock)
+        lock.acquire()
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(FLOCK, flock_fails_with(code))
+                assert lock.verify_still_held() is False
+>           assert lock.verify_still_held() is True  # the lock itself was never touched
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert False is True
+E            +  where False = verify_still_held()
+E            +    where verify_still_held = <trader.store.writer_lock.WriterLock object at 0x724f0ffc4950>.verify_still_held
+
+tests/unit/store/test_writer_lock.py:417: AssertionError
+_ test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EDEADLOCK] _
+
+db_path = PosixPath('/scratch/basetemp/test_a_probe_error_that_is_not7/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x724f100ddaf0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f100ef410>
+code = 35
+
+    @pytest.mark.parametrize("code", NOT_CONTENTION, ids=[errno.errorcode[c] for c in NOT_CONTENTION])
+    def test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held(
+        db_path: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, code: int
+    ) -> None:
+        """Fail closed: when the probe cannot tell, the lock is not reported as held."""
+        lock = WriterLock(db_path, clock)
+        lock.acquire()
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(FLOCK, flock_fails_with(code))
+                assert lock.verify_still_held() is False
+>           assert lock.verify_still_held() is True  # the lock itself was never touched
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert False is True
+E            +  where False = verify_still_held()
+E            +    where verify_still_held = <trader.store.writer_lock.WriterLock object at 0x724f0ffc4250>.verify_still_held
+
+tests/unit/store/test_writer_lock.py:417: AssertionError
+______________ test_every_contention_error_counts_as_held[EAGAIN] ______________
+
+db_path = PosixPath('/scratch/basetemp/test_every_contention_error_co0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x724f100de150>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f102b4150>
+code = 11
+
+    @pytest.mark.parametrize("code", CONTENTION, ids=[errno.errorcode[c] for c in CONTENTION])
+    def test_every_contention_error_counts_as_held(
+        db_path: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, code: int
+    ) -> None:
+        lock = WriterLock(db_path, clock)
+        lock.acquire()
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(FLOCK, flock_fails_with(code))
+>               assert lock.verify_still_held() is True
+E               assert False is True
+E                +  where False = verify_still_held()
+E                +    where verify_still_held = <trader.store.writer_lock.WriterLock object at 0x724f102b6350>.verify_still_held
+
+tests/unit/store/test_writer_lock.py:431: AssertionError
+___ test_a_connection_closed_behind_the_stores_back_is_reported_not_ignored ____
+
+clock = <trader_domain.clock.ManualClock object at 0x724f10230f50>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_a_connection_closed_behin0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+
+    def test_a_connection_closed_behind_the_stores_back_is_reported_not_ignored(
+        clock: ManualClock, core_settings: DatabaseSettings
+    ) -> None:
+        with Store(clock) as store:
+>           writer = store.open_writer(core_settings)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_faults_inprocess.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f1015efd0>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+________ test_store_close_closes_everything_and_raises_the_first_error _________
+
+clock = <trader_domain.clock.ManualClock object at 0x724f100df650>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_store_close_closes_everyt0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f1012ab30>
+
+    def test_store_close_closes_everything_and_raises_the_first_error(
+        clock: ManualClock, core_settings: DatabaseSettings, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        store = Store(clock)
+>       writer = store.open_writer(core_settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_faults_inprocess.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f10315eb0>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+_________________ test_latest_grade_is_recorded_by_every_open __________________
+
+clock = <trader_domain.clock.ManualClock object at 0x724f100dfd10>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_latest_grade_is_recorded_0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+
+    def test_latest_grade_is_recorded_by_every_open(
+        clock: ManualClock, core_settings: DatabaseSettings
+    ) -> None:
+        with Store(clock) as store:
+            none_yet = store.latest_grade
+>           store.open_writer(core_settings)
+
+tests/unit/store/test_faults_inprocess.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f1028f020>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+_ test_a_lock_that_was_really_lost_is_reported_and_the_probe_does_not_keep_it __
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_lock_that_was_really_lo0')
+clock = <trader_domain.clock.ManualClock object at 0x724f101d2090>
+
+    def test_a_lock_that_was_really_lost_is_reported_and_the_probe_does_not_keep_it(
+        tmp_path: Path, clock: ManualClock
+    ) -> None:
+        """``verify_still_held`` is False when the OS lock is gone, and its probe lock is dropped."""
+        database = tmp_path / "core.db"
+        lock = WriterLock(database, clock)
+        lock.acquire()
+        held_fd = lock._fd
+        assert held_fd is not None
+>       assert lock.verify_still_held() is True
+E       assert False is True
+E        +  where False = verify_still_held()
+E        +    where verify_still_held = <trader.store.writer_lock.WriterLock object at 0x724f100842d0>.verify_still_held
+
+tests/unit/store/test_fail_closed_paths.py:42: AssertionError
+_ test_a_reader_that_cannot_prove_the_checkpoint_refusal_is_not_kept_on_an_affected_release _
+
+clock = <trader_domain.clock.ManualClock object at 0x724f101d1250>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_a_reader_that_cannot_prov0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f101f8360>
+
+    def test_a_reader_that_cannot_prove_the_checkpoint_refusal_is_not_kept_on_an_affected_release(
+        clock: ManualClock, core_settings: DatabaseSettings, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The BLOCKER row for a violated SW-2 at ``open_reader``: refused, closed, not registered."""
+        monkeypatch.setattr(store_module, "measured_sqlite_version", lambda: AFFECTED_RELEASE)
+        with Store(clock) as store:
+>           store.open_writer(core_settings)
+
+tests/unit/store/test_fail_closed_paths.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f1028e250>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.50.4 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+______ test_a_writer_that_was_switched_to_query_only_is_reported_violated ______
+
+clock = <trader_domain.clock.ManualClock object at 0x724f101d1af0>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_a_writer_that_was_switche0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+
+    def test_a_writer_that_was_switched_to_query_only_is_reported_violated(
+        clock: ManualClock, core_settings: DatabaseSettings
+    ) -> None:
+        """Pragma drift on the writer (it would silently stop writing) is seen by the start check."""
+        with Store(clock) as store:
+>           writer = store.open_writer(core_settings)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_fail_closed_paths.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f10295550>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+______________ test_second_writer_is_refused_in_the_same_process _______________
+
+clock = <trader_domain.clock.ManualClock object at 0x724f100dfb90>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_second_writer_is_refused_0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+
+    def test_second_writer_is_refused_in_the_same_process(
+        clock: ManualClock, core_settings: DatabaseSettings
+    ) -> None:
+        with Store(clock) as first, Store(clock) as second:
+>           first.open_writer(core_settings)
+
+tests/unit/store/test_single_writer.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f10295450>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+_______________ test_second_writer_is_refused_in_another_process _______________
+
+clock = <trader_domain.clock.ManualClock object at 0x724f100dfbf0>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_second_writer_is_refused_1/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+data_dir = PosixPath('/scratch/basetemp/test_second_writer_is_refused_1/data')
+children = []
+
+    def test_second_writer_is_refused_in_another_process(
+        clock: ManualClock,
+        core_settings: DatabaseSettings,
+        data_dir: Path,
+        children: list[Child],
+    ) -> None:
+        """The refusal comes from the OS lock, not from shared Python state."""
+        with Store(clock) as store:
+>           store.open_writer(core_settings)
+
+tests/unit/store/test_single_writer.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f10291e50>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+__________ test_this_process_is_refused_while_another_process_writes ___________
+
+clock = <trader_domain.clock.ManualClock object at 0x724f10231f10>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_this_process_is_refused_w0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+data_dir = PosixPath('/scratch/basetemp/test_this_process_is_refused_w0/data')
+children = [<tests.unit.store.support.Child object at 0x724f10137ed0>]
+
+    def test_this_process_is_refused_while_another_process_writes(
+        clock: ManualClock,
+        core_settings: DatabaseSettings,
+        data_dir: Path,
+        children: list[Child],
+    ) -> None:
+        child = start_child("hold", data_dir)
+        children.append(child)
+>       real_pid = child.read_ready()
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_single_writer.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/store/support.py:311: in read_ready
+    fields = self.read_line().split()
+             ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.store.support.Child object at 0x724f10137ed0>
+
+    def read_line(self) -> str:
+        """Wait for a line of the child; fail with its stderr when it ends or stays silent."""
+        try:
+            line = self._stdout.next_line(timeout_s())
+        except TimeoutError:
+            message = (
+                f"child printed nothing within {timeout_s()} s; "
+                f"stderr so far: {self._stderr.text_so_far(0.0)}"
+            )
+            raise TimeoutError(message) from None
+        text = "" if line is None else line.strip()
+        if text:
+            return text
+        try:
+            code: int | None = self.process.wait(timeout=timeout_s())
+        except subprocess.TimeoutExpired:
+            code = None
+        message = (
+            f"child ended its output before answering (exit code {code}): "
+            f"{self._stderr.text_so_far(timeout_s())}"
+        )
+>       raise AssertionError(message)
+E       AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):
+E         File "/work/tests/unit/store/child_writer.py", line 125, in <module>
+E           sys.exit(main(sys.argv))
+E                    ~~~~^^^^^^^^^^
+E         File "/work/tests/unit/store/child_writer.py", line 111, in main
+E           _hold(data_dir, leave_transaction_open=False)
+E           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         File "/work/tests/unit/store/child_writer.py", line 61, in _hold
+E           writer = store.open_writer(settings, wait_for_dead_holder=True)
+E         File "/work/src/trader/store/store.py", line 181, in open_writer
+E           self._enforce_grade()
+E           ~~~~~~~~~~~~~~~~~~~^^
+E         File "/work/src/trader/store/store.py", line 306, in _enforce_grade
+E           raise SqliteGradeBlockerError(
+E               "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+E           )
+E       trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+tests/unit/store/support.py:307: AssertionError
+_____________ test_a_maintenance_tool_cannot_write_while_core_runs _____________
+
+clock = <trader_domain.clock.ManualClock object at 0x724f10232390>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_a_maintenance_tool_cannot0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+
+    def test_a_maintenance_tool_cannot_write_while_core_runs(
+        clock: ManualClock, core_settings: DatabaseSettings
+    ) -> None:
+        """SW-5: ``ctl restore`` and migrations by hand need the same lock as ``core``."""
+        with Store(clock) as core:
+>           core.open_writer(core_settings)
+
+tests/unit/store/test_single_writer.py:221: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f10213cb0>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+__________ test_writers_of_different_files_do_not_exclude_each_other ___________
+
+clock = <trader_domain.clock.ManualClock object at 0x724f10232ab0>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_writers_of_different_file0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+market_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_writers_of_different_file0/data/market.db'), synchronous=<SynchronousMode.NORMAL: 'NORMAL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+
+    def test_writers_of_different_files_do_not_exclude_each_other(
+        clock: ManualClock, core_settings: DatabaseSettings, market_settings: DatabaseSettings
+    ) -> None:
+        """SW-1 is one writer per file: ``core.db`` and ``market.db`` have one each."""
+        with Store(clock) as store:
+>           core = store.open_writer(core_settings)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_single_writer.py:235: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f10027690>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+___________ test_verify_handles_is_green_on_a_sound_store_and_graded ___________
+
+clock = <trader_domain.clock.ManualClock object at 0x724f10232f90>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_verify_handles_is_green_o0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+market_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_verify_handles_is_green_o0/data/market.db'), synchronous=<SynchronousMode.NORMAL: 'NORMAL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+
+    def test_verify_handles_is_green_on_a_sound_store_and_graded(
+        clock: ManualClock, core_settings: DatabaseSettings, market_settings: DatabaseSettings
+    ) -> None:
+        with Store(clock) as store:
+>           store.open_writer(core_settings)
+
+tests/unit/store/test_single_writer.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f101daea0>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+________________ test_verify_handles_reports_a_lost_writer_lock ________________
+
+clock = <trader_domain.clock.ManualClock object at 0x724f101d2e70>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_verify_handles_reports_a_0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f101f9390>
+
+    def test_verify_handles_reports_a_lost_writer_lock(
+        clock: ManualClock, core_settings: DatabaseSettings, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with Store(clock) as store:
+>           store.open_writer(core_settings)
+
+tests/unit/store/test_single_writer.py:265: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f100cb350>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+__________ test_verify_handles_reports_a_reader_that_could_checkpoint __________
+
+clock = <trader_domain.clock.ManualClock object at 0x724f101d1e50>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_verify_handles_reports_a_1/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f102ef7e0>
+
+    def test_verify_handles_reports_a_reader_that_could_checkpoint(
+        clock: ManualClock, core_settings: DatabaseSettings, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with Store(clock) as store:
+>           store.open_writer(core_settings)
+
+tests/unit/store/test_single_writer.py:279: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f100cb4d0>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+____ test_an_affected_release_with_a_violated_invariant_is_refused_at_open _____
+
+clock = <trader_domain.clock.ManualClock object at 0x724f101d3770>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_an_affected_release_with_0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+market_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_an_affected_release_with_0/data/market.db'), synchronous=<SynchronousMode.NORMAL: 'NORMAL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x724f1012bcb0>
+
+    def test_an_affected_release_with_a_violated_invariant_is_refused_at_open(
+        clock: ManualClock,
+        core_settings: DatabaseSettings,
+        market_settings: DatabaseSettings,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """The BLOCKER row of the AR-D-07 table, end to end: the offending handle is not kept."""
+        monkeypatch.setattr(store_module, "measured_sqlite_version", lambda: "3.50.4")
+        with Store(clock) as store:
+>           store.open_writer(core_settings)
+
+tests/unit/store/test_single_writer.py:297: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f105ce0a0>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.50.4 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+____ test_a_read_only_open_the_way_dash_does_it_cannot_write_or_checkpoint _____
+
+clock = <trader_domain.clock.ManualClock object at 0x724f101d15b0>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_a_read_only_open_the_way_0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+
+    def test_a_read_only_open_the_way_dash_does_it_cannot_write_or_checkpoint(
+        clock: ManualClock, core_settings: DatabaseSettings
+    ) -> None:
+        """dash imports no ``trader`` code (AR-R-01); it opens ``mode=ro`` itself.
+    
+        This is that open, with plain ``sqlite3`` and no Store code: every write fails and the files
+        do not change. The AR-VP-01 measurements are in test_ar_vp01.py.
+        """
+        with Store(clock) as store:
+>           writer = store.open_writer(core_settings)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_single_writer.py:319: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/store.py:181: in open_writer
+    self._enforce_grade()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x724f101c5ff0>
+
+    def _enforce_grade(self) -> None:
+        record = self.grade()
+        if record.grade is SqliteGrade.BLOCKER:
+>           raise SqliteGradeBlockerError(
+                "SQLite grade BLOCKER (AR-D-07): " + "; ".join(record.reasons), record
+            )
+E           trader.store.errors.SqliteGradeBlockerError: SQLITE_GRADE_BLOCKER: SQLite grade BLOCKER (AR-D-07): SQLite 3.46.1 is an affected release (WAL-reset bug); SW-1 VIOLATED: core.db: writer lock is no longer held; SW-5 VIOLATED: core.db: writer lock is no longer held
+
+src/trader/store/store.py:306: SqliteGradeBlockerError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_writer_lock.py::test_verify_still_held_tells_held_from_not_held
+FAILED tests/unit/store/test_writer_lock.py::test_closing_another_descriptor_of_the_sidecar_keeps_the_lock
+FAILED tests/unit/store/test_writer_lock.py::test_the_lock_is_released_when_the_holder_is_killed
+FAILED tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EIO]
+FAILED tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EINVAL]
+FAILED tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EBADF]
+FAILED tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[ENOENT]
+FAILED tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[ENOMEM]
+FAILED tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[ENOLCK]
+FAILED tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EACCES]
+FAILED tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EDEADLOCK]
+FAILED tests/unit/store/test_writer_lock.py::test_every_contention_error_counts_as_held[EAGAIN]
+FAILED tests/unit/store/test_faults_inprocess.py::test_a_connection_closed_behind_the_stores_back_is_reported_not_ignored
+FAILED tests/unit/store/test_faults_inprocess.py::test_store_close_closes_everything_and_raises_the_first_error
+FAILED tests/unit/store/test_faults_inprocess.py::test_latest_grade_is_recorded_by_every_open
+FAILED tests/unit/store/test_fail_closed_paths.py::test_a_lock_that_was_really_lost_is_reported_and_the_probe_does_not_keep_it
+FAILED tests/unit/store/test_fail_closed_paths.py::test_a_reader_that_cannot_prove_the_checkpoint_refusal_is_not_kept_on_an_affected_release
+FAILED tests/unit/store/test_fail_closed_paths.py::test_a_writer_that_was_switched_to_query_only_is_reported_violated
+FAILED tests/unit/store/test_single_writer.py::test_second_writer_is_refused_in_the_same_process
+FAILED tests/unit/store/test_single_writer.py::test_second_writer_is_refused_in_another_process
+FAILED tests/unit/store/test_single_writer.py::test_this_process_is_refused_while_another_process_writes
+FAILED tests/unit/store/test_single_writer.py::test_a_maintenance_tool_cannot_write_while_core_runs
+FAILED tests/unit/store/test_single_writer.py::test_writers_of_different_files_do_not_exclude_each_other
+FAILED tests/unit/store/test_single_writer.py::test_verify_handles_is_green_on_a_sound_store_and_graded
+FAILED tests/unit/store/test_single_writer.py::test_verify_handles_reports_a_lost_writer_lock
+FAILED tests/unit/store/test_single_writer.py::test_verify_handles_reports_a_reader_that_could_checkpoint
+FAILED tests/unit/store/test_single_writer.py::test_an_affected_release_with_a_violated_invariant_is_refused_at_open
+FAILED tests/unit/store/test_single_writer.py::test_a_read_only_open_the_way_dash_does_it_cannot_write_or_checkpoint
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T08:09:12.265683+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78992, "steps": {"snapshot": {"exit": 0, "seconds": 22.1, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 28, "passed": 65}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_writer_lock.py::test_verify_still_held_tells_held_from_not_held", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_closing_another_descriptor_of_the_sidecar_keeps_the_lock", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_the_lock_is_released_when_the_holder_is_killed", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EIO]", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EINVAL]", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EBADF]", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[ENOENT]", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[ENOMEM]", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[ENOLCK]", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EACCES]", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[EDEADLOCK]", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_every_contention_error_counts_as_held[EAGAIN]", "kind": "failed"}, {"id": "tests/unit/store/test_faults_inprocess.py::test_a_connection_closed_behind_the_stores_back_is_reported_not_ignored", "kind": "failed"}, {"id": "tests/unit/store/test_faults_inprocess.py::test_store_close_closes_everything_and_raises_the_first_error", "kind": "failed"}, {"id": "tests/unit/store/test_faults_inprocess.py::test_latest_grade_is_recorded_by_every_open", "kind": "failed"}, {"id": "tests/unit/store/test_fail_closed_paths.py::test_a_lock_that_was_really_lost_is_reported_and_the_probe_does_not_keep_it", "kind": "failed"}, {"id": "tests/unit/store/test_fail_closed_paths.py::test_a_reader_that_cannot_prove_the_checkpoint_refusal_is_not_kept_on_an_affected_release", "kind": "failed"}, {"id": "tests/unit/store/test_fail_closed_paths.py::test_a_writer_that_was_switched_to_query_only_is_reported_violated", "kind": "failed"}, {"id": "tests/unit/store/test_single_writer.py::test_second_writer_is_refused_in_the_same_process", "kind": "failed"}, {"id": "tests/unit/store/test_single_writer.py::test_second_writer_is_refused_in_another_process", "kind": "failed"}, {"id": "tests/unit/store/test_single_writer.py::test_this_process_is_refused_while_another_process_writes", "kind": "failed"}, {"id": "tests/unit/store/test_single_writer.py::test_a_maintenance_tool_cannot_write_while_core_runs", "kind": "failed"}, {"id": "tests/unit/store/test_single_writer.py::test_writers_of_different_files_do_not_exclude_each_other", "kind": "failed"}, {"id": "tests/unit/store/test_single_writer.py::test_verify_handles_is_green_on_a_sound_store_and_graded", "kind": "failed"}, {"id": "tests/unit/store/test_single_writer.py::test_verify_handles_reports_a_lost_writer_lock", "kind": "failed"}, {"id": "tests/unit/store/test_single_writer.py::test_verify_handles_reports_a_reader_that_could_checkpoint", "kind": "failed"}, {"id": "tests/unit/store/test_single_writer.py::test_an_affected_release_with_a_violated_invariant_is_refused_at_open", "kind": "failed"}, {"id": "tests/unit/store/test_single_writer.py::test_a_read_only_open_the_way_dash_does_it_cannot_write_or_checkpoint", "kind": "failed"}], "skips": {}}}}}

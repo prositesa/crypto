@@ -1,0 +1,889 @@
+[
+  {
+    "id": "W5-P01",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.62, 127-145, 149, 155, 160-166, 171 (worked example pp.141-143)"
+    },
+    "kind": "indicator",
+    "title": "Weis wave builder: zig-zag on closes with held volume, confirmed only at the reversal",
+    "summary_en": "A wave runs until a close reverses by the reversal size R from its extreme. Each wave records price length, duration, cumulative volume, taker-buy share, pace and speed. Volume from bars that neither extend nor reverse is held and joins the next extension or the new wave (pp.142-143). A wave exists only from its confirming bar. For us R is a multiple of daily ATR with tick and cost floors, and waves never reset at UTC midnight.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Measurement only: no edge claim and no trading authority",
+      "Before shipping: golden replay of pp.141-143 (running totals 170, 178, 201, 228; the new up-wave starts at 7), a leakage canary and property tests",
+      "Never timestamp a wave at its extreme bar (the repainting ZigZag bug)",
+      "Any data gap makes the state INVALID: NO_TRADE until two new waves confirm on each scale (M§55)",
+      "Never import the book's tick settings: they were about 2-25 bps of price",
+      "Closes-only waves miss wicks; keep hl_ext for SOT and springs"
+    ]
+  },
+  {
+    "id": "W5-P02",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.104-105, 148-149, 153, 155, 166, 191-192"
+    },
+    "kind": "indicator",
+    "title": "Normalise wave and bar volume by hour of week, duration and reversal size",
+    "summary_en": "Wave volume means nothing across reversal sizes, wave durations or activity cycles (pp.148-149, 153, 166, 191-192). We divide each 1m volume by the median volume for that hour of the week over the previous 4 weeks, sum it over the wave, and rank waves only against the last 100 waves of the same symbol, direction, scale and reversal size, or against waves since the current structure anchor. Night and weekend waves then stop looking like 'no demand'.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "At least 30 same-scale waves are required, otherwise UNAVAILABLE; a short baseline is labelled APPROXIMATE",
+      "A 4-week baseline lags listing weeks, crash weeks and funding-interval changes",
+      "Funding-settlement minutes get their own baseline",
+      "Reuse the T008 / PLAN R5 hour-of-week profile"
+    ]
+  },
+  {
+    "id": "W5-P03",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.7-9, 11-15, 27-28, 35, 88-89"
+    },
+    "kind": "indicator",
+    "title": "Frozen, versioned trading range built from confirmed pivots",
+    "summary_en": "Weis draws ranges by eye and admits reading charts right to left. We build a range only from the last five confirmed pivots. It needs a height between 1.5 and 6 ATR, at least 20 bars, two touches near each bound and a low efficiency ratio; then support and resistance are frozen. The range ends on three closes outside or after 300 bars. Excursions are first judged as springs or upthrusts, and any redraw is a new versioned object.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Seven parameters: the largest specification-search risk in the batch; defaults are frozen for the primary tests",
+      "If spring or upthrust results appear under one range setting only, treat them as overfit",
+      "Each range is versioned by established_at and never redrawn retroactively"
+    ]
+  },
+  {
+    "id": "W5-P04",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.4, 35, 47-51, 60-61, 119-123"
+    },
+    "kind": "indicator",
+    "title": "Bar primitives shared with the batch-2 VSA rules",
+    "summary_en": "One implementation of the bar facts that both Wyckoff and VSA read: Wilder true range and Weis's one-sided true range; close location (CLV), and close location measured on true range (CLV_TR) for gaps; range class by percentile; close class; inside and outside bars; and taker imbalance from the kline taker-buy field. Distances are always in ATR or percent units. The bar's open location is dropped: in a 24/7 market the open is in effect the previous close.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Every close-based rule must be stable across bar-boundary offsets (4h at UTC +0 to +3 h; 1d at 00, 08 and 16 UTC)",
+      "CLV_TR matters only at quarterly rolls, after maintenance and on TradFi perpetuals",
+      "The batch-2 VSA bar rules should reference this primitive, not reimplement it"
+    ]
+  },
+  {
+    "id": "W5-R01",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.xi-xii, 7-9, 51-59, 73-94 (Figs 5.1-5.15), 118-119, 137-139, 171-175, 181-184"
+    },
+    "kind": "strategy",
+    "title": "Spring: a failed washout of frozen range support (long)",
+    "summary_en": "Price trades below established range support, but not too deep, then closes back above it within three bars. The episode is classed by the volume of its heaviest bar: low volume (no supply), heavy volume with a close off the low (absorption), or heavy volume with a weak close (traded only through a later test). Entry is a buy-stop above the reclaim bar's high, with the stop below the spring low and a target near the range top.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "No systematic test of springs exists; the book's examples were chosen afterwards",
+      "Stop clusters below support often accelerate price (Osler 2003): the spring must beat the follow-the-breakdown trade on the same events",
+      "Long only when the higher-timeframe context is up or flat; downtrends are full of failed springs (pp.86-87)",
+      "Buy-the-washout rules gain most from survivorship: include delisted perpetuals or label SURVIVORSHIP_RISK",
+      "On perpetuals many wicks are liquidations; measure penetration on the same price series as the stop",
+      "15m only on the top liquidity tier: costs reach 0.4R or more on median perpetuals"
+    ],
+    "test_rule": "W5-R01 (proposed family TW5-a; Phase 15 Tier 1; PRIMARY). Setup 1h and 4h (secondary: 15m top liquidity tier only, 1d pooled). Context: an established W5-P03 range with frozen S, Rz, H; A = Wilder ATR14 through t-1; CTX (one timeframe up) UP or FLAT. Episode starts at the first bar p with L_p < S - 0.05A; P = lowest low so far; D = S - P. Abort if D > min(0.35H, 1.5A), or 3 consecutive closes < S - 0.25A, or bar p has both the highest TR and the highest RV of the last 100 bars. Confirmed at the first bar r in [p, p+3] with C_r > S; event time = close of r. Class from the episode's highest-RV bar: SPR_LV (vol_pct_bar <= 0.5), SPR_HV_ABS (>= 0.8 and CLV >= 0.5), SPR_HV_WEAK (>= 0.8 and CLV < 0.33; traded only via W5-R03), SPR_MID otherwise. Primary: all classes pooled. Entry E2: buy-stop at max(H_r, H_r-1) + 1 tick, valid 3 bars, cancelled on any close < P. Stop: P - max(0.1A, 2 ticks, spread), exchange-side STOP_MARKET, tested on MARK_PRICE and CONTRACT_PRICE with penetration measured on the matching series. T1 = Rz - 0.1A with a 0.5 partial; the rest trails under confirmed fine-wave lows; time exit 10 bars. NO_TRADE unless (T1 - entry - cost)/(entry - stop + cost) >= 1.5 with cost = entry x cost_rt. Exit at the next close if within 5 bars after entry at least 2 up-attempts close with CLV <= 0.33 and no close exceeds S + 0.25H. Fills: next 1m open plus slippage; a stop fills at the worse of its price and the first 1m bar through it, with 2x slippage. Baselines: matched random entries; MI sweep_rev; follow-the-breakdown (W5-R12 plain) on the same events; cash and hold. Ablations: classes and flags, CTX off, TR-only twin. LAB-W5 pass: LR 8.3 LAB_to_PAPER keys; OOS expectancy 90% lower bound > 0R after taker fees, tier slippage and funding; >= 200 pooled OOS trades and >= 50 distinct event days (date-block bootstrap); >= 60% positive walk-forward folds; beats every baseline after the deflated-Sharpe correction counting all W5 trials; stable to one-step parameter changes and bar-boundary offsets; no CONCENTRATED flag; no LIQUIDATION_PATH in crash replays; positive on the final holdout from 2025-10-01 (includes 2025-10-10). Report beta-adjusted R and cost in R by liquidity tier. Then PAPER as a Challenger."
+  },
+  {
+    "id": "W5-R02",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.29, 45-46, 56-58, 90, 95-105 (Figs 6.1-6.9), 111-113, 168"
+    },
+    "kind": "strategy",
+    "title": "Upthrust: a failed breakout above frozen range resistance (short), only outside uptrends",
+    "summary_en": "The mirror of the spring at range resistance. Price pokes above resistance by at least 0.1 ATR, then fails; by default the failure is confirmed when a close falls below the lows of the breakout bar and the bar before it within two bars. Narrow-range, weak-closing breakout bars are suspect. Shorts are taken only when the higher-timeframe context is down or flat. In an uptrend an upthrust is just a signal to tighten long stops.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The book's only count: six of eight S&P upthrusts in the 2002-07 uptrend gave short declines with no lasting effect (p.99)",
+      "Few CTX DOWN events in 2019-2026; below 200 OOS trades the result is INSUFFICIENT DATA",
+      "Short squeezes in thin alts; report funding separately",
+      "Must beat a breakout-follow baseline: fading versus following depends on the regime",
+      "The book's 10-15% size limit is not imported; caps are in ATR and range height"
+    ],
+    "test_rule": "W5-R02 (TW5-a; Phase 15 Tier 1; secondary). Setup 1h and 4h (1d pooled; the 1m-5m UT_LOWVOL variant is low priority and subject to the 8 x cost floor). The mirror of W5-R01 at frozen Rz, with CTX DOWN or FLAT only. Penetration H_p > Rz + 0.1A, capped at min(0.35H, 1.5A). Breakout-bar flags: UT_NARROW (rng_pct <= 0.4 and CLV <= 0.5), UT_EFFORT (vol_pct_bar >= 0.8 and CLV <= 0.5), UT_LOWVOL (vol_pct_bar <= 0.4), CLOSE_CLUSTER (sd of the last 4 closes <= 0.3A at or above Rz). Default confirmation U2: a close < min(L_breakout, L_breakout-1) within 2 bars. Counted variants: U1 (close back below Rz within 3 bars), U3 (outside-down bar with CLV <= 0.33 and C < min(L of t-4..t-1)), U4 (sell-stop 1 tick below the first failed bar's low, valid 3 bars). Entry at the confirming close (next open in tests) or the U4 stop. Stop: the highest high since the breakout + max(0.1A, 2 ticks). T1 = S + 0.1A; trail to each new confirming down bar's high; time exit 10 bars. Invalidation: a close above the upthrust high; absorption negation within 2 bars (ranges narrow, no lower low, CLV >= 0.5, vol_pct_bar >= 0.9) means exit or break-even; the W5-R11 battering-ram flag vetoes. Extra baseline: buy a close above Rz with a stop below Rz. Report CTX DOWN and FLAT separately, and funding separately. LAB-W5 pass: LR 8.3 LAB_to_PAPER keys; OOS expectancy 90% lower bound > 0R after taker fees, tier slippage and funding; >= 200 pooled OOS trades and >= 50 distinct event days (date-block bootstrap); >= 60% positive walk-forward folds; beats every baseline after the deflated-Sharpe correction counting all W5 trials; stable to one-step parameter changes and bar-boundary offsets; no CONCENTRATED flag; no LIQUIDATION_PATH in crash replays; positive on the final holdout from 2025-10-01 (includes 2025-10-10). Report beta-adjusted R and cost in R by liquidity tier. Then PAPER as a Challenger."
+  },
+  {
+    "id": "W5-R03",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.41-43, 58-59, 75-82, 130-131, 149-151, 181-185"
+    },
+    "kind": "strategy",
+    "title": "Secondary test: a lower-volume retest that holds near the spring or climax low",
+    "summary_en": "After a spring or selling climax and an automatic rally of at least 1 ATR, price returns near the low on clearly lower volume and a smaller range, and the test bar closes mid-range or better. Entry comes at the test's confirmation or above the test bar's high, with the stop below the lower of the test and spring lows. In a variant, three firm bars hold above the spring low, and a close above their high is the trigger.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Survival-conditioning bias: the book shows only springs that held",
+      "Tested as entry E3 of the W5-R01 family on the same events, not as a separate family",
+      "Report net expectancy per spring event: springs never tested and failed tests count in the denominator"
+    ],
+    "test_rule": "W5-R03 (TW5-a, entry E3; Phase 15 Tier 1; secondary). Reference X: a confirmed W5-R01 spring (low P_x; its highest-RV bar gives RV_x and TR_x) or a W5-R15 selling climax; mirror for upthrusts and buying climaxes. An automatic reaction must come first: a confirmed fine up-wave or a rise >= 1.0A from P_x. Test: the next confirmed fine down-wave or bar with L_t in [P_x - 0.25A, P_x + 1.0A] and wave vol_norm <= 0.6 x the vol_norm of the wave containing X (bar version: RV_test <= 0.7 RV_x and TR_test <= TR_x); the lowest test bar closes with CLV >= 0.4. Higher-test variant: >= 3 bars with lows above P_x and CLV >= 0.5; trigger = a close above their high. Entry at the test wave's confirmation, or a buy-stop above the test bar's high valid 2 bars. Stop: min(L_t, P_x) - max(0.1A, 2 ticks); targets and time exit as W5-R01. Expires if no test within 20 bars; invalid on a close below P_x - 0.25A. Compare with E1 and E2 on the identical spring set and report the test frequency by spring class. LAB-W5 pass: LR 8.3 LAB_to_PAPER keys; OOS expectancy 90% lower bound > 0R after taker fees, tier slippage and funding; >= 200 pooled OOS trades and >= 50 distinct event days (date-block bootstrap); >= 60% positive walk-forward folds; beats every baseline after the deflated-Sharpe correction counting all W5 trials; stable to one-step parameter changes and bar-boundary offsets; no CONCENTRATED flag; no LIQUIDATION_PATH in crash replays; positive on the final holdout from 2025-10-01 (includes 2025-10-10). Report beta-adjusted R and cost in R by liquidity tier. Then PAPER as a Challenger."
+  },
+  {
+    "id": "W5-R04",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.4, 8-9, 32, 65-67, 88, 90, 114-115, 118, 157, 168-170, 174-175"
+    },
+    "kind": "strategy",
+    "title": "Breakout test: buy the narrowing, low-volume pullback into the high-volume breakout zone",
+    "summary_en": "A breakout closes at least 0.25 ATR above resistance on a wide, heavy, strong-closing bar, which defines a vertical zone. While the pullback holds the zone and closes near the old resistance, three bars of shrinking range and volume, averaging well below the breakout volume, trigger a long at the next open, with the stop below the zone. A variant buys the lower half of a heavy rally bar off a swing low. The short side mirrors it.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Breakout edges did not survive data-snooping control and costs in equities (Sullivan et al. 1999; Bajgrowicz & Scaillet 2012), and showed no OOS predictability for Bitcoin (Hudson & Urquhart 2021)",
+      "Waiting for a pullback misses runaway breakouts: the denominator includes breakouts that never pulled back",
+      "Must beat entry at the breakout close with the same stop, and the batch-1 T162 Donchian family"
+    ],
+    "test_rule": "W5-R04 (proposed family TW5-c; Phase 15 Tier 1; PRIMARY). Setup 1h and 4h (secondary: 15m top tier, 1d). Breakout B: close > Rz + 0.25A (Rz = frozen W5-P03 top or the last confirmed coarse swing high) on a bar with rng_pct >= 0.8, vol_pct_bar >= 0.8 and CLV >= 0.6. Zone Z = [min L, max H] of up to 3 consecutive qualifying bars. The pullback is valid while every close >= Rz - 0.25A and every low >= min L of Z. Trigger at bar t when the last 3 bars each have TR_i <= 1.1 TR_i-1 and RV_i <= RV_i-1, and mean pullback RV <= 0.6 x breakout RV. Entry: next open (variant: buy-stop above H_t valid 2 bars). Stop: min L of Z - max(0.1A, 2 ticks). Exits: trail under confirmed fine-wave lows, time exit 10 bars, W5-R10 add-ons. Variant B2: after a bar with vol_pct_bar >= 0.9 off a swing low, a limit buy in its lower half, stop below its low, valid 5 bars. Short mirror on breakdowns. Invalid: a close < Rz - 0.5A or < min L of Z (it becomes a W5-R02 candidate), rising down-bar volume, or no trigger within 15 bars. Counted secondary flags: an NR7 or 3-bar narrow range at t; a spring of the pullback support on less volume than earlier penetrations; SHALLOW_HOLD. Baselines: entry at B's close with the same stop, T162 Donchian, MI brk_vol and reclaim_rej, matched random. Ablate the narrowing, volume and NR conditions separately. LAB-W5 pass: LR 8.3 LAB_to_PAPER keys; OOS expectancy 90% lower bound > 0R after taker fees, tier slippage and funding; >= 200 pooled OOS trades and >= 50 distinct event days (date-block bootstrap); >= 60% positive walk-forward folds; beats every baseline after the deflated-Sharpe correction counting all W5 trials; stable to one-step parameter changes and bar-boundary offsets; no CONCENTRATED flag; no LIQUIDATION_PATH in crash replays; positive on the final holdout from 2025-10-01 (includes 2025-10-10). Report beta-adjusted R and cost in R by liquidity tier. Then PAPER as a Challenger."
+  },
+  {
+    "id": "W5-R05",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.34-35, 51-55, 69, 80-82, 109, 113, 132-133, 158-160, 172-176"
+    },
+    "kind": "indicator",
+    "title": "Shortening of the thrust: each new push extends less than the one before",
+    "summary_en": "Measure how far each confirmed push in a trend leg extends beyond the previous push's bar extreme. From the third push on, a new extreme adding at most half the previous extension flags SOT, classed by volume: low means the trend side is tired, high means the other side is absorbing. Five or more pushes with SOT persisting mean the trend is too strong to fade. Two-push cases are springs or upthrusts. SOT itself never opens a trade.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Loose definition: the book labels non-monotone series as SOT and accepts both low and heavy final-push volume (p.174)",
+      "Ratio statistics fire often by chance: compare with zig-zags simulated on block-bootstrapped returns",
+      "Counter-trend use only through W5-R08, with the higher-timeframe check",
+      "Pre-register the expected sign of SOT_LV and SOT_HV before any run"
+    ],
+    "test_rule": "W5-R05 (Phase 10 feature; Phase 15 exit and gate test; secondary). Pushes = confirmed fine W5-P01 waves in the trend direction since anchor A (the last confirmed coarse pivot of the opposite type). X_i = hl_ext of push i; d_i = X_i - X_i-1 (mirror for down). SOT fires at push n's confirmation when n >= 3, d_n > 0 and d_n <= 0.5 d_n-1 (search 0.3-0.8; the STRICT variant also needs d_n-1 <= d_n-2). SOT_LV if vol_pct <= 0.3; SOT_HV if >= 0.7. TREND_TOO_STRONG if n >= 5 and SOT was flagged at n-1; it vetoes counter-trend entries. n = 2 with d_2 <= 0.5 d_1 routes to W5-R01/R02. Use: tighten with-trend stops beyond the last confirmed counter-wave extreme; counter-trend entries only via W5-R08, with no HTF range breakout in the trend direction in the last 5 HTF bars. Feature test: forward returns over the next 1, 3 and 10 fine waves and 4 h and 24 h, against all push confirmations and a simulated-zig-zag null, by trend regime. Exit test: the tighten rule against an unchanged ATR trail on fixed entry sets, reporting giveback and expectancy. Also run on 1h and 4h bar pivots. Every k_sot value and variant counts in the W5 ledger."
+  },
+  {
+    "id": "W5-R06",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.44, 52-55, 57, 66, 77-78, 108, 111-113, 130-136, 147-148, 153, 156-159, 167, 171-172, 186-187, 193"
+    },
+    "kind": "indicator",
+    "title": "Effort versus result per wave and per bar, read by location",
+    "summary_en": "Compare effort (normalised volume) with result (price progress) for each completed wave and bar. The flags are: heavy volume with little progress; rising effort with shrinking gains; a long, flat, heavy counter-rally; and ease of movement on light volume. The same low-volume narrow bar means 'no demand' in the middle of a decline but 'no supply' on a retest of a climax low, so each flag carries a location class. This extends the planned T058/T036 module.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Volume-return evidence is two-sided: liquidity-driven volume reverses (Campbell et al. 1993), but abnormal volume also precedes continuation (Gervais et al. 2001)",
+      "Single-venue volume: each flag must beat its TR/duration twin",
+      "Pre-register the expected sign of every flag x location cell; flexible readings overfit",
+      "A feature only; never an entry by itself"
+    ]
+  },
+  {
+    "id": "W5-R07",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.58, 60-62, 68, 70-71, 117, 146, 161, 164, 166-168, 170, 175, 177, 185-186, 195, 197"
+    },
+    "kind": "indicator",
+    "title": "Change of behaviour: the first counter-wave larger than any since the leg began",
+    "summary_en": "Inside an up-leg, a confirmed down-wave whose normalised volume exceeds every down-wave since the leg's anchor marks a bearish change of behaviour; other modes use duration or length. It is STRONG when its volume exceeds the two preceding up-waves combined. The state lasts until a higher high on more volume negates it, the next coarse pivot confirms, or 20 waves pass. The bar version is the widest down bar since the trend began.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A record statistic: the n-th wave is the largest by chance about 1/n of the time; test against a permutation null",
+      "The book's anchors were chosen afterwards; the anchor rule is pre-registered",
+      "Mode, anchor and thresholds each count as trials",
+      "Entries use it only through W5-R08"
+    ],
+    "test_rule": "W5-R07 (proposed family TW5-b; Phase 10 feature; Phase 15; PRIMARY as an exit). Anchor A = the last confirmed coarse pivot opposite the leg. COB_BEAR fires at the confirmation of fine down-wave w inside the up-leg, before a confirmed coarse lower low, when >= 3 down-waves exist since A and vol_norm_w > the max vol_norm of the down-waves in (A, w). VOL mode is primary; DUR, LEN, ANY and TWO modes are counted trials. STRONG if vol_w >= the summed volume of the 2 preceding up-waves. Bar version (1h, 4h, 1d): a down bar with TR >= the max TR of down bars since A, CLV <= 0.33 and C <= min(C of t-3..t-1). Bullish mirror (bar version: outside up bar, CLV >= 0.8, strongest close in 8 bars, RV >= p80). The state keeps H_top, L_c, vol_c, dur_c and ends on a new high above H_top with vol_norm > vol_c, the next coarse pivot, or 20 fine waves. Feature test: the share of legs that end (no new high above H_top within 20 fine waves) after COB_BEAR, against other down-waves and a within-leg permutation null of wave order. Primary exit spec: exit longs on a STRONG COB_BEAR, compared with an ATR trail on the fixed entry sets of W5-R01, R04 and R08, reporting expectancy, giveback, top-5-trade share and funding. LAB-W5 protocol; crash replays."
+  },
+  {
+    "id": "W5-R08",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.37, 130-131, 140-141, 146-153, 157, 161-162, 164, 166-168, 174-177, 189-198"
+    },
+    "kind": "strategy",
+    "title": "Post-CoB entry: low-volume retest or direct break, at a scale that clears costs",
+    "summary_en": "After a bearish change of behaviour, short in one of two ways. Retest: the next up-wave stays below the high on at most half the CoB wave's volume and then reverses. Direct break: price closes below the CoB wave's low first. One cancels the other. A third variant joins a trend when a light counter-wave retraces under half of a heavy wave. Longs mirror it. Waves must be large enough that the stop is at least eight round-trip costs.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The book's waves were 2-25 bps of price, below Binance taker costs; its intraday scale cannot be copied",
+      "Reject any variant whose median stop is below 8 x cost_rt (cost at most about 0.125R)",
+      "Every example is one intraday session from 2001-2012 markets",
+      "Trigger B must also beat a plain breakdown entry; variant C overlaps W5-R04 and is counted once",
+      "Tier 2 tick-bar versions only after Tier 1 passes"
+    ],
+    "test_rule": "W5-R08 (TW5-b; Phase 15 Tier 1, then Tier 2; PRIMARY = triggers A+B one-cancels-other at the coarse scale). Scales: the trigger scale R is the W5-P01 coarse R_c; the structure scale is 2.5 R_c and must agree (by leg direction or its own CoB). Precondition: COB_BEAR active (W5-R07) with H_top, L_c, vol_c, dur_c. Trigger A: the next completed up-wave u with H_u <= H_top (eps_u 0; a 0.25R upthrust variant is counted) and vol_norm_u <= 0.5 vol_c (search 0.25-0.8); fires at u's confirmation; stop H_u + 0.25R. Trigger B: before A, a close < L_c - 1 tick within 2 x dur_c base bars of the CoB confirmation; stop H_top + 0.25R. Counted variants: A alone, B alone, A2 (u is also the smallest wave since A, with len_pct and vol_pct <= 0.2), C (after a with-trend wave with vol_pct >= 0.8, a counter-wave retracing < 50% on vol_norm <= 0.5 x its volume; stop beyond the 50% level + 0.25R). Entry: a price-capped marketable IOC at the trigger close. T1 = 1.0 x (H_top - L_c) beyond entry, or the next W5-R17 level if closer; trail beyond confirmed trigger-scale wave highs; W5-R09/R10 exits; time exit after 20 trigger-scale waves. No short in a strong HTF uptrend unless at an HTF range top. Cancel if u makes a high above H_top on vol_norm > vol_c, if COB_BEAR expires, or if nothing fires within 15 x dur_c bars. Reject the variant if its median stop < 8 x cost_rt x price; NO_TRADE unless (T1 - cost)/(risk + cost) >= 1.5. The long side mirrors after COB_BULL. Fills: next 1m open plus slippage, plus a 0.3-0.5 s delay variant on aggTrades. Report by liquidity tier with the TR/duration twin. LAB-W5 pass: LR 8.3 LAB_to_PAPER keys; OOS expectancy 90% lower bound > 0R after taker fees, tier slippage and funding; >= 200 pooled OOS trades and >= 50 distinct event days (date-block bootstrap); >= 60% positive walk-forward folds; beats every baseline after the deflated-Sharpe correction counting all W5 trials; stable to one-step parameter changes and bar-boundary offsets; no CONCENTRATED flag; no LIQUIDATION_PATH in crash replays; positive on the final holdout from 2025-10-01 (includes 2025-10-10). Report beta-adjusted R and cost in R by liquidity tier. Then PAPER as a Challenger."
+  },
+  {
+    "id": "W5-R09",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.62, 145-147, 161, 165"
+    },
+    "kind": "rule",
+    "title": "Trend-wave shrinkage exit: Wyckoff's wave rule",
+    "summary_en": "When the newest trend wave is shorter in length, duration and normalised volume than the previous one (each below 0.7 of it), take profit on with-trend positions. When two of the three shrink, tighten the stop beyond the last counter-wave extreme. A counter-wave that is longer and lasts longer than the last three counter-waves is treated as a change of behaviour. If trend waves shrink on falling volume but no supply appears, only tighten; never reverse.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Exit rules can cut the few large winners that carry trend profits: report the top-5-trade share",
+      "The author's exception (up-waves can inch higher on falling volume, p.145) makes the rule partly unfalsifiable",
+      "Report its base rate under shuffled wave sizes; the three ratios are trials"
+    ],
+    "test_rule": "W5-R09 (exit module; Phase 11/15; PRIMARY as an exit). At the confirmation of trend-direction wave n: s_len = len_n < 0.7 len_n-1; s_dur = dur_n < 0.7 dur_n-1; s_vol = vol_norm_n < 0.7 vol_norm_n-1 (each searchable 0.5-0.9). SHRINK_ALL: exit with-trend positions. SHRINK_2: tighten the stop beyond the last confirmed counter-wave extreme (tighten-only). A counter-wave whose length and duration both exceed the max of the previous 3 counter-waves is handled as a W5-R07 CoB. If shrinkage comes on falling volume with no EVR_EFFORT_NO_RESULT or CoB on a counter-wave: tighten only. Test on fixed entry sets (W5-R01, R04, R08 and a generic trend entry) against an ATR trail and a time exit: expectancy after costs, giveback (MFE minus realised), holding time, funding paid, share of R from the top 5 trades, and the SHRINK_ALL base rate under shuffled wave sizes. Fine and coarse waves, and 1h/4h bar pivots. LAB-W5 protocol; crash replays."
+  },
+  {
+    "id": "W5-R10",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.39-41, 67-68, 70, 132-134, 148, 165, 195-196"
+    },
+    "kind": "rule",
+    "title": "Climax and exhaustion exits that only reduce exposure",
+    "summary_en": "Four add-on exits. A trend wave three times faster than recent same-direction waves tightens the stop. A bar with the highest volume in 120 bars and a wide range, far above the trend's average, trails the stop below that bar and the next. When a single bar holds a quarter of a wave's volume, exit on the first counter bar. Profit worth 0.8 of a day's ATR within 24 hours takes half the position off.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Taking profit early caps the right tail where crypto trends pay; report CVaR and results with the top trades removed",
+      "Each rule rests on one example in the book",
+      "Crash replays are mandatory: climaxes cluster on crash days",
+      "The P&F count exit is removed until counts are measured (W5-R20)"
+    ],
+    "test_rule": "W5-R10 (exit module; Phase 11/15; PRIMARY as exits). Evaluated at wave confirmation or bar close, on open positions only. SPEED_CLIMAX: trend-wave speed >= 3 x the median of the previous 5 same-direction waves at push n >= 3: tighten the stop to within 0.25A of the last close, or take a partial. VOLUME_CLIMAX: vol_pct_bar = 1.0 over the last 120 bars and rng_pct >= 0.8 while price is >= 2.5A above EMA20 (the W5-R16 channel version only after R16 passes); if the next bar's RV is higher still, trail below the two bars' low. SINGLE_BAR_SHARE: one bar holds >= 25% of the wave's volume at its end: exit on the first counter bar. ADR_USED: open profit >= 0.8 x ATR_1d within a rolling 24 h: exit half. Each add-on is compared with the base exit on the same entry sets (W5-R01, R04, R08): expectancy, CVaR of trade R, results with the top 1/3/5 trades removed, funding and turnover. Crash replays: 2020-03-12 and 2021-05-19 in development, 2025-10-10 in the final holdout."
+  },
+  {
+    "id": "W5-R11",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.11-13, 31-32, 89-90, 100-102, 105, 107-115, 171-172, 186-187, 195-196"
+    },
+    "kind": "strategy",
+    "title": "Absorption under resistance: a state with a discriminator, a timeout and a failure flip",
+    "summary_en": "Price presses against resistance in a shallow box: rising lows, closes clustered high, heavier up-bar volume, and a threatening bar with no follow-through. If the heaviest bars are down bars and gains vanish within a bar, it is upthrust risk instead. It resolves long on a close above resistance, an outside-up bar with the highest close, or a spring. It expires after twice the box length, or flips bearish on a close below the box.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The author calls absorption the hardest behaviour to read (p.115); expect low precision",
+      "Six conditions plus a discriminator give many degrees of freedom",
+      "Test the state first; test triggers only if the state shows lift",
+      "A bullish absorption reading must be followed by progress (silver, pp.186-187)"
+    ],
+    "test_rule": "W5-R11 (proposed family TW5-e; Phase 15; low priority). Box = the last 12 closed bars (minimum 3) under Rz. The state holds when: the highest high is in [Rz - 0.5A, Rz + 0.25A] and the last 3 highs are within 0.5A of Rz; >= 2 consecutive higher confirmed fine-wave lows; Rz minus the box low <= 0.382 x the preceding up-leg; the sd of the last 4 closes <= 0.3A with each CLV >= 0.5; >= 1 threat bar (rng_pct >= 0.8 and CLV <= 0.33, or outside-down) with no lower low within 2 bars; mean up-bar RV >= mean down-bar RV. UPTHRUST_RISK instead if the two highest-RV bars are down bars and the last two up bars' gains were erased within 1 bar. A battering ram (>= 3 tests of Rz with rising, shallower pullback lows) vetoes W5-R02. Triggers: (i) a close > Rz + 0.1A: buy at the next open, stop below the box's last higher low; (ii) an outside-up bar with the highest close of the move: stop below its low; (iii) a W5-R01 spring of the box low. Timeout 24 bars; ABSORPTION_FAILED on a close below the box low. Step 1: a state-level study of resolution up, down or timeout against matched boxes near resistance. Step 2, only if the state shows lift: LAB-W5 on 15m, 1h and 4h, where trigger (i) must beat W5-R04 and T162. LAB-W5 pass: LR 8.3 LAB_to_PAPER keys; OOS expectancy 90% lower bound > 0R after taker fees, tier slippage and funding; >= 200 pooled OOS trades and >= 50 distinct event days (date-block bootstrap); >= 60% positive walk-forward folds; beats every baseline after the deflated-Sharpe correction counting all W5 trials; stable to one-step parameter changes and bar-boundary offsets; no CONCENTRATED flag; no LIQUIDATION_PATH in crash replays; positive on the final holdout from 2025-10-01 (includes 2025-10-10). Report beta-adjusted R and cost in R by liquidity tier. Then PAPER as a Challenger."
+  },
+  {
+    "id": "W5-R12",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.37-39, 58, 77, 86-87, 91-94, 108, 110, 113-115, 123-124"
+    },
+    "kind": "strategy",
+    "title": "Failed springs and hugging the low: follow the real break of support (short)",
+    "summary_en": "Sellers are absorbing the buying when price keeps closing in the bottom fifth of a range without bouncing, or when two or more spring attempts at the same support produce lower rally highs on thin volume. Short on a close below support and the lowest spring low, stop above the last attempt's high, target half a range lower. The plain version, every close-based break of the same ranges, is the 'follow' twin that the spring must beat.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Consistent with the evidence that stop clusters drive breaks (Osler 2003, 2005) and that large coins show momentum, but untested in this form",
+      "Short squeezes in thin alts: report by liquidity tier",
+      "BIG_BAR_HOLD and TOP_FAILED_SPRING come from one chart each: counted secondary trials only"
+    ],
+    "test_rule": "W5-R12 (TW5-a; Phase 15 Tier 1; PRIMARY as the follow twin of W5-R01). Context: an established W5-P03 range or CTX DOWN, with support S. HUGGING: in the last 7 bars >= 5 closes <= S + 0.2H, none >= S + 0.5H, and rally attempts closing with CLV <= 0.5. FAILED_SPRINGS: >= 2 W5-R01 events (any CTX) at S (within 0.25A) in the last 50 bars, declining post-spring rally highs, and the last rally's mean vol_pct_bar <= 0.4 with rng_pct <= 0.4. Trigger when either holds: a close < min(S, lowest spring-attempt low) - 0.1A; short at that close (next open in tests). Plain variant: the same trigger without the filters, on the same range events W5-R01 uses. Stop: the highest high since the last spring attempt + max(0.1A, 2 ticks). T1 = S - 0.5H (search 0.5-1H); trail beyond confirmed fine-wave highs; time exit 10 bars. Invalid: a close back above S + 0.25H; a bullish W5-R07 CoB before the trigger cancels it. Counted secondary variants: BIG_BAR_HOLD (pp.114-115) and TOP_FAILED_SPRING (pp.91-93). Setup 1h and 4h. Compare filtered with plain; report CTX DOWN and FLAT separately. LAB-W5 pass: LR 8.3 LAB_to_PAPER keys; OOS expectancy 90% lower bound > 0R after taker fees, tier slippage and funding; >= 200 pooled OOS trades and >= 50 distinct event days (date-block bootstrap); >= 60% positive walk-forward folds; beats every baseline after the deflated-Sharpe correction counting all W5 trials; stable to one-step parameter changes and bar-boundary offsets; no CONCENTRATED flag; no LIQUIDATION_PATH in crash replays; positive on the final holdout from 2025-10-01 (includes 2025-10-10). Report beta-adjusted R and cost in R by liquidity tier. Then PAPER as a Challenger."
+  },
+  {
+    "id": "W5-R13",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.47-52 (Figs 4.1-4.2)"
+    },
+    "kind": "pattern",
+    "title": "The two-bar grammar: ten daily bar pairs as reading practice, not templates",
+    "summary_en": "Weis teaches bar reading through ten hypothetical pairs in a downtrend: a stalling downthrust; sellers still in control; a narrow bar wholly below the prior low; the key reversal (below the prior low, closing above the prior high); a failed rally; the dead-centre 'hinge' bar; gap cases judged on true range; quiet 'no demand' bars; and an ambiguous case. He warns they are not templates, and a 20-day composite shows context reversing their meaning.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Not a strategy family: only the key reversal (C4) is tested, as one setting in the batch-3 candlestick family",
+      "Batch 1: candle reversals with 1:1 targets failed even without fees (BUC-13/14)",
+      "Any edge may come from the arbitrary UTC daily close: offset tests are mandatory",
+      "Short candlestick-type patterns showed no value on US stocks (Marshall et al. 2006)"
+    ]
+  },
+  {
+    "id": "W5-R14",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.39-44, 49, 56-57, 62-67, 82, 96, 100"
+    },
+    "kind": "strategy",
+    "title": "Narrow-range compression: NR4, NR7, inside bars and two- and three-bar narrow ranges",
+    "summary_en": "Crabel's narrow-range patterns mark a quiet market just before a move; Weis ties them to Wyckoff's last point of support or supply. The pattern gives the timing: stop orders just beyond its high and low, with the side chosen by the higher-timeframe trend or by the closes inside the compression. A narrow-range bar at a new high after a wide up bar is a warning feature. The book's apex long (one chart, six conditions) stays knowledge only.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Settings inside the existing compress_exp / T110 ledger, not a new family",
+      "Crabel calls his own tests rough system formats, and crypto has no opening range",
+      "Squeeze-type rules were unprofitable after costs historically (Lento et al. 2007)",
+      "Weekend thinness dilutes signals, as holidays did in the book"
+    ],
+    "test_rule": "W5-R14 (settings in the M§33 VOL_COMPRESSION_EXPANSION / MI compress_exp / T110 ledger; Phase 15; secondary). Patterns at closed bar t: NR4 (TR_t < each of the previous 3 bars), NR7 (previous 6), ID (inside bar), ID_NR4, NR2B and NR3B (the 2- or 3-bar range is the smallest of the last 20 windows). Direction: the HTF trend sign, plus the internal reading (clustered closes with CLV >= 0.5 and rising lows give a long bias; rallies closing poorly give a short bias). Entry: stop orders at H_t + 0.1A and L_t - 0.1A valid 1 bar (search 1-3); only the bias side when there is one, else OCO. Stop: the opposite end of the pattern. Exits: the close of the expansion bar (trend-day variant) or after 2-5 bars (swing). NR_NEW_HIGH feature: a new 20-bar high on a bar with rng_pct <= 0.3 and CLV <= 0.6 right after a WIDE up bar. Diagnostic split by apex state (>= 3 confirmed coarse waves of shrinking len_atr). Timeframes 1h, 4h and 1d with UTC-offset robustness. Baselines: MI compress_exp, and random stop-entries at the same distance and holding time. LAB-W5 pass: LR 8.3 LAB_to_PAPER keys; OOS expectancy 90% lower bound > 0R after taker fees, tier slippage and funding; >= 200 pooled OOS trades and >= 50 distinct event days (date-block bootstrap); >= 60% positive walk-forward folds; beats every baseline after the deflated-Sharpe correction counting all W5 trials; stable to one-step parameter changes and bar-boundary offsets; no CONCENTRATED flag; no LIQUIDATION_PATH in crash replays; positive on the final holdout from 2025-10-01 (includes 2025-10-10). Report beta-adjusted R and cost in R by liquidity tier. Then PAPER as a Challenger."
+  },
+  {
+    "id": "W5-R15",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.41-44, 53-54, 67-68, 70, 82-86, 121-122, 149-151"
+    },
+    "kind": "strategy",
+    "title": "Climax chain: selling or buying climax, automatic reaction, secondary test, broken backbone",
+    "summary_en": "A selling climax is a long-lookback low on the heaviest, widest bar, with no further fall within three bars. An automatic rally follows, then a secondary test near the low on much lower volume with a firm close; a close above the test bar's high is the long trigger. The buying climax mirrors it, and a heavy close below the reaction and test lows breaks the 'backbone' of the advance. It shares one implementation with the batch-2 VSA climaxes.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The event is known only at t+3, the end of the follow-through window",
+      "Buy-the-climax rules are flattered by survivorship: crashed coins were delisted",
+      "Crash days are dominated by liquidation-driven climax bars; forceOrder is only a size-biased qualifier (T011)",
+      "The backbone-break short duplicates W5-R12 and is counted once"
+    ],
+    "test_rule": "W5-R15 (proposed family TW5-d, merged with the batch-2 VSA climax; Phase 15; secondary). SC at bar t: L_t = the lowest low of 50 bars; RV_t = the max of 100 bars or vol_pct_bar >= 0.95; rng_pct >= 0.9; no close below L_t - 0.5A in the next 3 bars; event time t+3. AR: within 1-10 bars, a rise >= 1.5A or a confirmed coarse up-wave; H_AR is its high. ST: the next return with L_ST in [L_t - 0.25A, L_t + 1.5A], RV_ST <= 0.6 RV_t and CLV >= 0.4; required when the SC bar's CLV <= 0.33. Long trigger: a close above the ST bar's high (or W5-R08 A after COB_BULL); stop below min(L_t, L_ST) - buffer; T1 = H_AR. BC mirror. Backbone-break short: a close below min(L_ST, L_AR) on rng_pct >= 0.8 and vol_pct_bar >= 0.8, stop above H_ST (counted with W5-R12). Invalid: a close below L_t - 0.25A before the trigger, or ST volume above 0.6 x SC. Step 1: an event study of forward returns after SC and BC, with and without an ST. Step 2: LAB-W5 on 1h, 4h, 1d and coarse 1m waves, with delisted symbols included or SURVIVORSHIP_RISK, and crash replays. LAB-W5 pass: LR 8.3 LAB_to_PAPER keys; OOS expectancy 90% lower bound > 0R after taker fees, tier slippage and funding; >= 200 pooled OOS trades and >= 50 distinct event days (date-block bootstrap); >= 60% positive walk-forward folds; beats every baseline after the deflated-Sharpe correction counting all W5 trials; stable to one-step parameter changes and bar-boundary offsets; no CONCENTRATED flag; no LIQUIDATION_PATH in crash replays; positive on the final holdout from 2025-10-01 (includes 2025-10-10). Report beta-adjusted R and cost in R by liquidity tier. Then PAPER as a Challenger."
+  },
+  {
+    "id": "W5-R16",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.11-25, 29-31, 35-36, 69"
+    },
+    "kind": "indicator",
+    "title": "Point-in-time trend lines and channels (Tier 3 feature screen)",
+    "summary_en": "Lines are drawn only through confirmed pivots, and a line becomes valid only after price exceeds the high between its two anchors (Weis's own confirmation rule). The features are: distance to demand, supply, normal and reverse channel lines; a close above the channel (overbought); an overshoot of a reverse channel (swing ending); a line break that counts only with follow-through; the Shell Diver rally after a break; and the share of all pairs overshooting their reverse channels.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Lines are the book's most hindsight-prone tool: the author chose anchors afterwards (pp.11-12, 18, 24)",
+      "'Beats mathematical overbought tools' and 'no break predicts as well' are untested claims: never cite them",
+      "Many line types times parameters make a multiple-testing explosion; broadened channels are excluded",
+      "No other rule depends on lines until a screen passes"
+    ],
+    "test_rule": "W5-R16 (Phase 15 Tier 3 screen; features only). Lines run through confirmed coarse pivots, stored with their anchors and valid-from bar, and are never redrawn. DEMAND: through two confirmed swing lows with no bar low below the segment; VALID from the first close above the highest high between the anchors. SUPPLY: the mirror. NORMAL CHANNEL: a parallel through the highest high between the anchors. REVERSE up-line: through two rising swing highs, plus a parallel through the lowest low between them; mirrors for down. WEDGE_ACTIVE: a demand line and a reverse up-line both rising, the lower one steeper, meeting within 3 x the anchor span. Features: signed distance in A; OB_CHANNEL (C > supply parallel + 0.1A); REV_OVERSHOOT (H above the reverse up-channel's upper line); LINE_BREAK (a close beyond the line by >= 0.25A, the next bar extends >= 0.25A further, and the break bar has rng_pct >= 0.7 with CLV in the break direction); SHELL_DIVER; BREADTH (share of the universe with REV_OVERSHOOT). Expiry: a close beyond with follow-through, or 3 x span bars without a touch. Tests: forward returns by trend for each feature; OB_CHANNEL against RSI(14) > 70 at equal event counts; BREADTH against market returns and drawdowns over 1-7 days; a mandatory leakage canary."
+  },
+  {
+    "id": "W5-R17",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.4, 13-14, 23, 27-39, 58-59, 88, 120, 122, 147-148, 157, 159, 170"
+    },
+    "kind": "indicator",
+    "title": "Horizontal level store: axis lines, crisscross levels, ice lines and vertical zones",
+    "summary_en": "Keep every confirmed swing level and range bound with its timestamp. Mark axis lines (levels that were both support and resistance), crisscross levels (crossed by at least three alternating closes), ice lines (broken range supports), and vertical zones where price sped up on heavy volume. The features are the distance to each, the number of levels and lines near price, failed retests of an axis from below, and the distance to round numbers. They give location and targets, never triggers.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Bounces at detected levels beat chance in research (Osler 2000; Chung & Bellotti 2021), but the effects are small, decay over time, and costs were not tested",
+      "Stops cluster just beyond levels (Osler 2003): place our stops beyond them with a buffer (T031)",
+      "'Levels keep their memory for years' is hindsight-picked, and crypto histories are short",
+      "Tested inside the T083/T029 level ledger, not as a new family"
+    ],
+    "test_rule": "W5-R17 (settings in the T083/T029 level ledger; Phase 15, then a Phase 10 feature). Store per symbol and timeframe: every confirmed coarse pivot and frozen range bound, with timestamps. AXIS: touched at least once from above as support and once from below as resistance (pivot within 0.2A). CRISSCROSS: >= 3 alternating closes across the level within 50 bars. ICE LINE: range support after a close below it. VERTICAL zone: [min L, max H] of trend bars or a wave with speed_pct >= 0.8 and vol_pct >= 0.8. Features: distance in A to the nearest level of each type; confluence = distinct levels and W5-R16 lines within 0.3A; AXIS_RETEST_FAIL (after a close below an axis, a retest from below closing with CLV < 0.5 at or under it); round-number distance. A level leaves the active set after a close beyond it by >= 1A with follow-through and no retest within 100 bars. Test: reaction rate (a reversal within 0.5A, or slowing with smaller wave lengths) at each type against matched random levels, by timeframe; confluence as an ablation inside W5-R01 and W5-R02. Every type counts as a trial."
+  },
+  {
+    "id": "W5-R18",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.32-34, 45-46, 62, 134, 174, 194-195"
+    },
+    "kind": "indicator",
+    "title": "Leader wave context: BTC, ETH and a leader index as a downward-only veto",
+    "summary_en": "Wyckoff watched a wave chart of market leaders beside each stock. We run the wave builder and the change-of-behaviour state on BTC, ETH and an equal-weight index of the most traded perpetuals. While a leader shows a bearish change of behaviour, new alt longs are blocked; reductions and closes never are. A divergence flag marks some leaders breaking hard while others make marginal highs that fail. Lead-lag entries stay with T032.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "A second trigger for the planned T007 veto; validate it against a random veto of the same rate",
+      "The book's 21-minute follower lag is a 2012 anecdote; Binance alt lags are likely seconds and arbitraged",
+      "Lead-lag rules must survive costs and a 0.3-0.5 s delay with multiple-testing control (T032)"
+    ]
+  },
+  {
+    "id": "W5-R19",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.121-125, 133, 189-190"
+    },
+    "kind": "indicator",
+    "title": "Net taker flow per wave: buyers paying up, or sellers hitting, without progress",
+    "summary_en": "Binance klines and trades say which side was the aggressor, which the book's data never did. Summed per wave: an up-wave with clearly net buying but little progress means passive sellers are absorbing (bearish), and a down-wave with net selling and little progress means passive buyers are accumulating (bullish). Extreme net bars and cumulative net volume inside the wave complete the set. This extends the planned T068 CVD and MI-F08 features.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Aggressor imbalance mostly decays within seconds; its value at wave level is UNVERIFIED",
+      "Check redundancy against W5-R06, T036 and T068 before any use",
+      "Single-venue flow; whether kline volume includes RPI fills is UNVERIFIED"
+    ]
+  },
+  {
+    "id": "W5-R20",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.68, 128-133, 179-198"
+    },
+    "kind": "indicator",
+    "title": "Point-and-figure and renko counts are unmeasured targets",
+    "summary_en": "Weis builds point-and-figure and renko charts from closes and projects targets by counting columns across a congestion line, multiplied by the box size and reversal. His examples include hits, near misses, and a chart on which nearly all counts were still unfulfilled. As bar types, renko and P&F belong to T141. Counts may not enter reward-to-risk checks, sizing, plan targets or exits until a study measures their hit rate against random targets.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "'Uncanny accuracy' (p.180) rests on selected hits",
+      "The printed '17 columns' (p.181) must be 27 by the book's own arithmetic (1484 - 1160 = 324 = 27 x 12)",
+      "The count's starting point is chosen with hindsight in the book",
+      "Close-only charts hide wicks, including springs and liquidation spikes"
+    ]
+  },
+  {
+    "id": "W5-R21",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.11-16, 35, 55-56, 66, 69, 81, 91, 108, 169-170"
+    },
+    "kind": "indicator",
+    "title": "Trend health from failed threats, and an add-on only to winning positions",
+    "summary_en": "In an uptrend, a threatening bar (a wide down bar, an outside-down bar, or a heavy weak close) that draws no lower close within two bars shows demand is still dominant; one that does is a warning. Counts of failed threats and a slope-per-volume quality score become trend features. An optional add-on buys when a potential upthrust is negated by a strong next bar, only on a winning position and only after the Risk Engine re-approves the whole position.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The event is known only after the follow-through window: timestamp it there",
+      "The add-on comes from one example, and the author made no statistical study (p.66)",
+      "Add-ons raise open risk: winning positions only, tighten-only stops, never a loser (no martingale)"
+    ],
+    "test_rule": "W5-R21 (Phase 10 feature; Phase 15, low priority). Threat bar in an up context (TfState UP): a down bar with rng_pct >= 0.8, or an outside-down bar, or CLV <= 0.2 with vol_pct_bar >= 0.7. FT_YES if within 2 bars a close < L_threat or < C_threat - 0.25A; otherwise FT_NO. Event time = the end of the 2-bar window. Features: failed_threats_20, last_threat_outcome, and trend_quality = slope in A per bar / mean vol_pct_bar over the leg; mirror for down contexts. Feature test: forward trend returns after FT_NO against FT_YES. Add-on, only after a base entry passes LAB_to_PAPER and under the batch-1 T162c constraints: a potential upthrust bar (high above the prior 4 highs, CLV <= 0.33, close about unchanged) negated by the next bar (opens within 0.25A of the upthrust high or above it, rng_pct >= 0.8, CLV >= 0.7); buy-stop above the prior bar's high, stop below the prior close; only while the whole position is in profit, with Risk Engine re-approval and tighten-only stops. Pass: beats the no-add parent on the OOS expectancy lower bound with no worse drawdown or CVaR (LR-24 margin 0.10)."
+  },
+  {
+    "id": "W5-R22",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.60-61, 122-125, 143-144, 153, 185-186, 191-192"
+    },
+    "kind": "data-lesson",
+    "title": "Venue-independent proxies and a volume integrity gate",
+    "summary_en": "Weis reads true range and time when volume is missing or misleading. Binance volume is one venue's share, so every volume-based rule runs a twin that uses only true range, wave duration and pace, and keeps its volume condition only if that adds out-of-sample value. Integrity failures (stream gaps, zero volume with a non-zero range, kline volume disagreeing with recorded trades) give NO_TRADE for volume triggers, but never block reducing or closing.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Do not gate on statistical residuals of volume against range: that would censor the effort-without-result bars W5-R06 and W5-R15 read",
+      "A genuine liquidation burst is not bad data",
+      "Measure the gate's false-positive rate on clean data"
+    ]
+  },
+  {
+    "id": "W5P1-04",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.1-3, 139-140"
+    },
+    "kind": "method-lesson",
+    "title": "The Wyckoff method is discretionary: no schematic phase labels as triggers",
+    "summary_en": "Wyckoff gave up mechanical rules for chart and tape judgement. Weis says the accumulation and distribution schematics taught today were added after Wyckoff's death, and that leaning on them breeds rigid thinking; tape reading, in Wyckoff's words, aims at intuitive judgement. For our bot, every W5 rule is our own coded formalisation, judged only by out-of-sample tests, and a plan that names a phase label instead of a rule id becomes NO_TRADE.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Every W5 rule is our formalisation, not Weis's rule",
+      "Formalising loses nuance, so only point-in-time Lab results count",
+      "Plans cite a W5 rule id or an MI setup id (CHAN2E-09, LR 6.1 grammar)"
+    ]
+  },
+  {
+    "id": "W5P1-05",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "p.4"
+    },
+    "kind": "method-lesson",
+    "title": "The seven things a Wyckoff chart reader watches, and where each lives in our code",
+    "summary_en": "Weis lists seven things: effort against reward (volume against progress); ease of movement (bar range); the close's position in the bar; shortening of the thrust; follow-through after a level is broken, the source of springs and upthrusts; tests of high-volume vertical areas; and price against trend lines, support and resistance. In our code they are W5-R06, W5-P04, W5-R05, W5-R21/R01/R02, W5-R04/R17 and W5-R16.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "A programme statement, not evidence",
+      "Each observable is tested inside its rule"
+    ]
+  },
+  {
+    "id": "W5P1-07",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "p.7"
+    },
+    "kind": "method-lesson",
+    "title": "Trades cluster at range edges; a breach is judged by follow-through",
+    "summary_en": "Weis finds most trades at the edges of trading ranges. Ranges are usually rectangles or coil into apexes, long ranges contain smaller ones, and boundaries are tested or pierced repeatedly. When a boundary breaks, what happens next decides: follow-through or none. Breached areas are often retested. The bot uses range location only as context; entries come from the spring, upthrust, test and breakout-test rules.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "'The same in every range and timeframe' is untested",
+      "Costs do not scale with timeframe"
+    ]
+  },
+  {
+    "id": "W5P1-09",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.11-12, 18, 24, 117"
+    },
+    "kind": "method-lesson",
+    "title": "The book's lines were drawn in hindsight: our structure objects must be point-in-time",
+    "summary_en": "Weis places lines to highlight failed moves, admits he might have drawn ranges differently in real time, reads charts right to left, and fits channels only after the break. Any structure our code draws must therefore be built from data known at the bar, versioned by the bar it became valid, and never redrawn. A canary appends or perturbs future bars and fails the run if any past range, line or level changes.",
+    "use": "knowledge",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Measurement only: it can hold a candidate back, never add risk",
+      "Every annotated chart in the book carries this bias, so our versions will look worse",
+      "Score every event at decision time, unresolved cases included (p.117; LR 6.2/6.4)"
+    ]
+  },
+  {
+    "id": "W5P1-13",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.14-15"
+    },
+    "kind": "method-lesson",
+    "title": "Three ways a trading range ends",
+    "summary_en": "A range resolves in one of three ways: a long sideways spell that wears out even determined traders; swings narrowing into an apex where supply and demand balance; or a false breakout or breakdown that reverses. False moves appear on both sides of most ranges once lines are drawn. Our range object ends on acceptance outside or a timeout, and any excursion beyond a bound is first judged as a possible spring or upthrust.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A taxonomy drawn from hindsight examples",
+      "An apex itself gives no direction (W5P1-32)"
+    ]
+  },
+  {
+    "id": "W5P1-14",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.11, 15-16, 35"
+    },
+    "kind": "risk-lesson",
+    "title": "Never trade a bare line or level break; require follow-through",
+    "summary_en": "A trend-line break by itself guarantees little. In the 10-year note example, price dipped slightly below the uptrend line and quickly made a new high, punishing an automatic short. How the break happened, and whether price followed through, matter more than the break. Our breakout detector is already close-based and marks a break failed on re-entry, and the line and trend-health rules use the same follow-through test.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Anecdotal examples",
+      "Covered by MI-DET02; no new rule"
+    ]
+  },
+  {
+    "id": "W5P1-25",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.31-32"
+    },
+    "kind": "method-lesson",
+    "title": "Reading example: eight clues of an ending uptrend (soybean oil 2002)",
+    "summary_en": "One annotated chart walks through ending action: a false breakout closing weak; narrowing ranges; an overshoot of the channel closing poorly; a reverse line across highs showing shrinking gains; a fractional new high with a weak close; then a heavy break of support and rallies closing weak. Bullish clues inside it include tight absorption before a breakout and a pullback holding in a vertical zone. Each part is tested separately.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "One chart, annotated after the fact",
+      "Its parts are tested in W5-R02, R04, R05, R11, R14 and R16"
+    ]
+  },
+  {
+    "id": "W5P1-26",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.32-34, 45-46, 174"
+    },
+    "kind": "method-lesson",
+    "title": "The higher timeframe sets the bias; the lower timeframe times the entry",
+    "summary_en": "Weis reads weekly, monthly and yearly charts the same way as daily ones and lets the larger picture override small contrary moves. For example, a stock stalling on the weekly chart where supply last won calls for shorts, not quick longs. Our rules apply one shared context gate from the next timeframe up: long springs only when it is up or flat, upthrust shorts only when it is down or flat.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Crypto weekly and monthly histories are short",
+      "Covered by MI mtf_alignment and the W5 CTX gate"
+    ]
+  },
+  {
+    "id": "W5P1-32",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.39, 43-44"
+    },
+    "kind": "method-lesson",
+    "title": "An apex shows balance, not direction",
+    "summary_en": "Weis's mentor stressed apexes, where price tightens between converging lines, but Weis says an apex alone predicts little. It only shows supply and demand in balance, and the balance will break. Clues come from price and volume inside it, and they often stay mixed until a volume surge or a reversal settles them. Breaking out of an apex invites whipsaws, so he prefers reading the bars inside it.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Compression gives timing, not direction (W5-R14, MI compress_exp)",
+      "The book's apex long (SLB) is one chart: knowledge only"
+    ]
+  },
+  {
+    "id": "W5P1-36",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.43-44"
+    },
+    "kind": "strategy",
+    "title": "The SLB apex long: one clean example, not a rule",
+    "summary_en": "Inside a tight apex after a selling climax, four down days closed near their lows on rising volume, but within a narrow band: big effort, little result. Then a high-volume up day erased most of the decline, and two or three inside days followed on falling volume. Weis went long with a stop below the selling low, and the stock rose from 25 to 44. He notes that apex behaviour is rarely this clean.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "One chart and six conditions: tested only as a diagnostic split inside W5-R14",
+      "His advice not to stop-enter the first boundary break of an apex (W5P1-35) is also his experience only"
+    ]
+  },
+  {
+    "id": "W5P1-50",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.52-53"
+    },
+    "kind": "method-lesson",
+    "title": "Reading volume: effort against reward, not the textbook formulas",
+    "summary_en": "Weis calls the simple price-volume rules rough guides. Price can rise on falling volume when few bet against a strong trend, and fall on low volume when buyers step back. Very heavy volume at an extreme can be climactic or stopping action; very light volume on a push often means exhaustion; many trends start with a burst of volume. Volume is read with range and close, relative to the same instrument.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Binance volume is one venue's share: normalise within the symbol and hour of week (W5-P02)",
+      "Academic evidence is two-sided (see W5-R06)"
+    ]
+  },
+  {
+    "id": "W5P1-68",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.xii, 5, 11-12, 18, 23-24, 29, 34-37, 44, 46, 62, 66, 73, 84, 94, 162, 180-181, 198"
+    },
+    "kind": "claim",
+    "title": "No result in this book is evidence of profit",
+    "summary_en": "Every outcome in the book is a single chart chosen afterwards: SLB 25 to 44, Home Depot to 35, cocoa up over 200%, QQQ down 35%, the soybean spring gains, the P&F hits. There are no trade counts, win rates, costs or out-of-sample tests, and failures are not tallied. The claims that springs work on every timeframe, earn 'a nice yearly income', or that projections have 'uncanny accuracy' are untested. Never cite them.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Selection, survivorship and look-ahead bias throughout; the author admits hindsight lines (pp.11-12) and no statistical study (p.66)",
+      "The one counted example cuts against upthrust shorts in uptrends (p.99)",
+      "No Weis number may be used as a prior or default parameter"
+    ]
+  },
+  {
+    "id": "W5P1-69",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.47-50, 60, 119-120"
+    },
+    "kind": "data-lesson",
+    "title": "Bar rules from session markets must be re-expressed for 24/7 perpetuals",
+    "summary_en": "Several of Weis's bar readings rely on opens, daily closes, overnight gaps and first-hour volume. Binance perpetuals trade around the clock: a daily close is an arbitrary UTC cut, and gaps appear only after maintenance, at quarterly rolls, or on TradFi perpetuals. Every close-based W5 rule therefore reports its stability across bar-boundary offsets, measures closes on true range where needed, and normalises volume by hour of week.",
+    "use": "knowledge",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Rebuild 4h bars at UTC offsets 0-3 h and 1d bars at 00, 08 and 16 UTC; drop rules that are not stable",
+      "Bad or missing candles give NO_TRADE, never a mis-built wave or range (M§55)"
+    ]
+  },
+  {
+    "id": "W5P2-36",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "p.81"
+    },
+    "kind": "method-lesson",
+    "title": "Lack of follow-through is the common core of springs, upthrusts and SOT",
+    "summary_en": "Weis sums up his three main signals in one idea: a move beyond a level or a prior extreme that fails to continue. A spring is a break of support with no follow-through; an upthrust is a break of resistance with none; a shortening thrust is a series of pushes that each follow through less. In code, one shared follow-through test, measured in ATR over a short window, serves all of these rules.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "One implementation for W5-R01, R02, R05, R16 and R21",
+      "Lack of follow-through is not by itself a reason to fade: stops beyond levels often accelerate price"
+    ]
+  },
+  {
+    "id": "W5P2-44",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "p.87"
+    },
+    "kind": "risk-lesson",
+    "title": "Not every turn is signalled",
+    "summary_en": "Weis shows a stock whose major low came with no Wyckoff warning at all: no climactic volume, no shortening of the downward thrust, no reversal action, and no oversold position in its channel. Yet it rallied with the market. The patterns are neither necessary nor sufficient. The absence of a Wyckoff signal is not evidence against a move, and pattern requirements should not be tightened to fit examples.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "An honest counterexample from the author",
+      "Guards against overfitting pattern conditions"
+    ]
+  },
+  {
+    "id": "W5P2-62",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.99-100"
+    },
+    "kind": "result",
+    "title": "The book's only count: upthrusts in an uptrend paid little",
+    "summary_en": "Weis counts eight potential upthrusts on the S&P monthly chart during the 2002-2007 advance. The first six produced average sell-offs of about 88 points that mostly lasted three days or less, with no lasting effect. The seventh led to a larger drop, and the eighth, in October 2007, began the bear market. This supports taking upthrust shorts only outside uptrends, and expecting small payoffs inside them.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "n = 8, labelled with hindsight on one instrument",
+      "Durations are given in days on a monthly chart (as printed)",
+      "Not a base rate"
+    ]
+  },
+  {
+    "id": "W5P2-106",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.44, 46, 49, 57-58, 65-67, 74-79, 90-99, 109-110, 118, 131-134"
+    },
+    "kind": "risk-lesson",
+    "title": "Stops go behind the structure that invalidates the setup",
+    "summary_en": "Every trade in the book places its stop just beyond the extreme that would prove the setup wrong: below the spring or test low, below the low of the breakout bars, above the upthrust or recovery-bar high, or below a climax pair's low. Stops are then raised under each new support. Our version: exchange-side stops beyond that extreme plus a buffer, never exactly on an obvious level, with size taken from the stop distance.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "The book gives no position sizing: size only from the Phase 4 chain and the user's limits",
+      "Stops only tighten (T006)",
+      "Never add to a losing position (M§26)"
+    ]
+  },
+  {
+    "id": "W5P2-107",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.65-66, 76-79, 87-92, 99, 109, 130-131"
+    },
+    "kind": "method-lesson",
+    "title": "Entries come after evidence, as code-checkable triggers",
+    "summary_en": "Weis enters only after a failure or a follow-through has shown itself: at the next open after a signal bar, at the close of a confirming bar, on a buy-stop above the prior bar's high, or with Wyckoff's stop-and-reverse order placed at the short's stop. Each maps to a conditional-plan trigger our fast layer can evaluate. A stop-and-reverse becomes two separate intents, each approved by the Risk Engine.",
+    "use": "execution",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Entries use price-capped IOC orders when the trigger trades (T012)",
+      "Resting stop-entry orders are PAPER-only for now (Phase 5 U2)",
+      "Never an automatic reversal that bypasses the Risk Engine"
+    ]
+  },
+  {
+    "id": "W5P3-11",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.147-148"
+    },
+    "kind": "method-lesson",
+    "title": "Orders cluster at the prior close, round numbers and session extremes",
+    "summary_en": "On the bond tape Weis notes stops sitting below the previous close and the morning low, and price hesitating at whole and half numbers where orders gather. Breaking a cluster of stops produced a sudden one-minute drop. For our bot, distance to round numbers and recent extremes are features, a cascade through them is expected, and our own stops sit beyond obvious levels with a buffer.",
+    "use": "execution",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Supported by Osler 2003 (stops beyond levels, take-profits at round numbers)",
+      "Detect, never trigger other traders' stops (rule 1, T031)"
+    ]
+  },
+  {
+    "id": "W5P3-12",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.71, 148, 166"
+    },
+    "kind": "risk-lesson",
+    "title": "When in doubt, tighten the stop rather than exit on noise",
+    "summary_en": "Weis advises holding through a mild contrary bar that does not outweigh the evidence; he calls the risk accepted 'finding out expense'. When uncertain, he moves the stop to lower risk instead of exiting, and he filters data heavily so noisy bars do not shake him out. For our plans, tightening rules for ambiguous states are written in advance and executed mechanically, and stops move only in the safe direction.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Tighten-only stop changes (T006); a trailing stop never replaces the fixed stop",
+      "No discretionary exits by the brains outside the plan's stated rules"
+    ]
+  },
+  {
+    "id": "W5P3-59",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.37, 39-41, 74, 184, 186"
+    },
+    "kind": "method-lesson",
+    "title": "The 'composite operator' and stop-run stories are for spotting traps only",
+    "summary_en": "Wyckoff's composite operator is shorthand for large interests that accumulate or distribute, sometimes pushing price below support to flush out supply. Weis uses it to explain springs, and long sideways ranges that wear out the crowd. Our bot uses these stories only to recognise stop runs, shakeouts and failed breakouts and to avoid entering on them. It never places orders meant to move price or trigger stops.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Narrative, not evidence",
+      "Any imitation is REJECT-MANIPULATION (rule 1)",
+      "Liquidation-stream bursts are size-biased samples (T011)"
+    ]
+  },
+  {
+    "id": "W5P3-75",
+    "source": {
+      "document": "Weis 2013, Trades About to Happen: A Modern Adaptation of the Wyckoff Method (Wiley)",
+      "pages": "pp.136-197"
+    },
+    "kind": "data-lesson",
+    "title": "The book's wave sizes are far below Binance's cost floor",
+    "summary_en": "Weis's wave and brick settings were 3/32 on bonds, 0.50 point on the S&P, 3 pips on the euro, 0.0025 on copper and 10 cents on stocks: roughly 2-25 basis points of price. A taker round trip on Binance costs about 12 bps for BTC and about 35 bps for a median perpetual at 10k notional, so trades at the book's scale lose 0.4R to over 1R to costs. Use the settings only as ATR-converted priors.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "strong",
+    "warnings": [
+      "W5-R08 rejects any variant whose median stop is below 8 x the round-trip cost",
+      "Calibrate the reversal size per liquidity tier on training data (W5-P01)"
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_venue_static.py tests/architecture/test_tripwires.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_mv.py tests/unit/boundary tests/unit/domain tests/unit/binance_market tests/unit/adapters tests/unit/venues tests/unit/ctl tests/unit/marketcheck tests/unit/marketdata tests/unit/risk tests/integration/marketdata -q -x -p no:randomly
+
+==================================== ERRORS ====================================
+________________ ERROR collecting tests/unit/ctl/test_entry.py _________________
+ImportError while importing test module '/work/tests/unit/ctl/test_entry.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/unit/ctl/test_entry.py:19: in <module>
+    from trader.admin.ctl import entry
+src/trader/admin/ctl/entry.py:28: in <module>
+    from trader.admin.vault.windows import WindowsVault
+src/trader/admin/vault/windows.py:54: in <module>
+    import pywintypes  # type: ignore[import-untyped]
+    ^^^^^^^^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'pywintypes'
+=========================== short test summary info ============================
+ERROR tests/unit/ctl/test_entry.py
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T01:15:45.039760+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 134940, "steps": {"snapshot": {"exit": 0, "seconds": 6.3, "tail": "{\"files\": 702, \"directories\": 94, \"skipped\": 0}", "files": 702, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 1}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_entry.py", "kind": "collect", "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1", "lines": ["E   ModuleNotFoundError: No module named 'pywintypes'"]}], "skips": {}}}}}

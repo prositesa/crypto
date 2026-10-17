@@ -1,0 +1,430 @@
+{
+ "timeout_s": 1200,
+ "mutants": [
+  {
+   "id": "G01",
+   "file": "scripts/linux_gate.py",
+   "old": "        for node, kind, leg in sorted(listed - observed.failures)",
+   "new": "        for node, kind, leg in sorted(listed - observed.failures - listed)",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G02",
+   "file": "scripts/linux_gate.py",
+   "old": "        for node, kind, leg in sorted(observed.failures - listed)",
+   "new": "        for node, kind, leg in sorted(observed.failures - listed - observed.failures)",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G03",
+   "file": "scripts/linux_gate.py",
+   "old": "                observed.failures |= {(f[\"id\"], f[\"kind\"], leg) for f in report[\"failures\"]}",
+   "new": "                observed.failures |= {(f[\"id\"], f[\"kind\"], \"A\") for f in report[\"failures\"]}",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G04",
+   "file": "scripts/linux_gate.py",
+   "old": "            if count > ceiling:",
+   "new": "            if count > ceiling + 1:",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G05",
+   "file": "scripts/linux_gate.py",
+   "old": "        ceiling = ceilings.get(reason, 0)",
+   "new": "        ceiling = ceilings.get(reason, 1)",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G06",
+   "file": "scripts/linux_gate.py",
+   "old": "            findings.append(f\"skip entry {reason!r} now has no skip: delete this entry\")",
+   "new": "            notes.append(f\"skip entry {reason!r} now has no skip: delete this entry\")",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G07",
+   "file": "scripts/linux_gate.py",
+   "old": "is not None and number < task\n",
+   "new": "is not None and number < task - 1\n",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G08",
+   "file": "scripts/linux_gate.py",
+   "old": "            findings.append(f\"step {step} did not run\")",
+   "new": "            continue",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G09",
+   "file": "scripts/linux_gate.py",
+   "old": "    steps += [(s, MYPY_OK if s == \"mypy\" else EXIT_ZERO) for s in TOOL_STEPS]",
+   "new": "    steps += [(s, MYPY_OK) for s in TOOL_STEPS]",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G10",
+   "file": "scripts/linux_gate.py",
+   "old": "        elif seen != entry.count:",
+   "new": "        elif seen > entry.count:",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G11",
+   "file": "scripts/linux_gate.py",
+   "old": "                and entry.code == error.code\n",
+   "new": "                and entry.code in {error.code, entry.code}\n",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G12",
+   "file": "scripts/linux_gate.py",
+   "old": "    if owner not in OWNER_TASKS:",
+   "new": "    if owner not in (*OWNER_TASKS, UNOWNED):",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G13",
+   "file": "scripts/linux_gate.py",
+   "old": "        for k in _duplicates(e.key for e in ledger.pytest)",
+   "new": "        for k in _duplicates(())",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G14",
+   "file": "scripts/linux_gate.py",
+   "old": "    findings = ledger_problems + findings",
+   "new": "    findings = [*findings]",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G15",
+   "file": "scripts/linux_gate.py",
+   "old": "\"--network\", \"bridge\" if spec.network else \"none\",",
+   "new": "\"--network\", \"bridge\",",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G16",
+   "file": "scripts/linux_gate.py",
+   "old": "            if not stat.S_ISREG(status.st_mode):",
+   "new": "            if stat.S_ISDIR(status.st_mode):",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G17",
+   "file": "scripts/linux_gate.py",
+   "old": "            kind = \"failed\" if when == \"call\" else \"error\"",
+   "new": "            kind = \"failed\"",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G18",
+   "file": "scripts/linux_gate.py",
+   "old": "            self.failures.append({\"id\": str(getattr(report, \"nodeid\", \"\")), \"kind\": \"collect\"})",
+   "new": "            pass",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G19",
+   "file": "scripts/linux_gate.py",
+   "old": "                observed.skips[leg] = Counter(report[\"skips\"])",
+   "new": "                observed.skips[leg] = Counter()",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G20",
+   "file": "scripts/linux_gate.py",
+   "old": "    \"A\": {\"PYTHONUTF8\": \"0\", \"LC_ALL\": \"C\"},",
+   "new": "    \"A\": {\"PYTHONUTF8\": \"0\", \"LC_ALL\": \"C.UTF-8\"},",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G21",
+   "file": "scripts/linux_gate.py",
+   "old": "    if _PLUGIN.path is not None:\n        document",
+   "new": "    if _PLUGIN.path is None:\n        document",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G22",
+   "file": "scripts/linux_gate.py",
+   "old": "\"--user\", spec.user,",
+   "new": "\"--user\", \"0:0\",",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "G23",
+   "file": "scripts/linux_gate.py",
+   "old": "_TASK_RE: Final = re.compile(r\"^L(\\d+)(?!\\d)\")",
+   "new": "_TASK_RE: Final = re.compile(r\"^L(\\d)\")",
+   "tests": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ]
+  },
+  {
+   "id": "K01",
+   "file": "scripts/lock.py",
+   "old": "and minor <= MAX_GLIBC_MINOR else None",
+   "new": "and minor <= MAX_GLIBC_MINOR + 1 else None",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K02",
+   "file": "scripts/lock.py",
+   "old": "int(m[\"minor\"]) <= MAX_ABI3_MINOR",
+   "new": "int(m[\"minor\"]) <= MAX_ABI3_MINOR + 1",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K03",
+   "file": "scripts/lock.py",
+   "old": "    if tags.abis == {\"none\"} and \"py3\" in tags.pythons:",
+   "new": "    if tags.abis == {\"none\"}:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K04",
+   "file": "scripts/lock.py",
+   "old": "    return arch if arch in ARCHES and minor",
+   "new": "    return arch if arch in (*ARCHES, \"armv7l\") and minor",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K05",
+   "file": "scripts/lock.py",
+   "old": "    elif len(arches) != 1 or (ANY_ARCH in arches and len(tags.platforms) != 1):",
+   "new": "    elif ANY_ARCH in arches and len(tags.platforms) != 1:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K06",
+   "file": "scripts/lock.py",
+   "old": "    if tuple(libc) != TARGET_LIBC:",
+   "new": "    if tuple(libc)[0] != TARGET_LIBC[0]:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K07",
+   "file": "scripts/lock.py",
+   "old": "    if machine != arch:",
+   "new": "    if machine not in ARCHES:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K08",
+   "file": "scripts/lock.py",
+   "old": "    return sorted({canonical(name) for name in names} & WINDOWS_ONLY_NAMES)",
+   "new": "    return sorted({canonical(name) for name in names} & (WINDOWS_ONLY_NAMES - {\"pywin32\"}))",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K09",
+   "file": "scripts/lock.py",
+   "old": "        if sorted(hashes) != sorted(listed) or",
+   "new": "        if not set(hashes) <= set(listed) or",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K10",
+   "file": "scripts/lock.py",
+   "old": "        if found not in {arch, ANY_ARCH}:",
+   "new": "        if found not in {*ARCHES, ANY_ARCH}:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K11",
+   "file": "scripts/lock.py",
+   "old": "    if len(versions) != 1:",
+   "new": "    if len(versions) > 2:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K12",
+   "file": "scripts/lock.py",
+   "old": "for n in sorted(names - everywhere)]",
+   "new": "for n in sorted(names - names)]",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K13",
+   "file": "scripts/lock.py",
+   "old": "        if expected[name] != resolved[name]\n",
+   "new": "        if expected[name] != expected[name]\n",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K14",
+   "file": "scripts/lock.py",
+   "old": "        for name in sorted(set(resolved) - set(expected))\n",
+   "new": "        for name in sorted(set(resolved) - set(resolved))\n",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K15",
+   "file": "scripts/lock.py",
+   "old": "            if prior[:2] != (version, frozenset(hashes)):",
+   "new": "            if prior[0] != version:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K16",
+   "file": "scripts/lock.py",
+   "old": "        if len(set(hashes)) != len(hashes):",
+   "new": "        if len(set(hashes)) > len(hashes):",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K17",
+   "file": "scripts/lock.py",
+   "old": "        elif target[\"glibc\"] != TARGET_LIBC[1]:",
+   "new": "        elif target[\"glibc\"] != target[\"glibc\"]:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K18",
+   "file": "scripts/lock.py",
+   "old": "        if not isinstance(uploaded, str) or start - datetime.fromisoformat(uploaded) < limit:",
+   "new": "        if isinstance(uploaded, str) and start - datetime.fromisoformat(uploaded) < limit:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K19",
+   "file": "scripts/lock.py",
+   "old": "            if name in WINDOWS_ONLY_NAMES:",
+   "new": "            if name in WINDOWS_ONLY_NAMES - {\"pywin32\"}:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K20",
+   "file": "scripts/lock.py",
+   "old": "if name not in WINDOWS_ONLY_NAMES}",
+   "new": "if name in WINDOWS_ONLY_NAMES}",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "D01",
+   "file": "requirements.lock",
+   "old": "cryptography==50.0.2 \\\n    --hash=sha256:9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079 \\\n    --hash=sha256:87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04\n",
+   "new": "cryptography==50.0.2 \\\n    --hash=sha256:9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079\n",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "D02",
+   "file": "deps/release-ages.json",
+   "old": "\"upload_time\": \"2026-09-11T19:09:12.880981Z\"",
+   "new": "\"upload_time\": \"2026-10-14T19:09:12.880981Z\"",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "D03",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ],
+   "edits": [
+    {
+     "file": "deps/lock-manifest.json",
+     "old": "\"wheel\": \"cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl\",\n            \"sha256\": \"9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079\"",
+     "new": "\"wheel\": \"cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl\",\n            \"sha256\": \"87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04\"",
+     "count": 4
+    },
+    {
+     "file": "deps/lock-manifest.json",
+     "old": "\"wheel\": \"cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl\",\n            \"sha256\": \"87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04\"",
+     "new": "\"wheel\": \"cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl\",\n            \"sha256\": \"9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079\"",
+     "count": 4
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+## ratia-23 B1 data-lesson | ALREADY PLANNED | ev moderate | pp.69-70
+  T: Never load raw trade tapes whole on the router
+  S: Ratia's raw trade files needed 128-160 GB of RAM, and one method on one coin took up to 12 hours. Our router has ARM64 cores, 14 GiB of RAM and no GPU. Lab jobs run as separate low-priority CPU workers on klines, streaming data by symbol and day instead of loading whole tapes.
+  U: knowledge
+  W: ['LR-19 still has desktop-era wording; the router worker needs its own check when Phase 12 is designed']
+## BUC-40 B1 data-lesson | ALREADY PLANNED | ev moderate | printed p.14
+  T: Do not build strategies that depend on speed
+  S: Buček notes that on 1- and 3-minute charts the speed of order creation becomes decisive. Our round trip to Binance is 100-500 ms and AI decisions take seconds, so we would lose every race. No strategy may depend on very low-timeframe speed; together with the cost lesson (BUC-06), this points breakout tests to 1H and slower, preferably 4H and 1D.
+  U: execution
+  W: ['Market detectors work at 1-minute-close resolution (MI-D07)']
+## VSA-N01 B2 rule | ALREADY PLANNED | ev moderate | pp.8, 17, 21-22, 32-50, 64, 71, 81, 87-88, 91-93, 100-103, 134, 151, 156, 164, 171, 174, 178, 187-190
+  T: News: never a trigger; stand aside around events; seasonal spikes are not climaxes
+  S: The book's contrarian reading of news, good news at tops and bad news at bottoms, rests on hand-picked headlines and cannot be formalised point-in-time. What we keep: no new VSA entries around scheduled events, through the downward-only T008 multiplier; funding-time, 00:00 UTC and session-open volume spikes are normalised rather than read as climaxes; climaxes inside event windows or liquidation bursts are tagged for a later event study.
+  U: risk
+  W: ['News is never a trigger, contrarian or otherwise (M§74, T013)', 'Event-window tags are for research only', "Do not encode the 'bad news in the last two weeks of a bear market' timing (unverified)"]
+## W6-X03 B6 risk-lesson | ALREADY PLANNED | ev moderate | pp.15, 23, 28-29, 39, 47-48, 76, 86, 88, 102-104, 106, 112-113, 161
+  T: Trap-risk context: thin hours, funding times, bursts into new highs
+  S: Williams warns that professionals use thin trading, news, holidays and the edges of the session to mark prices and catch stops. In 24/7 crypto this maps to the planned downward-only event and thin-hours reducer (T008): weekends, low-liquidity hours, funding timestamps, event windows and sudden bursts into new highs at the start of a bar. Such bars need an extra confirming bar or half size; news never sets direction.
+  U: risk
+  W: ["'Thin hours are easy to manipulate' is UNVERIFIED: gate on measured spread and depth, not the clock alone", 'The late-Friday reversal claim is at most a hypothesis, never a rule', 'The bot never run
+## VSA-X04 B2 indicator | STRATEGY-LAB CANDIDATE | ev weak | pp.164, 183, 188, 190
+  T: Crowding proxy for reversal plans
+  S: Rayment's idea that the crowded trade is usually wrong, turned into Binance proxies: the crowd is long when the 90-day percentile of the funding rate and of the top-trader long/short ratio are both at least 0.9, and short in the mirror case. Climax-type reversal plans score higher when the crowd sits on the other side. It is a feature only, and the ratio history must be recorded before any test.
+  U: lab-candidate
+  W: ['Rests on one sentence in a magazine reprint', 'REST history of the long/short ratio is about 30 days: record first (Q7)', 'Overlaps T017 and T020 features']
+## W5-R19 B5 indicator | ALREADY PLANNED | ev weak | pp.121-125, 133, 189-190
+  T: Net taker flow per wave: buyers paying up, or sellers hitting, without progress
+  S: Binance klines and trades say which side was the aggressor, which the book's data never did. Summed per wave: an up-wave with clearly net buying but little progress means passive sellers are absorbing (bearish), and a down-wave with net selling and little progress means passive buyers are accumulating (bullish). Extreme net bars and cumulative net volume inside the wave complete the set. This extends the planned T068 CVD and MI-F08 features.
+  U: feature
+  W: ['Aggressor imbalance mostly decays within seconds; its value at wave level is UNVERIFIED', 'Check redundancy against W5-R06, T036 and T068 before any use', 'Single-venue flow; whether kline volume in
+## W6-F09 B6 data-lesson | ALREADY PLANNED | ev moderate | pp.16-18, 27, 30, 43, 45, 47-48, 113, 158
+  T: Splitting perpetual volume: new positions, forced closing, related contracts (Tier 2)
+  S: Williams treats volume as professional activity and watches volume surges in related markets. On Binance perpetuals a high-volume bar may be new positions, forced liquidations or voluntary closing. Each bar is split by open-interest change, liquidation notional and taker-buy share, and compared across the same base's USD-M, COIN-M and quarterly contracts; a spike on one thin contract counts half. This is already planned (T011, T058, T068).
+  U: feature
+  W: ['forceOrder is a size-biased, lower-bound sample (T011)', 'REST open-interest history is about 30 days: record it ourselves now', 'Until recorded, climax-type events carry FORCED_UNKNOWN; fields are 
+## WMD1-SD-02 B7 data-lesson | ALREADY PLANNED | ev moderate | p.50-51
+  T: Initiative and forced flow: taker-buy volume and liquidation prints
+  S: The book says up-moves come from aggressive buyers or from shorts' stops being executed, and down-moves from the mirror (p.50-51). On Binance these map to features already planned: the taker-buy volume in each kline, with full history (T036/T058), and the forceOrder liquidation stream (T011), which we must record ourselves. A climax made mostly of liquidations is forced flow, not absorption by professionals.
+  U: feature
+  W: ['Since 2026-04-10 the USD-M forceOrder stream shows only the largest liquidation per symbol per second: a size-biased lower bound', 'No REST history: FORCED_CLIMAX can be tested only on our own recor
+## B4-R04 B4 data-lesson | ADOPT | ev strong | pp.42-44, 157-161, 167-168, 517
+  T: Open-interest units, aggregation, as-of joins and exclusions
+  S: OI flow rules use base-asset units, since notional rises with price while positions stay the same; notional is for liquidity only; COIN-M contracts are converted. Murphy's total OI becomes a fixed choice: perpetual plus quarterlies, or perpetual alone. A sample joins a bar only if received by its close. Delivery-month drain, new listings and liquidation bars are flagged. Changes are ranked against trailing percentiles and smoothed, never read from one snapshot.
+  U: feature
+  W: ['REST keeps about 30 days: start our own 5m tape now (Q7); no OI rule gets a verdict before 6-12 months', 'Check whether openInterestHist stamps mark bucket start or end before any backtest uses them
+## B4-R23 B4 indicator | ALREADY PLANNED | ev weak | pp.159-174
+  T: Price/open-interest quadrants (Murphy's OI rules 1-4)
+  S: Rising price with rising OI shows new buying: the trend is confirmed. Rising price with falling OI is short covering: do not chase. Falling price with rising OI shows new shorts, but on Binance require taker selling or falling funding, since OI counts both sides. Falling price with falling OI is long liquidation, which turns bullish only once liquidation looks complete. Liquidations cut OI mechanically, so those bars are tagged.
+  U: feature
+  W: ["These are exactly T068's Phase 15 hypotheses; no crypto study of the quadrants was found", 'Context and downward-only size multiplier until tested on 6-12 months of our own tape', 'COT-style positio
+## B4-R24 B4 risk-rule | STRATEGY-LAB CANDIDATE | ev moderate | pp.125-127, 172-175
+  T: Open-interest and basis crowding gate (defensive)
+  S: Murphy warns that unusually high OI at a top, followed by a sudden drop below the month's low, forces late longs out and feeds the decline. Our gate flags crowded longs when OI, funding and basis are all at high percentiles and price closes below its 30-day low; once validated it blocks new longs for 72 hours and tightens stops. OI flattening late in a trend only tightens trails. Basis-based crash prediction has outside support.
+  U: lab-candidate
+  W: ['The flags are computed and shown as DATA now; the veto acts only after crash-replay validation', 'Cutting open exposure stays a dashboard flag until validated; it can only lower risk', 'Needs our ow
+## B4-R25 B4 indicator | STRATEGY-LAB CANDIDATE | ev weak | pp.173-175
+  T: OI built up during a consolidation grades the breakout
+  S: If many positions open while price moves sideways, the side caught wrong by the breakout must cover, which can power the move. The build-up from pattern start to breakout is ranked against history. Rising OI over the breakout bar and the next few bars confirms, but OI may dip at the very start as the wrong side exits, so the breakout bar itself is not required to show it. Size may only be reduced.
+  U: lab-candidate
+  W: ['Murphy offers one worked example only', 'Never scale targets or size up before validation; needs the OI tape']
+## B4-R27 B4 strategy | STRATEGY-LAB CANDIDATE | ev weak | pp.175-179, 257-263, 517-519
+  T: Positioning contrarian with Murphy's open-interest filter
+  S: Contrary opinion says a crowd that is all-in has no buyers left. Binance's account and top-trader long/short ratios plus funding stand in for Murphy's advisory polls and COT report. A contrarian trade needs an extreme, a turn in sentiment, high OI that has stopped rising, and price confirmation; never the level alone. Futures evidence cuts against simply fading the crowd, so this is a late, low-priority test.
+  U: lab-candidate
+  W: ["Binance has no hedger class: the 'hedgers below 50% of OI' rule gets no substitute", 'Sanders et al. 2004 and Wang 2003: positions follow returns; small traders hardly forecast', 'Conflicts with tre
+## B4-R47 B4 indicator | STRATEGY-LAB CANDIDATE | ev weak | pp.463-468, 473
+  T: Demand Index and Herrick Payoff Index: blocked until the formulas are verified
+  S: Appendix A describes two money-flow indicators: the Demand Index (buying against selling pressure from price and volume) and the Herrick Payoff Index, which adds open interest and so suits Binance futures. Both are read through zero-line crosses on weekly data and divergences. As printed, the Demand Index formula cannot go negative, and the book never gives the HPI formula, so neither can be built yet.
+  U: lab-candidate
+  W: ['Blocked: obtain a verified reference implementation first', 'Needs our own OI tape; weekly bars give few events', 'No published test found']
+## B4-R51 B4 data-lesson | ADOPT | ev strong | pp.12-13, 43-44, 182-184, 415-416, 498, 505-510
+  T: Liquidity gate, rolled series, roll masking and basis features
+  S: Murphy trades only the contract with the highest open interest and avoids expiring months. For the bot: per underlying, trade the most liquid instrument above user-set OI and volume minimums, else NO_TRADE. Quarterlies near delivery are avoided, and their OI drain is not read as direction. Continuous series are ratio back-adjusted with roll bars masked; constant-maturity prices are features only. Annualised basis serves as a crowding gauge.
+  U: risk
+  W: ['OI_min and V_min are new user-owned limits; the bot proposes, the user sets', 'Never fill on synthetic prices; continuousKlines splices need roll masking', 'Perpetual backtests must include funding 
+## MUR3-036 B4 claim | REJECT | ev moderate | pp.175-179, 260
+  T: 'Side with the commercials' has no Binance equivalent
+  S: Murphy's COT rule takes the side of large hedgers when speculators crowd the other way, and avoids fading markets where hedgers hold much of the open interest. Binance publishes no hedger and speculator split; its top-trader ratios measure account size, not business purpose. Futures studies also found positions tend to follow returns. The testable crowd-positioning idea lives in the positioning-contrarian rule instead.
+  U: knowledge
+  W: ["Do not map top-trader ratios onto 'commercials'; invent no substitute data", 'Sanders, Boris & Manfredo 2004; Wang 2003']
+## W5-R18 B5 indicator | ALREADY PLANNED | ev moderate | pp.32-34, 45-46, 62, 134, 174, 194-195
+  T: Leader wave context: BTC, ETH and a leader index as a downward-only veto
+  S: Wyckoff watched a wave chart of market leaders beside each stock. We run the wave builder and the change-of-behaviour state on BTC, ETH and an equal-weight index of the most traded perpetuals. While a leader shows a bearish change of behaviour, new alt longs are blocked; reductions and closes never are. A divergence flag marks some leaders breaking hard while others make marginal highs that fail. Lead-lag entries stay with T032.
+  U: feature
+  W: ['A second trigger for the planned T007 veto; validate it against a random veto of the same rate', "The book's 21-minute follower lag is a 2012 anecdote; Binance alt lags are likely seconds and arbitr
+## VSA-X02 B2 rule | ALREADY PLANNED | ev weak | pp.123-124, 129
+  T: Relative strength against BTC and the 'cause' filter
+  S: Wyckoff's stock-selection rules, adapted to perpetuals: prefer VSA longs in symbols stronger than BTC when BTC trends up, and shorts in weaker symbols when BTC trends down, ideally after the symbol has spent at least 20 bars building a sideways 'cause'. Relative strength against BTC and sector rotation are already planned features; only the cause filter is new, as a counted variant.
+  U: feature
+  W: ['Report correlation with T032 sector features to avoid double counting', 'The cause filter is a Lab variant counted in the T164 ledger']
+## W6-F12 B6 method-lesson | ALREADY PLANNED | ev moderate | pp.20, 70-73, 108, 113, 116-118, 151-152, 156, 169, 179
+  T: Strength against the parent index: BTC for perpetuals
+  S: Williams buys only stocks that resist the index's falls, times entries on the index's own buy signal, and watches for a stock that lags while the index makes new highs. For Binance perpetuals the parent is BTC or a top-20 composite. This is planned relative strength (T007, T032, VSA-X02); batch 6 adds down-swing resistance and a change-of-character flag as counted variants.
+  U: feature
+  W: ['Survivorship: equal-weighted crypto results are inflated by about 62% a year without delisted coins (Ammann et al. 2022)', 'Resisting index falls is close to a low-beta tilt: control for beta and si
+{"id": "ratia-23", "batch": 1, "pages": "pp.69-70", "batch_verdict": "ALREADY PLANNED", "title": "Never load raw trade tapes whole on the router", "to_family": "data-quality-infra", "reason": "Streaming raw trade tapes on the router is an infrastructure rule (LR-19)."}
+{"id": "BUC-40", "batch": 1, "pages": "printed p.14", "batch_verdict": "ALREADY PLANNED", "title": "Do not build strategies that depend on speed", "to_family": "data-quality-infra", "reason": "Speed on 1-3 minute charts: infrastructure (TRIAGE speed section)."}
+{"id": "B4-R04", "batch": 4, "pages": "pp.42-44, 157-161, 167-168, 517", "batch_verdict": "ADOPT", "title": "Open-interest units, aggregation, as-of joins and exclusions", "to_family": "open-interest-positioning-derivatives", "reason": "Open-interest units, as-of joins and exclusions."}
+{"id": "B4-R23", "batch": 4, "pages": "pp.159-174", "batch_verdict": "ALREADY PLANNED", "title": "Price/open-interest quadrants (Murphy's OI rules 1-4)", "to_family": "open-interest-positioning-derivatives", "reason": "Price/open-interest quadrants (T068)."}
+{"id": "B4-R24", "batch": 4, "pages": "pp.125-127, 172-175", "batch_verdict": "STRATEGY-LAB CANDIDATE", "title": "Open-interest and basis crowding gate (defensive)", "to_family": "open-interest-positioning-derivatives", "reason": "Open-interest and basis crowding gate."}
+{"id": "B4-R25", "batch": 4, "pages": "pp.173-175", "batch_verdict": "STRATEGY-LAB CANDIDATE", "title": "OI built up during a consolidation grades the breakout", "to_family": "open-interest-positioning-derivatives", "reason": "OI build-up grading of breakouts."}
+{"id": "B4-R27", "batch": 4, "pages": "pp.175-179, 257-263, 517-519", "batch_verdict": "STRATEGY-LAB CANDIDATE", "title": "Positioning contrarian with Murphy's open-interest filter", "to_family": "open-interest-positioning-derivatives", "reason": "Positioning contrarian with an OI filter."}
+{"id": "B4-R47", "batch": 4, "pages": "pp.463-468, 473", "batch_verdict": "STRATEGY-LAB CANDIDATE", "title": "Demand Index and Herrick Payoff Index: blocked until the formulas are verified", "to_family": "open-interest-positioning-derivatives", "reason": "Demand Index and Herrick Payoff Index (T068 family, blocked until verified formulas exist)."}
+{"id": "B4-R51", "batch": 4, "pages": "pp.12-13, 43-44, 182-184, 415-416, 498, 505-510", "batch_verdict": "ADOPT", "title": "Liquidity gate, rolled series, roll masking and basis features", "to_family": "open-interest-positioning-derivatives", "reason": "Liquidity gate, continuous series, roll masking and basis (data and derivatives)."}
+{"id": "MUR3-036", "batch": 4, "pages": "pp.175-179, 260", "batch_verdict": "REJECT", "title": "'Side with the commercials' has no Binance equivalent", "to_family": "open-interest-positioning-derivatives", "reason": "'Side with the commercials' has no Binance equivalent (REJECT)."}
+{"id": "VSA-N01", "to_family": "events-data (T008 owner)", "home": "T008 m_event, PLAN R5, M§74", "reason": "news is never a trigger; stand aside around FOMC (CPI/payrolls after Q14); seasonal spikes are normalised by VWV-P01, not climaxes", "primary": true}
+{"id": "W6-X03", "to_family": "events-data (T008 owner)", "home": "T008 m_event", "reason": "trap-risk context (funding windows, weekends, burst into new highs); reduce-only", "primary": true}
+{"id": "VSA-X02", "to_family": "cross-asset", "home": "T007, T032 (CIQ-REG-05 cites it as a shared reference)", "reason": "relative strength against BTC and the cause filter (counted variant)", "primary": true}
+{"id": "W6-F12", "to_family": "cross-asset", "home": "T007, T032 (CIQ-REG-05 shared reference)", "reason": "strength against the parent (BTC); down-swing resistance DR as a counted variant; SURVIVORSHIP_RISK", "primary": true}
+{"id": "W5-R18", "to_family": "cross-asset", "home": "T007 veto, T032", "reason": "leader wave context: run VWV-V02 on BTC, ETH and a leader index as a downward-only veto after a random-veto test", "primary": true}
+{"id": "VSA-X04", "to_family": "orderflow-derivatives", "home": "T017, T020, B4-R24", "reason": "crowding proxy from funding and long/short ratios (Tier 2 recorded data)", "primary": true}
+{"id": "W6-F09", "to_family": "orderflow-derivatives", "home": "T011, T068, D19", "reason": "per-bar delta-OI, liquidation notional, taker share and related-contract checks (Tier 2)", "primary": true}
+{"id": "W5-R19", "to_family": "orderflow-derivatives", "home": "T068, MI-F08", "reason": "net taker flow per wave; redundancy check against T058/T036/T068 first", "primary": true}
+{"id": "WMD1-SD-02", "to_family": "orderflow-derivatives", "home": "T011, T068", "reason": "initiative and forced flow: taker-buy volume and liquidation prints", "primary": true}

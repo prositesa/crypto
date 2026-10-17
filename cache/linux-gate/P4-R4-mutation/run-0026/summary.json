@@ -1,0 +1,53 @@
+{
+ "label": "P4-R4-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry"
+ ],
+ "started_utc": "2026-10-15T23:08:00.738032+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90776,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": "{\"files\": 688, \"directories\": 91, \"skipped\": 0}",
+   "files": 688,
+   "directories": 91,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 183
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry",
+      "kind": "failed",
+      "fingerprint": "9187a7c59d93a9cf2871c191324ef26e644707506356949cfae70c783ca66949",
+      "lines": [
+       "E       AssertionError: assert Decimal('1.81818181') == Decimal('1.81818182')",
+       "E        +  where Decimal('1.81818182') = Decimal('1.81818182')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

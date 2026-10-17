@@ -1,0 +1,56 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/transport/test_wire_and_tls.py tests/contract/transport/test_contract.py
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+..........F.........F................................................... [ 81%]
+................................................                         [100%]
+=================================== FAILURES ===================================
+_ test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[no-ca-certificate] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_ca_bundle_that_holds_no2')
+content = 'leaf', message = 'system CA bundle holds no CA certificate'
+
+    @pytest.mark.parametrize(
+        ("content", "message"),
+        [
+            pytest.param("empty", "system CA bundle cannot be loaded", id="empty-file"),
+            pytest.param("junk", "system CA bundle cannot be loaded", id="not-pem"),
+            pytest.param("leaf", "system CA bundle holds no CA certificate", id="no-ca-certificate"),
+        ],
+    )
+    def test_a_ca_bundle_that_holds_no_ca_certificate_is_refused(
+        tmp_path: Path, content: str, message: str
+    ) -> None:
+        bundle = tmp_path / "bundle.crt"
+        if content == "leaf":  # a certificate, but a server's, not a CA's: nothing could verify
+            material = make_server_certificate(
+                tmp_path, "leaf", make_ca(tmp_path, "leaf"), loopback_names()
+            )
+            bundle.write_bytes(material.cert_file.read_bytes())
+        else:
+            bundle.write_text("" if content == "empty" else "not a certificate", encoding="utf-8")
+>       with pytest.raises(RequestRefusedError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RequestRefusedError
+
+tests/unit/transport/test_wire_and_tls.py:474: Failed
+_________ test_a_trust_anchor_file_without_a_ca_certificate_is_refused _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_trust_anchor_file_witho0')
+
+    def test_a_trust_anchor_file_without_a_ca_certificate_is_refused(tmp_path: Path) -> None:
+        material = make_server_certificate(tmp_path, "pin", make_ca(tmp_path, "pin"), loopback_names())
+>       with pytest.raises(RequestRefusedError, match="trust anchor file holds no CA certificate"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RequestRefusedError
+
+tests/unit/transport/test_wire_and_tls.py:592: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/transport/test_wire_and_tls.py::test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[no-ca-certificate]
+FAILED tests/unit/transport/test_wire_and_tls.py::test_a_trust_anchor_file_without_a_ca_certificate_is_refused
+2 failed, 262 passed in 8.68s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T10:54:01.744176+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 100140, "steps": {"snapshot": {"exit": 0, "seconds": 17.2, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 262}, "deselected": 0, "failures": [{"id": "tests/unit/transport/test_wire_and_tls.py::test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[no-ca-certificate]", "kind": "failed"}, {"id": "tests/unit/transport/test_wire_and_tls.py::test_a_trust_anchor_file_without_a_ca_certificate_is_refused", "kind": "failed"}], "skips": {}}}}}
+  - failed: tests/unit/transport/test_wire_and_tls.py::test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[no-ca-certificate]
+  - failed: tests/unit/transport/test_wire_and_tls.py::test_a_trust_anchor_file_without_a_ca_certificate_is_refused
+RED t3: pytest-B: steps ['pytest-B'], 2 pytest failure(s)

@@ -1,0 +1,19 @@
+trader-vps: root powers: CapEff 000001ffffffffff; uid map (inside outside count) 0 32768 1878523903; unprivileged ports start at 1024
+trader-vps: WARNING: the key path for sshd is not right: cannot give / to 0:0 (now 65534:65534 755): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container)
+trader-vps: WARNING: the key path for sshd is not right: cannot give /etc to 0:0 (now 65534:65534 755): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container)
+trader-vps: WARNING: the key path for sshd is not right: cannot give /etc/ssh to 0:0 (now 65534:65534 777): is CAP_CHOWN missing or the uid map short? (uid 65534 is how the kernel shows an owner outside the uid map of the container)
+trader-vps: SSH host key fingerprint: 256 SHA256:cNi6Rw+TSIMvMFXvq+x9W25ElIGC+klK7HfXQMRoEcA trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: WARNING: sshd's StrictModes will refuse the key because of: /etc/ssh (65534:65534 777) /etc (65534:65534 755) / (65534:65534 755); trader can write: /etc/ssh.
+trader-vps: WARNING: StrictModes stays on: NOBODY CAN LOG IN over SSH until those owners and modes are right.
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on :: port 22.
+Server listening on 0.0.0.0 port 22.
+Connection from 127.0.0.1 port 36258 on 127.0.0.1 port 22 rdomain ""
+Authentication refused: bad ownership or modes for directory /etc/ssh
+Failed publickey for trader from 127.0.0.1 port 36258 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Connection closed by authenticating user trader 127.0.0.1 port 36258 [preauth]
+srclimit_penalise: ipv4: new 127.0.0.1/32 deferred penalty of 5 seconds for penalty: failed authentication
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)

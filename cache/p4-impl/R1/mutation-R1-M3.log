@@ -1,0 +1,47 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_risk_keys.py
+........................................................................ [ 11%]
+........................................................................ [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 66%]
+........................................................................ [ 78%]
+........................................................................ [ 89%]
+......................................................F..............    [100%]
+=================================== FAILURES ===================================
+_ test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule10-data.max_age_ms.depth_snapshot] _
+
+rule = 10, smaller = 'data.max_age_ms.depth_snapshot'
+larger = 'exec.risk.max_verdict_age_ms'
+
+    @pytest.mark.parametrize(("rule", "smaller", "larger"), ORDERINGS, ids=ORDERING_IDS)
+    def test_k6_each_ordering_gives_one_contradiction_naming_its_key(
+        rule: int, smaller: str, larger: str
+    ) -> None:
+        bound = PHASE_4_DEFAULTS[larger]
+        issues = check_consistency({smaller: _above(bound), larger: bound})
+>       assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, smaller)]
+E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'data.max_age_ms.depth_snapshot')]
+E         
+E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'data.max_age_ms.depth_snapshot')
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     (
+E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,
+E         -         'data.max_age_ms.depth_snapshot',
+E         -     ),
+E         - ]
+
+tests/unit/config/test_risk_keys.py:567: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule10-data.max_age_ms.depth_snapshot]
+1 failed, 644 passed in 1.12s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:45:05.982068+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78652, "steps": {"snapshot": {"exit": 0, "seconds": 6.3, "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}", "files": 660, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 644}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule10-data.max_age_ms.depth_snapshot]", "kind": "failed", "fingerprint": "84264b9e8ad6ca3b3b641cc84d942d4292ad3982617cf0619826afe82504e4cd", "lines": ["E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'data.max_age_ms.depth_snapshot')]", "E", "E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'data.max_age_ms.depth_snapshot')", "E", "E         Full diff:", "E         + []", "E         - [", "E         -     (", "E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,", "E         -         'data.max_age_ms.depth_snapshot',", "E         -     ),", "E         - ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/config/test_risk_keys.py::test_k6_each_ordering_gives_one_contradiction_naming_its_key[rule10-data.max_age_ms.depth_snapshot]
+RED P4-R1-mutation: pytest-B: 2 finding(s)

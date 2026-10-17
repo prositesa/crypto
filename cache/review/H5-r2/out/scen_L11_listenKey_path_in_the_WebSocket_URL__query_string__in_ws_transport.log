@@ -1,0 +1,93 @@
+......F..F.............................................................. [  4%]
+........................................................................ [  9%]
+........................................................................ [ 13%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+........................................................................ [ 27%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 50%]
+........................................................F............... [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 86%]
+........................................................................ [ 91%]
+................................FF......F............................... [ 95%]
+......F...............................................................   [100%]
+================================== FAILURES ===================================
+E   assert ["src/trader/...stenKey=abc'"] == []
+      
+      Left contains one more item: "src/trader/adapters/base/transport/ws_transport.py:603 [SCOPE-STREAM] literal '?listenKey=abc'"
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\architecture\test_tripwires.py:121: assert ["src/trader/...stenKey=abc'"] == []
+E   assert ["src/trader/...stenKey=abc'"] == []
+      
+      Left contains one more item: "src/trader/adapters/base/transport/ws_transport.py:603 [SCOPE-STREAM] literal '?listenKey=abc'"
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\architecture\test_tripwires.py:149: assert ["src/trader/...stenKey=abc'"] == []
+E   AssertionError: ws_transport.py names ['listenKey']
+    assert ['listenKey'] == []
+      
+      Left contains one more item: 'listenKey'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\transport\test_surface.py:101: AssertionError: ws_transport.py names ['listenKey']
+E   AssertionError: assert '/public/stream?listenKey=abc' == '/public/stream'
+      
+      - /public/stream
+      + /public/stream?listenKey=abc
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\contract\stream\test_ws_transport.py:212: AssertionError: assert '/public/stream?listenKey=abc' == '/public/stream'
+E   AssertionError: assert '/market/stream?listenKey=abc' == '/market/stream'
+      
+      - /market/stream
+      + /market/stream?listenKey=abc
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\contract\stream\test_ws_transport.py:212: AssertionError: assert '/market/stream?listenKey=abc' == '/market/stream'
+E   AssertionError: assert '/market/stream?listenKey=abc' == '/market/stream'
+      
+      - /market/stream
+      + /market/stream?listenKey=abc
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\contract\stream\test_ws_transport.py:318: AssertionError: assert '/market/stream?listenKey=abc' == '/market/stream'
+E   Failed: DID NOT RAISE StreamFault
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\contract\stream\loopback_kit.py:153: Failed: DID NOT RAISE StreamFault
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+FAILED tests/unit/transport/test_surface.py::test_no_state_changing_method_endpoint_or_retry_is_named[ws_transport.py]
+FAILED tests/contract/stream/test_ws_transport.py::test_the_url_is_the_origin_plus_the_route_path_and_nothing_else[PUBLIC-/public/stream]
+FAILED tests/contract/stream/test_ws_transport.py::test_the_url_is_the_origin_plus_the_route_path_and_nothing_else[MARKET-/market/stream]
+FAILED tests/contract/stream/test_ws_transport.py::test_the_url_that_is_connected_is_the_origin_and_the_route_path_and_nothing_else
+FAILED tests/contract/stream/test_ws_transport.py::test_a_redirect_is_never_followed
+7 failed, 1575 passed in 91.08s (0:01:31)
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

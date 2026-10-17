@@ -1,0 +1,51 @@
+plan: 7 minutes, 42 requests, max weight in one minute 54
+--- minute 1 (23:09Z)
+23:09:01Z 200 header=2 FIRST=2 code_charges=2 ok bytes=66429 rtt=0.503s  fapi klines BTCUSDT 1m limit=499
+23:09:02Z 200 header=3 delta=1 code_charges=1 ok bytes=28 rtt=0.352s  fapi time
+23:09:02Z 200 header=4 delta=1 code_charges=1 ok bytes=13082 rtt=0.349s  fapi klines BTCUSDT 1m limit=99
+23:09:03Z 200 header=5 delta=1 code_charges=2 DIFF bytes=13214 rtt=0.347s  fapi klines BTCUSDT 1m limit=100
+23:09:04Z 200 header=7 delta=2 code_charges=5 DIFF bytes=66554 rtt=0.371s  fapi klines BTCUSDT 1m limit=500
+23:09:05Z 200 header=12 delta=5 code_charges=5 ok bytes=133425 rtt=0.385s  fapi klines BTCUSDT 1m limit=1000
+23:09:05Z 200 header=14 delta=2 code_charges=2 ok bytes=296 rtt=0.563s  fapi depth BTCUSDT limit=5
+23:09:06Z 200 header=19 delta=5 code_charges=5 ok bytes=4286 rtt=0.374s  fapi depth BTCUSDT limit=100
+23:09:07Z 200 header=29 delta=10 code_charges=10 ok bytes=21086 rtt=0.362s  fapi depth BTCUSDT limit=500
+23:09:08Z 200 header=49 delta=20 code_charges=20 ok bytes=42090 rtt=0.371s  fapi depth BTCUSDT limit=1000
+23:09:08Z 200 header=50 delta=1 code_charges=1 ok bytes=28 rtt=0.348s  fapi time
+--- minute 2 (23:10Z)
+23:10:02Z 200 header=2 FIRST=2 code_charges=2 ok bytes=58327 rtt=1.717s  dapi klines BTCUSD_PERP 1m limit=499
+23:10:03Z 200 header=3 delta=1 code_charges=1 ok bytes=28 rtt=0.635s  fapi time
+23:10:04Z 200 header=4 delta=1 code_charges=2 DIFF bytes=11608 rtt=0.680s  dapi klines BTCUSD_PERP 1m limit=100
+23:10:05Z 200 header=6 delta=2 code_charges=2 ok bytes=294 rtt=0.591s  dapi depth BTCUSD_PERP limit=5
+23:10:06Z 200 header=11 delta=5 code_charges=5 ok bytes=3588 rtt=0.699s  dapi depth BTCUSD_PERP limit=100
+23:10:07Z 200 header=21 delta=10 code_charges=10 ok bytes=17352 rtt=0.879s  dapi depth BTCUSD_PERP limit=500
+23:10:09Z 200 header=41 delta=20 code_charges=20 ok bytes=34242 rtt=0.883s  dapi depth BTCUSD_PERP limit=1000
+23:10:09Z 200 header=42 delta=1 code_charges=1 ok bytes=28 rtt=0.367s  fapi time
+--- minute 3 (23:11Z)
+23:11:01Z 200 header=20 FIRST=20 code_charges=20 ok bytes=42091 rtt=0.649s  fapi depth BTCUSDT limit=1000
+23:11:03Z 200 header=30 delta=10 code_charges=10 ok bytes=206434 rtt=1.344s  fapi premiumIndex (all)
+23:11:04Z 200 header=5 delta=-25 code_charges=5 DIFF bytes=119949 rtt=0.655s  fapi bookTicker (all)
+23:11:05Z 200 header=31 delta=26 code_charges=1 DIFF bytes=28 rtt=0.414s  fapi time
+23:11:05Z 200 header=36 delta=5 code_charges=5 ok bytes=11595 rtt=0.469s  fapi tradingSchedule
+23:11:09Z 200 header=37 delta=1 code_charges=1 ok bytes=1151285 rtt=2.952s  fapi exchangeInfo
+23:11:10Z 200 header=38 delta=1 code_charges=1 ok bytes=28 rtt=0.469s  fapi time
+--- minute 4 (23:12Z)
+23:12:01Z 200 header=20 FIRST=20 code_charges=20 ok bytes=34201 rtt=0.884s  dapi depth BTCUSD_PERP limit=1000
+23:12:02Z 200 header=30 delta=10 code_charges=10 ok bytes=7230 rtt=0.601s  dapi premiumIndex (all)
+23:12:03Z 200 header=5 delta=-25 code_charges=5 DIFF bytes=5676 rtt=0.605s  dapi bookTicker (all)
+23:12:04Z 200 header=31 delta=26 code_charges=1 DIFF bytes=28 rtt=0.454s  fapi time
+23:12:05Z 200 header=32 delta=1 code_charges=1 ok bytes=35700 rtt=0.761s  dapi exchangeInfo
+23:12:06Z 200 header=33 delta=1 code_charges=1 ok bytes=28 rtt=0.780s  fapi time
+--- minute 5 (23:13Z)
+23:13:01Z 200 header=10 FIRST=10 code_charges=10 ok bytes=206436 rtt=0.405s  fapi premiumIndex (all)
+23:13:02Z 200 header=12 delta=2 code_charges=2 ok bytes=65977 rtt=0.366s  fapi klines XAUUSDT 15m limit=499
+23:13:02Z 200 header=13 delta=1 code_charges=1 ok bytes=28 rtt=0.340s  fapi time
+--- minute 6 (23:14Z)
+23:14:01Z 200 header=10 FIRST=10 code_charges=10 ok bytes=7231 rtt=0.731s  dapi premiumIndex (all)
+23:14:03Z 200 header=12 delta=2 code_charges=2 ok bytes=62850 rtt=1.010s  dapi klines BTCUSD_PERP 1h limit=499
+23:14:04Z 200 header=13 delta=1 code_charges=1 ok bytes=28 rtt=0.677s  fapi time
+--- minute 7 (23:15Z)
+23:15:01Z 200 header=5 FIRST=5 code_charges=5 ok bytes=119952 rtt=0.428s  fapi bookTicker (all)
+23:15:02Z 200 header=1 delta=-4 code_charges=1 DIFF bytes=28 rtt=0.379s  fapi time
+23:15:03Z 200 header=5 delta=4 code_charges=5 DIFF bytes=5674 rtt=0.669s  dapi bookTicker (all)
+23:15:03Z 200 header=2 delta=-3 code_charges=1 DIFF bytes=28 rtt=0.421s  fapi time
+requests sent: 42

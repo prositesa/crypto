@@ -1,0 +1,421 @@
+[
+ {
+  "mutant": "M01 a Kraken seq jump is never detected",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=3, skipped=9)"
+  ],
+  "failing": [
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row",
+   "test_a_repeated_frame_is_ignored_and_a_late_snapshot_reconnects",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection"
+  ]
+ },
+ {
+  "mutant": "M02 the resync sends no unsubscribe",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=4, skipped=9)"
+  ],
+  "failing": [
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row",
+   "test_a_malformed_delta_resyncs_and_a_malformed_snapshot_raises",
+   "test_a_repeated_frame_is_ignored_and_a_late_snapshot_reconnects",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection"
+  ]
+ },
+ {
+  "mutant": "M03 the resync resubscribes every product, not just the broken one",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row"
+  ]
+ },
+ {
+  "mutant": "M04 a merged row becomes due only after more than 100 ms",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=2, skipped=9)"
+  ],
+  "failing": [
+   "test_first_change_at_once_then_one_merged_row_per_100_ms",
+   "test_kraken_usdt_index_at_most_once_a_second"
+  ]
+ },
+ {
+  "mutant": "M05 the change filter is gone (every frame is a row)",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=2, skipped=9)"
+  ],
+  "failing": [
+   "test_never_more_than_one_row_per_100_ms_per_key",
+   "test_only_changes_are_written"
+  ]
+ },
+ {
+  "mutant": "M06 OKX on port 8443",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=2, skipped=9)"
+  ],
+  "failing": [
+   "test_endpoints",
+   "test_okx_subscribes_on_port_443_and_skips_pong"
+  ]
+ },
+ {
+  "mutant": "M07 the price check tolerance is 20 %",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_two_percent_bound"
+  ]
+ },
+ {
+  "mutant": "M08 the 1000x units are ignored",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_missing_1000x_unit_is_refused_and_the_multiplier_fixes_it"
+  ]
+ },
+ {
+  "mutant": "M09 the prune keeps one day less",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_prune_keeps_ninety_days"
+  ]
+ },
+ {
+  "mutant": "M10 the current day is gzipped too",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_finished_days_are_gzipped_and_the_current_day_is_not"
+  ]
+ },
+ {
+  "mutant": "M11 a repeated Kraken seq resyncs instead of being ignored",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_repeated_frame_is_ignored_and_a_late_snapshot_reconnects"
+  ]
+ },
+ {
+  "mutant": "M12 the start script checks the recorder's lock for xv",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_xv_tops_line_has_its_own_lock_check"
+  ]
+ },
+ {
+  "mutant": "M13 a closed gap does not force the next top",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=3, skipped=9)"
+  ],
+  "failing": [
+   "test_binance_start_gap_rows_and_a_reconnect_gap",
+   "test_gap_rows_write_merged_rows_first_and_the_next_top_even_if_unchanged",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection"
+  ]
+ },
+ {
+  "mutant": "M14 the PF_USDTUSD index row every 100 ms",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_kraken_usdt_index_at_most_once_a_second"
+  ]
+ },
+ {
+  "mutant": "M15 the day file may move backwards",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_rollover_is_forward_only_and_a_torn_tail_is_cut"
+  ]
+ },
+ {
+  "mutant": "M16 a torn tail is not cut when a day file opens",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_rollover_is_forward_only_and_a_torn_tail_is_cut"
+  ]
+ },
+ {
+  "mutant": "M17 fsync on every sync",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_sync_flushes_and_fsyncs_at_most_once_a_second"
+  ]
+ },
+ {
+  "mutant": "M18 the best bid is not recomputed when it leaves",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, errors=3, skipped=9)"
+  ],
+  "failing": [
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row",
+   "test_a_repeated_frame_is_ignored_and_a_late_snapshot_reconnects",
+   "test_kraken_local_book_gives_the_top_and_writes_only_on_a_top_change",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection"
+  ]
+ },
+ {
+  "mutant": "M19 the flock blocks (no LOCK_NB)",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_one_instance_only_with_a_fake_flock"
+  ]
+ },
+ {
+  "mutant": "M20 the reconnect pause never grows",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=2, skipped=9)"
+  ],
+  "failing": [
+   "test_the_reconnect_pause_doubles_up_to_60_s",
+   "test_the_reconnect_pause_starts_again_only_after_a_stable_connection"
+  ]
+ },
+ {
+  "mutant": "M21 a silent connection is never replaced",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (errors=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_silent_connection_is_replaced"
+  ]
+ },
+ {
+  "mutant": "M22 a resubscribe that gets no snapshot never reconnects",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_repeated_frame_is_ignored_and_a_late_snapshot_reconnects"
+  ]
+ },
+ {
+  "mutant": "M23 Bybit subscribe chunks of 20",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_bybit_level_one_snapshots_and_subscribe_chunks"
+  ]
+ },
+ {
+  "mutant": "M24 Binance frames of other symbols are recorded",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_binance_book_ticker_on_the_public_route"
+  ]
+ },
+ {
+  "mutant": "M25 the gzip read-back is not compared",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_gzip_that_reads_back_different_keeps_the_plain_file"
+  ]
+ },
+ {
+  "mutant": "M26 the start gap begins now, not at the previous run's last record",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=4, skipped=9)"
+  ],
+  "failing": [
+   "test_a_connection_that_fails_keeps_the_start_gap_open",
+   "test_a_full_disk_while_reconnecting_keeps_the_venue_alive",
+   "test_binance_start_gap_rows_and_a_reconnect_gap",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection"
+  ]
+ },
+ {
+  "mutant": "M27 the price check compares with the mean, not the median",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_missing_1000x_unit_is_refused_and_the_multiplier_fixes_it"
+  ]
+ },
+ {
+  "mutant": "M28 the reconnect pause is never reset after a stable connection",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_the_reconnect_pause_starts_again_only_after_a_stable_connection"
+  ]
+ },
+ {
+  "mutant": "M29 a write error while opening the reconnect gap ends the venue",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (errors=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_full_disk_while_reconnecting_keeps_the_venue_alive"
+  ]
+ },
+ {
+  "mutant": "M30 the lock is let go before the worker threads end",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_the_lock_is_let_go_only_after_the_worker_threads"
+  ]
+ },
+ {
+  "mutant": "M31 a Kraken 'error' event is not logged",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (errors=1, skipped=9)"
+  ],
+  "failing": [
+   "test_kraken_alert_is_logged"
+  ]
+ },
+ {
+  "mutant": "M32 the open gap is registered only after the merged rows are written",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_full_disk_while_reconnecting_keeps_the_venue_alive"
+  ]
+ },
+ {
+  "mutant": "M33 the start script starts xv_tops without the lock check",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_xv_tops_line_has_its_own_lock_check"
+  ]
+ },
+ {
+  "mutant": "M34 a Kraken snapshot does not clear the resync mark",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row"
+  ]
+ },
+ {
+  "mutant": "M35 a shutdown is not seen during the gzip read-back",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_shutdown_during_the_read_back_keeps_the_plain_file"
+  ]
+ },
+ {
+  "mutant": "M36 a ticker of another product is taken as the USDT index",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_kraken_usdt_index_at_most_once_a_second"
+  ]
+ },
+ {
+  "mutant": "M37 Bybit rows take ts, not cts",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_bybit_level_one_snapshots_and_subscribe_chunks"
+  ]
+ },
+ {
+  "mutant": "M38 the Kraken top is the worst, not the best, bid",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=3, skipped=9)"
+  ],
+  "failing": [
+   "test_a_book_seq_gap_resubscribes_that_product_and_writes_a_gap_row",
+   "test_kraken_local_book_gives_the_top_and_writes_only_on_a_top_change",
+   "test_kraken_seq_gap_resubscribes_on_the_same_connection"
+  ]
+ },
+ {
+  "mutant": "M39 a gap is dropped before its row is written",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_full_disk_while_reconnecting_keeps_the_venue_alive"
+  ]
+ },
+ {
+  "mutant": "M40 a day written again after its gzip replaces the archive",
+  "status": "KILLED",
+  "summary": [
+   "FAILED (failures=1, skipped=9)"
+  ],
+  "failing": [
+   "test_a_day_written_again_after_its_gzip_never_replaces_the_archive"
+  ]
+ }
+]

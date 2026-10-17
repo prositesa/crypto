@@ -1,0 +1,7 @@
+DEFAULT_PRECISION: Final = 40
+"""Engineering bound, no document id: significant digits of the arithmetic in views (price times
+quantity stays exact: prices and quantities are bounded to 40 digits by exchange_models)."""
+-----
+DEFAULT_PRECISION: Final = 40
+"""Engineering bound, no document id: significant digits of the arithmetic in views. Real prices
+and quantities have at most about 20 digits, so price times quantity stays exact."""

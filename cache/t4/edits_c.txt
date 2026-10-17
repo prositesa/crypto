@@ -1,0 +1,4 @@
+    assert book.apply(make_delta(111, 120, 110, bids=(("90", "0"),))) is ApplyOutcome.APPLIED
+-----
+    unknown_inside_the_range = (("98.5", "0"),)
+    assert book.apply(make_delta(111, 120, 110, unknown_inside_the_range)) is ApplyOutcome.APPLIED

@@ -1,0 +1,303 @@
+51016 | 200 | Client order ID already exists.
+51022 | 200 | Contract suspended.
+51023 | 200 | Position doesn't exist.
+51026 | 200 | Instrument type doesn't match underlying index.
+51027 | 200 | Contract expired.
+51030 | 200 | Funding fee is being settled.
+51031 | 200 | This order price is not within the closing price range.
+51032 | 200 | Closing all the positions at the market price.
+51033 | 200 | The total amount per order for this pair has reached the upper limit.
+51034 | 200 | Fill rate exceeds the limit that you've set. Please reset the market maker protection to inactive for new trades.
+51043 | 200 | This isolated position doesn't exist.
+51037 | 200 | This account only supports placing IOC orders to reduce account risk.
+51038 | 200 | IOC order already exists under the current risk module.
+51039 | 200 | Leverage cannot be adjusted for the cross positions of Expiry Futures and Perpetual Futures under the PM account.
+51041 | 200 | Portfolio margin account only supports the Buy/Sell mode.
+51044 | 200 | The order type {param0}, {param1} is not allowed to set stop loss and take profit
+51046 | 200 | The take profit trigger price must be higher than the order price
+51047 | 200 | The stop loss trigger price must be lower than the order price
+51048 | 200 | The take profit trigger price must be lower than the order price
+51049 | 200 | The stop loss trigger price must be higher than the order price
+51050 | 200 | The take profit trigger price must be higher than the best ask price
+51051 | 200 | The stop loss trigger price must be lower than the best ask price
+51052 | 200 | The take profit trigger price must be lower than the best bid price
+51053 | 200 | The stop loss trigger price must be higher than the best bid price
+51054 | 500 | Request timed out. Please try again.
+51056 | 200 | Action not allowed
+51058 | 200 | No available position for this algo order
+51059 | 200 | Strategy for the current state does not support this operation
+51063 | 200 | OrdId does not exist
+51065 | 200 | algoClOrdId already exists.
+51068 | 200 | {param0} already exists within algoClOrdId and attachAlgoClOrdId.
+51070 | 200 | You do not meet the requirements for switching to this account mode. Please upgrade the account mode on the OKX website or App
+51071 | 200 | You've reached the maximum limit for tag level cancel all after timers.
+51076 | 200 | TP/SL orders in Split TPs only support one-way TP/SL. You can't use slTriggerPx&slOrdPx and tpTriggerPx&tpOrdPx at the same time.
+51538 | 200 | You need to use attachAlgoOrds if you used attachAlgoOrds when placing an order. attachAlgoOrds is not supported if you did not use attachAlgoOrds when placing this order.
+51539 | 200 | attachAlgoId or attachAlgoClOrdId cannot be identical when modifying any TP/SL within your split TPs order
+51527 | 200 | Order modification failed. At least 1 of the attached TP/SL orders does not exist.
+51088 | 200 | You can only place 1 TP/SL order to close an entire position
+51090 | 200 | You can't modify the amount of an SL order placed with a TP limit order.
+51178 | 200 | tpTriggerPx&tpOrdPx or slTriggerPx&slOrdPx can't be empty when using attachAlgoClOrdId.
+51100 | 200 | Unable to place order. Take profit/Stop loss conditions cannot be added to reduce-only orders.
+51101 | 200 | Order failed, the sz of the current order can’t be more than {param0} (contracts).
+51102 | 200 | Order failed, the number of pending orders for this instId can’t be more than {param0} (orders)
+51103 | 200 | Order failed, the number of pending orders across all instIds under the {param0} current instFamily can’t be more than {param1} (orders)
+51104 | 200 | Order failed, the aggregated contract quantity for all pending orders across all instIds under the {param0} current instFamily can’t be more than {param1} (contracts)
+51105 | 200 | Order failed, the maximal sum of position quantity and pending orders quantity with the same direction for current instId can’t be more than {param0} (contracts)
+51106 | 200 | Order failed, the maximal sum of position quantity and pending orders quantity with the same direction across all instIds under the {param0} current instFamily can’t be more than {param1} (contr
+51107 | 200 | Order failed, the maximal sum of position quantity and pending orders quantity in both directions across all instIds under the {param0} current instFamily can’t be more than {param1} (contracts)
+51108 | 200 | Positions exceed the limit for closing out with the market price.
+51109 | 200 | No available offers.
+51110 | 200 | You can only place a limit order after Call Auction has started.
+51111 | 200 | Maximum {param0} orders can be placed in bulk.
+51112 | 200 | Close order size exceeds available size for this position.
+51113 | 429 | Market-price liquidation requests too frequent.
+51115 | 429 | Cancel all pending close-orders before liquidation.
+51116 | 200 | Order price or trigger price exceeds {param0}.
+51117 | 200 | Pending close-orders count exceeds limit.
+51120 | 200 | Order amount is less than {param0}, please try again.
+51121 | 200 | Order quantity must be a multiple of the lot size.
+51122 | 200 | Order price should higher than the min price {param0}
+51124 | 200 | You can only place limit orders during call auction.
+51127 | 200 | Available balance is 0.
+51129 | 200 | The value of the position and buy order has reached the position limit. No further buying is allowed.
+51130 | 200 | Fixed margin currency error.
+51131 | 200 | Insufficient balance.
+51132 | 200 | Your position amount is negative and less than the minimum trading amount.
+51134 | 200 | Closing failed. Please check your margin holdings and pending orders. Turn off the Reduce-only to continue.
+51135 | 200 | Your closing price has triggered the limit price, and the max buy price is {param0}.
+51136 | 200 | Your closing price has triggered the limit price, and the min sell price is {param0}.
+51137 | 200 | The highest price limit for buy orders is {param0}.
+51138 | 200 | The lowest price limit for sell orders is {param0}.
+51143 | 200 | Insufficient conversion amount
+51148 | 200 | Failed to place order. The new order may execute an opposite trading direction of your existing reduce-only positions. Cancel or edit pending orders to continue order
+51149 | 500 | Order timed out. Please try again. (does not mean that the request was successful or failed, please check the request result)
+51150 | 200 | The precision of the number of trades or the price exceeds the limit.
+51155 | 200 | Trading of this pair or contract is restricted due to local compliance requirements.
+51169 | 200 | Order failed because you don't have any positions in this direction for this contract to reduce or close.
+51170 | 200 | Failed to place order. A reduce-only order can’t be the same trading direction as your existing positions.
+51171 | 200 | Failed to edit order. The edited order may execute an opposite trading direction of your existing reduce-only positions. Cancel or edit pending orders to continue.
+51173 | 200 | Unable to close all at market price. Your current positions don't have any liabilities.
+51174 | 200 | Order failed, number of pending orders for {param0} exceed the limit of {param1}.
+51175 | 200 | Parameters {param0} {param1} and {param2} cannot be empty at the same time
+51176 | 200 | Only one parameter can be filled among Parameters {param0} {param1} and {param2}
+51180 | 200 | The range of {param0} should be ({param1}~{param2})
+51181 | 200 | ordType must be limit while placing {param0} orders
+51182 | 200 | The total number of pending orders under price types pxUsd and pxVol for the current account cannot exceed {param0}
+51185 | 200 | The maximum value allowed per order is {maxOrderValue} USD
+51186 | 200 | Order failed. The leverage for {param0} in your current margin mode is {param1}x, which exceeds the platform limit of {param2}x.
+51187 | 200 | Order failed. For {param0} {param1} in your current margin mode, the sum of your current order amount, position sizes, and open orders is {param2} contracts, which exceeds the platform limit of {p
+51201 | 200 | The value of a market order can't exceed {param0}.
+51202 | 200 | Market order amount exceeds the maximum amount.
+51203 | 200 | Order amount exceeds the limit {param0}.
+51204 | 200 | The price for the limit order cannot be empty.
+51205 | 200 | Reduce Only is not available.
+51206 | 200 | Please cancel the Reduce Only order before placing the current {param0} order to avoid opening a reverse position.
+51250 | 200 | Algo order price is out of the available range.
+51252 | 200 | Algo order amount is out of the available range.
+51257 | 200 | Trailing stop order callback rate error. The callback rate should be {min}< x<={max}%.
+51258 | 200 | Trailing stop order placement failed. The trigger price of a sell order must be higher than the last transaction price.
+51259 | 200 | Trailing stop order placement failed. The trigger price of a buy order must be lower than the last transaction price.
+51260 | 200 | Maximum of {param0} pending trailing stop orders can be held at the same time.
+51261 | 200 | Each user can hold up to {param0} pending stop orders at the same time.
+51263 | 200 | Maximum {param0} pending time-weighted orders can be held at the same time.
+51264 | 200 | Average amount exceeds the limit of per time-weighted order.
+51265 | 200 | Time-weighted order limit error.
+51267 | 200 | Time-weighted order strategy initiative rate error.
+51268 | 200 | Time-weighted order strategy initiative range error.
+51269 | 200 | Time-weighted order interval error. Interval must be {%min}<= x<={%max}.
+51270 | 200 | The limit of time-weighted order price variance is 0 < x <= 1%.
+51271 | 200 | Sweep ratio must be 0 < x <= 100%.
+51272 | 200 | Price variance must be 0 < x <= 1%.
+51273 | 200 | Total amount must be greater than {param0}.
+51274 | 200 | Total quantity of time-weighted order must be larger than single order limit.
+51275 | 200 | The amount of single stop-market order cannot exceed the upper limit.
+51276 | 200 | Prices cannot be specified for stop market orders.
+51277 | 200 | TP trigger price cannot be higher than the last price.
+51278 | 200 | SL trigger price cannot be lower than the last price.
+51279 | 200 | TP trigger price cannot be lower than the last price.
+51280 | 200 | SL trigger price cannot be higher than the last price.
+51281 | 200 | Trigger order do not support the tgtCcy parameter.
+51282 | 200 | The range of Price variance is {param0}~{param1}
+51283 | 200 | The range of Time interval is {param0}~{param1}
+51284 | 200 | The range of Average amount is {param0}~{param1}
+51285 | 200 | The range of Total amount is {param0}~{param1}
+51286 | 200 | The total amount should not be less than {param0}
+51298 | 200 | Trigger orders are not available in the net mode of Expiry Futures and Perpetual Futures
+51299 | 200 | Order did not go through. You can hold a maximum of {param0} orders of this type.
+51300 | 200 | TP trigger price cannot be higher than the mark price
+51302 | 200 | SL trigger price cannot be lower than the mark price
+51303 | 200 | TP trigger price cannot be lower than the mark price
+51304 | 200 | SL trigger price cannot be higher than the mark price
+51305 | 200 | TP trigger price cannot be higher than the index price
+51306 | 200 | SL trigger price cannot be lower than the index price
+51307 | 200 | TP trigger price cannot be lower than the index price
+51308 | 200 | SL trigger price cannot be higher than the index price
+51311 | 200 | Failed to place trailing stop order. Callback rate should be within {min}<x<={max}
+51312 | 200 | Failed to place trailing stop order. Order amount should be within {min}<x<={max}
+51317 | 200 | Trigger orders are not available by margin
+51327 | 200 | closeFraction is only available for Expiry Futures and Perpetual Futures
+51328 | 200 | closeFraction is only available for reduceOnly orders
+51329 | 200 | closeFraction is only available in NET mode
+51330 | 200 | closeFraction is only available for stop market orders
+51331 | 200 | closeFraction is only available for close position orders
+51332 | 200 | closeFraction is not applicable to Portfolio Margin
+51333 | 200 | Close position order in hedge-mode or reduce-only order in one-way mode cannot attach TPSL
+51340 | 200 | Used margin must be greater than {0}{1}
+51341 | 200 | Position closing not allowed
+51342 | 200 | Closing order already exists. Please try again later
+51343 | 200 | TP price must be less than the lower price
+51344 | 200 | SL price must be greater than the upper price
+51346 | 200 | The highest price cannot be lower than the lowest price
+51347 | 200 | No profit available
+51348 | 200 | Stop loss price must be less than the lower price in the range.
+51349 | 200 | Take profit price must be greater than the highest price in the range.
+51350 | 200 | No recommended parameters
+51351 | 200 | Single income must be greater than 0
+51352 | 200 | You can have {0} to {1} trading pairs
+51353 | 200 | Trading pair {0} already exists
+51354 | 200 | The percentages of all trading pairs should add up to 100%
+51355 | 200 | Select a date within {0} - {1}
+51356 | 200 | Select a time within {0} - {1}
+51357 | 200 | Select a time zone within {0} - {1}
+51358 | 200 | The investment amount of each crypto must be greater than {amount}
+51370 | 200 | The range of lever is {0}~{1}
+51380 | 200 | Market conditions do not meet the strategy running configuration. You can try again later or adjust your tp/sl configuration.
+51382 | 200 | Stop triggerAction is not supported by the current strategy
+51383 | 200 | The min_price is lower than the last price
+51384 | 200 | The trigger price must be greater than the min price
+51385 | 200 | The take profit price needs to be greater than the min price
+51386 | 200 | The min price needs to be greater than 1/2 of the last price
+51387 | 200 | Stop loss price must be less than the bottom price
+51389 | 200 | Trigger price should be lower than {0}
+51390 | 200 | Trigger price should be lower than the TP price
+51400 | 200 | Order cancellation failed as the order has been filled, canceled or does not exist.
+51403 | 200 | Cancellation failed as the order type doesn't support cancellation.
+51404 | 200 | Order cancellation unavailable during the second phase of call auction.
+51405 | 200 | Cancellation failed as you don't have any pending orders.
+51406 | 400 | Canceled - order count exceeds the limit {param0}.
+51407 | 200 | Either order ID or client order ID is required.
+51408 | 200 | Pair ID or name doesn't match the order info.
+51409 | 200 | Either pair ID or pair name ID is required.
+51410 | 200 | Cancellation failed as the order is already in canceling status or pending settlement.
+51411 | 200 | Account does not have permission for mass cancellation.
+51412 | 200 | Cancellation timed out, please try again later.
+51412 | 200 | The order has been triggered and can't be canceled.
+51413 | 200 | Cancellation failed as the order type is not supported by endpoint.
+51416 | 200 | Order has been triggered and can't be canceled
+51500 | 200 | You must enter a price, quantity, or TP/SL
+51501 | 400 | Maximum {param0} orders can be modified.
+51503 | 200 | Your order has already been filled or canceled.
+51505 | 200 | {instId} is not in call auction
+51506 | 200 | Order modification unavailable for the order type.
+51508 | 200 | Orders are not allowed to be modified during the call auction.
+51511 | 200 | Modification failed as the order price did not meet the requirement for Post Only.
+51512 | 200 | Failed to amend orders in batches. You cannot have duplicate orders in the same amend-batch-orders request.
+51513 | 200 | Number of modification requests that are currently in progress for an order cannot exceed 3 times.
+51514 | 200 | Order modification failed. The price length must be 32 characters or shorter.
+51521 | 200 | Failed to edit. Unable to edit reduce-only order because you don't have any positions of this contract.
+51522 | 200 | Failed to edit. A reduce-only order can't be in the same trading direction as your existing positions.
+51523 | 200 | Unable to modify the order price of a stop order that closes an entire position. Please modify the trigger price instead.
+51524 | 200 | Unable to modify the order quantity of a stop order that closes an entire position. Please modify the trigger price instead.
+51526 | 200 | Order modification unsuccessful. Take profit/Stop loss conditions cannot be added to or removed from stop orders.
+51527 | 200 | Order modification unsuccessful. The stop order does not exist.
+51528 | 200 | Unable to modify trigger price type
+51529 | 200 | Order modification unsuccessful. Stop order modification only applies to Expiry Futures and Perpetual Futures.
+51530 | 200 | Order modification unsuccessful. Take profit/Stop loss conditions cannot be added to or removed from reduce-only orders.
+51531 | 200 | Order modification unsuccessful. The stop order must have either take profit or stop loss attached.
+51600 | 200 | Status not found.
+51601 | 200 | Order status and order id cannot exist at the same time.
+51602 | 200 | Either order status or order ID is required.
+51603 | 200 | Order does not exist.
+51604 | 200 | Initiate a download request before obtaining the hyperlink
+51605 | 200 | You can only download transaction data from the past 2 years
+51606 | 200 | Transaction data for the current quarter is not available
+51607 | 200 | Your previous download request is still being processed
+51608 | 200 | No transaction data found for the current quarter
+51610 | 200 | You can't download billing statements for the current quarter.
+51611 | 200 | You can't download billing statements for the current quarter.
+51621 | 200 | The user isn’t your invitee
+51156 | 200 | You're leading trades in long/short mode and can't use this API endpoint to close positions
+51159 | 200 | You're leading trades in buy/sell mode. If you want to place orders using this API endpoint, the orders must be in the same direction as your existing positions and open orders.
+51162 | 200 | You have {instrument} open orders. Cancel these orders and try again
+51163 | 200 | You hold {instrument} positions. Close these positions and try again
+51165 | 200 | The number of {instrument} reduce-only orders reached the upper limit of {upLimit}. Cancel some orders to proceed.
+51166 | 200 | Currently, we don't support leading trades with this instrument
+51320 | 200 | The range of coin percentage is {0}%-{1}%
+51322 | 200 | You're leading trades that have been filled at market price. We've canceled your open stop orders to close your positions
+51323 | 200 | You're already leading trades with take profit or stop loss settings. Cancel your existing stop orders to proceed
+54008 | 200 | This operation is disabled by the 'mass cancel order' endpoint. Please enable it using this endpoint.
+54011 | 200 | Pre-market trading contracts are only allowed to reduce the number of positions within 1 hour before delivery. Please modify or cancel the order.
+54031 | 200 | Order failed. The open interest of {param0} has reached the platform open interest limit. Positions opening orders cannot be placed. Please try again later.
+54094 | 200 | Order rejected. The cool-off period is active for the current instId.
+51720 | 200 | Redeem error
+51721 | 200 | Cancel redeem error
+51722 | 200 | Redeem already complete
+51723 | 200 | Early redemption is not supported
+51724 | 200 | Redemption is currently not supported
+51725 | 200 | Cancellation is currently not supported
+51726 | 200 | Cancellation of subscriptions/redemptions is not supported
+51727 | 200 | The minimum subscription amount is {minUnit} {ccy}
+51728 | 200 | The subscription quantity is above the maximum limit
+51729 | 200 | This project has not reached the redemption date
+51730 | 200 | Sold out
+51732 | 200 | Required user KYC level not met
+51733 | 200 | User is under risk control
+51734 | 200 | User KYC Country is not supported
+51735 | 200 | Sub-account is not supported
+51736 | 200 | Insufficient {ccy} balance
+51737 | 200 | For security and compliance purposes, please complete the identity verification process to continue using our services.
+51738 | 200 | Your funding account is frozen.
+51739 | 200 | This function is unavailable temporarily
+59000 | 200 | Settings failed. Close any open positions or orders before modifying settings.
+59002 | 200 | Sub-account settings failed. Close any open positions, orders, or trading bots before modifying settings.
+59004 | 200 | Only IDs with the same instrument type are supported
+59101 | 200 | Leverage can't be modified. Please cancel all pending isolated margin orders before adjusting the leverage.
+59102 | 200 | Leverage exceeds the maximum limit. Please lower the leverage.
+59103 | 200 | Account margin is insufficient and leverage is too low. Please increase the leverage.
+59105 | 400 | Leverage can't be less than {0}. Please increase the leverage.
+59106 | 200 | The max available margin corresponding to your order tier is {param0}. Please adjust your margin and place a new order.
+59107 | 200 | Leverage can't be modified. Please cancel all pending cross-margin orders before adjusting the leverage.
+59108 | 200 | Your account leverage is too low and has insufficient margins. Please increase the leverage.
+59109 | 200 | Account equity less than the required margin amount after adjustment. Please adjust the leverage.
+59110 | 200 | The instrument corresponding to this {param0} does not support the tgtCcy parameter.
+59111 | 200 | Leverage query isn't supported in portfolio margin account mode
+59112 | 200 | You have isolated/cross pending orders. Please cancel them before adjusting your leverage
+59125 | 200 | {param0} doesn't support the current operation.
+59132 | 200 | Unable to switch. Please close or cancel all open orders and refer to the pre-check endpoint to stop any incompatible bots.
+59133 | 200 | Unable to switch due to insufficient assets for the chosen account mode.
+59134 | 200 | Unable to switch. Refer to the pre-check endpoint and close any incompatible positions.
+59136 | 200 | Unable to switch. Pre-set leverage for all cross margin contract positions then try again.
+59137 | 200 | Lower leverage to {param0} or below for all cross margin contract positions and try again.
+59138 | 200 | Unable to switch due to a position tier check failure.
+59139 | 200 | Unable to switch due to a margin check failure.
+59200 | 200 | Insufficient account balance.
+59201 | 200 | Negative account balance.
+59202 | 200 | No access to max opening amount in cross positions for PM accounts.
+59300 | 200 | Margin call failed. Position does not exist.
+59301 | 200 | Margin adjustment failed for exceeding the max limit.
+59302 | 200 | Margin adjustment failed due to pending close order. Please cancel any pending close orders.
+59500 | 200 | Only the API key of the main account has permission.
+59501 | 200 | Each account can create up to 50 API keys
+59502 | 200 | This note name already exists. Enter a unique API key note name
+59503 | 200 | Each API key can bind up to 20 IP addresses
+59505 | 200 | The passphrase format is incorrect.
+59506 | 200 | API key doesn't exist.
+59508 | 200 | The sub account of {param0} is suspended.
+59510 | 200 | Sub-account does not exist
+59601 | 200 | Subaccount name already exists.
+59603 | 200 | Maximum number of subaccounts reached.
+59604 | 200 | Only the API key of the main account can access this API.
+59613 | 200 | No escrow relationship established with the subaccount.
+59614 | 200 | Managed subaccount does not support this operation.
+59615 | 200 | The time interval between the Begin Date and End Date cannot be greater than 180 days.
+59616 | 200 | The Begin Date cannot be later than the End Date.
+59617 | 200 | Sub-account created. Account level setup failed.
+59618 | 200 | Failed to create sub-account.
+59650 | 200 | Switching your offset unit may increase the risk of liquidation. Adjust the size of your positions and ensure your maintenance maintenance margin ratio is safe.
+59670 | 200 | You have more than {param0} open orders for this trading pair. Cancel to reduce your orders to {param1} or fewer before adjusting your leverage.
+59679 | 200 | Switch failed. Your account does not currently support this fee currency.
+59686 | 200 | This crypto can’t be set as a settlement currency.
+59691 | 200 | Daily increase limit reached {param0}. Please retry after UTC 0:00 or reset your demo account.
+59692 | 200 | Insufficient {param0} balance. Balance cannot go below zero after operation.
+59130 | 200 | The highest take profit level is {num}%. Enter a smaller number and try again.

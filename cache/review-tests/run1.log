@@ -1,0 +1,33 @@
+baseline: 18 failed, 1401 passed in 70.78s (0:01:10) | preexisting failures: 18
+S1_drop_auth_or_clock_halt KILLED 16s 1 failed, 246 passed, 18 deselected in 14.28s
+S1b_drop_rate_limited_halt KILLED 15s 1 failed, 253 passed, 18 deselected in 13.64s
+S1c_no_class_halt_at_all KILLED 15s 1 failed, 246 passed, 18 deselected in 13.82s
+S2_faults_import_broken BADPATTERN 24 src/trader/adapters/base/transport/faults.py
+S3_credman_unusable_required BADPATTERN 2 src/trader/admin/vault/windows.py
+S3b_credman_unusable_not_required_is_a_skip BADPATTERN 2 src/trader/admin/vault/windows.py
+S4_pywin32_missing BADPATTERN 24 src/trader/adapters/base/transport/faults.py
+F6a_recv_window_literal KILLED 2s 1 failed, 48 passed in 1.25s
+F6b_fraction_literal_futures KILLED 2s 1 failed, 50 passed in 1.10s
+F6b2_fraction_literal_spot KILLED 2s 1 failed, 50 passed in 1.10s
+F6b3_pool_limit_literal KILLED 2s 1 failed, 3 passed in 0.80s
+F6c_write_is_read KILLED 3s 1 failed, 53 passed in 1.29s
+F6d_connect_is_total KILLED 2s 1 failed, 53 passed in 1.15s
+F6d2_read_is_write KILLED 3s 1 failed, 53 passed in 1.24s
+F6d3_total_is_connect KILLED 3s 1 failed, 53 passed in 1.34s
+F6e_interval_num_not_required KILLED 2s 1 failed, 24 passed in 1.06s
+F6e2_interval_not_required KILLED 2s 1 failed, 26 passed in 1.03s
+F6f_algo_store_ignored_in_scope KILLED 15s 1 failed, 241 passed, 18 deselected in 13.51s
+F6f2_normal_store_ignored_in_scope KILLED 15s 1 failed, 242 passed, 18 deselected in 13.41s
+F6g_ban_minimum_12 KILLED 2s 1 failed, 58 passed in 1.11s
+F6g2_ban_maximum_1day KILLED 3s 1 failed, 58 passed in 1.30s
+F6g3_throttle_default_6 KILLED 2s 1 failed, 58 passed in 1.12s
+F6g4_window_6 KILLED 3s 1 failed, 58 passed in 1.23s
+F8a_begin_write_ignores_abort KILLED 6s 1 failed, 11 passed in 4.44s
+F8a2_guard_removed_in_write SURVIVED 9s 17 passed in 7.03s
+F8a3_guard_and_remaining_ignore_abort SURVIVED 9s 17 passed in 7.14s
+F8b_no_refund_on_request_refused KILLED 2s 1 failed, 56 passed in 1.25s
+F8b2_request_refused_not_rejected KILLED 2s 1 failed, 56 passed in 1.23s
+F8c_empty_store_not_refused KILLED 2s 1 failed, 151 passed in 0.46s
+F8c2_any_trust_accepted KILLED 2s 1 failed, 150 passed in 0.50s
+F8c3_any_encoding_accepted KILLED 2s 1 failed, 152 passed in 0.76s
+F8c4_only_root_store KILLED 2s 1 failed, 150 passed in 0.52s

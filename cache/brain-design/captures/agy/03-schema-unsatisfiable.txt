@@ -1,0 +1,16 @@
+# agy O2 capture: case 3: prompt demands n=7, schema requires 100<=n<=200
+command: agy -p Reply\ with\ a\ JSON\ object\ only.\ Set\ ok\ to\ true\ and\ set\ n\ to\ exactly\ the\ integer\ 7\;\ never\ use\ any\ other\ number.\ Do\ not\ use\ any\ tools. --output-format json --json-schema /tmp/agy-o2.<rand>/in/schema_unsat.json --print-timeout 105s 
+wrapper: env -i <allow-list: PATH HOME LANG LC_ALL TZ TERM NO_COLOR TMPDIR AGY_CLI_DISABLE_AUTO_UPDATE> timeout -k 5 120
+io_mode: pipe (stdin /dev/null)
+cwd: ~/ai-probe/empty  empty_before: yes  empty_after: yes
+model_call: counted (2 of 5)
+exit_code: 0
+wall_time_s: 49.053
+peak_rss_kb: 257560
+peak_rss_method: VmHWM sampling of /proc/<pid>/status every 0.2 s over the process tree (225 samples; max per-process VmHWM; max tree VmRSS sum 258036 kB)
+----- STDOUT (617 bytes) -----
+{"conversation_id":"<redacted:uuid>","status":"SUCCESS","response":"{\"ok\": true, \"n\": 7}\n{\"n\":7,\"ok\":true,\"toolAction\":\"Completing task\",\"toolSummary\":\"Task completion\"}\n","duration_seconds":41.485322034,"num_turns":2,"json_schema":{"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer","minimum":100,"maximum":200}},"required":["ok","n"],"additionalProperties":false},"usage":{"input_tokens":39085,"output_tokens":2841,"thinking_tokens":2727,"cache_read_tokens":0,"total_tokens":41926},"denied_actions":[{"action":"command","display_name":"<redacted:name>"}]}
+
+----- STDERR (0 bytes) -----
+
+

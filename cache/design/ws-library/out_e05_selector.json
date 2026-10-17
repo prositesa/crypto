@@ -1,0 +1,570 @@
+{
+ "loop": "_WindowsSelectorEventLoop",
+ "close_1000": {
+  "phase": "recv",
+  "dt": 0.002,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedOK",
+    "msg": "received 1000 (OK) bye; then sent 1000 (OK) bye"
+   }
+  ],
+  "rcvd": "1000 (OK) bye",
+  "sent": "1000 (OK) bye",
+  "rcvd_then_sent": true,
+  "ws_close_code": 1000,
+  "ws_close_reason": "bye",
+  "parser_exc": "None",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "close_1001_going_away": {
+  "phase": "recv",
+  "dt": 0.001,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedOK",
+    "msg": "received 1001 (going away) going away; then sent 1001 (going away) going away"
+   }
+  ],
+  "rcvd": "1001 (going away) going away",
+  "sent": "1001 (going away) going away",
+  "rcvd_then_sent": true,
+  "ws_close_code": 1001,
+  "ws_close_reason": "going away",
+  "parser_exc": "None",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "close_1011": {
+  "phase": "recv",
+  "dt": 0.001,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "received 1011 (internal error) server error; then sent 1011 (internal error) server error"
+   }
+  ],
+  "rcvd": "1011 (internal error) server error",
+  "sent": "1011 (internal error) server error",
+  "rcvd_then_sent": true,
+  "ws_close_code": 1011,
+  "ws_close_reason": "server error",
+  "parser_exc": "None",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "close_1008_policy": {
+  "phase": "recv",
+  "dt": 0.001,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "received 1008 (policy violation) policy; then sent 1008 (policy violation) policy"
+   }
+  ],
+  "rcvd": "1008 (policy violation) policy",
+  "sent": "1008 (policy violation) policy",
+  "rcvd_then_sent": true,
+  "ws_close_code": 1008,
+  "ws_close_reason": "policy",
+  "parser_exc": "None",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "close_4000_app": {
+  "phase": "recv",
+  "dt": 0.001,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "received 4000 (private use) app; then sent 4000 (private use) app"
+   }
+  ],
+  "rcvd": "4000 (private use) app",
+  "sent": "4000 (private use) app",
+  "rcvd_then_sent": true,
+  "ws_close_code": 4000,
+  "ws_close_reason": "app",
+  "parser_exc": "None",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "tcp_fin_no_close_frame": {
+  "phase": "recv",
+  "dt": 0.001,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "no close frame received or sent"
+   }
+  ],
+  "rcvd": "None",
+  "sent": "None",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "EOFError('unexpected end of stream')",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "tcp_reset": {
+  "phase": "recv",
+  "dt": 0.117,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "no close frame received or sent"
+   },
+   {
+    "type": "builtins.ConnectionResetError",
+    "msg": "[WinError 10054] An existing connection was forcibly closed by the remote host",
+    "winerror": 10054,
+    "errno": 10054
+   }
+  ],
+  "rcvd": "None",
+  "sent": "None",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "EOFError('unexpected end of stream')",
+  "recv_exc": "ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",
+  "n_msgs": 1,
+  "msgs_head": [
+   "hello"
+  ]
+ },
+ "malformed_reserved_bits": {
+  "phase": "recv",
+  "dt": 0.001,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "sent 1002 (protocol error) reserved bits must be 0; no close frame received"
+   }
+  ],
+  "rcvd": "None",
+  "sent": "1002 (protocol error) reserved bits must be 0",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "ProtocolError('reserved bits must be 0')",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "malformed_unknown_opcode": {
+  "phase": "recv",
+  "dt": 0.001,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "sent 1002 (protocol error) invalid opcode; no close frame received"
+   }
+  ],
+  "rcvd": "None",
+  "sent": "1002 (protocol error) invalid opcode",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "ProtocolError('invalid opcode')",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "malformed_fragmented_ping": {
+  "phase": "recv",
+  "dt": 0.001,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "sent 1002 (protocol error) fragmented control frame; no close frame received"
+   }
+  ],
+  "rcvd": "None",
+  "sent": "1002 (protocol error) fragmented control frame",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "ProtocolError('fragmented control frame')",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "malformed_masked_server_frame": {
+  "phase": "recv",
+  "dt": 0.001,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "sent 1002 (protocol error) incorrect masking; no close frame received"
+   }
+  ],
+  "rcvd": "None",
+  "sent": "1002 (protocol error) incorrect masking",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "ProtocolError('incorrect masking')",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "malformed_continuation_without_start": {
+  "phase": "recv",
+  "dt": 0.001,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "sent 1002 (protocol error) unexpected continuation frame; no close frame received"
+   }
+  ],
+  "rcvd": "None",
+  "sent": "1002 (protocol error) unexpected continuation frame",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "ProtocolError('unexpected continuation frame')",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "malformed_oversize_ping_payload": {
+  "phase": "recv",
+  "dt": 0.001,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "sent 1002 (protocol error) control frame too long; no close frame received"
+   }
+  ],
+  "rcvd": "None",
+  "sent": "1002 (protocol error) control frame too long",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "ProtocolError('control frame too long')",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "invalid_utf8_text_decode_true": {
+  "phase": "recv",
+  "dt": 0.001,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "sent 1007 (invalid frame payload data) invalid start byte at position 0; no close frame received"
+   }
+  ],
+  "rcvd": "None",
+  "sent": "1007 (invalid frame payload data) invalid start byte at position 0",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "None",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "invalid_utf8_text_decode_false": {
+  "phase": "recv",
+  "dt": 0.309,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedOK",
+    "msg": "received 1000 (OK); then sent 1000 (OK)"
+   }
+  ],
+  "rcvd": "1000 (OK)",
+  "sent": "1000 (OK)",
+  "rcvd_then_sent": true,
+  "ws_close_code": 1000,
+  "ws_close_reason": "",
+  "parser_exc": "None",
+  "recv_exc": "None",
+  "n_msgs": 1,
+  "msgs_head": [
+   "b'\\xff\\xfe\\xfa'"
+  ]
+ },
+ "oversize_message_over_max_size": {
+  "phase": "recv",
+  "dt": 0.002,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "sent 1009 (message too big) frame with 5000 bytes exceeds limit of 1000 bytes; no close frame received"
+   }
+  ],
+  "rcvd": "None",
+  "sent": "1009 (message too big) frame with 5000 bytes exceeds limit of 1000 bytes",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "PayloadTooBig(5000, 1000)",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "frame_announces_huge_length": {
+  "phase": "recv",
+  "dt": 0.014,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "sent 1009 (message too big) frame with 1099511627776 bytes exceeds limit of 1000 bytes; no close frame receive"
+   }
+  ],
+  "rcvd": "None",
+  "sent": "1009 (message too big) frame with 1099511627776 bytes exceeds limit of 1000 bytes",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "PayloadTooBig(1099511627776, 1000)",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "fragmented_message_with_ping_between": {
+  "phase": "recv",
+  "dt": 0.189,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedOK",
+    "msg": "received 1000 (OK); then sent 1000 (OK)"
+   }
+  ],
+  "rcvd": "1000 (OK)",
+  "sent": "1000 (OK)",
+  "rcvd_then_sent": true,
+  "ws_close_code": 1000,
+  "ws_close_reason": "",
+  "parser_exc": "None",
+  "recv_exc": "None",
+  "n_msgs": 1,
+  "msgs_head": [
+   "hello"
+  ]
+ },
+ "server_stops_answering_pings_but_streams_data_keepalive_on": {
+  "phase": "recv",
+  "dt": 1.02,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "sent 1011 (internal error) keepalive ping timeout; no close frame received"
+   }
+  ],
+  "rcvd": "None",
+  "sent": "1011 (internal error) keepalive ping timeout",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "None",
+  "recv_exc": "None",
+  "n_msgs": 10,
+  "msgs_head": [
+   "data 0",
+   "data 1",
+   "data 2"
+  ]
+ },
+ "silent_server_keepalive_off_recv_hangs": {
+  "phase": "recv-nonclosed",
+  "dt": 4.009,
+  "exc": [
+   {
+    "type": "builtins.TimeoutError",
+    "msg": "",
+    "winerror": null,
+    "errno": null
+   },
+   {
+    "type": "asyncio.exceptions.CancelledError",
+    "msg": ""
+   }
+  ],
+  "ws_state": "OPEN",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "silent_server_keepalive_on": {
+  "phase": "recv",
+  "dt": 2.021,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedError",
+    "msg": "sent 1011 (internal error) keepalive ping timeout; no close frame received"
+   }
+  ],
+  "rcvd": "None",
+  "sent": "1011 (internal error) keepalive ping timeout",
+  "rcvd_then_sent": null,
+  "ws_close_code": 1006,
+  "ws_close_reason": "",
+  "parser_exc": "None",
+  "recv_exc": "None",
+  "n_msgs": 0,
+  "msgs_head": []
+ },
+ "handshake_403": {
+  "phase": "connect",
+  "dt": 0.003,
+  "exc": [
+   {
+    "type": "websockets.exceptions.InvalidStatus",
+    "msg": "server rejected WebSocket connection: HTTP 403"
+   }
+  ],
+  "status": 403,
+  "headers": {}
+ },
+ "handshake_429_retry_after": {
+  "phase": "connect",
+  "dt": 0.003,
+  "exc": [
+   {
+    "type": "websockets.exceptions.InvalidStatus",
+    "msg": "server rejected WebSocket connection: HTTP 429"
+   }
+  ],
+  "status": 429,
+  "headers": {
+   "retry-after": "7"
+  }
+ },
+ "handshake_418": {
+  "phase": "connect",
+  "dt": 0.003,
+  "exc": [
+   {
+    "type": "websockets.exceptions.InvalidStatus",
+    "msg": "server rejected WebSocket connection: HTTP 418"
+   }
+  ],
+  "status": 418,
+  "headers": {}
+ },
+ "handshake_redirect_followed_by_default": {
+  "phase": "recv",
+  "dt": 0.006,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedOK",
+    "msg": "received 1000 (OK); then sent 1000 (OK)"
+   }
+  ],
+  "rcvd": "1000 (OK)",
+  "sent": "1000 (OK)",
+  "rcvd_then_sent": true,
+  "ws_close_code": 1000,
+  "ws_close_reason": "",
+  "parser_exc": "None",
+  "recv_exc": "None",
+  "n_msgs": 1,
+  "msgs_head": [
+   "arrived"
+  ]
+ },
+ "handshake_redirect_refused_by_subclass": {
+  "phase": "connect",
+  "dt": 0.002,
+  "exc": [
+   {
+    "type": "websockets.exceptions.InvalidStatus",
+    "msg": "server rejected WebSocket connection: HTTP 301"
+   }
+  ],
+  "status": 301,
+  "headers": {
+   "location": "/new"
+  }
+ },
+ "handshake_slower_than_open_timeout": {
+  "phase": "connect",
+  "dt": 1.011,
+  "exc": [
+   {
+    "type": "builtins.TimeoutError",
+    "msg": "timed out during opening handshake",
+    "winerror": null,
+    "errno": null
+   },
+   {
+    "type": "builtins.TimeoutError",
+    "msg": "",
+    "winerror": null,
+    "errno": null
+   },
+   {
+    "type": "asyncio.exceptions.CancelledError",
+    "msg": ""
+   }
+  ]
+ },
+ "connection_refused_closed_port": {
+  "phase": "connect",
+  "dt": 2.041,
+  "exc": [
+   {
+    "type": "builtins.ConnectionRefusedError",
+    "msg": "[Errno 10061] Connect call failed ('127.0.0.1', 1)",
+    "winerror": null,
+    "errno": 10061
+   }
+  ]
+ },
+ "tls_untrusted_self_signed_default_context": {
+  "phase": "connect",
+  "dt": 2.072,
+  "exc": [
+   {
+    "type": "ssl.SSLCertVerificationError",
+    "msg": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1082)",
+    "winerror": null,
+    "errno": 1
+   }
+  ]
+ },
+ "tls_trusted_by_pinned_anchor": {
+  "phase": "recv",
+  "dt": 2.056,
+  "exc": [
+   {
+    "type": "websockets.exceptions.ConnectionClosedOK",
+    "msg": "received 1000 (OK); then sent 1000 (OK)"
+   }
+  ],
+  "rcvd": "1000 (OK)",
+  "sent": "1000 (OK)",
+  "rcvd_then_sent": true,
+  "ws_close_code": 1000,
+  "ws_close_reason": "",
+  "parser_exc": "None",
+  "recv_exc": "None",
+  "n_msgs": 1,
+  "msgs_head": [
+   "secure hello"
+  ]
+ },
+ "tls_hostname_mismatch": {
+  "phase": "connect",
+  "dt": 0.004,
+  "exc": [
+   {
+    "type": "ssl.SSLCertVerificationError",
+    "msg": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'n",
+    "winerror": null,
+    "errno": 1
+   }
+  ]
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "label": "P4-R4-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_a_hostile_global_decimal_context_changes_nothing"
+ ],
+ "started_utc": "2026-10-15T23:04:49.632912+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90456,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": "{\"files\": 688, \"directories\": 91, \"skipped\": 0}",
+   "files": 688,
+   "directories": 91,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 183
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_a_hostile_global_decimal_context_changes_nothing",
+      "kind": "failed",
+      "fingerprint": "b2469925ec8e909e79e1198412d2da41161e870130565f0d08b9de2ad3d357b1",
+      "lines": [
+       "E       assert [\"Decimal('123.456')\", \"Decimal('81518.68')\", \"Decimal('81518.67')\", \"Decimal('1.0218E+5')\", \"Decimal('1.2346E+7')\", \"Decimal('0.31070768')\", \"Decimal('448.56')\", \"Decimal('0.05141825')\", \"Decimal('80913.35302540830034646586873391212421682')\", \"Decimal('81675.73139607032210995048100476567500134')\", \"Decimal('3.5652E+5')\", \"Decimal('0.00596423')\", \"CumContinuity(symbol='ETHUSDT', sou",
+       "E",
+       "E         At index 3 diff: \"Decimal('1.0218E+5')\" != \"Decimal('102172.91306804')\"",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               \"Decimal('123.456')\",",
+       "E               \"Decimal('81518.68')\",",
+       "E               \"Decimal('81518.67')\",",
+       "E         -     \"Decimal('102172.91306804')\",",
+       "E         -     \"Decimal('12345700')\",",
+       "E         ?                 ^^ ---",
+       "E         +     \"Decimal('1.0218E+5')\",",
+       "E         ?                ++ ^^^^",
+       "E         +     \"Decimal('1.2346E+7')\",",
+       "E               \"Decimal('0.31070768')\",",
+       "E         -     \"Decimal('448.55522811')\",",
+       "E         ?                    ^^^^^^^",
+       "E         +     \"Decimal('448.56')\",",
+       "E         ?                    ^",
+       "E               \"Decimal('0.05141825')\",",
+       "E               \"Decimal('80913.35302540830034646586873391212421682')\",",
+       "E               \"Decimal('81675.73139607032210995048100476567500134')\",",
+       "E         -     \"Decimal('356512.508122')\",",
+       "E         ?                   - ^ -----",
+       "E         +     \"Decimal('3.5652E+5')\",",
+       "E         ?                +    ^^",
+       "E               \"Decimal('0.00596423')\",",
+       "E               \"CumContinuity(symbol='ETHUSDT', source=<BracketSource.SIGNED_READ: \"",
+       "E               \"'SIGNED_READ'>, gaps=())\",",
+       "E               \"LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, \"",
+       "E               \"price=Decimal('1153.26'), tier_index=5, iterations=2)\",",
+       "E               \"LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, \"",
+       "E               \"price=Decimal('37471.96'), tier_index=0, iterations=1)\",",
+       "E               \"Decimal('14596.13043830')\",",
+       "E         -     \"Decimal('82884.26018')\",",
+       "E         ?                   ^^^^^^^",
+       "E         +     \"Decimal('82885')\",",
+       "E         ?                   ^",
+       "E         -     \"Decimal('1643.50117856')\",",
+       "E         ?                      ^^  --",
+       "E         +     \"Decimal('1643.50497308')\",",
+       "E         ?                      ^^ ++",
+       "E               \"Decimal('51.08645654')\",",
+       "E               \"Decimal('5.6E-7')\",",
+       "E         -     \"Decimal('1354.86750928')\",",
+       "E         ?                    ----- --",
+       "E         +     \"Decimal('1354.9')\",",
+       "E               \"Decimal('2.26373313')\",",
+       "E           ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

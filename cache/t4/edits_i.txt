@@ -1,0 +1,29 @@
+        if side and rng.random() < EXISTING_PRICE_SHARE:
+            price = rng.choice(sorted(side))
+        else:
+-----
+        if side and rng.random() < NEAR_TOUCH_SHARE:
+            price = rng.choice(sorted(side, reverse=is_bid)[:3])  # activity concentrates at the touch
+        elif side and rng.random() < EXISTING_PRICE_SHARE:
+            price = rng.choice(sorted(side))
+        else:
+=====
+EXISTING_PRICE_SHARE: Final = 0.6
+-----
+EXISTING_PRICE_SHARE: Final = 0.6
+NEAR_TOUCH_SHARE: Final = 0.4
+=====
+    position = start + draw(raw_choice) % (event_count - start + 1)
+-----
+    arrival = draw(st.sampled_from(["none", "few", "few", "any"]))
+    if arrival == "none":
+        position = start
+    elif arrival == "few":
+        position = min(event_count, start + draw(st.integers(min_value=1, max_value=3)))
+    else:
+        position = start + draw(raw_choice) % (event_count - start + 1)
+=====
+    label(f"final {expected.state.value}")
+-----
+    label(f"final {expected.state.value}")
+    label(f"thin: {ApplyOutcome.THIN in expected.applies or expected.load is SyncOutcome.INVALID}")

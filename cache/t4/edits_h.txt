@@ -1,0 +1,133 @@
+def build_world(seed: int, update_count: int, max_group: int) -> World:
+    rng = random.Random(seed)
+    bids = {
+-----
+def build_world(rng: random.Random, update_count: int, max_group: int) -> World:
+    bids = {
+=====
+seeds = st.integers(min_value=0, max_value=SEED_LIMIT)
+update_counts = st.integers(min_value=4, max_value=45)
+group_sizes = st.integers(min_value=1, max_value=4)
+raw_choice = st.integers(min_value=0, max_value=10**6)
+offsets = st.integers(min_value=-4, max_value=3)
+limits = st.sampled_from([None, None, 3, 4, 6, 10, 25])
+min_levels_choices = st.sampled_from([1, 2, 3])
+
+
+@given(
+    seed=seeds,
+    update_count=update_counts,
+    max_group=group_sizes,
+    update_choice=raw_choice,
+    offset=offsets,
+    position_choice=raw_choice,
+    limit=limits,
+    min_levels=min_levels_choices,
+)
+def test_any_snapshot_moment_and_any_prefix_gives_the_model_book_or_a_loud_refusal(
+    seed: int,
+    update_count: int,
+    max_group: int,
+    update_choice: int,
+    offset: int,
+    position_choice: int,
+    limit: int | None,
+    min_levels: int,
+) -> None:
+    world = build_world(seed, update_count, max_group)
+    event_count = len(world.events)
+    update_index = update_choice % (update_count + 1) - 1
+    start = min(max(world.event_of_update(update_index) + offset, 0), event_count)
+    position = start + position_choice % (event_count - start + 1)
+    snapshot = snapshot_of(world, update_index, limit)
+    frontiers = frontiers_of(snapshot)
+    expected = expected_trace(world, start, position, snapshot, min_levels)
+
+    book = LocalOrderBook(TEST_SYMBOL, BUFFER_LIMIT, min_levels)
+-----
+rngs = st.randoms(use_true_random=False)
+update_counts = st.integers(min_value=4, max_value=45)
+group_sizes = st.integers(min_value=1, max_value=4)
+raw_choice = st.integers(min_value=0, max_value=10**6)
+offsets = st.integers(min_value=-4, max_value=3)
+limits = st.sampled_from([None, None, 3, 4, 6, 10, 25])
+min_levels_choices = st.sampled_from([1, 2, 3])
+
+
+@dataclass(frozen=True)
+class Delivery:
+    """One random delivery: which events are seen, when the snapshot response arrives."""
+
+    world: World
+    update_index: int
+    """The snapshot is the model state after this update (-1: before any)."""
+    start: int
+    """The stream is attached before event ``start``: earlier events are never seen."""
+    position: int
+    """Events ``start .. position - 1`` arrive before the snapshot response, the rest after."""
+    limit: int | None
+    min_levels: int
+
+
+@st.composite
+def deliveries(draw: st.DrawFn) -> Delivery:
+    update_count = draw(update_counts)
+    world = build_world(draw(rngs), update_count, draw(group_sizes))
+    event_count = len(world.events)
+    update_index = draw(raw_choice) % (update_count + 1) - 1
+    start = min(max(world.event_of_update(update_index) + draw(offsets), 0), event_count)
+    position = start + draw(raw_choice) % (event_count - start + 1)
+    return Delivery(world, update_index, start, position, draw(limits), draw(min_levels_choices))
+
+
+@given(delivery=deliveries())
+def test_any_snapshot_moment_and_any_prefix_gives_the_model_book_or_a_loud_refusal(
+    delivery: Delivery,
+) -> None:
+    world, start, position = delivery.world, delivery.start, delivery.position
+    event_count = len(world.events)
+    min_levels = delivery.min_levels
+    snapshot = snapshot_of(world, delivery.update_index, delivery.limit)
+    frontiers = frontiers_of(snapshot)
+    expected = expected_trace(world, start, position, snapshot, min_levels)
+    event(f"load {expected.load.value}")
+    event(f"final {expected.state.value}")
+    event(f"buffered before the snapshot: {'some' if position > start else 'none'}")
+
+    book = LocalOrderBook(TEST_SYMBOL, BUFFER_LIMIT, min_levels)
+=====
+@given(
+    seed=seeds,
+    update_count=st.integers(min_value=6, max_value=40),
+    max_group=group_sizes,
+    kind=st.sampled_from(["drop", "reorder", "duplicate", "replay"]),
+    where=raw_choice,
+    earlier=raw_choice,
+)
+def test_one_lost_repeated_or_swapped_event_is_always_reported(
+    seed: int, update_count: int, max_group: int, kind: str, where: int, earlier: int
+) -> None:
+    """After a clean join, a hole or a swap is a GAP; a repeat or an old replay changes nothing."""
+    world = build_world(seed, update_count, max_group)
+-----
+@given(
+    rng=rngs,
+    update_count=st.integers(min_value=6, max_value=40),
+    max_group=group_sizes,
+    kind=st.sampled_from(["drop", "reorder", "duplicate", "replay"]),
+    where=raw_choice,
+    earlier=raw_choice,
+)
+def test_one_lost_repeated_or_swapped_event_is_always_reported(
+    rng: random.Random, update_count: int, max_group: int, kind: str, where: int, earlier: int
+) -> None:
+    """After a clean join, a hole or a swap is a GAP; a repeat or an old replay changes nothing."""
+    event(f"fault {kind}")
+    world = build_world(rng, update_count, max_group)
+=====
+from hypothesis import given
+-----
+from hypothesis import event, given
+=====
+SEED_LIMIT: Final = 2**32 - 1
+-----

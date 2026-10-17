@@ -1,0 +1,62 @@
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+........................................................................ [ 37%]
+........................................................................ [ 45%]
+........................................................................ [ 52%]
+........................................................................ [ 60%]
+........................................................................ [ 67%]
+........................................................................ [ 75%]
+........................................................................ [ 82%]
+.......F................................................................ [ 90%]
+...F.................................................................... [ 97%]
+......................                                                   [100%]
+================================== FAILURES ===================================
+_ test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py] _
+tests\unit\binance_read\test_scope_law.py:199: in test_no_file_of_the_package_names_a_write_path_method_or_stream
+    assert scan_source(path.read_text(encoding="utf-8")) == []
+E   AssertionError: assert ['path /fapi/v1/open'] == []
+E     
+E     Left contains one more item: 'path /fapi/v1/open'
+E     Use -v to get more diff
+_________ test_the_market_table_is_exactly_the_documented_market_list _________
+tests\unit\binance_read\test_scope_law.py:252: in test_the_market_table_is_exactly_the_documented_market_list
+    assert {endpoint.path for endpoint in MARKET_ENDPOINTS.values()} == MARKET_PATHS
+E   AssertionError: assert {'/dapi/v1/de...1/depth', ...} == frozenset({'/.../depth', ...})
+E     
+E     Extra items in the left set:
+E     '/fapi/v1/openOrders'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]
+FAILED tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list
+2 failed, 956 passed in 23.85s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

@@ -1,0 +1,138 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+......................................................F................. [ 30%]
+...........................................................FFFF......... [ 60%]
+........................................................................ [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_ test_a_manifest_that_disagrees_with_its_lock_file_is_refused[one arch only-changes9] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_manifest_that_disagrees9')
+label = 'one arch only'
+changes = {'wheel': 'demo-1.0-cp314-cp314-manylinux_2_17_x86_64.whl', 'arch': 'x86_64'}
+
+    @pytest.mark.parametrize(
+        ("label", "changes"),
+        [
+            ("wrong sha256", {"sha256": HASH_B}),
+            ("wrong version", {"version": "1.1", "wheel": "demo-1.1-py3-none-any.whl"}),
+            ("another package's name", {"name": "other"}),
+            ("wheel of another package", {"wheel": "other-1.0-py3-none-any.whl"}),
+            ("wheel of another version", {"wheel": "demo-2.0-py3-none-any.whl"}),
+            ("not a wheel", {"wheel": "demo-1.0.tar.gz"}),
+            ("a sha256 that is not hex", {"sha256": "z" * 64}),
+            ("a pure wheel labelled for one arch", {"arch": "x86_64"}),
+            ("a Windows wheel", {"wheel": "demo-1.0-cp314-cp314-win_amd64.whl", "arch": "x86_64"}),
+            (
+                "one arch only",
+                {"wheel": "demo-1.0-cp314-cp314-manylinux_2_17_x86_64.whl", "arch": "x86_64"},
+            ),
+        ],
+    )
+    def test_a_manifest_that_disagrees_with_its_lock_file_is_refused(
+        tmp_path: Path, label: str, changes: dict[str, str]
+    ) -> None:
+        manifest, locks = _manifest_case(tmp_path, **changes)
+>       assert check_manifest(manifest, locks), label
+E       AssertionError: one arch only
+E       assert []
+E        +  where [] = check_manifest(PosixPath('/scratch/basetemp/test_a_manifest_that_disagrees9/lock-manifest.json'), {'demo.lock': PosixPath('/scratch/basetemp/test_a_manifest_that_disagrees9/demo.lock')})
+
+tests/unit/scaffold/test_lock.py:369: AssertionError
+_____ test_an_architecture_without_its_wheel_is_refused[x86_64 only-row0] ______
+
+label = 'x86_64 only'
+row = {'name': 'x', 'version': '1.0', 'wheels': [{'wheel': 'x-1.0-cp314-cp314-manylinux_2_17_x86_64.whl', 'sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'arch': 'x86_64'}]}
+
+    @pytest.mark.parametrize(
+        ("label", "row"),
+        [
+            ("x86_64 only", _row(X86)),
+            ("aarch64 only", _row(ARM)),
+            ("binary on one arch, pure on the other", _row(X86, PURE)),
+            ("two x86_64 wheels", _row(X86, X86_NEWER)),
+            ("no wheel", _row()),
+        ],
+    )
+    def test_an_architecture_without_its_wheel_is_refused(label: str, row: dict[str, object]) -> None:
+>       assert check_linux_wheels({"x.lock": [row]}), label
+E       AssertionError: x86_64 only
+E       assert []
+E        +  where [] = check_linux_wheels({'x.lock': [{'name': 'x', 'version': '1.0', 'wheels': [{'wheel': 'x-1.0-cp314-cp314-manylinux_2_17_x86_64.whl', 'sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'arch': 'x86_64'}]}]})
+
+tests/unit/scaffold/test_lock.py:687: AssertionError
+_____ test_an_architecture_without_its_wheel_is_refused[aarch64 only-row1] _____
+
+label = 'aarch64 only'
+row = {'name': 'x', 'version': '1.0', 'wheels': [{'wheel': 'x-1.0-cp314-cp314-manylinux_2_17_aarch64.whl', 'sha256': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'arch': 'aarch64'}]}
+
+    @pytest.mark.parametrize(
+        ("label", "row"),
+        [
+            ("x86_64 only", _row(X86)),
+            ("aarch64 only", _row(ARM)),
+            ("binary on one arch, pure on the other", _row(X86, PURE)),
+            ("two x86_64 wheels", _row(X86, X86_NEWER)),
+            ("no wheel", _row()),
+        ],
+    )
+    def test_an_architecture_without_its_wheel_is_refused(label: str, row: dict[str, object]) -> None:
+>       assert check_linux_wheels({"x.lock": [row]}), label
+E       AssertionError: aarch64 only
+E       assert []
+E        +  where [] = check_linux_wheels({'x.lock': [{'name': 'x', 'version': '1.0', 'wheels': [{'wheel': 'x-1.0-cp314-cp314-manylinux_2_17_aarch64.whl', 'sha256': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'arch': 'aarch64'}]}]})
+
+tests/unit/scaffold/test_lock.py:687: AssertionError
+_ test_an_architecture_without_its_wheel_is_refused[binary on one arch, pure on the other-row2] _
+
+label = 'binary on one arch, pure on the other'
+row = {'name': 'x', 'version': '1.0', 'wheels': [{'wheel': 'x-1.0-cp314-cp314-manylinux_2_17_x86_64.whl', 'sha256': 'aaaaaaa...x-1.0-py3-none-any.whl', 'sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'arch': 'any'}]}
+
+    @pytest.mark.parametrize(
+        ("label", "row"),
+        [
+            ("x86_64 only", _row(X86)),
+            ("aarch64 only", _row(ARM)),
+            ("binary on one arch, pure on the other", _row(X86, PURE)),
+            ("two x86_64 wheels", _row(X86, X86_NEWER)),
+            ("no wheel", _row()),
+        ],
+    )
+    def test_an_architecture_without_its_wheel_is_refused(label: str, row: dict[str, object]) -> None:
+>       assert check_linux_wheels({"x.lock": [row]}), label
+E       AssertionError: binary on one arch, pure on the other
+E       assert []
+E        +  where [] = check_linux_wheels({'x.lock': [{'name': 'x', 'version': '1.0', 'wheels': [{'wheel': 'x-1.0-cp314-cp314-manylinux_2_17_x86_64.whl', 'sha25...1.0-py3-none-any.whl', 'sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'arch': 'any'}]}]})
+
+tests/unit/scaffold/test_lock.py:687: AssertionError
+__ test_an_architecture_without_its_wheel_is_refused[two x86_64 wheels-row3] ___
+
+label = 'two x86_64 wheels'
+row = {'name': 'x', 'version': '1.0', 'wheels': [{'wheel': 'x-1.0-cp314-cp314-manylinux_2_17_x86_64.whl', 'sha256': 'aaaaaaa...nux_2_28_x86_64.whl', 'sha256': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'arch': 'x86_64'}]}
+
+    @pytest.mark.parametrize(
+        ("label", "row"),
+        [
+            ("x86_64 only", _row(X86)),
+            ("aarch64 only", _row(ARM)),
+            ("binary on one arch, pure on the other", _row(X86, PURE)),
+            ("two x86_64 wheels", _row(X86, X86_NEWER)),
+            ("no wheel", _row()),
+        ],
+    )
+    def test_an_architecture_without_its_wheel_is_refused(label: str, row: dict[str, object]) -> None:
+>       assert check_linux_wheels({"x.lock": [row]}), label
+E       AssertionError: two x86_64 wheels
+E       assert []
+E        +  where [] = check_linux_wheels({'x.lock': [{'name': 'x', 'version': '1.0', 'wheels': [{'wheel': 'x-1.0-cp314-cp314-manylinux_2_17_x86_64.whl', 'sha25...x_2_28_x86_64.whl', 'sha256': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'arch': 'x86_64'}]}]})
+
+tests/unit/scaffold/test_lock.py:687: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_lock.py::test_a_manifest_that_disagrees_with_its_lock_file_is_refused[one arch only-changes9]
+FAILED tests/unit/scaffold/test_lock.py::test_an_architecture_without_its_wheel_is_refused[x86_64 only-row0]
+FAILED tests/unit/scaffold/test_lock.py::test_an_architecture_without_its_wheel_is_refused[aarch64 only-row1]
+FAILED tests/unit/scaffold/test_lock.py::test_an_architecture_without_its_wheel_is_refused[binary on one arch, pure on the other-row2]
+FAILED tests/unit/scaffold/test_lock.py::test_an_architecture_without_its_wheel_is_refused[two x86_64 wheels-row3]
+5 failed, 232 passed in 1.18s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:06:43.227257+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67412, "steps": {"snapshot": {"exit": 0, "seconds": 4.4, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 232}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_lock.py::test_a_manifest_that_disagrees_with_its_lock_file_is_refused[one arch only-changes9]", "kind": "failed"}, {"id": "tests/unit/scaffold/test_lock.py::test_an_architecture_without_its_wheel_is_refused[x86_64 only-row0]", "kind": "failed"}, {"id": "tests/unit/scaffold/test_lock.py::test_an_architecture_without_its_wheel_is_refused[aarch64 only-row1]", "kind": "failed"}, {"id": "tests/unit/scaffold/test_lock.py::test_an_architecture_without_its_wheel_is_refused[binary on one arch, pure on the other-row2]", "kind": "failed"}, {"id": "tests/unit/scaffold/test_lock.py::test_an_architecture_without_its_wheel_is_refused[two x86_64 wheels-row3]", "kind": "failed"}], "skips": {}}}}}

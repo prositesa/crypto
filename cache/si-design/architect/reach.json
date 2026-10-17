@@ -1,0 +1,197 @@
+{
+ "src_modules": 193,
+ "test_case_files": 269,
+ "test_loc": 111775,
+ "samples": {
+  "trader_domain.risk_codes": {
+   "affected_src_modules": 87,
+   "selected_test_files": 201,
+   "of_test_files": 269,
+   "selected_test_loc_share": 0.776
+  },
+  "trader_domain.contract_family": {
+   "affected_src_modules": 129,
+   "selected_test_files": 210,
+   "of_test_files": 269,
+   "selected_test_loc_share": 0.826
+  },
+  "trader.marketdata.state": {
+   "affected_src_modules": 37,
+   "selected_test_files": 106,
+   "of_test_files": 269,
+   "selected_test_loc_share": 0.386
+  },
+  "trader.adapters.binance.market_client": {
+   "affected_src_modules": 4,
+   "selected_test_files": 20,
+   "of_test_files": 269,
+   "selected_test_loc_share": 0.074
+  },
+  "trader.config.keys": {
+   "affected_src_modules": 79,
+   "selected_test_files": 198,
+   "of_test_files": 269,
+   "selected_test_loc_share": 0.763
+  },
+  "trader.admin.vault (all)": {
+   "affected_src_modules": 23,
+   "selected_test_files": 48,
+   "of_test_files": 269,
+   "selected_test_loc_share": 0.166
+  },
+  "trader_dash (all)": {
+   "affected_src_modules": 1,
+   "selected_test_files": 0,
+   "of_test_files": 269,
+   "selected_test_loc_share": 0.0
+  }
+ },
+ "largest_reverse_reach": [
+  [
+   162,
+   "trader_domain"
+  ],
+  [
+   159,
+   "trader_domain.clock"
+  ],
+  [
+   159,
+   "trader"
+  ],
+  [
+   143,
+   "trader_domain.exchange_models"
+  ],
+  [
+   128,
+   "trader_domain.contract_family"
+  ],
+  [
+   127,
+   "trader_domain.venues"
+  ],
+  [
+   127,
+   "trader_domain.order_book"
+  ],
+  [
+   126,
+   "trader_domain.market_models"
+  ],
+  [
+   124,
+   "trader_domain.candles"
+  ],
+  [
+   121,
+   "trader_domain.market_quality"
+  ],
+  [
+   109,
+   "trader_domain.stream_seam"
+  ],
+  [
+   107,
+   "trader_domain.market_ports"
+  ]
+ ],
+ "vault_closure": [
+  "trader",
+  "trader.admin",
+  "trader.admin.vault",
+  "trader.admin.vault.__main__",
+  "trader.admin.vault.commands",
+  "trader.admin.vault.console",
+  "trader.admin.vault.errors",
+  "trader.admin.vault.keypairs",
+  "trader.admin.vault.memory",
+  "trader.admin.vault.scrub",
+  "trader.admin.vault.secret",
+  "trader.admin.vault.vault",
+  "trader.admin.vault.windows",
+  "trader.config",
+  "trader.config.bootstrap",
+  "trader.config.consistency",
+  "trader.config.errors",
+  "trader.config.keys",
+  "trader.config.posture",
+  "trader.config.registry",
+  "trader.config.rows",
+  "trader.config.secret_scan",
+  "trader.config.settings",
+  "trader.config.vocab",
+  "trader_domain",
+  "trader_domain.candles",
+  "trader_domain.clock",
+  "trader_domain.contract_family",
+  "trader_domain.exchange_models",
+  "trader_domain.key_model",
+  "trader_domain.market_models",
+  "trader_domain.market_ports",
+  "trader_domain.market_quality",
+  "trader_domain.order_book",
+  "trader_domain.risk_codes",
+  "trader_domain.risk_intent",
+  "trader_domain.risk_limits",
+  "trader_domain.risk_records",
+  "trader_domain.stream_seam",
+  "trader_domain.venues"
+ ],
+ "signing_closure": [
+  "trader",
+  "trader.adapters",
+  "trader.adapters.base",
+  "trader.adapters.base.capabilities",
+  "trader.adapters.base.interface",
+  "trader.adapters.base.readonly",
+  "trader.adapters.base.transport",
+  "trader.adapters.base.transport.common",
+  "trader.adapters.base.transport.constants",
+  "trader.adapters.base.transport.encoding",
+  "trader.adapters.base.transport.factory",
+  "trader.adapters.base.transport.faults",
+  "trader.adapters.base.transport.httpx2_transport",
+  "trader.adapters.base.transport.model",
+  "trader.adapters.base.transport.protocol",
+  "trader.adapters.base.transport.ratelimit",
+  "trader.adapters.base.transport.scrub",
+  "trader.adapters.base.transport.secret",
+  "trader.adapters.base.transport.signing",
+  "trader.adapters.base.transport.stdlib_transport",
+  "trader.adapters.base.transport.stream_model",
+  "trader.adapters.base.transport.stream_policy",
+  "trader.adapters.base.transport.tls",
+  "trader.adapters.base.transport.wire",
+  "trader.adapters.base.transport.ws_logger",
+  "trader.adapters.base.transport.ws_transport",
+  "trader.config",
+  "trader.config.bootstrap",
+  "trader.config.consistency",
+  "trader.config.errors",
+  "trader.config.keys",
+  "trader.config.posture",
+  "trader.config.registry",
+  "trader.config.rows",
+  "trader.config.secret_scan",
+  "trader.config.settings",
+  "trader.config.vocab",
+  "trader_domain",
+  "trader_domain.candles",
+  "trader_domain.clock",
+  "trader_domain.contract_family",
+  "trader_domain.exchange_models",
+  "trader_domain.key_model",
+  "trader_domain.market_models",
+  "trader_domain.market_ports",
+  "trader_domain.market_quality",
+  "trader_domain.order_book",
+  "trader_domain.outcomes",
+  "trader_domain.risk_codes",
+  "trader_domain.risk_intent",
+  "trader_domain.risk_limits",
+  "trader_domain.risk_records",
+  "trader_domain.stream_seam",
+  "trader_domain.venues"
+ ]
+}

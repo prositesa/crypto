@@ -1,0 +1,68 @@
+{
+ "timeout_s": 1800,
+ "mutants": [
+  {
+   "id": "A02",
+   "what": "BINANCE_SEGMENTS gains BYBIT_LINEAR (the guard lets Bybit through)",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "BINANCE_SEGMENTS: Final[tuple[ContractVenue, ...]] = (ContractVenue.USD_M, ContractVenue.COIN_M)\n",
+     "new": "BINANCE_SEGMENTS: Final[tuple[ContractVenue, ...]] = (ContractVenue.USD_M, ContractVenue.COIN_M, ContractVenue.BYBIT_LINEAR)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "A03",
+   "what": "require_binance_segment refuses OKX only",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "    if checked not in BINANCE_SEGMENTS:\n",
+     "new": "    if checked is ContractVenue.OKX_SWAP:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "A13",
+   "what": "require_binance_segment returns USD_M for every Binance segment",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "            \"not to Binance: this path serves the Binance segments only\"\n        )\n    return checked\n",
+     "new": "            \"not to Binance: this path serves the Binance segments only\"\n        )\n    return ContractVenue.USD_M\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  }
+ ]
+}

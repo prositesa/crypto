@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_no_float_in_a_money_field tests/unit/brain/test_calibration.py
+F.....................                                                   [100%]
+=================================== FAILURES ===================================
+________________________ test_no_float_in_a_money_field ________________________
+
+    def test_no_float_in_a_money_field() -> None:
+>       assert _render(scan_files(scan_money_floats, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader_domain/brain_calibration.py:228 [MON-1] losses: float'] == []
+E         
+E         Left contains one more item: 'src/trader_domain/brain_calibration.py:228 [MON-1] losses: float'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/brain_calibration.py:228 [MON-1] losses: float',
+E         + ]
+
+tests/architecture/test_tripwires.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_no_float_in_a_money_field
+1 failed, 21 passed in 1.56s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T06:14:00.139873+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82168, "steps": {"snapshot": {"exit": 0, "seconds": 6.3, "tail": "{\"files\": 813, \"directories\": 104, \"skipped\": 0}", "files": 813, "directories": 104, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 21}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field", "kind": "failed", "fingerprint": "5832179a8b129a5b34fb00812a79c751be7cdd16830ed5778a7a4fb2686c2e28", "lines": ["E       AssertionError: assert ['src/trader_domain/brain_calibration.py:N [MON-1] losses: float'] == []", "E", "E         Left contains one more item: 'src/trader_domain/brain_calibration.py:N [MON-1] losses: float'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_domain/brain_calibration.py:N [MON-1] losses: float',", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_no_float_in_a_money_field
+RED MERGE-1-mutation: pytest-B: 2 finding(s)

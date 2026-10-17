@@ -1,0 +1,613 @@
+"""Static tripwires of the venue vocabulary (multi-venue plan .cache/mv-design/PLAN.md, task MV0).
+
+``ContractVenue`` gained BYBIT_LINEAR and OKX_SWAP. Before that, 14 branches of the form
+``X if venue is ContractVenue.USD_M else Y`` (or ``is COIN_M``) sat in Binance-only code (plan
+check K1): appending a member would have sent Bybit and OKX to the COIN-M host and paths without a
+word. Every such branch now calls ``trader_domain.venues.require_binance_segment`` on the same
+value first, and these rules keep it so for every file of ``src/``:
+
+    VEN-1  a binary branch over ``ContractVenue`` (a comparison ``is``, ``is not``, ``==``, ``!=``,
+           ``in`` or ``not in`` with a member, or a ``case`` pattern of a member) outside
+           ``GUARDED_BRANCHES``, or inside it without a ``require_binance_segment`` call on the
+           compared value on an earlier line of the same function. (Task MV1 replaced the two
+           branches of the Phase 4 risk inputs by the total per-segment table
+           ``risk_inputs._SEGMENT_RULES``; no branch is pending any more.)
+    VEN-2  an iteration over ``ContractVenue`` itself (``for x in ContractVenue``, a comprehension
+           over it, ``list(ContractVenue)``, ``dict.fromkeys(ContractVenue, ...)`` and the like)
+           outside ``ITERATION_FILES``: a Binance-only loop iterates ``BINANCE_SEGMENTS``.
+    VEN-3  a mapping literal keyed by ``ContractVenue`` members that is neither TOTAL (every
+           member) nor Binance-scoped (exactly the members of ``BINANCE_SEGMENTS``, and named in
+           ``BINANCE_SCOPED_MAPPINGS``); the named ones are checked again at run time.
+    VEN-4  the text ``fapi`` or ``dapi`` (any case) or ``binance`` (lower case) in a string, an
+           identifier or a comment of an L0 venue or risk module (``risk_*.py``, ``venue*.py``,
+           ``coin_map.py``, ``two_leg.py``); docstrings are prose and are not scanned, and the
+           guard's own name ``require_binance_segment`` is allowed.
+
+The rules are proven able to fail first (one violating snippet each, and the mutation M0-8 of the
+plan: a new unguarded branch in a scratch file of ``src/``), then applied to the real tree. The
+tables of ``trader_domain.venues`` and ``trader_domain.contract_family`` are checked for totality.
+"""
+
+import ast
+import importlib
+import io
+import re
+import tokenize
+from collections.abc import Iterator, Mapping
+from itertools import pairwise
+from pathlib import Path
+from typing import Final
+
+import pytest
+
+from tests.architecture.rules.sources import (
+    SRC_ROOT,
+    Violation,
+    label_of,
+    python_files,
+    rules_of,
+    scan_files,
+    scan_text,
+)
+from tests.conftest import PROJECT_ROOT
+from trader_domain import contract_family, risk_inputs, venues
+from trader_domain.contract_family import ContractVenue, QuantityUnit
+from trader_domain.venues import (
+    BINANCE_SEGMENTS,
+    SEGMENTS_OF,
+    VENUE_DESCRIPTORS,
+    MarginModel,
+    VenueId,
+    margin_model_of,
+    quantity_unit_of,
+    venue_of,
+)
+
+ENUM_NAME: Final = "ContractVenue"
+GUARD: Final = "require_binance_segment"
+_MARKET_ENDPOINTS = "src/trader/adapters/binance/market_endpoints.py"
+_RESTMETER = "src/trader/marketdata/restmeter.py"
+_FACTS = "src/trader/sys/marketcheck/facts.py"
+_RISK_INPUTS = "src/trader_domain/risk_inputs.py"
+
+# VEN-1: the fourteen binary branches of plan check K1, as (file, function), each guarded first.
+GUARDED_BRANCHES: Final = frozenset(
+    {
+        (_MARKET_ENDPOINTS, "_host_of"),
+        (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
+        (_MARKET_ENDPOINTS, "book_ticker_endpoint"),
+        (_MARKET_ENDPOINTS, "premium_index_endpoint"),
+        ("src/trader/adapters/binance/parse_instrument_risk.py", "_spec"),
+        ("src/trader/adapters/binance/parse_market_rest.py", "_contract_record"),
+        ("src/trader/admin/ctl/market_render_history.py", "candles_lines"),
+        ("src/trader/admin/ctl/market_render_observe.py", "_depth_lines"),
+        (_RESTMETER, "MeteredRest.fetch_book_tickers"),
+        (_RESTMETER, "MeteredRest.fetch_mark_prices"),
+        ("src/trader/sys/marketcheck/checks_listing.py", "check_listing_cross"),
+        (_FACTS, "MarketFacts.listing_of"),
+        (_FACTS, "MarketFacts.book_of"),
+        ("src/trader_domain/market_models.py", "stream_host_for"),
+    }
+)
+# VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
+ITERATION_FILES: Final = frozenset(
+    {"src/trader_domain/contract_family.py", "src/trader_domain/venues.py"}
+)
+ITERATING_CALLS: Final = frozenset(
+    {"list", "tuple", "set", "frozenset", "sorted", "enumerate", "iter", "fromkeys", "sampled_from"}
+)
+# VEN-3: the mappings keyed by exactly the two Binance segments, as (file, name).
+BINANCE_SCOPED_MAPPINGS: Final = frozenset(
+    {
+        ("src/trader/adapters/binance/parse_instrument_risk.py", "_STATUS_KEYS"),
+        ("src/trader/adapters/binance/parse_instrument_risk.py", "_OTHER_STATUS_KEYS"),
+        ("src/trader/adapters/binance/parse_market_rest.py", "_STATUS_KEYS"),
+        ("src/trader/adapters/binance/parse_market_rest.py", "_OTHER_STATUS_KEYS"),
+        ("src/trader/admin/ctl/market_render_observe.py", "_REST_HOST"),
+        ("src/trader/marketdata/book_sync.py", "_VENUE_TAGS"),
+        ("src/trader/marketdata/state.py", "_VENUE_TAGS"),
+        (_RESTMETER, "_HOSTS"),
+    }
+)
+# VEN-4.
+L0_VENUE_GLOBS: Final = ("risk_*.py", "venue*.py", "coin_map.py", "two_leg.py")
+FAPI_DAPI: Final = re.compile(r"(?i)fapi|dapi")
+BINANCE_WORD: Final = re.compile(r"binance")
+ALLOWED_IDENTIFIERS: Final = frozenset({GUARD})
+
+SRC_CODE = python_files("src")
+
+
+# --- the scanner ----------------------------------------------------------------------------
+
+
+def _is_member(node: ast.AST) -> bool:
+    """``ContractVenue.X``."""
+    return (
+        isinstance(node, ast.Attribute)
+        and isinstance(node.value, ast.Name)
+        and node.value.id == ENUM_NAME
+    )
+
+
+def _members_of(node: ast.expr) -> list[str]:
+    """The member names in ``node`` when it is a member or a tuple, list or set of members."""
+    if _is_member(node):
+        return [node.attr] if isinstance(node, ast.Attribute) else []
+    if isinstance(node, ast.Tuple | ast.List | ast.Set):
+        return [
+            element.attr
+            for element in node.elts
+            if isinstance(element, ast.Attribute) and _is_member(element)
+        ]
+    return []
+
+
+class _Scopes(ast.NodeVisitor):
+    """Every node of a module with the qualified name of the function or class that holds it."""
+
+    def __init__(self) -> None:
+        self.found: list[tuple[str, ast.AST]] = []
+        self._stack: list[str] = []
+
+    def visit(self, node: ast.AST) -> None:
+        name = getattr(node, "name", None)
+        scoped = isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef)
+        if scoped and isinstance(name, str):
+            self._stack.append(name)
+        self.found.append((".".join(self._stack), node))
+        self.generic_visit(node)
+        if scoped:
+            self._stack.pop()
+
+
+def _scoped_nodes(tree: ast.Module) -> list[tuple[str, ast.AST]]:
+    scopes = _Scopes()
+    scopes.visit(tree)
+    return scopes.found
+
+
+def _branches(tree: ast.Module) -> Iterator[tuple[str, int, ast.expr | None]]:
+    """(qualified scope, line, compared value) of every binary branch over the enum."""
+    for scope, node in _scoped_nodes(tree):
+        if isinstance(node, ast.Compare):
+            operands = [node.left, *node.comparators]
+            if any(_members_of(operand) for operand in operands):
+                other = next((item for item in operands if not _members_of(item)), None)
+                yield scope, node.lineno, other
+        elif isinstance(node, ast.MatchValue) and _is_member(node.value):
+            yield scope, node.lineno, None
+
+
+def _guards(tree: ast.Module) -> dict[str, list[tuple[int, str]]]:
+    """Per scope: (line, dumped argument) of every ``require_binance_segment(x)`` call."""
+    found: dict[str, list[tuple[int, str]]] = {}
+    for scope, node in _scoped_nodes(tree):
+        if isinstance(node, ast.Call) and node.args:
+            func = node.func
+            called = func.id if isinstance(func, ast.Name) else getattr(func, "attr", None)
+            if called == GUARD:
+                found.setdefault(scope, []).append((node.lineno, ast.dump(node.args[0])))
+    return found
+
+
+def _guarded(guards: list[tuple[int, str]], line: int, value: ast.expr | None) -> bool:
+    if value is None:
+        return False
+    wanted = ast.dump(value)
+    return any(guard_line < line and argument == wanted for guard_line, argument in guards)
+
+
+def scan_branches(tree: ast.Module, label: str) -> list[Violation]:
+    """VEN-1 over one module."""
+    guards = _guards(tree)
+    findings: list[Violation] = []
+    for scope, line, value in _branches(tree):
+        site = (label, scope)
+        if site not in GUARDED_BRANCHES:
+            findings.append(Violation(label, line, "VEN-1", f"unlisted branch in {scope or '-'}"))
+        elif not _guarded(guards.get(scope, []), line, value):
+            findings.append(Violation(label, line, "VEN-1", f"unguarded branch in {scope}"))
+    return findings
+
+
+def _call_name(node: ast.Call) -> str | None:
+    func = node.func
+    if isinstance(func, ast.Name):
+        return func.id
+    return func.attr if isinstance(func, ast.Attribute) else None
+
+
+def scan_iterations(tree: ast.Module, label: str) -> list[Violation]:
+    """VEN-2 over one module."""
+    if label in ITERATION_FILES:
+        return []
+    findings: list[Violation] = []
+    for node in ast.walk(tree):
+        iterated: list[ast.expr] = []
+        if isinstance(node, ast.For | ast.AsyncFor | ast.comprehension):
+            iterated.append(node.iter)
+        elif isinstance(node, ast.Call) and _call_name(node) in ITERATING_CALLS:
+            iterated.extend(node.args)
+        findings.extend(
+            Violation(label, getattr(node, "lineno", 0), "VEN-2", f"iterates {ENUM_NAME}")
+            for item in iterated
+            if isinstance(item, ast.Name) and item.id == ENUM_NAME
+        )
+    return findings
+
+
+def _mapping_names(tree: ast.Module) -> dict[int, str]:
+    """id of every dict display inside an assignment, to the name it is assigned to."""
+    names: dict[int, str] = {}
+    for node in ast.walk(tree):
+        target: ast.expr | None = None
+        value: ast.expr | None = None
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target, value = node.targets[0], node.value
+        elif isinstance(node, ast.AnnAssign):
+            target, value = node.target, node.value
+        if target is None or value is None:
+            continue
+        name = target.id if isinstance(target, ast.Name) else getattr(target, "attr", None)
+        if isinstance(name, str):
+            for inner in ast.walk(value):
+                if isinstance(inner, ast.Dict):
+                    names.setdefault(id(inner), name)
+    return names
+
+
+def scan_mappings(tree: ast.Module, label: str) -> list[Violation]:
+    """VEN-3 over one module."""
+    every = {member.name for member in ContractVenue}
+    binance = {member.name for member in BINANCE_SEGMENTS}
+    names = _mapping_names(tree)
+    findings: list[Violation] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Dict):
+            continue
+        keys = [key.attr for key in node.keys if isinstance(key, ast.Attribute) and _is_member(key)]
+        if not keys:
+            continue
+        name = names.get(id(node), "-")
+        if set(keys) == every and len(keys) == len(node.keys):
+            continue
+        if set(keys) == binance and (label, name) in BINANCE_SCOPED_MAPPINGS:
+            continue
+        findings.append(
+            Violation(label, node.lineno, "VEN-3", f"{name} keyed by {', '.join(sorted(keys))}")
+        )
+    return findings
+
+
+def _docstring_ids(tree: ast.Module) -> set[int]:
+    ids: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef):
+            first = node.body[0] if node.body else None
+            if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant):
+                ids.add(id(first.value))
+    # attribute docstrings: a bare string statement right after an assignment
+    for node in ast.walk(tree):
+        body = getattr(node, "body", None)
+        if isinstance(body, list):
+            for before, after in pairwise(body):
+                if (
+                    isinstance(before, ast.Assign | ast.AnnAssign)
+                    and isinstance(after, ast.Expr)
+                    and isinstance(after.value, ast.Constant)
+                    and isinstance(after.value.value, str)
+                ):
+                    ids.add(id(after.value))
+    return ids
+
+
+def _export_ids(tree: ast.Module) -> set[int]:
+    """The string constants of ``__all__`` (names spelled as text)."""
+    ids: set[int] = set()
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "__all__" for t in node.targets
+        ):
+            ids.update(id(inner) for inner in ast.walk(node.value))
+    return ids
+
+
+def _binance_text(text: str) -> bool:
+    return bool(FAPI_DAPI.search(text) or BINANCE_WORD.search(text))
+
+
+def _identifier_names(node: ast.AST) -> list[str]:
+    return [
+        value
+        for field in ("name", "id", "attr", "arg", "asname", "module")
+        if isinstance(value := getattr(node, field, None), str)
+    ]
+
+
+def scan_venue_text(tree: ast.Module, label: str, source: str = "") -> list[Violation]:
+    """VEN-4 over one module (``source`` adds the comments)."""
+    skip = _docstring_ids(tree) | _export_ids(tree)
+    findings: list[Violation] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str | bytes):
+            if id(node) in skip:
+                continue
+            text = node.value if isinstance(node.value, str) else node.value.decode("latin-1")
+            if _binance_text(text):
+                findings.append(Violation(label, node.lineno, "VEN-4", f"text {text[:40]!r}"))
+        findings.extend(
+            Violation(label, getattr(node, "lineno", 0), "VEN-4", f"name {name}")
+            for name in _identifier_names(node)
+            if name not in ALLOWED_IDENTIFIERS and _binance_text(name)
+        )
+    findings.extend(
+        Violation(label, token.start[0], "VEN-4", "comment")
+        for token in tokenize.generate_tokens(io.StringIO(source).readline)
+        if token.type == tokenize.COMMENT and _binance_text(token.string)
+    )
+    return findings
+
+
+def _l0_venue_files() -> list[Path]:
+    root = SRC_ROOT / "trader_domain"
+    return sorted({path for pattern in L0_VENUE_GLOBS for path in root.glob(pattern)})
+
+
+def _scan_venue_files(paths: list[Path]) -> list[Violation]:
+    findings: list[Violation] = []
+    for path in paths:
+        source = path.read_text(encoding="utf-8")
+        findings += scan_venue_text(ast.parse(source), label_of(path), source)
+    return sorted(findings)
+
+
+def _render(findings: list[Violation]) -> list[str]:
+    return [finding.render() for finding in findings]
+
+
+# --- the rules can fail ----------------------------------------------------------------------
+
+_ENDPOINTS_LABEL = _MARKET_ENDPOINTS
+VIOLATING: list[tuple[str, str, str, str]] = [
+    (
+        "an unguarded branch in a scratch file (mutation M0-8)",
+        "src/trader/marketdata/scratch_mv0.py",
+        "def f(v):\n    return 1 if v is ContractVenue.USD_M else 2\n",
+        "VEN-1",
+    ),
+    (
+        "a listed site without its guard",
+        _ENDPOINTS_LABEL,
+        "def _host_of(venue):\n    return 1 if venue is ContractVenue.USD_M else 2\n",
+        "VEN-1",
+    ),
+    (
+        "a guard after the branch",
+        _ENDPOINTS_LABEL,
+        (
+            "def _host_of(venue):\n    x = 1 if venue is ContractVenue.USD_M else 2\n"
+            "    require_binance_segment(venue)\n    return x\n"
+        ),
+        "VEN-1",
+    ),
+    (
+        "a guard on another value",
+        _ENDPOINTS_LABEL,
+        (
+            "def _host_of(venue, other):\n    require_binance_segment(other)\n"
+            "    return 1 if venue is ContractVenue.USD_M else 2\n"
+        ),
+        "VEN-1",
+    ),
+    ("an equality branch", "src/x.py", "y = v == ContractVenue.COIN_M\n", "VEN-1"),
+    ("a not-equal branch", "src/x.py", "y = v != ContractVenue.COIN_M\n", "VEN-1"),
+    ("an is-not branch", "src/x.py", "y = v is not ContractVenue.USD_M\n", "VEN-1"),
+    ("a membership branch", "src/x.py", "y = v in (ContractVenue.USD_M,)\n", "VEN-1"),
+    (
+        "a match on a member",
+        "src/x.py",
+        "match v:\n    case ContractVenue.COIN_M:\n        pass\n",
+        "VEN-1",
+    ),
+    ("a for loop over the enum", "src/x.py", "for v in ContractVenue:\n    pass\n", "VEN-2"),
+    ("a comprehension over the enum", "src/x.py", "x = [v for v in ContractVenue]\n", "VEN-2"),
+    ("a list of the enum", "src/x.py", "x = list(ContractVenue)\n", "VEN-2"),
+    ("a fromkeys of the enum", "src/x.py", "x = dict.fromkeys(ContractVenue, 0)\n", "VEN-2"),
+    (
+        "a mapping of two members not listed",
+        "src/x.py",
+        "M = {ContractVenue.USD_M: 1, ContractVenue.COIN_M: 2}\n",
+        "VEN-3",
+    ),
+    (
+        "a mapping of one member",
+        "src/x.py",
+        "M = {ContractVenue.USD_M: 1}\n",
+        "VEN-3",
+    ),
+    (
+        "a listed Binance mapping with a third member",
+        _RESTMETER,
+        "_HOSTS = {ContractVenue.USD_M: 1, ContractVenue.COIN_M: 2, ContractVenue.OKX_SWAP: 3}\n",
+        "VEN-3",
+    ),
+]
+
+
+def _scan_all(tree: ast.Module, label: str) -> list[Violation]:
+    return scan_branches(tree, label) + scan_iterations(tree, label) + scan_mappings(tree, label)
+
+
+@pytest.mark.parametrize(
+    ("label", "source", "rule"), [case[1:] for case in VIOLATING], ids=[c[0] for c in VIOLATING]
+)
+def test_a_violating_snippet_is_flagged_by_its_rule(label: str, source: str, rule: str) -> None:
+    assert rules_of(scan_text(_scan_all, source, label)) == {rule}
+
+
+CLEAN: list[tuple[str, str, str]] = [
+    (
+        "a guarded listed site",
+        _ENDPOINTS_LABEL,
+        (
+            "def _host_of(venue):\n    require_binance_segment(venue)\n"
+            "    return 1 if venue is ContractVenue.USD_M else 2\n"
+        ),
+    ),
+    (
+        "a guarded listed method on an attribute",
+        _FACTS,
+        (
+            "class MarketFacts:\n    def listing_of(self, venue):\n"
+            "        require_binance_segment(venue)\n"
+            "        return self.a if venue is ContractVenue.USD_M else self.b\n"
+        ),
+    ),
+    ("a loop over the Binance segments", "src/x.py", "for v in BINANCE_SEGMENTS:\n    pass\n"),
+    (
+        "a total mapping",
+        "src/x.py",
+        (
+            "M = {ContractVenue.USD_M: 1, ContractVenue.COIN_M: 2, ContractVenue.BYBIT_LINEAR: 3,"
+            " ContractVenue.OKX_SWAP: 4}\n"
+        ),
+    ),
+    (
+        "a listed Binance-scoped mapping",
+        _RESTMETER,
+        "_HOSTS = {ContractVenue.USD_M: 1, ContractVenue.COIN_M: 2}\n",
+    ),
+    ("a member as a value", "src/x.py", "x = ContractVenue.USD_M\ny = f(ContractVenue)\n"),
+    ("an isinstance check", "src/x.py", "ok = isinstance(v, ContractVenue)\n"),
+    (
+        "a loop over the enum in the vocabulary",
+        "src/trader_domain/venues.py",
+        "x = list(ContractVenue)\n",
+    ),
+]
+
+
+@pytest.mark.parametrize(("label", "source"), [c[1:] for c in CLEAN], ids=[c[0] for c in CLEAN])
+def test_a_clean_snippet_is_not_flagged(label: str, source: str) -> None:
+    assert scan_text(_scan_all, source, label) == []
+
+
+@pytest.mark.parametrize(
+    ("source", "named"),
+    [
+        ("HOST = 'fapi.example.org'\n", True),
+        ("PATH = '/dapi/v1/order'\n", True),
+        ("MODULE = 'trader.adapters.binance'\n", True),
+        ("fapi_host = 1\n", True),
+        ("def f():\n    return 1  # read from dapi\n", True),
+        ("from x import binance_rows\n", True),
+        ('"""Docstrings are prose: fapi, dapi and binance."""\n', False),
+        ("VENUE = 'BINANCE'\nNAME = 'Binance'\nBINANCE_SEGMENTS = ()\n", False),
+        ("__all__ = ['require_binance_segment']\nrequire_binance_segment(x)\n", False),
+        ('X = 1\n"""An attribute docstring that names fapi."""\n', False),
+    ],
+)
+def test_the_venue_text_rule_fires_on_code_and_not_on_prose(source: str, named: bool) -> None:
+    found = scan_venue_text(ast.parse(source), "src/trader_domain/venues.py", source)
+    assert bool(found) is named, found
+
+
+# --- the rules on the real tree --------------------------------------------------------------
+
+
+def test_the_scans_look_at_real_files() -> None:
+    assert len(SRC_CODE) > 100
+    labels = {label_of(path) for path in _l0_venue_files()}
+    assert {"src/trader_domain/venues.py", "src/trader_domain/risk_inputs.py"} <= labels
+    assert "src/trader_domain/venue_liquidation.py" in labels
+
+
+def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:
+    assert _render(scan_files(scan_branches, SRC_CODE)) == []
+
+
+def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() -> None:
+    seen: set[tuple[str, str]] = set()
+    for path in SRC_CODE:
+        label = label_of(path)
+        tree = ast.parse(path.read_bytes())
+        seen.update((label, scope) for scope, _, _ in _branches(tree))
+    assert GUARDED_BRANCHES - seen == set()
+    assert len(GUARDED_BRANCHES) == 14  # plan check K1
+
+
+def test_the_risk_inputs_branch_on_no_segment() -> None:
+    """Task MV1: the Phase 4 risk inputs read the total per-segment table, never a member."""
+    tree = ast.parse(PROJECT_ROOT.joinpath(_RISK_INPUTS).read_bytes())
+    assert list(_branches(tree)) == []
+    assert set(risk_inputs._SEGMENT_RULES) == set(ContractVenue)
+
+
+def test_only_the_vocabulary_iterates_the_segments() -> None:
+    assert _render(scan_files(scan_iterations, SRC_CODE)) == []
+
+
+def test_every_mapping_keyed_by_segments_is_total_or_binance_scoped() -> None:
+    assert _render(scan_files(scan_mappings, SRC_CODE)) == []
+
+
+def _module_of(label: str) -> str:
+    return label.removeprefix("src/").removesuffix(".py").replace("/", ".")
+
+
+@pytest.mark.parametrize(("label", "name"), sorted(BINANCE_SCOPED_MAPPINGS))
+def test_a_binance_scoped_mapping_has_exactly_the_binance_segments(label: str, name: str) -> None:
+    mapping = getattr(importlib.import_module(_module_of(label)), name)
+    assert isinstance(mapping, Mapping)
+    assert set(mapping) == set(BINANCE_SEGMENTS)
+
+
+def test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package() -> None:
+    assert _render(_scan_venue_files(_l0_venue_files())) == []
+
+
+# --- the tables are total ---------------------------------------------------------------------
+
+
+def test_the_venue_and_segment_tables_are_total_and_inverse() -> None:
+    assert set(SEGMENTS_OF) == set(VenueId)
+    listed = [segment for segments in SEGMENTS_OF.values() for segment in segments]
+    assert sorted(listed) == sorted(ContractVenue)  # each segment exactly once
+    for venue, segments in SEGMENTS_OF.items():
+        assert all(venue_of(segment) is venue for segment in segments)
+    assert SEGMENTS_OF[VenueId.BINANCE] == BINANCE_SEGMENTS
+    assert set(VENUE_DESCRIPTORS) == set(VenueId)
+    assert {margin_model_of(segment) for segment in ContractVenue} == set(MarginModel)
+    assert {quantity_unit_of(segment) for segment in ContractVenue} == set(QuantityUnit)
+
+
+def test_the_private_tables_of_the_vocabulary_are_total() -> None:
+    every = set(ContractVenue)
+    assert set(venues._VENUE_OF_SEGMENT) == every
+    assert set(venues._MARGIN_MODELS) == every
+    assert set(contract_family._QUANTITY_UNITS) == every
+    assert set(contract_family._SEGMENT_SIZES) == every
+    assert {segment for segment, _ in contract_family._RULES} == every
+    assert set(risk_inputs._SEGMENT_RULES) == every
+
+
+def test_the_tables_are_read_only() -> None:
+    for table in (
+        venues._VENUE_OF_SEGMENT,
+        venues._MARGIN_MODELS,
+        SEGMENTS_OF,
+        VENUE_DESCRIPTORS,
+        contract_family._QUANTITY_UNITS,
+        contract_family._SEGMENT_SIZES,
+        risk_inputs._SEGMENT_RULES,
+    ):
+        with pytest.raises(TypeError):
+            table[ContractVenue.USD_M] = None  # type: ignore[index]
+
+
+def test_the_l0_vocabulary_lives_where_the_plan_puts_it() -> None:
+    """ContractVenue stays in contract_family (the plan: appended there, never renamed)."""
+    assert ContractVenue.__module__ == "trader_domain.contract_family"
+    assert venues.ContractVenue is ContractVenue
+    assert PROJECT_ROOT.joinpath("src/trader_domain/venues.py").is_file()

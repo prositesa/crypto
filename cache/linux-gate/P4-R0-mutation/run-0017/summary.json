@@ -1,0 +1,55 @@
+{
+ "label": "P4-R0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_the_phase_4_package_names_phase_4_in_its_docstring"
+ ],
+ "started_utc": "2026-10-15T19:03:31.300908+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 68416,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.3,
+   "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}",
+   "files": 658,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 18.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 24
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_the_phase_4_package_names_phase_4_in_its_docstring",
+      "kind": "failed",
+      "fingerprint": "eb36cf971ba10bbaf1a7770bd462fa7d021a32e33df1eb1512e5578c5860cd16",
+      "lines": [
+       "E       AssertionError: assert set() >= frozenset({'trader.risk'})",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'trader.risk'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

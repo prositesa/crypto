@@ -1,0 +1,3 @@
+    assert book.apply(make_delta(98, 105, 99, bids=(("100", "6"),))) is ApplyOutcome.APPLIED
+-----
+    assert book.apply(make_delta(98, 105, 96, bids=(("100", "6"),))) is ApplyOutcome.APPLIED

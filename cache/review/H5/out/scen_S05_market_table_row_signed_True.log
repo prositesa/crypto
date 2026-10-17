@@ -1,0 +1,59 @@
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+........................................................................ [ 37%]
+........................................................................ [ 45%]
+........................................................................ [ 52%]
+........................................................................ [ 60%]
+..............F......................................................... [ 67%]
+........................................................................ [ 75%]
+........................................................................ [ 82%]
+........................................................................ [ 90%]
+...........F............................................................ [ 97%]
+......................                                                   [100%]
+================================== FAILURES ===================================
+_______ test_every_market_row_is_unsigned_verified_and_names_its_source _______
+tests\unit\binance_market\test_market_endpoints.py:217: in test_every_market_row_is_unsigned_verified_and_names_its_source
+    assert not row.signed, row.name
+E   AssertionError: coin_m_exchange_info
+E   assert not True
+E    +  where True = ReadEndpoint(name='coin_m_exchange_info', path='/dapi/v1/exchangeInfo', host=<HostKind.COIN_M: 'COIN_M'>, signed=True,...ymbols, contractStatus and contractSize (plan D22)', evidence=<EvidenceTag.VERIFIED: 'V'>, weight_header_reliable=True).signed
+_ test_every_market_row_is_an_unsigned_public_get_of_the_data_lane_or_a_shared_row _
+tests\unit\binance_read\test_scope_law.py:289: in test_every_market_row_is_an_unsigned_public_get_of_the_data_lane_or_a_shared_row
+    assert not endpoint.signed, endpoint.name
+E   AssertionError: coin_m_exchange_info
+E   assert not True
+E    +  where True = ReadEndpoint(name='coin_m_exchange_info', path='/dapi/v1/exchangeInfo', host=<HostKind.COIN_M: 'COIN_M'>, signed=True,...ymbols, contractStatus and contractSize (plan D22)', evidence=<EvidenceTag.VERIFIED: 'V'>, weight_header_reliable=True).signed
+=========================== short test summary info ===========================
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_every_market_row_is_unsigned_verified_and_names_its_source
+FAILED tests/unit/binance_read/test_scope_law.py::test_every_market_row_is_an_unsigned_public_get_of_the_data_lane_or_a_shared_row
+2 failed, 956 passed in 25.17s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

@@ -1,0 +1,507 @@
+{
+ "format": 1,
+ "about": "Transition ledger of the Linux port (plan section 1, .cache/linux-design/PLAN.md): the EXACT Linux failures of the tree L1 started from (HEAD f3d76a2 plus the L1 changes, which touch no file under src/), each with the plan task that owns its cause and the reason. scripts/linux_gate.py compares by set equality: a failure not listed here is RED; an entry that now passes is RED (delete it); a skip count above its ceiling is RED; an entry owned by a task earlier than the gate's label is RED. The ledger only shrinks; L7 deletes it and the gate becomes strict. pytest entries are keyed by (id, kind, leg); mypy entries by (file, code, message prefix) with an exact count; skip entries by the exact reason, ceiling per leg.",
+ "captured": {
+  "label": "L1",
+  "run": ".cache/linux-gate/L1/run-0001",
+  "head": "f3d76a2",
+  "image": "trader-linux-test:387ea2ad68e1",
+  "legs": "A: PYTHONUTF8=0 LC_ALL=C; B: PYTHONUTF8=1 LANG=C.UTF-8 TZ=UTC",
+  "counts_per_leg": {
+   "passed": 15345,
+   "failed": 13,
+   "error": 1,
+   "collect": 8,
+   "skipped": 302
+  },
+  "not_listed": "tests/unit/scaffold/test_layout.py (2 tests: the first runner put the pytest basetemp inside the snapshot) and test_linux_gate.py (the ledger did not exist yet) were fixed by L1 and are not ledger entries"
+ },
+ "pytest": [
+  {
+   "id": "tests/unit/store/test_ar_vp01.py::test_ar_vp01_the_store_reader_refuses_before_the_engine_acts",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L2",
+   "reason": "store path, name and volume rules are Windows rules (L2: POSIX identity checks, mountinfo volume)"
+  },
+  {
+   "id": "tests/unit/store/test_ar_vp01.py::test_ar_vp01_the_store_reader_refuses_before_the_engine_acts",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "L2",
+   "reason": "store path, name and volume rules are Windows rules (L2: POSIX identity checks, mountinfo volume)"
+  },
+  {
+   "id": "tests/unit/store/test_database_aliases.py",
+   "kind": "collect",
+   "leg": "A",
+   "owner": "L2",
+   "reason": "store path, name and volume rules are Windows rules (L2: POSIX identity checks, mountinfo volume)"
+  },
+  {
+   "id": "tests/unit/store/test_database_aliases.py",
+   "kind": "collect",
+   "leg": "B",
+   "owner": "L2",
+   "reason": "store path, name and volume rules are Windows rules (L2: POSIX identity checks, mountinfo volume)"
+  },
+  {
+   "id": "tests/unit/store/test_database_names.py",
+   "kind": "collect",
+   "leg": "A",
+   "owner": "L2",
+   "reason": "store path, name and volume rules are Windows rules (L2: POSIX identity checks, mountinfo volume)"
+  },
+  {
+   "id": "tests/unit/store/test_database_names.py",
+   "kind": "collect",
+   "leg": "B",
+   "owner": "L2",
+   "reason": "store path, name and volume rules are Windows rules (L2: POSIX identity checks, mountinfo volume)"
+  },
+  {
+   "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L3",
+   "reason": "the nested seeded run collects tests/unit/store/test_writer_lock.py, which imports msvcrt (L3)"
+  },
+  {
+   "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "L3",
+   "reason": "the nested seeded run collects tests/unit/store/test_writer_lock.py, which imports msvcrt (L3)"
+  },
+  {
+   "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L3",
+   "reason": "the nested seeded run collects tests/unit/store/test_writer_lock.py, which imports msvcrt (L3)"
+  },
+  {
+   "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "L3",
+   "reason": "the nested seeded run collects tests/unit/store/test_writer_lock.py, which imports msvcrt (L3)"
+  },
+  {
+   "id": "tests/unit/store/test_fail_closed_paths.py",
+   "kind": "collect",
+   "leg": "A",
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "id": "tests/unit/store/test_fail_closed_paths.py",
+   "kind": "collect",
+   "leg": "B",
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "id": "tests/unit/store/test_faults_inprocess.py",
+   "kind": "collect",
+   "leg": "A",
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "id": "tests/unit/store/test_faults_inprocess.py",
+   "kind": "collect",
+   "leg": "B",
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "id": "tests/unit/store/test_writer_lock.py",
+   "kind": "collect",
+   "leg": "A",
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "id": "tests/unit/store/test_writer_lock.py",
+   "kind": "collect",
+   "leg": "B",
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "id": "tests/contract/stream/test_ws_transport_live.py::test_a_stalled_consumer_is_bounded_and_nothing_is_lost_when_it_starts_reading",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L4",
+   "reason": "Windows loopback evidence: Linux socket buffers hold the 3.2 MB burst and an abort reads as EOF, not RST (L4 re-measures on the selector loop and fixes from the measurement)"
+  },
+  {
+   "id": "tests/contract/stream/test_ws_transport_live.py::test_a_stalled_consumer_is_bounded_and_nothing_is_lost_when_it_starts_reading",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "L4",
+   "reason": "Windows loopback evidence: Linux socket buffers hold the 3.2 MB burst and an abort reads as EOF, not RST (L4 re-measures on the selector loop and fixes from the measurement)"
+  },
+  {
+   "id": "tests/contract/stream/test_ws_transport_live.py::test_a_tcp_reset_is_peer_reset_and_is_never_judged_by_the_windows_error_number",
+   "kind": "error",
+   "leg": "A",
+   "owner": "L4",
+   "reason": "Windows loopback evidence: Linux socket buffers hold the 3.2 MB burst and an abort reads as EOF, not RST (L4 re-measures on the selector loop and fixes from the measurement)"
+  },
+  {
+   "id": "tests/contract/stream/test_ws_transport_live.py::test_a_tcp_reset_is_peer_reset_and_is_never_judged_by_the_windows_error_number",
+   "kind": "error",
+   "leg": "B",
+   "owner": "L4",
+   "reason": "Windows loopback evidence: Linux socket buffers hold the 3.2 MB burst and an abort reads as EOF, not RST (L4 re-measures on the selector loop and fixes from the measurement)"
+  },
+  {
+   "id": "tests/contract/stream/test_ws_transport_live.py::test_a_tcp_reset_is_peer_reset_and_is_never_judged_by_the_windows_error_number",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L4",
+   "reason": "Windows loopback evidence: Linux socket buffers hold the 3.2 MB burst and an abort reads as EOF, not RST (L4 re-measures on the selector loop and fixes from the measurement)"
+  },
+  {
+   "id": "tests/contract/stream/test_ws_transport_live.py::test_a_tcp_reset_is_peer_reset_and_is_never_judged_by_the_windows_error_number",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "L4",
+   "reason": "Windows loopback evidence: Linux socket buffers hold the 3.2 MB burst and an abort reads as EOF, not RST (L4 re-measures on the selector loop and fixes from the measurement)"
+  },
+  {
+   "id": "tests/unit/ctl/test_entry.py",
+   "kind": "collect",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)"
+  },
+  {
+   "id": "tests/unit/ctl/test_entry.py",
+   "kind": "collect",
+   "leg": "B",
+   "owner": "L6",
+   "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)"
+  },
+  {
+   "id": "tests/unit/ctl/test_key_model_wiring.py",
+   "kind": "collect",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)"
+  },
+  {
+   "id": "tests/unit/ctl/test_key_model_wiring.py",
+   "kind": "collect",
+   "leg": "B",
+   "owner": "L6",
+   "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)"
+  },
+  {
+   "id": "tests/unit/ctl/test_market_entry.py",
+   "kind": "collect",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)"
+  },
+  {
+   "id": "tests/unit/ctl/test_market_entry.py",
+   "kind": "collect",
+   "leg": "B",
+   "owner": "L6",
+   "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "L6",
+   "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "L6",
+   "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "L6",
+   "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "L6",
+   "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)"
+  },
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L7",
+   "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)"
+  },
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "L7",
+   "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)"
+  }
+ ],
+ "mypy": [
+  {
+   "file": "src/trader/store/database_file.py",
+   "code": "attr-defined",
+   "message": "\"stat_result\" has no attribute \"st_file_attributes\"",
+   "count": 1,
+   "owner": "L2",
+   "reason": "Windows-only file identity and volume code (L2)"
+  },
+  {
+   "file": "src/trader/store/database_file.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"O_BINARY\"",
+   "count": 1,
+   "owner": "L2",
+   "reason": "Windows-only file identity and volume code (L2)"
+  },
+  {
+   "file": "src/trader/store/volume.py",
+   "code": "unreachable",
+   "message": "Statement is unreachable",
+   "count": 1,
+   "owner": "L2",
+   "reason": "Windows-only file identity and volume code (L2)"
+  },
+  {
+   "file": "tests/unit/store/test_database_aliases.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"CreateJunction\"",
+   "count": 1,
+   "owner": "L2",
+   "reason": "store path, name and volume rules are Windows rules (L2: POSIX identity checks, mountinfo volume)"
+  },
+  {
+   "file": "tests/unit/store/test_database_aliases.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"windll\"",
+   "count": 1,
+   "owner": "L2",
+   "reason": "store path, name and volume rules are Windows rules (L2: POSIX identity checks, mountinfo volume)"
+  },
+  {
+   "file": "tests/unit/store/test_database_names.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"CreateJunction\"",
+   "count": 1,
+   "owner": "L2",
+   "reason": "store path, name and volume rules are Windows rules (L2: POSIX identity checks, mountinfo volume)"
+  },
+  {
+   "file": "tests/unit/store/test_database_names.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"listdrives\"",
+   "count": 1,
+   "owner": "L2",
+   "reason": "store path, name and volume rules are Windows rules (L2: POSIX identity checks, mountinfo volume)"
+  },
+  {
+   "file": "src/trader/store/writer_lock.py",
+   "code": "name-defined",
+   "message": "Name \"msvcrt\" is not defined",
+   "count": 5,
+   "owner": "L3",
+   "reason": "the writer lock is msvcrt.locking (L3: fcntl.flock on the sibling sidecar)"
+  },
+  {
+   "file": "src/trader/store/writer_lock.py",
+   "code": "unreachable",
+   "message": "Statement is unreachable",
+   "count": 2,
+   "owner": "L3",
+   "reason": "the writer lock is msvcrt.locking (L3: fcntl.flock on the sibling sidecar)"
+  },
+  {
+   "file": "tests/unit/store/support.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"WinDLL\"",
+   "count": 1,
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "file": "tests/unit/store/support.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"get_last_error\"",
+   "count": 3,
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "file": "tests/unit/store/test_fail_closed_paths.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"LK_UNLCK\"",
+   "count": 1,
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "file": "tests/unit/store/test_fail_closed_paths.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"locking\"",
+   "count": 1,
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "file": "tests/unit/store/test_faults_inprocess.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"LK_LOCK\"",
+   "count": 1,
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "file": "tests/unit/store/test_faults_inprocess.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"LK_NBLCK\"",
+   "count": 1,
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "file": "tests/unit/store/test_writer_lock.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"LK_LOCK\"",
+   "count": 1,
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "file": "tests/unit/store/test_writer_lock.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"LK_NBLCK\"",
+   "count": 1,
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "file": "tests/unit/store/test_writer_lock.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"LK_UNLCK\"",
+   "count": 2,
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "file": "tests/unit/store/test_writer_lock.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"locking\"",
+   "count": 2,
+   "owner": "L3",
+   "reason": "the store writer lock and its process fixtures use msvcrt/WinDLL (L3 ports them to fcntl.flock and os.kill)"
+  },
+  {
+   "file": "src/trader/adapters/base/transport/tls.py",
+   "code": "attr-defined",
+   "message": "Module has no attribute \"enum_certificates\"",
+   "count": 1,
+   "owner": "L4",
+   "reason": "TLS trust is the Windows certificate stores; Linux trusts the Debian CA bundle (L4)"
+  },
+  {
+   "file": "src/trader/admin/vault/console.py",
+   "code": "name-defined",
+   "message": "Name \"msvcrt\" is not defined",
+   "count": 1,
+   "owner": "L6",
+   "reason": "the console guard uses msvcrt (L6: os.isatty only)"
+  },
+  {
+   "file": "src/trader/admin/vault/console.py",
+   "code": "unreachable",
+   "message": "Statement is unreachable",
+   "count": 1,
+   "owner": "L6",
+   "reason": "the console guard uses msvcrt (L6: os.isatty only)"
+  },
+  {
+   "file": "tests/unit/vault/test_windows_real.py",
+   "code": "unreachable",
+   "message": "Statement is unreachable",
+   "count": 1,
+   "owner": "L7",
+   "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+  },
+  {
+   "file": "tests/unit/vault/test_windows_real.py",
+   "code": "unused-ignore",
+   "message": "Unused \"type: ignore\" comment",
+   "count": 3,
+   "owner": "L7",
+   "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+  }
+ ],
+ "skips": [
+  {
+   "reason": "the writer lock and volume checks are Windows-only (Step 1b)",
+   "ceiling": 175,
+   "owner": "L3",
+   "why": "tests/unit/store/support.py windows_only: every store module is marked Windows-only until the writer lock is ported (L3 removes the markers; L2 deletes the Windows-only cases)"
+  },
+  {
+   "reason": "the product trusts the Windows stores",
+   "ceiling": 12,
+   "owner": "L4",
+   "why": "TLS trust tests of the Windows certificate stores (L4: the Debian CA bundle, the un-skipped contract test)"
+  },
+  {
+   "reason": "needs the Windows APIs",
+   "ceiling": 113,
+   "owner": "L7",
+   "why": "Windows-only vault and wiring tests (test_keypairs_rsa windows_only, the windows_credman and Credential Manager tests, ctl test_real_wiring; L6 rewrites test_real_wiring, L7 deletes the Windows vault tests)"
+  },
+  {
+   "reason": "the Windows Credential Manager exists on Windows only",
+   "ceiling": 2,
+   "owner": "L7",
+   "why": "the real Credential Manager tests (L7 deletes them with windows.py)"
+  }
+ ]
+}

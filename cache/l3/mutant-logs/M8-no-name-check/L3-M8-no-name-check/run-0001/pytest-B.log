@@ -1,0 +1,36 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/store/test_writer_lock.py tests/unit/store/test_faults_inprocess.py tests/unit/store/test_fail_closed_paths.py tests/unit/store/test_single_writer.py -q -p no:cacheprovider
+.......................F................................................ [ 77%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_a_sidecar_replaced_while_it_is_being_locked_is_refused __________
+
+db_path = PosixPath('/scratch/basetemp/test_a_sidecar_replaced_while_0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x7d5da4fbd150>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d5da5252330>
+
+    def test_a_sidecar_replaced_while_it_is_being_locked_is_refused(
+        db_path: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The lock would sit on a file that nobody else opens: refused, nothing stays held."""
+        real_flock = fcntl.flock
+        sidecar = lock_path_for(db_path)
+    
+        def replace_then_lock(fd: int, operation: int) -> None:
+            stranger = db_path.with_name("stranger")
+            stranger.write_bytes(b"")
+            stranger.replace(sidecar)
+            real_flock(fd, operation)
+    
+        lock = WriterLock(db_path, clock)
+        with monkeypatch.context() as patch:
+            patch.setattr(FLOCK, replace_then_lock)
+>           with pytest.raises(StoreError) as refused:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE StoreError
+
+tests/unit/store/test_writer_lock.py:362: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_writer_lock.py::test_a_sidecar_replaced_while_it_is_being_locked_is_refused
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T08:10:19.832756+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78816, "steps": {"snapshot": {"exit": 0, "seconds": 21.2, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 92}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_writer_lock.py::test_a_sidecar_replaced_while_it_is_being_locked_is_refused", "kind": "failed"}], "skips": {}}}}}

@@ -1,0 +1,1081 @@
+===== docker logs rv2rt-s (after docker stop)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 48322 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48322 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 48322 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 269
+Starting session: command for trader from 172.17.0.1 port 48322 id 0
+Received disconnect from 172.17.0.1 port 48322:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 48322
+Connection from 172.17.0.1 port 48334 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 48344 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48334 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 48334 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Postponed publickey for trader from 172.17.0.1 port 48344 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 320
+Accepted publickey for trader from 172.17.0.1 port 48344 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 48334 id 0
+User child is on pid 330
+Starting session: command on pts/1 for trader from 172.17.0.1 port 48344 id 0
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: TERM)
+===== docker logs rv2rt-s (after INT and QUIT)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 48322 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48322 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 48322 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 269
+Starting session: command for trader from 172.17.0.1 port 48322 id 0
+Received disconnect from 172.17.0.1 port 48322:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 48322
+Connection from 172.17.0.1 port 48334 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 48344 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48334 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 48334 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Postponed publickey for trader from 172.17.0.1 port 48344 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 320
+Accepted publickey for trader from 172.17.0.1 port 48344 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 48334 id 0
+User child is on pid 330
+Starting session: command on pts/1 for trader from 172.17.0.1 port 48344 id 0
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: TERM)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44358 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44358 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 44358 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 44358 id 0
+Received disconnect from 172.17.0.1 port 44358:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 44358
+Connection from 172.17.0.1 port 44366 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 44378 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44366 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44378 ssh2 [preauth]
+Accepted publickey for trader from 172.17.0.1 port 44366 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 235
+Accepted publickey for trader from 172.17.0.1 port 44378 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 44366 id 0
+User child is on pid 239
+Starting session: command on pts/1 for trader from 172.17.0.1 port 44378 id 0
+trader-vps: received SIGINT: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: INT)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44392 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44392 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 44392 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 44392 id 0
+Received disconnect from 172.17.0.1 port 44392:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 44392
+Connection from 172.17.0.1 port 48948 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 48960 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48948 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48960 ssh2 [preauth]
+Accepted publickey for trader from 172.17.0.1 port 48948 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 235
+Accepted publickey for trader from 172.17.0.1 port 48960 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 48948 id 0
+User child is on pid 245
+Starting session: command on pts/1 for trader from 172.17.0.1 port 48960 id 0
+trader-vps: received SIGQUIT: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: QUIT)
+===== docker logs rv2rt-s (after HUP and untrapped signals)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 48322 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48322 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 48322 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 269
+Starting session: command for trader from 172.17.0.1 port 48322 id 0
+Received disconnect from 172.17.0.1 port 48322:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 48322
+Connection from 172.17.0.1 port 48334 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 48344 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48334 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 48334 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Postponed publickey for trader from 172.17.0.1 port 48344 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 320
+Accepted publickey for trader from 172.17.0.1 port 48344 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 48334 id 0
+User child is on pid 330
+Starting session: command on pts/1 for trader from 172.17.0.1 port 48344 id 0
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: TERM)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44358 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44358 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 44358 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 44358 id 0
+Received disconnect from 172.17.0.1 port 44358:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 44358
+Connection from 172.17.0.1 port 44366 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 44378 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44366 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44378 ssh2 [preauth]
+Accepted publickey for trader from 172.17.0.1 port 44366 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 235
+Accepted publickey for trader from 172.17.0.1 port 44378 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 44366 id 0
+User child is on pid 239
+Starting session: command on pts/1 for trader from 172.17.0.1 port 44378 id 0
+trader-vps: received SIGINT: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: INT)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44392 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44392 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 44392 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 44392 id 0
+Received disconnect from 172.17.0.1 port 44392:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 44392
+Connection from 172.17.0.1 port 48948 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 48960 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48948 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48960 ssh2 [preauth]
+Accepted publickey for trader from 172.17.0.1 port 48948 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 235
+Accepted publickey for trader from 172.17.0.1 port 48960 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 48948 id 0
+User child is on pid 245
+Starting session: command on pts/1 for trader from 172.17.0.1 port 48960 id 0
+trader-vps: received SIGQUIT: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: QUIT)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+trader-vps: received SIGHUP: sshd re-reads its configuration
+Received SIGHUP; restarting.
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 32784 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 32784 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 32784 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 210
+Starting session: command for trader from 172.17.0.1 port 32784 id 0
+Received disconnect from 172.17.0.1 port 32784:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 32784
+Connection from 172.17.0.1 port 33062 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 33062 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 33062 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 229
+Starting session: command for trader from 172.17.0.1 port 33062 id 0
+Received disconnect from 172.17.0.1 port 33062:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 33062
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)
+===== docker logs rv2rt-s (after ignorer stops)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 48322 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48322 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 48322 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 269
+Starting session: command for trader from 172.17.0.1 port 48322 id 0
+Received disconnect from 172.17.0.1 port 48322:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 48322
+Connection from 172.17.0.1 port 48334 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 48344 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48334 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 48334 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Postponed publickey for trader from 172.17.0.1 port 48344 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 320
+Accepted publickey for trader from 172.17.0.1 port 48344 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 48334 id 0
+User child is on pid 330
+Starting session: command on pts/1 for trader from 172.17.0.1 port 48344 id 0
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: TERM)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44358 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44358 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 44358 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 44358 id 0
+Received disconnect from 172.17.0.1 port 44358:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 44358
+Connection from 172.17.0.1 port 44366 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 44378 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44366 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44378 ssh2 [preauth]
+Accepted publickey for trader from 172.17.0.1 port 44366 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 235
+Accepted publickey for trader from 172.17.0.1 port 44378 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 44366 id 0
+User child is on pid 239
+Starting session: command on pts/1 for trader from 172.17.0.1 port 44378 id 0
+trader-vps: received SIGINT: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: INT)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44392 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44392 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 44392 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 44392 id 0
+Received disconnect from 172.17.0.1 port 44392:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 44392
+Connection from 172.17.0.1 port 48948 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 48960 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48948 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48960 ssh2 [preauth]
+Accepted publickey for trader from 172.17.0.1 port 48948 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 235
+Accepted publickey for trader from 172.17.0.1 port 48960 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 48948 id 0
+User child is on pid 245
+Starting session: command on pts/1 for trader from 172.17.0.1 port 48960 id 0
+trader-vps: received SIGQUIT: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: QUIT)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+trader-vps: received SIGHUP: sshd re-reads its configuration
+Received SIGHUP; restarting.
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 32784 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 32784 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 32784 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 210
+Starting session: command for trader from 172.17.0.1 port 32784 id 0
+Received disconnect from 172.17.0.1 port 32784:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 32784
+Connection from 172.17.0.1 port 33062 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 33062 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 33062 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 229
+Starting session: command for trader from 172.17.0.1 port 33062 id 0
+Received disconnect from 172.17.0.1 port 33062:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 33062
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 33068 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 33068 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 33068 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 33068 id 0
+Received disconnect from 172.17.0.1 port 33068:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 33068
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)
+trader-vps: WARNING: still running after 8 s, now killed (pid:name): 190:python3 198:python3 205:sleep
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 57060 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 57060 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 57060 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 176
+Starting session: command for trader from 172.17.0.1 port 57060 id 0
+Received disconnect from 172.17.0.1 port 57060:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 57060
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+===== docker logs rv2rt-s (after sshd deaths)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 48322 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48322 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 48322 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 269
+Starting session: command for trader from 172.17.0.1 port 48322 id 0
+Received disconnect from 172.17.0.1 port 48322:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 48322
+Connection from 172.17.0.1 port 48334 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 48344 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48334 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 48334 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Postponed publickey for trader from 172.17.0.1 port 48344 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 320
+Accepted publickey for trader from 172.17.0.1 port 48344 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 48334 id 0
+User child is on pid 330
+Starting session: command on pts/1 for trader from 172.17.0.1 port 48344 id 0
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: TERM)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44358 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44358 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 44358 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 44358 id 0
+Received disconnect from 172.17.0.1 port 44358:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 44358
+Connection from 172.17.0.1 port 44366 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 44378 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44366 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44378 ssh2 [preauth]
+Accepted publickey for trader from 172.17.0.1 port 44366 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 235
+Accepted publickey for trader from 172.17.0.1 port 44378 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 44366 id 0
+User child is on pid 239
+Starting session: command on pts/1 for trader from 172.17.0.1 port 44378 id 0
+trader-vps: received SIGINT: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: INT)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44392 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44392 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 44392 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 44392 id 0
+Received disconnect from 172.17.0.1 port 44392:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 44392
+Connection from 172.17.0.1 port 48948 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 48960 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48948 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48960 ssh2 [preauth]
+Accepted publickey for trader from 172.17.0.1 port 48948 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 235
+Accepted publickey for trader from 172.17.0.1 port 48960 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 48948 id 0
+User child is on pid 245
+Starting session: command on pts/1 for trader from 172.17.0.1 port 48960 id 0
+trader-vps: received SIGQUIT: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: QUIT)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+trader-vps: received SIGHUP: sshd re-reads its configuration
+Received SIGHUP; restarting.
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 32784 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 32784 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 32784 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 210
+Starting session: command for trader from 172.17.0.1 port 32784 id 0
+Received disconnect from 172.17.0.1 port 32784:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 32784
+Connection from 172.17.0.1 port 33062 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 33062 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 33062 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 229
+Starting session: command for trader from 172.17.0.1 port 33062 id 0
+Received disconnect from 172.17.0.1 port 33062:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 33062
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 33068 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 33068 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 33068 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 33068 id 0
+Received disconnect from 172.17.0.1 port 33068:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 33068
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)
+trader-vps: WARNING: still running after 8 s, now killed (pid:name): 190:python3 198:python3 205:sleep
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 57060 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 57060 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 57060 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 176
+Starting session: command for trader from 172.17.0.1 port 57060 id 0
+Received disconnect from 172.17.0.1 port 57060:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 57060
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 33554 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 33554 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 33554 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 175
+Starting session: command for trader from 172.17.0.1 port 33554 id 0
+Received disconnect from 172.17.0.1 port 33554:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 33554
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 56222 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 56222 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 56222 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 56222 id 0
+Received disconnect from 172.17.0.1 port 56222:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 56222
+Killed
+trader-vps: WARNING: sshd ended on its own (exit status 137): stopping the container
+trader-vps: stopped (signal: none)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 56140 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 56140 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 56140 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 56140 id 0
+Received disconnect from 172.17.0.1 port 56140:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 56140
+Received signal 15; terminating.
+trader-vps: WARNING: sshd ended on its own (exit status 0): stopping the container
+trader-vps: stopped (signal: none)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 60812 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 60812 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 60812 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 186
+Starting session: command for trader from 172.17.0.1 port 60812 id 0
+Received disconnect from 172.17.0.1 port 60812:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 60812
+qemu: uncaught target signal 11 (Segmentation fault) - core dumped
+Segmentation fault (core dumped)
+trader-vps: WARNING: sshd ended on its own (exit status 139): stopping the container
+trader-vps: stopped (signal: none)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 47694 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 47694 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 47694 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 175
+Starting session: command for trader from 172.17.0.1 port 47694 id 0
+Received disconnect from 172.17.0.1 port 47694:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 47694
+Killed
+trader-vps: WARNING: sshd ended on its own (exit status 137): stopping the container
+trader-vps: WARNING: still running after 8 s, now killed (pid:name): 180:python3
+trader-vps: stopped (signal: none)
+===== docker logs rv2rt-s (final)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: /etc/ssh/keys: owner and mode set to 0:0 700 (were 0:0 755)
+trader-vps: /home/trader: owner and mode set to 1000:1000 700 (were 0:0 755)
+trader-vps: /data: owner and mode set to 1000:1000 750 (were 0:0 755)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 48322 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48322 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 48322 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 269
+Starting session: command for trader from 172.17.0.1 port 48322 id 0
+Received disconnect from 172.17.0.1 port 48322:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 48322
+Connection from 172.17.0.1 port 48334 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 48344 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48334 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 48334 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Postponed publickey for trader from 172.17.0.1 port 48344 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 320
+Accepted publickey for trader from 172.17.0.1 port 48344 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 48334 id 0
+User child is on pid 330
+Starting session: command on pts/1 for trader from 172.17.0.1 port 48344 id 0
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: TERM)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44358 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44358 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 44358 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 44358 id 0
+Received disconnect from 172.17.0.1 port 44358:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 44358
+Connection from 172.17.0.1 port 44366 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 44378 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44366 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44378 ssh2 [preauth]
+Accepted publickey for trader from 172.17.0.1 port 44366 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 235
+Accepted publickey for trader from 172.17.0.1 port 44378 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 44366 id 0
+User child is on pid 239
+Starting session: command on pts/1 for trader from 172.17.0.1 port 44378 id 0
+trader-vps: received SIGINT: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: INT)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 44392 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 44392 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 44392 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 44392 id 0
+Received disconnect from 172.17.0.1 port 44392:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 44392
+Connection from 172.17.0.1 port 48948 on 172.17.0.2 port 22 rdomain ""
+Connection from 172.17.0.1 port 48960 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48948 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 48960 ssh2 [preauth]
+Accepted publickey for trader from 172.17.0.1 port 48948 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+User child is on pid 235
+Accepted publickey for trader from 172.17.0.1 port 48960 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Starting session: command for trader from 172.17.0.1 port 48948 id 0
+User child is on pid 245
+Starting session: command on pts/1 for trader from 172.17.0.1 port 48960 id 0
+trader-vps: received SIGQUIT: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+mm_reap: preauth child terminated by signal 15
+mm_reap: preauth child terminated by signal 15
+syslogin_perform_logout: logout() returned an error
+trader-vps: stopped (signal: QUIT)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+trader-vps: received SIGHUP: sshd re-reads its configuration
+Received SIGHUP; restarting.
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 32784 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 32784 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 32784 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 210
+Starting session: command for trader from 172.17.0.1 port 32784 id 0
+Received disconnect from 172.17.0.1 port 32784:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 32784
+Connection from 172.17.0.1 port 33062 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 33062 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 33062 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 229
+Starting session: command for trader from 172.17.0.1 port 33062 id 0
+Received disconnect from 172.17.0.1 port 33062:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 33062
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 33068 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 33068 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 33068 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 33068 id 0
+Received disconnect from 172.17.0.1 port 33068:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 33068
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)
+trader-vps: WARNING: still running after 8 s, now killed (pid:name): 190:python3 198:python3 205:sleep
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 57060 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 57060 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 57060 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 176
+Starting session: command for trader from 172.17.0.1 port 57060 id 0
+Received disconnect from 172.17.0.1 port 57060:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 57060
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 33554 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 33554 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 33554 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 175
+Starting session: command for trader from 172.17.0.1 port 33554 id 0
+Received disconnect from 172.17.0.1 port 33554:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 33554
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 56222 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 56222 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 56222 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 56222 id 0
+Received disconnect from 172.17.0.1 port 56222:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 56222
+Killed
+trader-vps: WARNING: sshd ended on its own (exit status 137): stopping the container
+trader-vps: stopped (signal: none)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 56140 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 56140 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 56140 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 185
+Starting session: command for trader from 172.17.0.1 port 56140 id 0
+Received disconnect from 172.17.0.1 port 56140:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 56140
+Received signal 15; terminating.
+trader-vps: WARNING: sshd ended on its own (exit status 0): stopping the container
+trader-vps: stopped (signal: none)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 60812 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 60812 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 60812 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 186
+Starting session: command for trader from 172.17.0.1 port 60812 id 0
+Received disconnect from 172.17.0.1 port 60812:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 60812
+qemu: uncaught target signal 11 (Segmentation fault) - core dumped
+Segmentation fault (core dumped)
+trader-vps: WARNING: sshd ended on its own (exit status 139): stopping the container
+trader-vps: stopped (signal: none)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 47694 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 47694 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 47694 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 175
+Starting session: command for trader from 172.17.0.1 port 47694 id 0
+Received disconnect from 172.17.0.1 port 47694:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 47694
+Killed
+trader-vps: WARNING: sshd ended on its own (exit status 137): stopping the container
+trader-vps: WARNING: still running after 8 s, now killed (pid:name): 180:python3
+trader-vps: stopped (signal: none)
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:7Hwd3QgNFp6i7LeUZW+cWazq2aWtGNCFMq18MdMj2bk trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+Connection from 172.17.0.1 port 43350 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 43350 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 43350 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 175
+Starting session: command for trader from 172.17.0.1 port 43350 id 0
+Received disconnect from 172.17.0.1 port 43350:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 43350
+Connection from 172.17.0.1 port 43358 on 172.17.0.2 port 22 rdomain ""
+Failed publickey for trader from 172.17.0.1 port 43358 ssh2: ED25519 SHA256:hDel6Q1DPZTcdnurTF+kIu539Wrw03kanrCplhsmcCQ
+Connection closed by authenticating user trader 172.17.0.1 port 43358 [preauth]
+srclimit_penalise: ipv4: new 172.17.0.1/32 deferred penalty of 5 seconds for penalty: failed authentication
+Connection from 172.17.0.1 port 43374 on 172.17.0.2 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 172.17.0.1 port 43374 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 172.17.0.1 port 43374 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 192
+Starting session: command on pts/0 for trader from 172.17.0.1 port 43374 id 0
+syslogin_perform_logout: logout() returned an error
+Received disconnect from 172.17.0.1 port 43374:11: disconnected by user
+Disconnected from user trader 172.17.0.1 port 43374
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)

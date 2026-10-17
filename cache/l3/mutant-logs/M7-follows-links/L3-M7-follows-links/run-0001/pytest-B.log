@@ -1,0 +1,59 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/store/test_writer_lock.py tests/unit/store/test_faults_inprocess.py tests/unit/store/test_fail_closed_paths.py tests/unit/store/test_single_writer.py -q -p no:cacheprovider
+....................FF.................................................. [ 77%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_ test_the_sidecar_is_opened_close_on_exec_without_following_links_and_owner_only _
+
+db_path = PosixPath('/scratch/basetemp/test_the_sidecar_is_opened_clo0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x7906fc5eff70>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7906fc4f03e0>
+
+    def test_the_sidecar_is_opened_close_on_exec_without_following_links_and_owner_only(
+        db_path: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        opened: list[tuple[str, int, int]] = []
+        real_open = os.open
+    
+        def recording_open(path: str | os.PathLike[str], flags: int, mode: int = 0o777) -> int:
+            opened.append((os.fspath(path), flags, mode))
+            return real_open(path, flags, mode)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr("trader.store.writer_lock.os.open", recording_open)
+            lock = WriterLock(db_path, clock)
+            lock.acquire()
+        try:
+            sidecar = str(lock.path)
+            flags, mode = next((f, m) for p, f, m in opened if p == sidecar)
+            required = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC
+>           assert flags & required == required
+E           assert (524354 & 655426) == 655426
+
+tests/unit/store/test_writer_lock.py:314: AssertionError
+_ test_a_symbolic_link_on_the_sidecar_name_is_refused_and_its_target_left_alone _
+
+db_path = PosixPath('/scratch/basetemp/test_a_symbolic_link_on_the_si0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x7906fc5eef30>
+
+    def test_a_symbolic_link_on_the_sidecar_name_is_refused_and_its_target_left_alone(
+        db_path: Path, clock: ManualClock
+    ) -> None:
+        target = db_path.with_name("elsewhere")
+        target.write_bytes(b"not ours")
+        lock_path_for(db_path).symlink_to(target)
+        lock = WriterLock(db_path, clock)
+        with pytest.raises(StoreError) as refused:
+            lock.acquire()
+>       assert refused.value.refusal is StoreRefusal.OPEN_FAILED
+E       AssertionError: assert <StoreRefusal.PATH_INVALID: 'PATH_INVALID'> is <StoreRefusal.OPEN_FAILED: 'OPEN_FAILED'>
+E        +  where <StoreRefusal.PATH_INVALID: 'PATH_INVALID'> = StoreError('PATH_INVALID: lock file /scratch/basetemp/test_a_symbolic_link_on_the_si0/core.db.writer-lock was replaced while it was being locked').refusal
+E        +    where StoreError('PATH_INVALID: lock file /scratch/basetemp/test_a_symbolic_link_on_the_si0/core.db.writer-lock was replaced while it was being locked') = <ExceptionInfo StoreError('PATH_INVALID: lock file /scratch/basetemp/test_a_symbolic_link_on_the_si0/core.db.writer-lock was replaced while it was being locked') tblen=3>.value
+E        +  and   <StoreRefusal.OPEN_FAILED: 'OPEN_FAILED'> = StoreRefusal.OPEN_FAILED
+
+tests/unit/store/test_writer_lock.py:331: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_writer_lock.py::test_the_sidecar_is_opened_close_on_exec_without_following_links_and_owner_only
+FAILED tests/unit/store/test_writer_lock.py::test_a_symbolic_link_on_the_sidecar_name_is_refused_and_its_target_left_alone
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T08:09:54.329254+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78992, "steps": {"snapshot": {"exit": 0, "seconds": 23.1, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 91}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_writer_lock.py::test_the_sidecar_is_opened_close_on_exec_without_following_links_and_owner_only", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_a_symbolic_link_on_the_sidecar_name_is_refused_and_its_target_left_alone", "kind": "failed"}], "skips": {}}}}}

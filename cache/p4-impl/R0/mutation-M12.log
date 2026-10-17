@@ -1,0 +1,60 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_risk_static.py
+..........FF............................................................ [ 31%]
+........................................................................ [ 63%]
+........................................................................ [ 95%]
+..........                                                               [100%]
+=================================== FAILURES ===================================
+_ test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess module] _
+
+source = 'from asyncio import subprocess\n', rule = 'RSK-1'
+
+    @pytest.mark.parametrize(
+        ("source", "rule"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]
+    )
+    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:
+>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}
+E       AssertionError: assert set() == {'RSK-1'}
+E         
+E         Extra items in the right set:
+E         'RSK-1'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'RSK-1',
+E         - }
+
+tests/architecture/test_risk_static.py:444: AssertionError
+_ test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess path] __
+
+source = 'import asyncio.subprocess\n', rule = 'RSK-1'
+
+    @pytest.mark.parametrize(
+        ("source", "rule"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]
+    )
+    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:
+>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}
+E       AssertionError: assert set() == {'RSK-1'}
+E         
+E         Extra items in the right set:
+E         'RSK-1'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'RSK-1',
+E         - }
+
+tests/architecture/test_risk_static.py:444: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess module]
+FAILED tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess path]
+2 failed, 224 passed in 0.38s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:02:32.216133+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62840, "steps": {"snapshot": {"exit": 0, "seconds": 7.2, "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}", "files": 658, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 224}, "deselected": 0, "failures": [{"id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess module]", "kind": "failed", "fingerprint": "57de7da27ed80cece6f6341b04fc20e9dcd2b57f1edf3947345773a954fe765e", "lines": ["E       AssertionError: assert set() == {'RSK-1'}", "E", "E         Extra items in the right set:", "E         'RSK-1'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'RSK-1',", "E         - }"]}, {"id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess path]", "kind": "failed", "fingerprint": "57de7da27ed80cece6f6341b04fc20e9dcd2b57f1edf3947345773a954fe765e", "lines": ["E       AssertionError: assert set() == {'RSK-1'}", "E", "E         Extra items in the right set:", "E         'RSK-1'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'RSK-1',", "E         - }"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess module]
+  - failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess path]
+RED P4-R0-mutation: pytest-B: 3 finding(s)

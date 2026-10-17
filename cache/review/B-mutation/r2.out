@@ -1,0 +1,43 @@
+R2-01  KILLED       2.1s L1090  FAILED tests/unit/domain/test_market_quality.py::test_a_steady_stream_is_read_back_as_its_rate
+R2-02  KILLED       2.1s L1077  FAILED tests/unit/domain/test_market_quality.py::test_a_steady_stream_is_read_back_as_its_rate
+R2-03  KILLED       2.3s L554   FAILED tests/unit/domain/test_market_quality_rules.py::test_the_hold_of_a_combined_verdict_is_the_smallest_among_its_worst_findings
+R2-04  KILLED       1.7s L218   FAILED tests/unit/domain/test_market_quality.py::test_every_state_maps_to_its_status[LAGGING-WARN]
+R2-05  KILLED       2.4s L728   FAILED tests/unit/domain/test_market_quality.py::test_a_strict_ordering_between_thresholds_is_enforced[verify_interval_s-verify_max_age_s]
+R2-06  SURVIVED     3.9s L1339  
+R2-07  KILLED       2.2s L1473  FAILED tests/unit/domain/test_market_quality_rules.py::test_md_21_the_tick_counts_from_the_minimum_price_not_from_zero
+R2-08  KILLED       2.4s L2027  FAILED tests/unit/domain/test_market_quality_aggregation.py::test_an_unknown_global_input_makes_the_feed_unknown_never_ok[LATENCY]
+R2-09  KILLED       2.4s L2059  FAILED tests/unit/domain/test_market_quality_rules.py::test_md_52_the_share_uses_the_symbols_own_state_not_the_global_floor
+R2-10  KILLED       2.4s L2138  FAILED tests/unit/domain/test_market_quality_rules.py::test_md_52_the_share_uses_the_symbols_own_state_not_the_global_floor
+R2-11  KILLED       2.3s L2086  FAILED tests/unit/domain/test_market_quality_rules.py::test_an_excluded_symbol_is_shown_never_scored_and_raises_no_code
+R2-12  KILLED       2.1s L1022  FAILED tests/unit/domain/test_market_quality.py::test_a_steady_lag_has_no_excess
+R2-13  KILLED       2.5s L664   FAILED tests/unit/domain/test_market_quality.py::test_a_threshold_of_the_wrong_kind_or_range_is_refused[fields6]
+R2-14  SURVIVED     4.0s L2293  
+R2-15  KILLED       2.3s L1956  FAILED tests/unit/domain/test_market_quality_rules.py::test_md_52_quiet_symbols_are_outside_the_numerator_and_the_denominator
+R2-16  KILLED       2.5s L2306  FAILED tests/unit/domain/test_market_quality_aggregation.py::test_the_shown_state_is_never_better_than_a_raw_verdict_of_the_last_hold
+R2-17  SURVIVED     4.0s L926   
+R2-18  KILLED       2.2s L1799  FAILED tests/unit/domain/test_market_quality_rules.py::test_md_05_an_unusable_clock_makes_the_absolute_check_unknown_never_pass
+R2-19  KILLED       2.1s L1038  FAILED tests/unit/domain/test_market_quality.py::test_an_estimate_that_is_not_usable_has_no_uncertainty
+R2-20  KILLED       3.4s L127   FAILED tests/unit/config/test_market_data_keys.py::test_a_three_second_push_with_7000_or_more_is_consistent[3_0]
+R2-21  KILLED       3.4s L137   FAILED tests/unit/config/test_market_data_keys.py::test_a_three_second_push_with_less_than_7000_is_a_contradiction[3_0]
+R2-22  KILLED       5.9s L165   FAILED tests/unit/config/test_hub_keys.py::test_the_abort_must_come_after_the_silence_verdict
+R2-23  KILLED       6.4s L182   FAILED tests/unit/config/test_hub_keys.py::test_the_first_wait_cannot_exceed_the_longest_wait
+R2-24  KILLED       6.5s L219   FAILED tests/unit/config/test_hub_keys.py::test_a_snapshot_limit_below_twice_the_minimum_levels_is_a_contradiction
+R2-25  KILLED       7.5s L232   FAILED tests/unit/config/test_hub_keys.py::test_the_watch_symbols_are_a_bounded_text_and_may_not_exceed_the_symbol_limit
+R2-26  KILLED       2.4s L123   FAILED tests/unit/config/test_market_data_keys.py::test_a_low_threshold_at_or_above_its_partner_is_refused_at_load[data.lag_warn_ms-data.max
+R2-27  KILLED       4.4s L918   FAILED tests/unit/config/test_hub_keys.py::test_a_refresh_outside_the_range_is_refused[3601]
+R2-28  KILLED       5.2s L975   FAILED tests/unit/config/test_hub_keys.py::test_a_rotation_age_outside_one_to_24_hours_is_refused[25]
+R2-29  KILLED       7.1s L1031  FAILED tests/unit/config/test_hub_keys.py::test_the_book_numbers_are_positive_integers_inside_their_range[book.max_symbols-good0-bad0]
+R2-30  SURVIVED    15.8s L1076  
+R2-31  SURVIVED    14.0s L1086  
+R2-32  BADMUTANT old text occurs 0 times
+R2-33  SURVIVED     2.6s L357   
+R2-34  KILLED       2.1s L226   FAILED tests/unit/binance_market/test_market_client_failures.py::test_a_symbol_that_is_not_a_symbol_is_never_sent[BTCUSDT]
+R2-35  SURVIVED     2.4s L489   
+R2-36  KILLED       2.8s L193   FAILED tests/unit/binance_market/test_exchange_now.py::test_the_reading_is_host_utc_plus_the_offset_and_the_uncertainty_rounded_up
+R2-37  KILLED       2.0s L282   FAILED tests/unit/binance_market/test_market_client_failures.py::test_a_429_with_retry_after_is_throttled_for_that_long_and_is_charged
+R2-38  SURVIVED     3.1s L418   
+R2-39  KILLED       1.3s L43    FAILED tests/unit/marketdata/test_settings.py::test_the_speeds_are_numbers_made_of_the_enum_members_or_their_texts
+R2-40  KILLED       1.3s L165   FAILED tests/unit/marketdata/test_settings.py::test_a_stream_value_outside_its_range_or_of_the_wrong_type_is_refused[stream.reconnect.backof
+R2-41  KILLED       1.3s L38    FAILED tests/unit/marketdata/test_settings.py::test_a_stream_value_outside_its_range_or_of_the_wrong_type_is_refused[stream.rotate_after_h-g
+R2-42  KILLED       1.3s L39    FAILED tests/unit/marketdata/test_settings.py::test_a_book_number_outside_its_range_or_of_the_wrong_type_is_refused[book.max_symbols-good0-b
+R2-43  SURVIVED     4.8s L40    

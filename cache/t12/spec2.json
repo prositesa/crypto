@@ -1,0 +1,268 @@
+[
+ {
+  "label": "P2 unlimited snapshots in flight",
+  "path": "src/trader/marketdata/snapshots.py",
+  "old": "self._slots = asyncio.Semaphore(max_in_flight)",
+  "new": "self._slots = asyncio.Semaphore(1000)",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "P6 top check immediate, not late-binding",
+  "path": "src/trader/marketdata/topcheck.py",
+  "old": "while pending and pending[0].update_id < newest:",
+  "new": "while pending and pending[0].update_id <= newest:",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "A10 limited_until not kept",
+  "path": "src/trader/marketdata/book_sync.py",
+  "old": "            entry.limited_until_ns = decision.start_at_ns\n",
+  "new": "",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "A22 facts without the resync count",
+  "path": "src/trader/marketdata/book_sync.py",
+  "old": "            resyncs_in_window=self._resync.in_window(symbol, now_mono_ns),\n        )\n\n    def health",
+  "new": "            resyncs_in_window=0,\n        )\n\n    def health",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "A25 generation ready when any book usable",
+  "path": "src/trader/marketdata/book_sync.py",
+  "old": "usable = all(",
+  "new": "usable = any(",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "A26 first erosion look immediate",
+  "path": "src/trader/marketdata/book_sync.py",
+  "old": "        entry.last_refresh_check_ns = now  # the first look at erosion is a check interval away\n",
+  "new": "",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "R2 refund removes one entry only",
+  "path": "src/trader/marketdata/resync.py",
+  "old": "                window.pop()\n                self._refunded += 1",
+  "new": "                window.pop()\n                self._refunded += 1\n                break",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "R4 common threshold without the floor",
+  "path": "src/trader/marketdata/resync.py",
+  "old": "threshold = max(MIN_COMMON_BOOKS, math.ceil(self._settings.common_fraction * books_on_link))",
+  "new": "threshold = math.ceil(self._settings.common_fraction * books_on_link)",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "R5 bursts pooled across links",
+  "path": "src/trader/marketdata/resync.py",
+  "old": "return tuple(sorted({item.symbol for item in bursts if item.link == link}))",
+  "new": "return tuple(sorted({item.symbol for item in bursts}))",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "S4 pace ignores the block",
+  "path": "src/trader/marketdata/snapshots.py",
+  "old": "earliest = max(self._next_start_ns, self._blocked_until_ns)",
+  "new": "earliest = self._next_start_ns",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "S5 tasks not cancelled at stop",
+  "path": "src/trader/marketdata/snapshots.py",
+  "old": "            for task in running:\n                task.cancel()\n",
+  "new": "",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "S6 prepare always true",
+  "path": "src/trader/marketdata/snapshots.py",
+  "old": "        return state is GenerationState.READY\n",
+  "new": "        return True\n",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "I3 restart without a session",
+  "path": "src/trader/marketdata/supervisor.py",
+  "old": "if current is None or current.generation != generation or current.session is None:",
+  "new": "if current is None or current.generation != generation:",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ },
+ {
+  "label": "P6b top check resolves every pending event against the newest ticker",
+  "path": "src/trader/marketdata/topcheck.py",
+  "old": "while pending and pending[0].update_id < newest:",
+  "new": "while pending:",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/config/test_hub_keys.py"
+  ]
+ }
+]

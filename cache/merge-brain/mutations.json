@@ -1,0 +1,227 @@
+{
+ "i-a": {
+  "id": "i-a",
+  "what": "risk.limits. dropped from the merged human-only set (human_rows_only removed)",
+  "exit": 1,
+  "killed": true,
+  "failed": [
+   "tests/unit/config/test_loader_fail_closed.py::test_every_human_only_namespace_refuses_a_row_of_another_actor[system-risk.limits.]",
+   "tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.ai_invalid_trip_count]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.ai_malformed_trip_count]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.allowed_families]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.allowed_margin_types]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.controlled_live_capital_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.daily_loss_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.data_outage_trip_episodes]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.data_outage_trip_s]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.drawdown_breach_action]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.engine_fault_trip_count]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_leverage]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_risk_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_delivery.max_spread_bps]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_leverage]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_risk_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.coin_m_perpetual.max_spread_bps]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_leverage]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_risk_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.crypto_perpetual.max_spread_bps]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_leverage]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_risk_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.quarterly_delivery.max_spread_bps]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_leverage]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_risk_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.family.tradifi_perpetual.max_spread_bps]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.initial_risk_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.kelly_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.loss_velocity_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.loss_velocity_window_s]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_cluster_risk_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_consecutive_losses]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_drawdown_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_gross_exposure_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_leverage]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_margin_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_net_exposure_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_notional_share_of_depth]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_notional_share_of_volume_24h]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_open_positions]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_open_risk_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_portfolio_cvar_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_position_notional_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_position_stress_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_risk_per_trade_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_sector_risk_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_stress_loss_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.max_underlying_notional_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_buffer_ratio]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_distance_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_liq_sigma_multiple]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_quote_volume_24h]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.min_time_to_delivery_s]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.new_listing_cooldown_hours]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.probe_risk_fraction]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.tradfi_closed_session_entries]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.tradfi_pre_close_cutoff_s]",
+   "tests/unit/config/test_risk_keys.py::test_k3_ai_and_system_rows_of_a_hard_limit_are_refused_and_a_human_row_is_accepted[risk.limits.vol_multiplier_floor]"
+  ],
+  "other": [
+   "- step pytest-B failed with exit 1"
+  ]
+ },
+ "i-b": {
+  "id": "i-b",
+  "what": "promo. dropped from the merged human-only set (human_rows_only removed)",
+  "exit": 1,
+  "killed": true,
+  "failed": [
+   "tests/unit/config/test_loader_fail_closed.py::test_every_human_only_namespace_refuses_a_row_of_another_actor[system-promo.]",
+   "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]",
+   "tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+   "tests/unit/config/test_registry.py::test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only"
+  ],
+  "other": [
+   "- step pytest-B failed with exit 1"
+  ]
+ },
+ "ii-a": {
+  "id": "ii-a",
+  "what": "risk_records defines its own encoder again, separators (', ', ':')",
+  "exit": 1,
+  "killed": true,
+  "failed": [
+   "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[cycle-object]",
+   "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[decision-object]",
+   "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[episode]",
+   "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[label-object]",
+   "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[mixed-value]",
+   "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[prediction-object]",
+   "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[request-object]",
+   "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[simple]",
+   "tests/unit/risk/test_one_encoder.py::test_every_risk_golden_is_the_bytes_of_the_one_encoder[content-hash]",
+   "tests/unit/risk/test_one_encoder.py::test_every_risk_golden_is_the_bytes_of_the_one_encoder[sorted-no-white-space]",
+   "tests/unit/risk/test_one_encoder.py::test_no_risk_module_writes_json_itself",
+   "tests/unit/risk/test_one_encoder.py::test_only_the_encoder_writes_sorted_json_or_a_crockford_id",
+   "tests/unit/risk/test_one_encoder.py::test_the_golden_intent_id_is_the_shared_id_formula_over_the_golden_key_text",
+   "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space"
+  ],
+  "other": [
+   "- step pytest-B failed with exit 1"
+  ]
+ },
+ "ii-b": {
+  "id": "ii-b",
+  "what": "risk_records defines its own encoder again, same separators (same bytes)",
+  "exit": 1,
+  "killed": true,
+  "failed": [
+   "tests/unit/risk/test_one_encoder.py::test_no_risk_module_writes_json_itself",
+   "tests/unit/risk/test_one_encoder.py::test_only_the_encoder_writes_sorted_json_or_a_crockford_id"
+  ],
+  "other": [
+   "- step pytest-B failed with exit 1"
+  ]
+ },
+ "iii-a": {
+  "id": "iii-a",
+  "what": "a log-loss name back in brain_calibration.py: the variable losses: list[float]",
+  "exit": 1,
+  "killed": true,
+  "failed": [
+   "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field"
+  ],
+  "other": [
+   "- step pytest-B failed with exit 1"
+  ]
+ },
+ "iii-b": {
+  "id": "iii-b",
+  "what": "a log-loss name back in brain_calibration.py: the function _loss_table",
+  "exit": 1,
+  "killed": true,
+  "failed": [
+   "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field"
+  ],
+  "other": [
+   "- step pytest-B failed with exit 1"
+  ]
+ },
+ "iv-a": {
+  "id": "iv-a",
+  "what": "contract AR-MV-INDEP dropped from pyproject.toml",
+  "exit": 1,
+  "killed": true,
+  "failed": [
+   "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-MV-INDEP]",
+   "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+   "tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-MV-INDEP]",
+   "tests/architecture/test_import_contracts.py::test_no_contract_ignores_an_import[AR-MV-INDEP]",
+   "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-01-NOCRED]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-01-VAULT]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-01-ACYC]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-01-L0]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-SEAM-MV]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-SEAM]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-WS-MV]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-WS]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-08-MD]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-MV-INDEP]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-04-RISK]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-ENG]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-IND]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-SQL]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-T-NOKEYRING]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[SW-4]",
+   "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it[bybit reaches binance through the shared base package]",
+   "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it[okx imports the bybit adapter]",
+   "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it[the binance adapter imports okx]",
+   "tests/architecture/test_import_contracts_mv.py::test_the_pinned_binance_contracts_keep_their_own_sources"
+  ],
+  "other": [
+   "- step pytest-B failed with exit 1"
+  ]
+ },
+ "iv-b": {
+  "id": "iv-b",
+  "what": "contract AR-P-04-RISK dropped from pyproject.toml",
+  "exit": 1,
+  "killed": true,
+  "failed": [
+   "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]",
+   "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+   "tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-04-RISK]",
+   "tests/architecture/test_import_contracts.py::test_no_contract_ignores_an_import[AR-P-04-RISK]",
+   "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to admin]",
+   "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to market data]",
+   "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to the dashboard]",
+   "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[risk to the store]",
+   "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+   "tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_a_core_package_through_a_third_module_breaks_its_contract",
+   "tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_an_adapter_breaks_both_engine_contracts[the Binance adapter]",
+   "tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_an_adapter_breaks_both_engine_contracts[the adapter interface]",
+   "tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_an_adapter_breaks_both_engine_contracts[the adapters package]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-01-NOCRED]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-01-VAULT]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-01-ACYC]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-01-L0]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-SEAM-MV]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-SEAM]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-WS-MV]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-WS]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-08-MD]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-MV-INDEP]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-04-RISK]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-ENG]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-IND]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-SQL]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-T-NOKEYRING]",
+   "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[SW-4]"
+  ],
+  "other": [
+   "- step pytest-B failed with exit 1"
+  ]
+ }
+}

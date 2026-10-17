@@ -1,0 +1,852 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_linux_gate.py -q -p no:cacheprovider
+.............................................................FFF.FFFFFFF [ 59%]
+FFF..............................................                        [100%]
+=================================== FAILURES ===================================
+____ test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner ____
+
+    def test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner() -> None:
+        """Structure and the frozen baseline: ``load_ledger`` checks both."""
+        ledger, problems = load_ledger(LEDGER_PATH)
+>       assert problems == []
+E       assert ["ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger: pytest entry tests/unit/ctl/test_entry.py [collect, leg A]: fingerprint  is not the baseline's 000000000000 and no 'changes' line names tests/unit/ctl/test_entry.py with  (refresh a fingerprint only on purpose, with the reason)", 'ledger: pytest entry tests/unit/ctl/test_entry.py [collect, leg B] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/unit/ctl/test_key_model_wiring.py [collect, leg A] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/unit/ctl/test_key_model_wiring.py [collect, leg B] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/unit/ctl/test_market_entry.py [collect, leg A] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/unit/ctl/test_market_entry.py [collect, leg B] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes [failed, leg A] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes [failed, leg B] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing [failed, leg A] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing [failed, leg B] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing [failed, leg A] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing [failed, leg B] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2 [failed, leg A] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2 [failed, leg B] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries [failed, leg A] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)', 'ledger: pytest entry tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries [failed, leg B] is not in the frozen baseline: the ledger only shrinks (fix the failure; a new one is never listed)'] == []
+E         
+E         Left contains 32 more items, first extra item: "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     'ledger: pytest entry tests/unit/ctl/test_entry.py [collect, leg A]: '
+E         +     "fingerprint  is not the baseline's 000000000000 and no 'changes' line "
+E         +     'names tests/unit/ctl/test_entry.py with  (refresh a fingerprint only on '
+E         +     'purpose, with the reason)',
+E         +     'ledger: pytest entry tests/unit/ctl/test_entry.py [collect, leg B] is not '
+E         +     'in the frozen baseline: the ledger only shrinks (fix the failure; a new '
+E         +     'one is never listed)',
+E         +     'ledger: pytest entry tests/unit/ctl/test_key_model_wiring.py [collect, '
+E         +     'leg A] is not in the frozen baseline: the ledger only shrinks (fix the '
+E         +     'failure; a new one is never listed)',
+E         +     'ledger: pytest entry tests/unit/ctl/test_key_model_wiring.py [collect, '
+E         +     'leg B] is not in the frozen baseline: the ledger only shrinks (fix the '
+E         +     'failure; a new one is never listed)',
+E         +     'ledger: pytest entry tests/unit/ctl/test_market_entry.py [collect, leg A] '
+E         +     'is not in the frozen baseline: the ledger only shrinks (fix the failure; '
+E         +     'a new one is never listed)',
+E         +     'ledger: pytest entry tests/unit/ctl/test_market_entry.py [collect, leg B] '
+E         +     'is not in the frozen baseline: the ledger only shrinks (fix the failure; '
+E         +     'a new one is never listed)',
+E         +     'ledger: pytest entry '
+E         +     'tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes '
+E         +     '[failed, leg A] is not in the frozen baseline: the ledger only shrinks '
+E         +     '(fix the failure; a new one is never listed)',
+E         +     'ledger: pytest entry '
+E         +     'tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes '
+E         +     '[failed, leg B] is not in the frozen baseline: the ledger only shrinks '
+E         +     '(fix the failure; a new one is never listed)',
+E         +     'ledger: pytest entry '
+E         +     'tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing '
+E         +     '[failed, leg A] is not in the frozen baseline: the ledger only shrinks '
+E         +     '(fix the failure; a new one is never listed)',
+E         +     'ledger: pytest entry '
+E         +     'tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing '
+E         +     '[failed, leg B] is not in the frozen baseline: the ledger only shrinks '
+E         +     '(fix the failure; a new one is never listed)',
+E         +     'ledger: pytest entry '
+E         +     'tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing '
+E         +     '[failed, leg A] is not in the frozen baseline: the ledger only shrinks '
+E         +     '(fix the failure; a new one is never listed)',
+E         +     'ledger: pytest entry '
+E         +     'tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing '
+E         +     '[failed, leg B] is not in the frozen baseline: the ledger only shrinks '
+E         +     '(fix the failure; a new one is never listed)',
+E         +     'ledger: pytest entry '
+E         +     'tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2 '
+E         +     '[failed, leg A] is not in the frozen baseline: the ledger only shrinks '
+E         +     '(fix the failure; a new one is never listed)',
+E         +     'ledger: pytest entry '
+E         +     'tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2 '
+E         +     '[failed, leg B] is not in the frozen baseline: the ledger only shrinks '
+E         +     '(fix the failure; a new one is never listed)',
+E         +     'ledger: pytest entry '
+E         +     'tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries '
+E         +     '[failed, leg A] is not in the frozen baseline: the ledger only shrinks '
+E         +     '(fix the failure; a new one is never listed)',
+E         +     'ledger: pytest entry '
+E         +     'tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries '
+E         +     '[failed, leg B] is not in the frozen baseline: the ledger only shrinks '
+E         +     '(fix the failure; a new one is never listed)',
+E         + ]
+
+tests/unit/scaffold/test_linux_gate.py:492: AssertionError
+_________________________ test_the_baseline_is_pinned __________________________
+
+    def test_the_baseline_is_pinned() -> None:
+>       assert baseline_digest(LEDGER_BASELINE) == BASELINE_SHA256
+E       AssertionError: assert 'f3fe20ec0fbda82ea8781b6211e54ab8ceca8b1e2cc1912fe20d9a2b95be2e61' == '0000000000000000000000000000000000000000000000000000000000000000'
+E         
+E         - 0000000000000000000000000000000000000000000000000000000000000000
+E         + f3fe20ec0fbda82ea8781b6211e54ab8ceca8b1e2cc1912fe20d9a2b95be2e61
+
+tests/unit/scaffold/test_linux_gate.py:506: AssertionError
+_______________ test_the_baseline_is_the_repository_ledger_today _______________
+
+    def test_the_baseline_is_the_repository_ledger_today() -> None:
+        """Frozen at the L5 fix round: nothing has shrunk since; L6 and L7 remove entries."""
+        ledger, _ = load_ledger(LEDGER_PATH)
+>       assert baseline_digest(baseline_of(ledger)) == baseline_digest(LEDGER_BASELINE)
+E       AssertionError: assert '4cf80af2a1a5ff6583a6094e4d65ab2da1ed4df6d377fb323986d57ad293bf52' == 'f3fe20ec0fbda82ea8781b6211e54ab8ceca8b1e2cc1912fe20d9a2b95be2e61'
+E         
+E         - f3fe20ec0fbda82ea8781b6211e54ab8ceca8b1e2cc1912fe20d9a2b95be2e61
+E         + 4cf80af2a1a5ff6583a6094e4d65ab2da1ed4df6d377fb323986d57ad293bf52
+
+tests/unit/scaffold/test_linux_gate.py:512: AssertionError
+_ test_a_ledger_that_grows_past_the_baseline_is_a_problem[_grow_pytest-is not in the frozen baseline] _
+
+edit = <function _grow_pytest at 0x77ce07f445c0>
+needle = 'is not in the frozen baseline'
+
+    @pytest.mark.parametrize(
+        ("edit", "needle"),
+        [
+            (_grow_pytest, "is not in the frozen baseline"),
+            (_grow_skips, "is not in the frozen baseline"),
+            (_raise_ceiling, "ceiling 200 is above the baseline's 113"),
+            (_raise_mypy_count, "is above the baseline's"),
+            (_new_mypy_row, "is not in the frozen baseline"),
+            (_owner_earlier, "is earlier than the baseline's L6"),
+            (_owner_later_unrecorded, "owner moved from L6 to L7 without a 'changes' line"),
+            (_fingerprint_refreshed_unrecorded, "is not the baseline's"),
+        ],
+    )
+    def test_a_ledger_that_grows_past_the_baseline_is_a_problem(edit: Any, needle: str) -> None:
+        """The surviving mutants LG1..LG3 of MUT-1 and the grown ledger of RV-L1-02, among others."""
+>       assert _baseline_verdict(_repository_document()) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate.py:588: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = {'format': 1, 'about': 'Transition ledger of the Linux port (plan section 1, .cache/linux-design/PLAN.md): the EXACT L...L6', ...}, {'id': 'tests/unit/ctl/test_market_entry.py', 'kind': 'collect', 'leg': 'B', 'owner': 'L6', ...}, ...], ...}
+
+    def _baseline_verdict(document: dict[str, Any]) -> list[str]:
+        ledger, problems = parse_ledger(document)
+>       assert problems == []
+E       assert ["ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"] == []
+E         
+E         Left contains 16 more items, first extra item: "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         + ]
+
+tests/unit/scaffold/test_linux_gate.py:528: AssertionError
+_ test_a_ledger_that_grows_past_the_baseline_is_a_problem[_grow_skips-is not in the frozen baseline] _
+
+edit = <function _grow_skips at 0x77ce07f44720>
+needle = 'is not in the frozen baseline'
+
+    @pytest.mark.parametrize(
+        ("edit", "needle"),
+        [
+            (_grow_pytest, "is not in the frozen baseline"),
+            (_grow_skips, "is not in the frozen baseline"),
+            (_raise_ceiling, "ceiling 200 is above the baseline's 113"),
+            (_raise_mypy_count, "is above the baseline's"),
+            (_new_mypy_row, "is not in the frozen baseline"),
+            (_owner_earlier, "is earlier than the baseline's L6"),
+            (_owner_later_unrecorded, "owner moved from L6 to L7 without a 'changes' line"),
+            (_fingerprint_refreshed_unrecorded, "is not the baseline's"),
+        ],
+    )
+    def test_a_ledger_that_grows_past_the_baseline_is_a_problem(edit: Any, needle: str) -> None:
+        """The surviving mutants LG1..LG3 of MUT-1 and the grown ledger of RV-L1-02, among others."""
+>       assert _baseline_verdict(_repository_document()) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate.py:588: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = {'format': 1, 'about': 'Transition ledger of the Linux port (plan section 1, .cache/linux-design/PLAN.md): the EXACT L...L6', ...}, {'id': 'tests/unit/ctl/test_market_entry.py', 'kind': 'collect', 'leg': 'B', 'owner': 'L6', ...}, ...], ...}
+
+    def _baseline_verdict(document: dict[str, Any]) -> list[str]:
+        ledger, problems = parse_ledger(document)
+>       assert problems == []
+E       assert ["ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"] == []
+E         
+E         Left contains 16 more items, first extra item: "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         + ]
+
+tests/unit/scaffold/test_linux_gate.py:528: AssertionError
+_ test_a_ledger_that_grows_past_the_baseline_is_a_problem[_raise_ceiling-ceiling 200 is above the baseline's 113] _
+
+edit = <function _raise_ceiling at 0x77ce07f44880>
+needle = "ceiling 200 is above the baseline's 113"
+
+    @pytest.mark.parametrize(
+        ("edit", "needle"),
+        [
+            (_grow_pytest, "is not in the frozen baseline"),
+            (_grow_skips, "is not in the frozen baseline"),
+            (_raise_ceiling, "ceiling 200 is above the baseline's 113"),
+            (_raise_mypy_count, "is above the baseline's"),
+            (_new_mypy_row, "is not in the frozen baseline"),
+            (_owner_earlier, "is earlier than the baseline's L6"),
+            (_owner_later_unrecorded, "owner moved from L6 to L7 without a 'changes' line"),
+            (_fingerprint_refreshed_unrecorded, "is not the baseline's"),
+        ],
+    )
+    def test_a_ledger_that_grows_past_the_baseline_is_a_problem(edit: Any, needle: str) -> None:
+        """The surviving mutants LG1..LG3 of MUT-1 and the grown ledger of RV-L1-02, among others."""
+>       assert _baseline_verdict(_repository_document()) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate.py:588: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = {'format': 1, 'about': 'Transition ledger of the Linux port (plan section 1, .cache/linux-design/PLAN.md): the EXACT L...L6', ...}, {'id': 'tests/unit/ctl/test_market_entry.py', 'kind': 'collect', 'leg': 'B', 'owner': 'L6', ...}, ...], ...}
+
+    def _baseline_verdict(document: dict[str, Any]) -> list[str]:
+        ledger, problems = parse_ledger(document)
+>       assert problems == []
+E       assert ["ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"] == []
+E         
+E         Left contains 16 more items, first extra item: "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         + ]
+
+tests/unit/scaffold/test_linux_gate.py:528: AssertionError
+_ test_a_ledger_that_grows_past_the_baseline_is_a_problem[_raise_mypy_count-is above the baseline's] _
+
+edit = <function _raise_mypy_count at 0x77ce07f449e0>
+needle = "is above the baseline's"
+
+    @pytest.mark.parametrize(
+        ("edit", "needle"),
+        [
+            (_grow_pytest, "is not in the frozen baseline"),
+            (_grow_skips, "is not in the frozen baseline"),
+            (_raise_ceiling, "ceiling 200 is above the baseline's 113"),
+            (_raise_mypy_count, "is above the baseline's"),
+            (_new_mypy_row, "is not in the frozen baseline"),
+            (_owner_earlier, "is earlier than the baseline's L6"),
+            (_owner_later_unrecorded, "owner moved from L6 to L7 without a 'changes' line"),
+            (_fingerprint_refreshed_unrecorded, "is not the baseline's"),
+        ],
+    )
+    def test_a_ledger_that_grows_past_the_baseline_is_a_problem(edit: Any, needle: str) -> None:
+        """The surviving mutants LG1..LG3 of MUT-1 and the grown ledger of RV-L1-02, among others."""
+>       assert _baseline_verdict(_repository_document()) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate.py:588: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = {'format': 1, 'about': 'Transition ledger of the Linux port (plan section 1, .cache/linux-design/PLAN.md): the EXACT L...L6', ...}, {'id': 'tests/unit/ctl/test_market_entry.py', 'kind': 'collect', 'leg': 'B', 'owner': 'L6', ...}, ...], ...}
+
+    def _baseline_verdict(document: dict[str, Any]) -> list[str]:
+        ledger, problems = parse_ledger(document)
+>       assert problems == []
+E       assert ["ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"] == []
+E         
+E         Left contains 16 more items, first extra item: "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         + ]
+
+tests/unit/scaffold/test_linux_gate.py:528: AssertionError
+_ test_a_ledger_that_grows_past_the_baseline_is_a_problem[_new_mypy_row-is not in the frozen baseline] _
+
+edit = <function _new_mypy_row at 0x77ce07f44b40>
+needle = 'is not in the frozen baseline'
+
+    @pytest.mark.parametrize(
+        ("edit", "needle"),
+        [
+            (_grow_pytest, "is not in the frozen baseline"),
+            (_grow_skips, "is not in the frozen baseline"),
+            (_raise_ceiling, "ceiling 200 is above the baseline's 113"),
+            (_raise_mypy_count, "is above the baseline's"),
+            (_new_mypy_row, "is not in the frozen baseline"),
+            (_owner_earlier, "is earlier than the baseline's L6"),
+            (_owner_later_unrecorded, "owner moved from L6 to L7 without a 'changes' line"),
+            (_fingerprint_refreshed_unrecorded, "is not the baseline's"),
+        ],
+    )
+    def test_a_ledger_that_grows_past_the_baseline_is_a_problem(edit: Any, needle: str) -> None:
+        """The surviving mutants LG1..LG3 of MUT-1 and the grown ledger of RV-L1-02, among others."""
+>       assert _baseline_verdict(_repository_document()) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate.py:588: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = {'format': 1, 'about': 'Transition ledger of the Linux port (plan section 1, .cache/linux-design/PLAN.md): the EXACT L...L6', ...}, {'id': 'tests/unit/ctl/test_market_entry.py', 'kind': 'collect', 'leg': 'B', 'owner': 'L6', ...}, ...], ...}
+
+    def _baseline_verdict(document: dict[str, Any]) -> list[str]:
+        ledger, problems = parse_ledger(document)
+>       assert problems == []
+E       assert ["ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"] == []
+E         
+E         Left contains 16 more items, first extra item: "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         + ]
+
+tests/unit/scaffold/test_linux_gate.py:528: AssertionError
+_ test_a_ledger_that_grows_past_the_baseline_is_a_problem[_owner_earlier-is earlier than the baseline's L6] _
+
+edit = <function _owner_earlier at 0x77ce07f44ca0>
+needle = "is earlier than the baseline's L6"
+
+    @pytest.mark.parametrize(
+        ("edit", "needle"),
+        [
+            (_grow_pytest, "is not in the frozen baseline"),
+            (_grow_skips, "is not in the frozen baseline"),
+            (_raise_ceiling, "ceiling 200 is above the baseline's 113"),
+            (_raise_mypy_count, "is above the baseline's"),
+            (_new_mypy_row, "is not in the frozen baseline"),
+            (_owner_earlier, "is earlier than the baseline's L6"),
+            (_owner_later_unrecorded, "owner moved from L6 to L7 without a 'changes' line"),
+            (_fingerprint_refreshed_unrecorded, "is not the baseline's"),
+        ],
+    )
+    def test_a_ledger_that_grows_past_the_baseline_is_a_problem(edit: Any, needle: str) -> None:
+        """The surviving mutants LG1..LG3 of MUT-1 and the grown ledger of RV-L1-02, among others."""
+>       assert _baseline_verdict(_repository_document()) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate.py:588: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = {'format': 1, 'about': 'Transition ledger of the Linux port (plan section 1, .cache/linux-design/PLAN.md): the EXACT L...L6', ...}, {'id': 'tests/unit/ctl/test_market_entry.py', 'kind': 'collect', 'leg': 'B', 'owner': 'L6', ...}, ...], ...}
+
+    def _baseline_verdict(document: dict[str, Any]) -> list[str]:
+        ledger, problems = parse_ledger(document)
+>       assert problems == []
+E       assert ["ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"] == []
+E         
+E         Left contains 16 more items, first extra item: "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         + ]
+
+tests/unit/scaffold/test_linux_gate.py:528: AssertionError
+_ test_a_ledger_that_grows_past_the_baseline_is_a_problem[_owner_later_unrecorded-owner moved from L6 to L7 without a 'changes' line] _
+
+edit = <function _owner_later_unrecorded at 0x77ce07f44e00>
+needle = "owner moved from L6 to L7 without a 'changes' line"
+
+    @pytest.mark.parametrize(
+        ("edit", "needle"),
+        [
+            (_grow_pytest, "is not in the frozen baseline"),
+            (_grow_skips, "is not in the frozen baseline"),
+            (_raise_ceiling, "ceiling 200 is above the baseline's 113"),
+            (_raise_mypy_count, "is above the baseline's"),
+            (_new_mypy_row, "is not in the frozen baseline"),
+            (_owner_earlier, "is earlier than the baseline's L6"),
+            (_owner_later_unrecorded, "owner moved from L6 to L7 without a 'changes' line"),
+            (_fingerprint_refreshed_unrecorded, "is not the baseline's"),
+        ],
+    )
+    def test_a_ledger_that_grows_past_the_baseline_is_a_problem(edit: Any, needle: str) -> None:
+        """The surviving mutants LG1..LG3 of MUT-1 and the grown ledger of RV-L1-02, among others."""
+>       assert _baseline_verdict(_repository_document()) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate.py:588: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = {'format': 1, 'about': 'Transition ledger of the Linux port (plan section 1, .cache/linux-design/PLAN.md): the EXACT L...L6', ...}, {'id': 'tests/unit/ctl/test_market_entry.py', 'kind': 'collect', 'leg': 'B', 'owner': 'L6', ...}, ...], ...}
+
+    def _baseline_verdict(document: dict[str, Any]) -> list[str]:
+        ledger, problems = parse_ledger(document)
+>       assert problems == []
+E       assert ["ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"] == []
+E         
+E         Left contains 16 more items, first extra item: "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         + ]
+
+tests/unit/scaffold/test_linux_gate.py:528: AssertionError
+_ test_a_ledger_that_grows_past_the_baseline_is_a_problem[_fingerprint_refreshed_unrecorded-is not the baseline's] _
+
+edit = <function _fingerprint_refreshed_unrecorded at 0x77ce07f44f60>
+needle = "is not the baseline's"
+
+    @pytest.mark.parametrize(
+        ("edit", "needle"),
+        [
+            (_grow_pytest, "is not in the frozen baseline"),
+            (_grow_skips, "is not in the frozen baseline"),
+            (_raise_ceiling, "ceiling 200 is above the baseline's 113"),
+            (_raise_mypy_count, "is above the baseline's"),
+            (_new_mypy_row, "is not in the frozen baseline"),
+            (_owner_earlier, "is earlier than the baseline's L6"),
+            (_owner_later_unrecorded, "owner moved from L6 to L7 without a 'changes' line"),
+            (_fingerprint_refreshed_unrecorded, "is not the baseline's"),
+        ],
+    )
+    def test_a_ledger_that_grows_past_the_baseline_is_a_problem(edit: Any, needle: str) -> None:
+        """The surviving mutants LG1..LG3 of MUT-1 and the grown ledger of RV-L1-02, among others."""
+>       assert _baseline_verdict(_repository_document()) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate.py:588: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = {'format': 1, 'about': 'Transition ledger of the Linux port (plan section 1, .cache/linux-design/PLAN.md): the EXACT L...L6', ...}, {'id': 'tests/unit/ctl/test_market_entry.py', 'kind': 'collect', 'leg': 'B', 'owner': 'L6', ...}, ...], ...}
+
+    def _baseline_verdict(document: dict[str, Any]) -> list[str]:
+        ledger, problems = parse_ledger(document)
+>       assert problems == []
+E       assert ["ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"] == []
+E         
+E         Left contains 16 more items, first extra item: "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         + ]
+
+tests/unit/scaffold/test_linux_gate.py:528: AssertionError
+__ test_an_owner_move_or_a_fingerprint_refresh_recorded_in_changes_is_allowed __
+
+    def test_an_owner_move_or_a_fingerprint_refresh_recorded_in_changes_is_allowed() -> None:
+        document = _repository_document()
+        node = document["pytest"][0]["id"]
+        document["pytest"][0]["owner"] = "L7"
+        document["pytest"][0]["fingerprint"] = FP_B
+        document["changes"].append(f"L6: {node} moved to L7 and refreshed to {FP_B[:12]}: planted")
+>       assert _baseline_verdict(document) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate.py:601: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = {'format': 1, 'about': 'Transition ledger of the Linux port (plan section 1, .cache/linux-design/PLAN.md): the EXACT L...L6', ...}, {'id': 'tests/unit/ctl/test_market_entry.py', 'kind': 'collect', 'leg': 'B', 'owner': 'L6', ...}, ...], ...}
+
+    def _baseline_verdict(document: dict[str, Any]) -> list[str]:
+        ledger, problems = parse_ledger(document)
+>       assert problems == []
+E       assert ["ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"] == []
+E         
+E         Left contains 15 more items, first extra item: "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         + ]
+
+tests/unit/scaffold/test_linux_gate.py:528: AssertionError
+________________________ test_shrinking_needs_no_record ________________________
+
+    def test_shrinking_needs_no_record() -> None:
+        document = _repository_document()
+        del document["pytest"][0]
+        document["mypy"][3]["count"] -= 1
+        document["skips"][0]["ceiling"] -= 1
+>       assert _baseline_verdict(document) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate.py:609: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = {'format': 1, 'about': 'Transition ledger of the Linux port (plan section 1, .cache/linux-design/PLAN.md): the EXACT L...y::test_main_runs_a_command_with_the_pieces_it_composes', 'kind': 'failed', 'leg': 'A', 'owner': 'L6', ...}, ...], ...}
+
+    def _baseline_verdict(document: dict[str, Any]) -> list[str]:
+        ledger, problems = parse_ledger(document)
+>       assert problems == []
+E       assert ["ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)", "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"] == []
+E         
+E         Left contains 15 more items, first extra item: "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         +     "ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of "
+E         +     'the failure (observed-ledger.json of a gate run gives it)',
+E         + ]
+
+tests/unit/scaffold/test_linux_gate.py:528: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate.py::test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner
+FAILED tests/unit/scaffold/test_linux_gate.py::test_the_baseline_is_pinned - ...
+FAILED tests/unit/scaffold/test_linux_gate.py::test_the_baseline_is_the_repository_ledger_today
+FAILED tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_grow_pytest-is not in the frozen baseline]
+FAILED tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_grow_skips-is not in the frozen baseline]
+FAILED tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_raise_ceiling-ceiling 200 is above the baseline's 113]
+FAILED tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_raise_mypy_count-is above the baseline's]
+FAILED tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_new_mypy_row-is not in the frozen baseline]
+FAILED tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_owner_earlier-is earlier than the baseline's L6]
+FAILED tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_owner_later_unrecorded-owner moved from L6 to L7 without a 'changes' line]
+FAILED tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_fingerprint_refreshed_unrecorded-is not the baseline's]
+FAILED tests/unit/scaffold/test_linux_gate.py::test_an_owner_move_or_a_fingerprint_refresh_recorded_in_changes_is_allowed
+FAILED tests/unit/scaffold/test_linux_gate.py::test_shrinking_needs_no_record
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T12:57:02.036007+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 70084, "steps": {"snapshot": {"exit": 0, "seconds": 7.0, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 13, "passed": 108}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner", "kind": "failed", "fingerprint": "7c21ceffc35e59903a0e08014c807452b2f810a921ff94304b8c34ef232f9c19", "lines": ["E       assert [\"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run ", "E", "E         Left contains 32 more items, first extra item: \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     'ledger: pytest entry tests/unit/ctl/test_entry.py [collect, leg A]: '", "E         +     \"fingerprint  is not the baseline's 000000000000 and no 'changes' line \"", "E         +     'names tests/unit/ctl/test_entry.py with  (refresh a fingerprint only on '", "E         +     'purpose, with the reason)',", "E         +     'ledger: pytest entry tests/unit/ctl/test_entry.py [collect, leg B] is not '", "E         +     'in the frozen baseline: the ledger only shrinks (fix the failure; a new '", "E         +     'one is never listed)',", "E         +     'ledger: pytest entry tests/unit/ctl/test_key_model_wiring.py [collect, '", "E         +     'leg A] is not in the frozen baseline: the ledger only shrinks (fix the '", "E         +     'failure; a new one is never listed)',", "E         +     'ledger: pytest entry tests/unit/ctl/test_key_model_wiring.py [collect, '", "E         +     'leg B] is not in the frozen baseline: the ledger only shrinks (fix the '", "E         +     'failure; a new one is never listed)',", "E         +     'ledger: pytest entry tests/unit/ctl/test_market_entry.py [collect, leg A] '", "E         +     'is not in the frozen baseline: the ledger only shrinks (fix the failure; '", "E         +     'a new one is never listed)',", "E         +     'ledger: pytest entry tests/unit/ctl/test_market_entry.py [collect, leg B] '", "E         +     'is not in the frozen baseline: the ledger only shrinks (fix the failure; '", "E         +     'a new one is never listed)',", "E         +     'ledger: pytest entry '", "E         +     'tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes '", "E         +     '[failed, leg A] is not in the frozen baseline: the ledger only shrinks '", "E         +     '(fix the failure; a new one is never listed)',", "E         +     'ledger: pytest entry '", "E         +     'tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes '", "E         +     '[failed, leg B] is not in the frozen baseline: the ledger only shrinks '", "E         +     '(fix the failure; a new one is never listed)',", "E         +     'ledger: pytest entry '", "E         +     'tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing '", "E         +     '[failed, leg A] is not in the frozen baseline: the ledger only shrinks '", "E         +     '(fix the failure; a new one is never listed)',", "E         +     'ledger: pytest entry '", "E         +     'tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing '", "E         +     '[failed, leg B] is not in the frozen baseline: the ledger only shrinks '", "E         +     '(fix the failure; a new one is never listed)',", "E         +     'ledger: pytest entry '", "E         +     'tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing '", "E         +     '[failed, leg A] is not in the frozen baseline: the ledger only shrinks '", "E         +     '(fix the failure; a new one is never listed)',", "E         +     'ledger: pytest entry '", "E         +     'tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing '"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_the_baseline_is_pinned", "kind": "failed", "fingerprint": "64eead3104a1d9103de575f5ffd48cb5763243c4e5c5a02e58125143cc21a901", "lines": ["E       AssertionError: assert 'f3fe20ec0fbda82ea8781b6211e54ab8ceca8b1e2cc1912fe20d9a2b95be2e61' == '0000000000000000000000000000000000000000000000000000000000000000'", "E", "E         - 0000000000000000000000000000000000000000000000000000000000000000", "E         + f3fe20ec0fbda82ea8781b6211e54ab8ceca8b1e2cc1912fe20d9a2b95be2e61"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_the_baseline_is_the_repository_ledger_today", "kind": "failed", "fingerprint": "c6cb1c6c20d8afa01414284949081a1fd0fca687c481f46901d5cbd19be55254", "lines": ["E       AssertionError: assert '4cf80af2a1a5ff6583a6094e4d65ab2da1ed4df6d377fb323986d57ad293bf52' == 'f3fe20ec0fbda82ea8781b6211e54ab8ceca8b1e2cc1912fe20d9a2b95be2e61'", "E", "E         - f3fe20ec0fbda82ea8781b6211e54ab8ceca8b1e2cc1912fe20d9a2b95be2e61", "E         + 4cf80af2a1a5ff6583a6094e4d65ab2da1ed4df6d377fb323986d57ad293bf52"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_grow_pytest-is not in the frozen baseline]", "kind": "failed", "fingerprint": "d623a2cf5a6233e0fc003abdcfaabc3840c918e5a649aa41c77088d5355b6465", "lines": ["E       assert [\"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run ", "E", "E         Left contains 16 more items, first extra item: \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         + ]"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_grow_skips-is not in the frozen baseline]", "kind": "failed", "fingerprint": "d623a2cf5a6233e0fc003abdcfaabc3840c918e5a649aa41c77088d5355b6465", "lines": ["E       assert [\"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run ", "E", "E         Left contains 16 more items, first extra item: \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         + ]"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_raise_ceiling-ceiling 200 is above the baseline's 113]", "kind": "failed", "fingerprint": "d623a2cf5a6233e0fc003abdcfaabc3840c918e5a649aa41c77088d5355b6465", "lines": ["E       assert [\"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run ", "E", "E         Left contains 16 more items, first extra item: \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         + ]"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_raise_mypy_count-is above the baseline's]", "kind": "failed", "fingerprint": "d623a2cf5a6233e0fc003abdcfaabc3840c918e5a649aa41c77088d5355b6465", "lines": ["E       assert [\"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run ", "E", "E         Left contains 16 more items, first extra item: \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         + ]"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_new_mypy_row-is not in the frozen baseline]", "kind": "failed", "fingerprint": "d623a2cf5a6233e0fc003abdcfaabc3840c918e5a649aa41c77088d5355b6465", "lines": ["E       assert [\"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run ", "E", "E         Left contains 16 more items, first extra item: \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         + ]"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_owner_earlier-is earlier than the baseline's L6]", "kind": "failed", "fingerprint": "d623a2cf5a6233e0fc003abdcfaabc3840c918e5a649aa41c77088d5355b6465", "lines": ["E       assert [\"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run ", "E", "E         Left contains 16 more items, first extra item: \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         + ]"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_owner_later_unrecorded-owner moved from L6 to L7 without a 'changes' line]", "kind": "failed", "fingerprint": "d623a2cf5a6233e0fc003abdcfaabc3840c918e5a649aa41c77088d5355b6465", "lines": ["E       assert [\"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run ", "E", "E         Left contains 16 more items, first extra item: \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         + ]"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem[_fingerprint_refreshed_unrecorded-is not the baseline's]", "kind": "failed", "fingerprint": "d623a2cf5a6233e0fc003abdcfaabc3840c918e5a649aa41c77088d5355b6465", "lines": ["E       assert [\"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run ", "E", "E         Left contains 16 more items, first extra item: \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         + ]"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_an_owner_move_or_a_fingerprint_refresh_recorded_in_changes_is_allowed", "kind": "failed", "fingerprint": "61a7a1a0dfdf62e134d82376d66a99842f30b7fd207310b9d1efb8dab035b579", "lines": ["E       assert [\"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run ", "E", "E         Left contains 15 more items, first extra item: \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[15]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         + ]"]}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_shrinking_needs_no_record", "kind": "failed", "fingerprint": "718c0cb732005a04a802a80eb6502a1ed9609f7dc507445ec46f8ec57e58b5ad", "lines": ["E       assert [\"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\", \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run ", "E", "E         Left contains 15 more items, first extra item: \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of the failure (observed-ledger.json of a gate run gives it)\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"ledger pytest[0]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[1]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[2]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[3]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[4]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[5]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[6]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[7]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[8]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[9]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[10]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[11]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[12]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[13]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         +     \"ledger pytest[14]: 'fingerprint' must be the 64 lowercase hex digits of \"", "E         +     'the failure (observed-ledger.json of a gate run gives it)',", "E         + ]"]}], "skips": {}}}}}

@@ -1,0 +1,27 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_venue_static.py
+..........................................................F............. [ 94%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+
+    def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:
+>       assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader/marketdata/restmeter.py:62 [VEN-1] unlisted branch in _host_by_value'] == []
+E         
+E         Left contains one more item: 'src/trader/marketdata/restmeter.py:62 [VEN-1] unlisted branch in _host_by_value'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/marketdata/restmeter.py:62 [VEN-1] unlisted branch in '
+E         +     '_host_by_value',
+E         + ]
+
+tests/architecture/test_venue_static.py:753: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+1 failed, 75 passed in 5.75s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:43:04.640204+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 96392, "steps": {"snapshot": {"exit": 0, "seconds": 8.0, "tail": "{\"files\": 707, \"directories\": 96, \"skipped\": 0}", "files": 707, "directories": 96, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 75}, "deselected": 0, "failures": [{"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "d12285d044f4377917a886a607a91341c12f7e00bbd322417f23681c262a77a0", "lines": ["E       AssertionError: assert ['src/trader/marketdata/restmeter.py:N [VEN-1] unlisted branch in _host_by_value'] == []", "E", "E         Left contains one more item: 'src/trader/marketdata/restmeter.py:N [VEN-1] unlisted branch in _host_by_value'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/marketdata/restmeter.py:N [VEN-1] unlisted branch in '", "E         +     '_host_by_value',", "E         + ]"]}], "skips": {}}}}}

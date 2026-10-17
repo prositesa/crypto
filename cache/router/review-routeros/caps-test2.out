@@ -1,0 +1,17 @@
+[min6] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: /dev/pts/0 
+[min6] CapEff of PID 1: CapEff:	00000000200400c9
+    [min6 log] syslogin_perform_logout: logout() returned an error
+[port1024-min6] sshd NOT listening; state=exited exit=255
+    [port1024-min6 log] Bind to port 22 on 0.0.0.0 failed: Permission denied.
+    [port1024-min6 log] Bind to port 22 on :: failed: Permission denied.
+    [port1024-min6 log] Cannot bind any address.
+[port1024-min7] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: /dev/pts/0 
+[port1024-min7] CapEff of PID 1: CapEff:	00000000200404c9
+    [port1024-min7 log] syslogin_perform_logout: logout() returned an error
+== stop with an open SSH session, smallest set (no CAP_KILL)
+[min6] processes before stop: root 1 1 tini|root 8 8 sshd|root 121 121 sshd-session|trader 127 121 sshd-session|trader 129 129 sleep|root 133 133 ps|
+[min6] docker stop -t 10 with an open session took 495 ms, exit=0
+    [min6 tail] User child is on pid 127
+    [min6 tail] Starting session: command for trader from 172.18.0.2 port 38632 id 0
+    [min6 tail] Received signal 15; terminating.
+== cleanup: containers left: 0 volumes left: 0 network: 0

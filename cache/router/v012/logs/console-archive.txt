@@ -1,0 +1,65 @@
+   trader-vps-0.1.2-arm64.tar: 152993280 bytes, sha256 6af7da058a810ab9855b40f57be4ac23deecf35d394bd76defe5628b874cebe9
+   image id (manifest): sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643
+   scan: index.json manifests: [('application/vnd.oci.image.manifest.v1+json', None)]
+   scan: manifest.json RepoTags: ['trader-vps:0.1.2'] layers: 8
+   scan: config: linux arm64 None entrypoint: ['/usr/local/sbin/trader-vps-entrypoint']
+   scan: layer 78d5b5fa21ba gzip 30200282 bytes, 3266 entries
+   scan: layer b14dcd7d8e0c gzip 1275202 bytes, 553 entries
+   scan: layer b9b4161c6ae2 gzip 12290806 bytes, 1938 entries
+   scan: layer 4cae91bd7225 gzip 249 bytes, 8 entries
+   scan: layer b33b54cbdcbe gzip 109193279 bytes, 34257 entries
+   scan: layer 4026adf00be2 gzip 1337 bytes, 3 entries
+   scan: layer 03410ba64dbe gzip 473 bytes, 3 entries
+   scan: layer d27ceed3c875 gzip 7943 bytes, 4 entries
+   scan: suspicious non-directory names: none
+A01 PASS the main tar holds no key material (layer scan)
+A02 PASS the main tar's config: linux arm64, entrypoint is the entrypoint script itself (no tini)
+   dirs: layer 5afb78d5b5fa21ba: 2 matching entries
+   dirs:     '.'                                      dir  0:0 0755
+   dirs:     'etc'                                    dir  0:0 0755
+   dirs: layer 57c1b14dcd7d8e0c: 1 matching entries
+   dirs:     'etc'                                    dir  0:0 0755
+   dirs: layer 940fb9b4161c6ae2: 1 matching entries
+   dirs:     'etc'                                    dir  0:0 0755
+   dirs: layer 58534cae91bd7225: 0 matching entries
+   dirs: layer 5285b33b54cbdcbe: 7 matching entries
+   dirs:     'data'                                   dir  1000:1000 0750
+   dirs:     'etc'                                    dir  0:0 0755
+   dirs:     'etc/ssh'                                dir  0:0 0755
+   dirs:     'etc/ssh/authorized_keys'                dir  0:0 0755
+   dirs:     'etc/ssh/keys'                           dir  0:0 0700
+   dirs:     'home/trader'                            dir  1000:1000 0700
+   dirs:     'usr/bin/tini'                           file 0:0 0755
+   dirs: layer e3eb4026adf00be2: 2 matching entries
+   dirs:     'etc'                                    dir  0:0 0755
+   dirs:     'etc/ssh'                                dir  0:0 0755
+   dirs: layer 29e703410ba64dbe: 1 matching entries
+   dirs:     'etc'                                    dir  0:0 0755
+   dirs: layer 6c7ad27ceed3c875: 0 matching entries
+A03 PASS in every layer, '.', etc, etc/ssh and etc/ssh/authorized_keys are 0:0 0755 dirs (others: 0)
+A04 PASS the package layer is the one of 0.1.0 and 0.1.1, byte for byte (sha256:606321e1d77036d0a37a0405d7318a24e75403e6d2b93bb05fc756e977ad9c63)
+   convert: layer 258ba1f62b51 ok, 103137280 bytes uncompressed
+   convert: layer 0d28c26ef7cf ok, 4172800 bytes uncompressed
+   convert: layer 54d103c61570 ok, 41767424 bytes uncompressed
+   convert: layer c98323d9894a ok, 5120 bytes uncompressed
+   convert: layer 606321e1d770 ok, 377077248 bytes uncompressed
+   convert: layer 0bf2d886fde3 ok, 5120 bytes uncompressed
+   convert: layer 9873d27cc4e0 ok, 3072 bytes uncompressed
+   convert: layer 50c30babe9a1 ok, 24064 bytes uncompressed
+   convert: wrote trader-vps-0.1.2-arm64-docker-archive.tar: linux/arm64, 8 layers, config sha256:ed963b60a03428f505f679c885af12f9ab959d15ba482d6f8e3849fa07ecbcd6
+A10 PASS to_docker_archive.py converted the tar (exit 0)
+   trader-vps-0.1.2-arm64-docker-archive.tar: 526233600 bytes, sha256 d9b6b9f02951fd404594cf27d804462001140f12043ebdf34e179873f9914551
+A11 PASS fallback layout: no OCI files (oci-layout, index.json, blobs/)
+A12 PASS fallback layout: 8 layer tars, 8 legacy json/VERSION/layer.tar links (8 8 8 8)
+A13 PASS fallback layout: <config>.json, manifest.json and repositories present
+A14 PASS layers are uncompressed (first bytes are not gzip: 2e2f)
+A15 PASS the same input gives a byte-identical fallback (deterministic)
+   repeat file to delete afterwards: .cache/router/fallback-repeat.tar
+   check file to delete afterwards: .cache/router/fallback-check.tar
+A20 PASS docker load accepts the fallback (Loaded image: trader-vps-fallback-check:0.1.2 )
+A21 PASS loaded fallback: platform, layers, entrypoint, env, volumes, ports, stop signal, labels identical
+   inspect: linux/arm64 ["sha256:258ba1f62b513e7bb7492d3cc8ce445e4ef176a14980f193f789b6d7270ae61c","sha256:0d28c26ef7cf7daacc169805bfd261c0d18106a4388ccc6b91f79fdc47c38828","sha256:54d103c61570dcb43cbb7f20991a504ec35d806ec1cbb544d0ba472e888a5775","sha256:c98323d9894a33597651071801dfd1f045981fece77bea5118e89efaa5ca6d2b","sha256:606321e1d77036d0a37a0405d7318a24e75403e6d2b93bb05fc756e977ad9c63","sha256:0bf2d886fde3521839d26c4b3717869ed7f9884993b05762c82682574e6c39b3","sha256:9873d27cc4e053ab23c0689c7619cf96792eccba3ae9714fa78de9500e823fb8","sha256:50c30babe9a1c14d50168c9bd05ee152b071e3b5f92c4eb0e148bcfeb440aec7"] ["/usr/local/sbin/trader-vps-entrypoint"] null ["PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","PYTHON_VERSION=3.14.8","PYTHON_SHA256=c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73","TZ=UTC","LANG=C.UTF-8","PYTHONUTF8=1"] {"/data":{},"/etc/ssh/keys":{},"/home/trader":{}} {"22/tcp":{}} SIGTERM {"org.opencontainers.image.base.digest":"sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604","org.opencontainers.image.base.name":"docker.io/library/python:3.14-slim-trixie","org.opencontainers.image.description":"Private SSH box (Debian 13, Python 3.14, Node.js) for the MikroTik router","org.opencontainers.image.title":"trader-vps","org.opencontainers.image.version":"0.1.2"} 
+A22 PASS a container from the loaded fallback starts and trader logs in (trader Python 3.14.8 )
+A23 PASS the check tag is removed and trader-vps:0.1.2 is untouched (sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643)
+A24 PASS the two check tars are deleted (fallback-repeat.tar, fallback-check.tar)
+TOTAL PASS=15 FAIL=0

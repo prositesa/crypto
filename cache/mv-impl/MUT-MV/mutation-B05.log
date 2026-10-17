@@ -1,0 +1,63 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/domain/test_contract_segments.py
+.........................F......................                         [100%]
+=================================== FAILURES ===================================
+_______ test_the_okx_notional_is_exact_for_every_number_of_forty_digits ________
+
+    @given(qty=_numbers(), value=_numbers(), price=_numbers())
+>   @example(
+              
+        # three numbers of the full 40 digits: their product has 120, more than the precision of a
+        # product of two (finding MUT-MV-05: the random draws of the default profile almost never
+        # reach it, so the bound of ``_TRIPLE_ARITHMETIC`` is pinned by this case)
+        qty=Decimal("1.234567890123456789012345678901234567891"),
+        value=Decimal("9.876543210987654321098765432109876543211"),
+        price=Decimal("8.765432109876543210987654321098765432113"),
+    )
+
+tests/unit/domain/test_contract_segments.py:246: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+qty = Decimal('1.234567890123456789012345678901234567891')
+value = Decimal('9.876543210987654321098765432109876543211')
+price = Decimal('8.765432109876543210987654321098765432113')
+
+    @given(qty=_numbers(), value=_numbers(), price=_numbers())
+    @example(
+        # three numbers of the full 40 digits: their product has 120, more than the precision of a
+        # product of two (finding MUT-MV-05: the random draws of the default profile almost never
+        # reach it, so the bound of ``_TRIPLE_ARITHMETIC`` is pinned by this case)
+        qty=Decimal("1.234567890123456789012345678901234567891"),
+        value=Decimal("9.876543210987654321098765432109876543211"),
+        price=Decimal("8.765432109876543210987654321098765432113"),
+    )
+    def test_the_okx_notional_is_exact_for_every_number_of_forty_digits(
+        qty: Decimal, value: Decimal, price: Decimal
+    ) -> None:
+        """The product of three numbers of 40 digits is never rounded (``_TRIPLE_ARITHMETIC``)."""
+        record = okx_record(contract_value=value)
+        expected = Fraction(qty) * Fraction(value) * Fraction(price)
+>       assert Fraction(record.notional(price, qty)) == expected
+E       AssertionError: assert Fraction(53439610010509162126472176387679817662577340657487458531646737351741974790230691366500900612551489, 500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000) == Fraction(106879220021018324252944352775359635325154681314974917063293474703483949580461382733001801225102978015785378840715526113, 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+E        +  where Fraction(53439610010509162126472176387679817662577340657487458531646737351741974790230691366500900612551489, 500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000) = Fraction(Decimal('106.8792200210183242529443527753596353251546813149749170632934747034839495804613827330018012251029780'))
+E        +    where Decimal('106.8792200210183242529443527753596353251546813149749170632934747034839495804613827330018012251029780') = notional(Decimal('8.765432109876543210987654321098765432113'), Decimal('1.234567890123456789012345678901234567891'))
+E        +      where notional = ContractRecord(symbol='BTC-USDT-SWAP', pair='BTC-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.1'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delivery_ms=None, onboard_ms=None, percent_price_up=None, percent_price_down=None, min_notional=None, contract_value=Decimal('9.876543210987654321098765432109876543211')).notional
+E       Failing explicit example: test_the_okx_notional_is_exact_for_every_number_of_forty_digits(
+E           qty=Decimal('1.234567890123456789012345678901234567891'),
+E           value=Decimal('9.876543210987654321098765432109876543211'),
+E           price=Decimal('8.765432109876543210987654321098765432113'),
+E       )
+
+tests/unit/domain/test_contract_segments.py:260: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_exact_for_every_number_of_forty_digits
+1 failed, 47 passed in 0.35s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:45:07.309838+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 73216, "steps": {"snapshot": {"exit": 0, "seconds": 9.1, "tail": "{\"files\": 707, \"directories\": 96, \"skipped\": 0}", "files": 707, "directories": 96, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 47}, "deselected": 0, "failures": [{"id": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_exact_for_every_number_of_forty_digits", "kind": "failed", "fingerprint": "1a48419e1902d4a767b99f00e609834285e06ee0c6c0a4634b48cbc676a40f23", "lines": ["E       AssertionError: assert Fraction(53439610010509162126472176387679817662577340657487458531646737351741974790230691366500900612551489, 500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000) == Fraction(106879220021018324252944352775359635325154681314974917063293474703483949580461382733001801225102978015785378840715526113, 1000000000000000000000000000", "E        +  where Fraction(53439610010509162126472176387679817662577340657487458531646737351741974790230691366500900612551489, 500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000) = Fraction(Decimal('106.8792200210183242529443527753596353251546813149749170632934747034839495804613827330018012251029780'))", "E        +    where Decimal('106.8792200210183242529443527753596353251546813149749170632934747034839495804613827330018012251029780') = notional(Decimal('8.765432109876543210987654321098765432113'), Decimal('1.234567890123456789012345678901234567891'))", "E        +      where notional = ContractRecord(symbol='BTC-USDT-SWAP', pair='BTC-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.1'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delive", "E       Failing explicit example: test_the_okx_notional_is_exact_for_every_number_of_forty_digits(", "E           qty=Decimal('1.234567890123456789012345678901234567891'),", "E           value=Decimal('9.876543210987654321098765432109876543211'),", "E           price=Decimal('8.765432109876543210987654321098765432113'),", "E       )"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_exact_for_every_number_of_forty_digits
+RED MV-MUTMV-mutation: pytest-B: 2 finding(s)

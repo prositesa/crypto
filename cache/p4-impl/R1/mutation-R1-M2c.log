@@ -1,0 +1,773 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_risk_keys.py tests/unit/config/test_properties.py
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 30%]
+........................................................................ [ 38%]
+........................................................................ [ 46%]
+.....................................................................FF. [ 53%]
+.FFFFF.F..FF....F....F..F.F.F.FF....FFFFF.........FF.....F..F..F..F..F.F [ 61%]
+FF.F.FF.FFFF.FFFFFFFF.F....F..F......................................... [ 69%]
+........................................................................ [ 77%]
+........................................................................ [ 84%]
+........................................................................ [ 92%]
+.......................................................................  [100%]
+=================================== FAILURES ===================================
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[paper.fee.maker_rate] _
+
+name = 'paper.fee.maker_rate'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[paper.fee.taker_rate] _
+
+name = 'paper.fee.taker_rate'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.day_multiplier] _
+
+name = 'risk.inv.brake.day_multiplier'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.day_trigger_share] _
+
+name = 'risk.inv.brake.day_trigger_share'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.drawdown_floor] _
+
+name = 'risk.inv.brake.drawdown_floor'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.drawdown_start] _
+
+name = 'risk.inv.brake.drawdown_start'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.resume_multiplier] _
+
+name = 'risk.inv.brake.resume_multiplier'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.session_multiplier] _
+
+name = 'risk.inv.brake.session_multiplier'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.streak_multiplier] _
+
+name = 'risk.inv.brake.streak_multiplier'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.cluster_rho] _
+
+name = 'risk.inv.cluster_rho'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.cvar_alpha] _
+
+name = 'risk.inv.cvar_alpha'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.kelly_confidence] _
+
+name = 'risk.inv.kelly_confidence'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.kelly_step_up_fraction] _
+
+name = 'risk.inv.kelly_step_up_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.lambda_d] _
+
+name = 'risk.inv.lambda_d'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.max_zero_range_share] _
+
+name = 'risk.inv.max_zero_range_share'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.sigma_floor.crypto] _
+
+name = 'risk.inv.sigma_floor.crypto'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.sigma_floor.tradfi] _
+
+name = 'risk.inv.sigma_floor.tradfi'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.commodity] _
+
+name = 'risk.inv.stress_floor.commodity'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.crypto] _
+
+name = 'risk.inv.stress_floor.crypto'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.equity] _
+
+name = 'risk.inv.stress_floor.equity'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.fx] _
+
+name = 'risk.inv.stress_floor.fx'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.premarket] _
+
+name = 'risk.inv.stress_floor.premarket'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.controlled_live_capital_fraction] _
+
+name = 'risk.limits.controlled_live_capital_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.daily_loss_fraction] _
+
+name = 'risk.limits.daily_loss_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.coin_m_delivery.max_risk_fraction] _
+
+name = 'risk.limits.family.coin_m_delivery.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.coin_m_perpetual.max_risk_fraction] _
+
+name = 'risk.limits.family.coin_m_perpetual.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.crypto_perpetual.max_risk_fraction] _
+
+name = 'risk.limits.family.crypto_perpetual.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.quarterly_delivery.max_risk_fraction] _
+
+name = 'risk.limits.family.quarterly_delivery.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.tradifi_perpetual.max_risk_fraction] _
+
+name = 'risk.limits.family.tradifi_perpetual.max_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.initial_risk_fraction] _
+
+name = 'risk.limits.initial_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.kelly_fraction] _
+
+name = 'risk.limits.kelly_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.loss_velocity_fraction] _
+
+name = 'risk.limits.loss_velocity_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_cluster_risk_fraction] _
+
+name = 'risk.limits.max_cluster_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_drawdown_fraction] _
+
+name = 'risk.limits.max_drawdown_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_gross_exposure_fraction] _
+
+name = 'risk.limits.max_gross_exposure_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_margin_fraction] _
+
+name = 'risk.limits.max_margin_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_net_exposure_fraction] _
+
+name = 'risk.limits.max_net_exposure_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_notional_share_of_depth] _
+
+name = 'risk.limits.max_notional_share_of_depth'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_notional_share_of_volume_24h] _
+
+name = 'risk.limits.max_notional_share_of_volume_24h'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_open_risk_fraction] _
+
+name = 'risk.limits.max_open_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_portfolio_cvar_fraction] _
+
+name = 'risk.limits.max_portfolio_cvar_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_position_notional_fraction] _
+
+name = 'risk.limits.max_position_notional_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_position_stress_fraction] _
+
+name = 'risk.limits.max_position_stress_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_risk_per_trade_fraction] _
+
+name = 'risk.limits.max_risk_per_trade_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_sector_risk_fraction] _
+
+name = 'risk.limits.max_sector_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_stress_loss_fraction] _
+
+name = 'risk.limits.max_stress_loss_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_underlying_notional_fraction] _
+
+name = 'risk.limits.max_underlying_notional_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.min_liq_distance_fraction] _
+
+name = 'risk.limits.min_liq_distance_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.probe_risk_fraction] _
+
+name = 'risk.limits.probe_risk_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.vol_multiplier_floor] _
+
+name = 'risk.limits.vol_multiplier_floor'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[paper.fee.maker_rate]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[paper.fee.taker_rate]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.day_multiplier]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.day_trigger_share]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.drawdown_floor]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.drawdown_start]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.resume_multiplier]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.session_multiplier]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.streak_multiplier]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.cluster_rho]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.cvar_alpha]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.kelly_confidence]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.kelly_step_up_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.lambda_d]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.max_zero_range_share]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.sigma_floor.crypto]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.sigma_floor.tradfi]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.commodity]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.crypto]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.equity]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.fx]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.premarket]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.controlled_live_capital_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.daily_loss_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.coin_m_delivery.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.coin_m_perpetual.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.crypto_perpetual.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.quarterly_delivery.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.tradifi_perpetual.max_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.initial_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.kelly_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.loss_velocity_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_cluster_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_drawdown_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_gross_exposure_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_margin_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_net_exposure_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_notional_share_of_depth]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_notional_share_of_volume_24h]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_open_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_portfolio_cvar_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_position_notional_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_position_stress_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_risk_per_trade_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_sector_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_stress_loss_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_underlying_notional_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.min_liq_distance_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.probe_risk_fraction]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.vol_multiplier_floor]
+50 failed, 885 passed in 12.28s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:44:28.199117+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 92416, "steps": {"snapshot": {"exit": 0, "seconds": 6.7, "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}", "files": 660, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 13.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 50, "passed": 885}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[paper.fee.maker_rate]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[paper.fee.taker_rate]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.day_multiplier]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.day_trigger_share]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.drawdown_floor]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.drawdown_start]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.resume_multiplier]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.session_multiplier]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.streak_multiplier]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.cluster_rho]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.cvar_alpha]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.kelly_confidence]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.kelly_step_up_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.lambda_d]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.max_zero_range_share]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.sigma_floor.crypto]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.sigma_floor.tradfi]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.commodity]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.crypto]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.equity]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.fx]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.premarket]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.controlled_live_capital_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.daily_loss_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.coin_m_delivery.max_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.coin_m_perpetual.max_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.crypto_perpetual.max_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.quarterly_delivery.max_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.tradifi_perpetual.max_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.initial_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.kelly_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.loss_velocity_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_cluster_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_drawdown_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_gross_exposure_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_margin_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_net_exposure_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_notional_share_of_depth]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_notional_share_of_volume_24h]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_open_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_portfolio_cvar_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_position_notional_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_position_stress_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_risk_per_trade_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_sector_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_stress_loss_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_underlying_notional_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.min_liq_distance_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.probe_risk_fraction]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.vol_multiplier_floor]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[paper.fee.maker_rate]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[paper.fee.taker_rate]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.day_multiplier]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.day_trigger_share]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.drawdown_floor]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.drawdown_start]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.resume_multiplier]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.session_multiplier]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.brake.streak_multiplier]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.cluster_rho]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.cvar_alpha]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.kelly_confidence]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.kelly_step_up_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.lambda_d]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.max_zero_range_share]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.sigma_floor.crypto]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.sigma_floor.tradfi]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.commodity]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.crypto]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.equity]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.fx]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.inv.stress_floor.premarket]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.controlled_live_capital_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.daily_loss_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.coin_m_delivery.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.coin_m_perpetual.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.crypto_perpetual.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.quarterly_delivery.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.family.tradifi_perpetual.max_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.initial_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.kelly_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.loss_velocity_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_cluster_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_drawdown_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_gross_exposure_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_margin_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_net_exposure_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_notional_share_of_depth]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_notional_share_of_volume_24h]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_open_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_portfolio_cvar_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_position_notional_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_position_stress_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_risk_per_trade_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_sector_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_stress_loss_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.max_underlying_notional_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.min_liq_distance_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.probe_risk_fraction]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.vol_multiplier_floor]
+RED P4-R1-mutation: pytest-B: 51 finding(s)

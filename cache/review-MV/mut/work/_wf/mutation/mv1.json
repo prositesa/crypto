@@ -1,0 +1,933 @@
+{
+ "timeout_s": 1800,
+ "mutants": [
+  {
+   "id": "E01",
+   "what": "Bybit linear spec needs no minimum notional",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            label=\"a Bybit linear\",\n            families=frozenset({ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}),\n            contract_size=False,\n            contract_value=False,\n            min_notional=True,\n",
+     "new": "            label=\"a Bybit linear\",\n            families=frozenset({ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}),\n            contract_size=False,\n            contract_value=False,\n            min_notional=False,\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E02",
+   "what": "OKX swap families gain TRADIFI_PERPETUAL",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            label=\"an OKX swap\",\n            families=frozenset({ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}),\n",
+     "new": "            label=\"an OKX swap\",\n            families=frozenset({ContractFamily.CRYPTO_PERPETUAL, ContractFamily.TRADIFI_PERPETUAL, ContractFamily.UNKNOWN}),\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E03",
+   "what": "the spec no longer checks its quantity unit",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        if self.quantity_unit is not quantity_unit_of(self.venue):\n",
+     "new": "        if False:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E04",
+   "what": "an account may hold another venue's position",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        rows += [position.venue for position in self.positions]\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E05",
+   "what": "AccountState.position(key) matches the symbol only",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        return next((item for item in self.positions if item.key == key), None)\n",
+     "new": "        return next((item for item in self.positions if item.symbol == key.symbol), None)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E06",
+   "what": "venue operating facts may repeat a venue",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        _distinct((facts.venue_id for facts in self.venue_operating), \"a venue's operating facts\")\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E07",
+   "what": "RiskInputs.fee_rates(key) matches the symbol only",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        return next((rates for rates in self.fees if rates.key == key), None)\n",
+     "new": "        return next((rates for rates in self.fees if rates.symbol == key.symbol), None)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E08",
+   "what": "RiskInputs.bracket_tables(key) matches the symbol only",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        return tuple(table for table in self.brackets if table.key == key)\n",
+     "new": "        return tuple(table for table in self.brackets if table.symbol == key.symbol)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E09",
+   "what": "trade_segments counts every reservation (any trade)",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            item.venue for item in self.reservations if item.trade_ref == trade_ref\n",
+     "new": "            item.venue for item in self.reservations\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E10",
+   "what": "trade_segments counts every position (any trade)",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            found.update(item.venue for item in account.positions if item.trade_ref == trade_ref)\n",
+     "new": "            found.update(item.venue for item in account.positions)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E11",
+   "what": "trade_segments ignores the working entries",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            found.update(\n                item.venue for item in account.working_entries if item.trade_ref == trade_ref\n            )\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E12",
+   "what": "a trade on two segments no longer refuses an entry",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "    if intent.venue not in bound or (len(bound) > 1 and intent.action in ENTRY_ACTIONS):\n",
+     "new": "    if intent.venue not in bound:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E13",
+   "what": "position_unknown ignores the venue",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        return venue_of(key.segment) is self.venue_id and key.symbol in set(\n",
+     "new": "        return key.symbol in set(\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E14",
+   "what": "VenueAuthorization accepts any signing algorithm",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        if self.signing_algorithm not in VENUE_DESCRIPTORS[self.venue_id].credential_kinds:\n",
+     "new": "        if False:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E15",
+   "what": "VenueAuthorization refuses recon_clean == issued (boundary)",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        if self.recon_clean_utc_ns > self.issued_utc_ns:\n",
+     "new": "        if self.recon_clean_utc_ns >= self.issued_utc_ns:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E16",
+   "what": "bound_to ignores the limit-set hash",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            and self.limit_set_hash == live.limit_set_hash\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E17",
+   "what": "AccountModes.of_flags: one_way = hedge_mode (inverted)",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            one_way=None if hedge_mode is None else not hedge_mode,\n",
+     "new": "            one_way=None if hedge_mode is None else hedge_mode,\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E18",
+   "what": "synthetic_paper_table ignores the segment's families",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "    if tiers is None or family not in segment_families(key.segment):\n",
+     "new": "    if tiers is None:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E19",
+   "what": "the depth notional ignores the contract value",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "    coins = quantity if contract_value is None else _ARITHMETIC.multiply(quantity, contract_value)\n",
+     "new": "    coins = quantity\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E20",
+   "what": "depth_sample accepts a contract size AND a contract value",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "    if contract_size is not None and contract_value is not None:\n        raise ValueError(\"a contract has a contract size or a contract value, not both\")\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E21",
+   "what": "MarketFacts accepts a quality verdict of another segment (symbol only)",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        if self.quality.key != self.key:\n",
+     "new": "        if self.quality.symbol != self.symbol:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E22",
+   "what": "TradeOutcome.key names USD-M for every trade",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        \"\"\"The instrument the trade was on.\"\"\"\n        return InstrumentKey(self.venue, self.symbol)\n",
+     "new": "        \"\"\"The instrument the trade was on.\"\"\"\n        return InstrumentKey(ContractVenue.USD_M, self.symbol)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters",
+    "tests/unit/risk/test_risk_math_golden.py",
+    "tests/unit/risk/test_risk_math_properties.py"
+   ]
+  },
+  {
+   "id": "E23",
+   "what": "an unknown position symbol may repeat",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        _distinct(self.unknown_position_symbols, \"an unknown position symbol\")\n",
+     "new": "        pass\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E24",
+   "what": "a listing may hold a spec of another segment",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        if any(spec.venue is not self.venue for spec in self.specs):\n",
+     "new": "        if False:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E25",
+   "what": "an account may hold two positions on one instrument",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        _distinct((position.key for position in self.positions), \"a position instrument\")\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E26",
+   "what": "an account's margin pools may repeat",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        _distinct(((pool.venue, pool.asset) for pool in self.pools), \"a margin pool\")\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E27",
+   "what": "AccountState.pool ignores the asset",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            (item for item in self.pools if item.venue is venue and item.asset == asset), None\n",
+     "new": "            (item for item in self.pools if item.venue is venue), None\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "E28",
+   "what": "an account may hold another venue's working entry",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        rows += [entry.venue for entry in self.working_entries]\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "F01",
+   "what": "a reference symbol may hold a dash",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_intent.py",
+     "old": "    if REFERENCE_SYMBOL_SEPARATOR in value:\n",
+     "new": "    if False:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "F02",
+   "what": "the intent id key names USD-M whatever the segment",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_intent.py",
+     "old": "            venue=self.venue,\n",
+     "new": "            venue=ContractVenue.USD_M,\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "F03",
+   "what": "no authority scope covers everything",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_intent.py",
+     "old": "        return scope is not None and scope.covers(self.reference_symbol, family, side)\n",
+     "new": "        return scope is None or scope.covers(self.reference_symbol, family, side)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "F04",
+   "what": "INTENT_ID_VERSION 2 -> 1",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_intent.py",
+     "old": "INTENT_ID_VERSION: Final = 2\n",
+     "new": "INTENT_ID_VERSION: Final = 1\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "F05",
+   "what": "TradeIntent.instrument_key names USD-M",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_intent.py",
+     "old": "        return InstrumentKey(self.venue, self.symbol)\n",
+     "new": "        return InstrumentKey(ContractVenue.USD_M, self.symbol)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "G01",
+   "what": "ApprovedOrderIntent.venue_id is always BINANCE",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_verdict.py",
+     "old": "        return venue_of(self.venue)\n",
+     "new": "        return VenueId.BINANCE\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters",
+    "tests/unit/risk/test_risk_math_golden.py",
+    "tests/unit/risk/test_risk_math_properties.py"
+   ]
+  },
+  {
+   "id": "G02",
+   "what": "ApprovedOrderIntent.key names USD-M",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_verdict.py",
+     "old": "        return InstrumentKey(self.venue, self.symbol)\n",
+     "new": "        return InstrumentKey(ContractVenue.USD_M, self.symbol)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters",
+    "tests/unit/risk/test_risk_math_golden.py",
+    "tests/unit/risk/test_risk_math_properties.py"
+   ]
+  },
+  {
+   "id": "G03",
+   "what": "check_record no longer compares the segment",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_verdict.py",
+     "old": "        or verdict.venue is not intent.venue\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "G04",
+   "what": "GateAnswer no longer compares the approval's segment",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_ports.py",
+     "old": "            or approval.venue is not verdict.venue\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "G05",
+   "what": "CumContinuity names USD-M for every table",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_money.py",
+     "old": "        symbol=table.symbol, venue=table.venue, source=table.source, gaps=tuple(gaps)\n",
+     "new": "        symbol=table.symbol, venue=ContractVenue.USD_M, source=table.source, gaps=tuple(gaps)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters",
+    "tests/unit/risk/test_risk_math_golden.py",
+    "tests/unit/risk/test_risk_math_properties.py"
+   ]
+  },
+  {
+   "id": "H01",
+   "what": "RISK.VENUE_MISMATCH becomes information only",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_codes.py",
+     "old": "_INFORMATION: Final = frozenset({RiskCode.SIZE_CLIPPED, RiskCode.DUPLICATE_INTENT})\n",
+     "new": "_INFORMATION: Final = frozenset({RiskCode.SIZE_CLIPPED, RiskCode.DUPLICATE_INTENT, RiskCode.VENUE_MISMATCH})\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "H02",
+   "what": "RISK.UNDERLYING_HELD_ON_OTHER_VENUE may clip",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_codes.py",
+     "old": "        RiskCode.DEPTH_TOO_THIN,\n    }\n)\n",
+     "new": "        RiskCode.DEPTH_TOO_THIN,\n        RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,\n    }\n)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  }
+ ]
+}

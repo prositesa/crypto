@@ -1,0 +1,100 @@
+{
+ "scenario": "l4",
+ "uri": "wss://dstream.binance.com/public/stream?streams=btcusd_perp@bookTicker",
+ "loop": "ProactorEventLoop",
+ "user_agent": "trader-desktop",
+ "settings": {
+  "compression": null,
+  "ping_interval": null,
+  "ping_timeout": null
+ },
+ "connect_total_s": 0.642,
+ "handshake": {
+  "status": 101,
+  "reason": "Switching Protocols",
+  "headers": {
+   "date": "Sat, 10 Oct 2026 08:20:45 GMT",
+   "connection": "upgrade",
+   "upgrade": "websocket"
+  }
+ },
+ "negotiated_extensions": [],
+ "tls": {
+  "version": "TLSv1.3",
+  "cipher": "TLS_AES_128_GCM_SHA256",
+  "alpn": null,
+  "subject": {
+   "countryName": "KY",
+   "localityName": "GEORGE TOWN",
+   "organizationName": "Binance Holdings Limited",
+   "commonName": "*.binance.com"
+  },
+  "issuer": {
+   "countryName": "US",
+   "organizationName": "DigiCert Inc",
+   "organizationalUnitName": "www.digicert.com",
+   "commonName": "GeoTrust TLS RSA CA G1"
+  },
+  "not_after": "Jan  9 23:59:59 2027 GMT",
+  "san_count": 2
+ },
+ "remote_address": [
+  "54.95.180.16",
+  443
+ ],
+ "tcp_nodelay": 1,
+ "closed": {
+  "type": "ConnectionClosedOK",
+  "rcvd": "1000 (OK)",
+  "sent": "1000 (OK)",
+  "close_code": 1000
+ },
+ "close_handshake_s": 5.011,
+ "close_time_s": 0.0,
+ "open_duration_s": 15.2,
+ "messages": 35,
+ "data_message_bytes": {
+  "n": 35,
+  "min": 205,
+  "p50": 205,
+  "p99": 205,
+  "max": 205
+ },
+ "library_queue_wake_latency_us": {
+  "n": 35,
+  "min": 60.5,
+  "p50": 114.9,
+  "p90": 172.9,
+  "p99": 189.1,
+  "max": 189.1,
+  "mean": 122.4
+ },
+ "inter_arrival_ms": {
+  "p50": 38.8,
+  "p90": 662.1,
+  "p99": 1153.0,
+  "max": 1153.0
+ },
+ "sample_messages": [
+  "{\"stream\":\"btcusd_perp@bookTicker\",\"data\":{\"e\":\"bookTicker\",\"u\":11781135025442,\"s\":\"BTCUSD_PERP\",\"ps\":\"BTCUSD\",\"b\":\"82722.0\",\"B\":\"6194\",\"a\":\"82722.1\",\"A\":\"3351\",\"T\":1791620447192,\"E\":1791620447192,\"st\":2}}",
+  "{\"stream\":\"btcusd_perp@bookTicker\",\"data\":{\"e\":\"bookTicker\",\"u\":11781135041424,\"s\":\"BTCUSD_PERP\",\"ps\":\"BTCUSD\",\"b\":\"82722.0\",\"B\":\"6165\",\"a\":\"82722.1\",\"A\":\"3351\",\"T\":1791620447454,\"E\":1791620447454,\"st\":2}}",
+  "{\"stream\":\"btcusd_perp@bookTicker\",\"data\":{\"e\":\"bookTicker\",\"u\":11781135041608,\"s\":\"BTCUSD_PERP\",\"ps\":\"BTCUSD\",\"b\":\"82722.0\",\"B\":\"6194\",\"a\":\"82722.1\",\"A\":\"3351\",\"T\":1791620447459,\"E\":1791620447459,\"st\":2}}"
+ ],
+ "control_replies": [],
+ "control_frames_sent": 0,
+ "manual_ping_latency_ms": [
+  213.7
+ ],
+ "server_control_frames_seen_rel_s": [
+  [
+   8.22,
+   "PONG"
+  ]
+ ],
+ "close_timing_s": {
+  "close_sent_to_close_frame_rcvd": 0.193,
+  "close_frame_rcvd_to_tcp_lost": 4.818,
+  "close_sent_to_tcp_lost": 5.011
+ },
+ "wall_clock_utc": "2026-10-10 08:21:00"
+}

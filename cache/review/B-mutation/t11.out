@@ -1,0 +1,79 @@
+T11-01 KILLED       1.9s L81    FAILED tests/unit/marketdata/test_link.py::test_the_backoff_doubles_from_one_second_to_sixty_and_stays
+T11-02 KILLED       1.9s L85    FAILED tests/unit/marketdata/test_link.py::test_the_jitter_takes_between_half_and_all_of_the_wait
+T11-03 KILLED       2.0s L656   FAILED tests/unit/marketdata/test_link.py::test_a_link_that_stayed_up_for_60_seconds_starts_from_one_second_again
+T11-04 SURVIVED    15.7s L88    
+T11-05 KILLED       2.0s L92    FAILED tests/unit/marketdata/test_link.py::test_a_fault_that_no_retry_repairs_waits_300_seconds_and_raises_a_flag[REFUSED-HANDSHAKE_REFUSED]
+T11-06 KILLED       2.0s L94    FAILED tests/unit/marketdata/test_link.py::test_a_429_without_retry_after_waits_30_seconds
+T11-07 KILLED       2.0s L96    FAILED tests/unit/marketdata/test_link.py::test_a_418_without_retry_after_waits_120_seconds_and_bans_every_host
+T11-08 KILLED       2.1s L703   FAILED tests/unit/marketdata/test_link.py::test_a_retry_after_beyond_three_days_is_clamped_to_three_days
+T11-09 KILLED       2.0s L701   FAILED tests/unit/marketdata/test_link.py::test_a_retry_after_of_zero_or_less_is_no_header
+T11-10 KILLED       2.0s L673   FAILED tests/unit/marketdata/test_link.py::test_the_wait_is_never_shorter_than_the_backoff
+T11-11 KILLED       2.2s L258   FAILED tests/unit/marketdata/test_link.py::test_a_fault_of_the_seam_becomes_the_failure_that_sets_its_wait[stream_fault5-SERVER_ERROR-NORMAL
+T11-12 KILLED       2.1s L694   FAILED tests/unit/marketdata/test_link.py::test_a_jitter_source_outside_zero_to_one_is_clamped_not_trusted
+T11-13 KILLED       2.0s L355   FAILED tests/unit/marketdata/test_link.py::test_numbers_that_contradict_each_other_or_are_not_positive_are_refused[overrides0]
+T11-14 SURVIVED    16.2s L353   
+T11-15 KILLED       2.1s L489   FAILED tests/unit/marketdata/test_link.py::test_a_reply_is_overdue_only_after_the_first_message_deadline
+T11-16 KILLED       2.0s L499   FAILED tests/unit/marketdata/test_link.py::test_a_canary_silence_is_aborted_only_after_fifteen_seconds
+T11-17 SURVIVED    16.2s L502   
+T11-18 KILLED       2.2s L472   FAILED tests/unit/marketdata/test_link.py::test_a_connection_is_due_for_rotation_after_23_hours_of_being_live
+T11-19 KILLED       2.2s L771   FAILED tests/unit/marketdata/test_link.py::test_the_hourly_cap_makes_the_next_attempt_wait_until_the_window_slides
+T11-20 SURVIVED    16.7s L772   
+T11-21 SURVIVED    16.8s L746   
+T11-22 KILLED       2.2s L761   FAILED tests/unit/marketdata/test_link.py::test_the_hourly_cap_makes_the_next_attempt_wait_until_the_window_slides
+T11-23 KILLED       2.2s L584   FAILED tests/unit/marketdata/test_link.py::test_the_unplanned_reconnects_of_the_last_hour_are_listed
+T11-24 KILLED       2.0s L752   FAILED tests/unit/marketdata/test_link.py::test_an_ip_ban_blocks_every_host_and_is_never_shortened
+T11-25 KILLED       2.1s L836   FAILED tests/unit/marketdata/test_link.py::test_a_tick_later_than_period_plus_five_seconds_is_a_late_tick
+T11-26 SURVIVED    15.7s L105   
+T11-27 SURVIVED    14.8s L108   
+T11-28 KILLED       2.0s L653   FAILED tests/unit/marketdata/test_link.py::test_the_unplanned_reconnects_of_the_last_hour_are_listed
+T11-29 KILLED       1.9s L612   FAILED tests/unit/marketdata/test_link.py::test_the_flags_of_a_link_are_cleared_when_it_is_live_again
+T11-30 KILLED       2.0s L687   FAILED tests/unit/marketdata/test_link.py::test_a_429_without_retry_after_waits_30_seconds
+T11-31 KILLED       2.3s L75    FAILED tests/unit/marketdata/test_subscriptions.py::test_the_spacing_of_control_messages_is_a_quarter_of_a_second
+T11-32 KILLED       2.1s L445   FAILED tests/unit/marketdata/test_subscriptions.py::test_a_listing_that_differs_from_the_wish_fails_the_connection[<lambda>-extra 1]
+T11-33 KILLED       2.0s L431   FAILED tests/unit/marketdata/test_subscriptions.py::test_a_reply_that_no_pending_request_explains_fails_the_connection[reply0]
+T11-34 KILLED       2.2s L435   FAILED tests/unit/marketdata/test_subscriptions.py::test_a_reply_that_no_pending_request_explains_fails_the_connection[reply3]
+T11-35 KILLED       2.2s L376   FAILED tests/unit/marketdata/test_subscriptions.py::test_the_first_batch_has_chunks_of_fifty_the_canary_first_and_the_list_last
+T11-36 KILLED       2.3s L128   FAILED tests/unit/marketdata/test_subscriptions.py::test_a_plan_starts_with_its_canary_and_names_nothing_twice
+T11-37 KILLED       2.1s L209   FAILED tests/unit/marketdata/test_subscriptions.py::test_with_nothing_watched_there_are_the_two_universe_connections_and_nothing_else
+T11-38 KILLED       2.3s L222   FAILED tests/unit/marketdata/test_subscriptions.py::test_a_symbol_that_is_not_listed_or_not_trading_gets_no_stream_and_an_issue
+T11-39 KILLED       2.4s L357   FAILED tests/unit/marketdata/test_subscriptions.py::test_the_age_of_the_oldest_unanswered_message_counts_from_when_it_was_sent
+T11-40 KILLED       2.2s L270   FAILED tests/unit/marketdata/test_subscriptions.py::test_with_nothing_watched_there_are_the_two_universe_connections_and_nothing_else
+T11-41 KILLED       2.3s L264   FAILED tests/unit/marketdata/test_subscriptions.py::test_a_watched_coin_m_symbol_gets_the_dstream_connections_with_the_reference_canary
+T11-43 KILLED      10.6s L33    FAILED tests/unit/marketdata/test_supervisor_rotation.py::test_after_an_abandoned_rotation_the_link_tries_again_five_minutes_later_and_succe
+T11-44 SURVIVED    17.1s L37    
+T11-45 KILLED       2.6s L126   FAILED tests/unit/marketdata/test_rotation.py::test_a_rotation_expires_only_after_its_deadline_and_only_while_unfinished
+T11-46 KILLED       2.5s L189   FAILED tests/unit/marketdata/test_rotation.py::test_after_an_abandoned_rotation_the_link_waits_before_it_tries_again
+T11-47 KILLED       2.6s L211   FAILED tests/unit/marketdata/test_rotation.py::test_after_an_abandoned_rotation_the_link_waits_before_it_tries_again
+T11-48 KILLED       2.6s L129   FAILED tests/unit/marketdata/test_rotation.py::test_every_step_out_of_its_turn_is_refused_and_changes_nothing[OPENING]
+T11-49 KILLED       2.7s L153   FAILED tests/unit/marketdata/test_rotation.py::test_a_finished_rotation_cannot_be_given_up
+T11-50 KILLED       2.5s L122   FAILED tests/unit/marketdata/test_rotation.py::test_the_steps_follow_each_other_in_order
+T11-51 KILLED       2.5s L205   FAILED tests/unit/marketdata/test_rotation.py::test_only_the_active_finished_rotation_can_be_recorded
+T11-52 KILLED       2.7s L161   FAILED tests/unit/marketdata/test_ingest.py::test_frames_bytes_and_holes_in_the_numbering_are_counted
+T11-53 KILLED       2.7s L160   FAILED tests/unit/marketdata/test_ingest.py::test_frames_bytes_and_holes_in_the_numbering_are_counted
+T11-54 KILLED       2.4s L224   FAILED tests/unit/marketdata/test_ingest.py::test_a_per_symbol_book_top_is_stored_as_realtime_and_is_not_the_canary_of_another_stream
+T11-55 KILLED       2.4s L200   FAILED tests/unit/marketdata/test_ingest.py::test_a_per_symbol_book_top_is_stored_as_realtime_and_is_not_the_canary_of_another_stream
+T11-56 SURVIVED    16.3s L208   
+T11-57 KILLED       2.6s L216   FAILED tests/unit/marketdata/test_ingest.py::test_without_a_depth_sink_a_depth_event_is_counted_as_unhandled_and_not_lost_silently
+T11-58 SURVIVED    16.1s L175   
+T11-59 SURVIVED    15.7s L123   
+T11-60 SURVIVED    15.6s L133   
+T11-61 KILLED       3.1s L524   FAILED tests/unit/marketdata/test_supervisor_core.py::test_what_a_lost_link_delivered_becomes_unproven_and_what_other_links_delivered_stays
+T11-62 KILLED       3.7s L532   FAILED tests/unit/marketdata/test_supervisor_reconnect.py::test_a_429_waits_for_the_retry_after_header_and_tells_the_sink
+T11-63 KILLED       3.7s L533   FAILED tests/unit/marketdata/test_supervisor_reconnect.py::test_a_429_without_a_header_waits_30_seconds_and_a_418_waits_120
+T11-64 KILLED       2.5s L483   FAILED tests/unit/marketdata/test_supervisor_core.py::test_a_link_subscribes_with_the_canary_first_and_lists_after_the_last_chunk
+T11-65 KILLED       5.0s L488   FAILED tests/unit/marketdata/test_supervisor_reconnect.py::test_a_host_never_sees_more_attempts_in_an_hour_than_the_cap_allows
+T11-66 KILLED       2.3s L729   FAILED tests/unit/marketdata/test_supervisor_core.py::test_a_link_subscribes_with_the_canary_first_and_lists_after_the_last_chunk
+T11-67 KILLED       3.0s L724   FAILED tests/unit/marketdata/test_supervisor_core.py::test_the_link_is_live_only_when_the_current_wish_is_listed_not_an_older_one
+T11-68 KILLED       2.4s L756   FAILED tests/unit/marketdata/test_supervisor_core.py::test_a_link_subscribes_with_the_canary_first_and_lists_after_the_last_chunk
+T11-69 SURVIVED    16.5s L783   
+T11-70 SURVIVED    16.0s L830   
+T11-71 SURVIVED    16.0s L868   
+T11-72 SURVIVED    16.8s L1040  
+T11-73 KILLED       6.5s L1165  FAILED tests/unit/marketdata/test_supervisor_watchdog.py::test_a_clock_step_makes_the_hub_distrust_everything_and_reconnect_every_link
+T11-74 SURVIVED    16.3s L426   
+T11-75 KILLED       7.0s L1062  FAILED tests/unit/marketdata/test_supervisor_lifecycle.py::test_a_plan_for_a_host_without_an_origin_is_refused
+T11-76 KILLED       6.9s L569   FAILED tests/unit/marketdata/test_supervisor_lifecycle.py::test_the_first_coin_m_symbol_starts_the_dstream_links_and_the_last_one_stops_them
+T11-77 SURVIVED    16.2s L1020  
+T11-78 KILLED       5.3s L969   FAILED tests/unit/marketdata/test_supervisor_reconnect.py::test_a_host_never_sees_more_attempts_in_an_hour_than_the_cap_allows
+T11-79 KILLED       8.2s L680   FAILED tests/unit/marketdata/test_supervisor_lifecycle.py::test_a_transport_that_never_answers_is_a_timeout_and_not_a_link_stuck_connecting
+T11-80 KILLED       6.5s L397   FAILED tests/unit/marketdata/test_supervisor_lifecycle.py::test_a_start_after_a_stop_works_in_the_same_process

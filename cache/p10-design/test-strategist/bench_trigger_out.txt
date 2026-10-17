@@ -1,0 +1,9 @@
+plans/symbol  1:   40 plans, 200000 events, 0.84 us/event, 1,190,458 events/s, fired 36
+plans/symbol  5:  200 plans, 200000 events, 1.06 us/event, 944,480 events/s, fired 182
+plans/symbol 20:  800 plans, 200000 events, 2.18 us/event, 459,124 events/s, fired 754
+never-fire plans/symbol  5:  200 plans, 200000 events, 2.62 us/event, 381,629 events/s, fired 0
+never-fire plans/symbol 20:  800 plans, 200000 events, 5.98 us/event, 167,345 events/s, fired 0
+never-fire plans/symbol 80: 3200 plans, 200000 events, 21.44 us/event, 46,634 events/s, fired 0
+    at-until: correct fires [], bug inclusive-until fires [], bug rx-ignored fires []
+late-arrival: correct fires [], bug inclusive-until fires [], bug rx-ignored fires [('A-1', 4)]
+skew-at-until: correct fires [], bug inclusive-until fires [('A-1', 4)], bug rx-ignored fires []

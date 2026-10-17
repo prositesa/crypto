@@ -1,0 +1,63 @@
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+.......................F........F....................................... [ 99%]
+.......                                                                  [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert {'backoff_ini..._levels', ...} == {'api_key', '...symbols', ...}
+      
+      Extra items in the right set:
+      'api_key'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\marketdata\test_settings.py:25: AssertionError: assert {'backoff_ini..._levels', ...} == {'api_key', '...symbols', ...}
+E   assert False
+     +  where False = all(<generator object test_the_class_holds_no_default_of_its_own.<locals>.<genexpr> at 0x00000208BB5CEE90>)
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\marketdata\test_settings.py:50: assert False
+=========================== short test summary info ===========================
+FAILED tests/unit/marketdata/test_settings.py::test_every_row_of_the_key_table_is_a_registered_hub_key
+FAILED tests/unit/marketdata/test_settings.py::test_the_class_holds_no_default_of_its_own
+2 failed, 1445 passed in 28.74s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

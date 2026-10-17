@@ -1,0 +1,68 @@
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 66%]
+........................................................................ [ 71%]
+........................................................................ [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 86%]
+....................................FF.................................. [ 92%]
+........................................................................ [ 97%]
+.......................................                                  [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert {'trader.admi...WindowsVault'} <= {'trader.admi...scrub.Masker'}
+      
+      Extra items in the left set:
+      'trader.admin.vault.windows'
+      'trader.admin.vault.windows.WindowsVault'
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\ctl\test_market_scope.py:184: AssertionError: assert {'trader.admi...WindowsVault'} <= {'trader.admi...scrub.Masker'}
+E   AssertionError: assert 'trader.admin.vault' not in 'collections...nance.budget'
+      
+      'trader.admin.vault' is contained here:
+        t_budgets trader.admin.vault.windows.WindowsVault trader.admin.ctl.real_wiring.RegistryDefaults trader.adapters.binance.market_client types.MappingProxyType typing trader.config.keys.PHASE_3_HISTORY_KEYS asyncio trader.adapters.binance.endpoints trader.marketdata.health.RestPoolHealth trader.admin.ctl.market_wiring.MarketConfig trader.marketdata.session.HubConfig trader_domain.clock types collections.abc.AsyncIterator typing.Final trader.adapters.binance.adapter trader.admin.vault.windows trader.marketdata.session.MarketHub trader.market...
+      
+      ...Full output truncated (2 lines hidden), use '-vv' to show
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\ctl\test_market_scope.py:215: AssertionError: assert 'trader.admin.vault' not in 'collections...nance.budget'
+=========================== short test summary info ===========================
+FAILED tests/unit/ctl/test_market_scope.py::test_a_market_module_never_names_the_vault_a_key_or_the_exchange_commands[market_real_wiring]
+FAILED tests/unit/ctl/test_market_scope.py::test_the_composition_root_takes_only_hosts_and_helpers_from_the_exchange_wiring
+2 failed, 1405 passed in 58.81s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1338 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+src\trader\admin\ctl\market_real_wiring.py:36:1: unsorted-imports: [*] Import block is un-sorted or un-formatted
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

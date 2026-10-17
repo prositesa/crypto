@@ -1,0 +1,24 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+........................F............................................... [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_____ test_the_pytest_command_records_every_outcome_and_runs_every_module ______
+
+    def test_the_pytest_command_records_every_outcome_and_runs_every_module() -> None:
+        command = leg_command("/scratch/report.json", ["tests/unit"])
+        assert command[:3] == ["/opt/venv/bin/python", "-m", "pytest"]
+        assert ("-p", "scripts.linux_gate") in _pairs(command)
+        assert ("--linux-gate-report", "/scratch/report.json") in _pairs(command)
+        assert "--basetemp=/scratch/basetemp" in command
+>       assert "--continue-on-collection-errors" in command
+E       AssertionError: assert '--continue-on-collection-errors' in ['/opt/venv/bin/python', '-m', 'pytest', '-p', 'scripts.linux_gate', '--linux-gate-report', ...]
+
+tests/unit/scaffold/test_linux_gate.py:191: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate.py::test_the_pytest_command_records_every_outcome_and_runs_every_module
+1 failed, 236 passed in 1.11s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:10:18.077857+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67344, "steps": {"snapshot": {"exit": 0, "seconds": 3.6, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 236}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_the_pytest_command_records_every_outcome_and_runs_every_module", "kind": "failed"}], "skips": {}}}}}

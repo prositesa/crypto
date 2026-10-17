@@ -1,0 +1,99 @@
+......F..F.............................................................. [  3%]
+........................................................................ [  7%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+.......................FF............................................... [ 73%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 95%]
+..............................................FF..F..................... [ 99%]
+.................                                                        [100%]
+================================== FAILURES ===================================
+E   assert ["src/trader_...vate/stream'"] == []
+      
+      Left contains one more item: "src/trader_domain/stream_seam.py:209 [SCOPE-STREAM] literal '/private/stream'"
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\architecture\test_tripwires.py:121: assert ["src/trader_...vate/stream'"] == []
+E   assert ["src/trader_...vate/stream'"] == []
+      
+      Left contains one more item: "src/trader_domain/stream_seam.py:209 [SCOPE-STREAM] literal '/private/stream'"
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\architecture\test_tripwires.py:149: assert ["src/trader_...vate/stream'"] == []
+E   AssertionError: assert ['PUBLIC', 'M...T', 'PRIVATE'] == ['PUBLIC', 'MARKET']
+      
+      Left contains one more item: 'PRIVATE'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\domain\test_stream_seam.py:76: AssertionError: assert ['PUBLIC', 'M...T', 'PRIVATE'] == ['PUBLIC', 'MARKET']
+E   AssertionError: assert 'private' not in '/private/stream'
+      
+      'private' is contained here:
+        /private/stream
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\domain\test_stream_seam.py:84: AssertionError: assert 'private' not in '/private/stream'
+E   ValueError: no canary is registered for this connection
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\src\trader\adapters\binance\stream_names.py:381: ValueError: no canary is registered for this connection
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'reference symbol'
+      Actual message: 'no canary is registered for this connection'
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\binance_market\test_stream_names.py:505: AssertionError: Regex pattern did not match.
+E   AssertionError: assert {(<StreamHost...C: 'PUBLIC'>)} == {(<StreamHost...C: 'PUBLIC'>)}
+      
+      Extra items in the right set:
+      (<StreamHost.FSTREAM: 'fstream'>, <StreamRoute.PRIVATE: 'PRIVATE'>)
+      (<StreamHost.DSTREAM: 'dstream'>, <StreamRoute.PRIVATE: 'PRIVATE'>)
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\binance_market\test_stream_names.py:548: AssertionError: assert {(<StreamHost...C: 'PUBLIC'>)} == {(<StreamHost...C: 'PUBLIC'>)}
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+FAILED tests/unit/domain/test_stream_seam.py::test_route_has_exactly_the_two_members_and_their_paths
+FAILED tests/unit/domain/test_stream_seam.py::test_no_route_can_name_a_private_or_legacy_path
+FAILED tests/unit/binance_market/test_stream_names.py::test_the_fstream_canaries_need_no_reference_symbol_and_ignore_one
+FAILED tests/unit/binance_market/test_stream_names.py::test_the_dstream_canaries_need_a_reference_symbol
+FAILED tests/unit/binance_market/test_stream_names.py::test_there_is_a_canary_for_each_of_the_four_connections_and_it_is_on_its_own_route
+7 failed, 1954 passed in 85.19s (0:01:25)
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

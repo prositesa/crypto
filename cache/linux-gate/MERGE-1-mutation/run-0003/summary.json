@@ -1,0 +1,277 @@
+{
+ "label": "MERGE-1-mutation",
+ "head": "7422441c11b2599bbea8ef6689ced4bfb92582dc",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_one_encoder.py::test_every_risk_golden_is_the_bytes_of_the_one_encoder[sorted-no-white-space]",
+  "failed: tests/unit/risk/test_one_encoder.py::test_every_risk_golden_is_the_bytes_of_the_one_encoder[content-hash]",
+  "failed: tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[mixed-value]",
+  "failed: tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[simple]",
+  "failed: tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[cycle-object]",
+  "failed: tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[episode]",
+  "failed: tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[decision-object]",
+  "failed: tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[prediction-object]",
+  "failed: tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[label-object]",
+  "failed: tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[request-object]",
+  "failed: tests/unit/risk/test_one_encoder.py::test_the_golden_intent_id_is_the_shared_id_formula_over_the_golden_key_text",
+  "failed: tests/unit/risk/test_one_encoder.py::test_only_the_encoder_writes_sorted_json_or_a_crockford_id",
+  "failed: tests/unit/risk/test_one_encoder.py::test_no_risk_module_writes_json_itself",
+  "failed: tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space"
+ ],
+ "started_utc": "2026-10-16T06:13:30.790567+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 110188,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.2,
+   "tail": "{\"files\": 813, \"directories\": 104, \"skipped\": 0}",
+   "files": 813,
+   "directories": 104,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 14,
+     "passed": 102
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_every_risk_golden_is_the_bytes_of_the_one_encoder[sorted-no-white-space]",
+      "kind": "failed",
+      "fingerprint": "5f9f72551f2c348d59552dce680d49d003f08498ffcf9cca7aaf1f0608b0c78f",
+      "lines": [
+       "E       assert '{\"a\":{\"c\":\"x\", \"d\":[true, null]}, \"b\":1}' == '{\"a\":{\"c\":\"x\",\"d\":[true,null]},\"b\":1}'",
+       "E",
+       "E         - {\"a\":{\"c\":\"x\",\"d\":[true,null]},\"b\":1}",
+       "E         + {\"a\":{\"c\":\"x\", \"d\":[true, null]}, \"b\":1}",
+       "E         ?               +          +       +"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_every_risk_golden_is_the_bytes_of_the_one_encoder[content-hash]",
+      "kind": "failed",
+      "fingerprint": "7cc545b4f7123c3f8ca3daadc96d1e4b408632a06964b9081aaa9ba8184c898a",
+      "lines": [
+       "E       assert '{\"a\":\"z\", \"b\":[1, \"2\"]}' == '{\"a\":\"z\",\"b\":[1,\"2\"]}'",
+       "E",
+       "E         - {\"a\":\"z\",\"b\":[1,\"2\"]}",
+       "E         + {\"a\":\"z\", \"b\":[1, \"2\"]}",
+       "E         ?          +       +"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[mixed-value]",
+      "kind": "failed",
+      "fingerprint": "dee204d4c611fd54d7e38946f336ad32acee44dd3a5de4da1f561284e3a828e8",
+      "lines": [
+       "E       assert b'{\"a\":{\"b\":null, \"c\":true, \"d\":-7, \"f\":false, \"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83d\\\\ude00\"}, \"m\":[\"BULL\", \"agy_cli\"], \"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\", \"z\":[\"1.5\", \"0\", \"100\", \"0.000123\", \"-12.5\"]}' == b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83d\\\\ude00\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.5\",\"0\",\"100\",\"0.000123\",\"-12.5\"]}'",
+       "E",
+       "E         At index 15 diff: b' ' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83'",
+       "E         + (b'{\"a\":{\"b\":null, \"c\":true, \"d\":-7, \"f\":false, \"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83'",
+       "E         ?                   +         +       +          +",
+       "E         -  b'd\\\\ude00\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.5\",\"0'",
+       "E         ?                                                                           ----",
+       "E         +  b'd\\\\ude00\"}, \"m\":[\"BULL\", \"agy_cli\"], \"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\", \"z\":[\"1.5'",
+       "E         ?               +            +           +                            +",
+       "E         -  b'\",\"100\",\"0.000123\",\"-12.5\"]}')",
+       "E         +  b'\", \"0\", \"100\", \"0.000123\", \"-12.5\"]}')",
+       "E         ?      ++++++      +           +"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[simple]",
+      "kind": "failed",
+      "fingerprint": "b5611c13bbd7100bf6688852da4bed04d57782a03bed219699d23025e2b96bf6",
+      "lines": [
+       "E       assert b'{\"a\":{\"c\":\"x y\", \"d\":[1, 2]}, \"b\":1}' == b'{\"a\":{\"c\":\"x y\",\"d\":[1,2]},\"b\":1}'",
+       "E",
+       "E         At index 16 diff: b' ' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"a\":{\"c\":\"x y\",\"d\":[1,2]},\"b\":1}')",
+       "E         + (b'{\"a\":{\"c\":\"x y\", \"d\":[1, 2]}, \"b\":1}')",
+       "E         ?                    +       +    +"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[cycle-object]",
+      "kind": "failed",
+      "fingerprint": "55119423b1871fd6e367ab07e8ebf419c70968ec88d46a031a74edc65c58456b",
+      "lines": [
+       "E       assert b'{\"boundary_exch_ms\":1792000800000, \"v\":1}' == b'{\"boundary_exch_ms\":1792000800000,\"v\":1}'",
+       "E",
+       "E         At index 34 diff: b' ' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"boundary_exch_ms\":1792000800000,\"v\":1}')",
+       "E         + (b'{\"boundary_exch_ms\":1792000800000, \"v\":1}')",
+       "E         ?                                      +"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[episode]",
+      "kind": "failed",
+      "fingerprint": "bf3c3bd1b8e12bf9605a45686ceb77162e56ce01bdc14db2a5fa049fd0f9d366",
+      "lines": [
+       "E       assert b'{\"cycle_id\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\", \"symbol\":\"BTCUSDT\", \"v\":1}' == b'{\"cycle_id\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\",\"symbol\":\"BTCUSDT\",\"v\":1}'",
+       "E",
+       "E         At index 45 diff: b' ' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"cycle_id\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\",\"symbol\":\"BTCUSDT\",\"v\":1}')",
+       "E         + (b'{\"cycle_id\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\", \"symbol\":\"BTCUSDT\", \"v\":1}')",
+       "E         ?                                                 +                   +"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[decision-object]",
+      "kind": "failed",
+      "fingerprint": "62527e5748f198e0730bfca2abe762b02fc9024f216dabd748f0bea9d31ddb06",
+      "lines": [
+       "E       assert b'{\"episode_id\":\"epi_H8VRBKF5JR2QNYK66EA7K6PJ5P\", \"v\":1}' == b'{\"episode_id\":\"epi_H8VRBKF5JR2QNYK66EA7K6PJ5P\",\"v\":1}'",
+       "E",
+       "E         At index 47 diff: b' ' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"episode_id\":\"epi_H8VRBKF5JR2QNYK66EA7K6PJ5P\",\"v\":1}')",
+       "E         + (b'{\"episode_id\":\"epi_H8VRBKF5JR2QNYK66EA7K6PJ5P\", \"v\":1}')",
+       "E         ?                                                   +"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[prediction-object]",
+      "kind": "failed",
+      "fingerprint": "cd72d7e136a7782d54967c7d375a2723c4dc46fdd02a6dc1bcfe40a0e1ac612b",
+      "lines": [
+       "E       assert b'{\"cycle_id\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\", \"model_id\":\"claude-sonnet-4-5\", \"provider\":\"claude_cli\", \"role\":\"FORECASTER\", \"symbol\":\"BTCUSDT\", \"v\":1}' == b'{\"cycle_id\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\",\"model_id\":\"claude-sonnet-4-5\",\"provider\":\"claude_cli\",\"role\":\"FORECASTER\",\"symbol\":\"BTCUSDT\",\"v\":1}'",
+       "E",
+       "E         At index 45 diff: b' ' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"cycle_id\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\",\"model_id\":\"claude-sonnet-4-5\",'",
+       "E         ?                                                                               -",
+       "E         + (b'{\"cycle_id\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\", \"model_id\":\"claude-sonnet-4-5\"'",
+       "E         ?                                                 +",
+       "E         -  b'\"provider\":\"claude_cli\",\"role\":\"FORECASTER\",\"symbol\":\"BTCUSDT\",\"v\":1}')",
+       "E         +  b', \"provider\":\"claude_cli\", \"role\":\"FORECASTER\", \"symbol\":\"BTCUSDT\", \"v\":1}')",
+       "E         ?    ++                        +                    +                   +"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[label-object]",
+      "kind": "failed",
+      "fingerprint": "073f0d1357128a528b590ce730283a562b0b90f3c10f3cfe4d3bcfb54d38546f",
+      "lines": [
+       "E       assert b'{\"horizon_s\":3600, \"subject_id\":\"prd_SS7PCGE464EQEGR0GPCYJWJS7T\", \"target_version\":1, \"v\":1}' == b'{\"horizon_s\":3600,\"subject_id\":\"prd_SS7PCGE464EQEGR0GPCYJWJS7T\",\"target_version\":1,\"v\":1}'",
+       "E",
+       "E         At index 18 diff: b' ' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"horizon_s\":3600,\"subject_id\":\"prd_SS7PCGE464EQEGR0GPCYJWJS7T\",\"target_vers'",
+       "E         ?                                                                              --",
+       "E         + (b'{\"horizon_s\":3600, \"subject_id\":\"prd_SS7PCGE464EQEGR0GPCYJWJS7T\", \"target_ve'",
+       "E         ?                      +                                              +",
+       "E         -  b'ion\":1,\"v\":1}')",
+       "E         +  b'rsion\":1, \"v\":1}')",
+       "E         ?    ++       +"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_every_brain_golden_is_the_bytes_of_the_risk_encoder[request-object]",
+      "kind": "failed",
+      "fingerprint": "1e5b37c96b2666e9a5437c746a13bd75a702fff53f7c58d08f3468629ebe89e9",
+      "lines": [
+       "E       assert b'{\"attempt\":0, \"provider\":\"claude_cli\", \"role\":\"FORECASTER\", \"round\":0, \"scope_id\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\", \"v\":1}' == b'{\"attempt\":0,\"provider\":\"claude_cli\",\"role\":\"FORECASTER\",\"round\":0,\"scope_id\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\",\"v\":1}'",
+       "E",
+       "E         At index 13 diff: b' ' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"attempt\":0,\"provider\":\"claude_cli\",\"role\":\"FORECASTER\",\"round\":0,\"scope_id'",
+       "E         ?                                                                            ----",
+       "E         + (b'{\"attempt\":0, \"provider\":\"claude_cli\", \"role\":\"FORECASTER\", \"round\":0, \"scop'",
+       "E         ?                 +                        +                    +          +",
+       "E         -  b'\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\",\"v\":1}')",
+       "E         +  b'e_id\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\", \"v\":1}')",
+       "E         ?    ++++                                   +"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_the_golden_intent_id_is_the_shared_id_formula_over_the_golden_key_text",
+      "kind": "failed",
+      "fingerprint": "ba6da3ba88bfb99ebf8c928729fdef11ddb2c4473f29b8f41fd7f276e23cbf10",
+      "lines": [
+       "E       assert '{\"action\":\"ENTER_LONG\", \"book\":\"PAPER\", \"leg\":0, \"strategy_version_id\":\"brk_vol@v1.2#9f3a1c22\", \"symbol\":\"BTCUSDT\", \"target_ref\":\"NONE\", \"trade_ref\":\"NEW\", \"trigger_ref\":\"opp_01JC0000000000000000000000\", \"v\":2, \"venue\":\"USD_M\"}' == '{\"action\":\"ENTER_LONG\",\"book\":\"PAPER\",\"leg\":0,\"strategy_version_id\":\"brk_vol@v1.2#9f3a1c22\",\"symbol\":\"BTCUSDT\",\"target_ref\":\"NONE\",\"trade_ref\":\"NEW\",\"t",
+       "E",
+       "E         - {\"action\":\"ENTER_LONG\",\"book\":\"PAPER\",\"leg\":0,\"strategy_version_id\":\"brk_vol@v1.2#9f3a1c22\",\"symbol\":\"BTCUSDT\",\"target_ref\":\"NONE\",\"trade_ref\":\"NEW\",\"trigger_ref\":\"opp_01JC0000000000000000000000\",\"v\":2,\"venue\":\"USD_M\"}",
+       "E         ?                                                                                                                                                                                                     ^^^^^^",
+       "E         + {\"action\":\"ENTER_LONG\", \"book\":\"PAPER\", \"leg\":0, \"strategy_version_id\":\"brk_vol@v1.2#9f3a1c22\", \"symbol\":\"BTCUSDT\", \"target_ref\":\"NONE\", \"trade_ref\":\"NEW\", \"trigger_ref\":\"opp_01JC0000000000000000000000\", \"v\":2, \"venue\":\"USD_M\"}",
+       "E         ?                        +               +        +                                              +                   +                    +                  +                                               ^^^^^^^^"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_only_the_encoder_writes_sorted_json_or_a_crockford_id",
+      "kind": "failed",
+      "fingerprint": "7fccdc06b38d09e2960ceb4f7569c2b7fd49bd3022e7720dbb1ff7269cfd4e15",
+      "lines": [
+       "E       AssertionError: assert ['risk_records.py:N json.dumps(sort_keys=...)'] == []",
+       "E",
+       "E         Left contains one more item: 'risk_records.py:N json.dumps(sort_keys=...)'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'risk_records.py:N json.dumps(sort_keys=...)',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_one_encoder.py::test_no_risk_module_writes_json_itself",
+      "kind": "failed",
+      "fingerprint": "c10e4c31e2ba7afe37fe21891298cac1e52a79daededc24f4537e35394d9e977",
+      "lines": [
+       "E       AssertionError: assert ['risk_records.py:N'] == []",
+       "E",
+       "E         Left contains one more item: 'risk_records.py:N'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'risk_records.py:N',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+      "kind": "failed",
+      "fingerprint": "5f9f72551f2c348d59552dce680d49d003f08498ffcf9cca7aaf1f0608b0c78f",
+      "lines": [
+       "E       assert '{\"a\":{\"c\":\"x\", \"d\":[true, null]}, \"b\":1}' == '{\"a\":{\"c\":\"x\",\"d\":[true,null]},\"b\":1}'",
+       "E",
+       "E         - {\"a\":{\"c\":\"x\",\"d\":[true,null]},\"b\":1}",
+       "E         + {\"a\":{\"c\":\"x\", \"d\":[true, null]}, \"b\":1}",
+       "E         ?               +          +       +"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

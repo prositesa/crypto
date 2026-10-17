@@ -1,0 +1,23 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_inputs.py
+........................................................................ [ 46%]
+........................................................................ [ 93%]
+....F.....                                                               [100%]
+=================================== FAILURES ===================================
+______________ test_a_dry_run_a_rejection_never_carry_an_approval ______________
+
+    def test_a_dry_run_a_rejection_never_carry_an_approval() -> None:
+        dry = make_verdict(dry_run=True, reservation_id=None)
+>       assert GateAnswer(verdict=dry, approval=None).approval is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer
+E         Value error, an approval comes exactly with an approved entry that is not a dry run [type=value_error, input_value={'verdict': RiskVerdict(i...None), 'approval': None}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/risk/test_inputs.py:1066: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_inputs.py::test_a_dry_run_a_rejection_never_carry_an_approval
+1 failed, 153 passed in 0.74s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T21:54:28.166660+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 91212, "steps": {"snapshot": {"exit": 0, "seconds": 7.1, "tail": "{\"files\": 683, \"directories\": 90, \"skipped\": 0}", "files": 683, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 153}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_inputs.py::test_a_dry_run_a_rejection_never_carry_an_approval", "kind": "failed", "fingerprint": "6348f01ff15a4b2ea2c9fdfd96bd384b5125d9b08d2b46a2e0249be67e96bfeb", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer", "E         Value error, an approval comes exactly with an approved entry that is not a dry run [type=value_error, input_value={'verdict': RiskVerdict(i...None), 'approval': None}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}], "skips": {}}}}}

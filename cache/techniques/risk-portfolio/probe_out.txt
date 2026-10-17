@@ -1,0 +1,74 @@
+--- earliest BTCUSDT 1d kline
+    GET /fapi/v1/klines?symbol=BTCUSDT&interval=1d&startTime=0&limit=3
+    status=200 used-weight-1m=1
+    n=3 first=2019-09-08 00:00 last=2019-09-10 00:00 low=9940.87 high=10475.54 worst open-to-low=-0.036
+--- BTCUSDT 1d 2020-03-08..2020-03-17
+    GET /fapi/v1/klines?symbol=BTCUSDT&interval=1d&startTime=1583625600000&limit=10
+    status=200 used-weight-1m=2
+    n=10 first=2020-03-08 00:00 last=2020-03-17 00:00 low=3621.81 high=8897.71 worst open-to-low=-0.452
+--- BTCUSDT 1m 2020-03-12 (limit 1000)
+    GET /fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1583971200000&limit=1000
+    status=200 used-weight-1m=7
+    n=1000 first=2020-03-12 00:00 last=2020-03-12 16:39 low=5199.17 high=7969.0 worst open-to-low=-0.075
+--- BTCUSDT markPriceKlines 1h 2021-05-19
+    GET /fapi/v1/markPriceKlines?symbol=BTCUSDT&interval=1h&startTime=1621382400000&limit=24
+    status=200 used-weight-1m=8
+    n=24 first=2021-05-19 00:00 last=2021-05-19 23:00 low=29563.37 high=43584.15053499 worst open-to-low=-0.160
+--- earliest BTCUSDT markPriceKlines 1d
+    GET /fapi/v1/markPriceKlines?symbol=BTCUSDT&interval=1d&startTime=0&limit=2
+    status=200 used-weight-1m=9
+    n=2 first=2019-12-23 00:00 last=2019-12-24 00:00 low=7164.78507908 high=7688.98636928 worst open-to-low=-0.038
+--- earliest BTCUSDT fundingRate
+    GET /fapi/v1/fundingRate?symbol=BTCUSDT&startTime=0&limit=2
+    status=200 used-weight-1m=None
+    n=2 first=2026-10-15 00:00 rate=-0.00004135
+--- openInterestHist 60 days back
+    GET /futures/data/openInterestHist?symbol=BTCUSDT&period=1d&startTime=1786881037788&endTime=1788177037788&limit=30
+    status=400 used-weight-1m=None
+    body: {"msg":"parameter 'startTime' is invalid.","code":-1130}
+--- openInterestHist 1d latest 500
+    GET /futures/data/openInterestHist?symbol=BTCUSDT&period=1d&limit=500
+    status=200 used-weight-1m=None
+    n=30 first=2026-09-16 00:00 last=2026-10-15 00:00
+--- basis BTCUSDT CURRENT_QUARTER 1d
+    GET /futures/data/basis?pair=BTCUSDT&contractType=CURRENT_QUARTER&period=1d&limit=500
+    status=200 used-weight-1m=None
+    n=500 first=2025-06-02 00:00 last=2026-10-14 00:00 keys=['annualizedBasisRate', 'basis', 'basisRate', 'contractType', 'futuresPrice', 'indexPrice', 'pair', 'timestamp']
+--- aggTrades 72 h back
+    GET /fapi/v1/aggTrades?symbol=BTCUSDT&startTime=1791805837788&endTime=1791805897788&limit=5
+    status=400 used-weight-1m=29
+    body: {"code":-4166,"msg":"Search window is restricted to recent 2 days only."}
+--- earliest BTCUSD_PERP 1d (dapi)
+    GET /dapi/v1/klines?symbol=BTCUSD_PERP&interval=1d&startTime=0&limit=2
+    status=200 used-weight-1m=30
+    n=2 first=2020-08-11 00:00 last=2020-08-12 00:00 low=11122.6 high=11785.0 worst open-to-low=-0.056
+--- earliest XAUUSDT 1d
+    GET /fapi/v1/klines?symbol=XAUUSDT&interval=1d&startTime=0&limit=2
+    status=200 used-weight-1m=31
+    n=2 first=2025-12-11 00:00 last=2025-12-12 00:00 low=4100.0 high=4410.0 worst open-to-low=-0.028
+200 [('2019-09-10 08:00', '0.00010000'), ('2019-09-10 16:00', '0.00010000'), ('2019-09-11 00:00', '0.00010000')]
+BTCUSDT weight 1
+   2020-03-11 low/prevclose-1=-0.039 high/prevclose-1=0.011 close/prevclose-1=0.005
+   2020-03-12 low/prevclose-1=-0.452 high/prevclose-1=0.004 close/prevclose-1=-0.400
+   2020-03-13 low/prevclose-1=-0.240 high/prevclose-1=0.253 close/prevclose-1=0.169
+   2020-03-14 low/prevclose-1=-0.095 high/prevclose-1=0.012 close/prevclose-1=-0.072
+   2020-03-15 low/prevclose-1=-0.015 high/prevclose-1=0.152 close/prevclose-1=0.037
+ETHUSDT weight 2
+   2020-03-11 low/prevclose-1=-0.095 high/prevclose-1=0.011 close/prevclose-1=-0.031
+   2020-03-12 low/prevclose-1=-0.512 high/prevclose-1=0.005 close/prevclose-1=-0.452
+   2020-03-13 low/prevclose-1=-0.211 high/prevclose-1=2.027 close/prevclose-1=0.257
+   2020-03-14 low/prevclose-1=-0.097 high/prevclose-1=0.004 close/prevclose-1=-0.086
+   2020-03-15 low/prevclose-1=-0.018 high/prevclose-1=0.092 close/prevclose-1=0.011
+BTCUSDT weight 3
+   2021-05-18 low/prevclose-1=-0.030 high/prevclose-1=0.052 close/prevclose-1=-0.016
+   2021-05-19 low/prevclose-1=-0.331 high/prevclose-1=0.017 close/prevclose-1=-0.144
+   2021-05-20 low/prevclose-1=-0.049 high/prevclose-1=0.157 close/prevclose-1=0.104
+   2021-05-21 low/prevclose-1=-0.175 high/prevclose-1=0.044 close/prevclose-1=-0.081
+ETHUSDT weight 4
+   2021-05-18 low/prevclose-1=-0.013 high/prevclose-1=0.087 close/prevclose-1=0.028
+   2021-05-19 low/prevclose-1=-0.585 high/prevclose-1=0.021 close/prevclose-1=-0.276
+   2021-05-20 low/prevclose-1=-0.120 high/prevclose-1=0.224 close/prevclose-1=0.133
+   2021-05-21 low/prevclose-1=-0.242 high/prevclose-1=0.062 close/prevclose-1=-0.122
+loss prob 0.45 n=5 k=3:0.19 n=10 k=3:0.41 n=20 k=3:0.68 n=100 k=3:1.00
+loss prob 0.5 n=5 k=3:0.25 n=10 k=3:0.51 n=20 k=3:0.79 n=100 k=3:1.00
+loss prob 0.55 n=5 k=3:0.32 n=10 k=3:0.61 n=20 k=3:0.87 n=100 k=3:1.00

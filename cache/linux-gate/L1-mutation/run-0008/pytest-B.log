@@ -1,0 +1,27 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+....F................................................................... [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+________ test_a_held_resolution_that_moves_a_version_stops_the_re_lock _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7eac7e451e10>
+tmp_path = PosixPath('/scratch/basetemp/test_a_held_resolution_that_mo0')
+
+    def test_a_held_resolution_that_moves_a_version_stops_the_re_lock(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        layout = _held_layout(tmp_path)
+        _fake_linux(monkeypatch, "2.1")
+>       with pytest.raises(LockError, match="STOP"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE LockError
+
+tests/unit/scaffold/test_lock.py:924: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_lock.py::test_a_held_resolution_that_moves_a_version_stops_the_re_lock
+1 failed, 236 passed in 1.11s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:07:29.999578+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67576, "steps": {"snapshot": {"exit": 0, "seconds": 4.2, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 236}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_lock.py::test_a_held_resolution_that_moves_a_version_stops_the_re_lock", "kind": "failed"}], "skips": {}}}}}

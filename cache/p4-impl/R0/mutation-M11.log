@@ -1,0 +1,85 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_risk_static.py
+........................................................................ [ 31%]
+........................................................................ [ 63%]
+........................................................................ [ 95%]
+........FFF                                                              [100%]
+=================================== FAILURES ===================================
+________ test_the_rules_cover_the_risk_package_and_the_l0_risk_modules _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_the_rules_cover_the_risk_0')
+
+    def test_the_rules_cover_the_risk_package_and_the_l0_risk_modules(tmp_path: Path) -> None:
+        for relative in (
+            "src/trader/risk/__init__.py",
+            "src/trader/risk/book/state.py",
+            "src/trader/risk/__pycache__/stale.py",
+            "src/trader_domain/risk_limits.py",
+            "src/trader_domain/clock.py",
+            "src/trader_domain/market/risk_view.py",
+            "src/trader/marketdata/hub.py",
+        ):
+            path = tmp_path / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('"""Fixture."""\n', encoding="utf-8")
+>       assert [label_of(path, tmp_path) for path in risk_files(tmp_path)] == [
+            "src/trader/risk/__init__.py",
+            "src/trader/risk/book/state.py",
+            "src/trader_domain/risk_limits.py",
+        ]
+E       AssertionError: assert ['src/trader/risk/__init__.py', 'src/trader/risk/book/state.py', 'src/trader_domain/clock.py', 'src/trader_domain/risk_limits.py'] == ['src/trader/risk/__init__.py', 'src/trader/risk/book/state.py', 'src/trader_domain/risk_limits.py']
+E         
+E         At index 2 diff: 'src/trader_domain/clock.py' != 'src/trader_domain/risk_limits.py'
+E         Left contains one more item: 'src/trader_domain/risk_limits.py'
+E         
+E         Full diff:
+E           [
+E               'src/trader/risk/__init__.py',
+E               'src/trader/risk/book/state.py',
+E         +     'src/trader_domain/clock.py',
+E               'src/trader_domain/risk_limits.py',
+E           ]
+
+tests/architecture/test_risk_static.py:489: AssertionError
+_________________ test_the_rules_look_at_the_real_risk_package _________________
+
+    def test_the_rules_look_at_the_real_risk_package() -> None:
+        files = risk_files()
+        assert PROJECT_ROOT / RISK_PACKAGE_ROOT / "__init__.py" in files
+        prefixes = (f"{RISK_PACKAGE_ROOT}/", f"{DOMAIN_ROOT}/risk_")
+>       assert all(label_of(path).startswith(prefixes) for path in files)
+E       assert False
+E        +  where False = all(<generator object test_the_rules_look_at_the_real_risk_package.<locals>.<genexpr> at 0x7e52318609e0>)
+
+tests/architecture/test_risk_static.py:503: AssertionError
+___ test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark ____
+
+    def test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark() -> None:
+        findings = scan_files(scan_risk_static, risk_files())
+>       assert [finding.render() for finding in findings] == []
+E       AssertionError: assert ['src/trader_domain/clock.py:81 [RSK-4] uses time.time_ns', 'src/trader_domain/clock.py:89 [RSK-4] uses time.monotonic_ns', 'src/trader_domain/market_quality.py:1173 [RSK-3] uses math.exp'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader_domain/clock.py:81 [RSK-4] uses time.time_ns'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/clock.py:81 [RSK-4] uses time.time_ns',
+E         +     'src/trader_domain/clock.py:89 [RSK-4] uses time.monotonic_ns',
+E         +     'src/trader_domain/market_quality.py:1173 [RSK-3] uses math.exp',
+E         + ]
+
+tests/architecture/test_risk_static.py:508: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_risk_static.py::test_the_rules_cover_the_risk_package_and_the_l0_risk_modules
+FAILED tests/architecture/test_risk_static.py::test_the_rules_look_at_the_real_risk_package
+FAILED tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark
+3 failed, 224 passed in 0.76s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:02:18.247317+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 65488, "steps": {"snapshot": {"exit": 0, "seconds": 7.0, "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}", "files": 658, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 224}, "deselected": 0, "failures": [{"id": "tests/architecture/test_risk_static.py::test_the_rules_cover_the_risk_package_and_the_l0_risk_modules", "kind": "failed", "fingerprint": "c1ed4ed60cb4dc846d4c76f5c6268314fa3efa3f88379ccf6bebe35575e40b17", "lines": ["E       AssertionError: assert ['src/trader/risk/__init__.py', 'src/trader/risk/book/state.py', 'src/trader_domain/clock.py', 'src/trader_domain/risk_limits.py'] == ['src/trader/risk/__init__.py', 'src/trader/risk/book/state.py', 'src/trader_domain/risk_limits.py']", "E", "E         At index 2 diff: 'src/trader_domain/clock.py' != 'src/trader_domain/risk_limits.py'", "E         Left contains one more item: 'src/trader_domain/risk_limits.py'", "E", "E         Full diff:", "E           [", "E               'src/trader/risk/__init__.py',", "E               'src/trader/risk/book/state.py',", "E         +     'src/trader_domain/clock.py',", "E               'src/trader_domain/risk_limits.py',", "E           ]"]}, {"id": "tests/architecture/test_risk_static.py::test_the_rules_look_at_the_real_risk_package", "kind": "failed", "fingerprint": "b712b4ae3b7c03b9bf8a0bb4b08f6590d38dc29734f89427663b53cb6fdc276d", "lines": ["E       assert False", "E        +  where False = all(<generator object test_the_rules_look_at_the_real_risk_package.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark", "kind": "failed", "fingerprint": "158aaae2c943b8aaa5ea64465b1796efb88c21f06cd4a9fb587f131fb97069c4", "lines": ["E       AssertionError: assert ['src/trader_domain/clock.py:N [RSK-4] uses time.time_ns', 'src/trader_domain/clock.py:N [RSK-4] uses time.monotonic_ns', 'src/trader_domain/market_quality.py:N [RSK-3] uses math.exp'] == []", "E", "E         Left contains 3 more items, first extra item: 'src/trader_domain/clock.py:N [RSK-4] uses time.time_ns'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_domain/clock.py:N [RSK-4] uses time.time_ns',", "E         +     'src/trader_domain/clock.py:N [RSK-4] uses time.monotonic_ns',", "E         +     'src/trader_domain/market_quality.py:N [RSK-3] uses math.exp',", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_risk_static.py::test_the_rules_cover_the_risk_package_and_the_l0_risk_modules
+  - failed: tests/architecture/test_risk_static.py::test_the_rules_look_at_the_real_risk_package
+  - failed: tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark
+RED P4-R0-mutation: pytest-B: 4 finding(s)

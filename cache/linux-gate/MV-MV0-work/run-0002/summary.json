@@ -1,0 +1,132 @@
+{
+ "label": "MV-MV0-work",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "collect: tests/unit/ctl/test_entry.py",
+  "collect: tests/unit/ctl/test_key_model_wiring.py",
+  "collect: tests/unit/ctl/test_market_entry.py",
+  "failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+  "failed: tests/unit/venues/test_non_ascii_symbols.py::test_the_active_set_key_refuses_both_names_with_a_named_reason[\\u5e01\\u5b89\\u4eba\\u751fUSDT]",
+  "failed: tests/unit/venues/test_non_ascii_symbols.py::test_the_active_set_key_refuses_both_names_with_a_named_reason[\\u54c8\\u57fa\\u7c73USDT]"
+ ],
+ "started_utc": "2026-10-16T01:16:20.109889+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 467052,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.9,
+   "tail": "{\"files\": 702, \"directories\": 94, \"skipped\": 0}",
+   "files": 702,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 373.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 3,
+     "failed": 3,
+     "passed": 10436,
+     "skipped": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_entry.py",
+      "kind": "collect",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+      "lines": [
+       "E   ModuleNotFoundError: No module named 'pywintypes'"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_key_model_wiring.py",
+      "kind": "collect",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+      "lines": [
+       "E   ModuleNotFoundError: No module named 'pywintypes'"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_market_entry.py",
+      "kind": "collect",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+      "lines": [
+       "E   ModuleNotFoundError: No module named 'pywintypes'"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed",
+      "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+       "E",
+       "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+       "E         +     'distribution provides it',",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+       "E         +     'distribution provides it',",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+       "E         +     'distribution provides it',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/venues/test_non_ascii_symbols.py::test_the_active_set_key_refuses_both_names_with_a_named_reason[\\u5e01\\u5b89\\u4eba\\u751fUSDT]",
+      "kind": "failed",
+      "fingerprint": "4a72227136724f239dc96ed3c10539f694d862179b6cefd174836edcae6f5ef3",
+      "lines": [
+       "E       AssertionError: assert {'universe.active_set', 'universe.active_set.0'} == {'universe.active_set'}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'universe.active_set.0'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'universe.active_set',",
+       "E         +     'universe.active_set.0',",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/venues/test_non_ascii_symbols.py::test_the_active_set_key_refuses_both_names_with_a_named_reason[\\u54c8\\u57fa\\u7c73USDT]",
+      "kind": "failed",
+      "fingerprint": "4a72227136724f239dc96ed3c10539f694d862179b6cefd174836edcae6f5ef3",
+      "lines": [
+       "E       AssertionError: assert {'universe.active_set', 'universe.active_set.0'} == {'universe.active_set'}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'universe.active_set.0'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'universe.active_set',",
+       "E         +     'universe.active_set.0',",
+       "E           }"
+      ]
+     }
+    ],
+    "skips": {
+     "needs the Windows APIs": 1
+    }
+   }
+  }
+ }
+}

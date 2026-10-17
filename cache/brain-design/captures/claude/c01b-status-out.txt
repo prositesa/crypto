@@ -1,0 +1,30 @@
+# claude capture, case c01b-status-out
+# captured_utc: 2026-10-15T18:59:11Z
+# host: trader-vps container (aarch64), user trader, cwd ~/ai-probe/empty
+# binary: ~/.local/share/claude/versions/2.1.292
+# env (env -i, allow-list): PATH=~/.local/bin:/usr/bin:/bin HOME=~ LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC TERM=dumb NO_COLOR=1 TMPDIR=<run>/tmp CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 DISABLE_AUTOUPDATER=1 ENABLE_CLAUDEAI_MCP_SERVERS=false CLAUDE_CODE_MAX_RETRIES=2 API_TIMEOUT_MS=20000 CLAUDE_CONFIG_DIR=<run>/emptycfg 
+# outer: timeout -k 5 30
+# argv: claude auth status
+# stdin: ''
+# system.txt: You\ are\ a\ test\ fixture.\ Answer\ only\ through\ the\ required\ JSON\ schema.\ Do\ not\ use\ any\ tool.
+# exit_code: 1
+# wall_ms: 562
+# peak_rss_kb (/usr/bin/time -v, max RSS): UNMEASURED
+# peak_rss_kb (VmHWM sampling every 0.2 s, max single process): 148180
+# group_rss_kb (VmRSS sum sampling, max): 148180; max processes seen: 1
+# rss_source_primary: UNMEASURED
+# empty_dir_after: empty
+# stdout_bytes: 231  stderr_bytes: 0
+## ---- stdout (redacted) ----
+{
+  "loggedIn": false,
+  "authMethod": "none",
+  "apiProvider": "firstParty",
+  "analyticsDisabled": true,
+  "projectsDirectory": "/tmp/claude-cap.<rand>/emptycfg/projects",
+  "configDirectory": "/tmp/claude-cap.<rand>/emptycfg"
+}
+
+## ---- stderr (redacted) ----
+
+## ---- end ----

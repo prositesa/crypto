@@ -1,0 +1,1043 @@
+{
+ "note": "Real public payloads captured 2026-10-10 08:02-08:14 UTC from dapi.binance.com / dstream.binance.com (trimmed). Scratch only.",
+ "rest": {
+  "GET /dapi/v1/time": {
+   "serverTime": 1791619348938
+  },
+  "GET /dapi/v1/exchangeInfo (rateLimits, 1 perpetual symbol, 1 delivery symbol)": {
+   "rateLimits": [
+    {
+     "rateLimitType": "REQUEST_WEIGHT",
+     "interval": "MINUTE",
+     "intervalNum": 1,
+     "limit": 2400
+    },
+    {
+     "rateLimitType": "ORDERS",
+     "interval": "MINUTE",
+     "intervalNum": 1,
+     "limit": 1200
+    }
+   ],
+   "exchangeFilters": [],
+   "timezone": "UTC",
+   "serverTime_FROZEN": 1791530164015,
+   "BTCUSD_PERP": {
+    "symbol": "BTCUSD_PERP",
+    "pair": "BTCUSD",
+    "contractType": "PERPETUAL",
+    "deliveryDate": 4133404800000,
+    "onboardDate": 1597042800000,
+    "contractStatus": "TRADING",
+    "maintMarginPercent": "2.5000",
+    "requiredMarginPercent": "5.0000",
+    "baseAsset": "BTC",
+    "quoteAsset": "USD",
+    "marginAsset": "BTC",
+    "pricePrecision": 1,
+    "quantityPrecision": 0,
+    "baseAssetPrecision": 8,
+    "quotePrecision": 8,
+    "underlyingType": "COIN",
+    "underlyingSubType": [
+     "PoW"
+    ],
+    "triggerProtect": "0.0500",
+    "liquidationFee": "0.015000",
+    "marketTakeBound": "0.05",
+    "maxMoveOrderLimit": 10000,
+    "contractSize": 100,
+    "equalQtyPrecision": 4,
+    "filters": [
+     {
+      "minPrice": "1000",
+      "tickSize": "0.1",
+      "filterType": "PRICE_FILTER",
+      "maxPrice": "4520958"
+     },
+     {
+      "stepSize": "1",
+      "filterType": "LOT_SIZE",
+      "minQty": "1",
+      "maxQty": "1000000"
+     },
+     {
+      "filterType": "MARKET_LOT_SIZE",
+      "maxQty": "60000",
+      "minQty": "1",
+      "stepSize": "1"
+     },
+     {
+      "limit": 200,
+      "filterType": "MAX_NUM_ORDERS"
+     },
+     {
+      "filterType": "MAX_NUM_ALGO_ORDERS",
+      "limit": 20
+     },
+     {
+      "filterType": "PERCENT_PRICE",
+      "multiplierUp": "1.0500",
+      "multiplierDown": "0.9500",
+      "multiplierDecimal": "4"
+     }
+    ],
+    "orderTypes": [
+     "LIMIT",
+     "MARKET",
+     "STOP",
+     "STOP_MARKET",
+     "TAKE_PROFIT",
+     "TAKE_PROFIT_MARKET",
+     "TRAILING_STOP_MARKET"
+    ],
+    "timeInForce": [
+     "GTC",
+     "IOC",
+     "FOK",
+     "GTX"
+    ],
+    "permissionSets": [
+     "GRID"
+    ]
+   },
+   "BTCUSD_261225": {
+    "symbol": "BTCUSD_261225",
+    "pair": "BTCUSD",
+    "contractType": "CURRENT_QUARTER",
+    "deliveryDate": 1798185600000,
+    "onboardDate": 1782460800000,
+    "contractStatus": "TRADING",
+    "maintMarginPercent": "2.5000",
+    "requiredMarginPercent": "5.0000",
+    "baseAsset": "BTC",
+    "quoteAsset": "USD",
+    "marginAsset": "BTC",
+    "pricePrecision": 1,
+    "quantityPrecision": 0,
+    "baseAssetPrecision": 8,
+    "quotePrecision": 8,
+    "underlyingType": "COIN",
+    "underlyingSubType": [
+     "PoW"
+    ],
+    "triggerProtect": "0.0500",
+    "liquidationFee": "0.010000",
+    "marketTakeBound": "0.05",
+    "maxMoveOrderLimit": 10000,
+    "contractSize": 100,
+    "equalQtyPrecision": 4,
+    "filters": [
+     {
+      "filterType": "PRICE_FILTER",
+      "minPrice": "1000",
+      "maxPrice": "4671848",
+      "tickSize": "0.1"
+     },
+     {
+      "maxQty": "1000000",
+      "minQty": "1",
+      "filterType": "LOT_SIZE",
+      "stepSize": "1"
+     },
+     {
+      "maxQty": "1000",
+      "filterType": "MARKET_LOT_SIZE",
+      "minQty": "1",
+      "stepSize": "1"
+     },
+     {
+      "filterType": "MAX_NUM_ORDERS",
+      "limit": 200
+     },
+     {
+      "limit": 20,
+      "filterType": "MAX_NUM_ALGO_ORDERS"
+     },
+     {
+      "multiplierDecimal": "4",
+      "filterType": "PERCENT_PRICE",
+      "multiplierUp": "1.0500",
+      "multiplierDown": "0.9500"
+     }
+    ],
+    "orderTypes": [
+     "LIMIT",
+     "MARKET",
+     "STOP",
+     "STOP_MARKET",
+     "TAKE_PROFIT",
+     "TAKE_PROFIT_MARKET",
+     "TRAILING_STOP_MARKET"
+    ],
+    "timeInForce": [
+     "GTC",
+     "IOC",
+     "FOK",
+     "GTX"
+    ],
+    "permissionSets": [
+     "GRID"
+    ]
+   }
+  },
+  "GET /dapi/v1/depth?symbol=BTCUSD_PERP&limit=5": {
+   "symbol": "BTCUSD_PERP",
+   "pair": "BTCUSD",
+   "lastUpdateId": 11781057609109,
+   "E": 1791619395791,
+   "T": 1791619395782,
+   "bids": [
+    [
+     "82714.3",
+     "3263"
+    ],
+    [
+     "82714.2",
+     "363"
+    ],
+    [
+     "82713.8",
+     "158"
+    ],
+    [
+     "82713.3",
+     "4"
+    ],
+    [
+     "82713.2",
+     "244"
+    ]
+   ],
+   "asks": [
+    [
+     "82714.4",
+     "1106"
+    ],
+    [
+     "82716.5",
+     "1"
+    ],
+    [
+     "82716.7",
+     "1"
+    ],
+    [
+     "82717.0",
+     "4"
+    ],
+    [
+     "82717.1",
+     "1"
+    ]
+   ]
+  },
+  "GET /dapi/v1/depth?symbol=BTCUSD_260925 (EXPIRED, HTTP 200, empty book)": {
+   "symbol": "BTCUSD_260925",
+   "pair": "BTCUSD",
+   "lastUpdateId": 11653973705078,
+   "E": 1790323574218,
+   "T": 1790323574215,
+   "bids": [],
+   "asks": []
+  },
+  "GET /dapi/v1/ticker/bookTicker?symbol=BTCUSD_PERP": [
+   {
+    "symbol": "BTCUSD_PERP",
+    "pair": "BTCUSD",
+    "bidPrice": "82714.3",
+    "bidQty": "619",
+    "askPrice": "82714.4",
+    "askQty": "3065",
+    "time": 1791619396252,
+    "lastUpdateId": 11781057739743
+   }
+  ],
+  "GET /dapi/v1/ticker/bookTicker?pair=BTCUSD (includes expired BTCUSD_260925)": [
+   {
+    "symbol": "BTCUSD_270326",
+    "pair": "BTCUSD",
+    "bidPrice": "84687.8",
+    "bidQty": "14",
+    "askPrice": "84687.9",
+    "askQty": "1",
+    "time": 1791619464317,
+    "lastUpdateId": 11781062856222
+   },
+   {
+    "symbol": "BTCUSD_261225",
+    "pair": "BTCUSD",
+    "bidPrice": "83567.7",
+    "bidQty": "244",
+    "askPrice": "83567.8",
+    "askQty": "38",
+    "time": 1791619465819,
+    "lastUpdateId": 11781062959975
+   },
+   {
+    "symbol": "BTCUSD_PERP",
+    "pair": "BTCUSD",
+    "bidPrice": "82714.3",
+    "bidQty": "827",
+    "askPrice": "82714.4",
+    "askQty": "2492",
+    "time": 1791619463835,
+    "lastUpdateId": 11781062825735
+   },
+   {
+    "symbol": "BTCUSD_260925",
+    "pair": "BTCUSD",
+    "bidPrice": "0.0",
+    "bidQty": "0",
+    "askPrice": "0.0",
+    "askQty": "0",
+    "time": 1790323574215,
+    "lastUpdateId": 11653973705078
+   }
+  ],
+  "GET /dapi/v1/ticker/price?symbol=BTCUSD_PERP": [
+   {
+    "price": "82714.4",
+    "ps": "BTCUSD",
+    "symbol": "BTCUSD_PERP",
+    "time": 1791619393612
+   }
+  ],
+  "GET /dapi/v1/premiumIndex?symbol=BTCUSD_PERP": [
+   {
+    "symbol": "BTCUSD_PERP",
+    "pair": "BTCUSD",
+    "markPrice": "82714.78413651",
+    "indexPrice": "82748.82535138",
+    "estimatedSettlePrice": "82697.92910425",
+    "lastFundingRate": "0.00008101",
+    "interestRate": "0.00010000",
+    "nextFundingTime": 1791648000000,
+    "time": 1791619465006
+   }
+  ],
+  "GET /dapi/v1/premiumIndex (first 3 of 30: perpetual and delivery rows)": [
+   {
+    "symbol": "BTCUSD_PERP",
+    "pair": "BTCUSD",
+    "markPrice": "82714.40000000",
+    "indexPrice": "82750.37599125",
+    "estimatedSettlePrice": "82691.53654619",
+    "lastFundingRate": "0.00008117",
+    "interestRate": "0.00010000",
+    "nextFundingTime": 1791648000000,
+    "time": 1791619399000
+   },
+   {
+    "symbol": "BTCUSD_261225",
+    "pair": "BTCUSD",
+    "markPrice": "83573.16249708",
+    "indexPrice": "82750.37599125",
+    "estimatedSettlePrice": "82691.53654619",
+    "lastFundingRate": "0.00000000",
+    "interestRate": "0.00000000",
+    "nextFundingTime": 0,
+    "time": 1791619399000
+   },
+   {
+    "symbol": "BTCUSD_270326",
+    "pair": "BTCUSD",
+    "markPrice": "84698.16249708",
+    "indexPrice": "82750.37599125",
+    "estimatedSettlePrice": "82691.53654619",
+    "lastFundingRate": "0.00000000",
+    "interestRate": "0.00000000",
+    "nextFundingTime": 0,
+    "time": 1791619399000
+   }
+  ],
+  "GET /dapi/v1/klines?symbol=BTCUSD_PERP&interval=1m&limit=3": [
+   [
+    1791619260000,
+    "82689.2",
+    "82694.4",
+    "82689.1",
+    "82694.4",
+    "1675",
+    1791619319999,
+    "2.02562247",
+    27,
+    "1674",
+    "2.02441312",
+    "0"
+   ],
+   [
+    1791619320000,
+    "82694.4",
+    "82714.4",
+    "82694.4",
+    "82714.4",
+    "1661",
+    1791619379999,
+    "2.00851514",
+    55,
+    "1660",
+    "2.00730597",
+    "0"
+   ],
+   [
+    1791619380000,
+    "82714.3",
+    "82714.4",
+    "82714.3",
+    "82714.4",
+    "130",
+    1791619439999,
+    "0.15716732",
+    7,
+    "123",
+    "0.14870446",
+    "0"
+   ]
+  ],
+  "GET /dapi/v1/trades?symbol=BTCUSD_PERP&limit=3": [
+   {
+    "id": 1158188413,
+    "price": "82714.4",
+    "qty": "257",
+    "baseQty": "0.31070768",
+    "time": 1791619451198,
+    "isBuyerMaker": false
+   },
+   {
+    "id": 1158188414,
+    "price": "82714.3",
+    "qty": "4",
+    "baseQty": "0.00483592",
+    "time": 1791619456330,
+    "isBuyerMaker": true
+   },
+   {
+    "id": 1158188415,
+    "price": "82714.3",
+    "qty": "1",
+    "baseQty": "0.00120898",
+    "time": 1791619456330,
+    "isBuyerMaker": true
+   }
+  ],
+  "GET /dapi/v1/aggTrades?symbol=BTCUSD_PERP&limit=3": [
+   {
+    "a": 499757375,
+    "p": "82714.4",
+    "q": "564",
+    "f": 1158188408,
+    "l": 1158188411,
+    "T": 1791619442274,
+    "m": false
+   },
+   {
+    "a": 499757376,
+    "p": "82714.4",
+    "q": "383",
+    "f": 1158188412,
+    "l": 1158188413,
+    "T": 1791619451198,
+    "m": false
+   },
+   {
+    "a": 499757377,
+    "p": "82714.3",
+    "q": "5",
+    "f": 1158188414,
+    "l": 1158188415,
+    "T": 1791619456330,
+    "m": true
+   }
+  ],
+  "GET /dapi/v1/fundingRate?symbol=BTCUSD_PERP&limit=3": [
+   {
+    "symbol": "BTCUSD_PERP",
+    "fundingTime": 1791561600000,
+    "fundingRate": "0.00005887",
+    "markPrice": "82775.80494847",
+    "rateType": "Regular"
+   },
+   {
+    "symbol": "BTCUSD_PERP",
+    "fundingTime": 1791590400002,
+    "fundingRate": "0.00001003",
+    "markPrice": "82521.60000000",
+    "rateType": "Regular"
+   },
+   {
+    "symbol": "BTCUSD_PERP",
+    "fundingTime": 1791619200001,
+    "fundingRate": "0.00008187",
+    "markPrice": "82689.15028817",
+    "rateType": "Regular"
+   }
+  ],
+  "GET /dapi/v1/fundingRate?symbol=BTCUSD_261225 (delivery)": [],
+  "GET /dapi/v1/openInterest?symbol=BTCUSD_PERP": {
+   "symbol": "BTCUSD_PERP",
+   "pair": "BTCUSD",
+   "openInterest": "12947023",
+   "contractType": "PERPETUAL",
+   "time": 1791619439502
+  },
+  "GET /dapi/v1/ticker/24hr?symbol=BTCUSD_PERP": [
+   {
+    "baseVolume": "6388.9",
+    "closeTime": 1791619456330,
+    "count": 120672,
+    "firstId": 1158067744,
+    "highPrice": "83436.9",
+    "lastId": 1158188415,
+    "lastPrice": "82714.3",
+    "lastQty": "1",
+    "lowPrice": "82166.0",
+    "openPrice": "82502.6",
+    "openTime": 1791533040000,
+    "pair": "BTCUSD",
+    "priceChange": "211.7",
+    "priceChangePercent": "0.257",
+    "symbol": "BTCUSD_PERP",
+    "volume": "5286014",
+    "weightedAvgPrice": "82737.61987186"
+   }
+  ],
+  "GET /dapi/v1/constituents?symbol=BTCUSD (the PAIR; a contract symbol gives -1121)": {
+   "symbol": "BTCUSD",
+   "time": 1791619451172,
+   "constituents": [
+    {
+     "exchange": "binance_cross",
+     "symbol": "BTCUSDT*uindex(USDTUSD)",
+     "price": "82754.53433418",
+     "weight": "0.33333333"
+    },
+    {
+     "exchange": "okex",
+     "symbol": "BTC-USDT*uindex(USDTUSD)",
+     "price": "82752.40630127",
+     "weight": "0.16666667"
+    },
+    {
+     "exchange": "coinbase",
+     "symbol": "BTC-USD",
+     "price": "82741.61000000",
+     "weight": "0.33333333"
+    },
+    {
+     "exchange": "bitstamp",
+     "symbol": "btcusd",
+     "price": "82743.87000000",
+     "weight": "0.16666667"
+    }
+   ]
+  },
+  "GET /futures/data/openInterestHist?pair=BTCUSD&contractType=PERPETUAL&period=5m&limit=2": [
+   {
+    "contractType": "PERPETUAL",
+    "sumOpenInterest": "2594973.00000000",
+    "sumOpenInterestValue": "3136.98048887",
+    "pair": "BTCUSD",
+    "timestamp": 1791619500000
+   },
+   {
+    "contractType": "PERPETUAL",
+    "sumOpenInterest": "2596567.00000000",
+    "sumOpenInterestValue": "3139.06681990",
+    "pair": "BTCUSD",
+    "timestamp": 1791619800000
+   }
+  ],
+  "GET /dapi/v1/klines?symbol=BTCUSD (pair name) -> HTTP 400": {
+   "code": -1121,
+   "msg": "Invalid symbol."
+  }
+ },
+ "ws_dstream_first_payloads": {
+  "btcusdt@bookTicker": {
+   "stream": "btcusdt@bookTicker",
+   "data": {
+    "e": "bookTicker",
+    "u": 11781072639745,
+    "s": "BTCUSDT",
+    "ps": "BTCUSDT",
+    "b": "82784.20",
+    "B": "4.758",
+    "a": "82784.30",
+    "A": "4.715",
+    "T": 1791619598249,
+    "E": 1791619598249,
+    "st": 1
+   }
+  },
+  "btcusd_perp@depth5@100ms": {
+   "stream": "btcusd_perp@depth5@100ms",
+   "data": {
+    "e": "depthUpdate",
+    "E": 1791619598287,
+    "T": 1791619598271,
+    "s": "BTCUSD_PERP",
+    "ps": "BTCUSD",
+    "U": 11781072634850,
+    "u": 11781072642011,
+    "pu": 11781072634117,
+    "b": [
+     [
+      "82724.1",
+      "1725"
+     ],
+     [
+      "82724.0",
+      "119"
+     ],
+     [
+      "82722.2",
+      "501"
+     ],
+     [
+      "82722.0",
+      "136"
+     ],
+     [
+      "82720.8",
+      "1"
+     ]
+    ],
+    "a": [
+     [
+      "82724.2",
+      "3406"
+     ],
+     [
+      "82724.9",
+      "1"
+     ],
+     [
+      "82725.4",
+      "1"
+     ],
+     [
+      "82725.5",
+      "1"
+     ],
+     [
+      "82725.7",
+      "1"
+     ]
+    ],
+    "st": 2
+   }
+  },
+  "btcusd_perp@depth@100ms": {
+   "stream": "btcusd_perp@depth@100ms",
+   "data": {
+    "e": "depthUpdate",
+    "E": 1791619598310,
+    "T": 1791619598301,
+    "s": "BTCUSD_PERP",
+    "ps": "BTCUSD",
+    "U": 11781072637040,
+    "u": 11781072644658,
+    "pu": 11781072634865,
+    "b": [
+     [
+      "74451.6",
+      "1"
+     ],
+     [
+      "82310.5",
+      "3699"
+     ],
+     [
+      "82669.0",
+      "10"
+     ],
+     [
+      "82669.1",
+      "0"
+     ],
+     [
+      "82721.9",
+      "0"
+     ],
+     [
+      "82722.0",
+      "136"
+     ]
+    ],
+    "a": [],
+    "st": 2
+   }
+  },
+  "btcusd_261225@depth@100ms": {
+   "stream": "btcusd_261225@depth@100ms",
+   "data": {
+    "e": "depthUpdate",
+    "E": 1791619598384,
+    "T": 1791619598312,
+    "s": "BTCUSD_261225",
+    "ps": "BTCUSD",
+    "U": 11781072643099,
+    "u": 11781072645592,
+    "pu": 11781072621179,
+    "b": [
+     [
+      "83064.9",
+      "165"
+     ]
+    ],
+    "a": [
+     [
+      "84072.0",
+      "334"
+     ]
+    ],
+    "st": 2
+   }
+  },
+  "btcusd@indexPrice": {
+   "stream": "btcusd@indexPrice",
+   "data": {
+    "E": 1791619599000,
+    "s": "BTCUSD",
+    "p": "82755.06450581",
+    "e": "IndexUpdate"
+   }
+  },
+  "btcusdt@markPrice@1s": {
+   "stream": "btcusdt@markPrice@1s",
+   "data": {
+    "e": "markPriceUpdate",
+    "E": 1791619599001,
+    "s": "BTCUSDT",
+    "p": "82784.20000000",
+    "ap": "82784.20000000",
+    "P": "82782.16340278",
+    "i": "82830.17260870",
+    "r": "-0.00000500",
+    "T": 1791648000000,
+    "st": 1
+   }
+  },
+  "btcusdt@kline_1m": {
+   "stream": "btcusdt@kline_1m",
+   "data": {
+    "e": "kline",
+    "E": 1791619599054,
+    "s": "BTCUSDT",
+    "k": {
+     "t": 1791619560000,
+     "T": 1791619619999,
+     "s": "BTCUSDT",
+     "i": "1m",
+     "f": 8161757044,
+     "L": 8161757189,
+     "o": "82784.30",
+     "c": "82784.30",
+     "h": "82784.30",
+     "l": "82784.20",
+     "v": "7.124",
+     "n": 145,
+     "x": false,
+     "q": "589754.98870",
+     "V": "3.479",
+     "Q": "288006.57970",
+     "B": "0"
+    }
+   }
+  },
+  "btcusd_perp@markPrice@1s": {
+   "stream": "btcusd_perp@markPrice@1s",
+   "data": {
+    "e": "markPriceUpdate",
+    "E": 1791619599001,
+    "s": "BTCUSD_PERP",
+    "p": "82724.10000000",
+    "ap": "82724.10000000",
+    "P": "82707.38914575",
+    "i": "82755.05869435",
+    "r": "0.00008110",
+    "T": 1791648000000,
+    "st": 2
+   }
+  },
+  "btcusd_perp@markPrice": {
+   "stream": "btcusd_perp@markPrice",
+   "data": {
+    "e": "markPriceUpdate",
+    "E": 1791619599001,
+    "s": "BTCUSD_PERP",
+    "p": "82724.10000000",
+    "ap": "82724.10000000",
+    "P": "82707.38914575",
+    "i": "82755.05869435",
+    "r": "0.00008110",
+    "T": 1791648000000,
+    "st": 2
+   }
+  },
+  "btcusd_261225@markPrice@1s": {
+   "stream": "btcusd_261225@markPrice@1s",
+   "data": {
+    "e": "markPriceUpdate",
+    "E": 1791619599001,
+    "s": "BTCUSD_261225",
+    "p": "83569.86635764",
+    "ap": "83569.86635764",
+    "P": "82707.38914575",
+    "i": "82755.05869435",
+    "r": "0.00000000",
+    "T": 0,
+    "st": 2
+   }
+  },
+  "btcusd@indexPriceKline_1m": {
+   "stream": "btcusd@indexPriceKline_1m",
+   "data": {
+    "e": "indexPrice_kline",
+    "E": 1791619599067,
+    "ps": "BTCUSD",
+    "k": {
+     "t": 1791619560000,
+     "T": 1791619619999,
+     "s": "0",
+     "i": "1m",
+     "f": 1791619560001,
+     "L": 1791619599000,
+     "o": "82760.56791833",
+     "c": "82755.06450581",
+     "h": "82760.71238317",
+     "l": "82755.05869435",
+     "v": "0",
+     "n": 40,
+     "x": false,
+     "q": "0",
+     "V": "0",
+     "Q": "0",
+     "B": "0"
+    }
+   }
+  },
+  "btcusd_perp@markPriceKline_1m": {
+   "stream": "btcusd_perp@markPriceKline_1m",
+   "data": {
+    "e": "markPrice_kline",
+    "E": 1791619599089,
+    "ps": "BTCUSD",
+    "k": {
+     "t": 1791619560000,
+     "T": 1791619619999,
+     "s": "BTCUSD_PERP",
+     "i": "1m",
+     "f": 1791619560000,
+     "L": 1791619599001,
+     "o": "82724.99425544",
+     "c": "82724.10000000",
+     "h": "82724.99425544",
+     "l": "82722.71336632",
+     "v": "0",
+     "n": 40,
+     "x": false,
+     "q": "0",
+     "V": "0",
+     "Q": "0",
+     "B": "0"
+    }
+   }
+  },
+  "btcusdt@aggTrade": {
+   "stream": "btcusdt@aggTrade",
+   "data": {
+    "e": "aggTrade",
+    "E": 1791619599204,
+    "a": 3481017506,
+    "s": "BTCUSDT",
+    "p": "82784.30",
+    "q": "0.009",
+    "nq": "0.009",
+    "f": 8161757189,
+    "l": 8161757189,
+    "T": 1791619599054,
+    "m": false,
+    "st": 1
+   }
+  },
+  "btcusd_perp@bookTicker": {
+   "stream": "btcusd_perp@bookTicker",
+   "data": {
+    "e": "bookTicker",
+    "u": 11781072705645,
+    "s": "BTCUSD_PERP",
+    "ps": "BTCUSD",
+    "b": "82724.1",
+    "B": "1725",
+    "a": "82724.2",
+    "A": "3541",
+    "T": 1791619599400,
+    "E": 1791619599401,
+    "st": 2
+   }
+  },
+  "xrpusd_270326@depth@100ms": {
+   "stream": "xrpusd_270326@depth@100ms",
+   "data": {
+    "e": "depthUpdate",
+    "E": 1791619599976,
+    "T": 1791619599874,
+    "s": "XRPUSD_270326",
+    "ps": "XRPUSD",
+    "U": 11781072735043,
+    "u": 11781072735043,
+    "pu": 11781072534262,
+    "b": [
+     [
+      "1.4162",
+      "12001"
+     ],
+     [
+      "1.4163",
+      "56"
+     ]
+    ],
+    "a": [],
+    "st": 2
+   }
+  },
+  "btcusd_261225@bookTicker": {
+   "stream": "btcusd_261225@bookTicker",
+   "data": {
+    "e": "bookTicker",
+    "u": 11781072963027,
+    "s": "BTCUSD_261225",
+    "ps": "BTCUSD",
+    "b": "83569.6",
+    "B": "225",
+    "a": "83569.7",
+    "A": "1",
+    "T": 1791619602609,
+    "E": 1791619602609,
+    "st": 2
+   }
+  },
+  "btcusd_perpetual@continuousKline_1m": {
+   "stream": "btcusd_perpetual@continuousKline_1m",
+   "data": {
+    "e": "continuous_kline",
+    "E": 1791619620101,
+    "ps": "BTCUSD",
+    "ct": "PERPETUAL",
+    "k": {
+     "t": 1791619560000,
+     "T": 1791619619999,
+     "i": "1m",
+     "f": 11781069882970,
+     "L": 11781071820608,
+     "o": "82722.0",
+     "c": "82724.1",
+     "h": "82724.2",
+     "l": "82722.0",
+     "v": "1007",
+     "n": 21,
+     "x": true,
+     "q": "1.21731376",
+     "V": "1005",
+     "Q": "1.21489605",
+     "B": "0"
+    }
+   }
+  },
+  "btcusd_perp@kline_1m": {
+   "stream": "btcusd_perp@kline_1m",
+   "data": {
+    "e": "kline",
+    "E": 1791619623000,
+    "s": "BTCUSD_PERP",
+    "k": {
+     "t": 1791619560000,
+     "T": 1791619619999,
+     "s": "BTCUSD_PERP",
+     "i": "1m",
+     "f": 1158188448,
+     "L": 1158188468,
+     "o": "82722.0",
+     "c": "82724.1",
+     "h": "82724.2",
+     "l": "82722.0",
+     "v": "1007",
+     "n": 21,
+     "x": true,
+     "q": "1.21731376",
+     "V": "1005",
+     "Q": "1.21489605",
+     "B": "0"
+    }
+   }
+  },
+  "btcusd_perp@miniTicker": {
+   "stream": "btcusd_perp@miniTicker",
+   "data": {
+    "e": "24hrMiniTicker",
+    "E": 1791619633454,
+    "s": "BTCUSD_PERP",
+    "ps": "BTCUSD",
+    "c": "82724.2",
+    "o": "82570.0",
+    "h": "83436.9",
+    "l": "82166.0",
+    "v": "5276444",
+    "q": "6377.3",
+    "st": 2
+   }
+  },
+  "btcusd_perp@ticker": {
+   "stream": "btcusd_perp@ticker",
+   "data": {
+    "e": "24hrTicker",
+    "E": 1791619633454,
+    "s": "BTCUSD_PERP",
+    "ps": "BTCUSD",
+    "p": "154.2",
+    "P": "0.187",
+    "w": "82738.03321994",
+    "c": "82724.2",
+    "Q": "5",
+    "o": "82570.0",
+    "h": "83436.9",
+    "l": "82166.0",
+    "v": "5276444",
+    "q": "6377.3",
+    "O": 1791533220000,
+    "C": 1791619633453,
+    "F": 1158067968,
+    "L": 1158188471,
+    "n": 120504,
+    "st": 2
+   }
+  },
+  "btcusd_perp@aggTrade": {
+   "stream": "btcusd_perp@aggTrade",
+   "data": {
+    "e": "aggTrade",
+    "E": 1791619633604,
+    "a": 499757403,
+    "s": "BTCUSD_PERP",
+    "p": "82724.2",
+    "q": "42",
+    "f": 1158188469,
+    "l": 1158188471,
+    "T": 1791619633453,
+    "m": false,
+    "st": 2
+   }
+  }
+ },
+ "ws_dstream_all_market_first_payloads": {
+  "!bookTicker": "{\"stream\":\"!bookTicker\",\"data\":{\"e\":\"bookTicker\",\"u\":11781096511874,\"s\":\"MARSCOINUSDT\",\"ps\":\"MARSCOINUSDT\",\"b\":\"0.0926200\",\"B\":\"247\",\"a\":\"0.0926300\",\"A\":\"4202\",\"T\":1791619934545,\"E\":1791619934545,\"st\":1}}",
+  "!markPrice@arr@1s": "{\"stream\":\"!markPrice@arr@1s\",\"data\":[{\"e\":\"markPriceUpdate\",\"E\":1791619934639,\"s\":\"XAUUSDT\",\"p\":\"4196.07000000\",\"ap\":\"4196.07000000\",\"P\":\"4195.71348151\",\"i\":\"4195.88807650\",\"r\":\"0.00000000\",\"T\":1791633600000,\"st\":1},{\"e\":\"markPriceUpdate\",\"E\":1791619934639,\"s\":\"XAGUSDT\",\"p\":\"60.92517985\",\"ap\":\"60.92517985\",\"P\":\"60.90826715\",\"i\":\"60.91568379\",\"r\":\"0.00000000\",\"T\":1791633600000,\"st\":1},{\"e\":\"markPriceUpdate\",\"E\":1791619934639,\"s\":\"TSLAUSDT\",\"p\":\"383.12000000\",\"ap\":\"383.12000000\",\"P\":\"383.21834332\",\"i\":\"383.17250426\",\"r\":\"0.00000000\",\"T\":1791648000000,\"st\":1},{\"e\":\"markPriceUpdate\",\"E\":1791619934639,\"s\":\"XPTUSDT\",\"p\":\"1693.04490097\",\"ap\":\"1693.04490097\",\"P\":\"1693.02009518\",\"i\":\"1693.05649672\",\"r\":\"0.00000000\",\"T\":1791633600000,\"st\":1},{\"e\":\"markPriceUpdate\",\"E\":1791619934639,\"s\":\"XPDUSDT\",\"p\":\"1154.75000000\",\"ap\":\"1154.75000000\",\"P\":\"1153.95076806\",\"i\":\"1154.20480894\",\"r\":\"0.00000000\",\"T\":",
+  "!miniTicker@arr": "{\"stream\":\"!miniTicker@arr\",\"data\":[{\"e\":\"24hrMiniTicker\",\"E\":1791619934036,\"s\":\"DUSKUSDT\",\"ps\":\"DUSKUSDT\",\"c\":\"0.07963\",\"o\":\"0.07832\",\"h\":\"0.08073\",\"l\":\"0.07622\",\"v\":\"24085062\",\"q\":\"1894830.14277\",\"st\":1},{\"e\":\"24hrMiniTicker\",\"E\":1791619934663,\"s\":\"FUSDT\",\"ps\":\"FUSDT\",\"c\":\"0.0032350\",\"o\":\"0.0032050\",\"h\":\"0.0032450\",\"l\":\"0.0031370\",\"v\":\"331798652\",\"q\":\"1060756.3557880\",\"st\":1},{\"e\":\"24hrMiniTicker\",\"E\":1791619934497,\"s\":\"RAYSOLUSDT\",\"ps\":\"RAYSOLUSDT\",\"c\":\"2.3170000\",\"o\":\"2.4628000\",\"h\":\"2.4907000\",\"l\":\"2.2647000\",\"v\":\"14444483.4\",\"q\":\"34096413.1238600\",\"st\":1},{\"e\":\"24hrMiniTicker\",\"E\":1791619934498,\"s\":\"ERAUSDT\",\"ps\":\"ERAUSDT\",\"c\":\"0.0684000\",\"o\":\"0.0626400\",\"h\":\"0.0700600\",\"l\":\"0.0613400\",\"v\":\"190233040\",\"q\":\"12527876.5482100\",\"st\":1},{\"e\":\"24hrMiniTicker\",\"E\":1791619934603,\"s\":\"JCTUSDT\",\"ps\":\"JCTUSDT\",\"c\":\"0.0027560\",\"o\":\"0.0023200\",\"h\":\"0.0030000\",\"l\":\"0.0022700\",\"v\":\"39226096419\",\"",
+  "!ticker@arr": "{\"stream\":\"!ticker@arr\",\"data\":[{\"e\":\"24hrTicker\",\"E\":1791619934036,\"s\":\"DUSKUSDT\",\"ps\":\"DUSKUSDT\",\"p\":\"0.00131\",\"P\":\"1.673\",\"w\":\"0.07867\",\"c\":\"0.07963\",\"Q\":\"136\",\"o\":\"0.07832\",\"h\":\"0.08073\",\"l\":\"0.07622\",\"v\":\"24085062\",\"q\":\"1894830.14277\",\"O\":1791533520000,\"C\":1791619934035,\"F\":351700958,\"L\":351751868,\"n\":50908,\"st\":1},{\"e\":\"24hrTicker\",\"E\":1791619934663,\"s\":\"FUSDT\",\"ps\":\"FUSDT\",\"p\":\"0.0000300\",\"P\":\"0.936\",\"w\":\"0.0031970\",\"c\":\"0.0032350\",\"Q\":\"3951\",\"o\":\"0.0032050\",\"h\":\"0.0032450\",\"l\":\"0.0031370\",\"v\":\"331798652\",\"q\":\"1060756.3557880\",\"O\":1791533520000,\"C\":1791619934663,\"F\":105655331,\"L\":105686896,\"n\":31566,\"st\":1},{\"e\":\"24hrTicker\",\"E\":1791619934497,\"s\":\"RAYSOLUSDT\",\"ps\":\"RAYSOLUSDT\",\"p\":\"-0.1458000\",\"P\":\"-5.920\",\"w\":\"2.3605145\",\"c\":\"2.3170000\",\"Q\":\"14.7\",\"o\":\"2.4628000\",\"h\":\"2.4907000\",\"l\":\"2.2647000\",\"v\":\"14444483.4\",\"q\":\"34096413.1238600\",\"O\":1791533520000,\"C\":1791619934496,\"F\":129937",
+  "btcusd@indexPrice": "{\"stream\":\"btcusd@indexPrice\",\"data\":{\"E\":1791619935002,\"s\":\"BTCUSD\",\"p\":\"82755.24859837\",\"e\":\"IndexUpdate\"}}",
+  "btcusd_perp@markPrice@1s": "{\"stream\":\"btcusd_perp@markPrice@1s\",\"data\":{\"e\":\"markPriceUpdate\",\"E\":1791619935000,\"s\":\"BTCUSD_PERP\",\"p\":\"82717.58215458\",\"ap\":\"82717.58215458\",\"P\":\"82722.80823709\",\"i\":\"82755.42598624\",\"r\":\"0.00008135\",\"T\":1791648000000,\"st\":2}}",
+  "!forceOrder@arr": "{\"stream\":\"!forceOrder@arr\",\"data\":{\"e\":\"forceOrder\",\"E\":1791619937180,\"o\":{\"s\":\"OGNUSDT\",\"S\":\"SELL\",\"o\":\"LIMIT\",\"f\":\"IOC\",\"q\":\"18884\",\"p\":\"0.0427900\",\"ap\":\"0.0435698\",\"X\":\"FILLED\",\"l\":\"2402\",\"z\":\"18884\",\"T\":1791619936197,\"ps\":\"OGNUSDT\",\"st\":1}}}"
+ }
+}

@@ -1,0 +1,124 @@
+CAUGHT   ws import in hub                               marketdata   [SCOPE-NET] imports websockets
+CAUGHT   ws lazy import in hub function                 marketdata   [SCOPE-NET] imports websockets
+CAUGHT   ws import in binance                           binance      [SCOPE-NET] imports websockets
+CAUGHT   ws sync in marketcheck                         marketcheck  [SCOPE-NET] imports websockets
+CAUGHT   ws import in ctl market                        ctl          [SCOPE-NET] imports websockets
+CAUGHT   ws import in transport other file              transport    [SCOPE-NET] imports websockets
+CAUGHT   ws import in L0                                trader_domain [SCOPE-NET] imports websockets
+CAUGHT   importlib literal websockets                   marketdata   [SCOPE-NET] imports websockets
+CAUGHT   __import__ folded name                         marketdata   [SCOPE-DYNAMIC] import name is not a literal
+CAUGHT   importlib via from-import alias                marketdata   [SCOPE-NET] imports websockets
+UNCAUGHT getattr importlib                              marketdata   
+UNCAUGHT sys.modules lookup                             marketdata   
+UNCAUGHT project ws_transport import in hub             marketdata   
+UNCAUGHT project ws_transport import in marketcheck     marketcheck  
+CAUGHT   wsproto in hub                                 marketdata   [SCOPE-NET] imports wsproto
+CAUGHT   aiohttp in marketcheck                         marketcheck  [SCOPE-NET] imports aiohttp
+CAUGHT   loop.create_connection in hub                  marketdata   [SCOPE-NET] calls create_connection
+CAUGHT   asyncio.open_connection in hub                 marketdata   [SCOPE-NET] calls open_connection
+UNCAUGHT pkgutil resolve_name                           marketdata   
+UNCAUGHT importlib.util.find_spec+loader                marketdata   
+CAUGHT   listenKey literal hub                          marketdata   [SCOPE-STREAM] literal '/fapi/v1/listenKey'
+CAUGHT   listenKey literal binance                      binance      [SCOPE-STREAM] literal '/fapi/v1/listenKey'
+CAUGHT   listenKey literal ctl                          ctl          [SCOPE-STREAM] literal '/fapi/v1/listenKey'
+CAUGHT   listenKey plus chain                           marketdata   [SCOPE-STREAM] literal '/fapi/v1/listenKey'
+CAUGHT   listenKey three-piece chain                    marketdata   [SCOPE-STREAM] literal '/fapi/v1/listenKey'
+CAUGHT   listenKey f-string empty field                 marketdata   [SCOPE-STREAM] literal '/fapi/v1/listenKey'
+UNCAUGHT listenKey f-string constant field              marketdata   
+UNCAUGHT listenKey join                                 marketdata   
+UNCAUGHT listenKey percent                              marketdata   
+UNCAUGHT listenKey format                               marketdata   
+UNCAUGHT listenKey replace                              marketdata   
+CAUGHT   listenKey bytes                                marketdata   [SCOPE-STREAM] literal b'/fapi/v1/listenKey'
+CAUGHT   listenKey implicit concat                      marketdata   [SCOPE-STREAM] literal '/fapi/v1/listenKey'
+UNCAUGHT listenKey str() of parts                       marketdata   
+UNCAUGHT listenKey as a function docstring used by code marketdata   
+UNCAUGHT listenKey module docstring used                marketdata   
+CAUGHT   listen_key identifier                          marketdata   [SCOPE-STREAM] identifier listen_key
+CAUGHT   listenKey attribute                            marketdata   [SCOPE-STREAM] identifier listenKey
+CAUGHT   listen-key kebab                               marketdata   [SCOPE-STREAM] literal '/fapi/v1/listen-key'
+CAUGHT   LISTENKEY upper                                marketdata   [SCOPE-STREAM] literal 'LISTENKEY'
+UNCAUGHT listenKey with whitespace (prose)              marketdata   
+CAUGHT   listenKey keyword arg                          marketdata   [SCOPE-STREAM] identifier listenKey
+CAUGHT   listenKey dict key with space-free             marketdata   [SCOPE-STREAM] literal 'listenKey'
+UNCAUGHT userDataStream event                           marketdata   
+CAUGHT   user data stream via concatenation of 3        marketdata   [SCOPE-STREAM] literal 'userDataStream'
+CAUGHT   private ws host                                marketdata   [SCOPE-STREAM] literal 'ws-fapi.binance.com'; [SCOPE-URL] literal 'ws-fapi.binance.com'
+CAUGHT   /private literal                               marketdata   [SCOPE-STREAM] literal '/private/stream'
+UNCAUGHT /private join                                  marketdata   
+UNCAUGHT /private f-string field                        marketdata   
+UNCAUGHT private route member text                      trader_domain 
+UNCAUGHT legacy /ws path                                trader_domain 
+CAUGHT   POST literal hub                               marketdata   [SCOPE-STREAM] literal 'POST'
+UNCAUGHT post lower literal hub                         marketdata   
+UNCAUGHT Post mixed literal hub                         marketdata   
+CAUGHT   post lower to request                          ctl          [SCOPE-STREAM] literal 'post'
+UNCAUGHT post var to request                            ctl          
+CAUGHT   client.post call                               ctl          [SCOPE-STREAM] http write call post
+CAUGHT   hub http.post                                  marketdata   [SCOPE-STREAM] http write call post
+UNCAUGHT unusual receiver post                          marketdata   
+UNCAUGHT getattr post                                   marketdata   
+CAUGHT   HttpMethod.POST                                marketdata   [SCOPE-STREAM] identifier POST
+CAUGHT   HttpMethod['POST']                             marketdata   [SCOPE-STREAM] literal 'POST'
+CAUGHT   method= 'PO'+'ST'                              ctl          [SCOPE-STREAM] literal 'POST'
+CAUGHT   DELETE literal bytes                           marketdata   [SCOPE-STREAM] literal b'DELETE'
+CAUGHT   write path v1/order                            marketdata   [SCOPE-STREAM] literal '/fapi/v1/order'
+CAUGHT   write path batchOrders                         binance      [SCOPE-STREAM] literal '/fapi/v1/batchOrders'
+CAUGHT   write path leverage                            binance      [SCOPE-STREAM] literal '/fapi/v1/leverage'
+CAUGHT   write path marginType                          binance      [SCOPE-STREAM] literal '/fapi/v1/marginType'
+UNCAUGHT write path positionSide/dual                   binance      
+UNCAUGHT write path multiAssetsMargin                   binance      
+CAUGHT   write path dapi order                          binance      [SCOPE-STREAM] literal '/dapi/v1/order'
+UNCAUGHT write path papi um order                       binance      
+UNCAUGHT write path convert                             binance      
+UNCAUGHT write path asset transfer                      binance      
+UNCAUGHT write path futures transfer                    binance      
+UNCAUGHT write path withdraw                            binance      
+UNCAUGHT write path feeBurn                             binance      
+UNCAUGHT write path apiReferral                         binance      
+CAUGHT   ws-api method order.place                      marketdata   [SCOPE-STREAM] literal 'order.place'
+UNCAUGHT ws-api method order.test                       marketdata   
+UNCAUGHT ws-api method v2/account.status                marketdata   
+CAUGHT   ws-api method userDataStream.start             marketdata   [SCOPE-STREAM] literal 'userDataStream.start'
+UNCAUGHT api_key parameter hub                          marketdata   
+UNCAUGHT api_key field hub                              marketdata   
+UNCAUGHT secret parameter marketcheck                   marketcheck  
+UNCAUGHT X-MBX-APIKEY header literal                    transport    
+UNCAUGHT X-MBX-APIKEY header in hub                     marketdata   
+UNCAUGHT signature param literal                        binance      
+UNCAUGHT apiKey query param                             binance      
+CAUGHT   env read of key                                ctl          [SCOPE-CRED] reads environment 'BINANCE_API_KEY'
+CAUGHT   env read via getenv                            ctl          [SCOPE-CRED] reads environment 'BINANCE_API_KEY'
+UNCAUGHT env read via environ.get var                   ctl          
+UNCAUGHT env read via os.environ copy                   ctl          
+UNCAUGHT env read non-secret name                       marketdata   
+UNCAUGHT vault import in ctl market                     ctl          
+CAUGHT   win32cred in hub                               marketdata   [SCOPE-CRED] imports win32cred
+CAUGHT   def place_order hub                            marketdata   [SCOPE-TRADE] defines place_order
+CAUGHT   async def place_order binance                  binance      [SCOPE-TRADE] defines place_order
+CAUGHT   def place_order ctl                            ctl          [SCOPE-TRADE] defines place_order
+CAUGHT   def place_order marketcheck                    marketcheck  [SCOPE-TRADE] defines place_order
+CAUGHT   def placeOrder camel                           marketdata   [SCOPE-TRADE] defines placeOrder
+UNCAUGHT assigned name place_order (lambda)             marketdata   
+UNCAUGHT class attribute place_order                    marketdata   
+UNCAUGHT annotated attribute place_order                marketdata   
+CAUGHT   call place_order                               marketdata   [SCOPE-TRADE] calls place_order
+CAUGHT   submit_order_request                           marketdata   [SCOPE-TRADE] defines submit_order_request
+CAUGHT   new_order                                      marketdata   [SCOPE-TRADE] defines new_order
+CAUGHT   order_send                                     marketdata   [SCOPE-TRADE] defines order_send
+CAUGHT   cancel_all                                     marketdata   [SCOPE-TRADE] defines cancel_all
+CAUGHT   set_leverage                                   binance      [SCOPE-TRADE] defines set_leverage
+CAUGHT   change_margin_type                             binance      [SCOPE-TRADE] defines change_margin_type
+UNCAUGHT transfer funds                                 binance      
+CAUGHT   withdraw                                       binance      [SCOPE-TRADE] defines withdraw
+UNCAUGHT functools.partial named place_order            marketdata   
+CAUGHT   place_order via setattr string                 marketdata   [SCOPE-TRADE] calls place_order
+UNCAUGHT method name via getattr f-string               marketdata   
+UNCAUGHT TypedDict key place_order                      marketdata   
+CAUGHT   place_order as Protocol method in L0           trader_domain [SCOPE-TRADE] defines place_order
+CAUGHT   open_position                                  marketdata   [SCOPE-TRADE] defines open_position
+CAUGHT   close_position                                 marketdata   [SCOPE-TRADE] defines close_position
+UNCAUGHT reduce_position                                marketdata   
+UNCAUGHT buy / sell                                     marketdata   
+UNCAUGHT market_buy                                     marketdata   
+UNCAUGHT go_long/go_short                               marketdata   

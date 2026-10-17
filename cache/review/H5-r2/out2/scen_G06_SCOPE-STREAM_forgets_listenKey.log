@@ -1,0 +1,154 @@
+........................................FFFFF.....................F...F. [  5%]
+...............................................FF..F.................... [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+..............FFFFF.....................F...F........................... [ 46%]
+.....................FF..F.............................................. [ 51%]
+...............................F........................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+......................                                                   [100%]
+================================== FAILURES ===================================
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = '/fapi/v1/listenKey'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "PATH = 'listenkey'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "FIELD = 'listen_key'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "EVENT = 'listenKeyExpired'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "url = f'{base}/fapi/v1/listenKey'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "FIELD = b'listenKey'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "KEY = 'listen' + 'Key'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "FIELD = 'listen-key'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "FIELD = 'listen.key'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   assert 'SCOPE-STREAM' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, "name = f'listen{x}Key'\n")
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: assert 'SCOPE-STREAM' in set()
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   AssertionError: assert set() == {'SCOPE-STREAM'}
+      
+      Extra items in the right set:
+      'SCOPE-STREAM'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:626: AssertionError: assert set() == {'SCOPE-STREAM'}
+E   assert [(3, 'SCOPE-S... listen_key')] == [(2, 'SCOPE-S... listen_key')]
+      
+      At index 0 diff: (3, 'SCOPE-STREAM', 'identifier listen_key') != (2, 'SCOPE-STREAM', "literal '/fapi/v1/listenKey'")
+      Right contains one more item: (3, 'SCOPE-STREAM', 'identifier listen_key')
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:638: assert [(3, 'SCOPE-S... listen_key')] == [(2, 'SCOPE-S... listen_key')]
+=========================== short test summary info ===========================
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKey path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenkey lower case]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listen_key with underscore]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKeyExpired event]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKey in an f-string part]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[bytes listenKey]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[folded listenKey]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listen-key with a hyphen]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listen.key with a dot]
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKey glued by an empty field]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenKey path]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenkey lower case]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listen_key with underscore]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenKeyExpired event]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenKey in an f-string part]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[bytes listenKey]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[folded listenKey]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listen-key with a hyphen]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listen.key with a dot]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenKey glued by an empty field]
+FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_finding_names_the_token_and_the_line
+21 failed, 1369 passed in 85.21s (0:01:25)
+
+==== LINT
+(lint skipped)
+==== RUFF

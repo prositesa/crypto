@@ -1,0 +1,39 @@
+{
+ "label": "P4-R2-dev",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-15T20:44:46.346633+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93572,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.0,
+   "tail": "{\"files\": 671, \"directories\": 87, \"skipped\": 0}",
+   "files": 671,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 21.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1497
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

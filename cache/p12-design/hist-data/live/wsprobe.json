@@ -1,0 +1,62 @@
+{
+ "um_legacy_ws": {
+  "url": "wss://fstream.binance.com/ws/!forceOrder@arr",
+  "connected": true,
+  "count": 0,
+  "error": null,
+  "sample": null,
+  "first_s": null
+ },
+ "um_routed_market": {
+  "url": "wss://fstream.binance.com/market/ws/!forceOrder@arr",
+  "connected": true,
+  "count": 32,
+  "error": null,
+  "sample": {
+   "e": "forceOrder",
+   "E": 1792090684147,
+   "o": {
+    "s": "BATUSDT",
+    "S": "SELL",
+    "o": "LIMIT",
+    "f": "IOC",
+    "q": "23665.2",
+    "p": "0.206820",
+    "ap": "0.208077",
+    "X": "FILLED",
+    "l": "1763.6",
+    "z": "23665.2",
+    "T": 1792090683140,
+    "ps": "BATUSDT",
+    "st": 1
+   }
+  },
+  "first_s": 2.5
+ },
+ "cm_legacy_ws": {
+  "url": "wss://dstream.binance.com/ws/!forceOrder@arr",
+  "connected": true,
+  "count": 32,
+  "error": null,
+  "sample": {
+   "e": "forceOrder",
+   "E": 1792090684147,
+   "o": {
+    "s": "BATUSDT",
+    "S": "SELL",
+    "o": "LIMIT",
+    "f": "IOC",
+    "q": "23665.2",
+    "p": "0.206820",
+    "ap": "0.208077",
+    "X": "FILLED",
+    "l": "1763.6",
+    "z": "23665.2",
+    "T": 1792090683140,
+    "ps": "BATUSDT",
+    "st": 1
+   }
+  },
+  "first_s": 2.5
+ }
+}

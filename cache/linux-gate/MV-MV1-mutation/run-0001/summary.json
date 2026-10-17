@@ -1,0 +1,71 @@
+{
+ "label": "MV-MV1-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key",
+  "failed: tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark"
+ ],
+ "started_utc": "2026-10-16T02:14:35.657162+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82084,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": "{\"files\": 705, \"directories\": 95, \"skipped\": 0}",
+   "files": 705,
+   "directories": 95,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 310
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key",
+      "kind": "failed",
+      "fingerprint": "9de48c1ba278bff56a7bed71394428a406950460629bc76f0b2819edcb533bab",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskInputs",
+       "E         Value error, an instrument repeats [type=value_error, input_value={'book': <RiskBook.PAPER:...ve_authorization': None}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark",
+      "kind": "failed",
+      "fingerprint": "5b70bdf82b82eea4ef4624474434a837b15e9ced6efcb5e81753aa61dccf3a39",
+      "lines": [
+       "E       AssertionError: assert ['src/trader_domain/risk_inputs.py:N [RSK-7] a key by the bare symbol'] == []",
+       "E",
+       "E         Left contains one more item: 'src/trader_domain/risk_inputs.py:N [RSK-7] a key by the bare symbol'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader_domain/risk_inputs.py:N [RSK-7] a key by the bare symbol',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

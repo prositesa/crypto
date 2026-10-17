@@ -1,0 +1,90 @@
+{
+  "version": "1",
+  "pip_version": "26.1.2",
+  "install": [
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/f6/4b/e96293894d6c50e85078533c691977abb8b400ddc3b7b51f92ff04abb6ca/apsw-3.53.4.0-cp314-cp314-win_amd64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "13bd0c01cada861ce9cd4a09ff36c5a245185477c5fe6ce52d266c46e69f76e5"
+          },
+          "hash": "sha256=13bd0c01cada861ce9cd4a09ff36c5a245185477c5fe6ce52d266c46e69f76e5"
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.4",
+        "name": "apsw",
+        "version": "3.53.4.0",
+        "dynamic": [
+          "author",
+          "author-email",
+          "classifier",
+          "description",
+          "description-content-type",
+          "home-page",
+          "keywords",
+          "license",
+          "license-file",
+          "platform",
+          "project-url",
+          "requires-python",
+          "summary"
+        ],
+        "platform": [
+          "any"
+        ],
+        "summary": "Another Python SQLite Wrapper",
+        "description": ".. image::  https://raw.githubusercontent.com/rogerbinns/apsw/master/doc/apswlogo.png\n  :width: 215 px\n  :align: left\n  :alt: APSW logo - links to documentation\n  :target: https://rogerbinns.github.io/apsw/\n\nAPSW stands for **A**\\ nother **P**\\ ython **S**\\ QLite **W**\\ rapper.   APSW\nsupports CPython 3.10 onwards.\n\nAbout\n=====\n\nAPSW lets you get the most out of the `SQLite <https://sqlite.org/>`__\nembedded relational database engine from Python, and the most out of\nPython from SQLite.  APSW glues together the complete `SQLite C API\n<https://sqlite.org/c3ref/intro.html>`__ and `Python's C API\n<https://docs.python.org/3/c-api/index.html>`__, staying up to date\nwith both SQLite and Python.  This includes `full text search\n<https://rogerbinns.github.io/apsw/textsearch.html>`__, `session\n<https://rogerbinns.github.io/apsw/session.html>`__, `virtual tables\n<https://rogerbinns.github.io/apsw/vtable.html>`__, `VFS (virtual file\nsystem) <https://rogerbinns.github.io/apsw/vfs.html>`__, `JSON\n<https://rogerbinns.github.io/apsw/jsonb.html>`__, and `CArray\n<https://rogerbinns.github.io/apsw/apsw.html#apsw.carray>`__.  All\nfunctionality is available in regular synchronous code, as well as\nfull support for all the `async frameworks\n<https://rogerbinns.github.io/apsw/async.html>`__.\n\nIt is recommended to use the builtin `sqlite3 module\n<https://docs.python.org/3/library/sqlite3.html>`__ if you want SQLite\nto appear interchangeable with the other database drivers.\n\nUse APSW when you want to use SQLite fully, and have an improved\ndeveloper experience.  The `documentation\n<https://rogerbinns.github.io/apsw/pysqlite.html>`__ has a section on\nthe differences between APSW and sqlite3.\n\nHelp/Documentation\n==================\n\nThere is a tour and example code using APSW at\nhttps://rogerbinns.github.io/apsw/example.html\n\nThe latest documentation is at https://rogerbinns.github.io/apsw/\n\nMailing lists/contacts\n======================\n\n* `Python SQLite discussion group\n  <https://groups.google.com/group/python-sqlite>`__  (preferred)\n* `Github discussions <https://github.com/rogerbinns/apsw/discussions>`__\n* You can also email the author at `rogerb@rogerbinns.com\n  <mailto:rogerb@rogerbinns.com>`__\n\nReleases and Changes\n====================\n\nReleases are made to `PyPI <https://pypi.org/project/apsw/>`__\n(install using pip) and `Github\n<https://github.com/rogerbinns/apsw/releases>`__\n\nNew release announcements are sent to the `Python SQLite discussion\ngroup <https://groups.google.com/group/python-sqlite>`__ and there is\nan `RSS feed from PyPI\n<https://pypi.org/rss/project/apsw/releases.xml>`__.\n\n`Full detailed list of changes\n<https://rogerbinns.github.io/apsw/changes.html>`__\n\nBugs\n====\n\nYou can find existing and fixed bugs by clicking on `Issues\n<https://github.com/rogerbinns/apsw/issues>`__ and using \"New Issue\"\nto report previously unknown issues.\n\nLicense\n=======\n\nSee `LICENSE\n<https://github.com/rogerbinns/apsw/blob/master/LICENSE>`__ - in\nessence any OSI approved open source license.\n",
+        "description_content_type": "text/x-rst",
+        "keywords": [
+          "database",
+          "sqlite"
+        ],
+        "home_page": "https://github.com/rogerbinns/apsw",
+        "author": "Roger Binns",
+        "author_email": "rogerb@rogerbinns.com",
+        "license": "any-OSI",
+        "license_file": [
+          "LICENSE"
+        ],
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Intended Audience :: Developers",
+          "Programming Language :: C",
+          "Programming Language :: Python :: 3",
+          "Topic :: Database :: Front-Ends",
+          "Framework :: Trio",
+          "Framework :: AsyncIO",
+          "Framework :: AnyIO",
+          "Programming Language :: Python :: Implementation :: CPython",
+          "Typing :: Typed"
+        ],
+        "requires_python": ">=3.10",
+        "project_url": [
+          "Changelog, https://rogerbinns.github.io/apsw/changes.html",
+          "Documentation, https://rogerbinns.github.io/apsw/",
+          "Issue Tracker, https://github.com/rogerbinns/apsw/issues",
+          "Code, https://github.com/rogerbinns/apsw",
+          "Example, https://rogerbinns.github.io/apsw/example.html"
+        ]
+      }
+    }
+  ],
+  "environment": {
+    "implementation_name": "cpython",
+    "implementation_version": "3.14.6",
+    "os_name": "nt",
+    "platform_machine": "AMD64",
+    "platform_release": "11",
+    "platform_system": "Windows",
+    "platform_version": "10.0.26300",
+    "python_full_version": "3.14.6",
+    "platform_python_implementation": "CPython",
+    "python_version": "3.14",
+    "sys_platform": "win32"
+  }
+}

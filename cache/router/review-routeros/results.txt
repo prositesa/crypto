@@ -1,0 +1,64 @@
+== capability probes (Docker default set unless noted)
+[base] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: /dev/pts/0 
+    [base log] syslogin_perform_logout: logout() returned an error
+[dropall] sshd NOT listening; state=exited exit=1
+    [dropall log] chown: changing ownership of '/home/trader': Operation not permitted
+    [dropall log] chown: changing ownership of '/data': Operation not permitted
+[no-chown] sshd NOT listening; state=exited exit=1
+    [no-chown log] chown: changing ownership of '/home/trader': Operation not permitted
+    [no-chown log] chown: changing ownership of '/data': Operation not permitted
+[no-dac-override] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: /dev/pts/0 
+    [no-dac-override log] syslogin_perform_logout: logout() returned an error
+[no-fowner] sshd NOT listening; state=exited exit=1
+    [no-fowner log] chmod: changing permissions of '/home/trader': Operation not permitted
+    [no-fowner log] chmod: changing permissions of '/data': Operation not permitted
+[no-fsetid] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: /dev/pts/0 
+    [no-fsetid log] syslogin_perform_logout: logout() returned an error
+[no-kill] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: /dev/pts/0 
+    [no-kill log] syslogin_perform_logout: logout() returned an error
+[no-setgid] sshd listening; login: <empty>; ssh -tt tty: <empty>
+    [no-setgid log] setgroups: Operation not permitted [preauth]
+    [no-setgid log] setgroups: Operation not permitted [preauth]
+[no-setuid] sshd listening; login: <empty>; ssh -tt tty: <empty>
+    [no-setuid log] setresuid 999: Operation not permitted [preauth]
+    [no-setuid log] setresuid 999: Operation not permitted [preauth]
+[no-setpcap] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: /dev/pts/0 
+    [no-setpcap log] syslogin_perform_logout: logout() returned an error
+[no-net-bind-service] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: /dev/pts/0 
+    [no-net-bind-service log] syslogin_perform_logout: logout() returned an error
+[no-net-raw] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: /dev/pts/0 
+    [no-net-raw log] syslogin_perform_logout: logout() returned an error
+[no-sys-chroot] sshd listening; login: <empty>; ssh -tt tty: <empty>
+    [no-sys-chroot log] chroot("/run/sshd"): Operation not permitted [preauth]
+    [no-sys-chroot log] chroot("/run/sshd"): Operation not permitted [preauth]
+[no-mknod] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: /dev/pts/0 
+    [no-mknod log] syslogin_perform_logout: logout() returned an error
+[no-audit-write] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: Connection to review-routeros-no-audit-write closed by remote host. 
+    [no-audit-write log] linux_audit_write_entry failed: Operation not permitted
+    [no-audit-write log] syslogin_perform_logout: logout() returned an error
+[no-setfcap] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: /dev/pts/0 
+    [no-setfcap log] syslogin_perform_logout: logout() returned an error
+[minimal] sshd NOT listening; state=exited exit=1
+    [minimal log] chmod: changing permissions of '/home/trader': Operation not permitted
+    [minimal log] chmod: changing permissions of '/data': Operation not permitted
+== no devpts inside the container (tmpfs over /dev/pts)
+[nodevpts] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader) ; ssh -tt tty: PTY allocation request failed on channel 0 
+    [nodevpts log] session_pty_req: session 0 alloc failed
+[nodevpts] ssh -T (no PTY) command: ok-without-pty 42 
+== copy-on-first-use volumes (RouterOS: a src that does not exist is filled from dst)
+[copy] sshd listening; login: uid=1000(trader) gid=1000(trader) groups=1000(trader)
+[copy] home after first start: total 20|drwxr-x--- 2 1000 1000 4096 Oct 15 00:43 .|drwxr-xr-x 1    0    0 4096 Oct 15 00:23 ..|-rw-r--r-- 1 1000 1000  220 Jul 12 16:58 .bash_logout|-rw-r--r-- 1 1000 1000 3526 Jul 12 16:58 .bashrc|-rw-r--r-- 1 1000 1000  807 Jul 12 16:58 .profile|
+[copy] keys dir: total 20|drwx------ 2 0 0 4096 Oct 15 00:43 .|drwxr-xr-x 1 0 0 4096 Oct 15 00:23 ..|-rw------- 1 0 0  399 Oct 15 00:43 ssh_host_ed25519_key|-rw-r--r-- 1 0 0   92 Oct 15 00:43 ssh_host_ed25519_key.pub|
+[copy] 'prepared an empty' line in log: 0
+== kill (SIGKILL, as a stop without grace) then start the SAME container (root-dir persists)
+[kill] state after kill: exited exit=137
+[kill] restarted, login: uid=1000(trader) gid=1000(trader) groups=1000(trader)
+[kill] fingerprint before: trader-vps: SSH host key fingerprint: 256 SHA256:4voFThLnDz8zDTmNIE+D+F3+KmyPQlDRVYBFq/QB274 trader-vps (ED25519)
+[kill] fingerprint after:  trader-vps: SSH host key fingerprint: 256 SHA256:4voFThLnDz8zDTmNIE+D+F3+KmyPQlDRVYBFq/QB274 trader-vps (ED25519)
+[kill] pid file and run dir: -rw-r--r-- 1 root root    2 Oct 15 00:43 /run/sshd.pid||/run/sshd:|total 12|drwxr-xr-x 1 root root 4096 Oct 15 00:23 .|drwxr-xr-x 1 root root 4096 Oct 15 00:43 ..|
+[stop] docker stop -t 10 (SIGTERM from image StopSignal) took 0 s, exit=0
+== injected TZ (RouterOS doc example shows TZ=manual in a container env)
+[tz] PID-1 tree env TZ: TZ=manual TZ=manual 
+[tz] TZ=manual date +%Z%z: manual+0000
+[tz] ssh session: TZ=UTC UTC 
+== cleanup: containers left: 0 volumes left: 0

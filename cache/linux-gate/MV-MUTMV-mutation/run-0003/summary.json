@@ -1,0 +1,79 @@
+{
+ "label": "MV-MUTMV-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+  "failed: tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it"
+ ],
+ "started_utc": "2026-10-16T04:42:32.117027+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 68420,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.4,
+   "tail": "{\"files\": 708, \"directories\": 96, \"skipped\": 0}",
+   "files": 708,
+   "directories": 96,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 27
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "kind": "failed",
+      "fingerprint": "08f399e79cedec324eb1f7eeda263ffd4a0a64200033b5824699ce1876f82825",
+      "lines": [
+       "E       assert [\"src/trader/adapters/okx/transfer_mut.py:N [SCOPE-STREAM] literal '/api/v5/asset/subaccount/transfer'\"] == []",
+       "E",
+       "E         Left contains one more item: \"src/trader/adapters/okx/transfer_mut.py:N [SCOPE-STREAM] literal '/api/v5/asset/subaccount/transfer'\"",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/adapters/okx/transfer_mut.py:N [SCOPE-STREAM] literal '",
+       "E         +     \"'/api/v5/asset/subaccount/transfer'\",",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "kind": "failed",
+      "fingerprint": "08f399e79cedec324eb1f7eeda263ffd4a0a64200033b5824699ce1876f82825",
+      "lines": [
+       "E       assert [\"src/trader/adapters/okx/transfer_mut.py:N [SCOPE-STREAM] literal '/api/v5/asset/subaccount/transfer'\"] == []",
+       "E",
+       "E         Left contains one more item: \"src/trader/adapters/okx/transfer_mut.py:N [SCOPE-STREAM] literal '/api/v5/asset/subaccount/transfer'\"",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/adapters/okx/transfer_mut.py:N [SCOPE-STREAM] literal '",
+       "E         +     \"'/api/v5/asset/subaccount/transfer'\",",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

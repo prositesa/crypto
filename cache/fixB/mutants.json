@@ -1,0 +1,772 @@
+{
+ "T8-41": {
+  "id": "T8-41",
+  "area": "T8",
+  "file": "src/trader/adapters/binance/market_client.py",
+  "old": "        budget.refund(ticket)\n        return None if retry_after_s",
+  "new": "        return None if retry_after_s",
+  "what": "trial admission never refunded (weight leak)",
+  "tests": [
+   "tests/unit/binance_market/test_market_endpoints.py",
+   "tests/unit/binance_market/test_parse_market_rest.py",
+   "tests/unit/binance_market/test_parse_market_rest_rejections.py",
+   "tests/unit/binance_market/test_market_client.py",
+   "tests/unit/binance_market/test_market_client_failures.py",
+   "tests/unit/binance_market/test_market_client_loopback.py",
+   "tests/unit/binance_market/test_shared_budgets.py",
+   "tests/unit/binance_market/test_book_ticker_last_update_id.py",
+   "tests/unit/binance_market/test_exchange_now.py"
+  ]
+ },
+ "T8-42": {
+  "id": "T8-42",
+  "area": "T8",
+  "file": "src/trader/adapters/binance/market_client.py",
+  "old": "return None if retry_after_s is None else retry_after_s * NS_PER_S",
+  "new": "return None if retry_after_s is None else retry_after_s * NS_PER_MS",
+  "what": "Retry-After seconds read as milliseconds",
+  "tests": [
+   "tests/unit/binance_market/test_market_endpoints.py",
+   "tests/unit/binance_market/test_parse_market_rest.py",
+   "tests/unit/binance_market/test_parse_market_rest_rejections.py",
+   "tests/unit/binance_market/test_market_client.py",
+   "tests/unit/binance_market/test_market_client_failures.py",
+   "tests/unit/binance_market/test_market_client_loopback.py",
+   "tests/unit/binance_market/test_shared_budgets.py",
+   "tests/unit/binance_market/test_book_ticker_last_update_id.py",
+   "tests/unit/binance_market/test_exchange_now.py"
+  ]
+ },
+ "T9-78": {
+  "id": "T9-78",
+  "area": "T9",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "            [window.p50, *(median for stamp, median in self._points if stamp >= horizon)],",
+  "new": "            [window.p50, *(median for stamp, median in self._points)],",
+  "what": "baseline never forgets old minima",
+  "tests": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py",
+   "tests/unit/domain/test_market_quality_properties.py",
+   "tests/unit/domain/test_market_ports.py"
+  ]
+ },
+ "T10-42": {
+  "id": "T10-42",
+  "area": "T10",
+  "file": "src/trader/marketdata/universe.py",
+  "old": "MAX_CHANGE_LOG: Final = 200",
+  "new": "MAX_CHANGE_LOG: Final = 20",
+  "what": "change log bound 20",
+  "tests": [
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/marketdata/test_feeds.py",
+   "tests/unit/marketdata/test_health.py",
+   "tests/unit/marketdata/test_loopmon.py",
+   "tests/unit/marketdata/test_universe.py",
+   "tests/unit/marketdata/test_state_tops.py",
+   "tests/unit/marketdata/test_state_marks.py",
+   "tests/unit/marketdata/test_state_listing.py",
+   "tests/unit/marketdata/test_state_unproven.py",
+   "tests/unit/marketdata/test_state_books.py",
+   "tests/unit/marketdata/test_view.py",
+   "tests/unit/marketdata/test_support.py"
+  ]
+ },
+ "T11-04": {
+  "id": "T11-04",
+  "area": "T11",
+  "file": "src/trader/marketdata/link.py",
+  "old": "BACKOFF_RESET_AFTER_NS: Final = 60 * NS_PER_S",
+  "new": "BACKOFF_RESET_AFTER_NS: Final = 6 * NS_PER_S",
+  "what": "backoff resets after 6 s of uptime",
+  "tests": [
+   "tests/unit/marketdata/test_link.py",
+   "tests/unit/marketdata/test_subscriptions.py",
+   "tests/unit/marketdata/test_rotation.py",
+   "tests/unit/marketdata/test_ingest.py",
+   "tests/unit/marketdata/test_supervisor_core.py",
+   "tests/unit/marketdata/test_supervisor_reconnect.py",
+   "tests/unit/marketdata/test_supervisor_watchdog.py",
+   "tests/unit/marketdata/test_supervisor_lifecycle.py",
+   "tests/unit/marketdata/test_supervisor_rotation.py"
+  ]
+ },
+ "T11-26": {
+  "id": "T11-26",
+  "area": "T11",
+  "file": "src/trader/marketdata/link.py",
+  "old": "LATE_TICK_ALLOWANCE_NS: Final = 5 * NS_PER_S",
+  "new": "LATE_TICK_ALLOWANCE_NS: Final = 0",
+  "what": "no late-tick allowance",
+  "tests": [
+   "tests/unit/marketdata/test_link.py",
+   "tests/unit/marketdata/test_subscriptions.py",
+   "tests/unit/marketdata/test_rotation.py",
+   "tests/unit/marketdata/test_ingest.py",
+   "tests/unit/marketdata/test_supervisor_core.py",
+   "tests/unit/marketdata/test_supervisor_reconnect.py",
+   "tests/unit/marketdata/test_supervisor_watchdog.py",
+   "tests/unit/marketdata/test_supervisor_lifecycle.py",
+   "tests/unit/marketdata/test_supervisor_rotation.py"
+  ]
+ },
+ "T11-27": {
+  "id": "T11-27",
+  "area": "T11",
+  "file": "src/trader/marketdata/link.py",
+  "old": "MAX_RECONNECT_LOG: Final = 512",
+  "new": "MAX_RECONNECT_LOG: Final = 8",
+  "what": "reconnect log bound 8",
+  "tests": [
+   "tests/unit/marketdata/test_link.py",
+   "tests/unit/marketdata/test_subscriptions.py",
+   "tests/unit/marketdata/test_rotation.py",
+   "tests/unit/marketdata/test_ingest.py",
+   "tests/unit/marketdata/test_supervisor_core.py",
+   "tests/unit/marketdata/test_supervisor_reconnect.py",
+   "tests/unit/marketdata/test_supervisor_watchdog.py",
+   "tests/unit/marketdata/test_supervisor_lifecycle.py",
+   "tests/unit/marketdata/test_supervisor_rotation.py"
+  ]
+ },
+ "T11-44": {
+  "id": "T11-44",
+  "area": "T11",
+  "file": "src/trader/marketdata/rotation.py",
+  "old": "ROTATION_DEADLINE_NS: Final = 120 * NS_PER_S",
+  "new": "ROTATION_DEADLINE_NS: Final = 12 * NS_PER_S",
+  "what": "rotation deadline 12 s",
+  "tests": [
+   "tests/unit/marketdata/test_link.py",
+   "tests/unit/marketdata/test_subscriptions.py",
+   "tests/unit/marketdata/test_rotation.py",
+   "tests/unit/marketdata/test_ingest.py",
+   "tests/unit/marketdata/test_supervisor_core.py",
+   "tests/unit/marketdata/test_supervisor_reconnect.py",
+   "tests/unit/marketdata/test_supervisor_watchdog.py",
+   "tests/unit/marketdata/test_supervisor_lifecycle.py",
+   "tests/unit/marketdata/test_supervisor_rotation.py"
+  ]
+ },
+ "T11-58": {
+  "id": "T11-58",
+  "area": "T11",
+  "file": "src/trader/marketdata/ingest.py",
+  "old": "                self._store.apply_mark(decoded, Receipt.from_frame(frame), connection=source.name)",
+  "new": "                self._store.apply_mark(decoded, Receipt.from_frame(frame), connection=None)",
+  "what": "mark rows not attributed to their link",
+  "tests": [
+   "tests/unit/marketdata/test_link.py",
+   "tests/unit/marketdata/test_subscriptions.py",
+   "tests/unit/marketdata/test_rotation.py",
+   "tests/unit/marketdata/test_ingest.py",
+   "tests/unit/marketdata/test_supervisor_core.py",
+   "tests/unit/marketdata/test_supervisor_reconnect.py",
+   "tests/unit/marketdata/test_supervisor_watchdog.py",
+   "tests/unit/marketdata/test_supervisor_lifecycle.py",
+   "tests/unit/marketdata/test_supervisor_rotation.py"
+  ]
+ },
+ "T11-59": {
+  "id": "T11-59",
+  "area": "T11",
+  "file": "src/trader/marketdata/supervisor.py",
+  "old": "SEND_TIMEOUT_S: Final = 5",
+  "new": "SEND_TIMEOUT_S: Final = 500",
+  "what": "control send bound 500 s",
+  "tests": [
+   "tests/unit/marketdata/test_link.py",
+   "tests/unit/marketdata/test_subscriptions.py",
+   "tests/unit/marketdata/test_rotation.py",
+   "tests/unit/marketdata/test_ingest.py",
+   "tests/unit/marketdata/test_supervisor_core.py",
+   "tests/unit/marketdata/test_supervisor_reconnect.py",
+   "tests/unit/marketdata/test_supervisor_watchdog.py",
+   "tests/unit/marketdata/test_supervisor_lifecycle.py",
+   "tests/unit/marketdata/test_supervisor_rotation.py"
+  ],
+  "timeout": 60
+ },
+ "T11-60": {
+  "id": "T11-60",
+  "area": "T11",
+  "file": "src/trader/marketdata/supervisor.py",
+  "old": "STOP_ROUNDS: Final = 3",
+  "new": "STOP_ROUNDS: Final = 1",
+  "what": "stop gives up after one round",
+  "tests": [
+   "tests/unit/marketdata/test_link.py",
+   "tests/unit/marketdata/test_subscriptions.py",
+   "tests/unit/marketdata/test_rotation.py",
+   "tests/unit/marketdata/test_ingest.py",
+   "tests/unit/marketdata/test_supervisor_core.py",
+   "tests/unit/marketdata/test_supervisor_reconnect.py",
+   "tests/unit/marketdata/test_supervisor_watchdog.py",
+   "tests/unit/marketdata/test_supervisor_lifecycle.py",
+   "tests/unit/marketdata/test_supervisor_rotation.py"
+  ]
+ },
+ "T11-72": {
+  "id": "T11-72",
+  "area": "T11",
+  "file": "src/trader/marketdata/supervisor.py",
+  "old": "            self._leaked += len(self._tasks)",
+  "new": "            pass",
+  "what": "leaked tasks not counted",
+  "tests": [
+   "tests/unit/marketdata/test_link.py",
+   "tests/unit/marketdata/test_subscriptions.py",
+   "tests/unit/marketdata/test_rotation.py",
+   "tests/unit/marketdata/test_ingest.py",
+   "tests/unit/marketdata/test_supervisor_core.py",
+   "tests/unit/marketdata/test_supervisor_reconnect.py",
+   "tests/unit/marketdata/test_supervisor_watchdog.py",
+   "tests/unit/marketdata/test_supervisor_lifecycle.py",
+   "tests/unit/marketdata/test_supervisor_rotation.py"
+  ]
+ },
+ "T12-12": {
+  "id": "T12-12",
+  "area": "T12",
+  "file": "src/trader/marketdata/resync.py",
+  "old": "MAX_TRACKED_SYMBOLS: Final = 1024",
+  "new": "MAX_TRACKED_SYMBOLS: Final = 4",
+  "what": "tracked symbols bound 4",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/domain/test_order_book_edges.py"
+  ]
+ },
+ "T12-14": {
+  "id": "T12-14",
+  "area": "T12",
+  "file": "src/trader/marketdata/resync.py",
+  "old": "math.ceil(self._settings.common_fraction * books_on_link)",
+  "new": "math.floor(self._settings.common_fraction * books_on_link)",
+  "what": "common fraction rounds down",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/domain/test_order_book_edges.py"
+  ]
+ },
+ "T12-17": {
+  "id": "T12-17",
+  "area": "T12",
+  "file": "src/trader/marketdata/topcheck.py",
+  "old": "MAX_TICKERS: Final = 4096",
+  "new": "MAX_TICKERS: Final = 8",
+  "what": "ticker bound 8",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/domain/test_order_book_edges.py"
+  ]
+ },
+ "T12-32": {
+  "id": "T12-32",
+  "area": "T12",
+  "file": "src/trader/marketdata/snapshots.py",
+  "old": "            self._blocked_until_ns = max(self._blocked_until_ns, now + wait)",
+  "new": "            self._blocked_until_ns = now + wait",
+  "what": "a short refusal shortens a long block",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/domain/test_order_book_edges.py"
+  ]
+ },
+ "T12-43": {
+  "id": "T12-43",
+  "area": "T12",
+  "file": "src/trader/marketdata/book_sync.py",
+  "old": "MAX_SNAPSHOT_ATTEMPTS: Final = 5",
+  "new": "MAX_SNAPSHOT_ATTEMPTS: Final = 2",
+  "what": "two stale snapshots fail a build",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/domain/test_order_book_edges.py"
+  ]
+ },
+ "T12-47": {
+  "id": "T12-47",
+  "area": "T12",
+  "file": "src/trader/marketdata/book_sync.py",
+  "old": "MAX_CONSECUTIVE_IGNORED: Final = 20",
+  "new": "MAX_CONSECUTIVE_IGNORED: Final = 2",
+  "what": "stuck after two ignored events",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/domain/test_order_book_edges.py"
+  ]
+ },
+ "T12-50": {
+  "id": "T12-50",
+  "area": "T12",
+  "file": "src/trader/marketdata/book_sync.py",
+  "old": "ABANDON_FACTOR: Final = 2",
+  "new": "ABANDON_FACTOR: Final = 20",
+  "what": "unanswered snapshot abandoned after 20 deadlines",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/domain/test_order_book_edges.py"
+  ]
+ },
+ "T12-69": {
+  "id": "T12-69",
+  "area": "T12",
+  "file": "src/trader/marketdata/book_sync.py",
+  "old": "            entry.serving is not None and entry.serving.is_usable\n            for entry in found.entries.values()",
+  "new": "            entry.serving is not None\n            for entry in found.entries.values()",
+  "what": "a withdrawn book counts as ready for the rotation",
+  "tests": [
+   "tests/unit/marketdata/test_topcheck.py",
+   "tests/unit/marketdata/test_resync.py",
+   "tests/unit/marketdata/test_book_sync_core.py",
+   "tests/unit/marketdata/test_book_sync_generations.py",
+   "tests/unit/marketdata/test_book_sync_replay.py",
+   "tests/unit/marketdata/test_snapshots.py",
+   "tests/unit/marketdata/test_book_hooks.py",
+   "tests/unit/marketdata/test_book_sync_hub.py",
+   "tests/unit/marketdata/test_settings.py",
+   "tests/unit/domain/test_order_book_withdraw.py",
+   "tests/unit/domain/test_order_book_edges.py"
+  ]
+ },
+ "T13-06": {
+  "id": "T13-06",
+  "area": "T13",
+  "file": "src/trader/marketdata/publisher.py",
+  "old": "        exchange_now_ms = None if offset is None else host_ms + offset // NS_PER_MS",
+  "new": "        exchange_now_ms = None if offset is None else host_ms - offset // NS_PER_MS",
+  "what": "exchange time subtracts the offset",
+  "tests": [
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_reconcile.py",
+   "tests/unit/marketdata/test_refresh.py",
+   "tests/unit/marketdata/test_clock_sync.py",
+   "tests/unit/marketdata/test_restmeter.py",
+   "tests/unit/marketdata/test_events.py"
+  ]
+ },
+ "T13-10": {
+  "id": "T13-10",
+  "area": "T13",
+  "file": "src/trader/marketdata/publisher.py",
+  "old": "            key = (verdict.state, verdict.gate_open)\n            if self._shown.get(symbol) != key:",
+  "new": "            key = (verdict.state, True)\n            if self._shown.get(symbol) != key:",
+  "what": "a gate change is no change",
+  "tests": [
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_reconcile.py",
+   "tests/unit/marketdata/test_refresh.py",
+   "tests/unit/marketdata/test_clock_sync.py",
+   "tests/unit/marketdata/test_restmeter.py",
+   "tests/unit/marketdata/test_events.py"
+  ]
+ },
+ "T13-19": {
+  "id": "T13-19",
+  "area": "T13",
+  "file": "src/trader/marketdata/reconcile.py",
+  "old": "FAILURE_RETRY_NS: Final = 10 * NS_PER_S",
+  "new": "FAILURE_RETRY_NS: Final = 1 * NS_PER_S",
+  "what": "failed read retried after 1 s",
+  "tests": [
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_reconcile.py",
+   "tests/unit/marketdata/test_refresh.py",
+   "tests/unit/marketdata/test_clock_sync.py",
+   "tests/unit/marketdata/test_restmeter.py",
+   "tests/unit/marketdata/test_events.py"
+  ]
+ },
+ "T13-20": {
+  "id": "T13-20",
+  "area": "T13",
+  "file": "src/trader/marketdata/reconcile.py",
+  "old": "THROTTLE_DEFAULT_WAIT_NS: Final = 30 * NS_PER_S",
+  "new": "THROTTLE_DEFAULT_WAIT_NS: Final = 3 * NS_PER_S",
+  "what": "reconcile throttle default 3 s",
+  "tests": [
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_reconcile.py",
+   "tests/unit/marketdata/test_refresh.py",
+   "tests/unit/marketdata/test_clock_sync.py",
+   "tests/unit/marketdata/test_restmeter.py",
+   "tests/unit/marketdata/test_events.py"
+  ]
+ },
+ "T13-21": {
+  "id": "T13-21",
+  "area": "T13",
+  "file": "src/trader/marketdata/reconcile.py",
+  "old": "BAN_DEFAULT_WAIT_NS: Final = 120 * NS_PER_S",
+  "new": "BAN_DEFAULT_WAIT_NS: Final = 12 * NS_PER_S",
+  "what": "reconcile ban default 12 s",
+  "tests": [
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_reconcile.py",
+   "tests/unit/marketdata/test_refresh.py",
+   "tests/unit/marketdata/test_clock_sync.py",
+   "tests/unit/marketdata/test_restmeter.py",
+   "tests/unit/marketdata/test_events.py"
+  ]
+ },
+ "T13-23": {
+  "id": "T13-23",
+  "area": "T13",
+  "file": "src/trader/marketdata/reconcile.py",
+  "old": "MAX_PENDING: Final = 4096",
+  "new": "MAX_PENDING: Final = 4",
+  "what": "pending follow-ups bound 4",
+  "tests": [
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_reconcile.py",
+   "tests/unit/marketdata/test_refresh.py",
+   "tests/unit/marketdata/test_clock_sync.py",
+   "tests/unit/marketdata/test_restmeter.py",
+   "tests/unit/marketdata/test_events.py"
+  ]
+ },
+ "T13-24": {
+  "id": "T13-24",
+  "area": "T13",
+  "file": "src/trader/marketdata/reconcile.py",
+  "old": "RECOVERY_WINDOW_NS: Final = 3600 * NS_PER_S",
+  "new": "RECOVERY_WINDOW_NS: Final = 360 * NS_PER_S",
+  "what": "recovery window 6 minutes",
+  "tests": [
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_reconcile.py",
+   "tests/unit/marketdata/test_refresh.py",
+   "tests/unit/marketdata/test_clock_sync.py",
+   "tests/unit/marketdata/test_restmeter.py",
+   "tests/unit/marketdata/test_events.py"
+  ]
+ },
+ "T13-29": {
+  "id": "T13-29",
+  "area": "T13",
+  "file": "src/trader/marketdata/reconcile.py",
+  "old": "        and first.ask_qty == second.ask_qty\n",
+  "new": "",
+  "what": "ask quantity not compared",
+  "tests": [
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_reconcile.py",
+   "tests/unit/marketdata/test_refresh.py",
+   "tests/unit/marketdata/test_clock_sync.py",
+   "tests/unit/marketdata/test_restmeter.py",
+   "tests/unit/marketdata/test_events.py"
+  ]
+ },
+ "T13-30": {
+  "id": "T13-30",
+  "area": "T13",
+  "file": "src/trader/marketdata/reconcile.py",
+  "old": "        if book_id is not None and row.update_id <= book_id and self._books.has_target(symbol):",
+  "new": "        if book_id is not None and row.update_id < book_id and self._books.has_target(symbol):",
+  "what": "a REST row equal to the book id does not verify it",
+  "tests": [
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_reconcile.py",
+   "tests/unit/marketdata/test_refresh.py",
+   "tests/unit/marketdata/test_clock_sync.py",
+   "tests/unit/marketdata/test_restmeter.py",
+   "tests/unit/marketdata/test_events.py"
+  ]
+ },
+ "T13-73": {
+  "id": "T13-73",
+  "area": "T13",
+  "file": "src/trader/marketdata/session.py",
+  "old": "STOP_WAIT_S: Final = 40",
+  "new": "STOP_WAIT_S: Final = 4",
+  "what": "stop waits 4 s",
+  "tests": [
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_reconcile.py",
+   "tests/unit/marketdata/test_refresh.py",
+   "tests/unit/marketdata/test_clock_sync.py",
+   "tests/unit/marketdata/test_restmeter.py",
+   "tests/unit/marketdata/test_events.py",
+   "tests/unit/marketdata/test_session.py",
+   "tests/unit/marketdata/test_hub_startup.py",
+   "tests/unit/marketdata/test_hub_api.py",
+   "tests/unit/marketdata/test_hub_verdicts.py"
+  ]
+ },
+ "T13-75": {
+  "id": "T13-75",
+  "area": "T13",
+  "file": "src/trader/marketdata/session.py",
+  "old": "RESUBSCRIBE_PAUSE_NS: Final = 5 * NS_PER_S",
+  "new": "RESUBSCRIBE_PAUSE_NS: Final = 500 * NS_PER_MS",
+  "what": "resubscribe pause 0.5 s",
+  "tests": [
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_reconcile.py",
+   "tests/unit/marketdata/test_refresh.py",
+   "tests/unit/marketdata/test_clock_sync.py",
+   "tests/unit/marketdata/test_restmeter.py",
+   "tests/unit/marketdata/test_events.py",
+   "tests/unit/marketdata/test_session.py",
+   "tests/unit/marketdata/test_hub_startup.py",
+   "tests/unit/marketdata/test_hub_api.py",
+   "tests/unit/marketdata/test_hub_verdicts.py"
+  ]
+ },
+ "T13-90": {
+  "id": "T13-90",
+  "area": "T13",
+  "file": "src/trader/marketdata/session.py",
+  "old": "        if last is not None and now - last < RESUBSCRIBE_MIN_INTERVAL_NS:\n            return False\n        self._paused[symbol] = now + RESUBSCRIBE_PAUSE_NS",
+  "new": "        if last is not None and now - last < RESUBSCRIBE_MIN_INTERVAL_NS:\n            return False\n        self._paused[symbol] = now",
+  "what": "paused symbol resumes at once",
+  "tests": [
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_reconcile.py",
+   "tests/unit/marketdata/test_refresh.py",
+   "tests/unit/marketdata/test_clock_sync.py",
+   "tests/unit/marketdata/test_restmeter.py",
+   "tests/unit/marketdata/test_events.py",
+   "tests/unit/marketdata/test_session.py",
+   "tests/unit/marketdata/test_hub_startup.py",
+   "tests/unit/marketdata/test_hub_api.py",
+   "tests/unit/marketdata/test_hub_verdicts.py"
+  ]
+ },
+ "T14-09": {
+  "id": "T14-09",
+  "area": "T14",
+  "file": "src/trader/marketdata/candle_store.py",
+  "old": "IN_FLIGHT_MAX_NS: Final = 120 * NS_PER_S",
+  "new": "IN_FLIGHT_MAX_NS: Final = 12 * NS_PER_S",
+  "what": "in-flight write-off after 12 s",
+  "tests": [
+   "tests/unit/marketdata/test_candle_series.py",
+   "tests/unit/marketdata/test_candle_store_stream.py",
+   "tests/unit/marketdata/test_candle_store_repair.py",
+   "tests/unit/marketdata/test_candle_store_captured.py",
+   "tests/unit/marketdata/test_history_bootstrap.py",
+   "tests/unit/marketdata/test_candle_keeper.py",
+   "tests/unit/config/test_history_keys.py"
+  ]
+ },
+ "T14-31": {
+  "id": "T14-31",
+  "area": "T14",
+  "file": "src/trader/marketdata/candle_store.py",
+  "old": "            hole_since_mono_ns=min(since) if since else None,",
+  "new": "            hole_since_mono_ns=max(since) if since else None,",
+  "what": "hole deadline counted from the newest hole",
+  "tests": [
+   "tests/unit/marketdata/test_candle_series.py",
+   "tests/unit/marketdata/test_candle_store_stream.py",
+   "tests/unit/marketdata/test_candle_store_repair.py",
+   "tests/unit/marketdata/test_candle_store_captured.py",
+   "tests/unit/marketdata/test_history_bootstrap.py",
+   "tests/unit/marketdata/test_candle_keeper.py",
+   "tests/unit/config/test_history_keys.py"
+  ]
+ },
+ "T14-52": {
+  "id": "T14-52",
+  "area": "T14",
+  "file": "src/trader/marketdata/history.py",
+  "old": "REFUSAL_FLOOR_NS: Final = 1 * NS_PER_S",
+  "new": "REFUSAL_FLOOR_NS: Final = 0",
+  "what": "no refusal floor",
+  "tests": [
+   "tests/unit/marketdata/test_candle_series.py",
+   "tests/unit/marketdata/test_candle_store_stream.py",
+   "tests/unit/marketdata/test_candle_store_repair.py",
+   "tests/unit/marketdata/test_candle_store_captured.py",
+   "tests/unit/marketdata/test_history_bootstrap.py",
+   "tests/unit/marketdata/test_candle_keeper.py",
+   "tests/unit/config/test_history_keys.py"
+  ]
+ },
+ "T14-53": {
+  "id": "T14-53",
+  "area": "T14",
+  "file": "src/trader/marketdata/history.py",
+  "old": "REFUSAL_DEFAULT_NS: Final = 5 * NS_PER_S",
+  "new": "REFUSAL_DEFAULT_NS: Final = NS_PER_S",
+  "what": "refusal default 1 s",
+  "tests": [
+   "tests/unit/marketdata/test_candle_series.py",
+   "tests/unit/marketdata/test_candle_store_stream.py",
+   "tests/unit/marketdata/test_candle_store_repair.py",
+   "tests/unit/marketdata/test_candle_store_captured.py",
+   "tests/unit/marketdata/test_history_bootstrap.py",
+   "tests/unit/marketdata/test_candle_keeper.py",
+   "tests/unit/config/test_history_keys.py"
+  ]
+ },
+ "T14-55": {
+  "id": "T14-55",
+  "area": "T14",
+  "file": "src/trader/marketdata/history.py",
+  "old": "THROTTLE_DEFAULT_NS: Final = 30 * NS_PER_S",
+  "new": "THROTTLE_DEFAULT_NS: Final = 3 * NS_PER_S",
+  "what": "history throttle default 3 s",
+  "tests": [
+   "tests/unit/marketdata/test_candle_series.py",
+   "tests/unit/marketdata/test_candle_store_stream.py",
+   "tests/unit/marketdata/test_candle_store_repair.py",
+   "tests/unit/marketdata/test_candle_store_captured.py",
+   "tests/unit/marketdata/test_history_bootstrap.py",
+   "tests/unit/marketdata/test_candle_keeper.py",
+   "tests/unit/config/test_history_keys.py"
+  ]
+ },
+ "T14-56": {
+  "id": "T14-56",
+  "area": "T14",
+  "file": "src/trader/marketdata/history.py",
+  "old": "BAN_DEFAULT_NS: Final = 120 * NS_PER_S",
+  "new": "BAN_DEFAULT_NS: Final = 12 * NS_PER_S",
+  "what": "history ban default 12 s",
+  "tests": [
+   "tests/unit/marketdata/test_candle_series.py",
+   "tests/unit/marketdata/test_candle_store_stream.py",
+   "tests/unit/marketdata/test_candle_store_repair.py",
+   "tests/unit/marketdata/test_candle_store_captured.py",
+   "tests/unit/marketdata/test_history_bootstrap.py",
+   "tests/unit/marketdata/test_candle_keeper.py",
+   "tests/unit/config/test_history_keys.py"
+  ]
+ },
+ "T14-57": {
+  "id": "T14-57",
+  "area": "T14",
+  "file": "src/trader/marketdata/history.py",
+  "old": "WINDOW_NS: Final = 60 * NS_PER_S",
+  "new": "WINDOW_NS: Final = 6 * NS_PER_S",
+  "what": "pacing window 6 s",
+  "tests": [
+   "tests/unit/marketdata/test_candle_series.py",
+   "tests/unit/marketdata/test_candle_store_stream.py",
+   "tests/unit/marketdata/test_candle_store_repair.py",
+   "tests/unit/marketdata/test_candle_store_captured.py",
+   "tests/unit/marketdata/test_history_bootstrap.py",
+   "tests/unit/marketdata/test_candle_keeper.py",
+   "tests/unit/config/test_history_keys.py"
+  ]
+ },
+ "T14-69": {
+  "id": "T14-69",
+  "area": "T14",
+  "file": "src/trader/marketdata/history.py",
+  "old": "    return max(REFUSAL_FLOOR_NS, error.retry_after_ns or REFUSAL_DEFAULT_NS)",
+  "new": "    return error.retry_after_ns or REFUSAL_DEFAULT_NS",
+  "what": "refusal wait may be below the floor",
+  "tests": [
+   "tests/unit/marketdata/test_candle_series.py",
+   "tests/unit/marketdata/test_candle_store_stream.py",
+   "tests/unit/marketdata/test_candle_store_repair.py",
+   "tests/unit/marketdata/test_candle_store_captured.py",
+   "tests/unit/marketdata/test_history_bootstrap.py",
+   "tests/unit/marketdata/test_candle_keeper.py",
+   "tests/unit/config/test_history_keys.py"
+  ]
+ },
+ "T14-78": {
+  "id": "T14-78",
+  "area": "T14",
+  "file": "src/trader/marketdata/candle_keeper.py",
+  "old": "THROTTLE_DEFAULT_NS: Final = 30 * NS_PER_S",
+  "new": "THROTTLE_DEFAULT_NS: Final = 3 * NS_PER_S",
+  "what": "keeper throttle default 3 s",
+  "tests": [
+   "tests/unit/marketdata/test_candle_series.py",
+   "tests/unit/marketdata/test_candle_store_stream.py",
+   "tests/unit/marketdata/test_candle_store_repair.py",
+   "tests/unit/marketdata/test_candle_store_captured.py",
+   "tests/unit/marketdata/test_history_bootstrap.py",
+   "tests/unit/marketdata/test_candle_keeper.py",
+   "tests/unit/config/test_history_keys.py"
+  ]
+ },
+ "T14-86": {
+  "id": "T14-86",
+  "area": "T14",
+  "file": "src/trader/marketdata/candle_keeper.py",
+  "old": "        self._blocked_until_ns = max(self._blocked_until_ns, self._clock.monotonic_ns() + wait_ns)",
+  "new": "        self._blocked_until_ns = self._clock.monotonic_ns() + wait_ns",
+  "what": "a short block shortens a long one",
+  "tests": [
+   "tests/unit/marketdata/test_candle_series.py",
+   "tests/unit/marketdata/test_candle_store_stream.py",
+   "tests/unit/marketdata/test_candle_store_repair.py",
+   "tests/unit/marketdata/test_candle_store_captured.py",
+   "tests/unit/marketdata/test_history_bootstrap.py",
+   "tests/unit/marketdata/test_candle_keeper.py",
+   "tests/unit/config/test_history_keys.py"
+  ]
+ }
+}

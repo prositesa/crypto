@@ -1,0 +1,46 @@
+=== S01 websockets in marketdata (new file): CAUGHT (exit 1, 2 failing, 14s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+=== S02 websockets in new transport module: CAUGHT (exit 1, 3 failing, 14s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[other_ws.py]
+    FAILED tests/unit/transport/test_surface.py::test_websockets_is_imported_by_exactly_one_module
+=== S03 websockets.asyncio.client in binance pkg: CAUGHT (exit 1, 2 failing, 15s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+=== S04 websockets in admin.ctl: CAUGHT (exit 1, 1 failing, 15s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+=== S05 websockets in trader_domain: CAUGHT (exit 1, 1 failing, 15s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+=== S06 websockets lazily inside a function in marketdata: CAUGHT (exit 1, 3 failing, 15s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+=== S07 marketdata imports ws_transport (from pkg import module): CAUGHT (exit 1, 1 failing, 15s)
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+=== S08 binance imports ws_transport (dotted): CAUGHT (exit 1, 1 failing, 15s)
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+=== S09 importlib.import_module('websockets') in marketdata: CAUGHT (exit 1, 1 failing, 15s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+=== S10 __import__('websockets') in marketdata: CAUGHT (exit 1, 1 failing, 16s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+=== S11 websockets in httpx2_transport.py: CAUGHT (exit 1, 3 failing, 15s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[httpx2_transport.py]
+    FAILED tests/unit/transport/test_surface.py::test_websockets_is_imported_by_exactly_one_module
+=== S12 ws_transport.py also imports socket: CAUGHT (exit 1, 2 failing, 16s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/unit/transport/test_surface.py::test_the_websocket_module_imports_neither_ssl_nor_socket_nor_logging
+=== S13 ws_transport.py also imports ssl: CAUGHT (exit 1, 2 failing, 16s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/unit/transport/test_surface.py::test_the_websocket_module_imports_neither_ssl_nor_socket_nor_logging
+=== S14 ws_transport.py imports websockets.sync (granted file, same finding): NOT-CAUGHT (exit 0, 0 failing, 16s)
+=== S15 marketdata imports socket: CAUGHT (exit 1, 2 failing, 17s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+=== S16 marketdata imports ssl: CAUGHT (exit 1, 2 failing, 16s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+=== S17 binance imports socket: CAUGHT (exit 1, 2 failing, 16s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract

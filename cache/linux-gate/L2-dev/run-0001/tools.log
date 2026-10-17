@@ -1,0 +1,292 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== ruff-check: ruff check .
+line-too-long: Line too long (111 > 100)
+  --> src/trader/store/__init__.py:10:101
+   |
+ 8 | ``ReaderConnection``, the OS-level ``WriterLock`` keyed on the identity of the database file
+ 9 | (``DatabaseFile``), the volume grade (``VolumeAssessment``), the release grade (PASS, WARN,
+10 | BLOCKER) with its invariant report, and the VP-07 measurement. No schema, repository, migration, audit chain or
+   |                                                                                                     ^^^^^^^^^^^
+11 | backup exists yet.
+12 | """
+   |
+
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src/trader/store/volume.py:209:5
+    |
+209 | def _refusal_kind(file_system: str) -> str | None:
+    |     ^^^^^^^^^^^^^
+210 |     """Why a file system type is refused, or None for a local disk file system."""
+211 |     if file_system in LOCAL_DISK_FILE_SYSTEMS:
+    |
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> src/trader/store/volume.py:251:13
+    |
+249 |               VolumeGrade.WARN,
+250 |               VOLUME_DEVICE_UNKNOWN_LABEL,
+251 | /             f"{where}; its block device {entry.device} cannot be identified, so it may be "
+252 | |             "removable media that misreports sync (DB-10): unknown is never PASS",
+    | |_________________________________________________________________________________^
+253 |           )
+254 |       if USB_DEVICE_MARKER in device_path:
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> src/trader/store/volume.py:258:13
+    |
+256 |               VolumeGrade.WARN,
+257 |               VOLUME_REMOVABLE_LABEL,
+258 | /             f"{where}; the device {device_path} is attached through USB: removable media may "
+259 | |             "misreport sync (DB-10). Accepted with a permanent warning by decision D4 of "
+260 | |             "2026-10-15 until an internal NVMe disk and a UPS are installed",
+    | |____________________________________________________________________________^
+261 |           )
+262 |       return VolumeGrade.PASS, None, f"{where}; device {device_path}"
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+bidirectional-unicode: Contains control characters that can permit obfuscated code
+   --> tests/unit/store/test_database_aliases.py:143:1
+    |
+141 | # -- names and spellings that are refused before anything is touched -----------------------------
+142 |
+143 | NOT_PLAIN_NAMES = ["..", "core\x00.db", "core\x01.db", "core\x1b.db", "core�.db", "a" * 244]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (102 > 100)
+   --> tests/unit/store/test_database_aliases.py:407:101
+    |
+407 | # -- the Store and the lock use the resolved file ----------------------------------------------------
+    |                                                                                                     ^^
+
+bidirectional-unicode: Contains control characters that can permit obfuscated code
+  --> tests/unit/store/test_database_names.py:43:1
+   |
+41 |     "tab": "core\t.db",
+42 |     "delete": "core\x7f.db",
+43 |     "right-to-left override": "core�.db",
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+44 |     "zero-width joiner": "core.db",
+45 |     "line separator": "core .db",
+   |
+
+ambiguous-unicode-character-string: String contains ambiguous ` ` (LINE SEPARATOR). Did you mean ` ` (SPACE)?
+  --> tests/unit/store/test_database_names.py:45:28
+   |
+43 |     "right-to-left override": "core�.db",
+44 |     "zero-width joiner": "core.db",
+45 |     "line separator": "core .db",
+   |                            ^
+46 |     "no-break space": "core .db",
+47 | }
+   |
+
+ambiguous-unicode-character-string: String contains ambiguous ` ` (NO-BREAK SPACE). Did you mean ` ` (SPACE)?
+  --> tests/unit/store/test_database_names.py:46:28
+   |
+44 |     "zero-width joiner": "core.db",
+45 |     "line separator": "core .db",
+46 |     "no-break space": "core .db",
+   |                            ^
+47 | }
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> tests/unit/store/test_database_names.py:129:101
+    |
+129 | # -- NAME_MAX: exact boundary in bytes --------------------------------------------------------------
+    |                                                                                                     ^
+
+line-too-long: Line too long (101 > 100)
+   --> tests/unit/store/test_database_names.py:173:101
+    |
+173 | # -- PATH_MAX: exact boundary in bytes --------------------------------------------------------------
+    |                                                                                                     ^
+
+line-too-long: Line too long (103 > 100)
+   --> tests/unit/store/test_database_names.py:213:101
+    |
+213 | # -- the directory part -------------------------------------------------------------------------------
+    |                                                                                                     ^^^
+214 |
+215 | REFUSED_PATHS = {
+    |
+
+line-too-long: Line too long (101 > 100)
+  --> tests/unit/store/test_volume.py:67:101
+   |
+65 | MEASURED_ROOT = "446 333 0:84 / / rw,relatime - overlay overlay rw,lowerdir=/x:/y,upperdir=/z"
+66 | MEASURED_HOSTNAME = (
+67 |     "458 446 8:48 /data/docker/containers/0c37/hostname /etc/hostname rw,relatime - ext4 /dev/sdd rw"
+   |                                                                                                     ^
+68 | )
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests/unit/store/test_volume.py:84:101
+   |
+82 |     entries = parse_mount_table(f"{MEASURED_ROOT}\n{MEASURED_SCRATCH}\n{MEASURED_9P}\n".encode())
+83 |     assert entries == (
+84 |         MountEntry(device="0:84", root="/", mount_point="/", file_system="overlay", source="overlay"),
+   |                                                                                                     ^^
+85 |         MountEntry(
+86 |             device="8:48",
+   |
+
+line-too-long: Line too long (102 > 100)
+   --> tests/unit/store/test_volume.py:216:101
+    |
+216 | # -- the grade ---------------------------------------------------------------------------------------
+    |                                                                                                     ^^
+
+hardcoded-temp-file: Probable insecure usage of temporary file or directory: "/dev/shm"
+   --> tests/unit/store/test_volume.py:355:24
+    |
+353 |             MEASURED_ROOT,
+354 |             mount_line(str(tmp_path), "ext4", mount_id=31),
+355 |             mount_line("/dev/shm", "tmpfs", device="0:97", source="shm", mount_id=32),
+    |                        ^^^^^^^^^^
+356 |         ],
+357 |         {"/sys/dev/block/8:1": NVME_DEVICE_PATH},
+    |
+
+hardcoded-temp-file: Probable insecure usage of temporary file or directory: "/dev/shm/core.db"
+   --> tests/unit/store/test_volume.py:364:16
+    |
+362 |         assert not strict
+363 |         seen.append(os.fspath(path))
+364 |         return "/dev/shm/core.db"
+    |                ^^^^^^^^^^^^^^^^^^
+365 |
+366 |     monkeypatch.setattr(os.path, "realpath", resolved)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests/unit/store/test_volume.py:372:101
+    |
+372 | # -- the Store refuses before it touches anything ---------------------------------------------------
+    |                                                                                                     ^
+
+line-too-long: Line too long (101 > 100)
+   --> tests/unit/store/test_volume.py:430:101
+    |
+430 | # -- the kernel's own table (the gate's basetemp is an ext4 docker volume) --------------------------
+    |                                                                                                     ^
+
+hardcoded-temp-file: Probable insecure usage of temporary file or directory: "/dev/shm"
+   --> tests/unit/store/test_volume.py:468:21
+    |
+466 |     written there; only the link in tmp_path is made)."""
+467 |     link = tmp_path / "shm"
+468 |     link.symlink_to("/dev/shm")
+    |                     ^^^^^^^^^^
+469 |     with pytest.raises(StoreError) as refused:
+470 |         require_local_disk(link / "core.db")
+    |
+
+Found 20 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).
+===== ruff-format: ruff format --check .
+unformatted: File would be reformatted
+   --> src/trader/store/database_file.py:286:90
+    |
+285 |             StoreRefusal.PATH_INVALID,
+    -             f"{path} is now a different file than the one examined (replaced while being "
+    -             "opened)",
+286 +             f"{path} is now a different file than the one examined (replaced while being opened)",
+287 |         )
+    |
+
+unformatted: File would be reformatted
+  --> tests/unit/store/test_volume.py:66:21
+   |
+65 | MEASURED_ROOT = "446 333 0:84 / / rw,relatime - overlay overlay rw,lowerdir=/x:/y,upperdir=/z"
+   - MEASURED_HOSTNAME = (
+   -     "458 446 8:48 /data/docker/containers/0c37/hostname /etc/hostname rw,relatime - ext4 /dev/sdd rw"
+   - )
+66 + MEASURED_HOSTNAME = "458 446 8:48 /data/docker/containers/0c37/hostname /etc/hostname rw,relatime - ext4 /dev/sdd rw"
+67 |
+--------------------------------------------------------------------------------
+81 |     assert entries == (
+   -         MountEntry(device="0:84", root="/", mount_point="/", file_system="overlay", source="overlay"),
+82 |         MountEntry(
+83 +             device="0:84", root="/", mount_point="/", file_system="overlay", source="overlay"
+84 +         ),
+85 +         MountEntry(
+86 |             device="8:48",
+   |
+
+2 files would be reformatted, 530 files already formatted
+===== mypy: mypy --strict
+src/trader/admin/vault/console.py:78: error: Statement is unreachable  [unreachable]
+src/trader/admin/vault/console.py:79: error: Name "msvcrt" is not defined  [name-defined]
+src/trader/adapters/base/transport/tls.py:63: error: Module has no attribute "enum_certificates"  [attr-defined]
+tests/unit/vault/test_windows_real.py:23: error: Statement is unreachable  [unreachable]
+tests/unit/vault/test_windows_real.py:23: note: Error code "unreachable" not covered by "type: ignore[import-untyped]" comment
+tests/unit/vault/test_windows_real.py:67: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/vault/test_windows_real.py:189: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/vault/test_windows_real.py:211: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/store/support.py:163: error: Module has no attribute "WinDLL"  [attr-defined]
+tests/unit/store/support.py:175: error: Module has no attribute "get_last_error"  [attr-defined]
+tests/unit/store/support.py:192: error: Module has no attribute "get_last_error"  [attr-defined]
+tests/unit/store/support.py:198: error: Module has no attribute "get_last_error"  [attr-defined]
+src/trader/store/writer_lock.py:174: error: Statement is unreachable  [unreachable]
+src/trader/store/writer_lock.py:186: error: Name "msvcrt" is not defined  [name-defined]
+src/trader/store/writer_lock.py:187: error: Name "msvcrt" is not defined  [name-defined]
+src/trader/store/writer_lock.py:248: error: Statement is unreachable  [unreachable]
+src/trader/store/writer_lock.py:264: error: Name "msvcrt" is not defined  [name-defined]
+src/trader/store/writer_lock.py:268: error: Name "msvcrt" is not defined  [name-defined]
+src/trader/store/writer_lock.py:287: error: Name "msvcrt" is not defined  [name-defined]
+tests/unit/store/test_writer_lock.py:251: error: Module has no attribute "locking"  [attr-defined]
+tests/unit/store/test_writer_lock.py:251: error: Module has no attribute "LK_UNLCK"  [attr-defined]
+tests/unit/store/test_writer_lock.py:252: error: Module has no attribute "locking"  [attr-defined]
+tests/unit/store/test_writer_lock.py:255: error: Module has no attribute "LK_UNLCK"  [attr-defined]
+tests/unit/store/test_writer_lock.py:327: error: Module has no attribute "LK_LOCK"  [attr-defined]
+tests/unit/store/test_writer_lock.py:327: error: Module has no attribute "LK_NBLCK"  [attr-defined]
+tests/unit/store/test_faults_inprocess.py:194: error: Module has no attribute "LK_LOCK"  [attr-defined]
+tests/unit/store/test_faults_inprocess.py:194: error: Module has no attribute "LK_NBLCK"  [attr-defined]
+tests/unit/store/test_fail_closed_paths.py:50: error: Module has no attribute "locking"  [attr-defined]
+tests/unit/store/test_fail_closed_paths.py:50: error: Module has no attribute "LK_UNLCK"  [attr-defined]
+Found 28 errors in 8 files (checked 523 source files)
+===== lint-imports: lint-imports --cache-dir .cache/import-linter-linux
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1347 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+===== lock-verify: python -I scripts/lock.py verify
+lock files: OK
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T07:02:27.097362+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 150100, "steps": {"snapshot": {"exit": 0, "seconds": 4.5, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "ruff-check": {"exit": 1, "seconds": 0.1, "tail": "356 |         ],\n357 |         {\"/sys/dev/block/8:1\": NVME_DEVICE_PATH},\n    |\n\nhardcoded-temp-file: Probable insecure usage of temporary file or directory: \"/dev/shm/core.db\"\n   --> tests/unit/store/test_volume.py:364:16\n    |\n362 |         assert not strict\n363 |         seen.append(os.fspath(path))\n364 |         return \"/dev/shm/core.db\"\n    |                ^^^^^^^^^^^^^^^^^^\n365 |\n366 |     monkeypatch.setattr(os.path, \"realpath\", resolved)\n    |\n\nline-too-long: Line too long (101 > 100)\n   --> tests/unit/store/test_volume.py:372:101\n    |\n372 | # -- the Store refuses before it touches anything ---------------------------------------------------\n    |                                                                                                     ^\n\nline-too-long: Line too long (101 > 100)\n   --> tests/unit/store/test_volume.py:430:101\n    |\n430 | # -- the kernel's own table (the gate's basetemp is an ext4 docker volume) --------------------------\n    |                                                                                                     ^\n\nhardcoded-temp-file: Probable insecure usage of temporary file or directory: \"/dev/shm\"\n   --> tests/unit/store/test_volume.py:468:21\n    |\n466 |     written there; only the link in tmp_path is made).\"\"\"\n467 |     link = tmp_path / \"shm\"\n468 |     link.symlink_to(\"/dev/shm\")\n    |                     ^^^^^^^^^^\n469 |     with pytest.raises(StoreError) as refused:\n470 |         require_local_disk(link / \"core.db\")\n    |\n\nFound 20 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option)."}, "ruff-format": {"exit": 1, "seconds": 0.0, "tail": "unformatted: File would be reformatted\n   --> src/trader/store/database_file.py:286:90\n    |\n285 |             StoreRefusal.PATH_INVALID,\n    -             f\"{path} is now a different file than the one examined (replaced while being \"\n    -             \"opened)\",\n286 +             f\"{path} is now a different file than the one examined (replaced while being opened)\",\n287 |         )\n    |\n\nunformatted: File would be reformatted\n  --> tests/unit/store/test_volume.py:66:21\n   |\n65 | MEASURED_ROOT = \"446 333 0:84 / / rw,relatime - overlay overlay rw,lowerdir=/x:/y,upperdir=/z\"\n   - MEASURED_HOSTNAME = (\n   -     \"458 446 8:48 /data/docker/containers/0c37/hostname /etc/hostname rw,relatime - ext4 /dev/sdd rw\"\n   - )\n66 + MEASURED_HOSTNAME = \"458 446 8:48 /data/docker/containers/0c37/hostname /etc/hostname rw,relatime - ext4 /dev/sdd rw\"\n67 |\n--------------------------------------------------------------------------------\n81 |     assert entries == (\n   -         MountEntry(device=\"0:84\", root=\"/\", mount_point=\"/\", file_system=\"overlay\", source=\"overlay\"),\n82 |         MountEntry(\n83 +             device=\"0:84\", root=\"/\", mount_point=\"/\", file_system=\"overlay\", source=\"overlay\"\n84 +         ),\n85 +         MountEntry(\n86 |             device=\"8:48\",\n   |\n\n2 files would be reformatted, 530 files already formatted"}, "mypy": {"exit": 1, "seconds": 1.6, "tail": "src/trader/admin/vault/console.py:78: error: Statement is unreachable  [unreachable]\nsrc/trader/admin/vault/console.py:79: error: Name \"msvcrt\" is not defined  [name-defined]\nsrc/trader/adapters/base/transport/tls.py:63: error: Module has no attribute \"enum_certificates\"  [attr-defined]\ntests/unit/vault/test_windows_real.py:23: error: Statement is unreachable  [unreachable]\ntests/unit/vault/test_windows_real.py:23: note: Error code \"unreachable\" not covered by \"type: ignore[import-untyped]\" comment\ntests/unit/vault/test_windows_real.py:67: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:189: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:211: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/store/support.py:163: error: Module has no attribute \"WinDLL\"  [attr-defined]\ntests/unit/store/support.py:175: error: Module has no attribute \"get_last_error\"  [attr-defined]\ntests/unit/store/support.py:192: error: Module has no attribute \"get_last_error\"  [attr-defined]\ntests/unit/store/support.py:198: error: Module has no attribute \"get_last_error\"  [attr-defined]\nsrc/trader/store/writer_lock.py:174: error: Statement is unreachable  [unreachable]\nsrc/trader/store/writer_lock.py:186: error: Name \"msvcrt\" is not defined  [name-defined]\nsrc/trader/store/writer_lock.py:187: error: Name \"msvcrt\" is not defined  [name-defined]\nsrc/trader/store/writer_lock.py:248: error: Statement is unreachable  [unreachable]\nsrc/trader/store/writer_lock.py:264: error: Name \"msvcrt\" is not defined  [name-defined]\nsrc/trader/store/writer_lock.py:268: error: Name \"msvcrt\" is not defined  [name-defined]\nsrc/trader/store/writer_lock.py:287: error: Name \"msvcrt\" is not defined  [name-defined]\ntests/unit/store/test_writer_lock.py:251: error: Module has no attribute \"locking\"  [attr-defined]\ntests/unit/store/test_writer_lock.py:251: error: Module has no attribute \"LK_UNLCK\"  [attr-defined]\ntests/unit/store/test_writer_lock.py:252: error: Module has no attribute \"locking\"  [attr-defined]\ntests/unit/store/test_writer_lock.py:255: error: Module has no attribute \"LK_UNLCK\"  [attr-defined]\ntests/unit/store/test_writer_lock.py:327: error: Module has no attribute \"LK_LOCK\"  [attr-defined]\ntests/unit/store/test_writer_lock.py:327: error: Module has no attribute \"LK_NBLCK\"  [attr-defined]\ntests/unit/store/test_faults_inprocess.py:194: error: Module has no attribute \"LK_LOCK\"  [attr-defined]\ntests/unit/store/test_faults_inprocess.py:194: error: Module has no attribute \"LK_NBLCK\"  [attr-defined]\ntests/unit/store/test_fail_closed_paths.py:50: error: Module has no attribute \"locking\"  [attr-defined]\ntests/unit/store/test_fail_closed_paths.py:50: error: Module has no attribute \"LK_UNLCK\"  [attr-defined]\nFound 28 errors in 8 files (checked 523 source files)", "errors": [{"file": "src/trader/admin/vault/console.py", "line": 78, "code": "unreachable", "message": "Statement is unreachable"}, {"file": "src/trader/admin/vault/console.py", "line": 79, "code": "name-defined", "message": "Name \"msvcrt\" is not defined"}, {"file": "src/trader/adapters/base/transport/tls.py", "line": 63, "code": "attr-defined", "message": "Module has no attribute \"enum_certificates\""}, {"file": "tests/unit/vault/test_windows_real.py", "line": 23, "code": "unreachable", "message": "Statement is unreachable"}, {"file": "tests/unit/vault/test_windows_real.py", "line": 67, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/vault/test_windows_real.py", "line": 189, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/vault/test_windows_real.py", "line": 211, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/store/support.py", "line": 163, "code": "attr-defined", "message": "Module has no attribute \"WinDLL\""}, {"file": "tests/unit/store/support.py", "line": 175, "code": "attr-defined", "message": "Module has no attribute \"get_last_error\""}, {"file": "tests/unit/store/support.py", "line": 192, "code": "attr-defined", "message": "Module has no attribute \"get_last_error\""}, {"file": "tests/unit/store/support.py", "line": 198, "code": "attr-defined", "message": "Module has no attribute \"get_last_error\""}, {"file": "src/trader/store/writer_lock.py", "line": 174, "code": "unreachable", "message": "Statement is unreachable"}, {"file": "src/trader/store/writer_lock.py", "line": 186, "code": "name-defined", "message": "Name \"msvcrt\" is not defined"}, {"file": "src/trader/store/writer_lock.py", "line": 187, "code": "name-defined", "message": "Name \"msvcrt\" is not defined"}, {"file": "src/trader/store/writer_lock.py", "line": 248, "code": "unreachable", "message": "Statement is unreachable"}, {"file": "src/trader/store/writer_lock.py", "line": 264, "code": "name-defined", "message": "Name \"msvcrt\" is not defined"}, {"file": "src/trader/store/writer_lock.py", "line": 268, "code": "name-defined", "message": "Name \"msvcrt\" is not defined"}, {"file": "src/trader/store/writer_lock.py", "line": 287, "code": "name-defined", "message": "Name \"msvcrt\" is not defined"}, {"file": "tests/unit/store/test_writer_lock.py", "line": 251, "code": "attr-defined", "message": "Module has no attribute \"locking\""}, {"file": "tests/unit/store/test_writer_lock.py", "line": 251, "code": "attr-defined", "message": "Module has no attribute \"LK_UNLCK\""}, {"file": "tests/unit/store/test_writer_lock.py", "line": 252, "code": "attr-defined", "message": "Module has no attribute \"locking\""}, {"file": "tests/unit/store/test_writer_lock.py", "line": 255, "code": "attr-defined", "message": "Module has no attribute \"LK_UNLCK\""}, {"file": "tests/unit/store/test_writer_lock.py", "line": 327, "code": "attr-defined", "message": "Module has no attribute \"LK_LOCK\""}, {"file": "tests/unit/store/test_writer_lock.py", "line": 327, "code": "attr-defined", "message": "Module has no attribute \"LK_NBLCK\""}, {"file": "tests/unit/store/test_faults_inprocess.py", "line": 194, "code": "attr-defined", "message": "Module has no attribute \"LK_LOCK\""}, {"file": "tests/unit/store/test_faults_inprocess.py", "line": 194, "code": "attr-defined", "message": "Module has no attribute \"LK_NBLCK\""}, {"file": "tests/unit/store/test_fail_closed_paths.py", "line": 50, "code": "attr-defined", "message": "Module has no attribute \"locking\""}, {"file": "tests/unit/store/test_fail_closed_paths.py", "line": 50, "code": "attr-defined", "message": "Module has no attribute \"LK_UNLCK\""}]}, "lint-imports": {"exit": 0, "seconds": 0.4, "tail": "\n\u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510\n\u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502\n \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557\n \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d\n\u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551\n\u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d\n  \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2 \n      \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\n---------\nContracts\n---------\n\nAnalyzed 232 files, 1347 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: only the admin package may reach the Credential Manager KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\n\nContracts: 13 kept, 0 broken."}, "lock-verify": {"exit": 0, "seconds": 0.3, "tail": "lock files: OK"}}}

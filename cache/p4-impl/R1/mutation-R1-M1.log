@@ -1,0 +1,238 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_risk_keys.py tests/unit/config/test_documented_names.py
+.................F...........................FFFF                        [100%]
+==================================== ERRORS ====================================
+_____________ ERROR collecting tests/unit/config/test_risk_keys.py _____________
+tests/unit/config/test_risk_keys.py:43: in <module>
+    REGISTRY: Final = default_registry()
+                      ^^^^^^^^^^^^^^^^^^
+src/trader/config/keys.py:2104: in default_registry
+    return Registry(REGISTERED_KEYS, families=STEP_1B_FAMILIES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/config/registry.py:354: in __init__
+    raise ConfigError(issues)
+E   trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.vol_multiplier_floor: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_underlying_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_gross_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_net_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_cluster_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_sector_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_families: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_positions: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_portfolio_cvar_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_stress_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_stress_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_margin_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_buffer_ratio: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_sigma_multiple: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_distance_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_margin_types: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.daily_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_drawdown_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.drawdown_breach_action: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_window_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_consecutive_losses: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_episodes: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_invalid_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_malformed_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.engine_fault_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_time_to_delivery_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_closed_session_entries: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_pre_close_cutoff_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.controlled_live_capital_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_quote_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_depth: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.new_listing_cooldown_hours: class H differs from the namespace row class A
+=================================== FAILURES ===================================
+_ test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.limits.] __
+
+rule = NamespaceRule(prefix='risk.limits.', cls=<KeyClass.A: 'A'>, ai_reach=<AiReach.WRITE: 'WRITE'>, owner='RISK_PORTFOLIO',...ead_tools=frozenset({'get_risk_limits'}), note='user-owned hard limits: M§10, M§25, M§38; RULES-PRECEDENCE resolved 2')
+
+    @pytest.mark.parametrize("rule", NAMESPACE_RULES, ids=[rule.prefix for rule in NAMESPACE_RULES])
+    def test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14(rule: NamespaceRule) -> None:
+        rows = _gl_2_14_rows()
+        token = _token_of(rule)
+        assert token in rows, f"GL 2.14 has no row for {token}"
+        owner, cls, reach = rows[token]
+        assert owner == rule.owner, f"{token}: owner document differs"
+>       assert cls.split()[0] == rule.cls.value, f"{token}: class differs"
+E       AssertionError: risk.limits.*: class differs
+E       assert 'H' == 'A'
+E         
+E         - A
+E         + H
+
+tests/unit/config/test_documented_names.py:95: AssertionError
+_ test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.enabled] _
+
+name = 'trigger.session_filter.enabled'
+
+    @pytest.mark.parametrize("name", SESSION_FILTER_KEYS)
+    def test_the_session_filter_keys_are_class_h_and_never_ai(name: str) -> None:
+>       registry = default_registry()
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_documented_names.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/config/keys.py:2104: in default_registry
+    return Registry(REGISTERED_KEYS, families=STEP_1B_FAMILIES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x746b1478d810>
+keys = (Key(name='phase.live_requires', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType...BLE: 'WHEN_AVAILABLE'>), source='SC-14.2, SC-D04 rule 5', check=None, restrictable=False, secret_reference=False), ...)
+families = (KeyFamily(prefix='sec.target.', name_re=re.compile('^sec\\.target\\.[a-z][a-z0-9_]{1,40}$'), build=<function target_name_key at 0x746b13afc300>),)
+rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.vol_multiplier_floor: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_underlying_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_gross_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_net_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_cluster_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_sector_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_families: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_positions: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_portfolio_cvar_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_stress_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_stress_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_margin_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_buffer_ratio: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_sigma_multiple: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_distance_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_margin_types: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.daily_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_drawdown_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.drawdown_breach_action: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_window_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_consecutive_losses: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_episodes: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_invalid_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_malformed_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.engine_fault_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_time_to_delivery_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_closed_session_entries: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_pre_close_cutoff_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.controlled_live_capital_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_quote_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_depth: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.new_listing_cooldown_hours: class H differs from the namespace row class A
+
+src/trader/config/registry.py:354: ConfigError
+_ test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.windows_utc] _
+
+name = 'trigger.session_filter.windows_utc'
+
+    @pytest.mark.parametrize("name", SESSION_FILTER_KEYS)
+    def test_the_session_filter_keys_are_class_h_and_never_ai(name: str) -> None:
+>       registry = default_registry()
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_documented_names.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/config/keys.py:2104: in default_registry
+    return Registry(REGISTERED_KEYS, families=STEP_1B_FAMILIES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x746b1387e490>
+keys = (Key(name='phase.live_requires', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType...BLE: 'WHEN_AVAILABLE'>), source='SC-14.2, SC-D04 rule 5', check=None, restrictable=False, secret_reference=False), ...)
+families = (KeyFamily(prefix='sec.target.', name_re=re.compile('^sec\\.target\\.[a-z][a-z0-9_]{1,40}$'), build=<function target_name_key at 0x746b13afc300>),)
+rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.vol_multiplier_floor: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_underlying_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_gross_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_net_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_cluster_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_sector_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_families: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_positions: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_portfolio_cvar_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_stress_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_stress_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_margin_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_buffer_ratio: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_sigma_multiple: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_distance_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_margin_types: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.daily_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_drawdown_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.drawdown_breach_action: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_window_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_consecutive_losses: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_episodes: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_invalid_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_malformed_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.engine_fault_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_time_to_delivery_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_closed_session_entries: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_pre_close_cutoff_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.controlled_live_capital_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_quote_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_depth: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.new_listing_cooldown_hours: class H differs from the namespace row class A
+
+src/trader/config/registry.py:354: ConfigError
+_________ test_no_registered_key_admits_that_its_name_is_only_proposed _________
+
+    def test_no_registered_key_admits_that_its_name_is_only_proposed() -> None:
+        """A name is entered in its owner document before it is registered."""
+>       proposed = [key.name for key in default_registry().keys if "PROPOSED" in key.source]
+                                        ^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_documented_names.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/config/keys.py:2104: in default_registry
+    return Registry(REGISTERED_KEYS, families=STEP_1B_FAMILIES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x746b13a77490>
+keys = (Key(name='phase.live_requires', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType...BLE: 'WHEN_AVAILABLE'>), source='SC-14.2, SC-D04 rule 5', check=None, restrictable=False, secret_reference=False), ...)
+families = (KeyFamily(prefix='sec.target.', name_re=re.compile('^sec\\.target\\.[a-z][a-z0-9_]{1,40}$'), build=<function target_name_key at 0x746b13afc300>),)
+rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.vol_multiplier_floor: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_underlying_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_gross_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_net_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_cluster_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_sector_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_families: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_positions: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_portfolio_cvar_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_stress_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_stress_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_margin_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_buffer_ratio: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_sigma_multiple: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_distance_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_margin_types: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.daily_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_drawdown_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.drawdown_breach_action: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_window_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_consecutive_losses: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_episodes: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_invalid_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_malformed_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.engine_fault_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_time_to_delivery_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_closed_session_entries: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_pre_close_cutoff_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.controlled_live_capital_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_quote_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_depth: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.new_listing_cooldown_hours: class H differs from the namespace row class A
+
+src/trader/config/registry.py:354: ConfigError
+_ test_every_document_id_that_a_key_source_cites_exists_in_the_owner_document __
+
+    def test_every_document_id_that_a_key_source_cites_exists_in_the_owner_document() -> None:
+        missing: list[str] = []
+        texts: dict[str, str] = {}
+>       for key in default_registry().keys:
+                   ^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_documented_names.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/config/keys.py:2104: in default_registry
+    return Registry(REGISTERED_KEYS, families=STEP_1B_FAMILIES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x746b13618b00>
+keys = (Key(name='phase.live_requires', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType...BLE: 'WHEN_AVAILABLE'>), source='SC-14.2, SC-D04 rule 5', check=None, restrictable=False, secret_reference=False), ...)
+families = (KeyFamily(prefix='sec.target.', name_re=re.compile('^sec\\.target\\.[a-z][a-z0-9_]{1,40}$'), build=<function target_name_key at 0x746b13afc300>),)
+rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.vol_multiplier_floor: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_underlying_notional_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_gross_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_net_exposure_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_cluster_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_sector_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_families: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_open_positions: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_portfolio_cvar_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_stress_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_position_stress_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_margin_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.crypto_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.quarterly_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.tradifi_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_perpetual.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.family.coin_m_delivery.max_spread_bps: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_leverage: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_buffer_ratio: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_sigma_multiple: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_liq_distance_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.allowed_margin_types: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.daily_loss_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_drawdown_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.drawdown_breach_action: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.loss_velocity_window_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_consecutive_losses: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.data_outage_trip_episodes: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_invalid_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.ai_malformed_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.engine_fault_trip_count: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_time_to_delivery_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_closed_session_entries: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.tradfi_pre_close_cutoff_s: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.controlled_live_capital_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.min_quote_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_volume_24h: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.max_notional_share_of_depth: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.new_listing_cooldown_hours: class H differs from the namespace row class A
+
+src/trader/config/registry.py:354: ConfigError
+=========================== short test summary info ============================
+ERROR tests/unit/config/test_risk_keys.py - trader.config.errors.ConfigError:...
+FAILED tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.limits.]
+FAILED tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.enabled]
+FAILED tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.windows_utc]
+FAILED tests/unit/config/test_documented_names.py::test_no_registered_key_admits_that_its_name_is_only_proposed
+FAILED tests/unit/config/test_documented_names.py::test_every_document_id_that_a_key_source_cites_exists_in_the_owner_document
+5 failed, 44 passed, 1 error in 0.63s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:43:36.544731+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78364, "steps": {"snapshot": {"exit": 0, "seconds": 6.5, "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}", "files": 660, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 1, "failed": 5, "passed": 44}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_risk_keys.py", "kind": "collect", "fingerprint": "e07a77613e2efa59de9017a0471134e15c5ce9cf218d1ba020cf7b6af15a7ee8", "lines": ["E   trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class H diffe"]}, {"id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.limits.]", "kind": "failed", "fingerprint": "0d8c1f3154754929e5c941b6d498b3530b1f873b1b5846bf7c5fe091c1d110cd", "lines": ["E       AssertionError: risk.limits.*: class differs", "E       assert 'H' == 'A'", "E", "E         - A", "E         + H"]}, {"id": "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.enabled]", "kind": "failed", "fingerprint": "0f28a7cd620189ed168d1a0cd9b553e9986f4106e4b68221fdf4e6031f19c997", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class"]}, {"id": "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.windows_utc]", "kind": "failed", "fingerprint": "0f28a7cd620189ed168d1a0cd9b553e9986f4106e4b68221fdf4e6031f19c997", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class"]}, {"id": "tests/unit/config/test_documented_names.py::test_no_registered_key_admits_that_its_name_is_only_proposed", "kind": "failed", "fingerprint": "0f28a7cd620189ed168d1a0cd9b553e9986f4106e4b68221fdf4e6031f19c997", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class"]}, {"id": "tests/unit/config/test_documented_names.py::test_every_document_id_that_a_key_source_cites_exists_in_the_owner_document", "kind": "failed", "fingerprint": "0f28a7cd620189ed168d1a0cd9b553e9986f4106e4b68221fdf4e6031f19c997", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - collect: tests/unit/config/test_risk_keys.py
+  - failed: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.limits.]
+  - failed: tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.enabled]
+  - failed: tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.windows_utc]
+  - failed: tests/unit/config/test_documented_names.py::test_no_registered_key_admits_that_its_name_is_only_proposed
+  - failed: tests/unit/config/test_documented_names.py::test_every_document_id_that_a_key_source_cites_exists_in_the_owner_document
+RED P4-R1-mutation: pytest-B: 7 finding(s)

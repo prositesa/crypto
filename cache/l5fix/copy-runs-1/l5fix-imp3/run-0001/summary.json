@@ -1,0 +1,67 @@
+{
+ "label": "l5fix-imp3",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries"
+ ],
+ "started_utc": "2026-10-15T13:17:40.690870+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 66988,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.3,
+   "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}",
+   "files": 658,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 18
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed",
+      "fingerprint": "1834820b31d81de1786cb5919d6e478769425ef82a1d287296753e2fc5db2b9c",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it', 'src/trader/config/vocab.py:N [IMP-3] hypothesis (hypothesis) not in the lock ",
+       "E",
+       "E         Left contains 4 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+       "E         +     'distribution provides it',",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+       "E         +     'distribution provides it',",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+       "E         +     'distribution provides it',",
+       "E         +     'src/trader/config/vocab.py:N [IMP-3] hypothesis (hypothesis) not in the '",
+       "E         +     'lock closure of trader',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

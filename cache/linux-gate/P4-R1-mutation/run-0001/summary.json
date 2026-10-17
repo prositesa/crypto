@@ -1,0 +1,102 @@
+{
+ "label": "P4-R1-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "collect: tests/unit/config/test_risk_keys.py",
+  "failed: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.limits.]",
+  "failed: tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.enabled]",
+  "failed: tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.windows_utc]",
+  "failed: tests/unit/config/test_documented_names.py::test_no_registered_key_admits_that_its_name_is_only_proposed",
+  "failed: tests/unit/config/test_documented_names.py::test_every_document_id_that_a_key_source_cites_exists_in_the_owner_document"
+ ],
+ "started_utc": "2026-10-15T19:43:36.544731+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78364,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.5,
+   "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}",
+   "files": 660,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 1,
+     "failed": 5,
+     "passed": 44
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_risk_keys.py",
+      "kind": "collect",
+      "fingerprint": "e07a77613e2efa59de9017a0471134e15c5ce9cf218d1ba020cf7b6af15a7ee8",
+      "lines": [
+       "E   trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class H diffe"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.limits.]",
+      "kind": "failed",
+      "fingerprint": "0d8c1f3154754929e5c941b6d498b3530b1f873b1b5846bf7c5fe091c1d110cd",
+      "lines": [
+       "E       AssertionError: risk.limits.*: class differs",
+       "E       assert 'H' == 'A'",
+       "E",
+       "E         - A",
+       "E         + H"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.enabled]",
+      "kind": "failed",
+      "fingerprint": "0f28a7cd620189ed168d1a0cd9b553e9986f4106e4b68221fdf4e6031f19c997",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_documented_names.py::test_the_session_filter_keys_are_class_h_and_never_ai[trigger.session_filter.windows_utc]",
+      "kind": "failed",
+      "fingerprint": "0f28a7cd620189ed168d1a0cd9b553e9986f4106e4b68221fdf4e6031f19c997",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_documented_names.py::test_no_registered_key_admits_that_its_name_is_only_proposed",
+      "kind": "failed",
+      "fingerprint": "0f28a7cd620189ed168d1a0cd9b553e9986f4106e4b68221fdf4e6031f19c997",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_documented_names.py::test_every_document_id_that_a_key_source_cites_exists_in_the_owner_document",
+      "kind": "failed",
+      "fingerprint": "0f28a7cd620189ed168d1a0cd9b553e9986f4106e4b68221fdf4e6031f19c997",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID risk.limits.max_risk_per_trade_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.initial_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.probe_risk_fraction: class H differs from the namespace row class A; REGISTRY_INVALID risk.limits.kelly_fraction: class"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

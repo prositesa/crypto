@@ -1,0 +1,63 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py
+.......F...........F.....                                                [100%]
+=================================== FAILURES ===================================
+____ test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach _____
+
+    def test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach() -> None:
+        """A grant that matches nothing (the code moved, the import went away) must be deleted.
+    
+        The name is kept (the Phase 2 evidence cites it); the table is the Phase 2 and Phase 3 grants.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+        stale = unused_grants(findings, ALL_GRANTS)
+>       assert [f"{grant.path} [{grant.rule}] {grant.detail}" for grant in stale] == []
+E       AssertionError: assert ['src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order'] == []
+E         
+E         Left contains one more item: 'src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order',
+E         + ]
+
+tests/architecture/test_tripwires.py:146: AssertionError
+______ test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes _______
+
+    def test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes() -> None:
+        """The risk engine decides and never trades (Phase 4 plan section 3).
+    
+        The restricted rows that Phase 4 adds (by identity against the Phase 2 and Phase 3 tables)
+        are exactly PHASE_4_LATER_ROWS, counted with repeats, and every Phase 4 row names
+        SCOPE-LATER: no order, credential, process, network, URL or private-stream grant.
+        """
+        added = new_restricted_grants(PHASE_2_GRANTS + PHASE_3_GRANTS, PHASE_4_GRANTS)
+        rows = sorted((grant.path, grant.rule, grant.detail) for grant in added)
+>       assert rows == sorted(PHASE_4_LATER_ROWS)
+E       AssertionError: assert [('src/trader/risk/__init__.py', 'SCOPE-TRADE', 'defines place_order')] == []
+E         
+E         Left contains one more item: ('src/trader/risk/__init__.py', 'SCOPE-TRADE', 'defines place_order')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     (
+E         +         'src/trader/risk/__init__.py',
+E         +         'SCOPE-TRADE',
+E         +         'defines place_order',
+E         +     ),
+E         + ]
+
+tests/architecture/test_tripwires.py:281: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach
+FAILED tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes
+2 failed, 23 passed in 18.58s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T18:59:49.320050+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 68364, "steps": {"snapshot": {"exit": 0, "seconds": 7.2, "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}", "files": 658, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 20.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 23}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach", "kind": "failed", "fingerprint": "775a6e5ffaca26b95f17e2556f4565ca79bddca2ee3464fa30b0f58fd1f60e9a", "lines": ["E       AssertionError: assert ['src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order'] == []", "E", "E         Left contains one more item: 'src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/risk/__init__.py [SCOPE-TRADE] defines place_order',", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes", "kind": "failed", "fingerprint": "e8fc703a344a38abb4319b9ba0b816ad9a76ebee433a8e6e5447d29b071678dd", "lines": ["E       AssertionError: assert [('src/trader/risk/__init__.py', 'SCOPE-TRADE', 'defines place_order')] == []", "E", "E         Left contains one more item: ('src/trader/risk/__init__.py', 'SCOPE-TRADE', 'defines place_order')", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     (", "E         +         'src/trader/risk/__init__.py',", "E         +         'SCOPE-TRADE',", "E         +         'defines place_order',", "E         +     ),", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach
+  - failed: tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes
+RED P4-R0-mutation: pytest-B: 3 finding(s)

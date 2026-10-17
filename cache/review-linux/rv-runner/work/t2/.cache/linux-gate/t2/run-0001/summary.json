@@ -1,0 +1,83 @@
+{
+ "label": "t2",
+ "head": "unknown",
+ "started_utc": "2026-10-15T10:53:27.599243+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 104848,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.5,
+   "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}",
+   "files": 657,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 11.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 11,
+     "passed": 253
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/transport/test_wire_and_tls.py::test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[no-ca-certificate]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/transport/test_wire_and_tls.py::test_a_valid_ca_bundle_is_trusted_and_nothing_else_is",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/transport/test_wire_and_tls.py::test_ssl_cert_file_and_ssl_cert_dir_pointed_at_a_bogus_ca_add_no_trust[SSL_CERT_FILE]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/transport/test_wire_and_tls.py::test_ssl_cert_file_and_ssl_cert_dir_pointed_at_a_bogus_ca_add_no_trust[SSL_CERT_DIR]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/transport/test_wire_and_tls.py::test_openssl_default_paths_and_the_stdlib_default_context_are_never_used",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/transport/test_wire_and_tls.py::test_a_trust_anchor_file_replaces_the_system_store",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/transport/test_wire_and_tls.py::test_a_trust_anchor_file_without_a_ca_certificate_is_refused",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/contract/transport/test_contract.py::test_the_ssl_cert_file_variable_adds_no_trust_anchor[httpx2]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/contract/transport/test_contract.py::test_the_ssl_cert_file_variable_adds_no_trust_anchor[stdlib]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/contract/transport/test_contract.py::test_a_trust_anchor_file_makes_the_ssl_cert_file_variable_irrelevant[httpx2]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/contract/transport/test_contract.py::test_a_trust_anchor_file_makes_the_ssl_cert_file_variable_irrelevant[stdlib]",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

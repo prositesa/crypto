@@ -1,0 +1,28 @@
+baseline green: True 2221 passed in 79.61s (0:01:19)
+W01 depth 1000 costs 10: killed (6s) E       AssertionError: assert 10 == 20
+W02 depth 500 costs 5: killed (7s) E       AssertionError: assert 5 == 10
+W03 klines <=499 costs 1: killed (8s) E       AssertionError: assert 1 == 2
+W04 klines 100 costs 1 (live, not DOC): killed (8s) E       AssertionError: assert 1 == 2
+W05 klines 500 costs 2 (live, not DOC): killed (8s) E       AssertionError: assert 2 == 5
+W06 premiumIndex all costs 5: killed (8s) E       AssertionError: assert 5 == 10
+W07 dapi premiumIndex costs 1: killed (7s) E       AssertionError: assert 1 == 10
+W08 bookTicker all costs 2: killed (8s) E       AssertionError: assert 2 == 5
+W09 tradingSchedule costs 1: killed (8s) E       AssertionError: assert 1 == 5
+W10 dapi bookTicker header trusted: killed (16s) E       AssertionError: assert True is False
+B01 lane cap ignores the fraction: killed (9s) tests\unit\binance_market\test_market_client_failures.py:179: AssertionError
+B02 429 default wait 1 s: killed (30s) tests\unit\binance_read\test_budget.py:62: AssertionError
+B03 418 default wait 60 s: killed (21s) tests\unit\binance_read\test_budget.py:60: AssertionError
+B04 a later 418 may shorten a ban: killed (22s) E       AssertionError: assert 5000000000 == (600 * 1000000000)
+B05 observed header ignored: killed (22s) tests\unit\binance_market\test_shared_budgets.py:207: AssertionError
+C01 418 does not ban the other budgets: killed (6s)         error = failure_of(book_call(rig, ContractVenue.COIN_M))
+C02 Retry-After of 3+ digits ignored: killed (11s)         error = failure_of(book_call(rig, ContractVenue.USD_M))
+M01 closed-set identity check removed: killed (8s) >       error = failure_of(lambda: rig.client._get(stray_row(path)))
+H01 pacer never waits: killed (54s) E       AssertionError: assert 84 <= 20
+H02 pages charged 1 to the pacer: killed (36s) tests\unit\marketdata\test_history_bootstrap.py:223: AssertionError
+H03 refused page not refunded: killed (38s)             1: error(MarketRestFault.BUDGET_REFUSED, 7 * S),
+S01 snapshot spacing 0: killed (45s) E       AssertionError: assert 10001000000000 > 10001000000000
+S02 snapshots in flight 8: killed (35s) tests\unit\marketdata\test_snapshots.py:124: AssertionError
+S03 refusal does not block other snapshots: killed (36s) E        +  and   10019000000000 = SyncWorld(world=World(clock=<trader_domain.clock.ManualClock object at 0x00000270E3CEF050>, policy=QualityPolicy(max_a...ps=0, depth_events=0, depth_unhandled=0, mar
+F01 mark fallback every 1 s: killed (43s) tests\unit\marketdata\test_refresh.py:474: AssertionError
+K01 keeper reads in flight 20: killed (37s) tests\unit\marketdata\test_candle_keeper.py:145: AssertionError
+R01 throttle holds only the host that failed: killed (46s)         rig.world.rest.failures["book_tickers"] = [error(fault, retry_after_s)]

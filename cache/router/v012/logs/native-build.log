@@ -1,0 +1,89 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.29kB done
+#1 WARN: FromPlatformFlagConstDisallowed: FROM --platform flag should not use constant value "linux/arm64" (line 4)
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/trader-vps-pid1-probe:0
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [debs 1/3] FROM docker.io/library/trader-vps-pid1-probe:0@sha256:9e310a3a39152ac9a8864bbd07415831a4d52cfe15dae72b7cb2d0bcd34329f9
+#5 resolve docker.io/library/trader-vps-pid1-probe:0@sha256:9e310a3a39152ac9a8864bbd07415831a4d52cfe15dae72b7cb2d0bcd34329f9 0.0s done
+#5 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 801B done
+#4 DONE 0.1s
+
+#5 [debs 1/3] FROM docker.io/library/trader-vps-pid1-probe:0@sha256:9e310a3a39152ac9a8864bbd07415831a4d52cfe15dae72b7cb2d0bcd34329f9
+#5 DONE 0.2s
+
+#6 [debs 2/3] RUN set -eux;     export DEBIAN_FRONTEND=noninteractive;     dpkg --add-architecture amd64;     apt-get update;     mkdir -p /debs /x /rootfs/bin /rootfs/lib64 /rootfs/lib/x86_64-linux-gnu /rootfs/proc /rootfs/tmp;     cd /debs;     apt-get -o APT::Sandbox::User=root download dash:amd64 libc6:amd64 tini:amd64 dumb-init:amd64 coreutils:amd64;     for f in *.deb; do dpkg-deb -x "$f" /x; done;     ls -l /debs;     cp -L /x/usr/bin/dash /x/usr/bin/tini /x/usr/bin/tini-static /x/usr/bin/dumb-init /x/usr/bin/sleep /rootfs/bin/;     cp -L /x/usr/lib64/ld-linux-x86-64.so.2 /rootfs/lib64/;     cp -L /x/usr/lib/x86_64-linux-gnu/libc.so.6 /rootfs/lib/x86_64-linux-gnu/;     ln -s dash /rootfs/bin/sh;     chmod 1777 /rootfs/tmp;     rm -rf /var/lib/apt/lists/*
+#6 0.242 + export DEBIAN_FRONTEND=noninteractive
+#6 0.242 + dpkg --add-architecture amd64
+#6 0.301 + apt-get update
+#6 0.887 Get:1 http://deb.debian.org/debian trixie InRelease [140 kB]
+#6 1.126 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#6 1.228 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#6 1.424 Get:4 http://deb.debian.org/debian trixie/main arm64 Packages [9614 kB]
+#6 2.473 Get:5 http://deb.debian.org/debian trixie/main amd64 Packages [9678 kB]
+#6 3.048 Get:6 http://deb.debian.org/debian trixie-updates/main amd64 Packages [4412 B]
+#6 3.048 Get:7 http://deb.debian.org/debian trixie-updates/main arm64 Packages [4424 B]
+#6 3.049 Get:8 http://deb.debian.org/debian-security trixie-security/main arm64 Packages [268 kB]
+#6 3.056 Get:9 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [267 kB]
+#6 9.247 Fetched 20.1 MB in 9s (2310 kB/s)
+#6 9.247 Reading package lists...
+#6 18.37 + mkdir -p /debs /x /rootfs/bin /rootfs/lib64 /rootfs/lib/x86_64-linux-gnu /rootfs/proc /rootfs/tmp
+#6 18.40 + cd /debs
+#6 18.41 + apt-get -o APT::Sandbox::User=root download dash:amd64 libc6:amd64 tini:amd64 dumb-init:amd64 coreutils:amd64
+#6 29.21 Get:1 http://deb.debian.org/debian trixie/main amd64 coreutils amd64 9.7-3 [3024 kB]
+#6 29.90 Get:2 http://deb.debian.org/debian trixie/main amd64 dash amd64 0.5.12-12 [98.5 kB]
+#6 29.91 Get:3 http://deb.debian.org/debian trixie/main amd64 dumb-init amd64 1.2.5-3 [13.4 kB]
+#6 29.91 Get:4 http://deb.debian.org/debian trixie/main amd64 libc6 amd64 2.41-12+deb13u4 [2847 kB]
+#6 30.07 Get:5 http://deb.debian.org/debian trixie/main amd64 tini amd64 0.19.0-3+b8 [280 kB]
+#6 30.10 Fetched 6262 kB in 1s (5147 kB/s)
+#6 30.10 + dpkg-deb -x coreutils_9.7-3_amd64.deb /x
+#6 30.69 + dpkg-deb -x dash_0.5.12-12_amd64.deb /x
+#6 30.77 + dpkg-deb -x dumb-init_1.2.5-3_amd64.deb /x
+#6 30.85 + dpkg-deb -x libc6_2.41-12+deb13u4_amd64.deb /x
+#6 31.42 + dpkg-deb -x tini_0.19.0-3+b8_amd64.deb /x
+#6 31.53 + ls -l /debs
+#6 31.58 total 6128
+#6 31.58 -rw-r--r-- 1 root root 3023556 Jun  4  2025 coreutils_9.7-3_amd64.deb
+#6 31.58 -rw-r--r-- 1 root root   98504 Feb  4  2025 dash_0.5.12-12_amd64.deb
+#6 31.58 -rw-r--r-- 1 root root   13420 Jul 27  2023 dumb-init_1.2.5-3_amd64.deb
+#6 31.58 -rw-r--r-- 1 root root 2846580 Jul 11 17:46 libc6_2.41-12+deb13u4_amd64.deb
+#6 31.58 -rw-r--r-- 1 root root  280384 Jul 13 16:36 tini_0.19.0-3+b8_amd64.deb
+#6 31.58 + cp -L /x/usr/bin/dash /x/usr/bin/tini /x/usr/bin/tini-static /x/usr/bin/dumb-init /x/usr/bin/sleep /rootfs/bin/
+#6 31.62 + cp -L /x/usr/lib64/ld-linux-x86-64.so.2 /rootfs/lib64/
+#6 31.65 + cp -L /x/usr/lib/x86_64-linux-gnu/libc.so.6 /rootfs/lib/x86_64-linux-gnu/
+#6 31.68 + ln -s dash /rootfs/bin/sh
+#6 31.71 + chmod 1777 /rootfs/tmp
+#6 31.74 + rm -rf /var/lib/apt/lists/auxfiles /var/lib/apt/lists/deb.debian.org_debian-security_dists_trixie-security_InRelease /var/lib/apt/lists/deb.debian.org_debian-security_dists_trixie-security_main_binary-amd64_Packages.lz4 /var/lib/apt/lists/deb.debian.org_debian-security_dists_trixie-security_main_binary-arm64_Packages.lz4 /var/lib/apt/lists/deb.debian.org_debian_dists_trixie-updates_InRelease /var/lib/apt/lists/deb.debian.org_debian_dists_trixie-updates_main_binary-amd64_Packages.lz4 /var/lib/apt/lists/deb.debian.org_debian_dists_trixie-updates_main_binary-arm64_Packages.lz4 /var/lib/apt/lists/deb.debian.org_debian_dists_trixie_InRelease /var/lib/apt/lists/deb.debian.org_debian_dists_trixie_main_binary-amd64_Packages.lz4 /var/lib/apt/lists/deb.debian.org_debian_dists_trixie_main_binary-arm64_Packages.lz4 /var/lib/apt/lists/lock /var/lib/apt/lists/partial
+#6 DONE 31.9s
+
+#7 [debs 3/3] COPY --chmod=0755 probe.sh /rootfs/probe.sh
+#7 DONE 0.1s
+
+#8 [stage-1 1/1] COPY --from=debs /rootfs/ /
+#8 DONE 0.1s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 0.3s done
+#9 exporting manifest sha256:64127edbf7733f962998768f88aa4c9530c4bba8dacbfb1cf74fc52c16e27459 0.0s done
+#9 exporting config sha256:51ef84327cbe27df34327533414694593078574da7c31e7b79e2bd26488739db 0.0s done
+#9 naming to docker.io/library/trader-vps-pid1-native:0 done
+#9 unpacking to docker.io/library/trader-vps-pid1-native:0 0.1s done
+#9 DONE 0.5s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - FromPlatformFlagConstDisallowed: FROM --platform flag should not use constant value "linux/arm64" (line 4)

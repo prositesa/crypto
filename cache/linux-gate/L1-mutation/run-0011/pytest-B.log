@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+....................................................................F... [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+________________ test_an_entry_owned_by_an_earlier_task_is_red _________________
+
+    def test_an_entry_owned_by_an_earlier_task_is_red() -> None:
+        entry = PytestEntry("tests/t.py::test_a", "failed", "A", "L2", "store")
+        observed = _green_observed()
+        observed.failures = {entry.key}
+        assert compare(Ledger(pytest=(entry,)), observed, "L2")[0] == []
+        findings, _ = compare(Ledger(pytest=(entry,)), observed, "L3")
+        owned = "pytest tests/t.py::test_a [failed, leg A] is owned by L2, a task before L3"
+>       assert findings == [f"{owned}: fix it or move it"]
+E       AssertionError: assert [] == ['pytest test...t or move it']
+E         
+E         Right contains one more item: 'pytest tests/t.py::test_a [failed, leg A] is owned by L2, a task before L3: fix it or move it'
+E         Use -v to get more diff
+
+tests/unit/scaffold/test_linux_gate.py:478: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate.py::test_an_entry_owned_by_an_earlier_task_is_red
+1 failed, 236 passed in 1.10s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:08:00.810358+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67684, "steps": {"snapshot": {"exit": 0, "seconds": 3.2, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 236}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_an_entry_owned_by_an_earlier_task_is_red", "kind": "failed"}], "skips": {}}}}}

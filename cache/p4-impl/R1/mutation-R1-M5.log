@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_risk_keys.py
+........................................................................ [ 11%]
+........................................................................ [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+...................................................................F.... [ 55%]
+........................................................................ [ 66%]
+........................................................................ [ 78%]
+........................................................................ [ 89%]
+.....................................................................    [100%]
+=================================== FAILURES ===================================
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction] _
+
+name = 'risk.limits.kelly_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+>       assert key.source.startswith(f"{LABEL}. "), name
+E       AssertionError: risk.limits.kelly_fraction
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x733ba975db30>('proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). ')
+E        +    where <built-in method startswith of str object at 0x733ba975db30> = 'Quarter Kelly on the lower bound of the edge; at most 0.5 (full Kelly is forbidden): naive full Kelly exceeded twice the true Kelly in 14-39% of simulated samples'.startswith
+E        +      where 'Quarter Kelly on the lower bound of the edge; at most 0.5 (full Kelly is forbidden): naive full Kelly exceeded twice the true Kelly in 14-39% of simulated samples' = Key(name='risk.limits.kelly_fraction', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[decimal.Decimal, BeforeValidator(func=<function _decimal_from_text at 0x733ba96ab480>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Gt(gt=Decimal('0')), Le(le=Decimal('0.5')), _PydanticGeneralMetadata(allow_inf_nan=False)])], type_name='decimal', default=DefaultSpec(kind=<DefaultKind.VALUE: 'VALUE'>, value=Decimal('0.25')), source='Quarter Kelly on the lower bound of the edge; at most 0.5 (full Kelly is forbidden): naive full Kelly exceeded twice the true Kelly in 14-39% of simulated samples', check=None, restrictable=False, secret_reference=False).source
+
+tests/unit/config/test_risk_keys.py:363: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction]
+1 failed, 644 passed in 1.08s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:46:28.277897+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78572, "steps": {"snapshot": {"exit": 0, "seconds": 6.0, "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}", "files": 660, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 644}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction]", "kind": "failed", "fingerprint": "01f54d1d4cd85b6bae455b28dec4a5769d070e6e57f3583126fadeaeb0011169", "lines": ["E       AssertionError: risk.limits.kelly_fraction", "E       assert False", "E        +  where False = <built-in method startswith of str object at 0x?>('proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). ')", "E        +    where <built-in method startswith of str object at 0x?> = 'Quarter Kelly on the lower bound of the edge; at most 0.5 (full Kelly is forbidden): naive full Kelly exceeded twice the true Kelly in 14-39% of simulated samples'.startswith", "E        +      where 'Quarter Kelly on the lower bound of the edge; at most 0.5 (full Kelly is forbidden): naive full Kelly exceeded twice the true Kelly in 14-39% of simulated samples' = Key(name='risk.limits.kelly_fraction', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[decimal.Decimal, BeforeValidator(func=<function _decimal_from_text at 0x?>, json_schema_input_type=PydanticUndefined), Fi"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction]
+RED P4-R1-mutation: pytest-B: 2 finding(s)

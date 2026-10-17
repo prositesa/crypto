@@ -1,0 +1,120 @@
+[
+ {
+  "id": "B01",
+  "what": "listing: a delivery contract dated today counts as expired",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 34,
+  "failed": [
+   "FAILED tests/unit/ctl/test_integration_binance.py::test_an_expired_delivery_contract_in_the_live_book_does_not_warn"
+  ]
+ },
+ {
+  "id": "B02",
+  "what": "listing: an empty listing is UNKNOWN instead of FAIL",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 32,
+  "failed": [
+   "FAILED tests/unit/ctl/test_listing_check.py::test_an_empty_listing_is_a_failure_even_when_the_book_is_missing"
+  ]
+ },
+ {
+  "id": "B03",
+  "what": "gather: a key-refusal code no longer halts the later reads",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 30,
+  "failed": [
+   "FAILED tests/unit/ctl/test_preflight_gather.py::test_a_key_or_signature_code_stops_the_run_whatever_class_it_has[-4056]"
+  ]
+ },
+ {
+  "id": "B04",
+  "what": "key model: Futures OFF under SINGLE_KEY_FUTURES is a PASS",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 25,
+  "failed": [
+   "FAILED tests/unit/ctl/test_key_model_checks.py::test_a_flag_has_the_documented_verdict_under_each_model[SINGLE_KEY_FUTURES-enable_futures-false]"
+  ]
+ },
+ {
+  "id": "B05",
+  "what": "key model: Futures OFF under SINGLE_KEY_FULL_TRADING is a PASS",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 28,
+  "failed": [
+   "FAILED tests/unit/ctl/test_key_model_checks.py::test_a_flag_has_the_documented_verdict_under_each_model[SINGLE_KEY_FULL_TRADING-enable_futures-false]"
+  ]
+ },
+ {
+  "id": "B06",
+  "what": "bookTicker parser: a repeated symbol is not left out",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 32,
+  "failed": [
+   "FAILED tests/unit/binance_read/test_book_tickers.py::test_a_second_row_of_a_symbol_is_left_out_and_the_first_is_kept"
+  ]
+ },
+ {
+  "id": "B07",
+  "what": "read-only view: an adapter without a COIN-M read answers 'flat'",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 33,
+  "failed": [
+   "FAILED tests/unit/binance_read/test_coin_m_read.py::test_the_read_only_view_of_an_adapter_without_the_read_refuses_and_never_says_flat"
+  ]
+ },
+ {
+  "id": "B08",
+  "what": "gather: stop_all_requests (HTTP 418 ban) no longer halts the run",
+  "status": "SURVIVED",
+  "code": 0,
+  "secs": 60,
+  "failed": []
+ },
+ {
+  "id": "B09",
+  "what": "report: a successful apiTradingStatus read no longer answers BX-PROBE-14",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 29,
+  "failed": [
+   "FAILED tests/unit/ctl/test_preflight_report.py::test_a_trading_status_answer_alone_answers_probe_14_it_is_a_signed_futures_read"
+  ]
+ },
+ {
+  "id": "B10",
+  "what": "check_coinm_flat: a COIN-M read with no position rows and no orders is not a PASS",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 4,
+  "failed": [
+   "FAILED tests/unit/ctl/test_coin_m_check.py::test_an_empty_answer_of_both_calls_is_a_pass"
+  ]
+ },
+ {
+  "id": "B11",
+  "what": "listing: a WARN-class mismatch no longer wins over nothing (PASS despite not_listed)",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 22,
+  "failed": [
+   "FAILED tests/unit/ctl/test_integration_binance.py::test_a_listing_that_misses_a_live_symbol_warns_in_the_ping_and_the_exit_code_stays_zero"
+  ]
+ },
+ {
+  "id": "B12",
+  "what": "apiTradingStatus: the whole-account read is narrowed to the traded symbols only",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 18,
+  "failed": [
+   "FAILED tests/unit/ctl/test_integration_binance.py::test_a_locked_account_fails_the_status_and_names_the_symbol_the_indicator_and_the_time[httpx2]"
+  ]
+ }
+]

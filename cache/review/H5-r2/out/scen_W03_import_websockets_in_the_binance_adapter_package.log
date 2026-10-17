@@ -1,0 +1,89 @@
+......F................................................................. [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+.............F.......................................................... [ 87%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+.........................                                                [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert ['src/trader/...s websockets'] == []
+      
+      Left contains one more item: 'src/trader/adapters/binance/zz_plant.py:7 [SCOPE-NET] imports websockets'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\architecture\test_tripwires.py:121: AssertionError: assert ['src/trader/...s websockets'] == []
+E   AssertionError: assert {'websockets'} <= frozenset({'c...athlib', ...})
+      
+      Extra items in the left set:
+      'websockets'
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\binance_read\test_scope_law.py:460: AssertionError: assert {'websockets'} <= frozenset({'c...athlib', ...})
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[zz_plant.py]
+2 failed, 1391 passed in 29.77s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 233 files, 1338 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam BROKEN
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket BROKEN
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 11 kept, 2 broken.
+
+
+----------------
+Broken contracts
+----------------
+
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam
+-----------------------------------------------------------------------------
+
+trader.adapters.binance is not allowed to import websockets:
+
+-   trader.adapters.binance.zz_plant -> websockets (l.7)
+
+
+AR-D-06: BinanceAdapter reaches HTTP only through the HttpTransport interface in trader.adapters.base.transport. The two implementations (httpx2, stdlib http.client) and every HTTP library are imported by that package alone; the composition root picks the implementation (create_transport).
+
+AR-D-06: only the transport package speaks WebSocket
+----------------------------------------------------
+
+trader.adapters.binance is not allowed to import websockets:
+
+-   trader.adapters.binance.zz_plant -> websockets (l.7)
+
+
+AR-D-06 / AR-T-05: websockets, sockets and TLS belong to trader.adapters.base.transport (ws_transport.py is the only module that imports websockets). The Binance stream codec and the market-data hub talk to the StreamTransport / StreamSession Protocols of trader_domain.stream_seam; the composition root picks the implementation (create_stream_transport).
+
+
+==== RUFF
+All checks passed!

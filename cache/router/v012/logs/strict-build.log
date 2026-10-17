@@ -1,0 +1,389 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 469B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/trader-vps:0.1.1
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/trader-vps:0.1.1@sha256:3c56e937ae5b5adf3339378780794aea574a8679c249100fa347e45139c406fe
+#4 resolve docker.io/library/trader-vps:0.1.1@sha256:3c56e937ae5b5adf3339378780794aea574a8679c249100fa347e45139c406fe 0.0s done
+#4 DONE 0.0s
+
+#5 [2/2] RUN /bin/sh -c 'set -eux; eval "$BREAK"; stat -c "%n %u:%g %a" / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd'
+#5 CACHED
+
+#6 exporting to image
+#6 exporting layers done
+#6 exporting manifest sha256:7d37c285341c54a384b5d58669077cc2859ef012331c193f0ea72e303fafabed 0.0s done
+#6 exporting config sha256:9fd17ca37ce128736e92afdaa884a3229c1e5bf616d08f27d73fd7219cebd26a 0.0s done
+#6 naming to docker.io/library/trader-vps-broken:0.1.1-router 0.0s done
+#6 DONE 0.1s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 469B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/trader-vps:0.1.2
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643
+#4 resolve docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643 0.0s done
+#4 DONE 0.1s
+
+#5 [2/2] RUN /bin/sh -c 'set -eux; eval "$BREAK"; stat -c "%n %u:%g %a" / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd'
+#5 0.313 + eval chown 65534:65534 /etc/ssh
+#5 0.314 + chown 65534:65534 /etc/ssh
+#5 0.358 + stat -c %n %u:%g %a / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd
+#5 0.388 / 0:0 755
+#5 0.388 /etc 0:0 755
+#5 0.388 /etc/ssh 65534:65534 755
+#5 0.388 /etc/ssh/authorized_keys 0:0 755
+#5 0.388 /run/sshd 0:0 755
+#5 DONE 0.4s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 0.3s done
+#6 exporting manifest sha256:be739e3d95b2c624047cd1a2efdd83dbfa6b7c7d8ad5f807a6b74990b8de65c5 0.0s done
+#6 exporting config sha256:de5e41d80a0524e433e789e06c4677e758180c09d63cc2139a1ab819d58a86ee 0.0s done
+#6 naming to docker.io/library/trader-vps-broken:0.1.2-router done
+#6 DONE 0.4s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 469B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/trader-vps:0.1.1
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/trader-vps:0.1.1@sha256:3c56e937ae5b5adf3339378780794aea574a8679c249100fa347e45139c406fe
+#4 resolve docker.io/library/trader-vps:0.1.1@sha256:3c56e937ae5b5adf3339378780794aea574a8679c249100fa347e45139c406fe 0.0s done
+#4 DONE 0.0s
+
+#5 [2/2] RUN /bin/sh -c 'set -eux; eval "$BREAK"; stat -c "%n %u:%g %a" / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd'
+#5 CACHED
+
+#6 exporting to image
+#6 exporting layers done
+#6 exporting manifest sha256:15b3dd4e6fdede3148c0a31edbb66f9486ffe930ebaf9cde399fd4e3317135c8 0.0s done
+#6 exporting config sha256:ad833c72911cd9a2a3f07c3171468d5d5e0b35c3325b62f01bd3224a2c5c3148 0.0s done
+#6 naming to docker.io/library/trader-vps-broken:0.1.1-m777 done
+#6 DONE 0.1s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 469B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/trader-vps:0.1.2
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643
+#4 resolve docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643 0.0s done
+#4 CACHED
+
+#5 [2/2] RUN /bin/sh -c 'set -eux; eval "$BREAK"; stat -c "%n %u:%g %a" / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd'
+#5 0.292 + eval chmod 777 /etc/ssh
+#5 0.293 + chmod 777 /etc/ssh
+#5 0.329 + stat -c %n %u:%g %a / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd
+#5 0.361 / 0:0 755
+#5 0.361 /etc 0:0 755
+#5 0.361 /etc/ssh 0:0 777
+#5 0.361 /etc/ssh/authorized_keys 0:0 755
+#5 0.361 /run/sshd 0:0 755
+#5 DONE 0.4s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 0.2s done
+#6 exporting manifest sha256:1548fc4440c9ebf93d7279816e7d188ee0733fe2ee319d82da7ff187ad13de44 0.0s done
+#6 exporting config sha256:4041d9c6b80827018b20f5507d482447ebd0e34fe534a740d9c10034309ac60f 0.0s done
+#6 naming to docker.io/library/trader-vps-broken:0.1.2-m777 done
+#6 DONE 0.3s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 469B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/trader-vps:0.1.1
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/trader-vps:0.1.1@sha256:3c56e937ae5b5adf3339378780794aea574a8679c249100fa347e45139c406fe
+#4 resolve docker.io/library/trader-vps:0.1.1@sha256:3c56e937ae5b5adf3339378780794aea574a8679c249100fa347e45139c406fe 0.0s done
+#4 DONE 0.1s
+
+#5 [2/2] RUN /bin/sh -c 'set -eux; eval "$BREAK"; stat -c "%n %u:%g %a" / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd'
+#5 CACHED
+
+#6 exporting to image
+#6 exporting layers done
+#6 exporting manifest sha256:fd99ce70922a6c63364bcbfc1681681574df078239d27e61ac840440b01ca739 0.0s done
+#6 exporting config sha256:ec15d69f13fe8f0161970b08197027ccfddc1f5f3ddabbf93264e5c100edf2d5 0.0s done
+#6 naming to docker.io/library/trader-vps-broken:0.1.1-m775 done
+#6 DONE 0.1s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 469B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/trader-vps:0.1.2
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643
+#4 resolve docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643 0.1s done
+#4 DONE 0.1s
+
+#4 [1/2] FROM docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643
+#4 CACHED
+
+#5 [2/2] RUN /bin/sh -c 'set -eux; eval "$BREAK"; stat -c "%n %u:%g %a" / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd'
+#5 0.309 + eval chmod 775 /etc/ssh
+#5 0.309 + chmod 775 /etc/ssh
+#5 0.348 + stat -c %n %u:%g %a / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd
+#5 0.376 / 0:0 755
+#5 0.376 /etc 0:0 755
+#5 0.376 /etc/ssh 0:0 775
+#5 0.376 /etc/ssh/authorized_keys 0:0 755
+#5 0.376 /run/sshd 0:0 755
+#5 DONE 0.4s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 0.2s done
+#6 exporting manifest sha256:c596e6ed24d8836ce4fa59f8750d8639295c6f5222edc99cfa39270c28f36db1 0.0s done
+#6 exporting config sha256:c8f8df9c590f6ed090dc7db21b9f9bb0fe4fe143784213b6d0fce7e7dff26afa 0.1s done
+#6 naming to docker.io/library/trader-vps-broken:0.1.2-m775 done
+#6 DONE 0.3s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 469B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/trader-vps:0.1.1
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/trader-vps:0.1.1@sha256:3c56e937ae5b5adf3339378780794aea574a8679c249100fa347e45139c406fe
+#4 resolve docker.io/library/trader-vps:0.1.1@sha256:3c56e937ae5b5adf3339378780794aea574a8679c249100fa347e45139c406fe 0.0s done
+#4 CACHED
+
+#5 [2/2] RUN /bin/sh -c 'set -eux; eval "$BREAK"; stat -c "%n %u:%g %a" / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd'
+#5 0.288 + eval chown 1000:1000 /etc; chmod 775 /etc; chown 65534:65534 /etc/ssh; chmod 2777 /etc/ssh; chown 1000:0 /etc/ssh/authorized_keys; chmod 757 /etc/ssh/authorized_keys; chmod 1777 /run/sshd; chown 65534:65534 /home; chmod 700 /home
+#5 0.289 + chown 1000:1000 /etc
+#5 0.329 + chmod 775 /etc
+#5 0.359 + chown 65534:65534 /etc/ssh
+#5 0.393 + chmod 2777 /etc/ssh
+#5 0.421 + chown 1000:0 /etc/ssh/authorized_keys
+#5 0.454 + chmod 757 /etc/ssh/authorized_keys
+#5 0.483 + chmod 1777 /run/sshd
+#5 0.511 + chown 65534:65534 /home
+#5 0.546 + chmod 700 /home
+#5 0.574 + stat -c %n %u:%g %a / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd
+#5 0.604 / 0:0 755
+#5 0.604 /etc 1000:1000 775
+#5 0.604 /etc/ssh 65534:65534 2777
+#5 0.604 /etc/ssh/authorized_keys 1000:0 757
+#5 0.604 /run/sshd 0:0 1777
+#5 DONE 0.6s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 0.3s done
+#6 exporting manifest sha256:7ec4521f450cc256cfca31566237493f46d7d7b023daf58d6b7a2e8bda039764 0.0s done
+#6 exporting config sha256:f5f0dc649a68e1d0a17a07cc8147dcf90dc6da9dcea5a8a3a0d6623efce9e830 0.0s done
+#6 naming to docker.io/library/trader-vps-broken:0.1.1-all done
+#6 DONE 0.4s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 469B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/trader-vps:0.1.2
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643
+#4 resolve docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643 0.0s done
+#4 CACHED
+
+#5 [2/2] RUN /bin/sh -c 'set -eux; eval "$BREAK"; stat -c "%n %u:%g %a" / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd'
+#5 0.305 + eval chown 1000:1000 /etc; chmod 775 /etc; chown 65534:65534 /etc/ssh; chmod 2777 /etc/ssh; chown 1000:0 /etc/ssh/authorized_keys; chmod 757 /etc/ssh/authorized_keys; chmod 1777 /run/sshd; chown 65534:65534 /home; chmod 700 /home
+#5 0.306 + chown 1000:1000 /etc
+#5 0.348 + chmod 775 /etc
+#5 0.377 + chown 65534:65534 /etc/ssh
+#5 0.411 + chmod 2777 /etc/ssh
+#5 0.441 + chown 1000:0 /etc/ssh/authorized_keys
+#5 0.476 + chmod 757 /etc/ssh/authorized_keys
+#5 0.505 + chmod 1777 /run/sshd
+#5 0.535 + chown 65534:65534 /home
+#5 0.576 + chmod 700 /home
+#5 0.607 + stat -c %n %u:%g %a / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd
+#5 0.638 / 0:0 755
+#5 0.638 /etc 1000:1000 775
+#5 0.638 /etc/ssh 65534:65534 2777
+#5 0.638 /etc/ssh/authorized_keys 1000:0 757
+#5 0.638 /run/sshd 0:0 1777
+#5 DONE 0.7s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 0.3s done
+#6 exporting manifest sha256:8fc97495b46a1125e45c983b5af2c08d6537bdf2a91f199af90aba671c7cfdf7 0.0s done
+#6 exporting config sha256:575841463ac8a6667a18af8b27656ca33719d540dd81ca20b946c7ca556bb979 0.0s done
+#6 naming to docker.io/library/trader-vps-broken:0.1.2-all done
+#6 DONE 0.4s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 469B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/trader-vps:0.1.2
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643
+#4 resolve docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643 0.0s done
+#4 CACHED
+
+#5 [2/2] RUN /bin/sh -c 'set -eux; eval "$BREAK"; stat -c "%n %u:%g %a" / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd'
+#5 0.310 + eval chown 65534:65534 /etc/ssh; chmod 777 /etc/ssh
+#5 0.310 + chown 65534:65534 /etc/ssh
+#5 0.347 + chmod 777 /etc/ssh
+#5 0.379 + stat -c %n %u:%g %a / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd
+#5 0.410 / 0:0 755
+#5 0.410 /etc 0:0 755
+#5 0.410 /etc/ssh 65534:65534 777
+#5 0.410 /etc/ssh/authorized_keys 0:0 755
+#5 0.410 /run/sshd 0:0 755
+#5 DONE 0.4s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 0.3s done
+#6 exporting manifest sha256:3ed3c3391f64d811947a13a7ba12ca02adb1aaed3eca71d04def09bf2d41c0b5 0.1s done
+#6 exporting config sha256:f0cce818f14912f43b3ee93ba5e77f21c6141be694e475755ce8bc3865f4b802 0.1s done
+#6 naming to docker.io/library/trader-vps-broken:0.1.2-o777
+#6 naming to docker.io/library/trader-vps-broken:0.1.2-o777 done
+#6 DONE 0.4s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 469B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/trader-vps:0.1.2
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643
+#4 resolve docker.io/library/trader-vps:0.1.2@sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643 0.0s done
+#4 CACHED
+
+#5 [2/2] RUN /bin/sh -c 'set -eux; eval "$BREAK"; stat -c "%n %u:%g %a" / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd'
+#5 0.282 + eval chown 65534:65534 /etc/ssh/authorized_keys
+#5 0.282 + chown 65534:65534 /etc/ssh/authorized_keys
+#5 0.326 + stat -c %n %u:%g %a / /etc /etc/ssh /etc/ssh/authorized_keys /run/sshd
+#5 0.356 / 0:0 755
+#5 0.356 /etc 0:0 755
+#5 0.356 /etc/ssh 0:0 755
+#5 0.356 /etc/ssh/authorized_keys 65534:65534 755
+#5 0.356 /run/sshd 0:0 755
+#5 DONE 0.4s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 0.2s done
+#6 exporting manifest sha256:48c3270feccfa91f6299191f2bb4bab2878410cbd5123740a49d0f0e36668fa5 0.0s done
+#6 exporting config sha256:c12c33e25e15a4c37ecbad6b0de000dbe77326b7d7eca0de23a26c0440f84ae9 0.1s done
+#6 naming to docker.io/library/trader-vps-broken:0.1.2-akother
+#6 naming to docker.io/library/trader-vps-broken:0.1.2-akother 0.0s done
+#6 DONE 0.4s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 5)

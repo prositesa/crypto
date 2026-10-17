@@ -1,0 +1,78 @@
+{
+ "name": "c5",
+ "url": "wss://fstream.binance.com/market/stream",
+ "compression_offered": "deflate",
+ "marks": [],
+ "connect_ms": 923.2881999341771,
+ "connect_wall_start_ns": 1791619993116326700,
+ "response_status": 101,
+ "response_headers": {
+  "Date": "Sat, 10 Oct 2026 08:13:13 GMT",
+  "Connection": "upgrade",
+  "Upgrade": "websocket",
+  "Sec-WebSocket-Accept": "alMWpDUYQ4Jdvqgmsl71QuT86og=",
+  "Sec-WebSocket-Extensions": "permessage-deflate; server_no_context_takeover; client_max_window_bits=15"
+ },
+ "remote": "('52.68.116.40', 443)",
+ "extensions_negotiated": [
+  "PerMessageDeflate(remote_no_context_takeover=True, local_no_context_takeover=False, remote_max_window_bits=15, local_max_window_bits=15)"
+ ],
+ "first_data_after_open_ms": 1501.4619000721723,
+ "results": {
+  "sub_arr": [
+   {
+    "result": null,
+    "id": 1
+   },
+   302.83659999258816
+  ],
+  "unsub_arr": [
+   {
+    "result": null,
+    "id": 2
+   },
+   246.34750001132488
+  ],
+  "sub_arr1s": [
+   {
+    "result": null,
+    "id": 3
+   },
+   279.32950004469603
+  ],
+  "unsub_arr1s": [
+   {
+    "result": null,
+    "id": 4
+   },
+   250.6510999519378
+  ],
+  "sub_cm": [
+   {
+    "result": null,
+    "id": 5
+   },
+   281.70299995690584
+  ]
+ },
+ "close_handshake_ms": 2008.5190000245348,
+ "n_msgs": 92,
+ "n_bytes": 6563726,
+ "n_data_msgs": 87,
+ "raw_bytes": 1154208,
+ "duration_s": 67.4517240000423,
+ "close_info": {
+  "code": 1000,
+  "reason": "",
+  "exc": "normal-iteration-end",
+  "at_s": 67.45158660004381
+ },
+ "pings_ms": [],
+ "sent_methods": [
+  "SUBSCRIBE",
+  "UNSUBSCRIBE",
+  "SUBSCRIBE",
+  "UNSUBSCRIBE",
+  "SUBSCRIBE"
+ ]
+}

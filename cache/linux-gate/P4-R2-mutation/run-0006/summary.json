@@ -1,0 +1,151 @@
+{
+ "label": "P4-R2-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+  "failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[strategy_version_id-brk_vol@v1.3#9f3a1c22]",
+  "failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[book-LIVE]",
+  "failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[symbol-ETHUSDT]",
+  "failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[action-ENTER_SHORT]",
+  "failed: tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[trigger_ref-evt_01JC0000000000000000000000]",
+  "failed: tests/unit/risk/test_intent_schema.py::test_leg_trade_ref_and_target_ref_change_the_id",
+  "failed: tests/unit/risk/test_intent_schema.py::test_size_prices_decision_and_time_do_not_change_the_id",
+  "failed: tests/unit/risk/test_intent_schema.py::test_a_non_ascii_symbol_is_hashed_escaped"
+ ],
+ "started_utc": "2026-10-15T20:47:01.450043+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 76620,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.9,
+   "tail": "{\"files\": 671, \"directories\": 87, \"skipped\": 0}",
+   "files": 671,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 9,
+     "passed": 119
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+      "kind": "failed",
+      "fingerprint": "64d5d5f9b01189328c753667c81e833fc6dcacdab72d745a6d6a9798439987c8",
+      "lines": [
+       "E       AssertionError: assert 'ti_XTNPMHA6ZE1QRRMPGZSHQPN35X' == 'ti_NYXJT73P47Z0ZTAMGW56VMAGS2'",
+       "E",
+       "E         - ti_NYXJT73P47Z0ZTAMGW56VMAGS2",
+       "E         + ti_XTNPMHA6ZE1QRRMPGZSHQPN35X"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[strategy_version_id-brk_vol@v1.3#9f3a1c22]",
+      "kind": "failed",
+      "fingerprint": "c6a0602a5b170e7d581d7b7e36182b3b1ebc45bd31f37a467b07ec122704f636",
+      "lines": [
+       "E       AssertionError: assert 'ti_XY24YMJC24YEJESH6TRAS8NDAK' == 'ti_CWPR966N86ETH29T1G5NM8SAP4'",
+       "E",
+       "E         - ti_CWPR966N86ETH29T1G5NM8SAP4",
+       "E         + ti_XY24YMJC24YEJESH6TRAS8NDAK"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[book-LIVE]",
+      "kind": "failed",
+      "fingerprint": "971fac2767c81e79116bd4e2d95cfd18c0105cfd7282eb0332c9579e75f72d32",
+      "lines": [
+       "E       AssertionError: assert 'ti_FS37SMBB5P90YYM4TQ2HA2G9FN' == 'ti_JEWRX4B8PP2B8T3CFRMGTZGKDQ'",
+       "E",
+       "E         - ti_JEWRX4B8PP2B8T3CFRMGTZGKDQ",
+       "E         + ti_FS37SMBB5P90YYM4TQ2HA2G9FN"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[symbol-ETHUSDT]",
+      "kind": "failed",
+      "fingerprint": "4ad6a60f35a8de30f7f1abe40f216886735d5a80803389bc06f85760fe9781e9",
+      "lines": [
+       "E       AssertionError: assert 'ti_6C5TWVKEMV81FHZVHB9CEBV83S' == 'ti_EEYX6220BWFDJ35XKTA88ZYDS8'",
+       "E",
+       "E         - ti_EEYX6220BWFDJ35XKTA88ZYDS8",
+       "E         + ti_6C5TWVKEMV81FHZVHB9CEBV83S"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[action-ENTER_SHORT]",
+      "kind": "failed",
+      "fingerprint": "25922b97374e5ecbeaaf41ebe0d0904266b094f0beb50ff9278654c9f963b8a2",
+      "lines": [
+       "E       AssertionError: assert 'ti_PP9AHM263ENC4A2S6V0DG3DFNV' == 'ti_65QHMRZ4SYDKMQMA17MJ5X1EQH'",
+       "E",
+       "E         - ti_65QHMRZ4SYDKMQMA17MJ5X1EQH",
+       "E         + ti_PP9AHM263ENC4A2S6V0DG3DFNV"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id[trigger_ref-evt_01JC0000000000000000000000]",
+      "kind": "failed",
+      "fingerprint": "e55213739bf7c2ba5d7c33f9a3ec5018a66ebff25e552de96335f14c33c754a8",
+      "lines": [
+       "E       AssertionError: assert 'ti_6B6W2594EY6EHC18AQ1R6V1ZTH' == 'ti_YXFXZMR6RZZ4WS15QKBCH62096'",
+       "E",
+       "E         - ti_YXFXZMR6RZZ4WS15QKBCH62096",
+       "E         + ti_6B6W2594EY6EHC18AQ1R6V1ZTH"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_leg_trade_ref_and_target_ref_change_the_id",
+      "kind": "failed",
+      "fingerprint": "fc19aeb52ffe2024dea72224f20eadd07085c362666d5f4444acf15925146aea",
+      "lines": [
+       "E       AssertionError: assert 'ti_N4YCCCJ8XAYE5E5EQHSNQCFAYZ' == 'ti_F7NQ8VEZHZCQXAQAKHWNYFXWMT'",
+       "E",
+       "E         - ti_F7NQ8VEZHZCQXAQAKHWNYFXWMT",
+       "E         + ti_N4YCCCJ8XAYE5E5EQHSNQCFAYZ"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_size_prices_decision_and_time_do_not_change_the_id",
+      "kind": "failed",
+      "fingerprint": "64d5d5f9b01189328c753667c81e833fc6dcacdab72d745a6d6a9798439987c8",
+      "lines": [
+       "E       AssertionError: assert 'ti_XTNPMHA6ZE1QRRMPGZSHQPN35X' == 'ti_NYXJT73P47Z0ZTAMGW56VMAGS2'",
+       "E",
+       "E         - ti_NYXJT73P47Z0ZTAMGW56VMAGS2",
+       "E         + ti_XTNPMHA6ZE1QRRMPGZSHQPN35X"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_a_non_ascii_symbol_is_hashed_escaped",
+      "kind": "failed",
+      "fingerprint": "1f2807694dd670a84a7e01d090c5234589c32520731c3724c86db980b461993f",
+      "lines": [
+       "E       AssertionError: assert 'ti_83M3E6M2YMVK6KJZ6WJPSFF1WM' == 'ti_5B05Z1CY9HY88W8HC149DBGXNQ'",
+       "E",
+       "E         - ti_5B05Z1CY9HY88W8HC149DBGXNQ",
+       "E         + ti_83M3E6M2YMVK6KJZ6WJPSFF1WM"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

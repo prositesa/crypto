@@ -1,0 +1,26 @@
+def test_a_429_without_a_wait_holds_the_keeper_back_thirty_seconds() -> None:
+    """Review B-18 (T14-78): only the 418 default was pinned; a 429 waits 30 s, not 3 s."""
+    world = make_world()
+    world.exchange.failures = [MarketRestError(MarketRestFault.THROTTLED, "x")]
+
+    async def scenario() -> None:
+        for n in range(10):
+            await world.minute(Q + n * MINUTE, skip=n == 5)
+        await world.driver.seconds(2)
+        first = world.exchange.calls[0].at_mono_ns
+        assert first + 30 * S <= world.keeper.blocked_until_mono_ns <= first + 31 * S
+
+    run_keeper(world, scenario)
+
+
+def test_a_short_block_never_shortens_a_longer_one() -> None:
+    """Review B-18 (T14-86): the same never-shorten rule as the snapshots and the reconciler."""
+    world = make_world()
+    start = world.rig.clock.monotonic_ns()
+    world.keeper._block(60 * S)
+    world.keeper._block(1 * S)
+    assert world.keeper.blocked_until_mono_ns == start + 60 * S
+    world.keeper._block(90 * S)
+    assert world.keeper.blocked_until_mono_ns == start + 90 * S  # a longer one does extend it
+
+

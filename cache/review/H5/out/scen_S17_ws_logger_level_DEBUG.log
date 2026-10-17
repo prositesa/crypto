@@ -1,0 +1,172 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 37%]
+........................................................................ [ 43%]
+........................................................................ [ 50%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 68%]
+........................................................................ [ 75%]
+........................................................................ [ 81%]
+........................................................................ [ 87%]
+........................................................................ [ 93%]
+..................................................................FFF.   [100%]
+================================== FAILURES ===================================
+__ test_the_library_logger_is_left_alone_and_our_code_logs_nothing_at_debug ___
+tests\contract\stream\test_ws_transport_live.py:507: in test_the_library_logger_is_left_alone_and_our_code_logs_nothing_at_debug
+    run(scenario())
+tests\contract\stream\loopback_kit.py:87: in run
+    result = asyncio.run(wrapper())
+             ^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests\contract\stream\loopback_kit.py:85: in wrapper
+    return await coroutine
+           ^^^^^^^^^^^^^^^
+tests\contract\stream\test_ws_transport_live.py:504: in scenario
+    assert library_debug_logging(session) is False  # it would log every frame
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert True is False
+E    +  where True = library_debug_logging(<trader.adapters.base.transport.ws_transport.WebSocketStreamSession object at 0x000001CC78219CD0>)
+------------------------------ Captured log call ------------------------------
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:178 = connection is CONNECTING
+DEBUG    trader.adapters.base.transport.ws_library:client.py:295 > GET /public/stream HTTP/1.1
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Host: 127.0.0.1:54986
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Upgrade: websocket
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Connection: Upgrade
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Sec-WebSocket-Key: T+F5VZErEooMbf5OGKYKuQ==
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Sec-WebSocket-Version: 13
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > User-Agent: trader-desktop
+DEBUG    trader.adapters.base.transport.ws_library:client.py:327 < HTTP/1.1 101 Switching Protocols
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Date: Sun, 11 Oct 2026 14:42:53 GMT
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Upgrade: websocket
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Connection: Upgrade
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Sec-WebSocket-Accept: l1SYli9X0i9FI+8bcMuNPR3Cgws=
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Server: Python/3.14 websockets/17.2
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:178 = connection is OPEN
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:755 > TEXT '{"method":"SUBSCRIBE","params":["btcusdt@bookTicker"],"id":1}' [61 bytes]
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:609 < TEXT 'frame' [5 bytes]
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:577 < EOF
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:767 > EOF
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:178 = connection is CLOSED
+_ test_a_debug_root_logger_makes_the_library_log_no_frame_and_no_request_line _
+tests\contract\stream\test_ws_transport_live.py:529: in test_a_debug_root_logger_makes_the_library_log_no_frame_and_no_request_line
+    run(scenario())
+tests\contract\stream\loopback_kit.py:87: in run
+    result = asyncio.run(wrapper())
+             ^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests\contract\stream\loopback_kit.py:85: in wrapper
+    return await coroutine
+           ^^^^^^^^^^^^^^^
+tests\contract\stream\test_ws_transport_live.py:526: in scenario
+    assert library_debug_logging(session) is False
+E   assert True is False
+E    +  where True = library_debug_logging(<trader.adapters.base.transport.ws_transport.WebSocketStreamSession object at 0x000001CC78219E50>)
+------------------------------ Captured log call ------------------------------
+DEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor
+INFO     websockets.server:server.py:454 server listening on 127.0.0.1:54990
+DEBUG    websockets.server:protocol.py:178 = connection is CONNECTING
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:178 = connection is CONNECTING
+DEBUG    trader.adapters.base.transport.ws_library:client.py:295 > GET /public/stream HTTP/1.1
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Host: 127.0.0.1:54990
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Upgrade: websocket
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Connection: Upgrade
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Sec-WebSocket-Key: VqaZUxKcgbAeor0/eRmdTA==
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Sec-WebSocket-Version: 13
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > User-Agent: trader-desktop
+DEBUG    websockets.server:server.py:627 < GET /public/stream HTTP/1.1
+DEBUG    websockets.server:server.py:631 < Host: 127.0.0.1:54990
+DEBUG    websockets.server:server.py:631 < Upgrade: websocket
+DEBUG    websockets.server:server.py:631 < Connection: Upgrade
+DEBUG    websockets.server:server.py:631 < Sec-WebSocket-Key: VqaZUxKcgbAeor0/eRmdTA==
+DEBUG    websockets.server:server.py:631 < Sec-WebSocket-Version: 13
+DEBUG    websockets.server:server.py:631 < Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
+DEBUG    websockets.server:server.py:631 < User-Agent: trader-desktop
+DEBUG    websockets.server:server.py:559 > HTTP/1.1 101 Switching Protocols
+DEBUG    websockets.server:server.py:561 > Date: Sun, 11 Oct 2026 14:42:54 GMT
+DEBUG    websockets.server:server.py:561 > Upgrade: websocket
+DEBUG    websockets.server:server.py:561 > Connection: Upgrade
+DEBUG    websockets.server:server.py:561 > Sec-WebSocket-Accept: Fey7iIxP74DbT64mOHReborvaXk=
+DEBUG    websockets.server:server.py:561 > Server: Python/3.14 websockets/17.2
+DEBUG    websockets.server:protocol.py:178 = connection is OPEN
+INFO     websockets.server:server.py:570 connection open
+DEBUG    trader.adapters.base.transport.ws_library:client.py:327 < HTTP/1.1 101 Switching Protocols
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Date: Sun, 11 Oct 2026 14:42:54 GMT
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Upgrade: websocket
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Connection: Upgrade
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Sec-WebSocket-Accept: Fey7iIxP74DbT64mOHReborvaXk=
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Server: Python/3.14 websockets/17.2
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:178 = connection is OPEN
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:755 > TEXT '{"method":"SUBSCRIBE","params":["btcusdt@bookTicker"],"id":1}' [61 bytes]
+DEBUG    websockets.server:protocol.py:755 > TEXT 'a frame body' [12 bytes]
+DEBUG    websockets.server:protocol.py:609 < TEXT '{"method":"SUBSCRIBE","params":["btcusdt@bookTicker"],"id":1}' [61 bytes]
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:609 < TEXT 'a frame body' [12 bytes]
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:577 < EOF
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:767 > EOF
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:178 = connection is CLOSED
+DEBUG    websockets.server:protocol.py:577 < EOF
+DEBUG    websockets.server:protocol.py:767 > EOF
+DEBUG    websockets.server:protocol.py:178 = connection is CLOSED
+INFO     websockets.server:protocol.py:664 connection closed
+DEBUG    websockets.server:connection.py:974 x half-closing TCP connection
+INFO     websockets.server:server.py:334 server closing
+INFO     websockets.server:server.py:362 server closed
+_ test_the_pinned_library_logger_keeps_its_own_level_whatever_the_program_configures _
+tests\contract\stream\test_ws_transport_live.py:544: in test_the_pinned_library_logger_keeps_its_own_level_whatever_the_program_configures
+    assert logger.level == LIBRARY_LOG_LEVEL == logging.WARNING
+E   assert 10 == 30
+E    +  where 30 = logging.WARNING
+=========================== short test summary info ===========================
+FAILED tests/contract/stream/test_ws_transport_live.py::test_the_library_logger_is_left_alone_and_our_code_logs_nothing_at_debug
+FAILED tests/contract/stream/test_ws_transport_live.py::test_a_debug_root_logger_makes_the_library_log_no_frame_and_no_request_line
+FAILED tests/contract/stream/test_ws_transport_live.py::test_the_pinned_library_logger_keeps_its_own_level_whatever_the_program_configures
+3 failed, 1147 passed in 32.95s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

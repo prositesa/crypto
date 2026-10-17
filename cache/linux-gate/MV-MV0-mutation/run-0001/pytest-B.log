@@ -1,0 +1,249 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/venues/test_segment_guards.py tests/architecture/test_venue_static.py
+FFFF............FF...................................................F.. [ 82%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+___________________ test_the_host_of_a_segment[BYBIT_LINEAR] ___________________
+
+segment = <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>
+
+    def test_the_host_of_a_segment(segment: ContractVenue) -> None:
+>       refused(lambda: endpoints._host_of(segment))
+
+tests/unit/venues/test_segment_guards.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+call = <function test_the_host_of_a_segment.<locals>.<lambda> at 0x729b5ec557a0>
+
+    def refused(call: Callable[[], object]) -> None:
+>       with pytest.raises(ValueError, match=REFUSED):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/venues/test_segment_guards.py:73: Failed
+_____________________ test_the_host_of_a_segment[OKX_SWAP] _____________________
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>
+
+    def test_the_host_of_a_segment(segment: ContractVenue) -> None:
+>       refused(lambda: endpoints._host_of(segment))
+
+tests/unit/venues/test_segment_guards.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+call = <function test_the_host_of_a_segment.<locals>.<lambda> at 0x729b5ec562a0>
+
+    def refused(call: Callable[[], object]) -> None:
+>       with pytest.raises(ValueError, match=REFUSED):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/venues/test_segment_guards.py:73: Failed
+_________________ test_the_depth_and_klines_rows[BYBIT_LINEAR] _________________
+
+segment = <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>
+
+    def test_the_depth_and_klines_rows(segment: ContractVenue) -> None:
+>       refused(lambda: endpoints.depth_endpoint(segment, 5))
+
+tests/unit/venues/test_segment_guards.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+call = <function test_the_depth_and_klines_rows.<locals>.<lambda> at 0x729b5ec56980>
+
+    def refused(call: Callable[[], object]) -> None:
+>       with pytest.raises(ValueError, match=REFUSED):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/venues/test_segment_guards.py:73: Failed
+___________________ test_the_depth_and_klines_rows[OKX_SWAP] ___________________
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>
+
+    def test_the_depth_and_klines_rows(segment: ContractVenue) -> None:
+>       refused(lambda: endpoints.depth_endpoint(segment, 5))
+
+tests/unit/venues/test_segment_guards.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+call = <function test_the_depth_and_klines_rows.<locals>.<lambda> at 0x729b5ec55e80>
+
+    def refused(call: Callable[[], object]) -> None:
+>       with pytest.raises(ValueError, match=REFUSED):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/venues/test_segment_guards.py:73: Failed
+_____ test_the_market_client_sends_nothing_for_another_venue[BYBIT_LINEAR] _____
+
+segment = <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>
+
+    def test_the_market_client_sends_nothing_for_another_venue(segment: ContractVenue) -> None:
+        """The client turns the refusal of its endpoint table into a local REJECTED: nothing is sent
+        and no weight is charged."""
+        rig = scripted_market()
+        calls: tuple[Callable[[], Awaitable[object]], ...] = (
+            lambda: rig.client.fetch_listing(segment),
+            lambda: rig.client.fetch_depth(segment, "BTCUSDT", 5),
+            lambda: rig.client.fetch_klines(segment, "BTCUSDT", "1m", 499, None),
+            lambda: rig.client.fetch_book_tickers(segment),
+            lambda: rig.client.fetch_mark_prices(segment),
+            lambda: rig.client.fetch_instrument_risk(segment),
+        )
+        for call in calls:
+            with pytest.raises(MarketRestError) as caught:
+>               asyncio.run(_awaited(call))
+
+tests/unit/venues/test_segment_guards.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/venues/test_segment_guards.py:144: in _awaited
+    return await call()
+           ^^^^^^^^^^^^
+src/trader/adapters/binance/market_client.py:361: in fetch_depth
+    payload = await self._get(endpoint, ((SYMBOL_PARAM, name), (LIMIT_PARAM, str(limit))))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/binance/market_client.py:518: in _get
+    return await self._client.get(endpoint, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/binance/client.py:219: in get
+    response = await self._send(operation, budget, ticket, request, via)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/binance/client.py:292: in _send
+    return await sender.send(request, self._deadlines)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x729b614c3a10>, uplink_ns=0, downlink_ns=0, server..., read_ms=1000, total_ms=6000)], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x729b5ebc9400 [set]>)
+request = HttpRequest(GET https://coinm.example.invalid/dapi/v1/depth params=[symbol,limit] headers=[])
+deadlines = Deadlines(connect_ms=2000, write_ms=2000, read_ms=1000, total_ms=6000)
+
+    async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+        """Record the request, advance the clock by the uplink, answer, advance by the downlink."""
+        self.requests.append(request)
+        self.arrived.set()
+        self.sent_at_utc_ns.append(self.clock.now_utc_ns())
+        self.deadlines_seen.append(deadlines)
+        uplink_ns, downlink_ns = (
+            self.latency_script.pop(0)
+            if self.latency_script
+            else (self.uplink_ns, self.downlink_ns)
+        )
+        if self.hold is not None:
+            await self.hold.wait()
+        self.clock.advance_ns(uplink_ns)
+        handler = self.handlers.get(request.path)
+        if handler is None:
+>           raise AssertionError(f"no script for {request.path}")
+E           AssertionError: no script for /dapi/v1/depth
+
+tests/unit/binance_read/scripted.py:128: AssertionError
+_______ test_the_market_client_sends_nothing_for_another_venue[OKX_SWAP] _______
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>
+
+    def test_the_market_client_sends_nothing_for_another_venue(segment: ContractVenue) -> None:
+        """The client turns the refusal of its endpoint table into a local REJECTED: nothing is sent
+        and no weight is charged."""
+        rig = scripted_market()
+        calls: tuple[Callable[[], Awaitable[object]], ...] = (
+            lambda: rig.client.fetch_listing(segment),
+            lambda: rig.client.fetch_depth(segment, "BTCUSDT", 5),
+            lambda: rig.client.fetch_klines(segment, "BTCUSDT", "1m", 499, None),
+            lambda: rig.client.fetch_book_tickers(segment),
+            lambda: rig.client.fetch_mark_prices(segment),
+            lambda: rig.client.fetch_instrument_risk(segment),
+        )
+        for call in calls:
+            with pytest.raises(MarketRestError) as caught:
+>               asyncio.run(_awaited(call))
+
+tests/unit/venues/test_segment_guards.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/venues/test_segment_guards.py:144: in _awaited
+    return await call()
+           ^^^^^^^^^^^^
+src/trader/adapters/binance/market_client.py:361: in fetch_depth
+    payload = await self._get(endpoint, ((SYMBOL_PARAM, name), (LIMIT_PARAM, str(limit))))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/binance/market_client.py:518: in _get
+    return await self._client.get(endpoint, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/binance/client.py:219: in get
+    response = await self._send(operation, budget, ticket, request, via)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/binance/client.py:292: in _send
+    return await sender.send(request, self._deadlines)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x729b5ec17ed0>, uplink_ns=0, downlink_ns=0, server..., read_ms=1000, total_ms=6000)], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x729b5e9f0050 [set]>)
+request = HttpRequest(GET https://coinm.example.invalid/dapi/v1/depth params=[symbol,limit] headers=[])
+deadlines = Deadlines(connect_ms=2000, write_ms=2000, read_ms=1000, total_ms=6000)
+
+    async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+        """Record the request, advance the clock by the uplink, answer, advance by the downlink."""
+        self.requests.append(request)
+        self.arrived.set()
+        self.sent_at_utc_ns.append(self.clock.now_utc_ns())
+        self.deadlines_seen.append(deadlines)
+        uplink_ns, downlink_ns = (
+            self.latency_script.pop(0)
+            if self.latency_script
+            else (self.uplink_ns, self.downlink_ns)
+        )
+        if self.hold is not None:
+            await self.hold.wait()
+        self.clock.advance_ns(uplink_ns)
+        handler = self.handlers.get(request.path)
+        if handler is None:
+>           raise AssertionError(f"no script for {request.path}")
+E           AssertionError: no script for /dapi/v1/depth
+
+tests/unit/binance_read/scripted.py:128: AssertionError
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+
+    def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:
+>       assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader/adapters/binance/market_endpoints.py:254 [VEN-1] unguarded branch in _host_of'] == []
+E         
+E         Left contains one more item: 'src/trader/adapters/binance/market_endpoints.py:254 [VEN-1] unguarded branch in _host_of'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/adapters/binance/market_endpoints.py:254 [VEN-1] unguarded '
+E         +     'branch in _host_of',
+E         + ]
+
+tests/architecture/test_venue_static.py:539: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[BYBIT_LINEAR]
+FAILED tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[OKX_SWAP]
+FAILED tests/unit/venues/test_segment_guards.py::test_the_depth_and_klines_rows[BYBIT_LINEAR]
+FAILED tests/unit/venues/test_segment_guards.py::test_the_depth_and_klines_rows[OKX_SWAP]
+FAILED tests/unit/venues/test_segment_guards.py::test_the_market_client_sends_nothing_for_another_venue[BYBIT_LINEAR]
+FAILED tests/unit/venues/test_segment_guards.py::test_the_market_client_sends_nothing_for_another_venue[OKX_SWAP]
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+7 failed, 80 passed in 4.08s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T01:24:31.606531+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 104704, "steps": {"snapshot": {"exit": 0, "seconds": 6.8, "tail": "{\"files\": 702, \"directories\": 94, \"skipped\": 0}", "files": 702, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 80}, "deselected": 0, "failures": [{"id": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[BYBIT_LINEAR]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment[OKX_SWAP]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/venues/test_segment_guards.py::test_the_depth_and_klines_rows[BYBIT_LINEAR]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/venues/test_segment_guards.py::test_the_depth_and_klines_rows[OKX_SWAP]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/venues/test_segment_guards.py::test_the_market_client_sends_nothing_for_another_venue[BYBIT_LINEAR]", "kind": "failed", "fingerprint": "5f01c9c8dfdbbebb4832e2a26b6c9898ddb4d371b20a535be72e95803af4051c", "lines": ["E           AssertionError: no script for /dapi/v1/depth"]}, {"id": "tests/unit/venues/test_segment_guards.py::test_the_market_client_sends_nothing_for_another_venue[OKX_SWAP]", "kind": "failed", "fingerprint": "5f01c9c8dfdbbebb4832e2a26b6c9898ddb4d371b20a535be72e95803af4051c", "lines": ["E           AssertionError: no script for /dapi/v1/depth"]}, {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "405ae4665fcb0325e0d3f8e71e429d21932439eda5c5612c3f09406a05b3d32e", "lines": ["E       AssertionError: assert ['src/trader/adapters/binance/market_endpoints.py:N [VEN-1] unguarded branch in _host_of'] == []", "E", "E         Left contains one more item: 'src/trader/adapters/binance/market_endpoints.py:N [VEN-1] unguarded branch in _host_of'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/adapters/binance/market_endpoints.py:N [VEN-1] unguarded '", "E         +     'branch in _host_of',", "E         + ]"]}], "skips": {}}}}}

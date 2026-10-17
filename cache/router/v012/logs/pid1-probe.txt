@@ -1,0 +1,50 @@
+probe image: trader-vps-pid1-probe:0 (sha256:9e310a3a39152ac9a8864bbd07415831a4d52cfe15dae72b7cb2d0bcd34329f9)
+== tini: PID 1 = tini (/usr/bin/tini -- /usr/local/sbin/trader-vps-entrypoint)
+   SigCgt 0000000c000004dc = QUIT,ILL,TRAP,BUS,FPE,SEGV,35,36
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000300000 = TTIN,TTOU
+   TERM, INT and QUIT all caught: no; SIGTERM by SigCgt: NOT caught: RouterOS kills at once
+   zombies 5 s after an orphan ended: 0
+   docker stop: 0.63 s, exit code 0, graceful stop of the entrypoint ran: yes
+== tini-g: PID 1 = tini (/usr/bin/tini -g -- /usr/local/sbin/trader-vps-entrypoint)
+   SigCgt 0000000c000004dc = QUIT,ILL,TRAP,BUS,FPE,SEGV,35,36
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000300000 = TTIN,TTOU
+   TERM, INT and QUIT all caught: no; SIGTERM by SigCgt: NOT caught: RouterOS kills at once
+   zombies 5 s after an orphan ended: 0
+   docker stop: 0.59 s, exit code 0, graceful stop of the entrypoint ran: yes
+== tini-s-g-p: PID 1 = tini (/usr/bin/tini -s -g -p SIGTERM -- /usr/local/sbin/trader-vps-entrypoint)
+   SigCgt 0000000c000004dc = QUIT,ILL,TRAP,BUS,FPE,SEGV,35,36
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000300000 = TTIN,TTOU
+   TERM, INT and QUIT all caught: no; SIGTERM by SigCgt: NOT caught: RouterOS kills at once
+   zombies 5 s after an orphan ended: 0
+   docker stop: 0.62 s, exit code 0, graceful stop of the entrypoint ran: yes
+== dumb-init: PID 1 = dumb-init (/usr/bin/dumb-init /usr/local/sbin/trader-vps-entrypoint)
+   SigCgt 0000000c7ffbfedf = HUP,INT,QUIT,ILL,TRAP,BUS,FPE,USR1,SEGV,USR2,PIPE,ALRM,TERM,STKFLT,CHLD,CONT,TSTP,TTIN,TTOU,URG,XCPU,XFSZ,VTALRM,PROF,WINCH,IO,PWR,SYS,35,36
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000000000 = -
+   TERM, INT and QUIT all caught: yes; SIGTERM by SigCgt: caught: RouterOS sends SIGTERM and waits
+   zombies 5 s after an orphan ended: 0
+   docker stop: 0.63 s, exit code 0, graceful stop of the entrypoint ran: yes
+== dumb-init-c: PID 1 = dumb-init (/usr/bin/dumb-init --single-child /usr/local/sbin/trader-vps-entrypoint)
+   SigCgt 0000000c7ffbfedf = HUP,INT,QUIT,ILL,TRAP,BUS,FPE,USR1,SEGV,USR2,PIPE,ALRM,TERM,STKFLT,CHLD,CONT,TSTP,TTIN,TTOU,URG,XCPU,XFSZ,VTALRM,PROF,WINCH,IO,PWR,SYS,35,36
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000000000 = -
+   TERM, INT and QUIT all caught: yes; SIGTERM by SigCgt: caught: RouterOS sends SIGTERM and waits
+   zombies 5 s after an orphan ended: 0
+   docker stop: 0.62 s, exit code 0, graceful stop of the entrypoint ran: yes
+== sh-0.1.1-entrypoint: PID 1 = trader-vps-entr (/usr/local/sbin/trader-vps-entrypoint )
+   SigCgt 0000000c000144df = HUP,INT,QUIT,ILL,TRAP,BUS,FPE,SEGV,TERM,CHLD,35,36
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000000000 = -
+   TERM, INT and QUIT all caught: yes; SIGTERM by SigCgt: caught: RouterOS sends SIGTERM and waits
+   zombies 5 s after an orphan ended: 0
+   docker stop: 0.64 s, exit code 0, graceful stop of the entrypoint ran: yes
+== sh-0.1.2-entrypoint: PID 1 = trader-vps-entr (/usr/local/sbin/trader-vps-entrypoint )
+   SigCgt 0000000c000144df = HUP,INT,QUIT,ILL,TRAP,BUS,FPE,SEGV,TERM,CHLD,35,36
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000000000 = -
+   TERM, INT and QUIT all caught: yes; SIGTERM by SigCgt: caught: RouterOS sends SIGTERM and waits
+   zombies 5 s after an orphan ended: 0
+   docker stop: 0.62 s, exit code 0, graceful stop of the entrypoint ran: yes

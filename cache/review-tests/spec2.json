@@ -1,0 +1,74 @@
+[
+ {
+  "id": "S2_faults_import_broken",
+  "file": "src/trader/adapters/base/transport/faults.py",
+  "old": "class RequestRefusedError(ValueError):",
+  "new": "raise ImportError(\"broken on purpose\")\n\n\nclass RequestRefusedError(ValueError):",
+  "tests": [
+   "tests/unit/exchange_core/test_outcomes.py"
+  ]
+ },
+ {
+  "id": "S3_credman_unusable_required",
+  "file": "src/trader/admin/vault/windows.py",
+  "old": "            credentials = win32cred.CredEnumerate(f\"{prefix}*\", 0)\n",
+  "new": "            raise pywintypes.error(5, \"CredEnumerate\", \"denied\")\n            credentials = win32cred.CredEnumerate(f\"{prefix}*\", 0)\n",
+  "tests": [
+   "tests/unit/vault/test_windows_real.py"
+  ],
+  "env": {
+   "RUN_REQUIRE_CREDMAN": "1"
+  }
+ },
+ {
+  "id": "S3b_credman_unusable_not_required_is_a_skip",
+  "file": "src/trader/admin/vault/windows.py",
+  "old": "            credentials = win32cred.CredEnumerate(f\"{prefix}*\", 0)\n",
+  "new": "            raise pywintypes.error(5, \"CredEnumerate\", \"denied\")\n            credentials = win32cred.CredEnumerate(f\"{prefix}*\", 0)\n",
+  "tests": [
+   "tests/unit/vault/test_windows_real.py"
+  ]
+ },
+ {
+  "id": "S4_pywin32_missing",
+  "file": "src/trader/adapters/base/transport/faults.py",
+  "old": "class RequestRefusedError(ValueError):",
+  "new": "class RequestRefusedError(ValueError):",
+  "tests": [
+   "tests/unit/vault/test_windows_real.py"
+  ],
+  "shadow": {
+   "win32cred.py": "raise ImportError('pywin32 missing')\n"
+  }
+ },
+ {
+  "id": "F8a3_guard_and_remaining_ignore_abort",
+  "file": "src/trader/adapters/base/transport/stdlib_transport.py",
+  "old": "X",
+  "new": "X",
+  "tests": [
+   "tests/contract/transport/test_lifecycle.py"
+  ],
+  "edits": [
+   {
+    "file": "src/trader/adapters/base/transport/stdlib_transport.py",
+    "old": "        if not job.begin_write():\n            raise self._faults.build(\n                FaultPhase.CONNECT,\n                FaultClass.TIMEOUT,\n                FaultReason.DEADLINE_EXPIRED,\n                prepared.description,\n            )\n",
+    "new": "        job.begin_write()\n"
+   },
+   {
+    "file": "src/trader/adapters/base/transport/stdlib_transport.py",
+    "old": "        if left_ns <= 0 or job.aborted.is_set():",
+    "new": "        if left_ns <= 0:"
+   }
+  ]
+ },
+ {
+  "id": "F8a4_begin_write_call_removed",
+  "file": "src/trader/adapters/base/transport/stdlib_transport.py",
+  "old": "        if not job.begin_write():\n            raise self._faults.build(\n                FaultPhase.CONNECT,\n                FaultClass.TIMEOUT,\n                FaultReason.DEADLINE_EXPIRED,\n                prepared.description,\n            )\n",
+  "new": "",
+  "tests": [
+   "tests/contract/transport/test_lifecycle.py"
+  ]
+ }
+]

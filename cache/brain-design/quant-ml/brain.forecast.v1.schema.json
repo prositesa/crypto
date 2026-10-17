@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "brain.forecast.v1",
+  "description": "FORECASTER (and MARKET_ANALYST) output. One call per brain per cycle covers every symbol of the pack. Portable subset only: no $ref, oneOf, anyOf, pattern or format; every property required; additionalProperties false. Core re-validates: probabilities sum to 100, decimal strings, sides, pack-section ids.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_id", "pack_hash", "forecasts"],
+  "properties": {
+    "schema_id": {"type": "string", "enum": ["brain.forecast.v1"]},
+    "pack_hash": {"type": "string", "maxLength": 64},
+    "forecasts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["symbol", "status", "abstain_reason", "h1", "h4", "regime_view", "plan", "confidence_pct", "rationale", "invalidation", "data_used"],
+        "properties": {
+          "symbol": {"type": "string", "maxLength": 24},
+          "status": {"type": "string", "enum": ["FORECAST", "ABSTAIN"]},
+          "abstain_reason": {"type": "string", "enum": ["NONE", "INSUFFICIENT_DATA", "CONFLICTING_SIGNALS", "DATA_QUALITY", "SESSION_CLOSED", "OTHER"]},
+          "h1": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["up_pct", "flat_pct", "down_pct"],
+            "properties": {
+              "up_pct": {"type": "integer", "minimum": 1, "maximum": 98},
+              "flat_pct": {"type": "integer", "minimum": 1, "maximum": 98},
+              "down_pct": {"type": "integer", "minimum": 1, "maximum": 98}
+            }
+          },
+          "h4": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["up_pct", "flat_pct", "down_pct"],
+            "properties": {
+              "up_pct": {"type": "integer", "minimum": 1, "maximum": 98},
+              "flat_pct": {"type": "integer", "minimum": 1, "maximum": 98},
+              "down_pct": {"type": "integer", "minimum": 1, "maximum": 98}
+            }
+          },
+          "regime_view": {"type": "string", "enum": ["STRONG_UPTREND", "UPTREND", "RANGE", "BREAKOUT", "DOWNTREND", "STRONG_DOWNTREND", "CHAOTIC", "PANIC", "UNKNOWN"]},
+          "plan": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["side", "order_kind", "entry", "stop", "take_profit", "timeframe", "max_hold_min", "p_tp_first_pct"],
+            "properties": {
+              "side": {"type": "string", "enum": ["LONG", "SHORT", "NONE"]},
+              "order_kind": {"type": "string", "enum": ["MARKET", "LIMIT", "NONE"]},
+              "entry": {"type": "string", "maxLength": 32},
+              "stop": {"type": "string", "maxLength": 32},
+              "take_profit": {"type": "string", "maxLength": 32},
+              "timeframe": {"type": "string", "enum": ["15m", "1h", "4h"]},
+              "max_hold_min": {"type": "integer", "minimum": 15, "maximum": 1440},
+              "p_tp_first_pct": {"type": "integer", "minimum": 1, "maximum": 99}
+            }
+          },
+          "confidence_pct": {"type": "integer", "minimum": 0, "maximum": 100},
+          "rationale": {"type": "string", "maxLength": 400},
+          "invalidation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["price", "condition"],
+            "properties": {
+              "price": {"type": "string", "maxLength": 32},
+              "condition": {"type": "string", "maxLength": 160}
+            }
+          },
+          "data_used": {"type": "array", "maxItems": 12, "items": {"type": "string", "maxLength": 40}}
+        }
+      }
+    }
+  }
+}

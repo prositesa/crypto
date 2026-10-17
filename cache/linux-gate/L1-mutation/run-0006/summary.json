@@ -1,0 +1,51 @@
+{
+ "label": "L1-mutation",
+ "head": "f3d76a2109983317de69818dc778b354ef5ddebb",
+ "started_utc": "2026-10-15T06:07:05.448393+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67732,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.6,
+   "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}",
+   "files": 656,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 234
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_a_windows_only_requirement_is_refused_in_pyproject[pywin32==312]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_a_windows_only_requirement_is_refused_in_pyproject[pywin32-ctypes==0.2.3]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_a_windows_only_requirement_is_refused_in_pyproject[PyPiWin32==223]",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

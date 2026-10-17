@@ -1,0 +1,334 @@
+{
+ "timeout_s": 3600,
+ "mutants": [
+  {
+   "id": "K-B05",
+   "what": "proposed check for B05",
+   "edits": [
+    {
+     "file": "src/trader_domain/contract_family.py",
+     "old": "            return _TRIPLE_ARITHMETIC.multiply(coins, price)\n",
+     "new": "            return _ARITHMETIC.multiply(coins, price)\n",
+     "count": 1
+    }
+   ],
+   "cmd": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/_wf/mutation/check_survivors.py",
+    "b05"
+   ]
+  },
+  {
+   "id": "K-C01",
+   "what": "proposed check for C01",
+   "edits": [
+    {
+     "file": "src/trader/adapters/binance/parse_market_rest.py",
+     "old": "    require_binance_segment(venue)\n    obj = as_object(body, \"exchangeInfo\")\n",
+     "new": "    obj = as_object(body, \"exchangeInfo\")\n",
+     "count": 1
+    }
+   ],
+   "cmd": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/_wf/mutation/check_survivors.py",
+    "c01"
+   ]
+  },
+  {
+   "id": "K-C12",
+   "what": "proposed check for C12",
+   "edits": [
+    {
+     "file": "src/trader/adapters/binance/parse_instrument_risk.py",
+     "old": "    require_binance_segment(venue)\n    obj = as_object(body, \"exchangeInfo\")\n",
+     "new": "    obj = as_object(body, \"exchangeInfo\")\n",
+     "count": 1
+    }
+   ],
+   "cmd": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/_wf/mutation/check_survivors.py",
+    "c12"
+   ]
+  },
+  {
+   "id": "K-C14",
+   "what": "proposed check for C14",
+   "edits": [
+    {
+     "file": "src/trader/admin/ctl/exchange.py",
+     "old": "_SYMBOL_PATTERN: Final = r\"[A-Z0-9_\\u3400-\\u4DBF\\u4E00-\\u9FFF]{2,40}\"",
+     "new": "_SYMBOL_PATTERN: Final = r\"[A-Z0-9_\\u4E00-\\u9FFF]{2,40}\"",
+     "count": 1
+    }
+   ],
+   "cmd": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/_wf/mutation/check_survivors.py",
+    "c14"
+   ]
+  },
+  {
+   "id": "K-E09",
+   "what": "proposed check for E09",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            item.venue for item in self.reservations if item.trade_ref == trade_ref\n",
+     "new": "            item.venue for item in self.reservations\n",
+     "count": 1
+    }
+   ],
+   "cmd": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/_wf/mutation/check_survivors.py",
+    "e09"
+   ]
+  },
+  {
+   "id": "K-E10",
+   "what": "proposed check for E10",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            found.update(item.venue for item in account.positions if item.trade_ref == trade_ref)\n",
+     "new": "            found.update(item.venue for item in account.positions)\n",
+     "count": 1
+    }
+   ],
+   "cmd": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/_wf/mutation/check_survivors.py",
+    "e10"
+   ]
+  },
+  {
+   "id": "K-E15",
+   "what": "proposed check for E15",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        if self.recon_clean_utc_ns > self.issued_utc_ns:\n",
+     "new": "        if self.recon_clean_utc_ns >= self.issued_utc_ns:\n",
+     "count": 1
+    }
+   ],
+   "cmd": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/_wf/mutation/check_survivors.py",
+    "e15"
+   ]
+  },
+  {
+   "id": "K-E22",
+   "what": "proposed check for E22",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        \"\"\"The instrument the trade was on.\"\"\"\n        return InstrumentKey(self.venue, self.symbol)\n",
+     "new": "        \"\"\"The instrument the trade was on.\"\"\"\n        return InstrumentKey(ContractVenue.USD_M, self.symbol)\n",
+     "count": 1
+    }
+   ],
+   "cmd": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/_wf/mutation/check_survivors.py",
+    "e22"
+   ]
+  },
+  {
+   "id": "K-G01",
+   "what": "proposed check for G01",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_verdict.py",
+     "old": "        return venue_of(self.venue)\n",
+     "new": "        return VenueId.BINANCE\n",
+     "count": 1
+    }
+   ],
+   "cmd": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/_wf/mutation/check_survivors.py",
+    "g01"
+   ]
+  },
+  {
+   "id": "K-G02",
+   "what": "proposed check for G02",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_verdict.py",
+     "old": "        return InstrumentKey(self.venue, self.symbol)\n",
+     "new": "        return InstrumentKey(ContractVenue.USD_M, self.symbol)\n",
+     "count": 1
+    }
+   ],
+   "cmd": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/_wf/mutation/check_survivors.py",
+    "g02"
+   ]
+  },
+  {
+   "id": "K-G05",
+   "what": "proposed check for G05",
+   "edits": [
+    {
+     "file": "src/trader_domain/risk_money.py",
+     "old": "        symbol=table.symbol, venue=table.venue, source=table.source, gaps=tuple(gaps)\n",
+     "new": "        symbol=table.symbol, venue=ContractVenue.USD_M, source=table.source, gaps=tuple(gaps)\n",
+     "count": 1
+    }
+   ],
+   "cmd": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/_wf/mutation/check_survivors.py",
+    "g05"
+   ]
+  },
+  {
+   "id": "B05-THOROUGH",
+   "what": "B05 under HYPOTHESIS_PROFILE=thorough",
+   "edits": [
+    {
+     "file": "src/trader_domain/contract_family.py",
+     "old": "            return _TRIPLE_ARITHMETIC.multiply(coins, price)\n",
+     "new": "            return _ARITHMETIC.multiply(coins, price)\n",
+     "count": 1
+    }
+   ],
+   "cmd": [
+    "env",
+    "HYPOTHESIS_PROFILE=thorough",
+    "/opt/venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/unit/domain/test_contract_segments.py",
+    "-k",
+    "forty_digits"
+   ]
+  },
+  {
+   "id": "FULL",
+   "what": "every survivor at once, the whole suite",
+   "edits": [
+    {
+     "file": "src/trader_domain/contract_family.py",
+     "old": "            return _TRIPLE_ARITHMETIC.multiply(coins, price)\n",
+     "new": "            return _ARITHMETIC.multiply(coins, price)\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader/adapters/binance/parse_market_rest.py",
+     "old": "    require_binance_segment(venue)\n    obj = as_object(body, \"exchangeInfo\")\n",
+     "new": "    obj = as_object(body, \"exchangeInfo\")\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader/adapters/binance/parse_instrument_risk.py",
+     "old": "    require_binance_segment(venue)\n    obj = as_object(body, \"exchangeInfo\")\n",
+     "new": "    obj = as_object(body, \"exchangeInfo\")\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader/admin/ctl/exchange.py",
+     "old": "_SYMBOL_PATTERN: Final = r\"[A-Z0-9_\\u3400-\\u4DBF\\u4E00-\\u9FFF]{2,40}\"",
+     "new": "_SYMBOL_PATTERN: Final = r\"[A-Z0-9_\\u4E00-\\u9FFF]{2,40}\"",
+     "count": 1
+    },
+    {
+     "file": "tests/architecture/rules/scope.py",
+     "old": "    r\"|position/margin-balance|set-isolated-mode)|asset/(?:transfer|withdrawal))\\b\"\n",
+     "new": "    r\"|position/margin-balance|set-isolated-mode)|asset/(?:transfer))\\b\"\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            item.venue for item in self.reservations if item.trade_ref == trade_ref\n",
+     "new": "            item.venue for item in self.reservations\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            found.update(item.venue for item in account.positions if item.trade_ref == trade_ref)\n",
+     "new": "            found.update(item.venue for item in account.positions)\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        if self.recon_clean_utc_ns > self.issued_utc_ns:\n",
+     "new": "        if self.recon_clean_utc_ns >= self.issued_utc_ns:\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "        \"\"\"The instrument the trade was on.\"\"\"\n        return InstrumentKey(self.venue, self.symbol)\n",
+     "new": "        \"\"\"The instrument the trade was on.\"\"\"\n        return InstrumentKey(ContractVenue.USD_M, self.symbol)\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader_domain/risk_inputs.py",
+     "old": "            (item for item in self.pools if item.venue is venue and item.asset == asset), None\n",
+     "new": "            (item for item in self.pools if item.venue is venue), None\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader_domain/risk_verdict.py",
+     "old": "        return venue_of(self.venue)\n",
+     "new": "        return VenueId.BINANCE\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader_domain/risk_verdict.py",
+     "old": "        return InstrumentKey(self.venue, self.symbol)\n",
+     "new": "        return InstrumentKey(ContractVenue.USD_M, self.symbol)\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader_domain/risk_money.py",
+     "old": "        symbol=table.symbol, venue=table.venue, source=table.source, gaps=tuple(gaps)\n",
+     "new": "        symbol=table.symbol, venue=ContractVenue.USD_M, source=table.source, gaps=tuple(gaps)\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader/marketdata/restmeter.py",
+     "old": "class MeteredRest:\n",
+     "new": "def _host_by_value(venue: ContractVenue) -> str:\n    \"\"\"Reviewer mutant P02.\"\"\"\n    return HOST_FAPI if venue == \"USD_M\" else HOST_DAPI\n\n\nclass MeteredRest:\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader/marketdata/restmeter.py",
+     "old": "class MeteredRest:\n",
+     "new": "def _host_by_alias(venue: ContractVenue) -> str:\n    \"\"\"Reviewer mutant P03.\"\"\"\n    segment = ContractVenue\n    return HOST_FAPI if venue is segment.USD_M else HOST_DAPI\n\n\nclass MeteredRest:\n",
+     "count": 1
+    },
+    {
+     "file": "src/trader/marketdata/restmeter.py",
+     "old": "class MeteredRest:\n",
+     "new": "def _host_by_match(venue: ContractVenue) -> str:\n    \"\"\"Reviewer mutant P04.\"\"\"\n    match venue.value:\n        case \"USD_M\":\n            return HOST_FAPI\n        case _:\n            return HOST_DAPI\n\n\nclass MeteredRest:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests"
+   ],
+   "maxfail": 100000
+  }
+ ]
+}

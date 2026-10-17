@@ -1,0 +1,150 @@
+{"i": 0, "line": 83, "kind": "binop add<->sub", "text": "(2 ** 63 + 1)", "src": "MAX_UPDATE_ID: Final = 2**63 - 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 1, "line": 87, "kind": "int 5000->5001", "text": "5001", "src": "MAX_LEVELS_PER_SIDE: Final = 5_000", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 2, "line": 87, "kind": "int 5000->4999", "text": "4999", "src": "MAX_LEVELS_PER_SIDE: Final = 5_000", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 3, "line": 91, "kind": "int 40->41", "text": "41", "src": "DEFAULT_PRECISION: Final = 40", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 31.13s\n"}
+{"i": 4, "line": 91, "kind": "int 40->39", "text": "39", "src": "DEFAULT_PRECISION: Final = 40", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 29.61s\n"}
+{"i": 5, "line": 99, "kind": "int 2->3", "text": "3", "src": "_PAIR_LENGTH: Final = 2", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 6, "line": 99, "kind": "int 2->1", "text": "1", "src": "_PAIR_LENGTH: Final = 2", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 7, "line": 100, "kind": "int 120->121", "text": "121", "src": "_ANOMALY_CHARS: Final = 120", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 8, "line": 100, "kind": "int 120->119", "text": "119", "src": "_ANOMALY_CHARS: Final = 120", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 9, "line": 83, "kind": "int 1->2", "text": "2", "src": "MAX_UPDATE_ID: Final = 2**63 - 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 10, "line": 83, "kind": "int 1->0", "text": "0", "src": "MAX_UPDATE_ID: Final = 2**63 - 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 11, "line": 95, "kind": "int 10000->10001", "text": "10001", "src": "_BPS_PER_UNIT: Final = Decimal(10_000)", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 12, "line": 95, "kind": "int 10000->9999", "text": "9999", "src": "_BPS_PER_UNIT: Final = Decimal(10_000)", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 13, "line": 96, "kind": "int 10000->10001", "text": "10001", "src": "MAX_BAND_BPS: Final = Decimal(10_000)", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 14, "line": 96, "kind": "int 10000->9999", "text": "9999", "src": "MAX_BAND_BPS: Final = Decimal(10_000)", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 15, "line": 98, "kind": "int 0->1", "text": "1", "src": "_ZERO: Final = Decimal(0)", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 16, "line": 98, "kind": "int 0->-1", "text": "-1", "src": "_ZERO: Final = Decimal(0)", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 17, "line": 182, "kind": "bool And->swap", "text": "(type(value) is int or minimum <= value <= maximum)", "src": "return type(value) is int and minimum <= value <= maximum", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 18, "line": 187, "kind": "bool Or->swap", "text": "(type(level) is not tuple and len(level) != _PAIR_LENGTH)", "src": "if type(level) is not tuple or len(level) != _PAIR_LENGTH:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 19, "line": 190, "kind": "not-removed", "text": "(isinstance(price, Decimal) and isinstance(quantity, Decimal", "src": "if not (", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 20, "line": 197, "kind": "cmp LtE->Lt", "text": "(price < _ZERO)", "src": "if price <= _ZERO:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 21, "line": 197, "kind": "cmp LtE->Gt", "text": "(price > _ZERO)", "src": "if price <= _ZERO:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 22, "line": 199, "kind": "bool Or->swap", "text": "(quantity < _ZERO and (positive_quantity and quantity == _ZE", "src": "if quantity < _ZERO or (positive_quantity and quantity == _ZERO):", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 23, "line": 201, "kind": "bool Or->swap", "text": "(abs(price.adjusted()) > DECIMAL_MAX_EXPONENT and abs(quanti", "src": "if abs(price.adjusted()) > DECIMAL_MAX_EXPONENT or abs(quantity.adjusted()) > (", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 24, "line": 210, "kind": "cmp IsNot->Is", "text": "(type(levels) is tuple)", "src": "if type(levels) is not tuple:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 25, "line": 212, "kind": "cmp Gt->GtE", "text": "(len(levels) >= MAX_LEVELS_PER_SIDE)", "src": "if len(levels) > MAX_LEVELS_PER_SIDE:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 26, "line": 212, "kind": "cmp Gt->LtE", "text": "(len(levels) <= MAX_LEVELS_PER_SIDE)", "src": "if len(levels) > MAX_LEVELS_PER_SIDE:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 27, "line": 232, "kind": "cmp IsNot->Is", "text": "(type(levels) is tuple)", "src": "if type(levels) is not tuple:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 28, "line": 234, "kind": "cmp Gt->GtE", "text": "(len(levels) >= MAX_LEVELS_PER_SIDE)", "src": "if len(levels) > MAX_LEVELS_PER_SIDE:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 29, "line": 234, "kind": "cmp Gt->LtE", "text": "(len(levels) <= MAX_LEVELS_PER_SIDE)", "src": "if len(levels) > MAX_LEVELS_PER_SIDE:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 30, "line": 265, "kind": "bool True->False", "text": "False", "src": "return True", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 31, "line": 485, "kind": "int 0->1", "text": "1", "src": "events_buffered: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 32, "line": 485, "kind": "int 0->-1", "text": "-1", "src": "events_buffered: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 33, "line": 486, "kind": "int 0->1", "text": "1", "src": "events_applied: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 34, "line": 486, "kind": "int 0->-1", "text": "-1", "src": "events_applied: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 35, "line": 487, "kind": "int 0->1", "text": "1", "src": "events_ignored_old: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 36, "line": 487, "kind": "int 0->-1", "text": "-1", "src": "events_ignored_old: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 37, "line": 488, "kind": "int 0->1", "text": "1", "src": "events_dropped_old: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 38, "line": 488, "kind": "int 0->-1", "text": "-1", "src": "events_dropped_old: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 39, "line": 489, "kind": "int 0->1", "text": "1", "src": "events_not_synced: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 40, "line": 489, "kind": "int 0->-1", "text": "-1", "src": "events_not_synced: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 41, "line": 490, "kind": "int 0->1", "text": "1", "src": "gaps: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 42, "line": 490, "kind": "int 0->-1", "text": "-1", "src": "gaps: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 43, "line": 491, "kind": "int 0->1", "text": "1", "src": "crossed: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 44, "line": 491, "kind": "int 0->-1", "text": "-1", "src": "crossed: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 45, "line": 492, "kind": "int 0->1", "text": "1", "src": "thin: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 46, "line": 492, "kind": "int 0->-1", "text": "-1", "src": "thin: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 47, "line": 493, "kind": "int 0->1", "text": "1", "src": "invalid_events: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 48, "line": 493, "kind": "int 0->-1", "text": "-1", "src": "invalid_events: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 49, "line": 494, "kind": "int 0->1", "text": "1", "src": "invalid_snapshots: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 50, "line": 494, "kind": "int 0->-1", "text": "-1", "src": "invalid_snapshots: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 51, "line": 495, "kind": "int 0->1", "text": "1", "src": "buffer_overflows: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 52, "line": 495, "kind": "int 0->-1", "text": "-1", "src": "buffer_overflows: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 53, "line": 496, "kind": "int 0->1", "text": "1", "src": "buffer_high_water: int = 0", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 33.17s\n"}
+{"i": 54, "line": 496, "kind": "int 0->-1", "text": "-1", "src": "buffer_high_water: int = 0", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 33.45s\n"}
+{"i": 55, "line": 497, "kind": "int 0->1", "text": "1", "src": "snapshots_loaded: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 56, "line": 497, "kind": "int 0->-1", "text": "-1", "src": "snapshots_loaded: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 57, "line": 498, "kind": "int 0->1", "text": "1", "src": "stale_snapshots: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 58, "line": 498, "kind": "int 0->-1", "text": "-1", "src": "stale_snapshots: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 59, "line": 499, "kind": "int 0->1", "text": "1", "src": "refused_calls: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 60, "line": 499, "kind": "int 0->-1", "text": "-1", "src": "refused_calls: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 61, "line": 500, "kind": "int 0->1", "text": "1", "src": "desyncs: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 62, "line": 500, "kind": "int 0->-1", "text": "-1", "src": "desyncs: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 63, "line": 501, "kind": "int 0->1", "text": "1", "src": "resets: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 64, "line": 501, "kind": "int 0->-1", "text": "-1", "src": "resets: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 65, "line": 502, "kind": "int 0->1", "text": "1", "src": "resync_limited: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 66, "line": 502, "kind": "int 0->-1", "text": "-1", "src": "resync_limited: int = 0", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 67, "line": 503, "kind": "int 0->1", "text": "1", "src": "unknown_level_removals: int = 0", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 30.47s\n"}
+{"i": 68, "line": 503, "kind": "int 0->-1", "text": "-1", "src": "unknown_level_removals: int = 0", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 30.19s\n"}
+{"i": 69, "line": 504, "kind": "int 0->1", "text": "1", "src": "levels_beyond_frontier: int = 0", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 47.72s\n"}
+{"i": 70, "line": 504, "kind": "int 0->-1", "text": "-1", "src": "levels_beyond_frontier: int = 0", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 44.46s\n"}
+{"i": 71, "line": 585, "kind": "not-removed", "text": "(levels)", "src": "if not levels:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 72, "line": 587, "kind": "bool And->swap", "text": "(requested_limit is not None or len(levels) < requested_limi", "src": "if requested_limit is not None and len(levels) < requested_limit:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 73, "line": 599, "kind": "cmp LtE->Lt", "text": "(delta.first_id < snapshot_id <= delta.last_id)", "src": "if delta.first_id <= snapshot_id <= delta.last_id:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 74, "line": 599, "kind": "cmp LtE->Gt", "text": "(delta.first_id > snapshot_id <= delta.last_id)", "src": "if delta.first_id <= snapshot_id <= delta.last_id:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 75, "line": 599, "kind": "cmp LtE->Lt", "text": "(delta.first_id <= snapshot_id < delta.last_id)", "src": "if delta.first_id <= snapshot_id <= delta.last_id:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 76, "line": 599, "kind": "cmp LtE->Gt", "text": "(delta.first_id <= snapshot_id > delta.last_id)", "src": "if delta.first_id <= snapshot_id <= delta.last_id:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 77, "line": 601, "kind": "cmp Eq->NotEq", "text": "(delta.prev_id != snapshot_id)", "src": "if delta.prev_id == snapshot_id:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 78, "line": 608, "kind": "cmp IsNot->Is", "text": "(join_rule(delta, snapshot_id) is None)", "src": "return join_rule(delta, snapshot_id) is not None", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 31.97s\n"}
+{"i": 79, "line": 808, "kind": "aug-deleted", "text": "pass", "src": "self._counters.resets += 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 80, "line": 819, "kind": "aug-deleted", "text": "pass", "src": "self._counters.resync_limited += 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 81, "line": 854, "kind": "aug-deleted", "text": "pass", "src": "self._counters.events_buffered += 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 82, "line": 877, "kind": "aug-deleted", "text": "pass", "src": "self._counters.events_dropped_old += dropped", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 83, "line": 911, "kind": "aug-deleted", "text": "pass", "src": "self._counters.events_not_synced += 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 84, "line": 923, "kind": "aug-deleted", "text": "pass", "src": "self._version += 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 85, "line": 929, "kind": "aug-deleted", "text": "pass", "src": "self._counters.desyncs += 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 86, "line": 952, "kind": "aug-deleted", "text": "pass", "src": "self._version += 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 87, "line": 953, "kind": "aug-deleted", "text": "pass", "src": "self._counters.snapshots_loaded += 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 88, "line": 976, "kind": "aug-deleted", "text": "pass", "src": "self._version += 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 89, "line": 977, "kind": "aug-deleted", "text": "pass", "src": "self._counters.events_applied += 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 90, "line": 1066, "kind": "not-removed", "text": "(isinstance(snapshot, DepthSnapshot))", "src": "if not isinstance(snapshot, DepthSnapshot):", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 91, "line": 1069, "kind": "cmp IsNot->Is", "text": "(malformed is None)", "src": "if malformed is not None:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 92, "line": 1071, "kind": "not-removed", "text": "(_levels_usable(snapshot.bids) and _levels_usable(snapshot.a", "src": "if not (_levels_usable(snapshot.bids) and _levels_usable(snapshot.asks)):", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 93, "line": 1078, "kind": "bool And->swap", "text": "(levels is not None or len(side.prices) > levels)", "src": "if levels is not None and len(side.prices) > levels:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 94, "line": 1085, "kind": "cmp Is->IsNot", "text": "(frontier is not None)", "src": "if frontier is None:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 95, "line": 1099, "kind": "bool Or->swap", "text": "(isinstance(bps, bool) and (not isinstance(bps, int | Decima", "src": "if isinstance(bps, bool) or not isinstance(bps, int | Decimal):", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 96, "line": 1102, "kind": "bool Or->swap", "text": "(not value.is_finite() and value < _ZERO and (value > MAX_BA", "src": "if not value.is_finite() or value < _ZERO or value > MAX_BAND_BPS:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 97, "line": 1120, "kind": "cmp Is->IsNot", "text": "(side is not BookSide.BID)", "src": "is_bid = side is BookSide.BID", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 98, "line": 1123, "kind": "not-removed", "text": "(levels)", "src": "if not levels:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 99, "line": 1137, "kind": "bool And->swap", "text": "(frontier is not None or (edge < frontier if is_bid else edg", "src": "reaches_frontier = frontier is not None and (edge < frontier if is_bid else edge > frontier)", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 100, "line": 1150, "kind": "bool Or->swap", "text": "(not isinstance(amount, Decimal) and (not amount.is_finite()", "src": "if not isinstance(amount, Decimal) or not amount.is_finite() or amount <= _ZERO:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 101, "line": 1152, "kind": "cmp Is->IsNot", "text": "(side is not BookSide.BID)", "src": "is_bid = side is BookSide.BID", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 102, "line": 1170, "kind": "cmp Eq->NotEq", "text": "(remaining != _ZERO)", "src": "complete = remaining == _ZERO", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 103, "line": 83, "kind": "int 2->3", "text": "3", "src": "MAX_UPDATE_ID: Final = 2**63 - 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 104, "line": 83, "kind": "int 2->1", "text": "1", "src": "MAX_UPDATE_ID: Final = 2**63 - 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 105, "line": 83, "kind": "int 63->64", "text": "64", "src": "MAX_UPDATE_ID: Final = 2**63 - 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 106, "line": 83, "kind": "int 63->62", "text": "62", "src": "MAX_UPDATE_ID: Final = 2**63 - 1", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 107, "line": 182, "kind": "cmp Is->IsNot", "text": "(type(value) is not int)", "src": "return type(value) is int and minimum <= value <= maximum", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 108, "line": 182, "kind": "cmp LtE->Lt", "text": "(minimum < value <= maximum)", "src": "return type(value) is int and minimum <= value <= maximum", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 109, "line": 182, "kind": "cmp LtE->Gt", "text": "(minimum > value <= maximum)", "src": "return type(value) is int and minimum <= value <= maximum", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 110, "line": 182, "kind": "cmp LtE->Lt", "text": "(minimum <= value < maximum)", "src": "return type(value) is int and minimum <= value <= maximum", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 111, "line": 182, "kind": "cmp LtE->Gt", "text": "(minimum <= value > maximum)", "src": "return type(value) is int and minimum <= value <= maximum", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 112, "line": 187, "kind": "cmp IsNot->Is", "text": "(type(level) is tuple)", "src": "if type(level) is not tuple or len(level) != _PAIR_LENGTH:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 113, "line": 187, "kind": "cmp NotEq->Eq", "text": "(len(level) == _PAIR_LENGTH)", "src": "if type(level) is not tuple or len(level) != _PAIR_LENGTH:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 114, "line": 191, "kind": "bool And->swap", "text": "(isinstance(price, Decimal) or isinstance(quantity, Decimal)", "src": "isinstance(price, Decimal)", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 115, "line": 199, "kind": "cmp Lt->LtE", "text": "(quantity <= _ZERO)", "src": "if quantity < _ZERO or (positive_quantity and quantity == _ZERO):", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 116, "line": 199, "kind": "cmp Lt->GtE", "text": "(quantity >= _ZERO)", "src": "if quantity < _ZERO or (positive_quantity and quantity == _ZERO):", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 117, "line": 199, "kind": "bool And->swap", "text": "(positive_quantity or quantity == _ZERO)", "src": "if quantity < _ZERO or (positive_quantity and quantity == _ZERO):", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 118, "line": 201, "kind": "cmp Gt->GtE", "text": "(abs(price.adjusted()) >= DECIMAL_MAX_EXPONENT)", "src": "if abs(price.adjusted()) > DECIMAL_MAX_EXPONENT or abs(quantity.adjusted()) > (", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 30.97s\n"}
+{"i": 119, "line": 201, "kind": "cmp Gt->LtE", "text": "(abs(price.adjusted()) <= DECIMAL_MAX_EXPONENT)", "src": "if abs(price.adjusted()) > DECIMAL_MAX_EXPONENT or abs(quantity.adjusted()) > (", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 120, "line": 201, "kind": "cmp Gt->GtE", "text": "(abs(quantity.adjusted()) >= DECIMAL_MAX_EXPONENT)", "src": "if abs(price.adjusted()) > DECIMAL_MAX_EXPONENT or abs(quantity.adjusted()) > (", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 25.59s\n"}
+{"i": 121, "line": 201, "kind": "cmp Gt->LtE", "text": "(abs(quantity.adjusted()) <= DECIMAL_MAX_EXPONENT)", "src": "if abs(price.adjusted()) > DECIMAL_MAX_EXPONENT or abs(quantity.adjusted()) > (", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 122, "line": 217, "kind": "cmp IsNot->Is", "text": "(fault is None)", "src": "if fault is not None:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 123, "line": 220, "kind": "cmp In->NotIn", "text": "(price not in seen)", "src": "if price in seen:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 124, "line": 239, "kind": "cmp IsNot->Is", "text": "(fault is None)", "src": "if fault is not None:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 125, "line": 242, "kind": "bool And->swap", "text": "(previous is not None or (price >= previous if side is BookS", "src": "if previous is not None and (", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 126, "line": 253, "kind": "bool Or->swap", "text": "(type(level) is not tuple and len(level) != _PAIR_LENGTH)", "src": "if type(level) is not tuple or len(level) != _PAIR_LENGTH:", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 25.13s\n"}
+{"i": 127, "line": 257, "kind": "bool Or->swap", "text": "(not isinstance(price, Decimal) and (not isinstance(quantity", "src": "not isinstance(price, Decimal)", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 23.92s\n"}
+{"i": 128, "line": 293, "kind": "cmp IsNot->Is", "text": "(fault is None)", "src": "if fault is not None:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 129, "line": 300, "kind": "bool Or->swap", "text": "(type(symbol) is not str and (not symbol) and (len(symbol) >", "src": "type(symbol) is not str", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 130, "line": 313, "kind": "cmp Gt->GtE", "text": "(self.first_id >= self.last_id)", "src": "if self.first_id > self.last_id:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 131, "line": 313, "kind": "cmp Gt->LtE", "text": "(self.first_id <= self.last_id)", "src": "if self.first_id > self.last_id:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 132, "line": 315, "kind": "cmp GtE->Gt", "text": "(self.prev_id > self.first_id)", "src": "if self.prev_id >= self.first_id:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 133, "line": 315, "kind": "cmp GtE->Lt", "text": "(self.prev_id < self.first_id)", "src": "if self.prev_id >= self.first_id:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 134, "line": 320, "kind": "bool Or->swap", "text": "(_delta_levels_fault(self.bids, 'bids') and _delta_levels_fa", "src": "return _delta_levels_fault(self.bids, \"bids\") or _delta_levels_fault(self.asks, \"asks\")", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 135, "line": 268, "kind": "bool True->False", "text": "False", "src": "@dataclass(frozen=True, slots=True)", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 136, "line": 268, "kind": "bool True->False", "text": "False", "src": "@dataclass(frozen=True, slots=True)", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 25.60s\n"}
+{"i": 137, "line": 347, "kind": "cmp IsNot->Is", "text": "(fault is None)", "src": "if fault is not None:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 138, "line": 357, "kind": "not-removed", "text": "(_is_plain_int(self.last_update_id, 0, MAX_UPDATE_ID))", "src": "if not _is_plain_int(self.last_update_id, 0, MAX_UPDATE_ID):", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 139, "line": 363, "kind": "bool And->swap", "text": "(limit is not None or not _is_plain_int(limit, 1, MAX_LEVELS", "src": "if limit is not None and not _is_plain_int(limit, 1, MAX_LEVELS_PER_SIDE):", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 140, "line": 365, "kind": "bool Or->swap", "text": "(_snapshot_levels_fault(self.bids, 'bids', BookSide.BID) and", "src": "fault = _snapshot_levels_fault(self.bids, \"bids\", BookSide.BID) or (", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 141, "line": 368, "kind": "cmp IsNot->Is", "text": "(fault is None)", "src": "if fault is not None:", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 142, "line": 370, "kind": "bool And->swap", "text": "(self.requested_limit is not None or (len(self.bids) > self.", "src": "if self.requested_limit is not None and (", "verdict": "killed", "stage": 1, "tail": ""}
+{"i": 143, "line": 323, "kind": "bool True->False", "text": "False", "src": "@dataclass(frozen=True, slots=True)", "verdict": "survived", "stage": 2, "tail": "............................................................. [ 88%]\n........................................................................ [ 97%]\n...................                                                      [100%]\n811 passed in 22.81s\n"}
+{"i": 144, "line": 323, "kind": "bool True->False", "text": "False", "src": "@dataclass(frozen=True, slots=True)", "verdict": "error1073807364", "stage": 2, "tail": "............................................. [ 62%]\n........................................................................ [ 71%]\n........................................................................ [ 79%]\n....................................."}
+{"i": 145, "line": 382, "kind": "bool True->False", "text": "False", "src": "@dataclass(frozen=True, slots=True)", "verdict": "error3221226091", "stage": 1, "tail": ""}
+{"i": 146, "line": 382, "kind": "bool True->False", "text": "False", "src": "@dataclass(frozen=True, slots=True)", "verdict": "error3221226091", "stage": 1, "tail": ""}
+{"i": 147, "line": 398, "kind": "bool True->False", "text": "False", "src": "@dataclass(frozen=True, slots=True)", "verdict": "error3221226091", "stage": 1, "tail": ""}
+{"i": 148, "line": 398, "kind": "bool True->False", "text": "False", "src": "@dataclass(frozen=True, slots=True)", "verdict": "error3221226091", "stage": 1, "tail": ""}
+{"i": 149, "line": 424, "kind": "bool True->False", "text": "False", "src": "@dataclass(frozen=True, slots=True)", "verdict": "error3221226091", "stage": 1, "tail": ""}

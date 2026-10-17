@@ -1,0 +1,1102 @@
+{
+ "label": "P4-R0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess call]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.system]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.environ subscript]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.environ.get]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.getenv]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.environb]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.putenv]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[statistics.correlation]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.sumprod]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.exp]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.expm1]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log1p]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log2]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log10]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.pow]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math under an alias]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.time]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.time_ns]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.monotonic]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.monotonic_ns]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[datetime.now]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[datetime.utcnow]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[datetime module now]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses asyncio.create_subprocess_exec]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses asyncio.create_subprocess_shell]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execl]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execle]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execlp]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execlpe]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execv]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execve]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execvp]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execvpe]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.popen]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnl]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnle]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnlp]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnlpe]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnv]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnve]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnvp]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnvpe]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.startfile]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.system]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.environ]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.environb]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.getenv]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.getenvb]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.putenv]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.unsetenv]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.exp]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.exp2]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.expm1]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log10]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log1p]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log2]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.pow]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.sumprod]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses statistics.correlation]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.date.today]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.datetime.now]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.datetime.today]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.datetime.utcnow]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.times]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.clock_gettime]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.clock_gettime_ns]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.monotonic]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.monotonic_ns]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.perf_counter]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.perf_counter_ns]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.process_time]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.process_time_ns]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.thread_time]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.thread_time_ns]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.time]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.time_ns]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses uuid.uuid1]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses uuid.uuid6]",
+  "failed: tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses uuid.uuid7]"
+ ],
+ "started_utc": "2026-10-15T19:02:04.385772+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 63084,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.5,
+   "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}",
+   "files": 658,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 81,
+     "passed": 146
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess call]",
+      "kind": "failed",
+      "fingerprint": "57de7da27ed80cece6f6341b04fc20e9dcd2b57f1edf3947345773a954fe765e",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-1'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-1'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-1',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.system]",
+      "kind": "failed",
+      "fingerprint": "57de7da27ed80cece6f6341b04fc20e9dcd2b57f1edf3947345773a954fe765e",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-1'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-1'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-1',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.environ subscript]",
+      "kind": "failed",
+      "fingerprint": "0cba49d181c70c67ca068200e7b8448625631729ce854193fd534feb86dc1ce7",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-2'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-2'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-2',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.environ.get]",
+      "kind": "failed",
+      "fingerprint": "0cba49d181c70c67ca068200e7b8448625631729ce854193fd534feb86dc1ce7",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-2'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-2'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-2',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.getenv]",
+      "kind": "failed",
+      "fingerprint": "0cba49d181c70c67ca068200e7b8448625631729ce854193fd534feb86dc1ce7",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-2'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-2'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-2',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.environb]",
+      "kind": "failed",
+      "fingerprint": "0cba49d181c70c67ca068200e7b8448625631729ce854193fd534feb86dc1ce7",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-2'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-2'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-2',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.putenv]",
+      "kind": "failed",
+      "fingerprint": "0cba49d181c70c67ca068200e7b8448625631729ce854193fd534feb86dc1ce7",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-2'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-2'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-2',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[statistics.correlation]",
+      "kind": "failed",
+      "fingerprint": "c204c503497dcc5c56f1d27a561127e46fd4098597a564b5e794d00556eb6253",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-3'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-3'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-3',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.sumprod]",
+      "kind": "failed",
+      "fingerprint": "c204c503497dcc5c56f1d27a561127e46fd4098597a564b5e794d00556eb6253",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-3'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-3'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-3',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.exp]",
+      "kind": "failed",
+      "fingerprint": "c204c503497dcc5c56f1d27a561127e46fd4098597a564b5e794d00556eb6253",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-3'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-3'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-3',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.expm1]",
+      "kind": "failed",
+      "fingerprint": "c204c503497dcc5c56f1d27a561127e46fd4098597a564b5e794d00556eb6253",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-3'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-3'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-3',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log]",
+      "kind": "failed",
+      "fingerprint": "c204c503497dcc5c56f1d27a561127e46fd4098597a564b5e794d00556eb6253",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-3'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-3'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-3',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log1p]",
+      "kind": "failed",
+      "fingerprint": "c204c503497dcc5c56f1d27a561127e46fd4098597a564b5e794d00556eb6253",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-3'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-3'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-3',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log2]",
+      "kind": "failed",
+      "fingerprint": "c204c503497dcc5c56f1d27a561127e46fd4098597a564b5e794d00556eb6253",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-3'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-3'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-3',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log10]",
+      "kind": "failed",
+      "fingerprint": "c204c503497dcc5c56f1d27a561127e46fd4098597a564b5e794d00556eb6253",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-3'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-3'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-3',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.pow]",
+      "kind": "failed",
+      "fingerprint": "c204c503497dcc5c56f1d27a561127e46fd4098597a564b5e794d00556eb6253",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-3'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-3'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-3',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math under an alias]",
+      "kind": "failed",
+      "fingerprint": "c204c503497dcc5c56f1d27a561127e46fd4098597a564b5e794d00556eb6253",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-3'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-3'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-3',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.time]",
+      "kind": "failed",
+      "fingerprint": "afcd9b84630a5b2b650410bd3fbc9e3f7c4d4dd57a98471f62a47d66ba002952",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-4'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-4'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-4',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.time_ns]",
+      "kind": "failed",
+      "fingerprint": "afcd9b84630a5b2b650410bd3fbc9e3f7c4d4dd57a98471f62a47d66ba002952",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-4'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-4'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-4',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.monotonic]",
+      "kind": "failed",
+      "fingerprint": "afcd9b84630a5b2b650410bd3fbc9e3f7c4d4dd57a98471f62a47d66ba002952",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-4'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-4'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-4',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.monotonic_ns]",
+      "kind": "failed",
+      "fingerprint": "afcd9b84630a5b2b650410bd3fbc9e3f7c4d4dd57a98471f62a47d66ba002952",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-4'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-4'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-4',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[datetime.now]",
+      "kind": "failed",
+      "fingerprint": "afcd9b84630a5b2b650410bd3fbc9e3f7c4d4dd57a98471f62a47d66ba002952",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-4'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-4'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-4',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[datetime.utcnow]",
+      "kind": "failed",
+      "fingerprint": "afcd9b84630a5b2b650410bd3fbc9e3f7c4d4dd57a98471f62a47d66ba002952",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-4'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-4'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-4',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[datetime module now]",
+      "kind": "failed",
+      "fingerprint": "afcd9b84630a5b2b650410bd3fbc9e3f7c4d4dd57a98471f62a47d66ba002952",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-4'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-4'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-4',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses asyncio.create_subprocess_exec]",
+      "kind": "failed",
+      "fingerprint": "43d381f3565d44ea97e424e8dde112ee607f9f734534522a221ca3d1f9a83e79",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import asyncio\\n\\nvalue = asyncio.create_subprocess_exec\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses asyncio.create_subprocess_shell]",
+      "kind": "failed",
+      "fingerprint": "2234e83e7cde9ea5c24340858b0d8e4c27a783bb361097be7e017eebccdd6864",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import asyncio\\n\\nvalue = asyncio.create_subprocess_shell\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execl]",
+      "kind": "failed",
+      "fingerprint": "ab8c8046d531e5ea1c48f49f9e3740bbf3e2d3796eef14958ec006f3882afb3e",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execl\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execle]",
+      "kind": "failed",
+      "fingerprint": "223a579054d7736591dd632bb4d01e4da11333bb6cfc5de899b9655b7a1b1d40",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execle\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execlp]",
+      "kind": "failed",
+      "fingerprint": "3573e823ed298c2da6e65d84ba6b77510d35b311419f211206a03a60e16d8b11",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execlp\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execlpe]",
+      "kind": "failed",
+      "fingerprint": "29a75e4d863dc3340b7a1cf4cdc133d4bfdb582c1c9d37a36740e706667727fd",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execlpe\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execv]",
+      "kind": "failed",
+      "fingerprint": "c4f058557b52d80bdca4e0fb8db92517072d18f0841a4bdbe1c6966b9f875133",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execv\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execve]",
+      "kind": "failed",
+      "fingerprint": "e2b137aba0cae5d271a9e38a6fcec9dd1e58fe14efb770d70a4b2eb0e64c2a07",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execve\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execvp]",
+      "kind": "failed",
+      "fingerprint": "d7c996afce30bcaad5199f87151d5d75a39d5bc1540663462f37767804975319",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execvp\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execvpe]",
+      "kind": "failed",
+      "fingerprint": "e8f8fddec4bef303b360d3fbb37f1220d2f4b5800c979523a1cf9e92903ca21d",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execvpe\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.popen]",
+      "kind": "failed",
+      "fingerprint": "c671f5754a5a82a0e9186bb795c06eb3f7dcc1937b4769a799d9c8297cd898d2",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.popen\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnl]",
+      "kind": "failed",
+      "fingerprint": "c0955f2a92db7d8402b27ceb566227fca21ad261f5ac01e5706790093b1d2352",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnl\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnle]",
+      "kind": "failed",
+      "fingerprint": "72e318db6d41d7a8a8df3038afa4a5c8d6366a005fa331c6201802fdfa1465bb",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnle\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnlp]",
+      "kind": "failed",
+      "fingerprint": "bd0499348926e19e3773d914668a703cb73ebf6c464954aa113a717e4809729e",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnlp\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnlpe]",
+      "kind": "failed",
+      "fingerprint": "8969de6828dd6017989adcb48dbf4a2783805a1ba51e4c1f8fca467ae888cf6f",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnlpe\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnv]",
+      "kind": "failed",
+      "fingerprint": "7991e0726120ef85c5af387a3e33699732838a0199ab01328f771e228a422b9b",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnv\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnve]",
+      "kind": "failed",
+      "fingerprint": "bddae155dcc424674e5782d437850448b83ba0dbba114423c7186b3606b16a23",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnve\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnvp]",
+      "kind": "failed",
+      "fingerprint": "8709c367d5cefefc08276c5eb0ffc19ba19f3db8696e5c12e0d50e1b3e718ad5",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnvp\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnvpe]",
+      "kind": "failed",
+      "fingerprint": "053c5e9de1034480b414502054a7683d979a6008dfcf583aed1c0715c4471eba",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnvpe\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.startfile]",
+      "kind": "failed",
+      "fingerprint": "556661a959e12174b215c2903b8c70ffcd1cbbbe116ea43c42703c38e2d62ca8",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.startfile\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.system]",
+      "kind": "failed",
+      "fingerprint": "baaa7632bce38119e2a876604e6e87d563ed0eab1e5630429fd0aa3cff136a4c",
+      "lines": [
+       "E       AssertionError: assert 'RSK-1' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.system\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.environ]",
+      "kind": "failed",
+      "fingerprint": "9fd6d31b1dd817d6816bcdc6b83571f0ee9b3e513c6ef1edcd9fa306f8eaf654",
+      "lines": [
+       "E       AssertionError: assert 'RSK-2' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.environ\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.environb]",
+      "kind": "failed",
+      "fingerprint": "3132b1bcd63281adb965cd9207a62243a169e90a0ca5883e46d9129f1a55ffef",
+      "lines": [
+       "E       AssertionError: assert 'RSK-2' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.environb\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.getenv]",
+      "kind": "failed",
+      "fingerprint": "bfaf3558acb0e45604ec697880cc14c5ed54c54b2105d488c7bc97eae61d27bf",
+      "lines": [
+       "E       AssertionError: assert 'RSK-2' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.getenv\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.getenvb]",
+      "kind": "failed",
+      "fingerprint": "398968fe733a74053f0f8f11cc84d71be7d3e0346d7b1f6964282e25adc580dc",
+      "lines": [
+       "E       AssertionError: assert 'RSK-2' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.getenvb\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.putenv]",
+      "kind": "failed",
+      "fingerprint": "034a008630b05f311a866785a95be9aba27e97d7c05658353d49c4cd94085898",
+      "lines": [
+       "E       AssertionError: assert 'RSK-2' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.putenv\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.unsetenv]",
+      "kind": "failed",
+      "fingerprint": "44b6ddddc0cbe43ed9caba5b816d8110a86a78f9a4f814bba618b52fc18c89d5",
+      "lines": [
+       "E       AssertionError: assert 'RSK-2' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.unsetenv\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.exp]",
+      "kind": "failed",
+      "fingerprint": "5c15709fb7a102cb008322bff12d33e6554e93c2388d57d19d566fca96a3802d",
+      "lines": [
+       "E       AssertionError: assert 'RSK-3' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.exp\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.exp2]",
+      "kind": "failed",
+      "fingerprint": "cf4b43457d1b76d4bdd8ee7d63b4a6aa470e5bc81af1fda0c397291cea996051",
+      "lines": [
+       "E       AssertionError: assert 'RSK-3' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.exp2\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.expm1]",
+      "kind": "failed",
+      "fingerprint": "452f26741fb99848260b70be2796c324ca8e949ebfe0611e6d1f34932b6a3156",
+      "lines": [
+       "E       AssertionError: assert 'RSK-3' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.expm1\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log]",
+      "kind": "failed",
+      "fingerprint": "3e581cbc71bdd0c551f03244546e8f8715d05779e9fd9ed5354f627608192b74",
+      "lines": [
+       "E       AssertionError: assert 'RSK-3' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.log\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log10]",
+      "kind": "failed",
+      "fingerprint": "ef5d8a4681532954e5a63de5a6ff28700c66efd0a8797666bc2dbb4821e652ac",
+      "lines": [
+       "E       AssertionError: assert 'RSK-3' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.log10\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log1p]",
+      "kind": "failed",
+      "fingerprint": "a497d8d2e684dae95489990d48d927f87efcd9623a402afc59c760504eb89071",
+      "lines": [
+       "E       AssertionError: assert 'RSK-3' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.log1p\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log2]",
+      "kind": "failed",
+      "fingerprint": "7c7f522d3626f183ff3780f83f9e01467fc77deb1fa4ff78a804ee14d0fe621c",
+      "lines": [
+       "E       AssertionError: assert 'RSK-3' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.log2\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.pow]",
+      "kind": "failed",
+      "fingerprint": "21d95bd888077a0aa6abec2507872d5d7ad2334b5e6db94387e087e5c7937e96",
+      "lines": [
+       "E       AssertionError: assert 'RSK-3' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.pow\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.sumprod]",
+      "kind": "failed",
+      "fingerprint": "2dc3300289af019c674703a062d40e8177f3b209de8a6f2be6ce6a348f5c63d0",
+      "lines": [
+       "E       AssertionError: assert 'RSK-3' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.sumprod\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses statistics.correlation]",
+      "kind": "failed",
+      "fingerprint": "ee80b42bf0b60d74b47bcf358ae000719f6024f45145c1e334902a4a104e76a4",
+      "lines": [
+       "E       AssertionError: assert 'RSK-3' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import statistics\\n\\nvalue = statistics.correlation\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.date.today]",
+      "kind": "failed",
+      "fingerprint": "2c7e0be29c4005018aff02dea85673053b154f9a4a95275cd854a58784b4ec52",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import datetime\\n\\nvalue = datetime.date.today\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.datetime.now]",
+      "kind": "failed",
+      "fingerprint": "4401d84a91b45ccb13a7371639c4fc5dba29c3af2b50022ab0d91219fa2427cb",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import datetime\\n\\nvalue = datetime.datetime.now\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.datetime.today]",
+      "kind": "failed",
+      "fingerprint": "a7d0eb3e37d7660344f30ad44015cdaa86d6a4f1254cc03eead2d6fd7cdd5452",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import datetime\\n\\nvalue = datetime.datetime.today\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.datetime.utcnow]",
+      "kind": "failed",
+      "fingerprint": "e5aaee37d0791115ade2c1a21efb6f93fbcfd503716a3a869a7ae0e78ecdb028",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import datetime\\n\\nvalue = datetime.datetime.utcnow\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.times]",
+      "kind": "failed",
+      "fingerprint": "ac3ff258d2e8f158a15a723ddfd4ccddab081aa6b6c3d7022a04673a659bcc3a",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.times\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.clock_gettime]",
+      "kind": "failed",
+      "fingerprint": "aa8bf3edbe38e351c180d593ff3d010b31e5f8b51bd3f0ce798ffd44ba57ef54",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.clock_gettime\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.clock_gettime_ns]",
+      "kind": "failed",
+      "fingerprint": "86dfae5aed9699c55f1600f3c14552fd504fe0e3b9a43a107a19272912a54d97",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.clock_gettime_ns\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.monotonic]",
+      "kind": "failed",
+      "fingerprint": "f840ba27b97b27a95896be40808f86bc4a1b458cfd596dede9fdbb53f19710ab",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.monotonic\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.monotonic_ns]",
+      "kind": "failed",
+      "fingerprint": "ecbd5f909f62bfa39025dfbcc94e31810ab81b3eb7ead7f97ce0cbb96a2be52e",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.monotonic_ns\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.perf_counter]",
+      "kind": "failed",
+      "fingerprint": "8f3c3052031e32f111d6cb0df1789a328a6cd8b4e3949b8098b05204e8439fb5",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.perf_counter\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.perf_counter_ns]",
+      "kind": "failed",
+      "fingerprint": "fabd165e4e8100f690e62456b3354169b1126a22286b0f92fc7ffc4aa6c8de38",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.perf_counter_ns\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.process_time]",
+      "kind": "failed",
+      "fingerprint": "64eb6e26c46d2bb16c49bdc07abb91290b2bede7a85c7ddd6eeb761b6f536597",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.process_time\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.process_time_ns]",
+      "kind": "failed",
+      "fingerprint": "8760e85f2e5fcc16c585a0bc2c36e731d1de9eb5e05c7e0f71533ce3c1038e1b",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.process_time_ns\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.thread_time]",
+      "kind": "failed",
+      "fingerprint": "40d838dfa437fa51995bdc319c4357e4d7e77619051ead111244891de49d85f4",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.thread_time\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.thread_time_ns]",
+      "kind": "failed",
+      "fingerprint": "1a445eb9e4d82787b37f0d7e9017d62b1820ded55eeba3751de4f9b8e5260e74",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.thread_time_ns\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.time]",
+      "kind": "failed",
+      "fingerprint": "0c2f12de88c4b584116045c9faad9b935c118199bcbf5d574830eee211e8020f",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.time\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.time_ns]",
+      "kind": "failed",
+      "fingerprint": "dc10334ad6a0de849d69e4a09041dc0a1163ebdb0329da49449b84d1895a5a8e",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in set()",
+       "E        +  where set() = rules_of([])",
+       "E        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.time_ns\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses uuid.uuid1]",
+      "kind": "failed",
+      "fingerprint": "d9d69a142f22cd437d16b207d464a3e684c2c24506b54e8b9fc074ba920d3a5b",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in {'RSK-1'}",
+       "E        +  where {'RSK-1'} = rules_of([Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')])",
+       "E        +    where [Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')] = scan_text(scan_risk_static, 'import uuid\\n\\nvalue = uuid.uuid1\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses uuid.uuid6]",
+      "kind": "failed",
+      "fingerprint": "db50a8c35eb56a0433b6dce9081da1ddfc60cf460caefc7bb57d353d84505d5a",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in {'RSK-1'}",
+       "E        +  where {'RSK-1'} = rules_of([Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')])",
+       "E        +    where [Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')] = scan_text(scan_risk_static, 'import uuid\\n\\nvalue = uuid.uuid6\\n')"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses uuid.uuid7]",
+      "kind": "failed",
+      "fingerprint": "71cca704752409555196bd15380939bfd9fa3c811981e1c04492291fcd9ee205",
+      "lines": [
+       "E       AssertionError: assert 'RSK-4' in {'RSK-1'}",
+       "E        +  where {'RSK-1'} = rules_of([Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')])",
+       "E        +    where [Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')] = scan_text(scan_risk_static, 'import uuid\\n\\nvalue = uuid.uuid7\\n')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

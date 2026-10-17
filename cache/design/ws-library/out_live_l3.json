@@ -1,0 +1,96 @@
+{
+ "scenario": "l3",
+ "uri": "wss://fstream.binance.com/market/stream",
+ "loop": "ProactorEventLoop",
+ "user_agent": "trader-desktop",
+ "settings": {
+  "compression": null,
+  "ping_interval": null,
+  "ping_timeout": null
+ },
+ "connect_total_s": 0.674,
+ "handshake": {
+  "status": 101,
+  "reason": "Switching Protocols",
+  "headers": {
+   "date": "Sat, 10 Oct 2026 08:20:11 GMT",
+   "connection": "upgrade",
+   "upgrade": "websocket"
+  }
+ },
+ "negotiated_extensions": [],
+ "tls": {
+  "version": "TLSv1.3",
+  "cipher": "TLS_AES_128_GCM_SHA256",
+  "alpn": null,
+  "subject": {
+   "countryName": "KY",
+   "localityName": "GEORGE TOWN",
+   "organizationName": "Binance Holdings Limited",
+   "commonName": "*.binance.com"
+  },
+  "issuer": {
+   "countryName": "US",
+   "organizationName": "DigiCert Inc",
+   "organizationalUnitName": "www.digicert.com",
+   "commonName": "GeoTrust TLS RSA CA G1"
+  },
+  "not_after": "Jan  9 23:59:59 2027 GMT",
+  "san_count": 2
+ },
+ "remote_address": [
+  "57.180.210.147",
+  443
+ ],
+ "tcp_nodelay": 1,
+ "closed": {
+  "type": "ConnectionClosedOK",
+  "rcvd": "1000 (OK)",
+  "sent": "1000 (OK)",
+  "close_code": 1000
+ },
+ "close_handshake_s": 5.01,
+ "close_time_s": 0.0,
+ "open_duration_s": 23.0,
+ "messages": 14,
+ "data_message_bytes": {
+  "n": 14,
+  "min": 23,
+  "p50": 37774,
+  "p99": 125331,
+  "max": 125331
+ },
+ "library_queue_wake_latency_us": {
+  "n": 14,
+  "min": 87.6,
+  "p50": 116.0,
+  "p90": 228.2,
+  "p99": 247.1,
+  "max": 247.1,
+  "mean": 131.1
+ },
+ "inter_arrival_ms": {
+  "p50": 635.5,
+  "p90": 2387.0,
+  "p99": 2399.3,
+  "max": 2399.3
+ },
+ "sample_messages": [
+  "{\"stream\":\"!markPrice@arr\",\"data\":[{\"e\":\"markPriceUpdate\",\"E\":1791620412000,\"s\":\"BTCUSDT\",\"p\":\"82792.36336957\",\"ap\":\"82792.36336957\",\"P\":\"82814.00843191\",\"i\":\"82845.78934783\",\"r\":\"-0.00000964\",\"T\":1791648000000,\"st\":1},{\"e\":\"markPriceUpdate\",\"E\":1791620412000,\"s\":\"ETHUSDT\",\"p\":\"2493.69000000\",\"ap\":\"2493.69000000\",\"P\":\"2495.70186899\",\"i\":\"2495.01627907\",\"r\":\"0.00000427\",\"T\":1791648000000,\"st\":1},{\"e\":\"markPriceUpdate\"",
+  "{\"stream\":\"!markPrice@arr\",\"data\":[{\"e\":\"markPriceUpdate\",\"E\":1791620412639,\"s\":\"XAUUSDT\",\"p\":\"4195.53000000\",\"ap\":\"4195.53000000\",\"P\":\"4195.77513953\",\"i\":\"4195.88867830\",\"r\":\"0.00000000\",\"T\":1791633600000,\"st\":1},{\"e\":\"markPriceUpdate\",\"E\":1791620412639,\"s\":\"XAGUSDT\",\"p\":\"60.91729786\",\"ap\":\"60.91729786\",\"P\":\"60.91219781\",\"i\":\"60.91729786\",\"r\":\"0.00000000\",\"T\":1791633600000,\"st\":1},{\"e\":\"markPriceUpdate\",\"E\":17916204",
+  "{\"stream\":\"!markPrice@arr\",\"data\":[{\"e\":\"markPriceUpdate\",\"E\":1791620415000,\"s\":\"BTCUSDT\",\"p\":\"82796.50000000\",\"ap\":\"82796.50000000\",\"P\":\"82814.08069734\",\"i\":\"82845.40891304\",\"r\":\"-0.00000964\",\"T\":1791648000000,\"st\":1},{\"e\":\"markPriceUpdate\",\"E\":1791620415000,\"s\":\"ETHUSDT\",\"p\":\"2493.69000000\",\"ap\":\"2493.69000000\",\"P\":\"2495.70305646\",\"i\":\"2495.02023256\",\"r\":\"0.00000427\",\"T\":1791648000000,\"st\":1},{\"e\":\"markPriceUpdate\""
+ ],
+ "control_replies": [
+  "{\"result\":null,\"id\":31}",
+  "{\"result\":[\"!markPrice@arr\"],\"id\":32}"
+ ],
+ "control_frames_sent": 2,
+ "manual_ping_latency_ms": [],
+ "server_control_frames_seen_rel_s": [],
+ "close_timing_s": {
+  "close_sent_to_close_frame_rcvd": 0.243,
+  "close_frame_rcvd_to_tcp_lost": 4.766,
+  "close_sent_to_tcp_lost": 5.009
+ },
+ "wall_clock_utc": "2026-10-10 08:20:34"
+}

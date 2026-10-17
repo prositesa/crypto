@@ -1,0 +1,12 @@
+theta 200: n=30 pairs Counter({'kr-by': 11, 'bn-ok': 6, 'bn-by': 5, 'kr-ok': 4, 'kr-bn': 4})
+  hold to convergence/30 min (no widening exit): mean +582 median +180 worst -1422 win 0.70
+  with 1% widening exit on 1m closes:          mean -219 median -123 worst -7517 win 0.40
+  with 1% widening exit ideal (-100 exactly):  mean +236 median -120 worst -121 win 0.40
+  widened >= 100 bps adverse before exit: 16 of 30; a leg passed its stop: 14 of 30
+  pairs with Kraken: n 19, hold mean +904, 1m-exit mean -270, ideal-exit mean +330
+theta 400: n=27 pairs Counter({'kr-ok': 9, 'kr-by': 9, 'kr-bn': 3, 'bn-ok': 3, 'bn-by': 3})
+  hold to convergence/30 min (no widening exit): mean +1148 median +485 worst -377 win 0.93
+  with 1% widening exit on 1m closes:          mean -271 median -43 worst -7517 win 0.48
+  with 1% widening exit ideal (-100 exactly):  mean +347 median -43 worst -121 win 0.48
+  widened >= 100 bps adverse before exit: 13 of 27; a leg passed its stop: 7 of 27
+  pairs with Kraken: n 21, hold mean +1413, 1m-exit mean -393, ideal-exit mean +396

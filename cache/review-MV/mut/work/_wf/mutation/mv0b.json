@@ -1,0 +1,562 @@
+{
+ "timeout_s": 1800,
+ "mutants": [
+  {
+   "id": "C01",
+   "what": "parse_listing entry guard dropped",
+   "edits": [
+    {
+     "file": "src/trader/adapters/binance/parse_market_rest.py",
+     "old": "    require_binance_segment(venue)\n    obj = as_object(body, \"exchangeInfo\")\n",
+     "new": "    obj = as_object(body, \"exchangeInfo\")\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "C02",
+   "what": "BookTarget guard dropped",
+   "edits": [
+    {
+     "file": "src/trader/marketdata/book_sync.py",
+     "old": "        require_binance_segment(self.venue)\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "C03",
+   "what": "MarketStateStore.set_listing guard dropped",
+   "edits": [
+    {
+     "file": "src/trader/marketdata/state.py",
+     "old": "        require_binance_segment(listing.venue)\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "C04",
+   "what": "MeteredRest.fetch_listing guard dropped",
+   "edits": [
+    {
+     "file": "src/trader/marketdata/restmeter.py",
+     "old": "        return await self._inner.fetch_listing(require_binance_segment(venue))\n",
+     "new": "        return await self._inner.fetch_listing(venue)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "C05",
+   "what": "MeteredRest.fetch_mark_prices guard dropped",
+   "edits": [
+    {
+     "file": "src/trader/marketdata/restmeter.py",
+     "old": "        require_binance_segment(venue)  # before the read; a third segment is not COIN-M\n        began = self._clock.monotonic_ns()\n        batch = await self._inner.fetch_mark_prices(venue)\n",
+     "new": "        began = self._clock.monotonic_ns()\n        batch = await self._inner.fetch_mark_prices(venue)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "C06",
+   "what": "stream_host_for guard dropped (L0)",
+   "edits": [
+    {
+     "file": "src/trader_domain/market_models.py",
+     "old": "    require_binance_segment(venue)\n    return StreamHost.FSTREAM if venue is ContractVenue.USD_M else coinm_host\n",
+     "new": "    return StreamHost.FSTREAM if venue is ContractVenue.USD_M else coinm_host\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters",
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "C07",
+   "what": "MarketFacts.book_of guard dropped",
+   "edits": [
+    {
+     "file": "src/trader/sys/marketcheck/facts.py",
+     "old": "        require_binance_segment(venue)\n        return self.usdm_book if venue is ContractVenue.USD_M else self.coinm_book\n",
+     "new": "        return self.usdm_book if venue is ContractVenue.USD_M else self.coinm_book\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "C08",
+   "what": "check_listing_cross guard dropped",
+   "edits": [
+    {
+     "file": "src/trader/sys/marketcheck/checks_listing.py",
+     "old": "    require_binance_segment(venue)\n    source = listing_source(",
+     "new": "    source = listing_source(",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "C09",
+   "what": "candles_lines guard dropped",
+   "edits": [
+    {
+     "file": "src/trader/admin/ctl/market_render_history.py",
+     "old": "    if record is not None:\n        require_binance_segment(record.venue)\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "C10",
+   "what": "_book_head reads _REST_HOST without the guard (KeyError)",
+   "edits": [
+    {
+     "file": "src/trader/admin/ctl/market_render_observe.py",
+     "old": "    host = _REST_HOST[require_binance_segment(record.venue)]\n",
+     "new": "    host = _REST_HOST[record.venue]\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "C11",
+   "what": "book_block_lines iterates ContractVenue again",
+   "edits": [
+    {
+     "file": "src/trader/admin/ctl/market_render_observe.py",
+     "old": "for venue in BINANCE_SEGMENTS),\n",
+     "new": "for venue in ContractVenue),\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "C12",
+   "what": "parse_instrument_risk entry guard dropped",
+   "edits": [
+    {
+     "file": "src/trader/adapters/binance/parse_instrument_risk.py",
+     "old": "    require_binance_segment(venue)\n    obj = as_object(body, \"exchangeInfo\")\n",
+     "new": "    obj = as_object(body, \"exchangeInfo\")\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters",
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "C13",
+   "what": "parse_instrument_risk writes the USD-M unit for every row",
+   "edits": [
+    {
+     "file": "src/trader/adapters/binance/parse_instrument_risk.py",
+     "old": "        \"quantity_unit\": quantity_unit_of(venue),\n",
+     "new": "        \"quantity_unit\": quantity_unit_of(ContractVenue.USD_M),\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters",
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "C14",
+   "what": "exchange status --symbols drops CJK Extension A U+3400-U+4DBF",
+   "edits": [
+    {
+     "file": "src/trader/admin/ctl/exchange.py",
+     "old": "_SYMBOL_PATTERN: Final = r\"[A-Z0-9_\\u3400-\\u4DBF\\u4E00-\\u9FFF]{2,40}\"",
+     "new": "_SYMBOL_PATTERN: Final = r\"[A-Z0-9_\\u4E00-\\u9FFF]{2,40}\"",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/unit/ctl"
+   ]
+  },
+  {
+   "id": "C15",
+   "what": "MeteredRest.fetch_depth guard dropped",
+   "edits": [
+    {
+     "file": "src/trader/marketdata/restmeter.py",
+     "old": "        require_binance_segment(venue)\n        began = self._clock.monotonic_ns()\n        snapshot = await self._inner.fetch_depth(venue, symbol, limit)\n",
+     "new": "        began = self._clock.monotonic_ns()\n        snapshot = await self._inner.fetch_depth(venue, symbol, limit)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "D01",
+   "what": "_PROVIDER_HOST drops okx",
+   "edits": [
+    {
+     "file": "tests/architecture/rules/scope.py",
+     "old": "    r\"|bybit|bytick|okx)\\.(?:com|vision|org|ai|me|io|fi)\\b\"\n",
+     "new": "    r\"|bybit|bytick)\\.(?:com|vision|org|ai|me|io|fi)\\b\"\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/boundary",
+    "tests/architecture/test_tripwires.py"
+   ]
+  },
+  {
+   "id": "D02",
+   "what": "the Bybit trade WS method order.amend is not caught",
+   "edits": [
+    {
+     "file": "tests/architecture/rules/scope.py",
+     "old": "    r\"|\\border\\.(create|amend|create-batch|amend-batch|cancel-batch)\\b\"\n",
+     "new": "    r\"|\\border\\.(create|create-batch|amend-batch|cancel-batch)\\b\"\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/boundary",
+    "tests/architecture/test_tripwires.py"
+   ]
+  },
+  {
+   "id": "D03",
+   "what": "Bybit v5/position/trading-stop is not caught",
+   "edits": [
+    {
+     "file": "tests/architecture/rules/scope.py",
+     "old": "    r\"|switch-isolated|trading-stop|set-auto-add-margin|add-margin|set-tpsl-mode)\"\n",
+     "new": "    r\"|switch-isolated|set-auto-add-margin|add-margin|set-tpsl-mode)\"\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/boundary",
+    "tests/architecture/test_tripwires.py"
+   ]
+  },
+  {
+   "id": "D04",
+   "what": "Bybit v5/asset/withdraw is not caught",
+   "edits": [
+    {
+     "file": "tests/architecture/rules/scope.py",
+     "old": "    r\"|asset/(?:transfer|withdraw)\\w*)\\b\"\n",
+     "new": "    r\"|asset/(?:transfer)\\w*)\\b\"\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/boundary",
+    "tests/architecture/test_tripwires.py"
+   ]
+  },
+  {
+   "id": "D05",
+   "what": "OKX api/v5/account/set-leverage is not caught",
+   "edits": [
+    {
+     "file": "tests/architecture/rules/scope.py",
+     "old": "    r\"|cancel-all-after)|account/(?:set-leverage|set-position-mode|set-account-level\"\n",
+     "new": "    r\"|cancel-all-after)|account/(?:set-position-mode|set-account-level\"\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/boundary",
+    "tests/architecture/test_tripwires.py"
+   ]
+  },
+  {
+   "id": "D06",
+   "what": "OKX api/v5/asset/withdrawal is not caught",
+   "edits": [
+    {
+     "file": "tests/architecture/rules/scope.py",
+     "old": "    r\"|position/margin-balance|set-isolated-mode)|asset/(?:transfer|withdrawal))\\b\"\n",
+     "new": "    r\"|position/margin-balance|set-isolated-mode)|asset/(?:transfer))\\b\"\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/boundary",
+    "tests/architecture/test_tripwires.py"
+   ]
+  },
+  {
+   "id": "D07",
+   "what": "the OKX alternative loses its trailing boundary (reads flagged)",
+   "edits": [
+    {
+     "file": "tests/architecture/rules/scope.py",
+     "old": "    r\"|position/margin-balance|set-isolated-mode)|asset/(?:transfer|withdrawal))\\b\"\n",
+     "new": "    r\"|position/margin-balance|set-isolated-mode)|asset/(?:transfer|withdrawal))\"\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/boundary",
+    "tests/architecture/test_tripwires.py"
+   ]
+  },
+  {
+   "id": "D08",
+   "what": "_STREAM_WRITE_NAME drops mass-cancel",
+   "edits": [
+    {
+     "file": "tests/architecture/rules/scope.py",
+     "old": "    r\"|cancel-all|mass-cancel|cancel-all-after|disconnected-cancel-all|create-batch|batch-orders\"\n",
+     "new": "    r\"|cancel-all|cancel-all-after|disconnected-cancel-all|create-batch|batch-orders\"\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/boundary",
+    "tests/architecture/test_tripwires.py"
+   ]
+  },
+  {
+   "id": "D09",
+   "what": "LATER_PHASE_CLASSES drops TwoLegCoordinator",
+   "edits": [
+    {
+     "file": "tests/architecture/rules/scope.py",
+     "old": "        \"OkxTradeFace\", \"TwoLegCoordinator\", \"VenueEventReader\",\n",
+     "new": "        \"OkxTradeFace\", \"VenueEventReader\",\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/boundary",
+    "tests/architecture/test_tripwires.py"
+   ]
+  },
+  {
+   "id": "D10",
+   "what": "MV_PACKAGES also names the Binance adapter",
+   "edits": [
+    {
+     "file": "tests/architecture/rules/scope_mv.py",
+     "old": "MV_PACKAGES = frozenset({\"trader.adapters.bybit\", \"trader.adapters.okx\"})\n",
+     "new": "MV_PACKAGES = frozenset({\"trader.adapters.bybit\", \"trader.adapters.okx\", \"trader.adapters.binance\"})\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/boundary",
+    "tests/architecture/test_tripwires.py"
+   ]
+  },
+  {
+   "id": "D11",
+   "what": "planted: an OKX order path literal in the okx package",
+   "edits": [
+    {
+     "file": "src/trader/adapters/okx/__init__.py",
+     "old": "\"\"\"The OKX adapter: V5 USDT-margined swaps (listing segment OKX_SWAP, venue OKX).\n\nOwner document: the multi-venue plan of 2026-10-16, .cache/mv-design/PLAN.md (sections 4.2 and\n4.6, tasks MV8, MV10, MV13, MV18, MV19 and MV22) and its evidence .cache/mv-design/okx-v5.\nFilled in: the multi-venue build. The task MV0 creates this package with its docstring only; the\npublic read side (MV8), the signing and key reads (MV10) and the announcements reader (MV13) fill\nit first. Its write side (MV18) exists only behind the venue licence of its verifier row.\nStep 1b adds nothing here unless the phase above names Phase 1.\n\nBounds that hold before the first line of code: tests/architecture/rules/scope_mv.py lists this\npackage (``MV_PACKAGES``) with NO grant (``MV_GRANTS`` is empty), so every network import, host,\norder name or private path in it is a scope finding; the import contracts AR-D-06-SEAM-MV and\nAR-D-06-WS-MV keep HTTP and WebSocket libraries out of it, and AR-MV-INDEP keeps the three venue\nadapters independent of one another.\n\"\"\"\n",
+     "new": "\"\"\"The OKX adapter: V5 USDT-margined swaps (listing segment OKX_SWAP, venue OKX).\n\nOwner document: the multi-venue plan of 2026-10-16, .cache/mv-design/PLAN.md (sections 4.2 and\n4.6, tasks MV8, MV10, MV13, MV18, MV19 and MV22) and its evidence .cache/mv-design/okx-v5.\nFilled in: the multi-venue build. The task MV0 creates this package with its docstring only; the\npublic read side (MV8), the signing and key reads (MV10) and the announcements reader (MV13) fill\nit first. Its write side (MV18) exists only behind the venue licence of its verifier row.\nStep 1b adds nothing here unless the phase above names Phase 1.\n\nBounds that hold before the first line of code: tests/architecture/rules/scope_mv.py lists this\npackage (``MV_PACKAGES``) with NO grant (``MV_GRANTS`` is empty), so every network import, host,\norder name or private path in it is a scope finding; the import contracts AR-D-06-SEAM-MV and\nAR-D-06-WS-MV keep HTTP and WebSocket libraries out of it, and AR-MV-INDEP keeps the three venue\nadapters independent of one another.\n\"\"\"\n\nORDER_PATH = \"/api/v5/trade/order\"\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/boundary",
+    "tests/architecture/test_tripwires.py"
+   ]
+  },
+  {
+   "id": "D12",
+   "what": "planted: a reserved class in the bybit package",
+   "edits": [
+    {
+     "file": "src/trader/adapters/bybit/__init__.py",
+     "old": "\"\"\"The Bybit adapter: V5 USDT linear perpetuals (listing segment BYBIT_LINEAR, venue BYBIT).\n\nOwner document: the multi-venue plan of 2026-10-16, .cache/mv-design/PLAN.md (sections 4.2 and\n4.6, tasks MV7, MV9, MV13, MV17, MV19 and MV22) and its evidence .cache/mv-design/bybit-v5.\nFilled in: the multi-venue build. The task MV0 creates this package with its docstring only; the\npublic read side (MV7), the signing and key reads (MV9) and the announcements reader (MV13) fill\nit first. Its write side (MV17) exists only behind the venue licence of its verifier row.\nStep 1b adds nothing here unless the phase above names Phase 1.\n\nBounds that hold before the first line of code: tests/architecture/rules/scope_mv.py lists this\npackage (``MV_PACKAGES``) with NO grant (``MV_GRANTS`` is empty), so every network import, host,\norder name or private path in it is a scope finding; the import contracts AR-D-06-SEAM-MV and\nAR-D-06-WS-MV keep HTTP and WebSocket libraries out of it, and AR-MV-INDEP keeps the three venue\nadapters independent of one another.\n\"\"\"\n",
+     "new": "\"\"\"The Bybit adapter: V5 USDT linear perpetuals (listing segment BYBIT_LINEAR, venue BYBIT).\n\nOwner document: the multi-venue plan of 2026-10-16, .cache/mv-design/PLAN.md (sections 4.2 and\n4.6, tasks MV7, MV9, MV13, MV17, MV19 and MV22) and its evidence .cache/mv-design/bybit-v5.\nFilled in: the multi-venue build. The task MV0 creates this package with its docstring only; the\npublic read side (MV7), the signing and key reads (MV9) and the announcements reader (MV13) fill\nit first. Its write side (MV17) exists only behind the venue licence of its verifier row.\nStep 1b adds nothing here unless the phase above names Phase 1.\n\nBounds that hold before the first line of code: tests/architecture/rules/scope_mv.py lists this\npackage (``MV_PACKAGES``) with NO grant (``MV_GRANTS`` is empty), so every network import, host,\norder name or private path in it is a scope finding; the import contracts AR-D-06-SEAM-MV and\nAR-D-06-WS-MV keep HTTP and WebSocket libraries out of it, and AR-MV-INDEP keeps the three venue\nadapters independent of one another.\n\"\"\"\n\n\nclass BybitTradeFace:\n    \"\"\"Reviewer mutant D12.\"\"\"\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/boundary",
+    "tests/architecture/test_tripwires.py"
+   ]
+  },
+  {
+   "id": "D13",
+   "what": "planted: the okx adapter imports the bybit adapter (AR-MV-INDEP)",
+   "edits": [
+    {
+     "file": "src/trader/adapters/okx/__init__.py",
+     "old": "\"\"\"The OKX adapter: V5 USDT-margined swaps (listing segment OKX_SWAP, venue OKX).\n\nOwner document: the multi-venue plan of 2026-10-16, .cache/mv-design/PLAN.md (sections 4.2 and\n4.6, tasks MV8, MV10, MV13, MV18, MV19 and MV22) and its evidence .cache/mv-design/okx-v5.\nFilled in: the multi-venue build. The task MV0 creates this package with its docstring only; the\npublic read side (MV8), the signing and key reads (MV10) and the announcements reader (MV13) fill\nit first. Its write side (MV18) exists only behind the venue licence of its verifier row.\nStep 1b adds nothing here unless the phase above names Phase 1.\n\nBounds that hold before the first line of code: tests/architecture/rules/scope_mv.py lists this\npackage (``MV_PACKAGES``) with NO grant (``MV_GRANTS`` is empty), so every network import, host,\norder name or private path in it is a scope finding; the import contracts AR-D-06-SEAM-MV and\nAR-D-06-WS-MV keep HTTP and WebSocket libraries out of it, and AR-MV-INDEP keeps the three venue\nadapters independent of one another.\n\"\"\"\n",
+     "new": "\"\"\"The OKX adapter: V5 USDT-margined swaps (listing segment OKX_SWAP, venue OKX).\n\nOwner document: the multi-venue plan of 2026-10-16, .cache/mv-design/PLAN.md (sections 4.2 and\n4.6, tasks MV8, MV10, MV13, MV18, MV19 and MV22) and its evidence .cache/mv-design/okx-v5.\nFilled in: the multi-venue build. The task MV0 creates this package with its docstring only; the\npublic read side (MV8), the signing and key reads (MV10) and the announcements reader (MV13) fill\nit first. Its write side (MV18) exists only behind the venue licence of its verifier row.\nStep 1b adds nothing here unless the phase above names Phase 1.\n\nBounds that hold before the first line of code: tests/architecture/rules/scope_mv.py lists this\npackage (``MV_PACKAGES``) with NO grant (``MV_GRANTS`` is empty), so every network import, host,\norder name or private path in it is a scope finding; the import contracts AR-D-06-SEAM-MV and\nAR-D-06-WS-MV keep HTTP and WebSocket libraries out of it, and AR-MV-INDEP keeps the three venue\nadapters independent of one another.\n\"\"\"\n\nimport trader.adapters.bybit  # noqa: E402,F401\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py"
+   ]
+  },
+  {
+   "id": "D14",
+   "what": "AR-D-06-SEAM-MV loses trader.adapters.okx as a source",
+   "edits": [
+    {
+     "file": "pyproject.toml",
+     "old": "source_modules = [\"trader.adapters.bybit\", \"trader.adapters.okx\"]\nforbidden_modules = [\n  \"httpx2\",",
+     "new": "source_modules = [\"trader.adapters.bybit\"]\nforbidden_modules = [\n  \"httpx2\",",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py"
+   ]
+  }
+ ]
+}

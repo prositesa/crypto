@@ -1,0 +1,57 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 458B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/trader-vps:0.1.1
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.1s
+
+#4 [1/2] FROM docker.io/library/trader-vps:0.1.1@sha256:3c56e937ae5b5adf3339378780794aea574a8679c249100fa347e45139c406fe
+#4 resolve docker.io/library/trader-vps:0.1.1@sha256:3c56e937ae5b5adf3339378780794aea574a8679c249100fa347e45139c406fe 0.0s done
+#4 DONE 0.2s
+
+#5 [2/2] RUN set -eux;     export DEBIAN_FRONTEND=noninteractive;     apt-get update;     apt-get install -y --no-install-recommends dumb-init;     rm -rf /var/lib/apt/lists/*;     dpkg-query -W dumb-init tini
+#5 0.266 + export DEBIAN_FRONTEND=noninteractive
+#5 0.266 + apt-get update
+#5 1.056 Get:1 http://deb.debian.org/debian trixie InRelease [140 kB]
+#5 1.295 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#5 1.400 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#5 1.631 Get:4 http://deb.debian.org/debian trixie/main arm64 Packages [9614 kB]
+#5 2.786 Get:5 http://deb.debian.org/debian trixie-updates/main arm64 Packages [4424 B]
+#5 2.885 Get:6 http://deb.debian.org/debian-security trixie-security/main arm64 Packages [268 kB]
+#5 6.056 Fetched 10.1 MB in 5s (1858 kB/s)
+#5 6.056 Reading package lists...
+#5 11.13 + apt-get install -y --no-install-recommends dumb-init
+#5 11.26 Reading package lists...
+#5 16.47 Building dependency tree...
+#5 17.22 Reading state information...
+#5 18.28 The following NEW packages will be installed:
+#5 18.28   dumb-init
+#5 18.68 0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+#5 18.68 Need to get 13.4 kB of archives.
+#5 18.68 After this operation, 87.0 kB of additional disk space will be used.
+#5 18.68 Get:1 http://deb.debian.org/debian trixie/main arm64 dumb-init arm64 1.2.5-3 [13.4 kB]
+#5 25.10 Fetched 13.4 kB in 0s (39.6 kB/s)
+#5 25.33 Selecting previously unselected package dumb-init.
+#5 25.33 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 41097 files and directories currently installed.)
+#5 25.52 Preparing to unpack .../dumb-init_1.2.5-3_arm64.deb ...
+#5 25.53 Unpacking dumb-init (1.2.5-3) ...
+#5 25.81 Setting up dumb-init (1.2.5-3) ...
+#5 26.04 + rm -rf /var/lib/apt/lists/auxfiles /var/lib/apt/lists/deb.debian.org_debian-security_dists_trixie-security_InRelease /var/lib/apt/lists/deb.debian.org_debian-security_dists_trixie-security_main_binary-arm64_Packages.lz4 /var/lib/apt/lists/deb.debian.org_debian_dists_trixie-updates_InRelease /var/lib/apt/lists/deb.debian.org_debian_dists_trixie-updates_main_binary-arm64_Packages.lz4 /var/lib/apt/lists/deb.debian.org_debian_dists_trixie_InRelease /var/lib/apt/lists/deb.debian.org_debian_dists_trixie_main_binary-arm64_Packages.lz4 /var/lib/apt/lists/lock /var/lib/apt/lists/partial
+#5 26.07 + dpkg-query -W dumb-init tini
+#5 26.14 dumb-init	1.2.5-3
+#5 26.14 tini	0.19.0-3+b8
+#5 DONE 26.2s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 0.3s done
+#6 exporting manifest sha256:9e310a3a39152ac9a8864bbd07415831a4d52cfe15dae72b7cb2d0bcd34329f9 0.0s done
+#6 exporting config sha256:2fc5d477d84139a0de36c60d11bead678c08981af1c00fd73811bc60147d3ebb 0.0s done
+#6 naming to docker.io/library/trader-vps-pid1-probe:0 done
+#6 DONE 0.4s

@@ -1,0 +1,24 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+................................F....................................... [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+________ test_leg_a_is_strict_ascii_and_leg_b_is_the_router_environment ________
+
+    def test_leg_a_is_strict_ascii_and_leg_b_is_the_router_environment() -> None:
+>       assert LEG_ENVIRONMENTS["A"] == {"PYTHONUTF8": "0", "LC_ALL": "C"}
+E       AssertionError: assert {'PYTHONUTF8'...'LC_ALL': 'C'} == {'PYTHONUTF8'...'LC_ALL': 'C'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'PYTHONUTF8': '1'} != {'PYTHONUTF8': '0'}
+E         Use -v to get more diff
+
+tests/unit/scaffold/test_linux_gate.py:267: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate.py::test_leg_a_is_strict_ascii_and_leg_b_is_the_router_environment
+1 failed, 236 passed in 1.10s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:08:54.405139+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67724, "steps": {"snapshot": {"exit": 0, "seconds": 3.8, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 236}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_leg_a_is_strict_ascii_and_leg_b_is_the_router_environment", "kind": "failed"}], "skips": {}}}}}

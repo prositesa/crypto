@@ -1,0 +1,89 @@
+T13-01 KILLED       1.9s L171   FAILED tests/unit/marketdata/test_publisher.py::test_the_local_update_id_is_the_newest_id_of_the_top_and_the_book
+T13-02 SURVIVED     6.3s L333   
+T13-03 KILLED       2.0s L563   FAILED tests/unit/marketdata/test_publisher.py::test_a_session_that_has_ended_no_longer_annotates
+T13-04 KILLED       2.0s L472   FAILED tests/unit/marketdata/test_publisher.py::test_a_mark_from_the_rest_fallback_is_lagging_and_the_gate_stays_open
+T13-05 KILLED       1.9s L436   FAILED tests/unit/marketdata/test_publisher.py::test_a_healthy_world_is_fresh_and_its_gate_is_open
+T13-06 SURVIVED     6.5s L392   
+T13-07 KILLED       1.9s L544   FAILED tests/unit/marketdata/test_publisher.py::test_when_most_symbols_are_stale_the_feed_is_at_fault_and_every_gate_is_closed
+T13-08 KILLED       2.2s L588   FAILED tests/unit/marketdata/test_publisher.py::test_a_new_epoch_is_pending_until_the_repair_is_complete_since_that_moment
+T13-09 KILLED       2.1s L381   FAILED tests/unit/marketdata/test_publisher.py::test_a_listing_that_is_too_old_admits_nothing
+T13-10 SURVIVED     6.3s L410   
+T13-11 KILLED       2.0s L494   FAILED tests/unit/marketdata/test_publisher.py::test_a_silence_covered_by_a_rest_proof_is_quiet_and_the_gate_stays_open
+T13-12 KILLED       2.0s L458   FAILED tests/unit/marketdata/test_publisher.py::test_a_watched_symbol_also_depends_on_the_link_of_its_depth_stream
+T13-13 KILLED       1.9s L257   FAILED tests/unit/marketdata/test_publisher.py::test_the_worst_input_is_the_highest_rank_and_the_first_of_equals
+T13-14 KILLED       2.2s L518   FAILED tests/unit/marketdata/test_publisher.py::test_a_pending_resume_makes_every_symbol_unknown_until_it_is_repaired
+T13-15 KILLED       2.0s L454   FAILED tests/unit/marketdata/test_publisher.py::test_a_symbol_depends_on_the_link_that_delivered_its_top
+T13-16 KILLED       2.0s L436   FAILED tests/unit/marketdata/test_publisher.py::test_a_watched_symbol_also_depends_on_the_link_of_its_depth_stream
+T13-17 KILLED       2.2s L411   FAILED tests/unit/marketdata/test_publisher.py::test_the_changes_of_a_pass_are_the_symbols_whose_state_or_gate_differ
+T13-18 KILLED       2.2s L592   FAILED tests/unit/marketdata/test_publisher.py::test_a_new_epoch_is_pending_until_the_repair_is_complete_since_that_moment
+T13-19 SURVIVED     6.4s L77    
+T13-20 SURVIVED     6.5s L82    
+T13-21 SURVIVED     6.5s L85    
+T13-22 KILLED       2.5s L89    FAILED tests/unit/marketdata/test_reconcile.py::test_nothing_is_done_before_the_grace_and_the_slack_have_passed
+T13-23 SURVIVED     6.2s L93    
+T13-24 SURVIVED     6.3s L97    
+T13-25 SURVIVED     6.5s L100   
+T13-26 KILLED       2.2s L191   FAILED tests/unit/marketdata/test_reconcile.py::test_the_same_id_and_the_same_top_is_current
+T13-27 KILLED       2.2s L192   FAILED tests/unit/marketdata/test_reconcile.py::test_a_book_at_the_row_id_with_another_touch_is_a_mismatch
+T13-28 KILLED       2.2s L172   FAILED tests/unit/marketdata/test_reconcile.py::test_a_book_at_the_row_id_with_another_touch_is_a_mismatch
+T13-29 SURVIVED     6.7s L166   
+T13-30 SURVIVED     6.7s L535   
+T13-31 SURVIVED     6.4s L618   
+T13-32 KILLED       3.0s L620   FAILED tests/unit/marketdata/test_reconcile.py::test_the_recoveries_of_a_symbol_are_limited_per_hour_and_the_hour_slides
+T13-33 KILLED       3.1s L492   FAILED tests/unit/marketdata/test_reconcile.py::test_a_429_a_418_or_a_refusal_stops_both_hosts_for_the_time_the_answer_names[THROTTLED-45-45
+T13-34 KILLED       3.3s L494   FAILED tests/unit/marketdata/test_reconcile.py::test_a_rejected_read_is_not_repeated_before_the_next_interval
+T13-35 KILLED       2.2s L242   FAILED tests/unit/marketdata/test_reconcile.py::test_the_ledger_expires_rows_older_than_the_limit_and_keeps_the_boundary
+T13-36 KILLED       2.4s L476   FAILED tests/unit/marketdata/test_reconcile.py::test_the_next_read_of_a_host_is_one_interval_after_the_answer
+T13-37 KILLED       2.3s L506   FAILED tests/unit/marketdata/test_reconcile.py::test_a_row_of_the_other_host_is_unlisted_for_this_one
+T13-38 KILLED       2.6s L574   FAILED tests/unit/marketdata/test_reconcile.py::test_after_the_grace_a_gap_reseeds_the_top_from_the_row
+T13-39 KILLED       2.6s L556   FAILED tests/unit/marketdata/test_reconcile.py::test_after_the_grace_a_gap_reseeds_the_top_from_the_row
+T13-40 KILLED       2.5s L544   FAILED tests/unit/marketdata/test_reconcile.py::test_a_symbol_without_a_top_is_seeded_from_its_row_and_a_symbol_with_one_is_not
+T13-41 KILLED       2.6s L591   FAILED tests/unit/marketdata/test_reconcile.py::test_after_the_grace_a_gap_reseeds_the_top_from_the_row
+T13-42 KILLED       2.3s L281   FAILED tests/unit/marketdata/test_reconcile.py::test_the_settings_are_refused_when_no_configuration_could_hold_them[overrides5]
+T13-43 KILLED       3.0s L587   FAILED tests/unit/marketdata/test_reconcile.py::test_the_recoveries_of_a_symbol_are_limited_per_hour_and_the_hour_slides
+T13-44 KILLED       4.0s L72    FAILED tests/unit/marketdata/test_refresh.py::test_the_schedule_is_read_at_start_and_every_30_minutes
+T13-45 SURVIVED     6.3s L75    
+T13-46 KILLED       4.5s L79    FAILED tests/unit/marketdata/test_refresh.py::test_a_dead_heartbeat_is_polled_after_the_dead_time_and_then_every_10_s
+T13-47 KILLED       3.6s L57    FAILED tests/unit/marketdata/test_refresh.py::test_the_wait_after_a_failed_read[TIMEOUT-None-1-5]
+T13-48 KILLED       3.6s L60    FAILED tests/unit/marketdata/test_refresh.py::test_the_wait_after_a_failed_read[TIMEOUT-None-2-10]
+T13-49 KILLED       3.6s L63    FAILED tests/unit/marketdata/test_refresh.py::test_the_wait_after_a_failed_read[SERVER_ERROR-None-3-20]
+T13-50 KILLED       3.7s L106   FAILED tests/unit/marketdata/test_refresh.py::test_the_wait_after_a_failed_read[THROTTLED-None-1-30]
+T13-51 SURVIVED     6.4s L307   
+T13-52 KILLED       4.6s L394   FAILED tests/unit/marketdata/test_refresh.py::test_the_polled_marks_are_stored_with_the_source_rest_for_trading_symbols_only
+T13-53 KILLED       4.6s L389   FAILED tests/unit/marketdata/test_refresh.py::test_the_polls_stop_when_the_heartbeat_returns
+T13-54 SURVIVED     6.4s L169   
+T13-55 KILLED       4.5s L399   FAILED tests/unit/marketdata/test_refresh.py::test_a_dead_heartbeat_is_polled_after_the_dead_time_and_then_every_10_s
+T13-56 KILLED       1.5s L50    ERROR tests/unit/marketdata/test_publisher.py - NameError: name 'NS_PER_MS' i...
+T13-57 KILLED       5.3s L53    FAILED tests/unit/marketdata/test_clock_sync.py::test_a_failing_round_stops_after_three_probes_and_waits_5_10_20_s
+T13-58 KILLED       5.4s L56    FAILED tests/unit/marketdata/test_clock_sync.py::test_the_wait_after_failures_never_exceeds_a_minute
+T13-59 KILLED       5.6s L152   FAILED tests/unit/marketdata/test_clock_sync.py::test_invalidate_makes_the_lag_unknown_at_once_and_measures_again_on_the_next_turn
+T13-60 SURVIVED     6.4s L181   
+T13-61 KILLED       5.4s L181   FAILED tests/unit/marketdata/test_clock_sync.py::test_between_two_rounds_there_is_one_probe_a_minute_and_a_round_every_300_s
+T13-62 KILLED       4.8s L83    FAILED tests/unit/marketdata/test_clock_sync.py::test_a_failed_read_becomes_a_time_source_error_and_a_throttle_ends_the_round[THROTTLED-True
+T13-63 KILLED       5.1s L226   FAILED tests/unit/marketdata/test_clock_sync.py::test_a_failing_round_stops_after_three_probes_and_waits_5_10_20_s
+T13-64 KILLED       5.8s L71    FAILED tests/unit/marketdata/test_restmeter.py::test_the_small_reads_are_timed_under_their_host[<lambda>-fapi0]
+T13-65 KILLED       5.9s L95    FAILED tests/unit/marketdata/test_restmeter.py::test_the_large_reads_are_passed_through_and_not_timed[<lambda>2]
+T13-67 KILLED       6.1s L52    FAILED tests/unit/marketdata/test_events.py::test_the_default_bound_is_64_subscriptions
+T13-68 SURVIVED     6.2s L55    
+T13-69 KILLED       6.3s L247   FAILED tests/unit/marketdata/test_events.py::test_the_number_of_subscriptions_is_bounded
+T13-70 KILLED       6.4s L188   FAILED tests/unit/marketdata/test_events.py::test_conflation_keeps_the_newest_event_of_a_kind_and_symbol
+T13-71 KILLED       6.4s L184   FAILED tests/unit/marketdata/test_events.py::test_a_symbol_filter_passes_the_events_of_its_symbols_and_the_events_without_one
+T13-72 KILLED       7.4s L139   FAILED tests/unit/marketdata/test_session.py::test_a_job_that_always_crashes_is_restarted_every_five_seconds_and_never_in_a_spin
+T13-73 SURVIVED    25.9s L142   
+T13-74 KILLED       7.6s L156   FAILED tests/unit/marketdata/test_hub_startup.py::test_a_host_whose_listing_cannot_be_read_does_not_keep_the_other_one_from_streaming
+T13-75 SURVIVED    26.3s L149   
+T13-76 KILLED      18.5s L153   FAILED tests/unit/marketdata/test_hub_api.py::test_a_resubscription_is_rationed_and_only_a_watched_symbol_can_have_one
+T13-77 SURVIVED    25.9s L1030  
+T13-78 SURVIVED    26.1s L1134  
+T13-79 SURVIVED    26.3s L1140  
+T13-80 SURVIVED    26.0s L1092  
+T13-81 SURVIVED    26.1s L1186  
+T13-82 SURVIVED    26.4s L1114  
+T13-83 KILLED      12.9s L1194  FAILED tests/unit/marketdata/test_hub_startup.py::test_a_start_after_a_stop_works_and_distrusts_what_was_held_before
+T13-84 KILLED      17.7s L1194  FAILED tests/unit/marketdata/test_hub_api.py::test_invalidate_all_makes_every_symbol_unknown_and_the_feed_is_proven_again
+T13-85 SURVIVED    26.3s L1119  
+T13-86 SURVIVED    26.5s L988   
+T13-87 KILLED       9.0s L1041  FAILED tests/unit/marketdata/test_hub_startup.py::test_configured_watch_symbols_replace_the_reference_set
+T13-88 KILLED       7.9s L963   FAILED tests/unit/marketdata/test_hub_startup.py::test_the_hub_is_not_ready_before_it_has_started_and_says_what_it_waits_for
+T13-89 SURVIVED    27.4s L1024  
+T13-90 SURVIVED    24.7s L1092  

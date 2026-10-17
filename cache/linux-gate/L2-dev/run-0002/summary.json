@@ -1,0 +1,46 @@
+{
+ "label": "L2-dev",
+ "head": "f3d76a2109983317de69818dc778b354ef5ddebb",
+ "started_utc": "2026-10-15T07:05:20.932294+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80524,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 4.6,
+   "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}",
+   "files": 657,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 241,
+     "skipped": 35
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_ar_vp01.py::test_ar_vp01_the_store_reader_refuses_before_the_engine_acts",
+      "kind": "failed"
+     }
+    ],
+    "skips": {
+     "the writer lock and volume checks are Windows-only (Step 1b)": 35
+    }
+   }
+  }
+ }
+}

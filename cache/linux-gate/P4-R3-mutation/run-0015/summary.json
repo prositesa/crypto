@@ -1,0 +1,58 @@
+{
+ "label": "P4-R3-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_inputs.py::test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie"
+ ],
+ "started_utc": "2026-10-15T21:54:15.663756+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 91528,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": "{\"files\": 683, \"directories\": 90, \"skipped\": 0}",
+   "files": 683,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 153
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_inputs.py::test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie",
+      "kind": "failed",
+      "fingerprint": "bc04ee25fa11ee95d66ccfc0fad39389ec074f4759dfef8e9fa5cf28762e2764",
+      "lines": [
+       "E       AssertionError: assert BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('5",
+       "E",
+       "E         Full diff:",
+       "E         - BracketTable(symbol='BTCUSDT', source=<BracketSource.CONTRACT_INFO_PUSH: 'CONTRACT_INFO_PUSH'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'),",
+       "E         ?                                                      ^^ ^  ^^^  ^^^^^^^^^^^^^^  ^^^^^^^^^^^^                                                                                                                                                                                                                                                                                                        ",
+       "E         + BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=",
+       "E         ?                                                      ^^^ ^^^ + ^^^^^ + ^^^ + ^                                                                                                                                                                                                                                                                                                                      "
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

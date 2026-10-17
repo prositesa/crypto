@@ -1,0 +1,53 @@
+scratch import resolves to: C:\Users\NSDAA\CRYPTO\.cache\fix-store\mut\src\trader\store\__init__.py
+A1 | F2/SWSC-01 hard link not refused | KILLED | FAILED tests/unit/store/test_database_aliases.py::test_a_hard_link_to_a_database_held_by_another_store_cannot_become_a_second_writer
+A2 | F2/SWSC-01 sidecar from the spelled path | KILLED | FAILED tests/unit/store/test_database_aliases.py::test_even_without_the_name_rules_a_spelling_reaches_the_same_lock[dot]
+A3 | SWSC-01 Store keys the writer map by spelling | KILLED | FAILED tests/unit/store/test_database_aliases.py::test_a_second_spelling_in_the_same_store_is_the_same_writer
+A4 | F2 verify_handles ignores file problems | KILLED | FAILED tests/unit/store/test_database_aliases.py::test_a_hard_link_made_while_the_writer_runs_is_a_violation_of_sw1
+A5 | SWSC-01 connection opened with the spelled settings | KILLED | FAILED tests/unit/store/test_database_aliases.py::test_the_connection_and_the_lock_use_the_canonical_path_of_the_file
+A6 | SWSC-01 reader opened with the spelled settings | KILLED | FAILED tests/unit/store/test_database_aliases.py::test_the_connection_and_the_lock_use_the_canonical_path_of_the_file
+A7 | SWSC-01 post-lock identity re-check dropped | KILLED | FAILED tests/unit/store/test_database_aliases.py::test_a_file_replaced_after_resolving_is_caught_when_the_lock_is_taken
+A8 | SWSC-01 reparse point accepted | KILLED | FAILED tests/unit/store/test_database_aliases.py::test_resolve_refuses_a_database_that_is_a_reparse_point
+A9 | SWSC-01 different-file cross check dropped | KILLED | FAILED tests/unit/store/test_database_aliases.py::test_resolve_refuses_a_path_that_resolves_to_a_different_file
+A10 | SWSC-01 stream names accepted | KILLED | FAILED tests/unit/store/test_database_names.py::test_a_name_that_windows_maps_to_another_file_is_refused[alternate data stream]
+A11 | SWSC-01 trailing dot/space names accepted | KILLED | FAILED tests/unit/store/test_database_names.py::test_a_name_that_windows_maps_to_another_file_is_refused[trailing dot]
+A12 | SWSC-01 device names accepted | KILLED | FAILED tests/unit/store/test_database_names.py::test_a_name_that_windows_maps_to_another_file_is_refused[device CON]
+A13 | SWSC-01 short names accepted | KILLED | FAILED tests/unit/store/test_database_names.py::test_a_name_that_windows_maps_to_another_file_is_refused[short name]
+A14 | F2 DatabaseFile.problems ignores a second name | KILLED | FAILED tests/unit/store/test_database_aliases.py::test_a_hard_link_made_while_the_writer_runs_is_a_violation_of_sw1
+F1 | F3a probe: any error counts as held | KILLED | FAILED tests/unit/store/test_writer_lock.py::test_a_probe_error_that_is_not_contention_does_not_prove_the_lock_is_held[5]
+F2 | F3a probe: an OSError outside the lock call counts as held | KILLED | FAILED tests/unit/store/test_writer_lock.py::test_a_probe_that_fails_after_it_got_the_lock_still_reports_it_lost
+F3 | F3a probe: lock file that cannot be opened counts as held | KILLED | FAILED tests/unit/store/test_writer_lock.py::test_a_probe_that_cannot_open_the_lock_file_does_not_prove_the_lock_is_held
+F4 | F3a contention errno EAGAIN dropped | KILLED | FAILED tests/unit/store/test_writer_lock.py::test_every_contention_error_counts_as_held[11]
+B1 | F3b writer PRAGMA_MISMATCH refusal removed | KILLED | FAILED tests/unit/store/test_pragma_guards.py::test_a_writer_whose_pragma_drifts_during_the_open_is_refused_on_a_fixed_release[synchronous]
+B2 | F3b reader PRAGMA_MISMATCH refusal removed | KILLED | FAILED tests/unit/store/test_pragma_guards.py::test_a_reader_whose_pragma_drifts_during_the_open_is_refused_on_a_fixed_release[foreign_keys]
+C1 | F3c reader busy_timeout comparison removed | KILLED | FAILED tests/unit/store/test_pragma_guards.py::test_a_reader_whose_pragma_drifts_during_the_open_is_refused_on_a_fixed_release[busy_timeout]
+D1 | F3d writer DBCONFIG read-back removed | KILLED | FAILED tests/unit/store/test_pragma_guards.py::test_a_writer_without_the_hardening_is_refused_on_a_fixed_release
+D2 | F3d reader DBCONFIG read-back removed | KILLED | FAILED tests/unit/store/test_pragma_guards.py::test_a_reader_without_the_hardening_is_refused_on_a_fixed_release
+D3 | F3d trusted_schema check removed | KILLED | FAILED tests/unit/store/test_pragma_guards.py::test_a_live_writer_that_lost_its_hardening_is_reported
+E1 | F3e load_extension not on the deny-list | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[31-None-load_extension]
+W1 | F3f/W1 volume root from abspath | KILLED | FAILED tests/unit/store/test_database_names.py::test_the_volume_is_judged_by_the_resolved_path_not_the_spelled_one
+W3 | W3 MAX_PATH boundary off by one | KILLED | FAILED tests/unit/store/test_database_names.py::test_the_longest_accepted_path_is_one_below_the_boundary_and_the_next_is_refused
+W3b | W3 MAX_PATH boundary the other way | KILLED | FAILED tests/unit/store/test_database_names.py::test_the_longest_accepted_path_is_one_below_the_boundary_and_the_next_is_refused
+G1 | F7 reader error code read without getattr | KILLED | FAILED tests/unit/store/test_error_translation.py::test_the_reader_passes_a_python_level_error_through[SELECT 1; SELECT 2-params0]
+S1 | SWSC-08 writer authorizer not installed | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_refuses_load_extension_even_when_the_engine_would_load
+S2 | SWSC-08 ATTACH allowed on the writer | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[24-C:/x/other.db-None]
+S3 | SWSC-08 DETACH allowed on the writer | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[25-o-None]
+S4 | SWSC-08 wal_checkpoint allowed on the writer | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[19-wal_checkpoint-None]
+S5 | SWSC-08 journal_mode setter allowed | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[19-journal_mode-DELETE]
+S6 | SWSC-08 locking_mode setter allowed | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[19-locking_mode-EXCLUSIVE]
+S7 | SWSC-08 synchronous setter allowed | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[19-synchronous-0]
+S8 | SWSC-08 query_only setter allowed | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[19-query_only-1]
+S9 | SWSC-08 wal_autocheckpoint setter allowed | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[19-wal_autocheckpoint-1]
+S10 | SWSC-08 reads of guarded pragmas refused too | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_allows_the_rest[19-journal_mode-None]
+S11 | SWSC-08 checkpoint does not lift the deny-list | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_still_does_everything_the_store_needs
+S12 | SWSC-08 refusal not translated | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_refuses_load_extension_even_when_the_engine_would_load
+R1 | SWSC-15 record not flushed | KILLED | FAILED tests/unit/store/test_writer_lock.py::test_the_diagnostic_record_is_flushed_when_the_lock_is_taken
+R2 | SWSC-15 waiting mode ignored by Store | KILLED | FAILED tests/unit/store/test_writer_lock.py::test_a_restart_path_asks_for_the_waiting_lock_mode
+scratch import resolves to: C:\Users\NSDAA\CRYPTO\.cache\fix-store\mut\src\trader\store\__init__.py
+E1b | F3e (reader, engine would load) load_extension not on the deny-list | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_reader_refuses_load_extension_even_when_the_engine_would_load
+E1c | F3e (writer, engine would load) load_extension not on the deny-list | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_refuses_load_extension_even_when_the_engine_would_load
+S1 | SWSC-08 writer authorizer not installed | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_refuses_load_extension_even_when_the_engine_would_load
+S2 | SWSC-08 ATTACH of a file allowed on the writer | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[24-C:/x/other.db-None]
+S2c | SWSC-08 plain VACUUM no longer possible (empty temp name refused) | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_allows_the_rest[24--None]
+S2d | SWSC-08 every ATTACH refused, :memory: included | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_allows_the_rest[24-:memory:-None]
+S3 | SWSC-08 DETACH allowed on the writer | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[25-o-None]
+S11 | SWSC-08 checkpoint does not lift the deny-list | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_still_does_everything_the_store_needs

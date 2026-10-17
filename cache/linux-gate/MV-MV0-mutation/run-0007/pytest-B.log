@@ -1,0 +1,86 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+ERROR: Exception:
+Traceback (most recent call last):
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/cli/base_command.py", line 109, in _run_wrapper
+    status = _inner_run()
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/cli/base_command.py", line 102, in _inner_run
+    return self.run(options, args)
+           ~~~~~~~~^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/cli/req_command.py", line 106, in wrapper
+    return func(self, options, args)
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/commands/install.py", line 478, in run
+    requirement_set = resolver.resolve(
+        reqs, check_supported_wheels=not options.target_dir
+    )
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/resolver.py", line 82, in resolve
+    collected = self.factory.collect_root_requirements(root_reqs)
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/factory.py", line 563, in collect_root_requirements
+    reqs = list(
+        self._make_requirements_from_install_req(
+    ...<2 lines>...
+        )
+    )
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/factory.py", line 519, in _make_requirements_from_install_req
+    cand = self._make_base_candidate_from_link(
+        ireq.link,
+    ...<2 lines>...
+        version=None,
+    )
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/factory.py", line 206, in _make_base_candidate_from_link
+    self._editable_candidate_cache[link] = EditableCandidate(
+                                           ~~~~~~~~~~~~~~~~~^
+        link,
+        ^^^^^
+    ...<3 lines>...
+        version=version,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/candidates.py", line 350, in __init__
+    super().__init__(
+    ~~~~~~~~~~~~~~~~^
+        link=link,
+        ^^^^^^^^^^
+    ...<4 lines>...
+        version=version,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/candidates.py", line 167, in __init__
+    self.dist = self._prepare()
+                ~~~~~~~~~~~~~^^
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/candidates.py", line 245, in _prepare
+    dist = self._prepare_distribution()
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/candidates.py", line 360, in _prepare_distribution
+    return self._factory.preparer.prepare_editable_requirement(self._ireq)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/operations/prepare.py", line 861, in prepare_editable_requirement
+    dist = _get_prepared_distribution(
+        req,
+    ...<4 lines>...
+        self.allow_editables,
+    )
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/operations/prepare.py", line 82, in _get_prepared_distribution
+    abstract_dist.prepare_distribution_metadata(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        build_env_installer, build_isolation, check_build_deps, allow_editables
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/distributions/sdist.py", line 49, in prepare_distribution_metadata
+    self.req.load_pyproject_toml()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/req/req_install.py", line 481, in load_pyproject_toml
+    pyproject_toml_data = load_pyproject_toml(
+        self.pyproject_toml_path, self.setup_py_path, str(self)
+    )
+  File "/opt/venv/lib/python3.14/site-packages/pip/_internal/pyproject.py", line 64, in load_pyproject_toml
+    pp_toml = tomllib.loads(f.read())
+  File "/usr/local/lib/python3.14/tomllib/_parser.py", line 182, in loads
+    pos = key_value_rule(src, pos, out, header, parse_float)
+  File "/usr/local/lib/python3.14/tomllib/_parser.py", line 434, in key_value_rule
+    raise TOMLDecodeError("Cannot overwrite a value", src, pos)
+tomllib.TOMLDecodeError: Cannot overwrite a value (at line 508, column 300)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T01:26:02.135744+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 54440, "steps": {"snapshot": {"exit": 0, "seconds": 6.8, "tail": "{\"files\": 702, \"directories\": 94, \"skipped\": 0}", "files": 702, "directories": 94, "skipped": 0}, "install": {"exit": 2, "seconds": 0.7, "tail": "    ...<4 lines>...\n        version=version,\n        ^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/candidates.py\", line 167, in __init__\n    self.dist = self._prepare()\n                ~~~~~~~~~~~~~^^\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/candidates.py\", line 245, in _prepare\n    dist = self._prepare_distribution()\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/candidates.py\", line 360, in _prepare_distribution\n    return self._factory.preparer.prepare_editable_requirement(self._ireq)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/operations/prepare.py\", line 861, in prepare_editable_requirement\n    dist = _get_prepared_distribution(\n        req,\n    ...<4 lines>...\n        self.allow_editables,\n    )\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/operations/prepare.py\", line 82, in _get_prepared_distribution\n    abstract_dist.prepare_distribution_metadata(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        build_env_installer, build_isolation, check_build_deps, allow_editables\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/distributions/sdist.py\", line 49, in prepare_distribution_metadata\n    self.req.load_pyproject_toml()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/req/req_install.py\", line 481, in load_pyproject_toml\n    pyproject_toml_data = load_pyproject_toml(\n        self.pyproject_toml_path, self.setup_py_path, str(self)\n    )\n  File \"/opt/venv/lib/python3.14/site-packages/pip/_internal/pyproject.py\", line 64, in load_pyproject_toml\n    pp_toml = tomllib.loads(f.read())\n  File \"/usr/local/lib/python3.14/tomllib/_parser.py\", line 182, in loads\n    pos = key_value_rule(src, pos, out, header, parse_float)\n  File \"/usr/local/lib/python3.14/tomllib/_parser.py\", line 434, in key_value_rule\n    raise TOMLDecodeError(\"Cannot overwrite a value\", src, pos)\ntomllib.TOMLDecodeError: Cannot overwrite a value (at line 508, column 300)"}}}

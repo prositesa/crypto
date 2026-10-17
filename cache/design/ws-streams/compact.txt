@@ -1,0 +1,803 @@
+##### /{symbol}@aggTrade:
+   summary: Aggregate Trade Streams
+   The Aggregate Trade Streams push market trade information that is aggregated for fills with same price and
+   taking side every 100 milliseconds. Only market trades will be aggregated, which means the insurance fund trades
+   and ADL trades won't be aggregated.
+   > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM).
+   归集交易流每100毫秒推送一次市场交易信息，这些信息是针对相同价格和方向的成交进行归集的。只有市场交易会被归集，保险基金交易和ADL交易不会被归集。
+   > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)。
+   x-update-speed: 100ms
+   x-response-notes: "- Retail Price Improvement(RPI) orders are aggregated into field q and without special tags to be distinguished."
+  [Raw]
+   description: Aggregate Trade Streams
+e: string  | Event type  | ex=aggTrade
+E: integer  | Event time  | ex=123456789
+s: string  | Symbol  | ex=BNBUSDT
+a: integer  | Aggregate trade ID  | ex=5933014
+p: string  | Price  | ex="0.001"
+q: string  | Quantity with all the market trades  | ex="100"
+nq: string  | Normal quantity without the trades involving RPI orders  | ex="100"
+f: integer  | First trade ID  | ex=100
+l: integer  | Last trade ID  | ex=105
+T: integer  | Trade time  | ex=123456785
+m: boolean  | Is the buyer the market maker?  | ex=true
+st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   e: aggTrade
+     EX   E: 123456789
+     EX   s: BNBUSDT
+     EX   a: 5933014
+     EX   p: "0.001"
+     EX   q: "100"
+     EX   nq: "100"
+     EX   f: 100
+     EX   l: 105
+     EX   T: 123456785
+     EX   m: true
+     EX   st: 1
+     EX 
+##### /!forceOrder@arr:
+   summary: All Market Liquidation Order Streams
+   The All Liquidation Order Snapshot Streams push force liquidation order information for all symbols in the
+   market. For each symbol，only the latest one liquidation order within 1000ms will be pushed as the snapshot. If
+   no liquidation happens in the interval of 1000ms, no stream will be pushed.
+   > **After CM migration**, this stream pushes the merged UM + CM universe (subscribable on both `fstream` and
+   `dstream`); each payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps` field (pair
+   symbol).
+   全市场强平订单快照流推送市场上所有交易对的强平订单信息。对于每个交易对，在1000毫秒内只会推送最新的一笔强平订单作为快照。如果在1000毫秒的时间间隔内没有发生强平，则不会推送任何流。
+   > **迁移后**,此 stream 推送合并的 UM + CM universe(`fstream` 与 `dstream` 都可订阅);payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及
+   `ps`(pair symbol)字段。
+   x-update-speed: 1000ms
+  [Raw]
+   description: All Market Liquidation Order Streams
+e: string  | Event Type  | ex=forceOrder
+E: integer  | Event Time  | ex=1568014460893
+o: object  |   | ex=None
+    s: string  | Symbol  | ex=BTCUSDT
+    S: string  | Side  | ex=SELL
+    o: string  | Order Type  | ex=LIMIT
+    f: string  | Time in Force  | ex=IOC
+    q: string  | Original Quantity  | ex="0.014"
+    p: string  | Price  | ex="9910"
+    ap: string  | Average Price  | ex="9910"
+    X: string  | Order Status  | ex=FILLED
+    l: string  | Order Last Filled Quantity  | ex="0.014"
+    z: string  | Order Filled Accumulated Quantity  | ex="0.014"
+    T: integer  | Order Type  | ex=1568014460893
+ps: string  | (After CM migration) Pair symbol  | ex=BTCUSDT
+st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   e: forceOrder
+     EX   E: 1568014460893
+     EX   o:
+     EX     s: BTCUSDT
+     EX     S: SELL
+     EX     o: LIMIT
+     EX     f: IOC
+     EX     q: "0.014"
+     EX     p: "9910"
+     EX     ap: "9910"
+     EX     X: FILLED
+     EX     l: "0.014"
+     EX     z: "0.014"
+     EX     T: 1568014460893
+     EX   ps: BTCUSDT
+     EX   st: 1
+     EX 
+##### /!miniTicker@arr:
+   summary: All Market Mini Tickers Stream
+   24hr rolling window mini-ticker statistics for all symbols. These are NOT the statistics of the UTC day, but a
+   24hr rolling window from requestTime to 24hrs before. Note that only tickers that have changed will be present
+   in the array.
+   > **After CM migration**, this stream pushes the merged UM + CM universe (subscribable on both `fstream` and
+   `dstream`); each payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps` field (pair
+   symbol).
+   所有交易对的24小时滚动窗口精简Ticker统计。这些不是UTC日的统计数据，而是从请求时间到24小时前的24小时滚动窗口。请注意，只有发生变化的Ticker才会出现在数组中。
+   > **迁移后**,此 stream 推送合并的 UM + CM universe(`fstream` 与 `dstream` 都可订阅);payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及
+   `ps`(pair symbol)字段。
+   x-update-speed: 1000ms
+  [Raw]
+   description: All Market Mini Tickers Stream
+   type: array
+  e: string  | Event type  | ex=24hrMiniTicker
+  E: integer  | Event time  | ex=123456789
+  s: string  | Symbol  | ex=BNBUSDT
+  c: string  | Close price  | ex="0.0025"
+  o: string  | Open price  | ex="0.0010"
+  h: string  | High price  | ex="0.0025"
+  l: string  | Low price  | ex="0.0010"
+  v: string  | Total traded base asset volume  | ex="10000"
+  q: string  | Total traded quote asset volume  | ex="18"
+  ps: string  | (After CM migration) Pair symbol  | ex=BTCUSDT
+  st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   - e: 24hrMiniTicker
+     EX     E: 123456789
+     EX     s: BNBUSDT
+     EX     c: "0.0025"
+     EX     o: "0.0010"
+     EX     h: "0.0025"
+     EX     l: "0.0010"
+     EX     v: "10000"
+     EX     q: "18"
+     EX     ps: BTCUSDT
+     EX     st: 1
+     EX 
+##### /!ticker@arr:
+   summary: All Market Tickers Streams
+   24hr rolling window ticker statistics for all symbols. These are NOT the statistics of the UTC day, but a 24hr
+   rolling window from requestTime to 24hrs before. Note that only tickers that have changed will be present in the
+   array.
+   > **After CM migration**, this stream pushes the merged UM + CM universe (subscribable on both `fstream` and
+   `dstream`); each payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps` field (pair
+   symbol).
+   所有交易对的24小时滚动窗口完整Ticker统计。这些不是UTC日的统计数据，而是从请求时间到24小时前的24小时滚动窗口。请注意，只有发生变化的Ticker才会出现在数组中。
+   > **迁移后**,此 stream 推送合并的 UM + CM universe(`fstream` 与 `dstream` 都可订阅);payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及
+   `ps`(pair symbol)字段。
+   x-update-speed: 1000ms
+  [Raw]
+   description: All Market Tickers Streams
+   type: array
+  e: string  | Event type  | ex=24hrTicker
+  E: integer  | Event time  | ex=123456789
+  s: string  | Symbol  | ex=BNBUSDT
+  p: string  | Price change  | ex="0.0015"
+  P: string  | Price change percent  | ex="250.00"
+  w: string  | Weighted average price  | ex="0.0018"
+  c: string  | Last price  | ex="0.0025"
+  Q: string  | Last quantity  | ex="10"
+  o: string  | Open price  | ex="0.0010"
+  h: string  | High price  | ex="0.0025"
+  l: string  | Low price  | ex="0.0010"
+  v: string  | Total traded base asset volume  | ex="10000"
+  q: string  | Total traded quote asset volume  | ex="18"
+  O: integer  | Statistics open time  | ex=0
+  C: integer  | Statistics close time  | ex=86400000
+  F: integer  | First trade ID  | ex=0
+  L: integer  | Last trade Id  | ex=18150
+  "n": integer  | Total number of trades  | ex=18151
+  ps: string  | (After CM migration) Pair symbol  | ex=BTCUSDT
+  st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   - e: 24hrTicker
+     EX     E: 123456789
+     EX     s: BNBUSDT
+     EX     p: "0.0015"
+     EX     P: "250.00"
+     EX     w: "0.0018"
+     EX     c: "0.0025"
+     EX     Q: "10"
+     EX     o: "0.0010"
+     EX     h: "0.0025"
+     EX     l: "0.0010"
+     EX     v: "10000"
+     EX     q: "18"
+     EX     O: 0
+     EX     C: 86400000
+     EX     F: 0
+     EX     L: 18150
+     EX     "n": 18151
+     EX     ps: BTCUSDT
+     EX     st: 1
+     EX 
+##### /{symbol}@compositeIndex:
+   summary: Composite Index Symbol Information Streams
+   x-update-speed: 1000ms
+  [Raw]
+   description: Composite Index Symbol Information Streams
+e: string  | Event type  | ex=compositeIndex
+E: integer  | Event time  | ex=1602310596000
+s: string  | Symbol  | ex=DEFIUSDT
+p: string  | Price  | ex="554.41604065"
+C: string  | Base asset category.  | ex=baseAsset
+c: array/object  |   | ex=None
+      b: string  | Base asset  | ex=BAL
+      q: string  | Quote asset  | ex=USDT
+      w: string  | Weight in quantity  | ex="1.04884844"
+      W: string  | Weight in percentage  | ex="0.01457800"
+      i: string  | Composition  | ex="24.33521021"
+     EX   e: compositeIndex
+     EX   E: 1602310596000
+     EX   s: DEFIUSDT
+     EX   p: "554.41604065"
+     EX   C: baseAsset
+     EX   c:
+     EX     - b: BAL
+     EX       q: USDT
+     EX       w: "1.04884844"
+     EX       W: "0.01457800"
+     EX       i: "24.33521021"
+     EX 
+##### /{pair}_{contractType}@continuousKline_{interval}:
+   summary: Continuous Contract Kline/Candlestick Streams
+   Continuous Contract Kline/Candlestick Streams
+   > **After CM migration**, both `fstream` and `dstream` may subscribe to either UM or CM symbols on this stream.
+   连续合约K线
+   > **迁移后**,`fstream` 与 `dstream` 都可订阅 UM 或 CM 的 symbol。
+   x-update-speed: 250ms
+  [Raw]
+   description: Continuous Contract Kline/Candlestick Streams
+e: string  | Event type  | ex=continuous_kline
+E: integer  | Event time  | ex=1607443058651
+ps: string  | Pair  | ex=BTCUSDT
+ct: string  | Contract type  | ex=PERPETUAL
+k: object  | Kline payload.  | ex=None
+    t: integer  | Kline start time  | ex=1607443020000
+    T: integer  | Kline close time  | ex=1607443079999
+    i: string  | Interval  | ex=1m
+    f: integer  | First updateId  | ex=116467658886
+    L: integer  | Last updateId  | ex=116468012423
+    o: string  | Open price  | ex="18787.00"
+    c: string  | Close price  | ex="18804.04"
+    h: string  | High price  | ex="18804.04"
+    l: string  | Low price  | ex="18786.54"
+    v: string  | volume  | ex="197.664"
+    "n": integer  | Number of trades  | ex=543
+    x: boolean  | Is this kline closed?  | ex=false
+    q: string  | Quote asset volume  | ex="3715253.19494"
+    V: string  | Taker buy volume  | ex="184.769"
+    Q: string  | Taker buy quote asset volume  | ex="3472925.84746"
+    B: string  | Ignore  | ex="0"
+     EX   e: continuous_kline
+     EX   E: 1607443058651
+     EX   ps: BTCUSDT
+     EX   ct: PERPETUAL
+     EX   k:
+     EX     t: 1607443020000
+     EX     T: 1607443079999
+     EX     i: 1m
+     EX     f: 116467658886
+     EX     L: 116468012423
+     EX     o: "18787.00"
+     EX     c: "18804.04"
+     EX     h: "18804.04"
+     EX     l: "18786.54"
+     EX     v: "197.664"
+     EX     "n": 543
+     EX     x: false
+     EX     q: "3715253.19494"
+     EX     V: "184.769"
+     EX     Q: "3472925.84746"
+     EX     B: "0"
+     EX 
+##### /!contractInfo:
+   summary: Contract Info Stream
+   ContractInfo stream pushes when contract info updates(listing/settlement/contract bracket update). bks field
+   only shows up when bracket gets updated.
+   > **After CM migration**, this stream pushes the merged UM + CM universe (subscribable on both `fstream` and
+   `dstream`); each payload is appended with a new `st` field (`1` = UM, `2` = CM).
+   当合约信息更新（上新/结算/档位更新）时推送；`bks` 字段仅在档位更新时出现。
+   > **迁移后**,此 stream 推送合并的 UM + CM universe(`fstream` 与 `dstream` 都可订阅);payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)。
+   x-update-speed: Real-time
+  [Raw]
+   description: Contract Info Stream
+e: string  | Event type.  | ex=contractInfo
+E: integer  | Event time.  | ex=1669356423908
+s: string  | Symbol.  | ex=IOTAUSDT
+ct: string  | Contract type.  | ex=PERPETUAL
+dt: integer  | Delivery date time.  | ex=4133404800000
+ot: integer  | Onboard date time.  | ex=1569398400000
+cs: string  | Contract status.  | ex=TRADING
+bks: array/object  | Notional bracket updates.  | ex=None
+      bs: integer  | Notional bracket  | ex=1
+      bnf: integer  | Floor notional of this bracket  | ex=0
+      bnc: integer  | Cap notional of this bracket  | ex=5000
+      mmr: number  | Maintenance ratio for this bracket  | ex=0.01
+      cf: integer  | Auxiliary number for quick calculation  | ex=0
+      mi: integer  | Min leverage for this bracket  | ex=21
+      ma: integer  | Max leverage for this bracket  | ex=50
+st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   e: contractInfo
+     EX   E: 1669356423908
+     EX   s: IOTAUSDT
+     EX   ct: PERPETUAL
+     EX   dt: 4133404800000
+     EX   ot: 1569398400000
+     EX   cs: TRADING
+     EX   bks:
+     EX     - bs: 1
+     EX       bnf: 0
+     EX       bnc: 5000
+     EX       mmr: 0.01
+     EX       cf: 0
+     EX       mi: 21
+     EX       ma: 50
+     EX   st: 1
+     EX 
+##### /{symbol}@miniTicker:
+   summary: Individual Symbol Mini Ticker Stream
+   24hr rolling window mini-ticker statistics for a single symbol. These are NOT the statistics of the UTC day, but
+   a 24hr rolling window from requestTime to 24hrs before.
+   > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps`
+   field (pair symbol).
+   单交易对的24小时滚动窗口精简Ticker统计。这些不是UTC日的统计数据，而是从请求时间到24小时前的24小时滚动窗口。
+   > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及 `ps`(pair symbol)字段。
+   x-update-speed: 2s
+  [Raw]
+   description: Individual Symbol Mini Ticker Stream
+e: string  | Event type  | ex=24hrMiniTicker
+E: integer  | Event time  | ex=123456789
+s: string  | Symbol  | ex=BNBUSDT
+c: string  | Close price  | ex="0.0025"
+o: string  | Open price  | ex="0.0010"
+h: string  | High price  | ex="0.0025"
+l: string  | Low price  | ex="0.0010"
+v: string  | Total traded base asset volume  | ex="10000"
+q: string  | Total traded quote asset volume  | ex="18"
+ps: string  | (After CM migration) Pair symbol  | ex=BTCUSDT
+st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   e: 24hrMiniTicker
+     EX   E: 123456789
+     EX   s: BNBUSDT
+     EX   c: "0.0025"
+     EX   o: "0.0010"
+     EX   h: "0.0025"
+     EX   l: "0.0010"
+     EX   v: "10000"
+     EX   q: "18"
+     EX   ps: BTCUSDT
+     EX   st: 1
+     EX 
+##### /{symbol}@ticker:
+   summary: Individual Symbol Ticker Streams
+   24hr rolling window ticker statistics for a single symbol. These are NOT the statistics of the UTC day, but a
+   24hr rolling window from requestTime to 24hrs before.
+   > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps`
+   field (pair symbol).
+   单交易对的24小时滚动窗口完整Ticker统计。这些不是UTC日的统计数据，而是从请求时间到24小时前的24小时滚动窗口。
+   > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及 `ps`(pair symbol)字段。
+   x-update-speed: 2000ms
+  [Raw]
+   description: Individual Symbol Ticker Streams
+e: string  | Event type  | ex=24hrTicker
+E: integer  | Event time  | ex=123456789
+s: string  | Symbol  | ex=BNBUSDT
+p: string  | Price change  | ex="0.0015"
+P: string  | Price change percent  | ex="250.00"
+w: string  | Weighted average price  | ex="0.0018"
+c: string  | Last price  | ex="0.0025"
+Q: string  | Last quantity  | ex="10"
+o: string  | Open price  | ex="0.0010"
+h: string  | High price  | ex="0.0025"
+l: string  | Low price  | ex="0.0010"
+v: string  | Total traded base asset volume  | ex="10000"
+q: string  | Total traded quote asset volume  | ex="18"
+O: integer  | Statistics open time  | ex=0
+C: integer  | Statistics close time  | ex=86400000
+F: integer  | First trade ID  | ex=0
+L: integer  | Last trade Id  | ex=18150
+"n": integer  | Total number of trades  | ex=18151
+ps: string  | (After CM migration) Pair symbol  | ex=BTCUSDT
+st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   e: 24hrTicker
+     EX   E: 123456789
+     EX   s: BNBUSDT
+     EX   p: "0.0015"
+     EX   P: "250.00"
+     EX   w: "0.0018"
+     EX   c: "0.0025"
+     EX   Q: "10"
+     EX   o: "0.0010"
+     EX   h: "0.0025"
+     EX   l: "0.0010"
+     EX   v: "10000"
+     EX   q: "18"
+     EX   O: 0
+     EX   C: 86400000
+     EX   F: 0
+     EX   L: 18150
+     EX   "n": 18151
+     EX   ps: BTCUSDT
+     EX   st: 1
+     EX 
+##### /{symbol}@kline_{interval}:
+   summary: Kline/Candlestick Streams
+   The Kline/Candlestick Stream push updates to the current klines/candlestick every 250 milliseconds (if
+   existing).
+   > **After CM migration**, both `fstream` and `dstream` may subscribe to either UM or CM symbols on this stream.
+   K线stream逐秒推送所请求的K线种类(最新一根K线)的更新。推送间隔250毫秒(如有刷新)
+   > **迁移后**,`fstream` 与 `dstream` 都可订阅 UM 或 CM 的 symbol。
+   x-update-speed: 250ms
+  [Raw]
+   description: Kline/Candlestick Streams
+e: string  | Event type  | ex=kline
+E: integer  | Event time  | ex=1638747660000
+s: string  | Symbol  | ex=BTCUSDT
+k: object  | Kline payload.  | ex=None
+    t: integer  | Kline start time  | ex=1638747660000
+    T: integer  | Kline close time  | ex=1638747719999
+    s: string  | Symbol  | ex=BTCUSDT
+    i: string  | Interval  | ex=1m
+    f: integer  | First trade ID  | ex=100
+    L: integer  | Last trade ID  | ex=200
+    o: string  | Open price  | ex="0.0010"
+    c: string  | Close price  | ex="0.0020"
+    h: string  | High price  | ex="0.0025"
+    l: string  | Low price  | ex="0.0015"
+    v: string  | Base asset volume  | ex="1000"
+    "n": integer  | Number of trades  | ex=100
+    x: boolean  | Is this kline closed?  | ex=false
+    q: string  | Quote asset volume  | ex="1.0000"
+    V: string  | Taker buy base asset volume  | ex="500"
+    Q: string  | Taker buy quote asset volume  | ex="0.500"
+    B: string  | Ignore  | ex="123456"
+     EX   e: kline
+     EX   E: 1638747660000
+     EX   s: BTCUSDT
+     EX   k:
+     EX     t: 1638747660000
+     EX     T: 1638747719999
+     EX     s: BTCUSDT
+     EX     i: 1m
+     EX     f: 100
+     EX     L: 200
+     EX     o: "0.0010"
+     EX     c: "0.0020"
+     EX     h: "0.0025"
+     EX     l: "0.0015"
+     EX     v: "1000"
+     EX     "n": 100
+     EX     x: false
+     EX     q: "1.0000"
+     EX     V: "500"
+     EX     Q: "0.500"
+     EX     B: "123456"
+     EX 
+##### /{symbol}@forceOrder:
+   summary: Liquidation Order Streams
+   The Liquidation Order Snapshot Streams push force liquidation order information for specific symbol. For each
+   symbol，only the latest one liquidation order within 1000ms will be pushed as the snapshot. If no liquidation
+   happens in the interval of 1000ms, no stream will be pushed.
+   x-update-speed: 1000ms
+  [Raw]
+   description: Liquidation Order Streams
+e: string  | Event Type  | ex=forceOrder
+E: integer  | Event Time  | ex=1568014460893
+o: object  |   | ex=None
+    s: string  | Symbol  | ex=BTCUSDT
+    S: string  | Side  | ex=SELL
+    o: string  | Order Type  | ex=LIMIT
+    f: string  | Time in Force  | ex=IOC
+    q: string  | Original Quantity  | ex="0.014"
+    p: string  | Price  | ex="9910"
+    ap: string  | Average Price  | ex="9910"
+    X: string  | Order Status  | ex=FILLED
+    l: string  | Order Last Filled Quantity  | ex="0.014"
+    z: string  | Order Filled Accumulated Quantity  | ex="0.014"
+    T: integer  | Order Type  | ex=1568014460893
+     EX   e: forceOrder
+     EX   E: 1568014460893
+     EX   o:
+     EX     s: BTCUSDT
+     EX     S: SELL
+     EX     o: LIMIT
+     EX     f: IOC
+     EX     q: "0.014"
+     EX     p: "9910"
+     EX     ap: "9910"
+     EX     X: FILLED
+     EX     l: "0.014"
+     EX     z: "0.014"
+     EX     T: 1568014460893
+     EX 
+##### /{symbol}@markPrice@{updateSpeed}:
+   summary: Mark Price Stream
+   Mark price and funding rate for a single symbol pushed every 3 seconds or every second.
+   > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM); both `fstream` and
+   `dstream` may subscribe to either UM or CM symbols on this stream.
+   单交易对的标记价格和资金费率，每 3 秒或每秒推送一次。
+   > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM);`fstream` 与 `dstream` 都可订阅 UM 或 CM 的 symbol。
+  [Raw]
+   description: Mark Price Stream
+e: string  | Event type  | ex=markPriceUpdate
+E: integer  | Event time  | ex=1562305380000
+s: string  | Symbol  | ex=BTCUSDT
+p: string  | Mark price  | ex="11794.15000000"
+i: string  | Index price  | ex="11784.62659091"
+P: string  | Estimated Settle Price, only useful in the last hour before the settlement starts  | ex="11784.25641265"
+r: string  | Funding rate  | ex="0.00038167"
+ap: string  | Mark price moving average  | ex="11794.15000000"
+T: integer  | Next funding time  | ex=1562306400000
+st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   e: markPriceUpdate
+     EX   E: 1562305380000
+     EX   s: BTCUSDT
+     EX   p: "11794.15000000"
+     EX   i: "11784.62659091"
+     EX   P: "11784.25641265"
+     EX   r: "0.00038167"
+     EX   ap: "11794.15000000"
+     EX   T: 1562306400000
+     EX   st: 1
+     EX 
+##### /!markPrice@arr@{updateSpeed}:
+   summary: Mark Price Stream for All market
+   Mark price and funding rate for all symbols pushed every 3 seconds or every second.
+   **Note:**
+   - TradFi symbols will be pushed through a seperate message.
+   > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM); both `fstream` and
+   `dstream` may subscribe to either UM or CM symbols on this stream.
+   全市场交易对的标记价格与资金费率，每 3 秒或每 1 秒推送一次。
+   **注意：**
+   - TradFi 交易对会通过独立消息推送。
+   > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM);`fstream` 与 `dstream` 都可订阅 UM 或 CM 的 symbol。
+   x-update-speed: 3s or 1s
+  [Raw]
+   description: Mark Price Stream for All market
+   type: array
+  e: string  | Event type  | ex=markPriceUpdate
+  E: integer  | Event time  | ex=1562305380000
+  s: string  | Symbol  | ex=BTCUSDT
+  p: string  | Mark price  | ex="11185.87786614"
+  i: string  | Index price  | ex="11784.62659091"
+  P: string  | Estimated Settle Price, only useful in the last hour before the settlement starts  | ex="11784.25641265"
+  r: string  | Funding rate  | ex="0.00030000"
+  ap: string  | Mark price moving average  | ex="11185.87786614"
+  T: integer  | Next funding time  | ex=1562306400000
+  st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   - e: markPriceUpdate
+     EX     E: 1562305380000
+     EX     s: BTCUSDT
+     EX     p: "11185.87786614"
+     EX     i: "11784.62659091"
+     EX     P: "11784.25641265"
+     EX     r: "0.00030000"
+     EX     ap: "11185.87786614"
+     EX     T: 1562306400000
+     EX     st: 1
+     EX 
+##### /!assetIndex@arr:
+   summary: Multi-Assets Mode Asset Index
+   Asset index price. Subscribe with `!assetIndex@arr` for all assets, or `<assetSymbol>@assetIndex` for a specific
+   asset.
+   > **CM-UM Integration (Effective 2026-06-30):** Renamed from *Multi-Assets Mode Asset Index*. The stream
+   `!assetIndex@arr` now additionally pushes COIN-M settlement-asset price index entries (e.g., `BTCUSD`, `ETHUSD`,
+   `BNBUSD`). The on-the-wire stream key is unchanged; existing subscriptions continue to work.
+   资产汇率指数。使用 `!assetIndex@arr` 订阅所有资产，或使用 `<assetSymbol>@assetIndex` 订阅指定资产。
+   > **币本位/U本位整合迁移(2026-06-30 生效):** Stream 名由 *多资产模式资产汇率指数* 变更为 *资产汇率指数*。Stream `!assetIndex@arr`
+   现在**额外推送**币本位结算资产的价格指数(如 `BTCUSD`、`ETHUSD`、`BNBUSD`)。订阅键不变,已有订阅继续可用。
+   x-update-speed: 1s
+  [Raw]
+   description: Multi-Assets Mode Asset Index
+   type: array
+  e: string  | Event type.  | ex=assetIndexUpdate
+  E: integer  | Event time.  | ex=1686749230000
+  s: string  | Asset index symbol.  | ex=ADAUSD
+  i: string  | Index price.  | ex="0.27462452"
+  b: string  | Bid buffer.  | ex="0.10000000"
+  a: string  | Ask buffer.  | ex="0.10000000"
+  B: string  | Bid rate.  | ex="0.24716207"
+  A: string  | Ask rate.  | ex="0.30208698"
+  q: string  | Auto exchange bid buffer.  | ex="0.05000000"
+  g: string  | Auto exchange ask buffer.  | ex="0.05000000"
+  Q: string  | Auto exchange bid rate.  | ex="0.26089330"
+  G: string  | Auto exchange ask rate.  | ex="0.28835575"
+     EX   - e: assetIndexUpdate
+     EX     E: 1686749230000
+     EX     s: ADAUSD
+     EX     i: "0.27462452"
+     EX     b: "0.10000000"
+     EX     a: "0.10000000"
+     EX     B: "0.24716207"
+     EX     A: "0.30208698"
+     EX     q: "0.05000000"
+     EX     g: "0.05000000"
+     EX     Q: "0.26089330"
+     EX     G: "0.28835575"
+     EX 
+##### /tradingSession:
+   summary: Trading Session Stream
+   Trading session information for the underlying assets of TradFi Perpetual contracts, covering the U.S. equity
+   market, Korean equity market, Hong Kong equity market, China equity market, the commodity market, and the FX
+   market, is updated every second. Trading session information for different underlying markets is pushed in
+   separate messages.
+   **Event type:**
+   - `EquityUpdate`: Session types for the U.S. equity market include "PRE_MARKET", "REGULAR", "AFTER_MARKET",
+   "OVERNIGHT", and "NO_TRADING".
+   - `CommodityUpdate`: Session types for the commodity market include "REGULAR" and "NO_TRADING".
+   - `KR_EquityUpdate`: Session types for the Korean equity market include "REGULAR" and "NO_TRADING".
+   - `HK_EquityUpdate`: Session types for the Hong Kong equity market include "REGULAR" and "NO_TRADING".
+   - `CN_EquityUpdate`: Session types for the China equity market include "REGULAR" and "NO_TRADING".
+   - `FXUpdate`: Session types for the FX market include "REGULAR" and "NO_TRADING".
+   每秒返回传统金融合约标的资产（美股市场、韩国股票市场、香港股票市场、中国股票市场、大宗商品市场及外汇市场）的当前交易时段信息。不同标的市场的交易时段信息由不同消息推送。
+   **事件类型：**
+   - `EquityUpdate`：美股市场的时段类型包括 "PRE_MARKET"、"REGULAR"、"AFTER_MARKET"、"OVERNIGHT" 和 "NO_TRADING"。
+   - `CommodityUpdate`：大宗商品市场的时段类型包括 "REGULAR" 和 "NO_TRADING"。
+   - `KR_EquityUpdate`：韩国股票市场的时段类型包括 "REGULAR" 和 "NO_TRADING"。
+   - `HK_EquityUpdate`：香港股票市场的时段类型包括 "REGULAR" 和 "NO_TRADING"。
+   - `CN_EquityUpdate`：中国股票市场的时段类型包括 "REGULAR" 和 "NO_TRADING"。
+   - `FXUpdate`：外汇市场的时段类型包括 "REGULAR" 和 "NO_TRADING"。
+   x-update-speed: 1s
+  [Raw]
+   description: Trading Session Stream
+e: string  | >-  | ex=EquityUpdate
+E: integer  | Event time  | ex=1765244143062
+t: integer  | Session start time  | ex=1765242000000
+T: integer  | Session end time  | ex=1765270800000
+S: string  | Session type  | ex=OVERNIGHT
+     EX   e: EquityUpdate
+     EX   E: 1765244143062
+     EX   t: 1765242000000
+     EX   T: 1765270800000
+     EX   S: OVERNIGHT
+     EX 
+##### /!bookTicker:
+   summary: All Book Tickers Stream
+   Pushes any update to the best bid or ask's price or quantity in real-time for all symbols.
+   > **After CM migration**, this stream pushes the merged UM + CM universe (subscribable on both `fstream` and
+   `dstream`); each payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps` field (pair
+   symbol).
+   实时推送所有交易对的最优挂单价格或数量的任何更新。
+   > **迁移后**,此 stream 推送合并的 UM + CM universe(`fstream` 与 `dstream` 都可订阅);payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及
+   `ps`(pair symbol)字段。
+   x-update-speed: 5s
+   x-response-notes: "- Retail Price Improvement(RPI) orders are not visible and excluded in the response message."
+  [Raw]
+   description: All Book Tickers Stream
+e: string  | event type  | ex=bookTicker
+u: integer  | order book updateId  | ex=400900217
+E: integer  | event time  | ex=1568014460893
+T: integer  | transaction time  | ex=1568014460891
+s: string  | symbol  | ex=BNBUSDT
+b: string  | best bid price  | ex="25.35190000"
+B: string  | best bid qty  | ex="31.21000000"
+a: string  | best ask price  | ex="25.36520000"
+A: string  | best ask qty  | ex="40.66000000"
+ps: string  | (After CM migration) Pair symbol  | ex=BTCUSDT
+st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   e: bookTicker
+     EX   u: 400900217
+     EX   E: 1568014460893
+     EX   T: 1568014460891
+     EX   s: BNBUSDT
+     EX   b: "25.35190000"
+     EX   B: "31.21000000"
+     EX   a: "25.36520000"
+     EX   A: "40.66000000"
+     EX   ps: BTCUSDT
+     EX   st: 1
+     EX 
+##### /{symbol}@depth@{updateSpeed}:
+   summary: Diff. Book Depth Streams
+   Bids and asks, pushed every 250 milliseconds, 500 milliseconds, 100 milliseconds (if existing).
+   > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps`
+   field (pair symbol).
+   买卖盘，每 250 毫秒、500 毫秒、100 毫秒推送一次（如果存在）。
+   > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及 `ps`(pair symbol)字段。
+   x-update-speed: 250ms, 500ms, 100ms
+   x-response-notes: "- Retail Price Improvement(RPI) orders are not visible and excluded in the response message."
+  [Raw]
+   description: Diff. Book Depth Streams
+e: string  | Event type.  | ex=depthUpdate
+E: integer  | Event time.  | ex=123456789
+T: integer  | Transaction time.  | ex=123456788
+s: string  | Symbol.  | ex=BNBUSDT
+U: integer  | First update ID in the event.  | ex=157
+u: integer  | Final update ID in the event.  | ex=160
+pu: integer  | Final update ID in the previous stream event.  | ex=149
+b: array/array  | Quantity  | ex="10"
+      oneOf:   | Quantity  | ex="10"
+a: array/array  | Quantity  | ex="100"
+      oneOf:   | Quantity  | ex="100"
+ps: string  | (After CM migration) Pair symbol  | ex=BTCUSDT
+st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   e: depthUpdate
+     EX   E: 123456789
+     EX   T: 123456788
+     EX   s: BNBUSDT
+     EX   U: 157
+     EX   u: 160
+     EX   pu: 149
+     EX   b:
+     EX     - - "0.0024"
+     EX       - "10"
+     EX   a:
+     EX     - - "0.0026"
+     EX       - "100"
+     EX   ps: BTCUSDT
+     EX   st: 1
+     EX 
+##### /{symbol}@bookTicker:
+   summary: Individual Symbol Book Ticker Streams
+   Pushes any update to the best bid or ask's price or quantity in real-time for a specified symbol.
+   > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM).
+   实时推送指定交易对的最优挂单价格或数量的任何更新。
+   > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)。
+   x-update-speed: Real-time
+   x-response-notes: Retail Price Improvement (RPI) orders are not visible and excluded in the response message.
+  [Raw]
+   description: Individual Symbol Book Ticker Streams
+e: string  | event type  | ex=bookTicker
+u: integer  | order book updateId  | ex=400900217
+E: integer  | event time  | ex=1568014460893
+T: integer  | transaction time  | ex=1568014460891
+s: string  | symbol  | ex=BNBUSDT
+ps: string  | pair (After CM migration)  | ex=BNBUSDT
+b: string  | best bid price  | ex="25.35190000"
+B: string  | best bid qty  | ex="31.21000000"
+a: string  | best ask price  | ex="25.36520000"
+A: string  | best ask qty  | ex="40.66000000"
+st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   e: bookTicker
+     EX   u: 400900217
+     EX   E: 1568014460893
+     EX   T: 1568014460891
+     EX   s: BNBUSDT
+     EX   ps: BNBUSDT
+     EX   b: "25.35190000"
+     EX   B: "31.21000000"
+     EX   a: "25.36520000"
+     EX   A: "40.66000000"
+     EX   st: 1
+     EX 
+##### /{symbol}@depth{levels}@{updateSpeed}:
+   summary: Partial Book Depth Streams
+   Top <levels> bids and asks
+   > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps`
+   field (pair symbol).
+   前 <levels> 档买卖盘深度。
+   > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及 `ps`(pair symbol)字段。
+   x-update-speed: 250ms or 500ms or 100ms
+   x-response-notes: Retail Price Improvement (RPI) orders are not visible and excluded in the response message.
+  [Raw]
+   description: Partial Book Depth Streams
+e: string  | Event type  | ex=depthUpdate
+E: integer  | Event time  | ex=1571889248277
+T: integer  | Transaction time  | ex=1571889248276
+s: string  | Symbol  | ex=BTCUSDT
+U: integer  | First update ID in event  | ex=390497796
+u: integer  | Final update ID in event  | ex=390497878
+pu: integer  | Final update Id in last stream(ie `u` in last stream)  | ex=390497794
+b: array/array/string  | Bids to be updated  | ex="7403.89"
+a: array/array/string  | Asks to be updated  | ex="7405.96"
+ps: string  | (After CM migration) Pair symbol  | ex=BTCUSDT
+st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   e: depthUpdate
+     EX   E: 1571889248277
+     EX   T: 1571889248276
+     EX   s: BTCUSDT
+     EX   U: 390497796
+     EX   u: 390497878
+     EX   pu: 390497794
+     EX   b:
+     EX     - - "7403.89"
+     EX   a:
+     EX     - - "7405.96"
+     EX   ps: BTCUSDT
+     EX   st: 1
+     EX 
+##### /{symbol}@rpiDepth@500ms:
+   summary: RPI Diff. Book Depth Streams
+   Bids and asks including RPI orders, pushed every 500 milliseconds
+   > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps`
+   field (pair symbol).
+   买卖盘增量深度（包含RPI订单），每500毫秒推送一次
+   > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及 `ps`(pair symbol)字段。
+   x-update-speed: 500ms
+   x-response-notes: >-
+  [Raw]
+   description: RPI Diff. Book Depth Streams
+e: string  | Event type  | ex=depthUpdate
+E: integer  | Event time  | ex=123456789
+T: integer  | Transaction time  | ex=123456788
+s: string  | Symbol  | ex=BNBUSDT
+U: integer  | First update ID in event  | ex=157
+u: integer  | Final update ID in event  | ex=160
+pu: integer  | Final update Id in last stream(ie `u` in last stream)  | ex=149
+b: array/array  | Quantity  | ex="10"
+      oneOf:   | Bids to be updated  | ex="10"
+a: array/array  | Quantity  | ex="100"
+      oneOf:   | Asks to be updated  | ex="100"
+ps: string  | (After CM migration) Pair symbol  | ex=BTCUSDT
+st: integer  | "(After CM migration) Symbol type: 1 = UM, 2 = CM"  | ex=1
+     EX   e: depthUpdate
+     EX   E: 123456789
+     EX   T: 123456788
+     EX   s: BNBUSDT
+     EX   U: 157
+     EX   u: 160
+     EX   pu: 149
+     EX   b:
+     EX     - - "0.0024"
+     EX       - "10"
+     EX   a:
+     EX     - - "0.0026"
+     EX       - "100"
+     EX   ps: BTCUSDT
+     EX   st: 1

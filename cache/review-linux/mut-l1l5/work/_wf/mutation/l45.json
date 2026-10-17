@@ -1,0 +1,335 @@
+{
+ "timeout_s": 1200,
+ "mutants": [
+  {
+   "id": "T01",
+   "file": "src/trader/adapters/base/transport/tls.py",
+   "old": "    if context.cert_store_stats()[_CA_CERTIFICATES] == 0:",
+   "new": "    if context.cert_store_stats()[\"x509\"] == 0:",
+   "tests": [
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/transport/test_contract.py"
+   ]
+  },
+  {
+   "id": "T02",
+   "file": "src/trader/adapters/base/transport/tls.py",
+   "old": "        context.load_verify_locations(cafile=str(source))\n",
+   "new": "        context.load_verify_locations(cafile=str(source))\n        context.set_default_verify_paths()\n",
+   "tests": [
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/transport/test_contract.py"
+   ]
+  },
+  {
+   "id": "T03",
+   "file": "src/trader/adapters/base/transport/tls.py",
+   "old": "        context.load_verify_locations(cafile=str(source))\n",
+   "new": "        context.load_verify_locations(cafile=str(source))\n        context.load_default_certs()\n",
+   "tests": [
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/transport/test_contract.py"
+   ]
+  },
+  {
+   "id": "T04",
+   "file": "src/trader/adapters/base/transport/tls.py",
+   "old": "    context.verify_mode = ssl.CERT_REQUIRED",
+   "new": "    context.verify_mode = ssl.CERT_OPTIONAL",
+   "tests": [
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/transport/test_contract.py"
+   ]
+  },
+  {
+   "id": "T05",
+   "file": "src/trader/adapters/base/transport/tls.py",
+   "old": "    context.check_hostname = True",
+   "new": "    context.check_hostname = False",
+   "tests": [
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/transport/test_contract.py"
+   ]
+  },
+  {
+   "id": "T06",
+   "file": "src/trader/adapters/base/transport/tls.py",
+   "old": "    context.minimum_version = ssl.TLSVersion.TLSv1_2",
+   "new": "    context.minimum_version = ssl.TLSVersion.TLSv1",
+   "tests": [
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/transport/test_contract.py"
+   ]
+  },
+  {
+   "id": "T07",
+   "file": "src/trader/adapters/base/transport/tls.py",
+   "old": "        source, name = trust_anchor_file, \"trust anchor file\"",
+   "new": "        source, name = ca_bundle, \"trust anchor file\"",
+   "tests": [
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/transport/test_contract.py"
+   ]
+  },
+  {
+   "id": "T08",
+   "file": "src/trader/adapters/base/transport/tls.py",
+   "old": "    except (OSError, ssl.SSLError):",
+   "new": "    except OSError:",
+   "tests": [
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/transport/test_contract.py"
+   ]
+  },
+  {
+   "id": "T09",
+   "file": "src/trader/adapters/base/transport/tls.py",
+   "old": "    context.keylog_filename = None  # type: ignore[assignment]\n",
+   "new": "",
+   "tests": [
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/transport/test_contract.py"
+   ]
+  },
+  {
+   "id": "T10",
+   "file": "src/trader/adapters/base/transport/tls.py",
+   "old": "    context.verify_flags |= ssl.VERIFY_X509_STRICT | ssl.VERIFY_X509_PARTIAL_CHAIN",
+   "new": "    context.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN",
+   "tests": [
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/transport/test_contract.py"
+   ]
+  },
+  {
+   "id": "C01",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "_DOT_SEGMENTS: Final = frozenset({\".\", \"..\"})",
+   "new": "_DOT_SEGMENTS: Final = frozenset({\".\"})",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C02",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    return path == base or path.is_relative_to(base)",
+   "new": "    return path == base",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C03",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if is_within(text, HARNESS_HOME):",
+   "new": "    if text == HARNESS_HOME:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C04",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    AfterValidator(check_not_in_harness_home),\n]",
+   "new": "]",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C05",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if any(unicodedata.category(char) == _CONTROL_CATEGORY for char in text):",
+   "new": "    if '\\x00' in text:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C06",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if \"\" in segments:",
+   "new": "    if \"\" in segments[:-1]:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C07",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if not text.startswith(_SEPARATOR):",
+   "new": "    if not text.startswith(_SEPARATOR) and False:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C08",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if len(encoded) > MAX_DIRECTORY_BYTES:",
+   "new": "    if len(text) > MAX_DIRECTORY_BYTES:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C09",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if any(len(_utf8(segment)) > NAME_MAX for segment in segments):",
+   "new": "    if any(len(segment) > NAME_MAX for segment in segments):",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C10",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if socket is None or len(_utf8(str(socket))) < SUN_PATH_MAX:",
+   "new": "    if socket is None or len(_utf8(str(socket))) <= SUN_PATH_MAX:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C11",
+   "file": "src/trader/config/settings.py",
+   "old": "        issues.extend(directories_within(bootstrap, values.get(HARNESS_ROOT_KEY)))",
+   "new": "        issues.extend(directories_within(bootstrap, HARNESS_ROOT_KEY))",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C12",
+   "file": "src/trader/config/keys.py",
+   "old": "_PROGRAM_ACCOUNTS: Final = frozenset({\"root\", \"core\", \"portal\", \"deploy\"})",
+   "new": "_PROGRAM_ACCOUNTS: Final = frozenset({\"core\", \"portal\", \"deploy\"})",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C13",
+   "file": "src/trader/config/keys.py",
+   "old": "        check_directory(value)\n    except ValueError as exc:",
+   "new": "        str(value)\n    except ValueError as exc:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C14",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "        if not start <= port <= end:",
+   "new": "        if not start < port < end:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C15",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "        return not any(low <= port <= high for low, high in self.reserved)",
+   "new": "        return False",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C16",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if low > high or high > TCP_PORT_MAX:",
+   "new": "    if low > high:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C17",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "            if is_within(one, two) or is_within(two, one):",
+   "new": "            if one == two:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C18",
+   "file": "src/trader/config/keys.py",
+   "old": "_LINUX_ACCOUNT: Final = re.compile(r\"^[a-z_][a-z0-9_-]{0,31}$\")",
+   "new": "_LINUX_ACCOUNT: Final = re.compile(r\"^[A-Za-z_][A-Za-z0-9_-]{0,31}$\")",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C19",
+   "file": "src/trader/sys/preflight/facts.py",
+   "old": "\"(RouterOS /system/ntp/client), repeat (BX-TIME-02, BX-TIME-04)\",",
+   "new": "\"(Windows Time), repeat (BX-TIME-02, BX-TIME-04)\",",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C20",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "        if self.ipc.kind is not IpcKind.UNIX_SOCKET:",
+   "new": "        if self.ipc.kind is IpcKind.UNIX_SOCKET:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C21",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if \"\\\\\" in text:",
+   "new": "    if \"\\\\\\\\\" in text:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C22",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "        if is_within(getattr(config.paths, name), root)",
+   "new": "        if getattr(config.paths, name) == root",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C23",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if text == _SEPARATOR:",
+   "new": "    if text == _SEPARATOR + _SEPARATOR:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  }
+ ]
+}

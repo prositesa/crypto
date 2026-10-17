@@ -1,0 +1,19 @@
+def test_the_table_of_windows_holds_a_thousand_symbols_so_no_hourly_count_is_lost() -> None:
+    """Review B-06 (T12-12): with a small table the oldest window is forgotten and its count resets."""
+    assert MAX_TRACKED_SYMBOLS == 1024
+    policy = make()
+    for index in range(6):  # six symbols, ten seconds apart, on a link with many books
+        ask(policy, f"S{index}", 1_000 * S + index * 10 * S, books=100)
+    assert policy.in_window("S0", 1_060 * S) == 1  # the first symbol's window is still there
+    assert policy.in_window("S5", 1_060 * S) == 1
+
+
+def test_a_common_cause_needs_the_share_of_the_books_rounded_up() -> None:
+    """Review B-06 (T12-14): of five books at one half, two broken books are not a pattern."""
+    policy = make(fraction=0.5)
+    now = 1_000 * S
+    assert not ask(policy, "A", now, books=5).common_cause
+    assert not ask(policy, "B", now + 1 * S, books=5).common_cause  # 2 of 5: below ceil(2.5) = 3
+    third = ask(policy, "C", now + 2 * S, books=5)
+    assert third.common_cause  # 3 of 5
+    assert third.common_symbols == ("A", "B", "C")

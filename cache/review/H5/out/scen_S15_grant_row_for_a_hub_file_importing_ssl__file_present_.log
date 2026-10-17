@@ -1,0 +1,108 @@
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+..........FF............................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+...........................................F.F.......................... [ 87%]
+........................................................................ [ 93%]
+.....................................F.................................. [ 98%]
+........................                                                 [100%]
+================================== FAILURES ===================================
+_________ test_phase_3_grants_are_exactly_the_three_rows_of_the_plan __________
+tests\unit\boundary\test_scope_rule.py:927: in test_phase_3_grants_are_exactly_the_three_rows_of_the_plan
+    assert {(grant.path, grant.rule, grant.detail) for grant in PHASE_3_GRANTS} == {
+E   assert {('src/trader...imports ssl')} == {('src/trader...inance.com'")}
+E     
+E     Extra items in the left set:
+E     ('src/trader/marketdata/zz_leak.py', 'SCOPE-NET', 'imports ssl')
+E     Use -v to get more diff
+____ test_phase_3_network_grants_are_the_websocket_module_and_nothing_else ____
+tests\unit\boundary\test_scope_rule.py:937: in test_phase_3_network_grants_are_the_websocket_module_and_nothing_else
+    assert [(grant.path, grant.detail) for grant in rows] == [
+E   AssertionError: assert [('src/trader...imports ssl')] == [('src/trader... websockets')]
+E     
+E     Left contains one more item: ('src/trader/marketdata/zz_leak.py', 'imports ssl')
+E     Use -v to get more diff
+_ test_phase_3_grants_are_exactly_the_websocket_module_and_the_two_stream_hosts _
+tests\unit\ctl\test_market_scope.py:80: in test_phase_3_grants_are_exactly_the_websocket_module_and_the_two_stream_hosts
+    assert rows == {
+E   assert {('src/trader...imports ssl')} == {('src/trader...inance.com'")}
+E     
+E     Extra items in the left set:
+E     ('src/trader/marketdata/zz_leak.py', 'SCOPE-NET', 'imports ssl')
+E     Use -v to get more diff
+________ test_a_network_grant_exists_only_for_the_one_websocket_module ________
+tests\unit\ctl\test_market_scope.py:98: in test_a_network_grant_exists_only_for_the_one_websocket_module
+    assert {g.path for g in PHASE_3_GRANTS if g.rule == "SCOPE-NET"} == {WS_TRANSPORT}
+E   AssertionError: assert {'src/trader/...a/zz_leak.py'} == {'src/trader/...transport.py'}
+E     
+E     Extra items in the left set:
+E     'src/trader/marketdata/zz_leak.py'
+E     Use -v to get more diff
+_ test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[zz_leak] _
+tests\unit\marketdata\test_static_rules.py:141: in test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below
+    assert name.split(".")[0] in ALLOWED_ROOTS, f"{path.stem} imports {name}"
+E   AssertionError: zz_leak imports ssl
+E   assert 'ssl' in frozenset({'array', 'asyncio', 'bisect', 'collections', 'dataclasses', 'decimal', ...})
+=========================== short test summary info ===========================
+FAILED tests/unit/boundary/test_scope_rule.py::test_phase_3_grants_are_exactly_the_three_rows_of_the_plan
+FAILED tests/unit/boundary/test_scope_rule.py::test_phase_3_network_grants_are_the_websocket_module_and_nothing_else
+FAILED tests/unit/ctl/test_market_scope.py::test_phase_3_grants_are_exactly_the_websocket_module_and_the_two_stream_hosts
+FAILED tests/unit/ctl/test_market_scope.py::test_a_network_grant_exists_only_for_the_one_websocket_module
+FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[zz_leak]
+5 failed, 1387 passed in 31.94s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 233 files, 1338 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket BROKEN
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 12 kept, 1 broken.
+
+
+----------------
+Broken contracts
+----------------
+
+AR-D-06: only the transport package speaks WebSocket
+----------------------------------------------------
+
+trader.marketdata is not allowed to import ssl:
+
+-   trader.marketdata.zz_leak -> ssl (l.7)
+
+
+AR-D-06 / AR-T-05: websockets, sockets and TLS belong to trader.adapters.base.transport (ws_transport.py is the only module that imports websockets). The Binance stream codec and the market-data hub talk to the StreamTransport / StreamSession Protocols of trader_domain.stream_seam; the composition root picks the implementation (create_stream_transport).
+
+
+==== RUFF
+All checks passed!

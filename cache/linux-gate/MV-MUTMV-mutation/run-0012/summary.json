@@ -1,0 +1,60 @@
+{
+ "label": "MV-MUTMV-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_exact_for_every_number_of_forty_digits"
+ ],
+ "started_utc": "2026-10-16T04:45:07.309838+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 73216,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.1,
+   "tail": "{\"files\": 707, \"directories\": 96, \"skipped\": 0}",
+   "files": 707,
+   "directories": 96,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 47
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/domain/test_contract_segments.py::test_the_okx_notional_is_exact_for_every_number_of_forty_digits",
+      "kind": "failed",
+      "fingerprint": "1a48419e1902d4a767b99f00e609834285e06ee0c6c0a4634b48cbc676a40f23",
+      "lines": [
+       "E       AssertionError: assert Fraction(53439610010509162126472176387679817662577340657487458531646737351741974790230691366500900612551489, 500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000) == Fraction(106879220021018324252944352775359635325154681314974917063293474703483949580461382733001801225102978015785378840715526113, 1000000000000000000000000000",
+       "E        +  where Fraction(53439610010509162126472176387679817662577340657487458531646737351741974790230691366500900612551489, 500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000) = Fraction(Decimal('106.8792200210183242529443527753596353251546813149749170632934747034839495804613827330018012251029780'))",
+       "E        +    where Decimal('106.8792200210183242529443527753596353251546813149749170632934747034839495804613827330018012251029780') = notional(Decimal('8.765432109876543210987654321098765432113'), Decimal('1.234567890123456789012345678901234567891'))",
+       "E        +      where notional = ContractRecord(symbol='BTC-USDT-SWAP', pair='BTC-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.1'), step_size=Decimal('0.01'), min_price=Decimal('0'), max_price=Decimal('0'), contract_size=None, delive",
+       "E       Failing explicit example: test_the_okx_notional_is_exact_for_every_number_of_forty_digits(",
+       "E           qty=Decimal('1.234567890123456789012345678901234567891'),",
+       "E           value=Decimal('9.876543210987654321098765432109876543211'),",
+       "E           price=Decimal('8.765432109876543210987654321098765432113'),",
+       "E       )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

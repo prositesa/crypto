@@ -1,0 +1,84 @@
+{
+ "label": "c3_market",
+ "url": "wss://dstream.binance.com/market/stream",
+ "seconds": 14.012261399999261,
+ "open_ms": 885,
+ "summary": {
+  "btcusd_perp@depth@100ms": {
+   "n": 103,
+   "rate": 7.351,
+   "max_per_sec": 10,
+   "bytes_per_msg": 343,
+   "lag_med": 236.546630859375,
+   "lag_p95": 350.25634765625,
+   "E_minus_T_med": 11
+  },
+  "btcusd_perp@bookTicker": {
+   "n": 40,
+   "rate": 2.855,
+   "max_per_sec": 11,
+   "bytes_per_msg": 204,
+   "lag_med": 263.9677734375,
+   "lag_p95": 350.677978515625,
+   "E_minus_T_med": 0.0
+  },
+  "btcusd@indexPrice": {
+   "n": 12,
+   "rate": 0.856,
+   "max_per_sec": 1,
+   "bytes_per_msg": 109,
+   "lag_med": 278.14111328125,
+   "lag_p95": 440.271484375,
+   "E_minus_T_med": null
+  },
+  "btcusd_perp@markPrice@1s": {
+   "n": 12,
+   "rate": 0.856,
+   "max_per_sec": 1,
+   "bytes_per_msg": 231,
+   "lag_med": 307.0989990234375,
+   "lag_p95": 443.340576171875,
+   "E_minus_T_med": -28227497.0
+  }
+ },
+ "first_payload": {
+  "btcusd@indexPrice": "{\"stream\":\"btcusd@indexPrice\",\"data\":{\"E\":1791619767002,\"s\":\"BTCUSD\",\"p\":\"82757.74322020\",\"e\":\"IndexUpdate\"}}",
+  "btcusd_perp@markPrice@1s": "{\"stream\":\"btcusd_perp@markPrice@1s\",\"data\":{\"e\":\"markPriceUpdate\",\"E\":1791619767000,\"s\":\"BTCUSD_PERP\",\"p\":\"82724.16394863\",\"ap\":\"82724.16394863\",\"P\":\"82714.85046137\",\"i\":\"82757.69565866\",\"r\":\"0.00008142\",\"T\":1791648000000,\"st\":2}}",
+  "btcusd_perp@depth@100ms": "{\"stream\":\"btcusd_perp@depth@100ms\",\"data\":{\"e\":\"depthUpdate\",\"E\":1791619767084,\"T\":1791619767073,\"s\":\"BTCUSD_PERP\",\"ps\":\"BTCUSD\",\"U\":11781084034421,\"u\":11781084039017,\"pu\":11781084033413,\"b\":[[\"74451.6\",\"1\"],[\"81555.8\",\"0\"],[\"82697.3\",\"749\"],[\"82697.6\",\"1\"],[\"82704.1\",\"0\"],[\"82705.7\",\"359\"]],\"a\":[[\"162553.1\",\"22727\"]],\"st\":2}}",
+  "btcusd_perp@bookTicker": "{\"stream\":\"btcusd_perp@bookTicker\",\"data\":{\"e\":\"bookTicker\",\"u\":11781084066633,\"s\":\"BTCUSD_PERP\",\"ps\":\"BTCUSD\",\"b\":\"82724.1\",\"B\":\"822\",\"a\":\"82724.2\",\"A\":\"7448\",\"T\":1791619767615,\"E\":1791619767615,\"st\":2}}"
+ },
+ "samples": {
+  "btcusd@indexPrice": [
+   "{\"stream\":\"btcusd@indexPrice\",\"data\":{\"E\":1791619767002,\"s\":\"BTCUSD\",\"p\":\"82757.74322020\",\"e\":\"IndexUpdate\"}}"
+  ],
+  "btcusd_perp@markPrice@1s": [
+   "{\"stream\":\"btcusd_perp@markPrice@1s\",\"data\":{\"e\":\"markPriceUpdate\",\"E\":1791619767000,\"s\":\"BTCUSD_PERP\",\"p\":\"82724.16394863\",\"ap\":\"82724.16394863\",\"P\":\"82714.85046137\",\"i\":\"82757.69565866\",\"r\":\"0.00008142\",\"T\":1791648000000,\"st\":2}}"
+  ],
+  "btcusd_perp@depth@100ms": [
+   "{\"stream\":\"btcusd_perp@depth@100ms\",\"data\":{\"e\":\"depthUpdate\",\"E\":1791619767084,\"T\":1791619767073,\"s\":\"BTCUSD_PERP\",\"ps\":\"BTCUSD\",\"U\":11781084034421,\"u\":11781084039017,\"pu\":11781084033413,\"b\":[[\"74451.6\",\"1\"],[\"81555.8\",\"0\"],[\"82697.3\",\"749\"],[\"82697.6\",\"1\"],[\"82704.1\",\"0\"],[\"82705.7\",\"359\"]],\"a\":[[\"162553.1\",\"22727\"]],\"st\":2}}"
+  ],
+  "btcusd_perp@bookTicker": [
+   "{\"stream\":\"btcusd_perp@bookTicker\",\"data\":{\"e\":\"bookTicker\",\"u\":11781084066633,\"s\":\"BTCUSD_PERP\",\"ps\":\"BTCUSD\",\"b\":\"82724.1\",\"B\":\"822\",\"a\":\"82724.2\",\"A\":\"7448\",\"T\":1791619767615,\"E\":1791619767615,\"st\":2}}"
+  ]
+ },
+ "ctl": [
+  [
+   0.23,
+   {
+    "result": null,
+    "id": 1
+   }
+  ]
+ ],
+ "closed": null,
+ "subscribed": [
+  "btcusd_perp@bookTicker",
+  "btcusd_perp@depth@100ms",
+  "btcusd_perp@markPrice@1s",
+  "btcusd_perp@aggTrade",
+  "btcusd_perp@kline_1m",
+  "btcusd@indexPrice",
+  "btcusd@markPrice@1s",
+  "btcusd@markPrice"
+ ]
+}

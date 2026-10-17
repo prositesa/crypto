@@ -1,0 +1,82 @@
+......F..F.............................................................. [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+..........F.F........................................................... [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+...........................................FF..FF....................... [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+......................                                                   [100%]
+================================== FAILURES ===================================
+E   assert ["src/trader/...binance.com'"] == []
+      
+      Left contains one more item: "src/trader/adapters/base/transport/ws_transport.py:132 [SCOPE-STREAM] literal 'wss://ws-fapi.binance.com'"
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\architecture\test_tripwires.py:121: assert ["src/trader/...binance.com'"] == []
+E   assert ["src/trader/...binance.com'"] == []
+      
+      Left contains one more item: "src/trader/adapters/base/transport/ws_transport.py:132 [SCOPE-STREAM] literal 'wss://ws-fapi.binance.com'"
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\architecture\test_tripwires.py:149: assert ["src/trader/...binance.com'"] == []
+E   assert {('src/trader...inance.com'")} == {('src/trader...inance.com'")}
+      
+      Extra items in the left set:
+      ('src/trader/adapters/base/transport/ws_transport.py', 'SCOPE-URL', "literal 'wss://ws-fapi.binance.com'")
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:927: assert {('src/trader...inance.com'")} == {('src/trader...inance.com'")}
+E   AssertionError: assert {'src/trader/...al_wiring.py'} == {'src/trader/...al_wiring.py'}
+      
+      Extra items in the left set:
+      'src/trader/adapters/base/transport/ws_transport.py'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:944: AssertionError: assert {'src/trader/...al_wiring.py'} == {'src/trader/...al_wiring.py'}
+E   assert {('src/trader...inance.com'")} == {('src/trader...inance.com'")}
+      
+      Extra items in the left set:
+      ('src/trader/adapters/base/transport/ws_transport.py', 'SCOPE-URL', "literal 'wss://ws-fapi.binance.com'")
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\ctl\test_market_scope.py:80: assert {('src/trader...inance.com'")} == {('src/trader...inance.com'")}
+E   AssertionError: assert 'src/trader/a..._transport.py' == 'src/trader/a...eal_wiring.py'
+      
+      - src/trader/admin/ctl/market_real_wiring.py
+      + src/trader/adapters/base/transport/ws_transport.py
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\ctl\test_market_scope.py:91: AssertionError: assert 'src/trader/a..._transport.py' == 'src/trader/a...eal_wiring.py'
+E   assert [('src/trader...inance.com'")] == [('src/trader...inance.com'")]
+      
+      At index 0 diff: ('src/trader/adapters/base/transport/ws_transport.py', "literal 'wss://ws-fapi.binance.com'") != ('src/trader/admin/ctl/market_real_wiring.py', "literal 'wss://dstream.binance.com'")
+      Left contains 2 more items, first extra item: ('src/trader/admin/ctl/market_real_wiring.py', "literal 'wss://dstream.binance.com'")
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\ctl\test_market_scope.py:124: assert [('src/trader...inance.com'")] == [('src/trader...inance.com'")]
+E   AssertionError: WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/review/H5-r2/work2/src/trader/adapters/base/transport/ws_transport.py')
+    assert '"wss://' not in 'ORDER_API: ...binance.com"'
+      
+      '"wss://' is contained here:
+        ORDER_API: Final = "wss://ws-fapi.binance.com"
+      ?                    +++++++
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\ctl\test_market_scope.py:136: AssertionError: WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/review/H5-r2/work2/src/trader/adapters/base/transport/ws_transport.py')
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+FAILED tests/unit/boundary/test_scope_rule.py::test_phase_3_grants_are_exactly_the_three_rows_of_the_plan
+FAILED tests/unit/boundary/test_scope_rule.py::test_phase_3_url_grants_are_the_two_stream_hosts_of_the_market_composition_root
+FAILED tests/unit/ctl/test_market_scope.py::test_phase_3_grants_are_exactly_the_websocket_module_and_the_two_stream_hosts
+FAILED tests/unit/ctl/test_market_scope.py::test_the_url_grants_name_the_market_composition_root_and_a_document
+FAILED tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file
+FAILED tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group
+8 failed, 1382 passed in 49.53s
+
+==== LINT
+(lint skipped)
+==== RUFF
+All checks passed!

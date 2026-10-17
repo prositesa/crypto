@@ -1,0 +1,177 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/binance/test_parse_instrument_risk.py
+..FFFFF...............................F................................. [ 81%]
+................                                                         [100%]
+=================================== FAILURES ===================================
+_____________________________ test_btcusdt_golden ______________________________
+
+    def test_btcusdt_golden() -> None:
+        found = spec("BTCUSDT")
+        assert found.venue is ContractVenue.USD_M
+        assert found.family is ContractFamily.CRYPTO_PERPETUAL
+        assert (found.base_asset, found.quote_asset, found.margin_asset) == ("BTC", "USDT", "USDT")
+        assert found.contract_size is None
+        assert found.tick == Decimal("0.10")
+        assert (found.step, found.min_qty, found.max_qty) == (
+            Decimal("0.001"),
+            Decimal("0.001"),
+            Decimal(1000),
+        )
+>       assert (found.market_step, found.market_min_qty, found.market_max_qty) == (
+            Decimal("0.001"),
+            Decimal("0.001"),
+            Decimal(120),
+        )
+E       AssertionError: assert (Decimal('0.001'), Decimal('0.001'), Decimal('1000')) == (Decimal('0.001'), Decimal('0.001'), Decimal('120'))
+E         
+E         At index 2 diff: Decimal('1000') != Decimal('120')
+E         
+E         Full diff:
+E           (
+E               Decimal('0.001'),
+E               Decimal('0.001'),
+E         -     Decimal('120'),
+E         ?               ^
+E         +     Decimal('1000'),
+E         ?               ^^
+E           )
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:145: AssertionError
+___________ test_the_market_maximum_is_market_lot_size_not_lot_size ____________
+
+    def test_the_market_maximum_is_market_lot_size_not_lot_size() -> None:
+        found = spec("BTCUSDT")
+>       assert found.market_max_qty == Decimal(120)
+E       AssertionError: assert Decimal('1000') == Decimal('120')
+E        +  where Decimal('1000') = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('1000'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1792040598000000000).market_max_qty
+E        +  and   Decimal('120') = Decimal(120)
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:170: AssertionError
+_ test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional _
+
+    def test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional() -> None:
+        btc, eth, quarter = spec("BTCUSD_PERP"), spec("ETHUSD_PERP"), spec("BTCUSD_261225")
+        for found in (btc, eth, quarter):
+            assert found.venue is ContractVenue.COIN_M
+            assert found.is_inverse
+            assert (found.step, found.min_qty, found.market_step) == (
+                Decimal(1),
+                Decimal(1),
+                Decimal(1),
+            )
+            assert found.min_notional is None
+            assert found.position_control_side is None
+            assert found.status is SymbolStatus.TRADING
+            assert found.quote_asset == "USD"
+        assert btc.contract_size == Decimal(100)
+        assert quarter.contract_size == Decimal(100)
+        assert eth.contract_size == Decimal(10)
+        assert (btc.margin_asset, eth.margin_asset) == ("BTC", "ETH")
+        assert (btc.family, eth.family) == (ContractFamily.COIN_M_PERPETUAL,) * 2
+        assert quarter.family is ContractFamily.COIN_M_DELIVERY
+>       assert (btc.max_qty, btc.market_max_qty) == (Decimal(1_000_000), Decimal(60_000))
+E       AssertionError: assert (Decimal('1000000'), Decimal('1000000')) == (Decimal('1000000'), Decimal('60000'))
+E         
+E         At index 1 diff: Decimal('1000000') != Decimal('60000')
+E         
+E         Full diff:
+E           (
+E               Decimal('1000000'),
+E         -     Decimal('60000'),
+E         ?              ^
+E         +     Decimal('1000000'),
+E         ?              ^^^
+E           )
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:196: AssertionError
+____________ test_tradfi_filters_of_tslausdt_xauusdt_and_usdbrlusdt ____________
+
+    def test_tradfi_filters_of_tslausdt_xauusdt_and_usdbrlusdt() -> None:
+        tsla, xau, brl = spec("TSLAUSDT"), spec("XAUUSDT"), spec("USDBRLUSDT")
+        for found in (tsla, xau, brl):
+            assert found.family is ContractFamily.TRADIFI_PERPETUAL
+            assert found.min_notional == Decimal(5)
+            assert found.liquidation_fee == Decimal("0.015")
+            assert found.underlying_sub_types == ("TradFi",)
+            assert found.delivery_ms == PERPETUAL_DELIVERY_MS
+        assert (tsla.underlying_type, tsla.session_group) == (
+            UnderlyingKind.EQUITY,
+            SessionGroup.EQUITY,
+        )
+        assert (tsla.tick, tsla.step, tsla.min_qty) == (
+            Decimal("0.01"),
+            Decimal("0.01"),
+            Decimal("0.01"),
+        )
+>       assert (tsla.max_qty, tsla.market_max_qty) == (Decimal(20_000), Decimal(2000))
+E       AssertionError: assert (Decimal('20000'), Decimal('20000')) == (Decimal('20000'), Decimal('2000'))
+E         
+E         At index 1 diff: Decimal('20000') != Decimal('2000')
+E         
+E         Full diff:
+E           (
+E               Decimal('20000'),
+E         -     Decimal('2000'),
+E         +     Decimal('20000'),
+E         ?                  +
+E           )
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:220: AssertionError
+________________ test_the_quarterlies_carry_their_delivery_time ________________
+
+    def test_the_quarterlies_carry_their_delivery_time() -> None:
+        usd_m, coin_m = spec("BTCUSDT_261225"), spec("BTCUSD_261225")
+        assert usd_m.family is ContractFamily.QUARTERLY_DELIVERY
+        assert usd_m.delivery_ms == QUARTER_261225_MS
+        assert coin_m.delivery_ms == QUARTER_261225_MS
+        assert usd_m.underlying_sub_types == ()
+>       assert (usd_m.max_qty, usd_m.market_max_qty) == (Decimal(500), Decimal(1))
+E       AssertionError: assert (Decimal('500'), Decimal('500')) == (Decimal('500'), Decimal('1'))
+E         
+E         At index 1 diff: Decimal('500') != Decimal('1')
+E         
+E         Full diff:
+E           (
+E               Decimal('500'),
+E         -     Decimal('1'),
+E         ?              ^
+E         +     Decimal('500'),
+E         ?              ^^^
+E           )
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:242: AssertionError
+_ test_a_malformed_usd_m_row_is_skipped_named_and_counted[market minimum above market maximum] _
+
+name = 'market minimum above market maximum'
+
+    @pytest.mark.parametrize("name", sorted(USD_M_BREAKS))
+    def test_a_malformed_usd_m_row_is_skipped_named_and_counted(name: str) -> None:
+        broken = row(FAPI, "BTCUSDT")
+        USD_M_BREAKS[name](broken)
+        parsed = parse_instrument_risk(
+            ContractVenue.USD_M, answer_of(broken, row(FAPI, "ETHUSDT")), AS_OF
+        )
+>       assert parsed.rejected == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = Parsed(value=InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('121'), market_max_qty=Decimal('1000'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1792040598000000000), InstrumentRiskSpec(symbol='ETHUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='ETH', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.01'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('10000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('10000'), min_notional=Decimal('20'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('Layer-1', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1574840700000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1792040598000000000)), skipped_symbols=(), as_of_utc_ns=1792040598000000000), rejected=0, samples=()).rejected
+
+tests/unit/adapters/binance/test_parse_instrument_risk.py:410: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/binance/test_parse_instrument_risk.py::test_btcusdt_golden
+FAILED tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_market_maximum_is_market_lot_size_not_lot_size
+FAILED tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional
+FAILED tests/unit/adapters/binance/test_parse_instrument_risk.py::test_tradfi_filters_of_tslausdt_xauusdt_and_usdbrlusdt
+FAILED tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_quarterlies_carry_their_delivery_time
+FAILED tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[market minimum above market maximum]
+6 failed, 82 passed in 0.92s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T21:52:07.989666+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 87300, "steps": {"snapshot": {"exit": 0, "seconds": 6.2, "tail": "{\"files\": 683, \"directories\": 90, \"skipped\": 0}", "files": 683, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 82}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_btcusdt_golden", "kind": "failed", "fingerprint": "a3415699b064711887cd09fcbe838dbf621ba4503430c7e79615e8739d24caea", "lines": ["E       AssertionError: assert (Decimal('0.001'), Decimal('0.001'), Decimal('1000')) == (Decimal('0.001'), Decimal('0.001'), Decimal('120'))", "E", "E         At index 2 diff: Decimal('1000') != Decimal('120')", "E", "E         Full diff:", "E           (", "E               Decimal('0.001'),", "E               Decimal('0.001'),", "E         -     Decimal('120'),", "E         ?               ^", "E         +     Decimal('1000'),", "E         ?               ^^", "E           )"]}, {"id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_market_maximum_is_market_lot_size_not_lot_size", "kind": "failed", "fingerprint": "e175cd48be22072f8a1142085374681954c9b8820885f4b1d75935a1dae636cb", "lines": ["E       AssertionError: assert Decimal('1000') == Decimal('120')", "E        +  where Decimal('1000') = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal", "E        +  and   Decimal('120') = Decimal(120)"]}, {"id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional", "kind": "failed", "fingerprint": "2d32f959c4d540ba2d74819c9765379590797f4ae242e121b3689ffa53f93cc7", "lines": ["E       AssertionError: assert (Decimal('1000000'), Decimal('1000000')) == (Decimal('1000000'), Decimal('60000'))", "E", "E         At index 1 diff: Decimal('1000000') != Decimal('60000')", "E", "E         Full diff:", "E           (", "E               Decimal('1000000'),", "E         -     Decimal('60000'),", "E         ?              ^", "E         +     Decimal('1000000'),", "E         ?              ^^^", "E           )"]}, {"id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_tradfi_filters_of_tslausdt_xauusdt_and_usdbrlusdt", "kind": "failed", "fingerprint": "05fc4a87e9ac1252e4608311ed96c701c45f506c0f2e5e2bc731e2a04de887b7", "lines": ["E       AssertionError: assert (Decimal('20000'), Decimal('20000')) == (Decimal('20000'), Decimal('2000'))", "E", "E         At index 1 diff: Decimal('20000') != Decimal('2000')", "E", "E         Full diff:", "E           (", "E               Decimal('20000'),", "E         -     Decimal('2000'),", "E         +     Decimal('20000'),", "E         ?                  +", "E           )"]}, {"id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_quarterlies_carry_their_delivery_time", "kind": "failed", "fingerprint": "227e16ac06e666897a5efde7cf26be8778468fe9c8195b8d4895f34b0e66ae90", "lines": ["E       AssertionError: assert (Decimal('500'), Decimal('500')) == (Decimal('500'), Decimal('1'))", "E", "E         At index 1 diff: Decimal('500') != Decimal('1')", "E", "E         Full diff:", "E           (", "E               Decimal('500'),", "E         -     Decimal('1'),", "E         ?              ^", "E         +     Decimal('500'),", "E         ?              ^^^", "E           )"]}, {"id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[market minimum above market maximum]", "kind": "failed", "fingerprint": "363ab99e5425a44c6fd694f0d5e4f983d23cbc305c9bb70d043d68b5f0c2c098", "lines": ["E       AssertionError: assert 0 == 1", "E        +  where 0 = Parsed(value=InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Dec"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_btcusdt_golden
+  - failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_market_maximum_is_market_lot_size_not_lot_size
+  - failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional
+  - failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_tradfi_filters_of_tslausdt_xauusdt_and_usdbrlusdt
+  - failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_quarterlies_carry_their_delivery_time
+  - failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[market minimum above market maximum]
+RED P4-R3-mutation: pytest-B: 7 finding(s)

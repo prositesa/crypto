@@ -1,0 +1,31 @@
+# codex_cli capture: case5-version
+purpose: version command (no model call)
+capture variant: no-write (nothing created on the router; outputs held in memory, redacted there, then copied); see README.md
+host: trader-vps router container, Linux 5.6.3 aarch64, user trader
+binary: /home/trader/.local/opt/codex-0.162.1/codex
+started_utc: 2026-10-15T14:13:10Z
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env (the PLAN.md 5.2 allow-list, built from constants; nothing inherited; TMPDIR=/tmp because this no-write variant creates no <run>/tmp):
+  PATH=/home/trader/.local/opt/codex-0.162.1:/usr/bin:/bin
+  HOME=/home/trader
+  LANG=C.UTF-8
+  LC_ALL=C.UTF-8
+  TZ=UTC
+  TERM=dumb
+  NO_COLOR=1
+  TMPDIR=/tmp
+  CODEX_HOME=/home/trader/.codex
+command (Popen argv, start_new_session=True, close_fds=True; outer timeout = /usr/bin/timeout -k 5):
+  /usr/bin/timeout -k 5 30 /usr/bin/setpriv --pdeathsig KILL --no-new-privs -- /usr/bin/prlimit --core=0 --nofile=1024 --nproc=512 --fsize=67108864 -- /home/trader/.local/opt/codex-0.162.1/codex --version
+stdin: /dev/null
+exit: 0
+wall_s: <= 0.103 (upper bound; the launcher measured at its 0.1 s poll interval)
+peak_rss: UNMEASURED by /proc sampling (the process exited within 0.1 s; the one sample saw only the timeout wrapper, VmHWM 800 kB, not codex). Cross-check getrusage(RUSAGE_CHILDREN).ru_maxrss = 74156 kB. This was the launcher's first child and is above the launcher's own 16684 kB, so it is the peak RSS of codex --version. /usr/bin/time is not installed.
+processes seen in the tree: timeout (only the wrapper was sampled)
+trader threads before/after (prlimit --nproc=512 counts them): 61 / 60
+===== stdout (18 bytes after redaction) =====
+codex-cli 0.162.1
+===== stderr (0 bytes after redaction) =====
+
+===== end =====
+redactions applied: none

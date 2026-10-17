@@ -1,0 +1,76 @@
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 13%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+........................................................................ [ 27%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 86%]
+........................................................................ [ 91%]
+................................FF......F............................... [ 95%]
+......F...............................................................   [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert '/private/stream' == '/public/stream'
+      
+      - /public/stream
+      + /private/stream
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\contract\stream\test_ws_transport.py:212: AssertionError: assert '/private/stream' == '/public/stream'
+E   AssertionError: assert '/private/stream' == '/market/stream'
+      
+      - /market/stream
+      + /private/stream
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\contract\stream\test_ws_transport.py:212: AssertionError: assert '/private/stream' == '/market/stream'
+E   AssertionError: assert '/private/stream' == '/market/stream'
+      
+      - /market/stream
+      + /private/stream
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\contract\stream\test_ws_transport.py:318: AssertionError: assert '/private/stream' == '/market/stream'
+E   Failed: DID NOT RAISE StreamFault
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\contract\stream\loopback_kit.py:153: Failed: DID NOT RAISE StreamFault
+=========================== short test summary info ===========================
+FAILED tests/contract/stream/test_ws_transport.py::test_the_url_is_the_origin_plus_the_route_path_and_nothing_else[PUBLIC-/public/stream]
+FAILED tests/contract/stream/test_ws_transport.py::test_the_url_is_the_origin_plus_the_route_path_and_nothing_else[MARKET-/market/stream]
+FAILED tests/contract/stream/test_ws_transport.py::test_the_url_that_is_connected_is_the_origin_and_the_route_path_and_nothing_else
+FAILED tests/contract/stream/test_ws_transport.py::test_a_redirect_is_never_followed
+4 failed, 1578 passed in 81.47s (0:01:21)
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+src\trader\adapters\base\transport\ws_transport.py:603:39: static-join-to-f-string: Consider `"private/stream"` instead of string join
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

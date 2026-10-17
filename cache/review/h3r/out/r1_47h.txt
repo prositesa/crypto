@@ -1,0 +1,43 @@
+﻿rotate_after_h = 23 reconnect.max_per_h = 30
+t= 0.13 h sessions=4 tasks=35 cpu=0s
+t= 2.13 h sessions=4 tasks=35 cpu=30s
+t= 4.13 h sessions=4 tasks=35 cpu=67s
+t= 6.13 h sessions=4 tasks=35 cpu=93s
+t= 8.13 h sessions=4 tasks=35 cpu=120s
+t=10.13 h sessions=4 tasks=35 cpu=148s
+t=12.13 h sessions=4 tasks=35 cpu=190s
+t=14.13 h sessions=4 tasks=35 cpu=236s
+t=16.13 h sessions=4 tasks=35 cpu=278s
+t=18.13 h sessions=4 tasks=35 cpu=321s
+t=20.13 h sessions=4 tasks=35 cpu=371s
+t=22.13 h sessions=4 tasks=35 cpu=422s
+  minute 1380 (23.00 h): dstream/market g1 -> g2 phase=LIVE reconnects_1h=0 rotations=RotationCounters(started=1, switched=1, abandoned=0) sessions=4
+  minute 1380 (23.00 h): dstream/public g1 -> g2 phase=LIVE reconnects_1h=0 rotations=RotationCounters(started=1, switched=1, abandoned=0) sessions=4
+  minute 1380 (23.00 h): fstream/market g1 -> g2 phase=LIVE reconnects_1h=0 rotations=RotationCounters(started=1, switched=1, abandoned=0) sessions=4
+  minute 1380 (23.00 h): fstream/public g1 -> g2 phase=LIVE reconnects_1h=0 rotations=RotationCounters(started=1, switched=1, abandoned=0) sessions=4
+t=24.13 h sessions=4 tasks=35 cpu=471s
+t=26.13 h sessions=4 tasks=35 cpu=516s
+t=28.13 h sessions=4 tasks=35 cpu=574s
+t=30.13 h sessions=4 tasks=35 cpu=615s
+t=32.13 h sessions=4 tasks=35 cpu=645s
+t=34.13 h sessions=4 tasks=35 cpu=676s
+t=36.13 h sessions=4 tasks=35 cpu=702s
+t=38.13 h sessions=4 tasks=35 cpu=722s
+t=40.13 h sessions=4 tasks=35 cpu=746s
+t=42.13 h sessions=4 tasks=35 cpu=770s
+t=44.13 h sessions=4 tasks=35 cpu=791s
+  minute 2760 (46.00 h): dstream/market g2 -> g3 phase=LIVE reconnects_1h=0 rotations=RotationCounters(started=2, switched=2, abandoned=0) sessions=4
+  minute 2760 (46.00 h): dstream/public g2 -> g3 phase=LIVE reconnects_1h=0 rotations=RotationCounters(started=2, switched=2, abandoned=0) sessions=4
+  minute 2760 (46.00 h): fstream/market g2 -> g3 phase=LIVE reconnects_1h=0 rotations=RotationCounters(started=2, switched=2, abandoned=0) sessions=4
+  minute 2760 (46.00 h): fstream/public g2 -> g3 phase=LIVE reconnects_1h=0 rotations=RotationCounters(started=2, switched=2, abandoned=0) sessions=4
+t=46.13 h sessions=4 tasks=35 cpu=814s
+closed gate minutes: 0 []
+max sessions: 4 max tasks: 35
+   dstream/market gen 3 rotations RotationCounters(started=2, switched=2, abandoned=0) reconnects_1h 0 attempts_1h 0 flags []
+   dstream/public gen 3 rotations RotationCounters(started=2, switched=2, abandoned=0) reconnects_1h 0 attempts_1h 0 flags []
+   fstream/market gen 3 rotations RotationCounters(started=2, switched=2, abandoned=0) reconnects_1h 0 attempts_1h 0 flags []
+   fstream/public gen 3 rotations RotationCounters(started=2, switched=2, abandoned=0) reconnects_1h 0 attempts_1h 0 flags []
+crashes 0 () leaked 0
+transport closes: ['close fstream.test/market/stream#1', 'close dstream.test/market/stream#1', 'close dstream.test/public/stream#1', 'close fstream.test/public/stream#1', 'close fstream.test/market/stream#2', 'close dstream.test/market/stream#2', 'close dstream.test/public/stream#2', 'close fstream.test/public/stream#2']
+after stop: tasks 0 sessions 0
+exit 0

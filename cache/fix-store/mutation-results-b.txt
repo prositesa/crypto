@@ -1,0 +1,9 @@
+scratch import resolves to: C:\Users\NSDAA\CRYPTO\.cache\fix-store\mut\src\trader\store\__init__.py
+E1b | F3e (reader, engine would load) load_extension not on the deny-list | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_reader_refuses_load_extension_even_when_the_engine_would_load
+E1c | F3e (writer, engine would load) load_extension not on the deny-list | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_refuses_load_extension_even_when_the_engine_would_load
+S1 | SWSC-08 writer authorizer not installed | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_refuses_load_extension_even_when_the_engine_would_load
+S2 | SWSC-08 ATTACH of a file allowed on the writer | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[24-C:/x/other.db-None]
+S2c | SWSC-08 plain VACUUM no longer possible (empty temp name refused) | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_allows_the_rest[24--None]
+S2d | SWSC-08 every ATTACH refused, :memory: included | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_allows_the_rest[24-:memory:-None]
+S3 | SWSC-08 DETACH allowed on the writer | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[25-o-None]
+S11 | SWSC-08 checkpoint does not lift the deny-list | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_still_does_everything_the_store_needs

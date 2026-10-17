@@ -1,0 +1,25 @@
+M01-method-post: a POST method becomes buildable (live lock)
+    -> KILLED  [1 failed, 73 passed in 3.58s] FAILED tests/unit/transport/test_models.py::test_the_only_method_is_get - Ass...
+M02-secret-str: Secret.__str__ shows the value
+    -> KILLED  [1 failed, 237 passed in 1.52s] FAILED tests/unit/transport/test_secret.py::test_every_rendering_of_a_secret_is_three_asterisks
+M03-follow-redirects: httpx2 follows redirects
+    -> KILLED  [1 failed, 26 passed in 2.92s] FAILED tests/contract/transport/test_contract.py::test_a_redirect_is_returned_and_never_followed[httpx2-301]
+M04-open-orders-one-store: open_orders skips the algo store
+    -> KILLED  [1 failed in 4.10s] FAILED tests/unit/binance_read/test_adapter_behaviour.py::test_a_failing_algo_store_fails_the_whole_read_and_n
+M05-signed-payload-order: timestamp before recvWindow in the signed payload
+    -> KILLED  [1 failed, 253 passed in 2.22s] FAILED tests/unit/transport/test_signing.py::test_the_signed_string_is_the_transmitted_string_as_in_the_docume
+M06-extra-endpoint: a write path appears in the endpoint table
+    -> KILLED  [1 failed, 5 passed in 0.44s] FAILED tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_str
+M07-origin-allowlist: the origin allow-list is not checked
+    -> KILLED  [1 failed, 372 passed in 1.37s] FAILED tests/unit/transport/test_wire_and_tls.py::test_an_origin_that_is_not_allowed_is_refused
+M08-masker-identity: the output masker lets everything through
+    -> KILLED  [1 failed, 37 passed in 1.31s] FAILED tests/unit/vault/test_commands.py::test_every_value_read_from_a_hidden_prompt_is_handed_to_the_masker
+M09-timestamp-not-lowered: the signing timestamp is not lowered by the uncertainty
+    -> KILLED  [1 failed, 40 passed in 3.69s] FAILED tests/unit/clock/test_offset_estimator.py::test_a_signing_timestamp_is_never_ahead_of_the_exchange
+M10-exit-code-ignores-fail: a failed check exits 0
+    -> KILLED  [1 failed, 57 passed in 7.22s] FAILED tests/unit/ctl/test_exchange_commands.py::test_hedge_mode_is_a_failure
+M11-missing-flag-is-off: a withdrawal flag the exchange did not report counts as off
+    -> KILLED  [1 failed, 801 passed in 2.30s] FAILED tests/unit/exchange_core/test_models.py::test_withdrawal_is_not_proven_disabled_unless_every_flag_is_ex
+M12-teapot-not-a-ban: HTTP 418 no longer stops all requests
+    -> KILLED  [1 failed, 863 passed in 1.85s] FAILED tests/unit/exchange_core/test_outcomes.py::test_only_418_means_stop_everything
+done

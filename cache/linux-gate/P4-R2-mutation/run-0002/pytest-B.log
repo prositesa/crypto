@@ -1,0 +1,137 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_reason_codes.py
+.....F.................................................................. [ 44%]
+...F......F............................................................. [ 88%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_c1_every_value_is_domain_dot_code[NTC.EXCHANGE_DEGRADE] _________
+
+code = <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADE'>
+
+    @pytest.mark.parametrize("code", list(RiskCode), ids=[code.value for code in RiskCode])
+    def test_c1_every_value_is_domain_dot_code(code: RiskCode) -> None:
+        assert CODE_RE.fullmatch(code.value)
+        assert code.domain is CodeDomain(code.value.split(".")[0])
+>       assert code.name == code.value.split(".", 1)[1]
+E       AssertionError: assert 'EXCHANGE_DEGRADED' == 'EXCHANGE_DEGRADE'
+E         
+E         - EXCHANGE_DEGRADE
+E         + EXCHANGE_DEGRADED
+E         ?                 +
+
+tests/unit/risk/test_reason_codes.py:173: AssertionError
+__________ test_c2_the_catalogue_keeps_every_pinned_code_in_its_place __________
+
+    def test_c2_the_catalogue_keeps_every_pinned_code_in_its_place() -> None:
+        """Nothing is removed, renamed, re-spelled or moved (GLOSSARY 2.12: append-only)."""
+>       assert tuple(code.value for code in RiskCode)[: len(PINNED)] == PINNED
+E       AssertionError: assert ('NTC.STALE_MARKET_DATA', 'NTC.INVALID_PRICE', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY', 'NTC.EXCHANGE_INCONSISTENT', 'NTC.EXCHANGE_DEGRADE', 'NTC.NETWORK_DOWN', 'NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED', 'NTC.UNKNOWN_POSITION_STATE', 'NTC.SYMBOL_REDUCE_ONLY', 'NTC.CLOCK_SKEW', 'NTC.DB_CORRUPTION', 'NTC.AUDIT_UNWRITABLE', 'NTC.WITHDRAWAL_PERMISSION_DETECTED', 'NTC.AI_UNAVAILABLE', 'NTC.MALFORMED_AI_RESPONSE', 'NTC.LIVE_NOT_AUTHORIZED', 'RISK.LIMIT_LEVERAGE', 'RISK.LIMIT_POSITION_NOTIONAL', 'RISK.LIMIT_ACCOUNT_EXPOSURE', 'RISK.LIMIT_RISK_PER_TRADE', 'RISK.LIMIT_DAILY_LOSS', 'RISK.LIMIT_DRAWDOWN', 'RISK.LIMIT_OPEN_POSITIONS', 'RISK.LIMIT_CORRELATION', 'RISK.LIMIT_LIQUIDATION_BUFFER', 'RISK.LIMIT_OPEN_RISK', 'RISK.LIMIT_STAGE_ALLOCATION', 'RISK.INSUFFICIENT_MARGIN', 'RISK.POSITION_CONFLICT', 'RISK.STOP_ALREADY_CROSSED', 'RISK.NO_STOP', 'RISK.STOP_WRONG_SIDE', 'RISK.STOP_BEYOND_LIQUIDATION', 'RISK.REDUCE_ONLY_REQUIRED', 'RISK.SYMBOL_NOT_ACTIVE', 'RISK.SIZE_BELOW_MINIMUM', 'RISK.SIZE_CLIPPED', 'RISK.INV_NO_MARTINGALE', 'RISK.INV_LOSS_CHASING', 'RISK.DUPLICATE_INTENT', 'RISK.STALE_INTENT', 'RISK.CALC_FAILURE', 'RISK.LIMIT_CVAR', 'RISK.LIMIT_STRESS_LOSS', 'RISK.LIMIT_FAMILY', 'RISK.LIMIT_SECTOR', 'RISK.LIMIT_UNDERLYING', 'RISK.LIMIT_MARGIN_BUDGET', 'RISK.LIMIT_LOSS_VELOCITY', 'RISK.LIMIT_CONSECUTIVE_LOSSES', 'RISK.STOP_TOO_TIGHT', 'RISK.STATS_UNAVAILABLE', 'RISK.KELLY_NO_EDGE', 'RISK.KILL_SWITCH_ACTIVE', 'RISK.DELIVERY_TOO_CLOSE', 'RISK.SESSION_CLOSED', 'RISK.FAMILY_NOT_ALLOWED', 'RISK.ACCOUNT_MODE_UNSUPPORTED', 'RISK.STATE_NOT_RESTORED', 'RISK.PRICE_OUT_OF_BAND', 'RISK.TAKE_PROFIT_WRONG_SIDE', 'RISK.LIQUIDITY_UNKNOWN', 'RISK.VOLUME_TOO_LOW', 'RISK.SPREAD_TOO_WIDE', 'RISK.DEPTH_TOO_THIN', 'RISK.LISTING_COOLDOWN', 'RISK.NO_BRAIN_AUTHORITY', 'MODE.STAGE_NOT_ELIGIBLE', 'MODE.BOOK_DISABLED', 'SYS.INTERNAL_FAULT', 'SYS.CONFIG_INVALID', 'SYS.CLASS_VIOLATION', 'SYS.AUDIT_WRITE_FAILED') == ('NTC.STALE_MARKET_DATA', 'NTC.INVALID_PRICE', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY', 'NTC.EXCHANGE_INCONSISTENT', 'NTC.EXCHANGE_DEGRADED', 'NTC.NETWORK_DOWN', 'NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED', 'NTC.UNKNOWN_POSITION_STATE', 'NTC.SYMBOL_REDUCE_ONLY', 'NTC.CLOCK_SKEW', 'NTC.DB_CORRUPTION', 'NTC.AUDIT_UNWRITABLE', 'NTC.WITHDRAWAL_PERMISSION_DETECTED', 'NTC.AI_UNAVAILABLE', 'NTC.MALFORMED_AI_RESPONSE', 'NTC.LIVE_NOT_AUTHORIZED', 'RISK.LIMIT_LEVERAGE', 'RISK.LIMIT_POSITION_NOTIONAL', 'RISK.LIMIT_ACCOUNT_EXPOSURE', 'RISK.LIMIT_RISK_PER_TRADE', 'RISK.LIMIT_DAILY_LOSS', 'RISK.LIMIT_DRAWDOWN', 'RISK.LIMIT_OPEN_POSITIONS', 'RISK.LIMIT_CORRELATION', 'RISK.LIMIT_LIQUIDATION_BUFFER', 'RISK.LIMIT_OPEN_RISK', 'RISK.LIMIT_STAGE_ALLOCATION', 'RISK.INSUFFICIENT_MARGIN', 'RISK.POSITION_CONFLICT', 'RISK.STOP_ALREADY_CROSSED', 'RISK.NO_STOP', 'RISK.STOP_WRONG_SIDE', 'RISK.STOP_BEYOND_LIQUIDATION', 'RISK.REDUCE_ONLY_REQUIRED', 'RISK.SYMBOL_NOT_ACTIVE', 'RISK.SIZE_BELOW_MINIMUM', 'RISK.SIZE_CLIPPED', 'RISK.INV_NO_MARTINGALE', 'RISK.INV_LOSS_CHASING', 'RISK.DUPLICATE_INTENT', 'RISK.STALE_INTENT', 'RISK.CALC_FAILURE', 'RISK.LIMIT_CVAR', 'RISK.LIMIT_STRESS_LOSS', 'RISK.LIMIT_FAMILY', 'RISK.LIMIT_SECTOR', 'RISK.LIMIT_UNDERLYING', 'RISK.LIMIT_MARGIN_BUDGET', 'RISK.LIMIT_LOSS_VELOCITY', 'RISK.LIMIT_CONSECUTIVE_LOSSES', 'RISK.STOP_TOO_TIGHT', 'RISK.STATS_UNAVAILABLE', 'RISK.KELLY_NO_EDGE', 'RISK.KILL_SWITCH_ACTIVE', 'RISK.DELIVERY_TOO_CLOSE', 'RISK.SESSION_CLOSED', 'RISK.FAMILY_NOT_ALLOWED', 'RISK.ACCOUNT_MODE_UNSUPPORTED', 'RISK.STATE_NOT_RESTORED', 'RISK.PRICE_OUT_OF_BAND', 'RISK.TAKE_PROFIT_WRONG_SIDE', 'RISK.LIQUIDITY_UNKNOWN', 'RISK.VOLUME_TOO_LOW', 'RISK.SPREAD_TOO_WIDE', 'RISK.DEPTH_TOO_THIN', 'RISK.LISTING_COOLDOWN', 'RISK.NO_BRAIN_AUTHORITY', 'MODE.STAGE_NOT_ELIGIBLE', 'MODE.BOOK_DISABLED', 'SYS.INTERNAL_FAULT', 'SYS.CONFIG_INVALID', 'SYS.CLASS_VIOLATION', 'SYS.AUDIT_WRITE_FAILED')
+E         
+E         At index 5 diff: 'NTC.EXCHANGE_DEGRADE' != 'NTC.EXCHANGE_DEGRADED'
+E         
+E         Full diff:
+E           (
+E               'NTC.STALE_MARKET_DATA',
+E               'NTC.INVALID_PRICE',
+E               'NTC.MISSING_ORDER_BOOK',
+E               'NTC.ABNORMAL_LATENCY',
+E               'NTC.EXCHANGE_INCONSISTENT',
+E         -     'NTC.EXCHANGE_DEGRADED',
+E         ?                          -
+E         +     'NTC.EXCHANGE_DEGRADE',
+E               'NTC.NETWORK_DOWN',
+E               'NTC.RECONCILIATION_PENDING',
+E               'NTC.RECONCILIATION_FAILED',
+E               'NTC.UNKNOWN_POSITION_STATE',
+E               'NTC.SYMBOL_REDUCE_ONLY',
+E               'NTC.CLOCK_SKEW',
+E               'NTC.DB_CORRUPTION',
+E               'NTC.AUDIT_UNWRITABLE',
+E               'NTC.WITHDRAWAL_PERMISSION_DETECTED',
+E               'NTC.AI_UNAVAILABLE',
+E               'NTC.MALFORMED_AI_RESPONSE',
+E               'NTC.LIVE_NOT_AUTHORIZED',
+E               'RISK.LIMIT_LEVERAGE',
+E               'RISK.LIMIT_POSITION_NOTIONAL',
+E               'RISK.LIMIT_ACCOUNT_EXPOSURE',
+E               'RISK.LIMIT_RISK_PER_TRADE',
+E               'RISK.LIMIT_DAILY_LOSS',
+E               'RISK.LIMIT_DRAWDOWN',
+E               'RISK.LIMIT_OPEN_POSITIONS',
+E               'RISK.LIMIT_CORRELATION',
+E               'RISK.LIMIT_LIQUIDATION_BUFFER',
+E               'RISK.LIMIT_OPEN_RISK',
+E               'RISK.LIMIT_STAGE_ALLOCATION',
+E               'RISK.INSUFFICIENT_MARGIN',
+E               'RISK.POSITION_CONFLICT',
+E               'RISK.STOP_ALREADY_CROSSED',
+E               'RISK.NO_STOP',
+E               'RISK.STOP_WRONG_SIDE',
+E               'RISK.STOP_BEYOND_LIQUIDATION',
+E               'RISK.REDUCE_ONLY_REQUIRED',
+E               'RISK.SYMBOL_NOT_ACTIVE',
+E               'RISK.SIZE_BELOW_MINIMUM',
+E               'RISK.SIZE_CLIPPED',
+E               'RISK.INV_NO_MARTINGALE',
+E               'RISK.INV_LOSS_CHASING',
+E               'RISK.DUPLICATE_INTENT',
+E               'RISK.STALE_INTENT',
+E               'RISK.CALC_FAILURE',
+E               'RISK.LIMIT_CVAR',
+E               'RISK.LIMIT_STRESS_LOSS',
+E               'RISK.LIMIT_FAMILY',
+E               'RISK.LIMIT_SECTOR',
+E               'RISK.LIMIT_UNDERLYING',
+E               'RISK.LIMIT_MARGIN_BUDGET',
+E               'RISK.LIMIT_LOSS_VELOCITY',
+E               'RISK.LIMIT_CONSECUTIVE_LOSSES',
+E               'RISK.STOP_TOO_TIGHT',
+E               'RISK.STATS_UNAVAILABLE',
+E               'RISK.KELLY_NO_EDGE',
+E               'RISK.KILL_SWITCH_ACTIVE',
+E               'RISK.DELIVERY_TOO_CLOSE',
+E               'RISK.SESSION_CLOSED',
+E               'RISK.FAMILY_NOT_ALLOWED',
+E               'RISK.ACCOUNT_MODE_UNSUPPORTED',
+E               'RISK.STATE_NOT_RESTORED',
+E               'RISK.PRICE_OUT_OF_BAND',
+E               'RISK.TAKE_PROFIT_WRONG_SIDE',
+E               'RISK.LIQUIDITY_UNKNOWN',
+E               'RISK.VOLUME_TOO_LOW',
+E               'RISK.SPREAD_TOO_WIDE',
+E               'RISK.DEPTH_TOO_THIN',
+E               'RISK.LISTING_COOLDOWN',
+E               'RISK.NO_BRAIN_AUTHORITY',
+E               'MODE.STAGE_NOT_ELIGIBLE',
+E               'MODE.BOOK_DISABLED',
+E               'SYS.INTERNAL_FAULT',
+E               'SYS.CONFIG_INVALID',
+E               'SYS.CLASS_VIOLATION',
+E               'SYS.AUDIT_WRITE_FAILED',
+E           )
+
+tests/unit/risk/test_reason_codes.py:178: AssertionError
+______________ test_c7_every_code_is_documented_in_glossary_2_12 _______________
+
+    def test_c7_every_code_is_documented_in_glossary_2_12() -> None:
+        missing = [code.value for code in RiskCode if code.value not in _documented()]
+>       assert missing == []
+E       AssertionError: assert ['NTC.EXCHANGE_DEGRADE'] == []
+E         
+E         Left contains one more item: 'NTC.EXCHANGE_DEGRADE'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'NTC.EXCHANGE_DEGRADE',
+E         + ]
+
+tests/unit/risk/test_reason_codes.py:231: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.EXCHANGE_DEGRADE]
+FAILED tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place
+FAILED tests/unit/risk/test_reason_codes.py::test_c7_every_code_is_documented_in_glossary_2_12
+3 failed, 160 passed in 0.37s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T20:46:14.710916+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 70156, "steps": {"snapshot": {"exit": 0, "seconds": 6.3, "tail": "{\"files\": 671, \"directories\": 87, \"skipped\": 0}", "files": 671, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 160}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.EXCHANGE_DEGRADE]", "kind": "failed", "fingerprint": "2b4f3f11f5258a7b8d1d32bd959d3be73e28bf28109497ab0cd42120d65ac196", "lines": ["E       AssertionError: assert 'EXCHANGE_DEGRADED' == 'EXCHANGE_DEGRADE'", "E", "E         - EXCHANGE_DEGRADE", "E         + EXCHANGE_DEGRADED", "E         ?                 +"]}, {"id": "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place", "kind": "failed", "fingerprint": "ccc1cc94322ea7f03d86390beb1a7e30fa62360005e2d54c816492a687aac3ab", "lines": ["E       AssertionError: assert ('NTC.STALE_MARKET_DATA', 'NTC.INVALID_PRICE', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY', 'NTC.EXCHANGE_INCONSISTENT', 'NTC.EXCHANGE_DEGRADE', 'NTC.NETWORK_DOWN', 'NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED', 'NTC.UNKNOWN_POSITION_STATE', 'NTC.SYMBOL_REDUCE_ONLY', 'NTC.CLOCK_SKEW', 'NTC.DB_CORRUPTION', 'NTC.AUDIT_UNWRITABLE', 'NTC.WITHDRAWAL_PERMI", "E", "E         At index 5 diff: 'NTC.EXCHANGE_DEGRADE' != 'NTC.EXCHANGE_DEGRADED'", "E", "E         Full diff:", "E           (", "E               'NTC.STALE_MARKET_DATA',", "E               'NTC.INVALID_PRICE',", "E               'NTC.MISSING_ORDER_BOOK',", "E               'NTC.ABNORMAL_LATENCY',", "E               'NTC.EXCHANGE_INCONSISTENT',", "E         -     'NTC.EXCHANGE_DEGRADED',", "E         ?                          -", "E         +     'NTC.EXCHANGE_DEGRADE',", "E               'NTC.NETWORK_DOWN',", "E               'NTC.RECONCILIATION_PENDING',", "E               'NTC.RECONCILIATION_FAILED',", "E               'NTC.UNKNOWN_POSITION_STATE',", "E               'NTC.SYMBOL_REDUCE_ONLY',", "E               'NTC.CLOCK_SKEW',", "E               'NTC.DB_CORRUPTION',", "E               'NTC.AUDIT_UNWRITABLE',", "E               'NTC.WITHDRAWAL_PERMISSION_DETECTED',", "E               'NTC.AI_UNAVAILABLE',", "E               'NTC.MALFORMED_AI_RESPONSE',", "E               'NTC.LIVE_NOT_AUTHORIZED',", "E               'RISK.LIMIT_LEVERAGE',", "E               'RISK.LIMIT_POSITION_NOTIONAL',", "E               'RISK.LIMIT_ACCOUNT_EXPOSURE',", "E               'RISK.LIMIT_RISK_PER_TRADE',", "E               'RISK.LIMIT_DAILY_LOSS',", "E               'RISK.LIMIT_DRAWDOWN',", "E               'RISK.LIMIT_OPEN_POSITIONS',", "E               'RISK.LIMIT_CORRELATION',", "E               'RISK.LIMIT_LIQUIDATION_BUFFER',", "E               'RISK.LIMIT_OPEN_RISK',", "E               'RISK.LIMIT_STAGE_ALLOCATION',", "E               'RISK.INSUFFICIENT_MARGIN',", "E               'RISK.POSITION_CONFLICT',", "E               'RISK.STOP_ALREADY_CROSSED',", "E               'RISK.NO_STOP',", "E               'RISK.STOP_WRONG_SIDE',", "E               'RISK.STOP_BEYOND_LIQUIDATION',", "E               'RISK.REDUCE_ONLY_REQUIRED',", "E               'RISK.SYMBOL_NOT_ACTIVE',", "E               'RISK.SIZE_BELOW_MINIMUM',", "E               'RISK.SIZE_CLIPPED',", "E               'RISK.INV_NO_MARTINGALE',", "E               'RISK.INV_LOSS_CHASING',", "E               'RISK.DUPLICATE_INTENT',", "E               'RISK.STALE_INTENT',", "E               'RISK.CALC_FAILURE',", "E               'RISK.LIMIT_CVAR',", "E               'RISK.LIMIT_STRESS_LOSS',", "E               'RISK.LIMIT_FAMILY',", "E               'RISK.LIMIT_SECTOR',", "E               'RISK.LIMIT_UNDERLYING',", "E               'RISK.LIMIT_MARGIN_BUDGET',", "E               'RISK.LIMIT_LOSS_VELOCITY',", "E               'RISK.LIMIT_CONSECUTIVE_LOSSES',", "E               'RISK.STOP_TOO_TIGHT',", "E               'RISK.STATS_UNAVAILABLE',", "E               'RISK.KELLY_NO_EDGE',", "E               'RISK.KILL_SWITCH_ACTIVE',", "E               'RISK.DELIVERY_TOO_CLOSE',", "E               'RISK.SESSION_CLOSED',", "E               'RISK.FAMILY_NOT_ALLOWED',", "E               'RISK.ACCOUNT_MODE_UNSUPPORTED',", "E               'RISK.STATE_NOT_RESTORED',", "E               'RISK.PRICE_OUT_OF_BAND',", "E               'RISK.TAKE_PROFIT_WRONG_SIDE',", "E               'RISK.LIQUIDITY_UNKNOWN',", "E               'RISK.VOLUME_TOO_LOW',", "E               'RISK.SPREAD_TOO_WIDE',", "E               'RISK.DEPTH_TOO_THIN',", "E               'RISK.LISTING_COOLDOWN',", "E               'RISK.NO_BRAIN_AUTHORITY',", "E               'MODE.STAGE_NOT_ELIGIBLE',", "E               'MODE.BOOK_DISABLED',", "E               'SYS.INTERNAL_FAULT',"]}, {"id": "tests/unit/risk/test_reason_codes.py::test_c7_every_code_is_documented_in_glossary_2_12", "kind": "failed", "fingerprint": "32a5bca4c06fafed8772d64b984d8b14f1089f5ac40d49a6b8c9d1501bd859cc", "lines": ["E       AssertionError: assert ['NTC.EXCHANGE_DEGRADE'] == []", "E", "E         Left contains one more item: 'NTC.EXCHANGE_DEGRADE'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'NTC.EXCHANGE_DEGRADE',", "E         + ]"]}], "skips": {}}}}}

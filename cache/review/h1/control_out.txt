@@ -1,0 +1,185 @@
+== ws-streams/w1_public_ctl: 22 sends, 22 replies
+   id=1 LIST_SUBSCRIPTIONS -> list in 224 ms echo=0 asked=0 missing=[] extra=[] dup=0
+   id=2 SUBSCRIBE -> ack in 225 ms
+   id=3 SUBSCRIBE -> ack in 235 ms
+   id=4 SUBSCRIBE -> ack in 231 ms
+   id=6 SUBSCRIBE -> ack in 231 ms
+   id=7 SUBSCRIBE -> ack in 231 ms
+   id=8 SUBSCRIBE -> ack in 234 ms
+   id=9 SUBSCRIBE -> ack in 234 ms
+   id=5 LIST_SUBSCRIPTIONS -> list in 328 ms echo=33 asked=33 missing=[] extra=[] dup=0
+   id=100 SUBSCRIBE -> ack in 224 ms
+   id=101 SUBSCRIBE -> ack in 228 ms
+   id=102 SUBSCRIBE -> ack in 232 ms
+   id=103 SUBSCRIBE -> ack in 234 ms
+   id=104 SUBSCRIBE -> ack in 231 ms
+   id=105 SUBSCRIBE -> ack in 237 ms
+   id=118 SUBSCRIBE -> ack in 238 ms
+   id=106 UNSUBSCRIBE -> ack in 239 ms
+   id=107 UNSUBSCRIBE -> ack in 241 ms
+   id=108 LIST_SUBSCRIPTIONS -> list in 242 ms echo=39 asked=39 missing=[] extra=[] dup=0
+   id=e9d6b4349871b40611412680b3445fac SUBSCRIBE -> ack in 244 ms
+   id=None SUBSCRIBE -> ack in 247 ms
+   id=109 SUBSCRIBE -> error in 250 ms {"code": 2, "msg": "Invalid request: streams must have non-zero length"}
+   in flight max 1; replies in order: True; unanswered: []
+== ws-streams/w2_market_rates: 20 sends, 20 replies
+   id=1 LIST_SUBSCRIPTIONS -> list in 253 ms echo=0 asked=0 missing=[] extra=[] dup=0
+   id=2 SUBSCRIBE -> ack in 328 ms
+   id=3 SUBSCRIBE -> ack in 264 ms
+   id=4 SUBSCRIBE -> ack in 569 ms
+   id=5 SUBSCRIBE -> ack in 405 ms
+   id=6 SUBSCRIBE -> ack in 347 ms
+   id=7 SUBSCRIBE -> ack in 274 ms
+   id=20 SUBSCRIBE -> ack in 267 ms
+   id=21 SUBSCRIBE -> ack in 278 ms
+   id=22 SUBSCRIBE -> ack in 278 ms
+   id=23 SUBSCRIBE -> ack in 328 ms
+   id=24 SUBSCRIBE -> ack in 479 ms
+   id=25 SUBSCRIBE -> ack in 323 ms
+   id=26 SUBSCRIBE -> ack in 494 ms
+   id=27 SUBSCRIBE -> ack in 401 ms
+   id=28 SUBSCRIBE -> ack in 308 ms
+   id=29 SUBSCRIBE -> ack in 223 ms
+   id=30 SUBSCRIBE -> ack in 313 ms
+   id=31 SUBSCRIBE -> ack in 294 ms
+   id=9 LIST_SUBSCRIPTIONS -> list in 344 ms echo=57 asked=57 missing=[] extra=[] dup=0
+   in flight max 2; replies in order: True; unanswered: []
+== ws-streams/w4_allmarket: 2 sends, 2 replies
+   id=1 SUBSCRIBE -> ack in 267 ms
+   id=2 LIST_SUBSCRIPTIONS -> list in 256 ms echo=8 asked=4 missing=[] extra=['!forceOrder@arr', '!markPrice@arr', '!miniTicker@arr', '!ticker@arr'] dup=0 <-- MISMATCH
+   in flight max 1; replies in order: True; unanswered: []
+== ws-streams/w5_legacy_stream: 1 sends, 1 replies
+   id=1 LIST_SUBSCRIPTIONS -> list in 233 ms echo=4 asked=0 missing=[] extra=['btcusdt@aggTrade', 'btcusdt@bookTicker', 'btcusdt@depth', 'btcusdt@markPrice'] dup=0 <-- MISMATCH
+   in flight max 1; replies in order: True; unanswered: []
+== ws-streams/w6_legacy_ws: 2 sends, 2 replies
+   id=1 SUBSCRIBE -> ack in 262 ms
+   id=2 LIST_SUBSCRIPTIONS -> list in 260 ms echo=3 asked=2 missing=[] extra=['btcusdt@depth'] dup=0 <-- MISMATCH
+   in flight max 1; replies in order: True; unanswered: []
+== ws-streams/w8_many_streams: 8 sends, 17 replies
+   id=1 GET_PROPERTY -> ack in 206 ms
+   id=2 SET_PROPERTY -> ack in 211 ms
+   id=3 GET_PROPERTY -> ack in 214 ms
+   id=4 UNSUBSCRIBE -> ack in 212 ms
+   id=5 LIST_SUBSCRIPTIONS -> list in 202 ms echo=1 asked=0 missing=[] extra=['btcusdt@bookTicker'] dup=0 <-- MISMATCH
+   reply id=10 with no pending send: {"result": null, "id": 10}
+   reply id=11 with no pending send: {"result": null, "id": 11}
+   reply id=12 with no pending send: {"result": null, "id": 12}
+   reply id=13 with no pending send: {"result": null, "id": 13}
+   reply id=14 with no pending send: {"result": null, "id": 14}
+   reply id=15 with no pending send: {"result": null, "id": 15}
+   reply id=16 with no pending send: {"result": null, "id": 16}
+   reply id=17 with no pending send: {"result": null, "id": 17}
+   id=30 LIST_SUBSCRIPTIONS -> list in 241 ms echo=789 asked=0 missing=[] extra=['0gusdt@bookTicker', '1000000mogusdt@bookTicker', '1000bonkusdc@bookTicker', '1000bonkusdt@bookTicker'] dup=0 <-- MISMATCH
+   reply id=31 with no pending send: {"result": null, "id": 31}
+   id=32 LIST_SUBSCRIPTIONS -> list in 249 ms echo=1024 asked=0 missing=[] extra=['0gusdt@bookTicker', '0gusdt@depth5@500ms', '1000000mogusdt@bookTicker', '1000bonkusdc@bookTicker'] dup=0 <-- MISMATCH
+   id=33 SUBSCRIBE -> error in 263 ms {"code": 4, "msg": "Too many subscriptions"}
+   in flight max 1; replies in order: True; unanswered: []
+== dq-rules/ws_c1: 5 sends, 5 replies
+   id=101 SUBSCRIBE -> ack in 1276 ms
+   id=102 SUBSCRIBE -> ack in 1021 ms
+   id=103 SUBSCRIBE -> ack in 768 ms
+   id=104 SUBSCRIBE -> ack in 514 ms
+   id=105 SUBSCRIBE -> ack in 252 ms
+   in flight max 5; replies in order: True; unanswered: []
+== dq-rules/ws_c2: 2 sends, 2 replies
+   id=101 SUBSCRIBE -> ack in 514 ms
+   id=102 SUBSCRIBE -> ack in 286 ms
+   in flight max 2; replies in order: True; unanswered: []
+== dq-rules/ws_c3: 2 sends, 2 replies
+   id=101 SUBSCRIBE -> ack in 505 ms
+   id=102 SUBSCRIBE -> ack in 254 ms
+   in flight max 2; replies in order: True; unanswered: []
+== dq-rules/ws_c4: 2 sends, 2 replies
+   id=101 SUBSCRIBE -> ack in 510 ms
+   id=102 SUBSCRIBE -> ack in 255 ms
+   in flight max 2; replies in order: True; unanswered: []
+== dq-rules/ws_c5: 11 sends, 11 replies
+   id=101 SUBSCRIBE -> ack in 2034 ms
+   id=102 SUBSCRIBE -> ack in 1784 ms
+   id=103 SUBSCRIBE -> ack in 1529 ms
+   id=104 SUBSCRIBE -> ack in 1276 ms
+   id=105 SUBSCRIBE -> ack in 1020 ms
+   id=106 SUBSCRIBE -> ack in 768 ms
+   id=107 SUBSCRIBE -> ack in 518 ms
+   id=108 SUBSCRIBE -> ack in 256 ms
+   id=109 LIST_SUBSCRIPTIONS -> list in 285 ms echo=8 asked=7 missing=[] extra=['btcusdt@bookTicker'] dup=0 <-- MISMATCH
+   id=110 UNSUBSCRIBE -> ack in 222 ms
+   id=111 LIST_SUBSCRIPTIONS -> list in 267 ms echo=7 asked=7 missing=[] extra=[] dup=0
+   in flight max 8; replies in order: True; unanswered: []
+== dq-rules/ws_c6: 2 sends, 2 replies
+   id=101 SUBSCRIBE -> ack in 517 ms
+   id=102 SUBSCRIBE -> ack in 255 ms
+   in flight max 2; replies in order: True; unanswered: []
+== dq-rules/ws_c7: 2 sends, 2 replies
+   id=101 SUBSCRIBE -> ack in 507 ms
+   id=102 SUBSCRIBE -> ack in 278 ms
+   in flight max 2; replies in order: True; unanswered: []
+== dq-rules/ws_c8: 1 sends, 1 replies
+   id=101 SUBSCRIBE -> ack in 270 ms
+   in flight max 1; replies in order: True; unanswered: []
+== live-shapes/c2: 1 sends, 1 replies
+   id=1 SUBSCRIBE -> ack in 383 ms
+   in flight max 1; replies in order: True; unanswered: []
+== live-shapes/c4: 11 sends, 11 replies
+   id=1 SUBSCRIBE -> ack in 217 ms
+   id=2 UNSUBSCRIBE -> ack in 235 ms
+   id=3 SUBSCRIBE -> ack in 197 ms
+   id=4 SUBSCRIBE -> ack in 195 ms
+   id=5 SUBSCRIBE -> ack in 203 ms
+   id=6 SUBSCRIBE -> ack in 188 ms
+   id=7 SUBSCRIBE -> ack in 199 ms
+   id=8 LIST_SUBSCRIPTIONS -> list in 310 ms echo=4 asked=4 missing=[] extra=[] dup=0
+   id=9 SUBSCRIBE -> ack in 295 ms
+   id=10 SUBSCRIBE -> ack in 187 ms
+   id=11 LIST_SUBSCRIPTIONS -> list in 201 ms echo=6 asked=6 missing=[] extra=[] dup=0
+   in flight max 1; replies in order: True; unanswered: []
+== live-shapes/c5: 5 sends, 5 replies
+   id=1 SUBSCRIBE -> ack in 303 ms
+   id=2 UNSUBSCRIBE -> ack in 246 ms
+   id=3 SUBSCRIBE -> ack in 279 ms
+   id=4 UNSUBSCRIBE -> ack in 251 ms
+   id=5 SUBSCRIBE -> ack in 282 ms
+   in flight max 1; replies in order: True; unanswered: []
+== live-shapes/c6: 13 sends, 12 replies
+   id=1 LIST_SUBSCRIPTIONS -> list in 278 ms echo=0 asked=0 missing=[] extra=[] dup=0
+   id=2 SUBSCRIBE -> ack in 204 ms
+   id=3 SUBSCRIBE -> ack in 227 ms
+   id=4 SUBSCRIBE -> ack in 258 ms
+   id=5 SUBSCRIBE -> ack in 285 ms
+   id=6 SUBSCRIBE -> ack in 200 ms
+   id=7 SUBSCRIBE -> ack in 228 ms
+   id=8 SUBSCRIBE -> ack in 257 ms
+   id=9 LIST_SUBSCRIPTIONS -> list in 286 ms echo=7 asked=7 missing=[] extra=[] dup=0
+   id=10 UNSUBSCRIBE -> ack in 201 ms
+   id=e9d6b4349871b40611412680b3445fac SUBSCRIBE -> ack in 229 ms
+   id=12 SUBSCRIBE -> error in 257 ms {"code": 2, "msg": "Invalid request: streams must have non-zero length"}
+   in flight max 1; replies in order: True; unanswered: ['13']
+== live-shapes/c7: 1 sends, 21 replies
+   reply id=101 with no pending send: {"result": null, "id": 101}
+   reply id=102 with no pending send: {"result": null, "id": 102}
+   reply id=103 with no pending send: {"result": null, "id": 103}
+   reply id=104 with no pending send: {"result": null, "id": 104}
+   reply id=105 with no pending send: {"result": null, "id": 105}
+   reply id=106 with no pending send: {"result": null, "id": 106}
+   reply id=107 with no pending send: {"result": null, "id": 107}
+   reply id=108 with no pending send: {"result": null, "id": 108}
+   reply id=109 with no pending send: {"result": null, "id": 109}
+   reply id=110 with no pending send: {"result": null, "id": 110}
+   reply id=111 with no pending send: {"result": null, "id": 111}
+   reply id=112 with no pending send: {"result": null, "id": 112}
+   reply id=113 with no pending send: {"result": null, "id": 113}
+   reply id=114 with no pending send: {"result": null, "id": 114}
+   reply id=115 with no pending send: {"result": null, "id": 115}
+   reply id=116 with no pending send: {"result": null, "id": 116}
+   reply id=117 with no pending send: {"result": null, "id": 117}
+   reply id=118 with no pending send: {"result": null, "id": 118}
+   reply id=119 with no pending send: {"result": null, "id": 119}
+   reply id=120 with no pending send: {"result": null, "id": 120}
+   reply id=121 with no pending send: {"error": {"code": 4, "msg": "Too many subscriptions"}, "id": 121}
+   in flight max 1; replies in order: True; unanswered: ['122']
+
+LIST_SUBSCRIPTIONS n 17 median ms 256 max ms 344
+SUBSCRIBE n 83 median ms 267 max ms 2034
+UNSUBSCRIBE n 8 median ms 239 max ms 251
+GET_PROPERTY n 2 median ms 214 max ms 214
+SET_PROPERTY n 1 median ms 211 max ms 211

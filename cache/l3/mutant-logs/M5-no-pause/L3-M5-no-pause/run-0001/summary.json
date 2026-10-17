@@ -1,0 +1,55 @@
+{
+ "label": "L3-M5-no-pause",
+ "head": "unknown",
+ "started_utc": "2026-10-15T08:09:21.035429+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79128,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.9,
+   "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}",
+   "files": 657,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 89
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_writer_lock.py::test_a_waiting_acquire_tries_ten_times_one_second_apart_and_then_refuses",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/store/test_writer_lock.py::test_a_holder_that_ends_during_the_wait_hands_the_lock_over",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/store/test_writer_lock.py::test_a_restart_path_asks_for_the_waiting_lock_mode",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/store/test_faults_inprocess.py::test_waiting_is_a_bounded_number_of_attempts_and_giving_up_is_a_held_refusal",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

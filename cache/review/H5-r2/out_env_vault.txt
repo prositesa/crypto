@@ -1,0 +1,28 @@
+RUN market universe: exit 3, 105 lines out, err=''
+RUN market check --seconds 6 --symbols BTCUSDT,BTCUSD_PERP: exit 1, 269 lines out, err=''
+RUN market book BTCUSDT --seconds 4: exit 3, 47 lines out, err=''
+REST requests: 69 methods ['GET'] api-key header False
+WS upgrade requests: [('/market/stream', ['connection', 'host', 'sec-websocket-extensions', 'sec-websocket-key', 'sec-websocket-version', 'upgrade', 'user-agent']), ('/public/stream', ['connection', 'host', 'sec-websocket-extensions', 'sec-websocket-key', 'sec-websocket-version', 'upgrade', 'user-agent']), ('/market/stream', ['connection', 'host', 'sec-websocket-extensions', 'sec-websocket-key', 'sec-websocket-version', 'upgrade', 'user-agent']), ('/public/stream', ['connection', 'host', 'sec-websocket-extensions', 'sec-websocket-key', 'sec-websocket-version', 'upgrade', 'user-agent'])]
+WindowsVault built in phases: []
+win32cred calls: []
+win32cred module imported: True | vault.windows imported: True
+
+ENVIRONMENT READS (phase | key | innermost frame | our innermost frame [thread])
+  import entry                   | PYTHONUSERBASE                     | x2   | reader \sysconfig\__init__.py:115                           | ours src/trader/adapters/binance/adapter.py:48 [MainThread]
+  import entry                   | _PYTHON_HOST_PLATFORM              | x2   | reader \sysconfig\__init__.py:121                           | ours src/trader/adapters/binance/adapter.py:48 [MainThread]
+  import entry                   | APPDATA                            | x2   | reader \sysconfig\__init__.py:129                           | ours src/trader/adapters/binance/adapter.py:48 [MainThread]
+  import entry                   | _PYTHON_PROJECT_BASE               | x1   | reader \sysconfig\__init__.py:219                           | ours src/trader/adapters/binance/adapter.py:48 [MainThread]
+  import entry                   | _PYTHON_PROJECT_BASE               | x1   | reader AA\CRYPTO\.cache\review\H5-r2\env_vault_audit.py:45  | ours src/trader/adapters/binance/adapter.py:48 [MainThread]
+  import entry                   | PYTHONTZPATH                       | x1   | reader \zoneinfo\_tzpath.py:27                              | ours src/trader/adapters/binance/adapter.py:48 [MainThread]
+  import entry                   | PYDANTIC_DISABLE_PLUGINS           | x64  | reader \pydantic\plugin\_loader.py:27                       | ours src/trader/adapters/base/capabilities.py:24 [MainThread]
+  import loopback kit            | WEBSOCKETS_MAX_LOG_SIZE            | x1   | reader \websockets\frames.py:143                            | ours  [MainThread]
+  import loopback kit            | WEBSOCKETS_USER_AGENT              | x1   | reader \websockets\http11.py:33                             | ours  [MainThread]
+  import loopback kit            | WEBSOCKETS_SERVER                  | x1   | reader \websockets\http11.py:39                             | ours  [MainThread]
+  import loopback kit            | WEBSOCKETS_MAX_NUM_HEADERS         | x1   | reader \websockets\http11.py:45                             | ours  [MainThread]
+  import loopback kit            | WEBSOCKETS_MAX_LINE_LENGTH         | x1   | reader \websockets\http11.py:49                             | ours  [MainThread]
+  import loopback kit            | WEBSOCKETS_MAX_BODY_SIZE           | x1   | reader \websockets\http11.py:53                             | ours  [MainThread]
+  run market universe            | WEBSOCKETS_BACKOFF_INITIAL_DELAY   | x1   | reader \websockets\client.py:409                            | ours src/trader/adapters/base/transport/ws_transport.py:78 [MainThread]
+  run market universe            | WEBSOCKETS_BACKOFF_MIN_DELAY       | x1   | reader \websockets\client.py:410                            | ours src/trader/adapters/base/transport/ws_transport.py:78 [MainThread]
+  run market universe            | WEBSOCKETS_BACKOFF_MAX_DELAY       | x1   | reader \websockets\client.py:411                            | ours src/trader/adapters/base/transport/ws_transport.py:78 [MainThread]
+  run market universe            | WEBSOCKETS_BACKOFF_FACTOR          | x1   | reader \websockets\client.py:412                            | ours src/trader/adapters/base/transport/ws_transport.py:78 [MainThread]
+  run market universe            | WEBSOCKETS_MAX_REDIRECTS           | x1   | reader \websockets\asyncio\client.py:37                     | ours src/trader/adapters/base/transport/ws_transport.py:78 [MainThread]

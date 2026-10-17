@@ -1,0 +1,124 @@
+{
+ "scenario": "l2",
+ "uri": "wss://fstream.binance.com/public/stream",
+ "loop": "ProactorEventLoop",
+ "user_agent": "trader-desktop",
+ "settings": {
+  "compression": null,
+  "ping_interval": 10,
+  "ping_timeout": 10
+ },
+ "connect_total_s": 0.595,
+ "handshake": {
+  "status": 101,
+  "reason": "Switching Protocols",
+  "headers": {
+   "date": "Sat, 10 Oct 2026 08:16:51 GMT",
+   "connection": "upgrade",
+   "upgrade": "websocket"
+  }
+ },
+ "negotiated_extensions": [],
+ "tls": {
+  "version": "TLSv1.3",
+  "cipher": "TLS_AES_128_GCM_SHA256",
+  "alpn": null,
+  "subject": {
+   "countryName": "KY",
+   "localityName": "GEORGE TOWN",
+   "organizationName": "Binance Holdings Limited",
+   "commonName": "*.binance.com"
+  },
+  "issuer": {
+   "countryName": "US",
+   "organizationName": "DigiCert Inc",
+   "organizationalUnitName": "www.digicert.com",
+   "commonName": "GeoTrust TLS RSA CA G1"
+  },
+  "not_after": "Jan  9 23:59:59 2027 GMT",
+  "san_count": 2
+ },
+ "remote_address": [
+  "13.197.70.175",
+  443
+ ],
+ "tcp_nodelay": 1,
+ "library_latency_s_at_end": 0.2213,
+ "closed": {
+  "type": "ConnectionClosedOK",
+  "rcvd": "1000 (OK)",
+  "sent": "1000 (OK)",
+  "close_code": 1000
+ },
+ "close_handshake_s": 5.005,
+ "close_time_s": 0.0,
+ "open_duration_s": 56.2,
+ "messages": 13637,
+ "data_message_bytes": {
+  "n": 13637,
+  "min": 23,
+  "p50": 203,
+  "p99": 1193,
+  "max": 13476
+ },
+ "library_queue_wake_latency_us": {
+  "n": 13637,
+  "min": 25.5,
+  "p50": 135.3,
+  "p90": 1238.7,
+  "p99": 3092.5,
+  "max": 3808.0,
+  "mean": 392.8
+ },
+ "inter_arrival_ms": {
+  "p50": 0.0,
+  "p90": 10.1,
+  "p99": 57.6,
+  "max": 190.3
+ },
+ "sample_messages": [
+  "{\"stream\":\"ethusdt@bookTicker\",\"data\":{\"e\":\"bookTicker\",\"u\":11781116909881,\"s\":\"ETHUSDT\",\"ps\":\"ETHUSDT\",\"b\":\"2494.05\",\"B\":\"46.408\",\"a\":\"2494.06\",\"A\":\"403.430\",\"T\":1791620211566,\"E\":1791620211566,\"st\":1}}",
+  "{\"stream\":\"ethusdt@bookTicker\",\"data\":{\"e\":\"bookTicker\",\"u\":11781116910307,\"s\":\"ETHUSDT\",\"ps\":\"ETHUSDT\",\"b\":\"2494.05\",\"B\":\"46.399\",\"a\":\"2494.06\",\"A\":\"403.430\",\"T\":1791620211570,\"E\":1791620211570,\"st\":1}}",
+  "{\"stream\":\"ethusdt@bookTicker\",\"data\":{\"e\":\"bookTicker\",\"u\":11781116911184,\"s\":\"ETHUSDT\",\"ps\":\"ETHUSDT\",\"b\":\"2494.05\",\"B\":\"46.399\",\"a\":\"2494.06\",\"A\":\"403.404\",\"T\":1791620211582,\"E\":1791620211582,\"st\":1}}"
+ ],
+ "control_replies": [
+  "{\"result\":null,\"id\":21}",
+  "{\"result\":null,\"id\":22}",
+  "{\"result\":[\"btcusdt@bookTicker\",\"ethusdt@bookTicker\"],\"id\":23}"
+ ],
+ "control_frames_sent": 3,
+ "manual_ping_latency_ms": [
+  210.2
+ ],
+ "server_control_frames_seen": [
+  [
+   756766.009,
+   "PING"
+  ],
+  [
+   756766.614,
+   "PONG"
+  ],
+  [
+   756776.528,
+   "PONG"
+  ],
+  [
+   756781.531,
+   "PONG"
+  ],
+  [
+   756786.538,
+   "PONG"
+  ],
+  [
+   756796.55,
+   "PONG"
+  ],
+  [
+   756806.561,
+   "PONG"
+  ]
+ ],
+ "wall_clock_utc": "2026-10-10 08:17:47"
+}

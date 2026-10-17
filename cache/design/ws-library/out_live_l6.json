@@ -1,0 +1,93 @@
+{
+ "scenario": "l6",
+ "uri": "wss://fstream.binance.com/public/stream?streams=btcusdt@bookTicker",
+ "loop": "ProactorEventLoop",
+ "user_agent": "trader-desktop",
+ "settings": {
+  "compression": null,
+  "ping_interval": null,
+  "ping_timeout": null
+ },
+ "connect_total_s": 0.67,
+ "handshake": {
+  "status": 101,
+  "reason": "Switching Protocols",
+  "headers": {
+   "date": "Sat, 10 Oct 2026 08:31:15 GMT",
+   "connection": "upgrade",
+   "upgrade": "websocket"
+  }
+ },
+ "negotiated_extensions": [],
+ "tls": {
+  "version": "TLSv1.3",
+  "cipher": "TLS_AES_128_GCM_SHA256",
+  "alpn": null,
+  "subject": {
+   "countryName": "KY",
+   "localityName": "GEORGE TOWN",
+   "organizationName": "Binance Holdings Limited",
+   "commonName": "*.binance.com"
+  },
+  "issuer": {
+   "countryName": "US",
+   "organizationName": "DigiCert Inc",
+   "organizationalUnitName": "www.digicert.com",
+   "commonName": "GeoTrust TLS RSA CA G1"
+  },
+  "not_after": "Jan  9 23:59:59 2027 GMT",
+  "san_count": 2
+ },
+ "remote_address": [
+  "57.183.66.35",
+  443
+ ],
+ "tcp_nodelay": 1,
+ "closed": {
+  "type": "ConnectionClosedOK",
+  "rcvd": "1000 (OK)",
+  "sent": "1000 (OK)",
+  "close_code": 1000
+ },
+ "close_handshake_s": 2.003,
+ "close_time_s": 0.0,
+ "open_duration_s": 8.0,
+ "messages": 135,
+ "data_message_bytes": {
+  "n": 135,
+  "min": 202,
+  "p50": 202,
+  "p99": 202,
+  "max": 202
+ },
+ "library_queue_wake_latency_us": {
+  "n": 135,
+  "min": 38.7,
+  "p50": 102.4,
+  "p90": 155.9,
+  "p99": 249.6,
+  "max": 265.0,
+  "mean": 106.8
+ },
+ "inter_arrival_ms": {
+  "p50": 14.4,
+  "p90": 137.0,
+  "p99": 315.8,
+  "max": 458.9
+ },
+ "sample_messages": [
+  "{\"stream\":\"btcusdt@bookTicker\",\"data\":{\"e\":\"bookTicker\",\"u\":11781185281416,\"s\":\"BTCUSDT\",\"ps\":\"BTCUSDT\",\"b\":\"82778.70\",\"B\":\"4.582\",\"a\":\"82778.80\",\"A\":\"6.878\",\"T\":1791621076051,\"E\":1791621076051,\"st\":1}}",
+  "{\"stream\":\"btcusdt@bookTicker\",\"data\":{\"e\":\"bookTicker\",\"u\":11781185309281,\"s\":\"BTCUSDT\",\"ps\":\"BTCUSDT\",\"b\":\"82778.70\",\"B\":\"4.582\",\"a\":\"82778.80\",\"A\":\"6.875\",\"T\":1791621076333,\"E\":1791621076333,\"st\":1}}",
+  "{\"stream\":\"btcusdt@bookTicker\",\"data\":{\"e\":\"bookTicker\",\"u\":11781185309412,\"s\":\"BTCUSDT\",\"ps\":\"BTCUSDT\",\"b\":\"82778.70\",\"B\":\"4.642\",\"a\":\"82778.80\",\"A\":\"6.875\",\"T\":1791621076334,\"E\":1791621076335,\"st\":1}}"
+ ],
+ "control_replies": [],
+ "control_frames_sent": 0,
+ "manual_ping_latency_ms": [],
+ "server_control_frames_seen_rel_s": [],
+ "close_timing_s": {
+  "close_sent_to_close_frame_rcvd": 0.236,
+  "close_frame_rcvd_to_tcp_lost": 1.767,
+  "close_sent_to_tcp_lost": 2.003
+ },
+ "wall_clock_utc": "2026-10-10 08:31:24"
+}

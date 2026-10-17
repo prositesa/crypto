@@ -1,0 +1,29 @@
+{
+  "read_at_utc": "2026-10-15T19:10Z",
+  "source": "S3 ListObjects of bucket data.binance.vision (metadata only, no data file fetched); LIVE fapi/dapi exchangeInfo and ticker/24hr",
+  "datasets_present": {
+    "um_daily": ["aggTrades","bookDepth","bookTicker","indexPriceKlines","klines","markPriceKlines","metrics","premiumIndexKlines","trades"],
+    "um_monthly": ["aggTrades","bookTicker","fundingRate","indexPriceKlines","klines","markPriceKlines","premiumIndexKlines","trades"],
+    "cm_daily": ["aggTrades","bookDepth","bookTicker","indexPriceKlines","klines","liquidationSnapshot","markPriceKlines","metrics","premiumIndexKlines","trades"],
+    "cm_monthly": ["aggTrades","bookTicker","fundingRate","indexPriceKlines","klines","markPriceKlines","premiumIndexKlines","trades"]
+  },
+  "universe": {"trading_total": 823, "um_perpetual": 568, "um_tradifi_perpetual": 221, "um_quarterly": 4, "cm_perpetual": 20, "cm_quarterly": 10,
+               "um_settling_in_exchangeinfo": 133, "um_archive_folders": 1066, "um_archive_not_trading": 273, "um_absent_from_exchangeinfo": 140,
+               "um_settled_renamed_folders": 17, "cm_archive_folders": 272, "cm_not_trading": 247},
+  "klines_1m_monthly_all": {"um_files": 24443, "um_GB": 32.17, "cm_files": 4083, "cm_GB": 4.09,
+                            "um_settling_flat_after_delivery_files": 1526, "um_settling_flat_GB": 0.36,
+                            "um_months_per_symbol_median": 17, "um_per_year_GB": {"2020":0.7,"2021":2.3,"2022":3.0,"2023":3.7,"2024":5.6,"2025":8.7,"2026_to_sep":8.2}},
+  "estimates_from_ratio": {"markPriceKlines_1m_GB": 22.8, "premiumIndexKlines_1m_GB": 17.1, "indexPriceKlines_1m_GB": 22.5},
+  "fundingRate_monthly": {"um_files": 22992, "um_GB": 0.023, "um_symbols": 988, "um_range": "2020-01..2026-09", "cm_files": 2105, "cm_range": "2022-07..2026-06"},
+  "aggTrades_monthly": {"um_files": 22377, "um_GB": 1128.2, "um_last12m_GB": 315.6, "cm_files": 3785, "cm_GB": 47.08,
+                        "top30_last12m": {"files": 351, "GB": 56.3}, "top50_last12m": {"files": 591, "GB": 68.2}, "top100_last24m": {"files": 2095, "GB": 196.2}},
+  "trades_monthly": {"um_GB": 2098.98, "cm_GB": 76.07},
+  "bookTicker": {"um_monthly_GB": 1120.17, "range": "2023-05-16..2024-03-30 (daily), 315 symbols"},
+  "bookDepth_daily": {"from": "2023-01-01", "btcusdt_MB_per_day": 0.51, "egldusdt_MB_per_day": 0.45, "all_um_est_GB": 255, "top30_GB": 19.9},
+  "metrics_daily": {"btcusdt_from": "2020-09-01", "egldusdt_from": "2021-12-01", "KB_per_day": 11.3, "all_um_est_files": 634126, "all_um_est_GB": 7.2},
+  "liquidationSnapshot": {"um": "removed", "cm_range": "2023-06-25..2024-10-14", "cm_files": 17182},
+  "per_pair_month_MB": {
+    "BTCUSDT": {"klines_1m": 1.84, "mark_1m": 1.03, "index_1m": 1.05, "premium_1m": 0.84, "aggTrades": 610.6, "trades": 926.7, "metrics": 0.34, "bookDepth": 15.3, "fundingRate": 0.001},
+    "EGLDUSDT_median_volume": {"klines_1m": 1.27, "mark_1m": 0.77, "index_1m": 0.82, "premium_1m": 0.64, "aggTrades": 16.35, "trades": 30.3, "metrics": 0.33, "bookDepth": 13.4}
+  }
+}

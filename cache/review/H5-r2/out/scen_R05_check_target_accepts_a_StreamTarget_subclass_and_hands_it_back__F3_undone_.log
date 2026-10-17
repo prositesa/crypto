@@ -1,0 +1,65 @@
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 13%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+........................................................................ [ 27%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+......................FF.........................F...................... [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 86%]
+........................................................................ [ 91%]
+.......................................F................................ [ 95%]
+......................................................................   [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert StreamTarget(origin='wss://fstream.binance.com', route=<StreamRoute.PUBLIC: 'PUBLIC'>) is not StreamTarget(origin='wss://fstream.binance.com', route=<StreamRoute.PUBLIC: 'PUBLIC'>)
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\transport\test_stream_policy.py:208: AssertionError: assert StreamTarget(origin='wss://fstream.binance.com', route=<StreamRoute.PUBLIC: 'PUBLIC'>) is not StreamTarget(origin='wss://fstream.binance.com', route=<StreamRoute.PUBLIC: 'PUBLIC'>)
+E   AssertionError: assert StreamTarget(origin='wss://fstream.binance.com', route=<StreamRoute.MARKET: 'MARKET'>) is not StreamTarget(origin='wss://fstream.binance.com', route=<StreamRoute.MARKET: 'MARKET'>)
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\transport\test_stream_policy.py:208: AssertionError: assert StreamTarget(origin='wss://fstream.binance.com', route=<StreamRoute.MARKET: 'MARKET'>) is not StreamTarget(origin='wss://fstream.binance.com', route=<StreamRoute.MARKET: 'MARKET'>)
+E   Failed: DID NOT RAISE StreamRefusedError
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\transport\test_stream_policy.py:328: Failed: DID NOT RAISE StreamRefusedError
+E   trader_domain.stream_seam.StreamFault: CONNECT/RESET/TCP_REFUSED: connection refused
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\src\trader\adapters\base\transport\ws_transport.py:619: trader_domain.stream_seam.StreamFault: CONNECT/RESET/TCP_REFUSED: connection refused
+=========================== short test summary info ===========================
+FAILED tests/unit/transport/test_stream_policy.py::test_a_listed_origin_is_allowed_on_both_routes[PUBLIC]
+FAILED tests/unit/transport/test_stream_policy.py::test_a_listed_origin_is_allowed_on_both_routes[MARKET]
+FAILED tests/unit/transport/test_stream_policy.py::test_a_subclass_of_stream_target_is_refused_even_when_everything_else_is_right
+FAILED tests/contract/stream/test_ws_transport.py::test_a_target_subclass_that_overrides_the_url_never_reaches_any_server
+4 failed, 1578 passed in 70.94s (0:01:10)
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

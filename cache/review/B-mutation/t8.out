@@ -1,0 +1,57 @@
+T8-01  KILLED       1.7s L63    FAILED tests/unit/binance_market/test_market_endpoints.py::test_the_depth_row_of_a_limit_has_the_documented_weight[100-5-fapi]
+T8-02  KILLED       1.7s L63    FAILED tests/unit/binance_market/test_market_endpoints.py::test_the_depth_row_of_a_limit_has_the_documented_weight[50-2-fapi]
+T8-03  KILLED       1.7s L63    FAILED tests/unit/binance_market/test_market_endpoints.py::test_the_depth_row_of_a_limit_has_the_documented_weight[1000-20-fapi]
+T8-04  KILLED       1.8s L75    FAILED tests/unit/binance_market/test_market_endpoints.py::test_book_ticker_costs_five_for_all_symbols_and_two_for_one_on_both_hosts
+T8-05  KILLED       1.8s L77    FAILED tests/unit/binance_market/test_market_endpoints.py::test_premium_index_costs_ten_for_all_symbols_on_both_hosts
+T8-06  KILLED       1.8s L201   FAILED tests/unit/binance_market/test_market_endpoints.py::test_premium_index_costs_ten_for_all_symbols_on_both_hosts
+T8-07  KILLED       1.8s L78    FAILED tests/unit/binance_market/test_market_endpoints.py::test_trading_schedule_is_a_fapi_read_that_costs_five
+T8-08  KILLED       1.8s L184   FAILED tests/unit/binance_market/test_market_endpoints.py::test_the_used_weight_header_of_book_ticker_is_distrusted_on_both_hosts
+T8-09  KILLED       1.8s L74    FAILED tests/unit/binance_market/test_market_endpoints.py::test_book_ticker_costs_five_for_all_symbols_and_two_for_one_on_both_hosts
+T8-10  KILLED       1.8s L281   FAILED tests/unit/binance_market/test_market_endpoints.py::test_exchange_info_costs_one_on_both_hosts_and_has_the_large_cap
+T8-11  KILLED       1.8s L190   FAILED tests/unit/binance_market/test_market_endpoints.py::test_dapi_premium_index_is_charged_ten_even_with_a_symbol
+T8-12  SURVIVED     6.6s L151   
+T8-13  KILLED       1.8s L153   FAILED tests/unit/binance_market/test_parse_market_rest.py::test_the_usd_m_mark_prices_equal_the_raw_rows
+T8-14  KILLED       1.9s L166   FAILED tests/unit/binance_market/test_parse_market_rest.py::test_the_usd_m_mark_prices_equal_the_raw_rows
+T8-15  SURVIVED     6.6s L166   
+T8-16  KILLED       1.9s L363   FAILED tests/unit/binance_market/test_parse_market_rest.py::test_the_coin_m_depth_carries_symbol_and_pair_and_integer_contract_quantities
+T8-17  KILLED       1.9s L372   FAILED tests/unit/binance_market/test_parse_market_rest.py::test_the_usd_m_depth_snapshot_equals_the_raw_levels
+T8-18  KILLED       2.1s L386   FAILED tests/unit/binance_market/test_parse_market_rest_rejections.py::test_a_kline_row_must_have_exactly_twelve_slots[13]
+T8-19  KILLED       2.2s L419   FAILED tests/unit/binance_market/test_parse_market_rest_rejections.py::test_klines_out_of_order_or_repeated_fail_the_page
+T8-20  KILLED       1.9s L399   FAILED tests/unit/binance_market/test_parse_market_rest.py::test_the_usd_m_klines_equal_the_raw_rows_and_end_in_the_forming_bar
+T8-21  KILLED       1.8s L397   FAILED tests/unit/binance_market/test_parse_market_rest.py::test_the_usd_m_klines_equal_the_raw_rows_and_end_in_the_forming_bar
+T8-22  KILLED       1.9s L440   FAILED tests/unit/binance_market/test_parse_market_rest.py::test_the_usd_m_book_tickers_equal_the_raw_rows
+T8-23  KILLED       2.4s L470   FAILED tests/unit/binance_market/test_parse_market_rest_rejections.py::test_a_second_row_of_a_symbol_is_counted_and_the_first_is_kept
+T8-24  KILLED       2.3s L475   FAILED tests/unit/binance_market/test_parse_market_rest_rejections.py::test_a_book_answer_with_no_usable_row_fails[body0]
+T8-25  KILLED       1.8s L503   FAILED tests/unit/binance_market/test_parse_market_rest.py::test_the_usd_m_mark_prices_equal_the_raw_rows
+T8-26  KILLED       2.5s L538   FAILED tests/unit/binance_market/test_parse_market_rest_rejections.py::test_a_second_mark_row_of_a_symbol_is_counted_and_a_bulk_with_no_usab
+T8-27  KILLED       2.6s L602   FAILED tests/unit/binance_market/test_parse_market_rest_rejections.py::test_a_schedule_of_the_wrong_shape_fails[<lambda>2]
+T8-28  KILLED       2.5s L313   FAILED tests/unit/binance_market/test_parse_market_rest_rejections.py::test_a_symbol_that_cannot_be_read_is_skipped_but_named_and_still_coun
+T8-29  KILLED       1.8s L265   FAILED tests/unit/binance_market/test_parse_market_rest.py::test_the_server_time_of_the_body_is_a_frozen_stamp_and_is_not_used
+T8-30  KILLED       1.9s L275   FAILED tests/unit/binance_market/test_parse_market_rest.py::test_the_usd_m_listing_equals_the_raw_rows_field_by_field
+T8-31  KILLED       2.7s L239   FAILED tests/unit/binance_market/test_parse_market_rest_rejections.py::test_a_symbol_entry_with_a_missing_or_malformed_field_is_skipped[<lam
+T8-32  KILLED       2.6s L219   FAILED tests/unit/binance_market/test_parse_market_rest_rejections.py::test_a_symbol_entry_with_a_missing_or_malformed_field_is_skipped[<lam
+T8-33  KILLED       2.3s L136   FAILED tests/unit/binance_market/test_parse_market_rest_rejections.py::test_at_most_three_printable_samples_are_kept
+T8-34  KILLED       1.9s L202   FAILED tests/unit/binance_market/test_parse_market_rest.py::test_a_single_symbol_book_ticker_object_and_a_one_row_array_are_both_accepted
+T8-35  KILLED       2.6s L308   FAILED tests/unit/binance_market/test_parse_market_rest_rejections.py::test_an_exchange_info_answer_of_the_wrong_shape_fails[<lambda>4]
+T8-36  KILLED       2.9s L268   FAILED tests/unit/binance_market/test_market_client_failures.py::test_a_418_is_a_ban_with_its_retry_after
+T8-37  KILLED       2.9s L115   FAILED tests/unit/binance_market/test_market_client_failures.py::test_a_403_waf_limit_is_throttled_like_a_429
+T8-38  KILLED       3.1s L259   FAILED tests/unit/binance_market/test_market_client_failures.py::test_a_deadline_after_the_request_started_is_a_timeout_and_is_charged[WRITE
+T8-39  KILLED       3.3s L133   FAILED tests/unit/binance_market/test_market_client_failures.py::test_a_response_the_transport_refuses_is_unreadable[response_too_large]
+T8-40  KILLED       2.9s L113   FAILED tests/unit/binance_market/test_market_client_failures.py::test_any_5xx_without_a_code_is_a_server_error[500]
+T8-41  SURVIVED     6.8s L517   
+T8-42  SURVIVED     6.5s L518   
+T8-43  SURVIVED     6.7s L194   
+T8-44  KILLED       7.1s L185   FAILED tests/unit/binance_market/test_exchange_now.py::test_an_uncertainty_at_its_cap_gives_no_reading
+T8-45  KILLED       3.9s L243   FAILED tests/unit/binance_market/test_market_client_failures.py::test_an_end_time_that_is_not_a_positive_integer_is_never_sent[0]
+T8-46  KILLED       1.3s L525   ERROR tests/unit/binance_market/test_parse_market_rest.py
+T8-47  KILLED       2.4s L536   FAILED tests/unit/binance_market/test_market_client.py::test_the_listing_keeps_what_it_could_not_read_as_skipped_and_counts_it
+T8-48  KILLED       3.1s L417   FAILED tests/unit/binance_market/test_market_client_failures.py::test_the_diagnostics_count_every_fault_and_keep_three_samples
+T8-49  SURVIVED     6.6s L472   
+T8-50  KILLED       2.6s L358   FAILED tests/unit/binance_market/test_market_client.py::test_a_page_that_ends_in_the_past_has_no_forming_bar
+T8-51  KILLED       2.9s L229   FAILED tests/unit/binance_market/test_market_client_failures.py::test_a_symbol_that_is_not_a_symbol_is_never_sent[BTC&USDT]
+T8-52  KILLED       2.9s L466   FAILED tests/unit/binance_market/test_market_client.py::test_an_unusable_exchange_clock_fails_before_anything_is_sent_or_charged
+T8-53  KILLED       3.4s L431   FAILED tests/unit/binance_market/test_market_client_failures.py::test_the_diagnostics_count_every_fault_and_keep_three_samples
+T8-54  KILLED       3.0s L141   FAILED tests/unit/binance_market/test_market_client_failures.py::test_a_code_about_the_clock_a_key_or_a_state_is_rejected_never_retried[-102
+T8-55  KILLED       6.5s L212   FAILED tests/unit/binance_market/test_shared_budgets.py::test_budgets_in_which_coin_m_has_a_pool_of_its_own_are_refused
+T8-56  KILLED       2.6s L199   FAILED tests/unit/binance_market/test_market_client.py::test_the_client_satisfies_the_market_rest_port_with_the_same_parameter_names
+T8-57  KILLED       7.0s L210   FAILED tests/unit/binance_market/test_shared_budgets.py::test_budgets_that_lack_a_host_are_refused

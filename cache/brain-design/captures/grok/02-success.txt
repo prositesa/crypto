@@ -1,0 +1,56 @@
+# grok capture: case 2: success call, production flags of PLAN 5.2, schema {ok: boolean, n: integer}, prompt asks to echo n=7341
+case_file: 02-success
+captured_utc: 2026-10-15T14:12:12Z
+host: trader-vps (router container, aarch64, kernel 5.6.3), user trader
+grok_binary: /home/trader/.local/lib/node_modules/@xai-official/grok/bin/grok-native
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env: env -i PATH=/home/trader/.local/bin:/usr/bin:/bin HOME=/home/trader LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC TERM=dumb NO_COLOR=1 TMPDIR=/home/trader/ai-probe/captures/grok-20261015T141209Z-75/tmp GROK_DISABLE_AUTOUPDATER=1 GROK_MEMORY=0
+command: timeout -k 5 120 grok --no-auto-update --cwd /home/trader/ai-probe/empty -p Reply\ with\ only\ a\ JSON\ object\ that\ has\ exactly\ two\ keys:\ \"ok\"\ with\ the\ boolean\ value\ true\,\ and\ \"n\"\ with\ the\ integer\ 7341.\ Do\ not\ use\ any\ tool\ and\ do\ not\ read\ or\ write\ files.\ No\ other\ text. --output-format json --json-schema \{\"type\":\"object\"\,\"properties\":\{\"ok\":\{\"type\":\"boolean\"\}\,\"n\":\{\"type\":\"integer\"\}\}\,\"required\":\[\"ok\"\,\"n\"\]\,\"additionalProperties\":false\} -m grok-4.7 --max-turns 1 --disable-web-search --no-subagents --no-plan --disallowed-tools run_terminal_cmd\,read_file\,grep\,list_dir\,search_replace\,write_file\,web_search\,web_fetch\,Agent
+stdin: /dev/null
+exit_code: 0
+wall_time_ms: 2803
+peak_rss: 106456 kB (sum of per-process VmHWM over the descendants of 'timeout', sampled about every 0.05 s plus the walk time from /proc/<pid>/status; /usr/bin/time is absent)
+  pid 92 (grok): VmHWM 106456 kB
+grok_sessions_dir_entries: before 2, after 2 (count only)
+grok_processes_before: none
+grok_processes_after: none
+stdout_bytes: 959
+stderr_bytes: 0
+redactions: none
+===== stdout =====
+{
+  "text": "{\"ok\":true,\"n\":7341}",
+  "stopReason": "end_turn",
+  "sessionId": "01a13fe7-fba9-7353-ab1e-9d2dfd0015ad",
+  "requestId": "294fa45a-d5cd-4d70-8199-008775be10fc",
+  "cwd": "/home/trader/ai-probe/empty",
+  "thought": "The user wants me to reply with only a JSON object that has exactly two keys: \"ok\" with boolean true, and \"n\" with integer 7341. No tools, no other text.\n",
+  "usage": {
+    "input_tokens": 8932,
+    "cache_read_input_tokens": 1152,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 91,
+    "reasoning_tokens": 81,
+    "total_tokens": 10175
+  },
+  "num_turns": 1,
+  "total_cost_usd": 0.018986,
+  "total_cost_usd_ticks": 189860000,
+  "modelUsage": {
+    "grok-4.7": {
+      "inputTokens": 8932,
+      "outputTokens": 91,
+      "cacheReadInputTokens": 1152,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.018986
+    }
+  },
+  "structuredOutput": {
+    "ok": true,
+    "n": 7341
+  }
+}
+===== end stdout =====
+===== stderr =====
+===== end stderr =====

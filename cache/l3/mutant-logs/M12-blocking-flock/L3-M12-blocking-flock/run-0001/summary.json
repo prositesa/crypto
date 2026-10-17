@@ -1,0 +1,43 @@
+{
+ "label": "L3-M12-blocking-flock",
+ "head": "unknown",
+ "started_utc": "2026-10-15T08:14:18.747915+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 73988,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.2,
+   "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}",
+   "files": 657,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_faults_inprocess.py::test_waiting_is_a_bounded_number_of_attempts_and_giving_up_is_a_held_refusal",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,224 @@
+[
+ {
+  "id": "S01_fraction_literal",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "                HostKind.FUTURES: WeightBudget(\n                    clock,\n                    limit_per_minute=settings.ip_weight_limit_per_minute,\n                    non_protect_fraction=settings.ip_weight_fraction,",
+  "new": "                HostKind.FUTURES: WeightBudget(\n                    clock,\n                    limit_per_minute=settings.ip_weight_limit_per_minute,\n                    non_protect_fraction=0.5,",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "S02_limit_literal",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "limit_per_minute=settings.ip_weight_limit_per_minute,",
+  "new": "limit_per_minute=2400,",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "S03_write_ms_is_read_ms",
+  "file": "src/trader/adapters/binance/settings.py",
+  "old": "write_ms=self.write_ms,",
+  "new": "write_ms=self.read_ms,",
+  "tests": [
+   "tests/unit/binance_read",
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "S05_connect_ms_is_total",
+  "file": "src/trader/adapters/binance/settings.py",
+  "old": "connect_ms=self.connect_ms,",
+  "new": "connect_ms=self.total_ms,",
+  "tests": [
+   "tests/unit/binance_read",
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "S06_clock_policy_ignored",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "else ClockOffsetEstimator(clock, settings.clock_policy)",
+  "new": "else ClockOffsetEstimator(clock)",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "S07_send_follow_redirects",
+  "file": "src/trader/adapters/base/transport/httpx2_transport.py",
+  "old": "response = await client.send(request, stream=True, follow_redirects=False)",
+  "new": "response = await client.send(request, stream=True, follow_redirects=True)",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "S10_gather_two_failures",
+  "file": "src/trader/sys/preflight/gather.py",
+  "old": "MAX_CONSECUTIVE_FAILURES: Final = 2",
+  "new": "MAX_CONSECUTIVE_FAILURES: Final = 3",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "S11_cap_inclusive",
+  "file": "src/trader/adapters/binance/budget.py",
+  "old": "if self._used(now) + weight > cap:",
+  "new": "if self._used(now) + weight >= cap:",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "S15_foreign_ignores_positions",
+  "file": "src/trader/sys/preflight/checks.py",
+  "old": "scoped_positions = [p for p in positions if in_scope(p.symbol)]",
+  "new": "scoped_positions = []",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "S16_scope_ignores_algo",
+  "file": "src/trader/sys/preflight/gather.py",
+  "old": "        names.update(order.symbol for order in working.algo)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "S18_adopt_any_interval",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "                and limit.interval_num == 1\n",
+  "new": "",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "S20_truncated_body_ok",
+  "file": "src/trader/adapters/base/transport/wire.py",
+  "old": "    if declared is not None and received != declared:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "S22_trust_env",
+  "file": "src/trader/adapters/base/transport/httpx2_transport.py",
+  "old": "trust_env=False,",
+  "new": "trust_env=True,",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "S23_hostname_check_off",
+  "file": "src/trader/adapters/base/transport/tls.py",
+  "old": "    context.check_hostname = True\n",
+  "new": "    context.check_hostname = False\n",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "S24_tls_min_version",
+  "file": "src/trader/adapters/base/transport/tls.py",
+  "old": "context.minimum_version = ssl.TLSVersion.TLSv1_2",
+  "new": "context.minimum_version = ssl.TLSVersion.TLSv1",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "S25_x509_strict_off",
+  "file": "src/trader/adapters/base/transport/tls.py",
+  "old": "context.verify_flags |= ssl.VERIFY_X509_STRICT | ssl.VERIFY_X509_PARTIAL_CHAIN",
+  "new": "context.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "S26_eku_filter_off",
+  "file": "src/trader/adapters/base/transport/tls.py",
+  "old": "trust is True or (isinstance(trust, set | frozenset) and server_auth in trust)",
+  "new": "True",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "S27_keylog_not_disabled",
+  "file": "src/trader/adapters/base/transport/tls.py",
+  "old": "    context.keylog_filename = None  # type: ignore[assignment]\n",
+  "new": "",
+  "tests": [
+   "tests/unit/transport",
+   "tests/contract/transport"
+  ]
+ },
+ {
+  "id": "V01_ids_need_not_match",
+  "file": "src/trader/admin/vault/commands.py",
+  "old": "    if hmac.compare_digest(first.encode(\"utf-8\"), second.encode(\"utf-8\")):",
+  "new": "    if True:",
+  "tests": [
+   "tests/unit/vault"
+  ]
+ },
+ {
+  "id": "V02_pem_not_masked",
+  "file": "src/trader/admin/vault/scrub.py",
+  "old": "    if _PRIVATE_PEM.search(text):\n        return REDACTED\n",
+  "new": "",
+  "tests": [
+   "tests/unit/vault"
+  ]
+ },
+ {
+  "id": "V03_no_tty_check",
+  "file": "src/trader/admin/vault/console.py",
+  "old": "        if stdin is None or not stdin.isatty():",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/vault"
+  ]
+ },
+ {
+  "id": "V05_signer_skips_match",
+  "file": "src/trader/admin/vault/keypairs.py",
+  "old": "        if public_key_der(key.public_key()) != record.public_key_der():\n            raise KeyMismatchError(\"the stored private key does not belong to the stored record\")\n        return Ed25519Signer(",
+  "new": "        return Ed25519Signer(",
+  "tests": [
+   "tests/unit/vault",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "S30_http_status_503_text",
+  "file": "src/trader_domain/outcomes.py",
+  "old": "        if text == _SERVICE_UNAVAILABLE_TEXT:",
+  "new": "        if text.startswith('service'):",
+  "tests": [
+   "tests/unit/clock",
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ }
+]

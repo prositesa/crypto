@@ -1,0 +1,34 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/store/test_writer_lock.py tests/unit/store/test_faults_inprocess.py tests/unit/store/test_fail_closed_paths.py tests/unit/store/test_single_writer.py -q -p no:cacheprovider
+........................F............................................... [ 77%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_a_sidecar_replaced_under_a_held_lock_is_reported_lost __________
+
+db_path = PosixPath('/scratch/basetemp/test_a_sidecar_replaced_under_0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x75c0010a8550>
+
+    def test_a_sidecar_replaced_under_a_held_lock_is_reported_lost(
+        db_path: Path, clock: ManualClock
+    ) -> None:
+        """Whoever opens the name now locks another file, so a second writer gets in: the first lock
+        no longer guards the database, even while the replacement is locked by that second writer."""
+        lock = WriterLock(db_path, clock)
+        lock.acquire()
+        try:
+            replacement = db_path.with_name("replacement")
+            replacement.write_bytes(b"")
+            replacement.replace(lock.path)
+            second = WriterLock(db_path, clock)
+            second.acquire()  # the name leads to an unlocked file: the second writer is let in
+            try:
+>               assert lock.verify_still_held() is False
+E               assert True is False
+E                +  where True = verify_still_held()
+E                +    where verify_still_held = <trader.store.writer_lock.WriterLock object at 0x75c0010a9850>.verify_still_held
+
+tests/unit/store/test_writer_lock.py:385: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_writer_lock.py::test_a_sidecar_replaced_under_a_held_lock_is_reported_lost
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T08:14:18.417509+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79156, "steps": {"snapshot": {"exit": 0, "seconds": 17.5, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 92}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_writer_lock.py::test_a_sidecar_replaced_under_a_held_lock_is_reported_lost", "kind": "failed"}], "skips": {}}}}}

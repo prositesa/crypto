@@ -1,0 +1,94 @@
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 87%]
+........................................................................ [ 93%]
+.....................................FF................................. [ 98%]
+........................                                                 [100%]
+================================== FAILURES ===================================
+E   AssertionError: zz_plant imports trader.adapters.base.transport
+    assert not True
+     +  where True = <built-in method startswith of str object at 0x000002468E5C03F0>(('trader.adapters', 'trader.admin', 'trader.config', 'trader.store', 'trader.sys', 'websockets', ...))
+     +    where <built-in method startswith of str object at 0x000002468E5C03F0> = 'trader.adapters.base.transport'.startswith
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\marketdata\test_static_rules.py:142: AssertionError: zz_plant imports trader.adapters.base.transport
+E   assert not True
+     +  where True = any(<generator object test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry.<locals>.<genexpr> at 0x000002468F401E00>)
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\marketdata\test_static_rules.py:149: assert not True
+=========================== short test summary info ===========================
+FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[zz_plant]
+FAILED tests/unit/marketdata/test_static_rules.py::test_the_hub_never_imports_the_adapters_the_ctl_or_the_registry
+2 failed, 1390 passed in 73.23s (0:01:13)
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 233 files, 1338 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config BROKEN
+AR-D-06: only the transport package speaks WebSocket BROKEN
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 11 kept, 2 broken.
+
+
+----------------
+Broken contracts
+----------------
+
+AR-D-08: market data imports L0 ports, never adapters, admin or config
+----------------------------------------------------------------------
+
+trader.marketdata is not allowed to import trader.adapters:
+
+-   trader.marketdata.zz_plant -> trader.adapters.base.transport.ws_transport (l.7)
+
+
+trader.marketdata is not allowed to import trader.config:
+
+-   trader.marketdata.zz_plant -> trader.adapters.base.transport.ws_transport (l.7)
+    trader.adapters.base.transport.ws_transport -> trader.adapters.base.transport.scrub (l.96)
+    trader.adapters.base.transport.scrub -> trader.config.secret_scan (l.21)
+
+
+AR-L-01 / MI: trader.marketdata depends on the L0 ports of trader_domain (stream seam, market ports, order book, quality model) and on no other package of the process core (adapters, admin, config, store, bus, sys, intel, the engines, agent, tools, learn). The composition root (trader.admin.ctl) builds the Binance codec, REST client and WebSocket transport and hands them in; the settings are passed in as values, never read from the registry here.
+
+AR-D-06: only the transport package speaks WebSocket
+----------------------------------------------------
+
+trader.marketdata is not allowed to import trader.adapters.base.transport.ws_transport:
+
+-   trader.marketdata.zz_plant -> trader.adapters.base.transport.ws_transport (l.7)
+
+
+AR-D-06 / AR-T-05: websockets, sockets and TLS belong to trader.adapters.base.transport (ws_transport.py is the only module that imports websockets). The Binance stream codec and the market-data hub talk to the StreamTransport / StreamSession Protocols of trader_domain.stream_seam; the composition root picks the implementation (create_stream_transport).
+
+
+==== RUFF
+All checks passed!

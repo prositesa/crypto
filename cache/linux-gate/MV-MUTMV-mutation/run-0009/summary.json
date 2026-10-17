@@ -1,0 +1,63 @@
+{
+ "label": "MV-MUTMV-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_venue_inputs.py::test_every_instrument_input_carries_its_segment_and_key"
+ ],
+ "started_utc": "2026-10-16T04:44:28.063171+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79048,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.8,
+   "tail": "{\"files\": 707, \"directories\": 96, \"skipped\": 0}",
+   "files": 707,
+   "directories": 96,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 84
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_venue_inputs.py::test_every_instrument_input_carries_its_segment_and_key",
+      "kind": "failed",
+      "fingerprint": "18e3203c14d0580840a2680a952e898088d5455f22975d820d745653f99fb594",
+      "lines": [
+       "E           AssertionError: TradeOutcome",
+       "E           assert InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') == InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT')",
+       "E",
+       "E             Matching attributes:",
+       "E             ['symbol']",
+       "E             Differing attributes:",
+       "E             ['segment']",
+       "E",
+       "E             Drill down into differing attribute segment:",
+       "E               segment: <ContractVenue.USD_M: 'USD_M'> != <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>",
+       "E               - BYBIT_LINEAR",
+       "E               + USD_M"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

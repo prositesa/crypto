@@ -1,0 +1,166 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/boundary/test_scope_mv_rule.py
+........................F....................F.......................... [ 27%]
+........................................................................ [ 55%]
+................................................F....................... [ 83%]
+...........................................F                             [100%]
+=================================== FAILURES ===================================
+_ test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order0] _
+
+path = '/api/v5/trade/order'
+
+    @pytest.mark.parametrize("path", BYBIT_WRITE_PATHS + OKX_WRITE_PATHS + READS_NEEDING_A_GRANT)
+    def test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding(
+        path: str,
+    ) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"PATH = {path!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_mv_rule.py:153: AssertionError
+_ test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order1] _
+
+path = '/api/v5/trade/order'
+
+    @pytest.mark.parametrize("path", BYBIT_WRITE_PATHS + OKX_WRITE_PATHS + READS_NEEDING_A_GRANT)
+    def test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding(
+        path: str,
+    ) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"PATH = {path!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_mv_rule.py:153: AssertionError
+_ test_every_post_path_of_the_okx_doc_copy_is_a_stream_finding[/api/v5/trade/order] _
+
+path = '/api/v5/trade/order'
+
+    @pytest.mark.parametrize("path", OKX_DOC_POST_PATHS)
+    def test_every_post_path_of_the_okx_doc_copy_is_a_stream_finding(path: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"PATH = {path!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-STREAM',
+E         - }
+
+tests/unit/boundary/test_scope_mv_rule.py:226: AssertionError
+______________ test_the_read_tables_are_exactly_the_reviewed_ones ______________
+
+    def test_the_read_tables_are_exactly_the_reviewed_ones() -> None:
+        """A row is added only by the task of the plan that names that read (plan law 9)."""
+        assert dict(VENUE_READ_GROUPS) == {
+            "": {"market", "public"},
+            "api/": {"public", "market", "support"},
+            "ws/": {"public"},
+        }
+>       assert dict(VENUE_READS) == {
+            "": {
+                "announcements/index",
+                "system/status",
+                "position/list",
+                "account/wallet-balance",
+                "account/fee-rate",
+                "account/info",
+                "user/query-api",
+            },
+            "api/": {
+                "system/status",
+                "account/balance",
+                "account/positions",
+                "account/config",
+                "account/trade-fee",
+                "trade/orders-pending",
+                "trade/orders-history",
+                "trade/orders-algo-pending",
+                "trade/fills",
+                "asset/balances",
+            },
+            "ws/": set(),
+        }
+E       AssertionError: assert {'': frozenset({'account/wallet-balance', 'account/info', 'announcements/index', 'system/status', 'user/query-api', 'position/list', 'account/fee-rate'}), 'api/': frozenset({'account/balance', 'account/positions', 'trade/orders-algo-pending', 'asset/balances', 'trade/order', 'trade/orders-history', 'system/status', 'account/trade-fee', 'trade/orders-pending', 'account/config', 'trade/fills'}), 'ws/': frozenset()} == {'': {'account/wallet-balance', 'account/info', 'announcements/index', 'system/status', 'user/query-api', 'position/list', 'account/fee-rate'}, 'api/': {'account/balance', 'account/positions', 'trade/orders-algo-pending', 'asset/balances', 'trade/orders-history', 'system/status', 'account/trade-fee', 'trade/orders-pending', 'account/config', 'trade/fills'}, 'ws/': set()}
+E         
+E         Common items:
+E         {'': frozenset({'account/fee-rate',
+E                         'account/info',
+E                         'account/wallet-balance',
+E                         'announcements/index',
+E                         'position/list',
+E                         'system/status',
+E                         'user/query-api'}),
+E          'ws/': frozenset()}
+E         Differing items:
+E         {'api/': frozenset({'account/balance', 'account/config', 'account/positions', 'account/trade-fee', 'asset/balances', 'system/status', ...})} != {'api/': {'account/balance', 'account/config', 'account/positions', 'account/trade-fee', 'asset/balances', 'system/status', ...}}
+E         
+E         Full diff:
+E           {
+E         -     '': {
+E         +     '': frozenset({
+E                   'account/fee-rate',
+E                   'account/info',
+E                   'account/wallet-balance',
+E                   'announcements/index',
+E                   'position/list',
+E                   'system/status',
+E                   'user/query-api',
+E         -     },
+E         +     }),
+E         ?      +
+E         -     'api/': {
+E         +     'api/': frozenset({
+E                   'account/balance',
+E                   'account/config',
+E                   'account/positions',
+E                   'account/trade-fee',
+E                   'asset/balances',
+E                   'system/status',
+E                   'trade/fills',
+E         +         'trade/order',
+E                   'trade/orders-algo-pending',
+E                   'trade/orders-history',
+E                   'trade/orders-pending',
+E         -     },
+E         +     }),
+E         ?      +
+E         -     'ws/': set(),
+E         +     'ws/': frozenset(),
+E         ?            ++++++
+E           }
+
+tests/unit/boundary/test_scope_mv_rule.py:280: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order0]
+FAILED tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order1]
+FAILED tests/unit/boundary/test_scope_mv_rule.py::test_every_post_path_of_the_okx_doc_copy_is_a_stream_finding[/api/v5/trade/order]
+FAILED tests/unit/boundary/test_scope_mv_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones
+4 failed, 256 passed in 0.54s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:42:03.195187+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 65400, "steps": {"snapshot": {"exit": 0, "seconds": 7.4, "tail": "{\"files\": 707, \"directories\": 96, \"skipped\": 0}", "files": 707, "directories": 96, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 256}, "deselected": 0, "failures": [{"id": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order0]", "kind": "failed", "fingerprint": "3eb38c9db97c9725ac6ef19d069abdaec88e3410d87822fb9b33a871b0673cad", "lines": ["E       AssertionError: assert set() == {'SCOPE-STREAM'}", "E", "E         Extra items in the right set:", "E         'SCOPE-STREAM'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'SCOPE-STREAM',", "E         - }"]}, {"id": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order1]", "kind": "failed", "fingerprint": "3eb38c9db97c9725ac6ef19d069abdaec88e3410d87822fb9b33a871b0673cad", "lines": ["E       AssertionError: assert set() == {'SCOPE-STREAM'}", "E", "E         Extra items in the right set:", "E         'SCOPE-STREAM'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'SCOPE-STREAM',", "E         - }"]}, {"id": "tests/unit/boundary/test_scope_mv_rule.py::test_every_post_path_of_the_okx_doc_copy_is_a_stream_finding[/api/v5/trade/order]", "kind": "failed", "fingerprint": "3eb38c9db97c9725ac6ef19d069abdaec88e3410d87822fb9b33a871b0673cad", "lines": ["E       AssertionError: assert set() == {'SCOPE-STREAM'}", "E", "E         Extra items in the right set:", "E         'SCOPE-STREAM'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'SCOPE-STREAM',", "E         - }"]}, {"id": "tests/unit/boundary/test_scope_mv_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones", "kind": "failed", "fingerprint": "5bff232b9da5c7bcab5e8ee41569ffab0f2643cdab6959b36620a723490d6ac8", "lines": ["E       AssertionError: assert {'': frozenset({'account/wallet-balance', 'account/info', 'announcements/index', 'system/status', 'user/query-api', 'position/list', 'account/fee-rate'}), 'api/': frozenset({'account/balance', 'account/positions', 'trade/orders-algo-pending', 'asset/balances', 'trade/order', 'trade/orders-history', 'system/status', 'account/trade-fee', 'trade/orders-pending', 'accoun", "E", "E         Common items:", "E         {'': frozenset({'account/fee-rate',", "E                         'account/info',", "E                         'account/wallet-balance',", "E                         'announcements/index',", "E                         'position/list',", "E                         'system/status',", "E                         'user/query-api'}),", "E          'ws/': frozenset()}", "E         Differing items:", "E         {'api/': frozenset({'account/balance', 'account/config', 'account/positions', 'account/trade-fee', 'asset/balances', 'system/status', ...})} != {'api/': {'account/balance', 'account/config', 'account/positions', 'account/trade-fee', 'asset/balances', 'system/status', ...}}", "E", "E         Full diff:", "E           {", "E         -     '': {", "E         +     '': frozenset({", "E                   'account/fee-rate',", "E                   'account/info',", "E                   'account/wallet-balance',", "E                   'announcements/index',", "E                   'position/list',", "E                   'system/status',", "E                   'user/query-api',", "E         -     },", "E         +     }),", "E         ?      +", "E         -     'api/': {", "E         +     'api/': frozenset({", "E                   'account/balance',", "E                   'account/config',", "E                   'account/positions',", "E                   'account/trade-fee',", "E                   'asset/balances',", "E                   'system/status',", "E                   'trade/fills',", "E         +         'trade/order',", "E                   'trade/orders-algo-pending',", "E                   'trade/orders-history',", "E                   'trade/orders-pending',", "E         -     },", "E         +     }),", "E         ?      +", "E         -     'ws/': set(),", "E         +     'ws/': frozenset(),", "E         ?            ++++++", "E           }"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order0]
+  - failed: tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_write_path_and_every_read_on_a_write_path_is_a_stream_finding[/api/v5/trade/order1]
+  - failed: tests/unit/boundary/test_scope_mv_rule.py::test_every_post_path_of_the_okx_doc_copy_is_a_stream_finding[/api/v5/trade/order]
+  - failed: tests/unit/boundary/test_scope_mv_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones
+RED MV-MUTMV-mutation: pytest-B: 5 finding(s)

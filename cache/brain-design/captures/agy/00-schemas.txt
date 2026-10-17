@@ -1,0 +1,6 @@
+# schemas used (written to <run>/in/, outside the empty cwd)
+schema.json:
+{"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer"}},"required":["ok","n"],"additionalProperties":false}
+schema_unsat.json:
+{"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer","minimum":100,"maximum":200}},"required":["ok","n"],"additionalProperties":false}
+

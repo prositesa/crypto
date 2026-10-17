@@ -1,0 +1,13 @@
+   inside watcher #1: exit 0, 9.98 s from start: starting sshd on port 22 (user trader, public key only, at most 4096 processes)|received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s|stopped (signal: TERM)|WARNING: still running after 8 s, now killed (pid:name): 213:sed 215:sshd|
+   inside watcher #2: exit 0, 9.86 s from start: starting sshd on port 22 (user trader, public key only, at most 4096 processes)|received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s|WARNING: still running after 8 s, now killed (pid:name): 169:sed 171:sshd|stopped (signal: TERM)|
+   inside watcher #3: exit 0, 9.86 s from start: starting sshd on port 22 (user trader, public key only, at most 4096 processes)|received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s|WARNING: still running after 8 s, now killed (pid:name): 169:sed 171:sshd|stopped (signal: TERM)|
+Q01 FAIL SIGTERM between the log FIFO and the start of sshd: sshd still gets SIGTERM at once (no 8 s wait, no SIGKILL of sshd) in 3 of 3 tries it did NOT
+   outside trigger #1: exit 0: starting sshd on port 22 (user trader, public key only, at most 4096 processes)|received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s|WARNING: still running after 8 s, now killed (pid:name): 164:trader-vps-entr|stopped (signal: TERM)|
+   outside trigger #2: exit 0: starting sshd on port 22 (user trader, public key only, at most 4096 processes)|received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s|stopped (signal: TERM)|
+   outside trigger #3: exit 0: starting sshd on port 22 (user trader, public key only, at most 4096 processes)|received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s|stopped (signal: TERM)|
+   outside trigger #4: exit 0: starting sshd on port 22 (user trader, public key only, at most 4096 processes)|received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s|stopped (signal: TERM)|
+   outside trigger #5: exit 0: starting sshd on port 22 (user trader, public key only, at most 4096 processes)|received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s|stopped (signal: TERM)|
+   outside trigger #6: exit 0: starting sshd on port 22 (user trader, public key only, at most 4096 processes)|received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s|WARNING: still running after 8 s, now killed (pid:name): 162:sed 164:sshd|stopped (signal: TERM)|
+   outside trigger: the 8 s path was taken in 1 of 6 tries
+TOTAL 0 PASS, 1 FAIL
+Q02 PASS SIGTERM during the start (while the key is checked): 'stopped before sshd started', exit 0, no 8 s wait

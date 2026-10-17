@@ -1,0 +1,308 @@
+[
+ {
+  "id": "S1_drop_auth_or_clock_halt",
+  "file": "src/trader/sys/preflight/gather.py",
+  "old": "HALTING_CLASSES: Final = frozenset({OutcomeClass.AUTH_OR_CLOCK, OutcomeClass.RATE_LIMITED})",
+  "new": "HALTING_CLASSES: Final = frozenset({OutcomeClass.RATE_LIMITED})",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "S1b_drop_rate_limited_halt",
+  "file": "src/trader/sys/preflight/gather.py",
+  "old": "HALTING_CLASSES: Final = frozenset({OutcomeClass.AUTH_OR_CLOCK, OutcomeClass.RATE_LIMITED})",
+  "new": "HALTING_CLASSES: Final = frozenset({OutcomeClass.AUTH_OR_CLOCK})",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "S1c_no_class_halt_at_all",
+  "file": "src/trader/sys/preflight/gather.py",
+  "old": "or outcome.outcome_class in HALTING_CLASSES\n",
+  "new": "or False\n",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "S2_faults_import_broken",
+  "file": "src/trader/adapters/base/transport/faults.py",
+  "old": "\"\"\"",
+  "new": "\"\"\"\nraise ImportError(\"broken on purpose\")\n",
+  "tests": [
+   "tests/unit/exchange_core/test_outcomes.py"
+  ]
+ },
+ {
+  "id": "S3_credman_unusable_required",
+  "file": "src/trader/admin/vault/windows.py",
+  "old": "    def targets(self, prefix: str)",
+  "new": "    def targets(self, prefix: str) -> tuple[str, ...]:\n        raise VaultUnavailableError('mutant: store unusable')\n\n    def _orig_targets(self, prefix: str)",
+  "tests": [
+   "tests/unit/vault/test_windows_real.py"
+  ],
+  "env": {
+   "RUN_REQUIRE_CREDMAN": "1"
+  }
+ },
+ {
+  "id": "S3b_credman_unusable_not_required_is_a_skip",
+  "file": "src/trader/admin/vault/windows.py",
+  "old": "    def targets(self, prefix: str)",
+  "new": "    def targets(self, prefix: str) -> tuple[str, ...]:\n        raise VaultUnavailableError('mutant: store unusable')\n\n    def _orig_targets(self, prefix: str)",
+  "tests": [
+   "tests/unit/vault/test_windows_real.py"
+  ]
+ },
+ {
+  "id": "S4_pywin32_missing",
+  "file": "src/trader/adapters/base/transport/faults.py",
+  "old": "\"\"\"",
+  "new": "\"\"\"",
+  "tests": [
+   "tests/unit/vault/test_windows_real.py"
+  ],
+  "shadow": {
+   "win32cred.py": "raise ImportError('pywin32 missing')\n"
+  }
+ },
+ {
+  "id": "F6a_recv_window_literal",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "                settings.recv_window_ms,\n",
+  "new": "                5000,\n",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6b_fraction_literal_futures",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "                    limit_per_minute=settings.ip_weight_limit_per_minute,\n                    non_protect_fraction=settings.ip_weight_fraction,\n",
+  "new": "                    limit_per_minute=settings.ip_weight_limit_per_minute,\n                    non_protect_fraction=0.5,\n",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6b2_fraction_literal_spot",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "                    limit_per_minute=settings.spot_weight_limit_per_minute,\n                    non_protect_fraction=settings.ip_weight_fraction,\n",
+  "new": "                    limit_per_minute=settings.spot_weight_limit_per_minute,\n                    non_protect_fraction=0.5,\n",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6b3_pool_limit_literal",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "limit_per_minute=settings.ip_weight_limit_per_minute,",
+  "new": "limit_per_minute=2400,",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6c_write_is_read",
+  "file": "src/trader/adapters/binance/settings.py",
+  "old": "write_ms=self.write_ms,",
+  "new": "write_ms=self.read_ms,",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6d_connect_is_total",
+  "file": "src/trader/adapters/binance/settings.py",
+  "old": "connect_ms=self.connect_ms,",
+  "new": "connect_ms=self.total_ms,",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6d2_read_is_write",
+  "file": "src/trader/adapters/binance/settings.py",
+  "old": "read_ms=self.read_ms,",
+  "new": "read_ms=self.write_ms,",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6d3_total_is_connect",
+  "file": "src/trader/adapters/binance/settings.py",
+  "old": "total_ms=self.total_ms,",
+  "new": "total_ms=self.connect_ms,",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6e_interval_num_not_required",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "                and limit.interval_num == 1\n",
+  "new": "",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6e2_interval_not_required",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "                and limit.interval is RateLimitInterval.MINUTE\n",
+  "new": "",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6f_algo_store_ignored_in_scope",
+  "file": "src/trader/sys/preflight/gather.py",
+  "old": "        names.update(order.symbol for order in working.algo)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "F6f2_normal_store_ignored_in_scope",
+  "file": "src/trader/sys/preflight/gather.py",
+  "old": "        names.update(order.symbol for order in working.normal)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "F6g_ban_minimum_12",
+  "file": "src/trader/adapters/binance/budget.py",
+  "old": "BAN_MINIMUM_S: Final = 120",
+  "new": "BAN_MINIMUM_S: Final = 12",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6g2_ban_maximum_1day",
+  "file": "src/trader/adapters/binance/budget.py",
+  "old": "BAN_MAXIMUM_S: Final = 3 * 86_400",
+  "new": "BAN_MAXIMUM_S: Final = 86_400",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6g3_throttle_default_6",
+  "file": "src/trader/adapters/binance/budget.py",
+  "old": "THROTTLE_DEFAULT_S: Final = WEIGHT_WINDOW_S",
+  "new": "THROTTLE_DEFAULT_S: Final = 6",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F6g4_window_6",
+  "file": "src/trader/adapters/binance/budget.py",
+  "old": "WEIGHT_WINDOW_S: Final = 60",
+  "new": "WEIGHT_WINDOW_S: Final = 6",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F8a_begin_write_ignores_abort",
+  "file": "src/trader/adapters/base/transport/stdlib_transport.py",
+  "old": "            if self.aborted.is_set():\n                return False\n            self.phase = FaultPhase.WRITE",
+  "new": "            self.phase = FaultPhase.WRITE",
+  "tests": [
+   "tests/contract/transport/test_lifecycle.py"
+  ]
+ },
+ {
+  "id": "F8a2_guard_removed_in_write",
+  "file": "src/trader/adapters/base/transport/stdlib_transport.py",
+  "old": "        if not job.begin_write():\n            raise self._faults.build(\n                FaultPhase.CONNECT,\n                FaultClass.TIMEOUT,\n                FaultReason.DEADLINE_EXPIRED,\n                prepared.description,\n            )\n",
+  "new": "        job.begin_write()\n",
+  "tests": [
+   "tests/contract/transport/test_lifecycle.py"
+  ]
+ },
+ {
+  "id": "F8a3_guard_and_remaining_ignore_abort",
+  "file": "src/trader/adapters/base/transport/stdlib_transport.py",
+  "old": "X",
+  "new": "X",
+  "tests": [
+   "tests/contract/transport/test_lifecycle.py"
+  ],
+  "edits": [
+   {
+    "file": "src/trader/adapters/base/transport/stdlib_transport.py",
+    "old": "        if not job.begin_write():\n            raise self._faults.build(\n                FaultPhase.CONNECT,\n                FaultClass.TIMEOUT,\n                FaultReason.DEADLINE_EXPIRED,\n                prepared.description,\n            )\n",
+    "new": "        job.begin_write()\n"
+   },
+   {
+    "file": "src/trader/adapters/base/transport/stdlib_transport.py",
+    "old": "        if left_ns <= 0 or job.aborted.is_set():",
+    "new": "        if left_ns <= 0:"
+   }
+  ]
+ },
+ {
+  "id": "F8b_no_refund_on_request_refused",
+  "file": "src/trader/adapters/binance/client.py",
+  "old": "        except RequestRefusedError:\n            budget.refund(ticket)\n",
+  "new": "        except RequestRefusedError:\n            pass\n",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F8b2_request_refused_not_rejected",
+  "file": "src/trader/adapters/binance/client.py",
+  "old": "operation, local_outcome(OutcomeClass.REJECTED, RULE_REQUEST_REFUSED)",
+  "new": "operation, local_outcome(OutcomeClass.RETRYABLE_FAILURE, RULE_REQUEST_REFUSED)",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "F8c_empty_store_not_refused",
+  "file": "src/trader/adapters/base/transport/tls.py",
+  "old": "    if not context.get_ca_certs():",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/transport/test_wire_and_tls.py"
+  ]
+ },
+ {
+  "id": "F8c2_any_trust_accepted",
+  "file": "src/trader/adapters/base/transport/tls.py",
+  "old": "                trust is True or (isinstance(trust, set | frozenset) and server_auth in trust)",
+  "new": "                True",
+  "tests": [
+   "tests/unit/transport/test_wire_and_tls.py"
+  ]
+ },
+ {
+  "id": "F8c3_any_encoding_accepted",
+  "file": "src/trader/adapters/base/transport/tls.py",
+  "old": "if encoding == _X509_ASN and (",
+  "new": "if (",
+  "tests": [
+   "tests/unit/transport/test_wire_and_tls.py"
+  ]
+ },
+ {
+  "id": "F8c4_only_root_store",
+  "file": "src/trader/adapters/base/transport/tls.py",
+  "old": "_WINDOWS_STORES: Final = (\"ROOT\", \"CA\")",
+  "new": "_WINDOWS_STORES: Final = (\"ROOT\",)",
+  "tests": [
+   "tests/unit/transport/test_wire_and_tls.py"
+  ]
+ }
+]

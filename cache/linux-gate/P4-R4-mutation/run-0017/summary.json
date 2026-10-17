@@ -1,0 +1,203 @@
+{
+ "label": "P4-R4-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G4-DOC-FAQ-b3c689c1-ETH-cross]",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G4-DOC-FAQ-b3c689c1-ETH-cross]",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_the_tier_is_the_one_at_the_liquidation_price_not_at_the_entry",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_g4_iterates_from_the_entry_tier_to_the_liquidation_tier",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_an_estimate_may_need_three_evaluations_and_settles_on_the_consistent_tier",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_a_tier_that_never_liquidates_defers_to_the_lowest_tier",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_a_table_whose_tiers_send_the_estimate_back_and_forth_is_a_calc_failure",
+  "failed: tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+ ],
+ "started_utc": "2026-10-15T23:06:03.058544+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 118872,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": "{\"files\": 688, \"directories\": 91, \"skipped\": 0}",
+   "files": 688,
+   "directories": 91,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 8,
+     "passed": 176
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G4-DOC-FAQ-b3c689c1-ETH-cross]",
+      "kind": "failed",
+      "fingerprint": "072626f6d943bffacddc2b6b52f73976fbd11ed5fda3d6232862bb1271ee0770",
+      "lines": [
+       "E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, 6) == (<LiquidationStatus.PRICE: 'PRICE'>, 5)",
+       "E",
+       "E         At index 1 diff: 6 != 5",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               <LiquidationStatus.PRICE: 'PRICE'>,",
+       "E         -     5,",
+       "E         ?     ^",
+       "E         +     6,",
+       "E         ?     ^",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[G4-DOC-FAQ-b3c689c1-ETH-cross]",
+      "kind": "failed",
+      "fingerprint": "fbc3b3ab123d84bd3fc2f16bb1836379ab26fe81d93ee92c5cd062e3c35058b3",
+      "lines": [
+       "E       AssertionError: assert Fraction(114743, 100) == Fraction(57663, 50)",
+       "E        +  where Fraction(114743, 100) = Fraction(Decimal('1147.43'))",
+       "E        +    where Decimal('1147.43') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('1147.43'), tier_index=6, iterations=1).price",
+       "E        +  and   Fraction(57663, 50) = toward_entry(Fraction(38237153378, 33155811), Fraction(1, 100), 1)",
+       "E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_the_tier_is_the_one_at_the_liquidation_price_not_at_the_entry",
+      "kind": "failed",
+      "fingerprint": "6e8742372177093788b1b7689f2a63083e3072975c9f632152c16083780b0210",
+      "lines": [
+       "E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, 2, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, 1, 2)",
+       "E",
+       "E         At index 1 diff: 2 != 1",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               <LiquidationStatus.PRICE: 'PRICE'>,",
+       "E         +     2,",
+       "E               1,",
+       "E         -     2,",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_g4_iterates_from_the_entry_tier_to_the_liquidation_tier",
+      "kind": "failed",
+      "fingerprint": "40313cadfed7af2862a757ab96dd8c6dbd1facd7987ac3d36caee0c8d9dc7494",
+      "lines": [
+       "E       AssertionError: assert 1 == 2",
+       "E        +  where 1 = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('1147.43'), tier_index=6, iterations=1).iterations"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_an_estimate_may_need_three_evaluations_and_settles_on_the_consistent_tier",
+      "kind": "failed",
+      "fingerprint": "fc74aaa184fc2c91eb0a6835a81798d9e4682de0d7643b68f7e6cb6f21f7c558",
+      "lines": [
+       "E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, 3, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, 2, 3)",
+       "E",
+       "E         At index 1 diff: 3 != 2",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               <LiquidationStatus.PRICE: 'PRICE'>,",
+       "E         -     2,",
+       "E               3,",
+       "E         +     1,",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_a_tier_that_never_liquidates_defers_to_the_lowest_tier",
+      "kind": "failed",
+      "fingerprint": "77146d9c5ba923cab581a6198836358a39086de68faeb3a184bf10c49b9cf211",
+      "lines": [
+       "E       AssertionError: assert (<LiquidationStatus.NONE: 'NONE'>, 1, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, 0, 2)",
+       "E",
+       "E         At index 0 diff: <LiquidationStatus.NONE: 'NONE'> != <LiquidationStatus.PRICE: 'PRICE'>",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     <LiquidationStatus.PRICE: 'PRICE'>,",
+       "E         ?                        ^^^^    ^^^^",
+       "E         +     <LiquidationStatus.NONE: 'NONE'>,",
+       "E         ?                        ^^^    ^^^",
+       "E         -     0,",
+       "E         ?     ^",
+       "E         +     1,",
+       "E         ?     ^",
+       "E         -     2,",
+       "E         ?     ^",
+       "E         +     1,",
+       "E         ?     ^",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_a_table_whose_tiers_send_the_estimate_back_and_forth_is_a_calc_failure",
+      "kind": "failed",
+      "fingerprint": "77332fc240084004936385daccc0d296912c8ac966d4c1cdc880526d48fd4819",
+      "lines": [
+       "E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('89.90'), 1) == (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, None, 8)",
+       "E",
+       "E         At index 0 diff: <LiquidationStatus.PRICE: 'PRICE'> != <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,",
+       "E         -     None,",
+       "E         +     <LiquidationStatus.PRICE: 'PRICE'>,",
+       "E         +     Decimal('89.90'),",
+       "E         -     8,",
+       "E         ?     ^",
+       "E         +     1,",
+       "E         ?     ^",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table",
+      "kind": "failed",
+      "fingerprint": "6a0c80d93bfdc483111aca85c6fc19ba3b2e72921004e72f824aa498c8f038b7",
+      "lines": [
+       "E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, 0) == (<LiquidationStatus.PRICE: 'PRICE'>, 1)",
+       "E",
+       "E         At index 1 diff: 0 != 1",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               <LiquidationStatus.PRICE: 'PRICE'>,",
+       "E         -     1,",
+       "E         ?     ^",
+       "E         +     0,",
+       "E         ?     ^",
+       "E           )",
+       "E       Failing test case: test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(",
+       "E           data=data(...),",
+       "E           inverse=False,",
+       "E           side=<PositionDirection.SHORT: 'SHORT'>,",
+       "E           entry_ticks=1000,",
+       "E           share=115,",
+       "E           leverage=1,",
+       "E       )",
+       "E       Draw 1: BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=125), BracketTier(floor=Decimal('1000'), cap=Decimal('2000'), maint_margin_ratio=Decimal('0.001'), cum=Decimal('0'), max_leverage=6"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

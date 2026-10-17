@@ -1,0 +1,5 @@
+[
+ {"id":"M27","file":"checks_hub.py","desc":"no clock estimate passes","old":"unknown(\"the hub reported no clock estimate, so the lag cannot be corrected.\")","new":"passed()"},
+ {"id":"M31","file":"checks_hub.py","desc":"a refused symbol only warns","old":"            fail(\"symbols that were asked for and refused: \" + \"; \".join(reasons) + \".\")","new":"            warn(\"symbols that were asked for and refused: \" + \"; \".join(reasons) + \".\")"},
+ {"id":"M33","file":"runner.py","desc":"window upper bound <= to <","old":"or not 0 < seconds <= MAX_WINDOW_S","new":"or not 0 < seconds < MAX_WINDOW_S"}
+]

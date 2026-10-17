@@ -1,0 +1,55 @@
+{
+ "label": "P4-R3-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_inputs.py::test_the_spread_of_the_captured_touch_is_exact_and_the_comparison_has_no_rounding"
+ ],
+ "started_utc": "2026-10-15T21:54:03.016351+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90764,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.0,
+   "tail": "{\"files\": 683, \"directories\": 90, \"skipped\": 0}",
+   "files": 683,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 153
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_inputs.py::test_the_spread_of_the_captured_touch_is_exact_and_the_comparison_has_no_rounding",
+      "kind": "failed",
+      "fingerprint": "9e0faeb7dd345d31b26ce7f44c888fd7d188e974d835ac7aca7225629f6d62f1",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = spread_above(Decimal('15'))",
+       "E        +    where spread_above = TopSample(best_bid=Decimal('9992.5'), best_ask=Decimal('10007.5'), as_of_utc_ns=0).spread_above",
+       "E        +    and   Decimal('15') = Decimal(15)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

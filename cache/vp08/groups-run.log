@@ -1,0 +1,59 @@
+=== group shim ===
+Successfully installed annotated-types-0.8.0 anyio-4.15.1 attrs-26.1.0 cffi-2.1.1 click-8.5.0 cryptography-50.0.2 h11-0.16.0 httpcore2-2.13.1 httpx2-2.13.1 idna-3.20 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 mcp-2.3.0 mcp-types-2.3.0 opentelemetry-api-1.45.1 pycparser-3.1 pydantic-2.14.0 pydantic-core-2.50.0 pyjwt-2.15.1 python-multipart-0.0.32 pywin32-312 referencing-0.37.0 rpds-py-2026.9.1 sse-starlette-3.5.0 starlette-1.7.0 truststore-0.10.4 typing-extensions-4.16.0 typing-inspection-0.4.4 uvicorn-0.54.0
+install exit: 0
+No broken requirements found.
+installed (excl pip): 30
+import trader_shim ok; heavy modules loaded: []
+  import trader_shim exit: 0
+import trader_domain ok; heavy modules loaded: []
+  import trader_domain exit: 0
+=== group harness ===
+Successfully installed annotated-types-0.8.0 anyio-4.15.1 h11-0.16.0 httpcore2-2.13.1 httpx2-2.13.1 idna-3.20 pydantic-2.14.0 pydantic-core-2.50.0 pywin32-312 truststore-0.10.4 typing-extensions-4.16.0 typing-inspection-0.4.4
+install exit: 0
+No broken requirements found.
+installed (excl pip): 13
+import trader_harness ok; heavy modules loaded: []
+  import trader_harness exit: 0
+import trader_domain ok; heavy modules loaded: []
+  import trader_domain exit: 0
+=== group ctl ===
+Successfully installed annotated-types-0.8.0 pydantic-2.14.0 pydantic-core-2.50.0 typing-extensions-4.16.0 typing-inspection-0.4.4
+install exit: 0
+No broken requirements found.
+installed (excl pip): 6
+import trader_ctl ok; heavy modules loaded: []
+  import trader_ctl exit: 0
+import trader_domain ok; heavy modules loaded: []
+  import trader_domain exit: 0
+=== group lab ===
+Successfully installed annotated-types-0.8.0 numpy-2.5.3 pydantic-2.14.0 pydantic-core-2.50.0 typing-extensions-4.16.0 typing-inspection-0.4.4
+install exit: 0
+No broken requirements found.
+installed (excl pip): 7
+import trader_lab ok; heavy modules loaded: []
+  import trader_lab exit: 0
+import trader_domain ok; heavy modules loaded: []
+  import trader_domain exit: 0
+=== group dash ===
+Successfully installed annotated-doc-0.0.5 annotated-types-0.8.0 anyio-4.15.1 click-8.5.0 fastapi-0.143.0 h11-0.16.0 idna-3.20 opentelemetry-api-1.45.1 pydantic-2.14.0 pydantic-core-2.50.0 sqlalchemy-2.1.4 starlette-1.7.0 typing-extensions-4.16.0 typing-inspection-0.4.4 uvicorn-0.54.0
+install exit: 0
+No broken requirements found.
+installed (excl pip): 16
+import trader_dash ok; heavy modules loaded: []
+  import trader_dash exit: 0
+import trader_domain ok; heavy modules loaded: []
+  import trader_domain exit: 0
+=== group core ===
+Successfully installed alembic-1.20.0 annotated-types-0.8.0 anyio-4.15.1 cffi-2.1.1 cryptography-50.0.2 h11-0.16.0 httpcore2-2.13.1 httpx2-2.13.1 idna-3.20 mako-1.4.3 markupsafe-3.0.4 pycparser-3.1 pydantic-2.14.0 pydantic-core-2.50.0 pywin32-312 sqlalchemy-2.1.4 truststore-0.10.4 typing-extensions-4.16.0 typing-inspection-0.4.4 websockets-17.2
+install exit: 0
+No broken requirements found.
+installed (excl pip): 21
+import trader ok; heavy modules loaded: []
+  import trader exit: 0
+import trader_domain ok; heavy modules loaded: []
+  import trader_domain exit: 0
+import trader.config ok; heavy modules loaded: []
+  import trader.config exit: 0
+import trader.store ok; heavy modules loaded: []
+  import trader.store exit: 0
+ALL DONE

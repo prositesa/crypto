@@ -1,0 +1,274 @@
+[
+ {
+  "id": "M01_account_weight",
+  "file": "src/trader/adapters/binance/endpoints.py",
+  "old": "\"/fapi/v3/account\",\n    signed=True,\n    weight=5,",
+  "new": "\"/fapi/v3/account\",\n    signed=True,\n    weight=1,",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M02_openorders_weight40",
+  "file": "src/trader/adapters/binance/endpoints.py",
+  "old": "weight_without_symbol=_WEIGHT_ALL_SYMBOLS_ORDERS,\n    source=\"BX-DC-06, BX section 4.2 (weights: connector, A-02)\",",
+  "new": "weight_without_symbol=1,\n    source=\"BX-DC-06, BX section 4.2 (weights: connector, A-02)\",",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M03_swallow_algo_failure",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "        algo_payload = await self._get(WORKING_ALGO_ORDERS, params)\n",
+  "new": "        try:\n            algo_payload = await self._get(WORKING_ALGO_ORDERS, params)\n        except ExchangeReadError:\n            algo_payload = []\n",
+  "tests": [
+   "tests/unit/binance_read",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "M04_unknown_code_rejected",
+  "file": "src/trader_domain/outcomes.py",
+  "old": "return _indeterminate(\"code:unknown\", http_status, code)",
+  "new": "return ClassifiedOutcome(OutcomeClass.REJECTED, f\"code:{code}\", http_status, code)",
+  "tests": [
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M05_unlisted_status_retryable",
+  "file": "src/trader_domain/outcomes.py",
+  "old": "return _indeterminate(\"http:unlisted\", http_status, None)",
+  "new": "return ClassifiedOutcome(OutcomeClass.RETRYABLE_FAILURE, \"http:unlisted\", http_status)",
+  "tests": [
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M06_503_unknown_retryable",
+  "file": "src/trader_domain/outcomes.py",
+  "old": "return _indeterminate(\"http:503_unknown_error\", http_status, None)",
+  "new": "return ClassifiedOutcome(OutcomeClass.RETRYABLE_FAILURE, \"http:503_unknown_error\", http_status)",
+  "tests": [
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M07_clock_max_rtt",
+  "file": "src/trader_domain/clock.py",
+  "old": "best = min(usable, key=lambda sample: (sample.rtt_ns, -sample.anchor_mono_ns))",
+  "new": "best = max(usable, key=lambda sample: (sample.rtt_ns, -sample.anchor_mono_ns))",
+  "tests": [
+   "tests/unit/clock",
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M08_clock_midpoint_end",
+  "file": "src/trader_domain/clock.py",
+  "old": "midpoint_utc_ns = utc_ns - rtt_ns // _HALF",
+  "new": "midpoint_utc_ns = utc_ns",
+  "tests": [
+   "tests/unit/clock",
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M09_alarm_strict",
+  "file": "src/trader_domain/clock.py",
+  "old": "if abs(best.offset_ns) >= alarm_ns:",
+  "new": "if abs(best.offset_ns) > alarm_ns:",
+  "tests": [
+   "tests/unit/clock",
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "M10_uncertainty_halved",
+  "file": "src/trader_domain/clock.py",
+  "old": "uncertainty_ns=(rtt_ns + SERVER_TIME_RESOLUTION_NS + 1) // _HALF,",
+  "new": "uncertainty_ns=rtt_ns // _HALF,",
+  "tests": [
+   "tests/unit/clock",
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M11_no_half_ms",
+  "file": "src/trader_domain/clock.py",
+  "old": "exchange_ns = server_time_ms * NS_PER_MS + SERVER_TIME_RESOLUTION_NS // _HALF",
+  "new": "exchange_ns = server_time_ms * NS_PER_MS",
+  "tests": [
+   "tests/unit/clock",
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M12_lane_cap_ignores_fraction",
+  "file": "src/trader/adapters/binance/budget.py",
+  "old": "return int(Decimal(limit_per_minute) * Decimal(str(fraction)))",
+  "new": "return limit_per_minute",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M13_protect_throttled",
+  "file": "src/trader/adapters/binance/budget.py",
+  "old": "        if lane is not Lane.PROTECT:\n            if self._throttled_until is not None:",
+  "new": "        if True:\n            if self._throttled_until is not None:",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M14_stale_reading_replaces",
+  "file": "src/trader/adapters/binance/budget.py",
+  "old": "                or ticket.number >= held.ticket_number\n",
+  "new": "                or True\n",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M15_unknown_exit_zero",
+  "file": "src/trader/admin/ctl/exit_codes.py",
+  "old": "    if report.unknown or not report.passed:\n        return EXIT_UNVERIFIED",
+  "new": "    if False:\n        return EXIT_UNVERIFIED",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "M16_unknown_counts_as_pass",
+  "file": "src/trader/sys/preflight/model.py",
+  "old": "PASSING_STATUSES: Final = frozenset({CheckStatus.PASS, CheckStatus.WARN})",
+  "new": "PASSING_STATUSES: Final = frozenset({CheckStatus.PASS, CheckStatus.WARN, CheckStatus.UNKNOWN})",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "M17_unsaid_flag_passes",
+  "file": "src/trader/sys/preflight/checks.py",
+  "old": "    if unsaid or not restrictions.withdrawal_disabled:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/ctl",
+   "tests/unit/exchange_core"
+  ]
+ },
+ {
+  "id": "M18_foreign_ignores_algo",
+  "file": "src/trader/sys/preflight/checks.py",
+  "old": "scoped_orders = sorted(s for s in (set(normal) | set(algo)) if in_scope(s))",
+  "new": "scoped_orders = sorted(s for s in set(normal) if in_scope(s))",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "M19_margin_unreadable_ok",
+  "file": "src/trader/sys/preflight/checks.py",
+  "old": "    unreadable = [\n        s for s in scope if s not in by_symbol or by_symbol[s].margin_type is MarginType.UNKNOWN\n    ]",
+  "new": "    unreadable = []",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "M20_no_halt_on_rate_limit",
+  "file": "src/trader/sys/preflight/gather.py",
+  "old": "HALTING_CLASSES: Final = frozenset({OutcomeClass.AUTH_OR_CLOCK, OutcomeClass.RATE_LIMITED})",
+  "new": "HALTING_CLASSES: Final = frozenset()",
+  "tests": [
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "M21_refund_after_write",
+  "file": "src/trader/adapters/binance/client.py",
+  "old": "            if not fault.request_may_have_been_sent:\n                budget.refund(ticket)",
+  "new": "            budget.refund(ticket)",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M22_no_429_throttle",
+  "file": "src/trader/adapters/binance/client.py",
+  "old": "                budget.record_throttle(HTTP_TOO_MANY_REQUESTS, retry_after)",
+  "new": "                pass",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M23_trading_symbol_skipped",
+  "file": "src/trader/adapters/binance/parse_market.py",
+  "old": "if status in {_STATUS_TRADING, _UNREADABLE_STATUS}:",
+  "new": "if status in {_UNREADABLE_STATUS}:",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M24_float_json",
+  "file": "src/trader/adapters/binance/parsing.py",
+  "old": "json.loads(text, parse_float=Decimal, parse_constant=_refuse_constant)",
+  "new": "json.loads(text, parse_constant=_refuse_constant)",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M25_no_adopt_limit",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "                self._budgets[HostKind.FUTURES].adopt_limit(limit.limit)\n",
+  "new": "                pass\n",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ },
+ {
+  "id": "M26_sign_payload_without_recvwindow",
+  "file": "src/trader/adapters/base/transport/signing.py",
+  "old": "        revealed += [\n            (RECV_WINDOW_PARAM, str(self._recv_window_ms)),\n            (TIMESTAMP_PARAM, str(timestamp_ms)),\n        ]",
+  "new": "        revealed += [\n            (TIMESTAMP_PARAM, str(timestamp_ms)),\n        ]",
+  "tests": [
+   "tests/unit/binance_read",
+   "tests/unit/ctl",
+   "tests/unit/transport"
+  ]
+ },
+ {
+  "id": "M27_is_open_long_only",
+  "file": "src/trader_domain/exchange_models.py",
+  "old": "        return self.position_amount != 0",
+  "new": "        return self.position_amount > 0",
+  "tests": [
+   "tests/unit/exchange_core",
+   "tests/unit/binance_read",
+   "tests/unit/ctl"
+  ]
+ },
+ {
+  "id": "M28_clock_refused_not_invalidated",
+  "file": "src/trader/adapters/binance/adapter.py",
+  "old": "            on_clock_refused=self._estimator.invalidate,",
+  "new": "            on_clock_refused=lambda: None,",
+  "tests": [
+   "tests/unit/binance_read"
+  ]
+ }
+]

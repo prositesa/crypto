@@ -1,0 +1,101 @@
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def recover() -> None:
+    """Restore a file a previous run left mutated, or delete a file it created."""
+    if not STATE.is_file():
+        return
+    state = json.loads(STATE.read_text(encoding="utf-8"))
+    target = ROOT / state["path"]
+    if state.get("created"):
+        target.unlink(missing_ok=True)
+    else:
+        original = Path(state["backup"]).read_bytes()
+        if sha256(original) != state["sha256"]:
+            raise SystemExit("the backup does not match its recorded hash; restore by hand")
+        target.write_bytes(original)
+    STATE.unlink()
+    print(f"recovered {state['path']}", flush=True)
+
+
+def apply(mutation: dict[str, object]) -> tuple[Path, bytes | None]:
+    path = str(mutation["path"])
+    target = ROOT / path
+    if "create" in mutation:
+        if target.exists():
+            raise SystemExit(f"{path} exists already")
+        STATE.write_text(json.dumps({"path": path, "created": True}), encoding="utf-8")
+        target.write_bytes(str(mutation["create"]).encode("utf-8"))
+        return target, None
+    original = target.read_bytes()
+    if "between" in mutation:
+        start, end = (str(part).encode("utf-8") for part in mutation["between"])  # type: ignore[attr-defined]
+        first = original.index(start)
+        mutation = {**mutation, "old": original[first : original.index(end, first)].decode("utf-8")}
+    old = str(mutation["old"]).encode("utf-8")
+    new = str(mutation["new"]).encode("utf-8")
+    if original.count(old) != 1:
+        raise SystemExit(f"{mutation['id']}: the old text occurs {original.count(old)} times")
+    BACKUPS.mkdir(parents=True, exist_ok=True)
+    backup = BACKUPS / f"{mutation['id']}.bak"
+    backup.write_bytes(original)
+    STATE.write_text(
+        json.dumps({"path": path, "backup": str(backup), "sha256": sha256(original)}),
+        encoding="utf-8",
+    )
+    target.write_bytes(original.replace(old, new))
+    return target, original
+
+
+def restore(target: Path, original: bytes | None) -> None:
+    if original is None:
+        target.unlink()
+    else:
+        target.write_bytes(original)
+        if sha256(target.read_bytes()) != sha256(original):
+            raise SystemExit(f"{target} could not be restored; the state file stays")
+    STATE.unlink()
+
+
+def run_tests(tests: list[str]) -> tuple[int, list[str], str]:
+    command = [PYTHON, "-I", str(GATE), "pytest", "--leg", "B", "--label", "MV-MV1-mutation",
+               "--", *tests]  # fmt: skip
+    done = subprocess.run(
+        command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=False
+    )
+    output = done.stdout + done.stderr
+    failing = [
+        line.strip()[2:]
+        for line in output.splitlines()
+        if line.strip().startswith(("- failed: ", "- error: ", "- collect: "))
+    ]
+    return done.returncode, failing, output
+
+
+def main(argv: list[str]) -> int:
+    recover()
+    wanted = set(argv)
+    lines: list[str] = []
+    for mutation in MUTATIONS:
+        if wanted and mutation["id"] not in wanted:
+            continue
+        target, original = apply(mutation)
+        try:
+            code, failing, output = run_tests([str(test) for test in mutation["tests"]])  # type: ignore[attr-defined]
+        finally:
+            restore(target, original)
+        verdict = "KILLED" if code == 1 and failing else ("SURVIVED" if code == 0 else "INFRA")
+        line = f"{mutation['id']} | {mutation['edit']} | {verdict} | exit {code} | " + "; ".join(
+            failing
+        )
+        print(line, flush=True)
+        lines.append(line)
+        (WORK / f"mutation-{mutation['id']}.log").write_text(output, encoding="utf-8")
+    with (WORK / "mutations.log").open("a", encoding="utf-8") as handle:
+        handle.write("\n".join(lines) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

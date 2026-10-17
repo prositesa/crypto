@@ -1,0 +1,79 @@
+{
+ "label": "P4-R0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess module]",
+  "failed: tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess path]"
+ ],
+ "started_utc": "2026-10-15T19:02:32.216133+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62840,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.2,
+   "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}",
+   "files": 658,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 224
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess module]",
+      "kind": "failed",
+      "fingerprint": "57de7da27ed80cece6f6341b04fc20e9dcd2b57f1edf3947345773a954fe765e",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-1'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-1'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-1',",
+       "E         - }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess path]",
+      "kind": "failed",
+      "fingerprint": "57de7da27ed80cece6f6341b04fc20e9dcd2b57f1edf3947345773a954fe765e",
+      "lines": [
+       "E       AssertionError: assert set() == {'RSK-1'}",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'RSK-1'",
+       "E",
+       "E         Full diff:",
+       "E         + set()",
+       "E         - {",
+       "E         -     'RSK-1',",
+       "E         - }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

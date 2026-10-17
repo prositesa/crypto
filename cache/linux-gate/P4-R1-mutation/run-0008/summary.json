@@ -1,0 +1,63 @@
+{
+ "label": "P4-R1-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap"
+ ],
+ "started_utc": "2026-10-15T19:45:18.971175+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79352,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.5,
+   "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}",
+   "files": 660,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 644
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap",
+      "kind": "failed",
+      "fingerprint": "eb4b02bc4a430587cfb9a6ee9241d09a32b68125788237a4735b6e0d66acd12b",
+      "lines": [
+       "E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')]",
+       "E",
+       "E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')",
+       "E",
+       "E         Full diff:",
+       "E         + []",
+       "E         - [",
+       "E         -     (",
+       "E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,",
+       "E         -         'risk.limits.max_gross_exposure_fraction',",
+       "E         -     ),",
+       "E         - ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

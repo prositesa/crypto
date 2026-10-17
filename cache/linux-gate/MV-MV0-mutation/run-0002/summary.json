@@ -1,0 +1,102 @@
+{
+ "label": "MV-MV0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment[OKX_SWAP-OKX]",
+  "failed: tests/unit/domain/test_venues.py::test_segments_of_is_the_inverse_of_venue_of_in_member_order",
+  "failed: tests/unit/domain/test_venues.py::test_the_guard_refuses_the_segment_of_another_venue_and_names_it[OKX_SWAP-OKX]",
+  "failed: tests/unit/domain/test_venues.py::test_the_text_form_of_an_instrument_key_and_its_parse[OKX_SWAP-BTC-USDT-SWAP-OKX_SWAP:BTC-USDT-SWAP]",
+  "failed: tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse"
+ ],
+ "started_utc": "2026-10-16T01:24:48.461786+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 97956,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.5,
+   "tail": "{\"files\": 702, \"directories\": 94, \"skipped\": 0}",
+   "files": 702,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 138
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment[OKX_SWAP-OKX]",
+      "kind": "failed",
+      "fingerprint": "c1beb8443fd6cc5af62837664d9d2881fbbe2ba4eeb92c92836d1158316d7926",
+      "lines": [
+       "E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.OKX: 'OKX'>",
+       "E        +  where <VenueId.BINANCE: 'BINANCE'> = venue_of(<ContractVenue.OKX_SWAP: 'OKX_SWAP'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_venues.py::test_segments_of_is_the_inverse_of_venue_of_in_member_order",
+      "kind": "failed",
+      "fingerprint": "ebca16f3449bfff1ee584234133f7aaa4daa64f42a06f009fd101623c9e04c9f",
+      "lines": [
+       "E           AssertionError: assert (<ContractVenue.USD_M: 'USD_M'>, <ContractVenue.COIN_M: 'COIN_M'>) == (<ContractVenue.USD_M: 'USD_M'>, <ContractVenue.COIN_M: 'COIN_M'>, <ContractVenue.OKX_SWAP: 'OKX_SWAP'>)",
+       "E",
+       "E             Right contains one more item: <ContractVenue.OKX_SWAP: 'OKX_SWAP'>",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E                   <ContractVenue.USD_M: 'USD_M'>,",
+       "E                   <ContractVenue.COIN_M: 'COIN_M'>,",
+       "E             -     <ContractVenue.OKX_SWAP: 'OKX_SWAP'>,",
+       "E               )"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_venues.py::test_the_guard_refuses_the_segment_of_another_venue_and_names_it[OKX_SWAP-OKX]",
+      "kind": "failed",
+      "fingerprint": "d0fa5904a3528f0a4c09b203f8ab1006ae361c32f547884572ee12179a4a0f09",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'OKX_SWAP belongs to OKX, not to Binance'",
+       "E         Actual message: 'the listing segment OKX_SWAP belongs to BINANCE, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_venues.py::test_the_text_form_of_an_instrument_key_and_its_parse[OKX_SWAP-BTC-USDT-SWAP-OKX_SWAP:BTC-USDT-SWAP]",
+      "kind": "failed",
+      "fingerprint": "1c082e5f5dc099aa9f4cf15b2655eb8da88f3a3a06584b5f043793746d5f90c5",
+      "lines": [
+       "E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.OKX: 'OKX'>",
+       "E        +  where <VenueId.BINANCE: 'BINANCE'> = InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTC-USDT-SWAP').venue"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse",
+      "kind": "failed",
+      "fingerprint": "b5ff4b637b56c50fe91e028cedaecd4378757a38ecded7df73f6724a12e00fc4",
+      "lines": [
+       "E           assert False",
+       "E            +  where False = all(<generator object test_the_venue_and_segment_tables_are_total_and_inverse.<locals>.<genexpr> at 0x?>)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

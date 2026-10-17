@@ -1,0 +1,189 @@
+{
+ "identity": {
+  "apsw_version": "3.53.4.0",
+  "sqlite_lib_version": "3.53.4",
+  "sqlite_source_id": "2026-07-24 19:02:57 bf7c7f30031888f4e796e429ab3978879485813aaca6f641c7b33e4e09459bcc",
+  "using_amalgamation": true,
+  "stdlib_sqlite3_version_in_same_interpreter": "3.50.4",
+  "python": "3.14.6",
+  "package_files": [
+   "__init__.cp314-win_amd64.pyd 2454528",
+   "__init__.pyi 360316",
+   "__main__.py 125",
+   "_unicode.cp314-win_amd64.pyd 732160",
+   "aio.py 23144",
+   "bestpractice.py 4150",
+   "ext.py 121753",
+   "fts5.py 126035",
+   "fts5aux.py 10418",
+   "fts5query.py 35397",
+   "shell.py 149506",
+   "speedtest.py 22200",
+   "sqlite_extra.py 3752",
+   "trace.py 13905",
+   "unicode.py 68661"
+  ],
+  "sqlite3_dll_shipped_in_package": true,
+  "threadsafety": null,
+  "compile_options_subset": [
+   "DEFAULT_SYNCHRONOUS=2",
+   "DEFAULT_WAL_AUTOCHECKPOINT=1000",
+   "DEFAULT_WAL_SYNCHRONOUS=2",
+   "ENABLE_CARRAY",
+   "ENABLE_COLUMN_METADATA",
+   "ENABLE_DBSTAT_VTAB",
+   "ENABLE_FTS3",
+   "ENABLE_FTS3_PARENTHESIS",
+   "ENABLE_FTS4",
+   "ENABLE_FTS5",
+   "ENABLE_GEOPOLY",
+   "ENABLE_MATH_FUNCTIONS",
+   "ENABLE_PERCENTILE",
+   "ENABLE_PREUPDATE_HOOK",
+   "ENABLE_RTREE",
+   "ENABLE_SESSION",
+   "ENABLE_SETLK_TIMEOUT",
+   "ENABLE_STAT4",
+   "MAX_ATTACHED=125",
+   "MAX_COLUMN=2000",
+   "MAX_COMPOUND_SELECT=500",
+   "MAX_DEFAULT_PAGE_SIZE=8192",
+   "MAX_EXPR_DEPTH=1000",
+   "MAX_FUNCTION_ARG=1000",
+   "MAX_LENGTH=1000000000",
+   "MAX_LIKE_PATTERN_LENGTH=50000",
+   "MAX_MMAP_SIZE=0x1000000000000LL",
+   "MAX_PAGE_COUNT=0xfffffffe",
+   "MAX_PAGE_SIZE=65536",
+   "MAX_SQL_LENGTH=1000000000",
+   "MAX_TRIGGER_DEPTH=1000",
+   "MAX_VARIABLE_NUMBER=32766",
+   "MAX_VDBE_OP=250000000",
+   "MAX_WORKER_THREADS=8",
+   "OMIT_AUTOINIT",
+   "OMIT_DEPRECATED",
+   "OMIT_SHARED_CACHE",
+   "THREADSAFE=1"
+  ],
+  "has_dbapi_module": false
+ },
+ "grade_by_AR_D_07": {
+  "measured": "3.53.4",
+  "fixed_release": true,
+  "grade": "PASS"
+ },
+ "api_surface": {
+  "config": true,
+  "authorizer": true,
+  "set_authorizer": true,
+  "pragma": true,
+  "cursor": true,
+  "execute": true,
+  "backup": true,
+  "wal_checkpoint": true,
+  "readonly": true,
+  "filename": true,
+  "db_filename": true,
+  "set_busy_timeout": true,
+  "limit": true,
+  "DBCONFIG_constants": {
+   "SQLITE_DBCONFIG_DEFENSIVE": 1010,
+   "SQLITE_DBCONFIG_TRUSTED_SCHEMA": 1017,
+   "SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE": 1006
+  }
+ },
+ "dbconfig_and_authorizer": {
+  "config(DEFENSIVE, 1)": 1,
+  "config(DEFENSIVE) read back": 1,
+  "config(TRUSTED_SCHEMA, 0)": 0,
+  "config(TRUSTED_SCHEMA) read back": 0,
+  "authorizer_denies": "AuthError: not authorized",
+  "authorizer_actions_seen": [
+   21
+  ]
+ },
+ "wal_strict_pragmas": {
+  "journal_mode=wal": "wal",
+  "synchronous=FULL": null,
+  "foreign_keys=ON": null,
+  "busy_timeout": 5000,
+  "strict_accepts_text": [
+   [
+    "5"
+   ],
+   [
+    "text"
+   ]
+  ]
+ },
+ "ar_vp01_on_apsw_sqlite_3_53": {
+  "ro_attempts": [
+   {
+    "mode": "PASSIVE",
+    "outcome": "IOError: disk I/O error",
+    "seconds": 1.43,
+    "main_changed": false,
+    "wal_changed": false,
+    "still_reads": [
+     [
+      200
+     ]
+    ]
+   },
+   {
+    "mode": "FULL",
+    "outcome": "IOError: disk I/O error",
+    "seconds": 1.46,
+    "main_changed": false,
+    "wal_changed": false,
+    "still_reads": [
+     [
+      200
+     ]
+    ]
+   },
+   {
+    "mode": "RESTART",
+    "outcome": "IOError: disk I/O error",
+    "seconds": 1.44,
+    "main_changed": false,
+    "wal_changed": false,
+    "still_reads": [
+     [
+      200
+     ]
+    ]
+   },
+   {
+    "mode": "TRUNCATE",
+    "outcome": "IOError: disk I/O error",
+    "seconds": 1.47,
+    "main_changed": false,
+    "wal_changed": false,
+    "still_reads": [
+     [
+      200
+     ]
+    ]
+   }
+  ],
+  "rw_query_only_truncate": {
+   "rows": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "main_changed": true,
+   "wal_size_before_after": [
+    41232,
+    0
+   ]
+  }
+ },
+ "sqlalchemy_core_through_apsw_dbapi": {
+  "EXCEPTION": "builtins.AttributeError: 'APSWModule' object has no attribute 'dbapi'",
+  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\apsw-throwaway\\measure_apsw.py\", line 23, in decorator\n    out[name] = func()\n                ~~~~^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\apsw-throwaway\\measure_apsw.py\", line 164, in _\n    (\"pysqlite dialect with module=apsw.dbapi\", f\"sqlite:///{path.as_posix()}\", {\"module\": apsw.dbapi}),\n                                                                                           ^^^^^^^^^^\nAttributeError: 'APSWModule' object has no attribute 'dbapi'\n"
+ }
+}

@@ -1,0 +1,1721 @@
+DOWNLOAD TABLE
+Anthropic Claude | manifest.json for the release (its linux-arm64 SHA-256 and size are cross-checked against the pin before the binary is fetched) | downloads.claude.ai | 2.1.292 (npm and native 'stable', published 2026-10-06T17:10Z) | small JSON, not measured (a few kB)
+Anthropic Claude | claude native binary, linux-arm64 (glibc), installed as ~/.local/share/claude/versions/2.1.292 with the link ~/.local/bin/claude | downloads.claude.ai | 2.1.292 | 250,798,072 B download = 250,798,072 B on disk (SHA-256 24caa9e6...67e0 from the vendor manifest)
+Google Gemini (Antigravity CLI agy) | cli_linux_arm64.tar.gz (one file 'antigravity', installed as ~/.local/bin/agy) | storage.googleapis.com (URL and SHA-512 from the vendor's manifest at antigravity-cli-auto-updater-974169037036.us-central1.run.app; the manifest itself is not downloaded by the script) | 1.3.5, build 1.3.5-6164039479459840 (created 2026-10-14T00:03Z; 3 days old at 2026-10-17T00:04Z) | 59,259,554 B packed; 204,830,720 B on disk
+OpenAI ChatGPT (Codex CLI) | codex-aarch64-unknown-linux-musl.tar.gz (static musl binary, no Node at run time) | github.com/openai/codex releases (redirects to release-assets.githubusercontent.com) | rust-v0.162.1 (2026-10-09T19:44Z) | 103,595,962 B packed (GitHub digest sha256:bf3ca271...00c1); about 255 MB on disk (the same build in npm is 254,866,040 B, identity UNVERIFIED)
+xAI Grok (Grok Build) | npm tarball @xai-official/grok | registry.npmjs.org | 1.0.52 (2026-10-11T23:59:56Z) | 5,507 B packed / 18,250 B unpacked
+xAI Grok (Grok Build) | npm tarball @xai-official/grok-linux-arm64 (brotli-compressed binary; postinstall writes ~/.grok/bin/grok-1.0.52 and grok-native) | registry.npmjs.org | 1.0.52 (2026-10-12T00:00:13Z; 3 days old since 2026-10-15T00:00:14Z) | 48,810,712 B packed; about 370 MB on disk after postinstall (two copies of about 160.7 MB)
+xAI Grok (Grok Build) | npm tarball @iarna/toml (only dependency) | registry.npmjs.org | 3.0.0 | 23,355 B packed / 99,960 B unpacked
+GitHub Copilot | SHA256SUMS.txt (cross-checked against the pinned hash) | github.com/github/copilot-cli releases | v1.0.95 | 1,740 B
+GitHub Copilot | copilot-linux-arm64.tar.gz (one self-contained 'copilot' executable) | github.com/github/copilot-cli releases (redirects to release-assets.githubusercontent.com) | v1.0.95 (2026-10-09T16:04Z; 1.0.96-1.0.98 are younger than 3 days) | 115,973,697 B packed (sha256:4cae94d3...0f44); unpacked size not published (UNVERIFIED, roughly 180 MB)
+Moonshot Kimi | kimi-code-linux-arm64.tar.gz (one file 'kimi'; the vendor manifest hashes the binary inside) | code.kimi.ai (302 to cdn.kimi.ai) | 2.1.1 (2026-09-24; 2.2.0 of 2026-10-14 is younger than 3 days and changes nothing this plan uses) | 65,342,666 B packed; binary 188,484,736 B (SHA-256 8bcc0a22...88c8)
+Mistral (Vibe) | wheel mistral_vibe-2.26.1-cp312-abi3-manylinux_2_28_aarch64.whl (fetched with pip download, SHA-256 checked before install) | pypi.org (index) and files.pythonhosted.org | 2.26.1 (2026-10-09) | 62,310,279 B (SHA-256 896a4326...9821)
+Mistral (Vibe) | runtime dependency wheels, all pinned with == by the package (pydantic-core, cryptography, zstandard, textual, tree-sitter and others) into ~/.local/opt/vibe-2.26.1 | files.pythonhosted.org | exact pins in mistral-vibe 2.26.1 requires_dist, wheels for CPython 3.14 aarch64 | 24,740,991 B total (computed from PyPI JSON by the Mistral investigator); installed size UNVERIFIED
+DeepSeek (Harness dsh) | Node.js linux-arm64 tarball (private runtime for dsh only, under ~/.local/opt) | nodejs.org | v24.21.0 LTS (2026-09-07) | 57,824,078 B (SHA-256 724282c3...e5d5 from SHASUMS256.txt)
+DeepSeek (Harness dsh) | @deepseek-ai/dsh and its 610 dependency packages (incl. LibreOffice WASM 152 MB, sherpa-onnx 40 MB, sharp, node-pty), only versions published before the npm --before date | registry.npmjs.org | 0.2.1-alpha.3 (2026-10-14T12:35Z; its exactly pinned sibling packages until 12:50:06Z, so the whole tree is 3 days old at 2026-10-17T12:51Z) | packed total not published in registry metadata (UNVERIFIED); 712,821,958 B unpacked (about 680 MiB)
+Local model (Ollama, no account) | ollama-linux-arm64.tar.zst (bin/ollama plus lib/ollama, including CUDA and JetPack libraries that are unused on CPU) | github.com/ollama/ollama releases (redirects to release-assets.githubusercontent.com) | v0.40.3 (2026-10-11T04:24Z; 0.40.4 is younger than 3 days) | 1,558,419,074 B packed (sha256:57547007...28b8); unpacked size not published
+Local model (Ollama, no account) | model qwen3.5:2b-q4_K_M (weights 1,274,396,992 + vision projector 671,372,768 + licence and template), into /data/ollama/models | registry.ollama.ai (blob downloads may redirect to its storage CDN; host UNVERIFIED) | tag 2b-q4_K_M, manifest read 2026-10-15 (Apache-2.0) | 1,945,781,181 B
+Local model, LATER option (llama.cpp, after an image adds libgomp1) | llama-b11559-bin-ubuntu-arm64.tar.gz | github.com/ggml-org/llama.cpp releases | b11559 (2026-10-11T19:14Z) | 13,834,968 B (sha256:9a6d2410...1f23)
+Local model, LATER option (llama.cpp) | gemma-4-E2B-it-Q4_0.gguf into /data/models | huggingface.co (redirects to Hugging Face storage; host UNVERIFIED) | repo ggml-org/gemma-4-E2B-it-GGUF at commit b4243c156154 (Apache-2.0) | 2,841,481,184 B (SHA-256 8e30dff3...6a52)
+TOTAL | first wave: Claude, Gemini, ChatGPT, Grok, Copilot, Kimi, Mistral | as above | as above | 730,862,535 B (about 731 MB) plus the Claude manifest; about 1.6 GB on disk
+TOTAL | DeepSeek (only if he decides for it) | as above | as above | 57,824,078 B plus the npm tree (packed size unknown; about 680 MiB unpacked)
+TOTAL | local model last (Ollama route) | as above | as above | 3,504,200,255 B (about 3.5 GB) plus the unpacked Ollama libraries
+NOT DOWNLOADED | Gemini CLI @google/gemini-cli (personal sign-in ended 2026-06-18), Qwen Code (API key only), npm @anthropic-ai/claude-code (engines Node >=22; native binary used instead), npm @openai/codex (Node launcher; release binary used instead), npm @github/copilot (Node 22 required), npm @moonshot-ai/kimi-code (Node >=22.19), deepseek-harness-runtime-bin wheel (no keyless sign-in) | - | - | 0
+
+ORDER
+0. The user approves this download table and the young-pin dates. First wave Claude to Mistral is about 731 MB. DeepSeek is 58 MB plus its npm tree. The local model is about 3.5 GB and comes last.
+1. Copy the two scripts to the container from the laptop: 'ssh trader@<router> mkdir -p ai-setup', then 'scp install-ai-tools.sh ai-probe.sh trader@<router>:ai-setup/' (internal-sftp is enabled). Then run 'bash ~/ai-setup/install-ai-tools.sh preflight'. It is read-only and downloads nothing. It reports the kernel, the CPU features (atomics, asimddp), the page size, the Python zstd module, libgomp, the IPv6 route, the free space, the persistent mounts and whether each download host is reachable.
+2. CLAUDE: first, on the laptop, download https://downloads.claude.ai/keys/claude-code.asc, check that 'gpg --show-keys claude-code.asc' shows fingerprint 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE, and put its 'sha256sum' value into CLAUDE_KEY_SHA256 in install-ai-tools.sh (the section refuses while it is empty; preflight shows which sqv form will check the manifest signature). Then run 'install-ai-tools.sh claude', then sign in ('claude auth login'), then 'ai-probe.sh claude'. Corrections to ai-providers.md: pin 2.1.292 (stable, 2026-10-06), not 2.1.300, which is younger than 3 days. Install the native binary checked against the vendor manifest SHA-256, not npm (its engines field wants Node >=22 and npm 9.2.0 may also fetch the musl package). Use the interactive 'claude auth login', which writes a 0600 file, not 'setup-token', which would put a token in the environment. Plan: Pro, Max, Team or Enterprise, under the user's amendment.
+3. GEMINI (Antigravity agy): run 'install-ai-tools.sh agy' from 2026-10-17T00:04Z, or now with AI_ACCEPT_YOUNG=agy if the user accepts a 1-day-old build (1.3.5 is the only build Google serves). Then sign in (run 'agy' once interactively in ~/ai-probe/empty), then 'ai-probe.sh agy'. Corrections: Google is connected under the user's amendment, although the research note marked it unavailable. Never pass --sandbox (it uses kernel namespaces). The headless default timeout has been unlimited since v1.2.6, so always pass --print-timeout plus an outer timeout. Without D-Bus, agy has stored the login in a file since v1.1.3. The legacy Gemini CLI is NOT installed.
+4. CHATGPT (Codex): enable 'device code login' in ChatGPT security settings on the phone first. Then run 'install-ai-tools.sh codex', then 'codex login --device-auth', then 'ai-probe.sh codex'. Correction: install the GitHub release musl binary (SHA-256 checked, no Node at run time) instead of npm, and drop the unverified '--ignore-rules' flag.
+5. GROK: optionally, on the laptop, fill GROK_INTEGRITY and GROK_ARM64_INTEGRITY in install-ai-tools.sh from 'npm view @xai-official/grok@1.0.52 dist.integrity' and 'npm view @xai-official/grok-linux-arm64@1.0.52 dist.integrity' (empty pins only print a WARNING). Run 'install-ai-tools.sh grok' (npm, exact 1.0.52, with --before so that no dependency is younger than 3 days), then 'grok login --device-auth', then '/privacy' Opt out, then 'ai-probe.sh grok'. Corrections: plain 'grok login' defaults to browser OAuth, so pass --device-auth. '--no-memory' is a deprecated flag; GROK_MEMORY=0 replaces it.
+6. COPILOT: run 'install-ai-tools.sh copilot', then 'copilot login --device-code' and answer y to plaintext storage, then 'ai-probe.sh copilot'. Correction: pin v1.0.95 (2026-10-09), not 1.0.98; 1.0.96, 1.0.97 and 1.0.98 are all younger than 3 days. Use the release tarball, because the npm route needs Node 22.
+7. KIMI: run 'install-ai-tools.sh kimi', then 'kimi login', then 'ai-probe.sh kimi'. Correction: pin 2.1.1, not 2.2.0. 2.2.0 is younger than 3 days and its changelog touches nothing used here. Kimi is connected under the user's amendment; the portal shows NOT ALLOWED.
+8. MISTRAL (NOT approved: both scripts refuse it unless AI_USER_DECIDED=vibe is set): the user first decides whether the auto-generated Mistral API key that the browser sign-in stores is acceptable. If yes: build vibe-2.26.1.req.txt on the laptop from PyPI's JSON (one 'name==version --hash=sha256:<digest>' line per wheel, including mistral-vibe==2.26.1 with only its pinned hash) and copy it next to the scripts, run 'AI_USER_DECIDED=vibe bash install-ai-tools.sh vibe', then 'BROWSER=true vibe --setup', then 'AI_USER_DECIDED=vibe bash ai-probe.sh vibe'. If no: do not install it; the portal shows 'Subscription integration unavailable through an officially supported mechanism.'
+9. DEEPSEEK (NOT approved: both scripts refuse it unless AI_USER_DECIDED=dsh is set; only if the user accepts a prepaid balance, PRC data storage and an alpha tool): run 'AI_USER_DECIDED=dsh bash install-ai-tools.sh dsh' from 2026-10-17T12:51Z, or earlier with AI_ACCEPT_YOUNG=dsh as well. It first resolves the npm tree (--package-lock-only) and stops on ETARGET before installing anything. It finishes only when 'dsh --profile headless --dump-config' shows every tool row disabled and no enabled row of unknown kind; the user classifies such a row by hand (disable it in ~/.dsh/profiles/headless/cordis.patch.yml, or, only after checking that it is not a tool, list it in ~/.config/ai-tools/dsh-non-tool-rows.txt). The root step (temporary SSH local forwarding) comes next, then the browser sign-in through 'ssh -L 3080:127.0.0.1:3080' and 'dsh web --no-open', then the root revert, then 'AI_USER_DECIDED=dsh bash ai-probe.sh dsh', which repeats the row check before every call and makes no call if it fails. Corrections: npm 'latest' 0.2.0-rc.2 has no Web sign-in, so 0.2.1-alpha.3 is required. Node 24 is needed. Headless mode does have --json.
+10. LOCAL MODEL, last: if preflight showed the Python zstd module, run 'install-ai-tools.sh ollama' (Ollama 0.40.3 plus qwen3.5:2b-q4_K_M on /data; the weights layer must be 1,274,396,992 bytes and is re-hashed on disk; optionally fill OLLAMA_WEIGHTS_SHA256 first from the registry manifest read on the laptop), then 'ai-probe.sh ollama'. Corrections: pin Ollama 0.40.3, not 0.40.4, and llama.cpp b11559, not b11627, because the newer ones are younger than 3 days. Models go on the NVMe /data, not usb1. Start with the 2B model and measure before trying 4B. The much smaller llama.cpp route (13.8 MB plus 2.84 GB) waits for an image that adds libgomp1.
+11. PERSISTENCE: 'ai-probe.sh --status' before the restart, the user restarts the container, 'ai-probe.sh --status' after it with a diff, then 'start-ollama.sh', then 'ai-probe.sh all'. Repeat after the upgrade to image 0.2.0.
+12. Follow-up in the repo (a writing task, not this read-only step): record each AI tool pin with its upload time and checksum next to deps/, list any accepted young pin (agy, dsh) in deps/release-policy.json young_pins, and apply the corrections above to docs/research/ai-providers.md.
+
+INSTALL SCRIPT
+#!/usr/bin/env bash
+# install-ai-tools.sh: installs the official, unmodified AI command-line tools for the user
+# "trader" on trader-vps (RouterOS container, Debian 13 aarch64). Run it as trader over SSH,
+# ONE SECTION AT A TIME, in this order, signing in and probing between sections:
+#   bash install-ai-tools.sh preflight   read-only checks, no download
+#   bash install-ai-tools.sh claude      Anthropic Claude Code 2.1.292 (fill CLAUDE_KEY_SHA256 first)
+#   bash install-ai-tools.sh agy         Google Antigravity CLI 1.3.5 (3 days old from 2026-10-17T00:04Z)
+#   bash install-ai-tools.sh codex       OpenAI Codex CLI 0.162.1
+#   bash install-ai-tools.sh grok        xAI Grok Build 1.0.52
+#   bash install-ai-tools.sh copilot     GitHub Copilot CLI 1.0.95
+#   bash install-ai-tools.sh kimi        Moonshot Kimi Code 2.1.1
+#   bash install-ai-tools.sh vibe        Mistral Vibe 2.26.1 (NOT approved: needs AI_USER_DECIDED=vibe
+#                                        and vibe-2.26.1.req.txt next to this script)
+#   bash install-ai-tools.sh dsh         DeepSeek Harness 0.2.1-alpha.3 on Node v24.21.0
+#                                        (3 days old from 2026-10-17T12:51Z; NOT approved: needs
+#                                        AI_USER_DECIDED=dsh)
+#   bash install-ai-tools.sh ollama      local model: Ollama 0.40.3 + qwen3.5:2b-q4_K_M (3.5 GB)
+#   bash install-ai-tools.sh llamacpp    local model, only after an image adds libgomp1
+# A young pin (agy, dsh) is installed before its date only when the user names it:
+#   AI_ACCEPT_YOUNG="agy" bash install-ai-tools.sh agy
+# Mistral (vibe) and DeepSeek (dsh) are NOT approved. Their sections refuse to run, and change
+# nothing, unless the user has decided for that provider and names it:
+#   AI_USER_DECIDED="vibe" bash install-ai-tools.sh vibe
+# Everything lands under /home/trader (~/.local, ~/.config, ~/.cache) and /data, the npm and tmux
+# temporary files included. Nothing needs root or sudo, nothing is written to the root file
+# system, no API key is used, and automatic updates and telemetry are switched off in files under
+# HOME before the first run. Every download is pinned by version. What is checked, and how:
+#   release files (Claude, agy, Codex, Copilot, Kimi, Node, Ollama, llama.cpp, Gemma): size and the
+#     vendor's SHA-256/SHA-512; the Claude manifest also by its signature (sqv, pinned key file);
+#   Vibe: every wheel by its PyPI SHA-256 through a hash-pinned requirements file;
+#   npm trees (grok, dsh): ONLY by the npm registry's own integrity field, read at install time,
+#     limited by --before to versions at least 3 days old; their install scripts run as trader.
+#     Grok's two packages are compared with GROK_INTEGRITY/GROK_ARM64_INTEGRITY once filled in;
+#   the Ollama model: pulled by tag; its weights layer is checked by size and on-disk SHA-256, and
+#     against OLLAMA_WEIGHTS_SHA256 once that is filled in.
+set -eu
+set -o pipefail
+umask 077
+export LC_ALL=C.UTF-8
+
+say() { printf 'install-ai-tools: %s\n' "$*"; }
+die() { printf 'install-ai-tools: ERROR: %s\n' "$*" >&2; exit 1; }
+
+[ "$(id -un)" = trader ] && [ "$(id -u)" = 1000 ] || die "run as trader (uid 1000), not $(id -un)"
+[ "$HOME" = /home/trader ] || die "HOME must be /home/trader (it is $HOME)"
+[ "$(uname -m)" = aarch64 ] || die "this plan is for linux aarch64 only"
+case $(getconf GNU_LIBC_VERSION 2>/dev/null || true) in
+    glibc*) ;;
+    *) die "glibc expected (Debian 13)" ;;
+esac
+KEY_VARS='ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN OPENAI_API_KEY CODEX_API_KEY
+GEMINI_API_KEY GOOGLE_API_KEY GOOGLE_APPLICATION_CREDENTIALS XAI_API_KEY GH_TOKEN GITHUB_TOKEN
+COPILOT_GITHUB_TOKEN MOONSHOT_API_KEY KIMI_API_KEY MISTRAL_API_KEY DEEPSEEK_API_KEY'
+for v in $KEY_VARS; do
+    if [ -n "${!v:-}" ]; then die "$v is set in the environment: remove it (no API keys)"; fi
+done
+
+BIN=$HOME/.local/bin
+OPT=$HOME/.local/opt
+CFG=$HOME/.config/ai-tools
+ENVF=$CFG/env.sh
+TMPROOT=$HOME/.cache/ai-install
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" && pwd -P)
+NOW=$(date -u +%s)
+mkdir -p "$BIN" "$OPT"
+
+# ---- pins (versions, URLs, sizes and checksums read on 2026-10-15) ---------------------------
+CLAUDE_V=2.1.292
+CLAUDE_BASE=https://downloads.claude.ai/claude-code-releases/$CLAUDE_V
+CLAUDE_SHA256=24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0
+CLAUDE_SIZE=250798072
+# The release manifest is signed: manifest.json.sig is checked with sqv (Debian 13's apt depends on
+# it) against the vendor's key file, which is pinned by its SHA-256.
+CLAUDE_KEY_URL=https://downloads.claude.ai/keys/claude-code.asc
+CLAUDE_KEY_FPR=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+# CLAUDE_KEY_SHA256 is a PLACEHOLDER and deliberately empty: install_claude refuses while it is empty.
+# Measure it on the laptop: download $CLAUDE_KEY_URL, check that 'gpg --show-keys claude-code.asc'
+# shows the fingerprint $CLAUDE_KEY_FPR, then put the 64 hex digits that 'sha256sum claude-code.asc'
+# prints between the = and the end of the line below.
+CLAUDE_KEY_SHA256=
+
+AGY_V=1.3.5
+AGY_URL=https://storage.googleapis.com/antigravity-public/antigravity-cli/1.3.5-6164039479459840/linux-arm/cli_linux_arm64.tar.gz
+AGY_SHA512=8b57ef509bdddf6ed02824ba8cdf44ec4bcefef91066e1215d5c39566181d10f7b93206545b97fa2683595a595e12311b10cd34c12cd58b3afed65d4a70ac4dd
+AGY_SIZE=59259554
+AGY_ELIGIBLE=2026-10-17T00:04:00Z
+
+CODEX_V=0.162.1
+CODEX_URL=https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-aarch64-unknown-linux-musl.tar.gz
+CODEX_SHA256=bf3ca2719f1143b1440fbd85c149379e696c782c50ad7991f8bfcec60b2600c1
+CODEX_SIZE=103595962
+
+GROK_V=1.0.52
+# Optional pins of the npm registry's dist.integrity (sha512-...). Empty: npm's own integrity check
+# against the registry is the only check, and install_grok prints the values with a WARNING. Fill
+# them in from the laptop (metadata only): 'npm view @xai-official/grok@1.0.52 dist.integrity' and
+# 'npm view @xai-official/grok-linux-arm64@1.0.52 dist.integrity'.
+GROK_INTEGRITY=
+GROK_ARM64_INTEGRITY=
+
+COPILOT_V=1.0.95
+COPILOT_BASE=https://github.com/github/copilot-cli/releases/download/v1.0.95
+COPILOT_SHA256=4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44
+COPILOT_SIZE=115973697
+
+KIMI_V=2.1.1
+KIMI_URL=https://code.kimi.ai/kimi-code/binaries/2.1.1/kimi-code-linux-arm64.tar.gz
+KIMI_TGZ_SIZE=65342666
+KIMI_BIN_SHA256=8bcc0a2267a0ecb1ff48cad284f7e364528a01598f38d696ec1baa6b069a88c8
+KIMI_BIN_SIZE=188484736
+
+VIBE_V=2.26.1
+VIBE_WHL=mistral_vibe-2.26.1-cp312-abi3-manylinux_2_28_aarch64.whl
+VIBE_SHA256=896a432651b922b7e16f01e26b4fce55b4ebd7a5ca122cf82c1e9d6a8a849821
+VIBE_SIZE=62310279
+
+NODE24_V=v24.21.0
+NODE24_URL=https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-arm64.tar.gz
+NODE24_SHA256=724282c3b43aec998aa9527380465b45d229e021b58035f5f4f63095eabfe5d5
+NODE24_SIZE=57824078
+DSH_V=0.2.1-alpha.3
+DSH_PUBLISHED=2026-10-14T12:51:00Z
+DSH_ELIGIBLE=2026-10-17T12:51:00Z
+
+OLLAMA_V=0.40.3
+OLLAMA_URL=https://github.com/ollama/ollama/releases/download/v0.40.3/ollama-linux-arm64.tar.zst
+OLLAMA_SHA256=5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8
+OLLAMA_SIZE=1558419074
+OLLAMA_MODEL=qwen3.5:2b-q4_K_M
+# The model is pulled by tag (tags can move). Its weights layer (mediaType
+# application/vnd.ollama.image.model) must be OLLAMA_WEIGHTS_SIZE bytes (registry manifest read
+# 2026-10-15). OLLAMA_WEIGHTS_SHA256 is optional and empty: then the digest is printed with a
+# WARNING. Fill it in from the laptop: curl -s -H 'Accept: application/vnd.docker.distribution.manifest.v2+json'
+# https://registry.ollama.ai/v2/library/qwen3.5/manifests/2b-q4_K_M, and take the 64 hex digits of
+# the digest of the layer whose size is 1274396992.
+OLLAMA_WEIGHTS_SIZE=1274396992
+OLLAMA_WEIGHTS_SHA256=
+
+LLAMA_TAG=b11559
+LLAMA_URL=https://github.com/ggml-org/llama.cpp/releases/download/b11559/llama-b11559-bin-ubuntu-arm64.tar.gz
+LLAMA_SHA256=9a6d241056ae96ba72dda763b09a27eec38bbf005f25a5a9904ae2985bbc1f23
+LLAMA_SIZE=13834968
+GEMMA_FILE=gemma-4-E2B-it-Q4_0.gguf
+GEMMA_URL=https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/b4243c156154b6dca9324415f8c7ccc098b4aed1/gemma-4-E2B-it-Q4_0.gguf
+GEMMA_SHA256=8e30dff3ac4c8434c49a7036fa15564bdbb6044e42bf04550bf1a096ad7e6a52
+GEMMA_SIZE=2841481184
+
+# ---- not approved by the user (the sections run only with AI_USER_DECIDED=<name>) -------------
+VIBE_WHY="its browser sign-in creates an auto-generated Mistral API key and stores it in ~/.vibe/.env, and the user refuses API keys"
+DSH_WHY="it needs a prepaid DeepSeek balance, stores data in the PRC, is an alpha developer-preview tool, needs a root sshd forwarding step for its sign-in, and its read and web tools can reach the other tools' sign-in files unless every tool row is disabled"
+
+# ---- helpers ---------------------------------------------------------------------------------
+W=
+cleanup() { if [ -n "$W" ] && [ -d "$W" ]; then rm -rf -- "$W"; fi; W=; }
+trap cleanup EXIT
+newwork() { cleanup; mkdir -p "$TMPROOT"; W=$(mktemp -d "$TMPROOT/w.XXXXXX"); }
+
+# fetch URL FILE: HTTPS only (redirects too), IPv4 (the container has no IPv6 route)
+fetch() {
+    say "download $1"
+    curl --proto '=https' --proto-redir '=https' --tlsv1.2 --ipv4 --fail --location \
+        --retry 3 --retry-delay 5 --connect-timeout 20 --silent --show-error -o "$2" "$1"
+}
+# check_file FILE SIZE ALGO HASH: SIZE or HASH "-" skips that check; ALGO is sha256 or sha512
+check_file() {
+    cf_what=
+    if [ "$2" != - ]; then
+        s=$(stat -c %s -- "$1")
+        [ "$s" = "$2" ] || die "size of $1 is $s bytes, expected $2"
+        cf_what=size
+    fi
+    if [ "$4" != - ]; then
+        printf '%s  %s\n' "$4" "$1" | "${3}sum" --check --strict --quiet - \
+            || die "$3 checksum mismatch for $1: refusing to install it"
+        cf_what="${cf_what:+$cf_what and }$3"
+    fi
+    say "verified ${cf_what:-nothing} of $(basename -- "$1")"
+}
+# member ARCHIVE NAME: prints NAME or ./NAME when the gzip tar archive holds it
+member() { tar -tzf "$1" | awk -v n="$2" '($0 == n || $0 == "./" n) && !f { print; f = 1 }'; }
+regular() { [ -f "$1" ] && [ ! -L "$1" ] || die "$1 is missing or not a regular file"; }
+need_space() { # BYTES PATH
+    a=$(df -B1 --output=avail -- "$2" | tail -n 1 | tr -d ' ') || a=
+    case $a in ''|*[!0-9]*) die "cannot read free space on $2";; esac
+    [ "$a" -gt "$1" ] || die "not enough free space on $2: $a bytes free, $1 needed"
+}
+# eligible NAME INSTANT: the 3-day release-age rule (deps/release-policy.json), or the user's
+# explicit acceptance of this young pin through AI_ACCEPT_YOUNG
+eligible() {
+    t=$(date -u -d "$2" +%s)
+    if [ "$NOW" -ge "$t" ]; then return 0; fi
+    case " ${AI_ACCEPT_YOUNG:-} " in
+        *" $1 "*)
+            say "WARNING: $1 is younger than 3 days (eligible at $2); installing because AI_ACCEPT_YOUNG names it"
+            mkdir -p "$CFG"
+            printf '%s %s young pin accepted by the user (eligible %s)\n' \
+                "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" >> "$CFG/young-pins.log"
+            return 0 ;;
+    esac
+    die "$1: the pinned build is younger than the 3-day release-age rule until $2; wait, or rerun with AI_ACCEPT_YOUNG=$1 if the user accepts the young pin"
+}
+# decided NAME WHY: Mistral (vibe) and DeepSeek (dsh) are NOT approved; their sections run only when
+# the user has decided for the provider and names it in AI_USER_DECIDED. Nothing is changed otherwise.
+decided() {
+    case " ${AI_USER_DECIDED:-} " in
+        *" $1 "*)
+            say "WARNING: $1 is not approved by default ($2); continuing because AI_USER_DECIDED names it"
+            mkdir -p "$CFG"
+            printf '%s %s installed after the user decided for it (AI_USER_DECIDED)\n' \
+                "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$CFG/user-decisions.log"
+            return 0 ;;
+    esac
+    die "$1 is NOT approved: $2. Nothing was downloaded or changed. Only if the user decides for it, rerun with AI_USER_DECIDED=$1"
+}
+# dsh_rows_py: prints the row classifier for 'dsh --profile headless --dump-config'. install_dsh
+# writes it to ~/.config/ai-tools/dsh-tool-rows.py (mode 600); install_dsh and ai-probe.sh both run it.
+dsh_rows_py() {
+    cat << 'PY'
+# dsh-tool-rows.py, written by install-ai-tools.sh; used by install-ai-tools.sh dsh and ai-probe.sh dsh.
+# Usage: python3 -I dsh-tool-rows.py DUMP-FILE [NON-TOOL-LIST]
+# Reads the output of 'dsh --profile headless --dump-config' (JSON, or YAML rows '- id: ...' with
+# 'disabled: true') and prints one line per row id. It fails closed: every id is sorted into one of
+# three classes, and a row that is neither a known tool nor a known non-tool is 'unknown'.
+#   enabled <id>           a tool row that is on: file, web, shell, PowerShell, subagent, workflow,
+#                          skill, schedule, jobs or MCP
+#   disabled <id>          a tool row that is off
+#   non-tool <id>          a known non-tool row: credentials, authorization, deepseek-account,
+#                          agent-default-model, session-log-deepseek, fs-sandbox, llm-*, sandbox-*,
+#                          or an id the user listed in NON-TOOL-LIST (one id per line) after checking
+#                          by hand that it is not a tool; that list never overrides the tool rule
+#   unknown <id>           any other row that is on: it may be a tool, so the callers refuse
+#   unknown-disabled <id>  any other row that is off (harmless)
+#   unsafe-id <json>       an id with unexpected characters: the callers refuse
+# A row counts as off only when it, or a row it is nested in, says 'disabled: true'.
+# Exit 3 when no row can be read, or when the dump holds more 'id' keys than rows were read
+# (flow-style rows such as '- {id: tool-bash, disabled: false}' or any other form this reader
+# does not understand), so an unread row causes a refusal instead of vanishing.
+import json, re, sys
+raw = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+user_non_tool = set()
+if len(sys.argv) > 2:
+    try:
+        with open(sys.argv[2], encoding="utf-8", errors="replace") as f:
+            for line in f:
+                line = line.split("#", 1)[0].strip()
+                if line:
+                    user_non_tool.add(line)
+    except FileNotFoundError:
+        pass
+WORDS = {"tool", "tools", "fs", "file", "files", "web", "fetch", "search", "browser", "editor",
+         "shell", "bash", "powershell", "pwsh", "pty", "terminal", "subagent", "subagents", "spawn",
+         "delegate", "workflow", "workflows", "skill", "skills", "schedule", "schedules", "scheduler",
+         "cron", "job", "jobs", "mcp"}
+INFRA = {"sandbox", "credential", "credentials", "authorization", "auth", "account", "llm", "model",
+         "provider", "telemetry", "permission", "permissions", "approval"}
+NON_TOOL = {"credentials", "authorization", "deepseek-account", "agent-default-model",
+            "session-log-deepseek", "fs-sandbox"}
+def is_tool(rid):
+    t = set(re.split(r"[^a-z0-9]+", rid.lower()))
+    return bool(t & WORDS) and ("tool" in t or "tools" in t or not t & INFRA)
+def is_non_tool(rid):
+    return rid in NON_TOOL or rid.startswith(("llm-", "sandbox-")) or rid in user_non_tool
+rows = []
+def from_json(o, off):
+    if isinstance(o, dict):
+        rid = o.get("id")
+        if isinstance(rid, str):
+            off = off or o.get("disabled") is True
+            rows.append((rid, off))
+        for v in o.values():
+            from_json(v, off)
+    elif isinstance(o, list):
+        for v in o:
+            from_json(v, off)
+KV = re.compile(r"([A-Za-z0-9_.-]+)\s*:\s*(.*)$")
+def value(v):
+    return re.sub(r"\s+#.*$", "", v).strip().strip("'\"")
+def from_yaml(text):
+    items, opened = [], []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        ind = len(line) - len(line.lstrip(" "))
+        while opened and ind <= opened[-1]["ind"]:
+            opened.pop()
+        if s == "-" or s.startswith("- "):
+            rest = s[1:].lstrip()
+            item = {"ind": ind, "key": ind + len(s) - len(rest), "id": None, "off": False,
+                    "up": opened[-1] if opened else None}
+            opened.append(item)
+            items.append(item)
+            line_key, text_kv = item["key"], rest
+        elif opened:
+            line_key, text_kv = ind, s
+        else:
+            continue
+        cur = opened[-1]
+        m = KV.match(text_kv)
+        if m and line_key == cur["key"]:
+            if m.group(1) == "id" and value(m.group(2)):
+                cur["id"] = value(m.group(2))
+            elif m.group(1) == "disabled" and value(m.group(2)).lower() in ("true", "yes", "on"):
+                cur["off"] = True
+    for it in items:
+        if it["id"] is None:
+            continue
+        off, up = it["off"], it["up"]
+        while up is not None and not off:
+            off, up = up["off"], up["up"]
+        rows.append((it["id"], off))
+try:
+    from_json(json.loads(raw), False)
+except ValueError:
+    from_yaml(raw)
+if not rows:
+    sys.stderr.write("dsh-tool-rows: no row with an id could be read\n")
+    sys.exit(3)
+ID_KEY = re.compile(r"(?<![A-Za-z0-9_])\"?id\"?\s*:")
+keys = sum(len(ID_KEY.findall(line)) for line in raw.splitlines() if not line.lstrip().startswith("#"))
+if keys > len(rows):
+    sys.stderr.write("dsh-tool-rows: the dump holds %d 'id' keys but only %d rows were read "
+                     "(flow-style or other unread rows)\n" % (keys, len(rows)))
+    sys.exit(3)
+on = {}
+for rid, off in rows:
+    on[rid] = on.get(rid, False) or not off
+for rid in sorted(on):
+    if not re.fullmatch(r"[A-Za-z0-9@/._:-]+", rid):
+        print("unsafe-id " + json.dumps(rid))
+    elif is_tool(rid):
+        print(("enabled " if on[rid] else "disabled ") + rid)
+    elif is_non_tool(rid):
+        print("non-tool " + rid)
+    else:
+        print(("unknown " if on[rid] else "unknown-disabled ") + rid)
+PY
+}
+# dsh_tool_rows DUMP-FILE: runs the installed classifier (see dsh_rows_py) with the user's list of
+# rows checked by hand as non-tools, ~/.config/ai-tools/dsh-non-tool-rows.txt (optional)
+dsh_tool_rows() {
+    python3 -I "$CFG/dsh-tool-rows.py" "$1" "$CFG/dsh-non-tool-rows.txt"
+}
+# dsh_dump FILE: 'dsh --profile headless --dump-config' from a fresh empty directory, with the
+# permission mode of the probe's call
+dsh_dump() {
+    mkdir -p "$W/cwd"
+    (cd "$W/cwd" && DSH_PERMISSION_MODE=read-only "$BIN/dsh" --profile headless --dump-config < /dev/null) > "$1"
+}
+# npm_integrity SPEC PIN: compares the registry's dist.integrity of SPEC (metadata only, nothing is
+# installed) with PIN; an empty PIN is reported with a WARNING (npm's own registry check only)
+npm_integrity() {
+    ni=$(TMPDIR=$W npm view --no-update-notifier "$1" dist.integrity) || die "npm view $1 failed"
+    case $ni in
+        sha512-?*) ;;
+        *) die "npm view $1 printed '$ni' instead of a sha512 integrity: refusing" ;;
+    esac
+    if [ -z "$2" ]; then
+        say "WARNING: no pinned integrity for $1, so only npm's own check against the registry applies: $ni"
+    elif [ "$ni" = "$2" ]; then
+        say "verified the registry integrity of $1 against the pin"
+    else
+        die "the registry integrity of $1 is '$ni', not the pinned '$2': refusing to install it"
+    fi
+}
+# put_file PATH MODE < content: writes a NEW file atomically; an existing file is never overwritten
+put_file() {
+    if [ -e "$1" ] || [ -L "$1" ]; then
+        cat > /dev/null
+        say "kept the existing $1 (not overwritten)"
+        return 0
+    fi
+    mkdir -p -- "$(dirname -- "$1")"
+    pf_tmp=$(mktemp "$(dirname -- "$1")/.new.XXXXXX")
+    cat > "$pf_tmp"
+    chmod "$2" "$pf_tmp"
+    mv -- "$pf_tmp" "$1"
+    say "wrote $1"
+}
+# require FILE ERE: the setting must be present (also in a file that existed before)
+require() { grep -Eq -- "$2" "$1" || die "$1 does not contain /$2/: add it by hand, then rerun"; }
+# smoke NAME EXPECTED-VERSION COMMAND...: --version must run on this CPU and name the pin
+smoke() {
+    sm_name=$1 sm_want=$2
+    shift 2
+    set +e
+    sm_out=$(timeout -k 5 90 "$@" --version < /dev/null 2>&1)
+    sm_rc=$?
+    set -e
+    case $sm_rc in
+        0) ;;
+        132) die "$sm_name: Illegal instruction (exit 132): this build does not run on this CPU" ;;
+        139) die "$sm_name: segmentation fault (exit 139)" ;;
+        124 | 137) die "$sm_name: --version did not finish within 90 s" ;;
+        *) die "$sm_name: --version failed with exit $sm_rc: $(printf '%s' "$sm_out" | tail -n 3)" ;;
+    esac
+    case $sm_out in
+        *"$sm_want"*) say "$sm_name runs: $(printf '%s' "$sm_out" | tr '\n' ' ' | cut -c1-100)" ;;
+        *) die "$sm_name: --version printed '$sm_out', expected $sm_want" ;;
+    esac
+}
+# hook FILE append|prepend: sources env.sh from a shell start file, once
+hook() {
+    hk_line='if [ -r "$HOME/.config/ai-tools/env.sh" ]; then . "$HOME/.config/ai-tools/env.sh"; fi # ai-tools'
+    if [ -f "$1" ] && grep -qF '# ai-tools' "$1"; then return 0; fi
+    hk_tmp=$(mktemp "$HOME/.ai-tools-hook.XXXXXX")
+    if [ "$2" = prepend ]; then
+        printf '%s\n' "$hk_line" > "$hk_tmp"
+        if [ -f "$1" ]; then cat -- "$1" >> "$hk_tmp"; fi
+    else
+        if [ -f "$1" ]; then cat -- "$1" > "$hk_tmp"; fi
+        printf '%s\n' "$hk_line" >> "$hk_tmp"
+    fi
+    chmod 644 "$hk_tmp"
+    mv -f -- "$hk_tmp" "$1"
+    say "$1 now sources $ENVF"
+}
+# write_env: one file under HOME switches updates and telemetry off and removes API-key variables
+write_env() {
+    mkdir -p "$CFG"
+    chmod 700 "$CFG"
+    we_tmp=$(mktemp "$CFG/.env.XXXXXX")
+    cat > "$we_tmp" <<'EOF'
+# ~/.config/ai-tools/env.sh, written by install-ai-tools.sh and sourced by ~/.profile and ~/.bashrc:
+# no automatic updates, no telemetry, no API keys and no D-Bus for the official AI command-line tools.
+export DISABLE_AUTOUPDATER=1 DISABLE_UPDATES=1 DISABLE_TELEMETRY=1 DISABLE_ERROR_REPORTING=1
+export DISABLE_FEEDBACK_COMMAND=1 CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1
+export AGY_CLI_DISABLE_AUTO_UPDATE=true
+export GROK_DISABLE_AUTOUPDATER=1 GROK_MEMORY=0
+export COPILOT_AUTO_UPDATE=false
+export KIMI_CODE_NO_AUTO_UPDATE=1 KIMI_DISABLE_TELEMETRY=1 KIMI_DISABLE_CRON=1
+export DSH_TELEMETRY_DISABLED=1
+# ~/.local/bin on PATH also in non-login SSH commands and in the session that first created it;
+# tmux sockets under HOME instead of /tmp (the start scripts use the same folder)
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH=$HOME/.local/bin:$PATH ;; esac
+export PATH
+TMUX_TMPDIR=$HOME/.cache/tmux; export TMUX_TMPDIR
+[ -d "$TMUX_TMPDIR" ] || mkdir -p -m 700 "$TMUX_TMPDIR" 2> /dev/null || :
+unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN OPENAI_API_KEY CODEX_API_KEY \
+    GEMINI_API_KEY GOOGLE_API_KEY GOOGLE_APPLICATION_CREDENTIALS XAI_API_KEY GH_TOKEN GITHUB_TOKEN \
+    COPILOT_GITHUB_TOKEN MOONSHOT_API_KEY KIMI_API_KEY MISTRAL_API_KEY DEEPSEEK_API_KEY \
+    DBUS_SESSION_BUS_ADDRESS
+EOF
+    chmod 600 "$we_tmp"
+    mv -f -- "$we_tmp" "$ENVF"
+    hook "$HOME/.profile" append
+    hook "$HOME/.bashrc" prepend
+    # shellcheck disable=SC1090
+    . "$ENVF"
+}
+
+# ---- preflight (read-only, no download) -------------------------------------------------------
+preflight() {
+    say "kernel $(uname -r), page size $(getconf PAGESIZE), $(nproc) cpus, $(getconf GNU_LIBC_VERSION)"
+    feats=$(sed -n '/^Features/{s/^Features[[:space:]]*:[[:space:]]*//p;q;}' /proc/cpuinfo)
+    say "cpu features: $feats"
+    for f in atomics asimddp aes sha2; do
+        case " $feats " in
+            *" $f "*) say "cpu has $f" ;;
+            *) say "cpu lacks $f (ARMv8.0 class: a build for a newer core stops with exit 132)" ;;
+        esac
+    done
+    say "cgroup memory.max: $(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo unknown)"
+    say "process limit (ulimit -u): $(ulimit -u)"
+    df -h "$HOME" /data
+    for m in /home/trader /data; do
+        if awk -v m="$m" '$2 == m { f = 1 } END { exit !f }' /proc/self/mounts; then
+            say "$m is a mount (persistent)"
+        else
+            say "WARNING: $m is not a mount: files there are lost when the container is re-created"
+        fi
+    done
+    say "node $(node --version 2>/dev/null || echo none), npm $(npm --version 2>/dev/null || echo none), $(python3 --version 2>&1)"
+    if python3 -I -c 'import compression.zstd' 2>/dev/null; then
+        say "python zstd module: yes (the Ollama .tar.zst can be unpacked without root)"
+    else
+        say "python zstd module: NO (Ollama needs the zstd package in the image)"
+    fi
+    libs=$(/usr/sbin/ldconfig -p 2>/dev/null || /sbin/ldconfig -p 2>/dev/null || true)
+    case $libs in
+        *libgomp.so.1*) say "libgomp.so.1: present (llama.cpp release build can load)" ;;
+        *) say "libgomp.so.1: missing (llama.cpp release build needs libgomp1 in the image)" ;;
+    esac
+    if command -v sqv > /dev/null; then
+        sq_ver=$(sqv --version 2>&1 || true)
+        sq_help=$(sqv --help 2>&1 || true)
+        case $sq_help in
+            *--signature-file*) sq_form="'sqv --help' mentions --signature-file: install_claude uses the option form" ;;
+            *) sq_form="'sqv --help' does not mention --signature-file: install_claude uses the classic form 'sqv --keyring KEY SIG FILE'" ;;
+        esac
+        say "sqv: $(command -v sqv), ${sq_ver%%$'\n'*} (checks the Claude manifest signature); $sq_form"
+    else
+        say "sqv: MISSING (install_claude refuses without it)"
+    fi
+    if [ -z "$CLAUDE_KEY_SHA256" ]; then
+        say "CLAUDE_KEY_SHA256 is still empty: measure it on the laptop before 'install-ai-tools.sh claude'"
+    fi
+    say "max_user_namespaces: $(cat /proc/sys/user/max_user_namespaces 2>/dev/null || echo unknown)"
+    if awk '$1 == "00000000000000000000000000000000" && $2 == "00" && $10 != "lo" { f = 1 } END { exit !f }' \
+        /proc/net/ipv6_route 2>/dev/null; then
+        say "IPv6 default route: yes"
+    else
+        say "IPv6 default route: none (tools must fall back to IPv4; watch for slow first connects)"
+    fi
+    for t in claude agy codex grok copilot kimi vibe dsh; do
+        p=$(command -v "$t" || true)
+        say "$t: ${p:-not installed}"
+    done
+    for h in downloads.claude.ai storage.googleapis.com github.com registry.npmjs.org code.kimi.ai \
+        pypi.org files.pythonhosted.org nodejs.org registry.ollama.ai huggingface.co; do
+        set +e
+        c=$(curl --proto '=https' --ipv4 --silent --head --max-time 15 -o /dev/null \
+            -w '%{http_code}' "https://$h/")
+        rc=$?
+        set -e
+        say "reach https://$h/: HTTP $c (curl exit $rc)"
+    done
+    say "no API-key variable is set; preflight done (nothing was downloaded or changed)"
+}
+
+# ---- 1. Anthropic Claude Code (native binary, the vendor's own manifest checksum) ----------------
+install_claude() {
+    case $CLAUDE_KEY_SHA256 in
+        '') die "CLAUDE_KEY_SHA256 is empty (a placeholder): on the laptop, download $CLAUDE_KEY_URL, check that 'gpg --show-keys claude-code.asc' shows $CLAUDE_KEY_FPR, put its 'sha256sum' value into CLAUDE_KEY_SHA256 in this script, then rerun. Nothing was downloaded or changed." ;;
+        *[!0-9a-fA-F]*) die "CLAUDE_KEY_SHA256 must be 64 hex digits (it is '$CLAUDE_KEY_SHA256')" ;;
+    esac
+    [ "${#CLAUDE_KEY_SHA256}" -eq 64 ] || die "CLAUDE_KEY_SHA256 must be 64 hex digits (it has ${#CLAUDE_KEY_SHA256})"
+    key_sha256=$(printf '%s' "$CLAUDE_KEY_SHA256" | tr 'A-F' 'a-f')
+    command -v sqv > /dev/null || die "sqv is missing: the Claude manifest signature cannot be checked, so nothing is installed"
+    write_env
+    install -d -m 700 "$HOME/.claude"
+    put_file "$HOME/.claude/settings.json" 600 <<'EOF'
+{
+  "env": {
+    "DISABLE_AUTOUPDATER": "1",
+    "DISABLE_UPDATES": "1",
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_FEEDBACK_COMMAND": "1",
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
+    "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL": "1"
+  }
+}
+EOF
+    require "$HOME/.claude/settings.json" '"DISABLE_AUTOUPDATER": *"1"'
+    require "$HOME/.claude/settings.json" '"DISABLE_UPDATES": *"1"'
+    need_space 600000000 "$HOME"
+    newwork
+    fetch "$CLAUDE_BASE/manifest.json" "$W/manifest.json"
+    fetch "$CLAUDE_BASE/manifest.json.sig" "$W/manifest.json.sig"
+    fetch "$CLAUDE_KEY_URL" "$W/claude-code.asc"
+    check_file "$W/claude-code.asc" - sha256 "$key_sha256"
+    # the option form only when this sqv documents it; otherwise the classic positional form
+    sq_help=$(sqv --help 2>&1 || true)
+    case $sq_help in
+        *--signature-file*)
+            sq_out=$(sqv --keyring="$W/claude-code.asc" --signature-file="$W/manifest.json.sig" "$W/manifest.json" 2>&1) \
+                || die "the signature of manifest.json does not verify with the pinned Claude Code key: refusing to install ($(printf '%s' "$sq_out" | tail -n 2 | tr '\n' ' '))" ;;
+        *)
+            sq_out=$(sqv --keyring "$W/claude-code.asc" "$W/manifest.json.sig" "$W/manifest.json" 2>&1) \
+                || die "the signature of manifest.json does not verify with the pinned Claude Code key: refusing to install ($(printf '%s' "$sq_out" | tail -n 2 | tr '\n' ' '))" ;;
+    esac
+    say "verified the signature of manifest.json with sqv (signing key $(printf '%s' "$sq_out" | tr '\n' ' '))"
+    python3 -I -c '
+import json, sys
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+p = m["platforms"]["linux-arm64"]
+ok = m["version"] == sys.argv[2] and p["checksum"] == sys.argv[3] and int(p["size"]) == int(sys.argv[4])
+sys.exit(0 if ok else "the vendor manifest does not match the pinned version, checksum or size")
+' "$W/manifest.json" "$CLAUDE_V" "$CLAUDE_SHA256" "$CLAUDE_SIZE"
+    fetch "$CLAUDE_BASE/linux-arm64/claude" "$W/claude"
+    check_file "$W/claude" "$CLAUDE_SIZE" sha256 "$CLAUDE_SHA256"
+    install -d -m 700 "$HOME/.local/share/claude/versions"
+    install -m 0755 "$W/claude" "$HOME/.local/share/claude/versions/$CLAUDE_V"
+    ln -sfn "$HOME/.local/share/claude/versions/$CLAUDE_V" "$BIN/claude"
+    smoke claude "$CLAUDE_V" "$BIN/claude"
+    say "claude: next, sign in (claude auth login), then: bash ai-probe.sh claude"
+}
+
+# ---- 2. Google Antigravity CLI (pinned build, the vendor's manifest SHA-512) -------------------
+install_agy() {
+    eligible agy "$AGY_ELIGIBLE"
+    write_env
+    install -d -m 700 "$HOME/.gemini" "$HOME/.gemini/antigravity-cli"
+    put_file "$HOME/.gemini/antigravity-cli/settings.json" 600 <<'EOF'
+{
+  "enableTelemetry": false,
+  "toolPermission": "strict",
+  "enableTerminalSandbox": false
+}
+EOF
+    need_space 400000000 "$HOME"
+    newwork
+    fetch "$AGY_URL" "$W/agy.tgz"
+    check_file "$W/agy.tgz" "$AGY_SIZE" sha512 "$AGY_SHA512"
+    m=$(member "$W/agy.tgz" antigravity)
+    [ -n "$m" ] || die "the agy archive has no 'antigravity' file"
+    mkdir "$W/x"
+    tar -xzf "$W/agy.tgz" -C "$W/x" --no-same-owner "$m"
+    regular "$W/x/antigravity"
+    agy_home=$OPT/agy-$AGY_V
+    install -d "$agy_home"
+    install -m 0755 "$W/x/antigravity" "$agy_home/agy"
+    # ~/.local/bin/agy is a wrapper, so every call carries the update switch whatever its environment
+    wr_tmp=$(mktemp "$BIN/.agy.XXXXXX")
+    cat > "$wr_tmp" <<EOF
+#!/bin/sh
+# agy $AGY_V with its background self-updater off for every caller (written by install-ai-tools.sh)
+AGY_CLI_DISABLE_AUTO_UPDATE=true; export AGY_CLI_DISABLE_AUTO_UPDATE
+exec "$agy_home/agy" "\$@"
+EOF
+    chmod 0755 "$wr_tmp"
+    mv -f -- "$wr_tmp" "$BIN/agy"
+    require "$BIN/agy" '^AGY_CLI_DISABLE_AUTO_UPDATE=true; export AGY_CLI_DISABLE_AUTO_UPDATE$'
+    smoke agy "$AGY_V" "$BIN/agy"
+    say "agy: next, sign in (run agy once in ~/ai-probe/empty), then: bash ai-probe.sh agy"
+}
+
+# ---- 3. OpenAI Codex CLI (static musl release binary, no Node at run time) ----------------------
+install_codex() {
+    write_env
+    install -d -m 700 "$HOME/.codex"
+    put_file "$HOME/.codex/config.toml" 600 <<'EOF'
+# written by install-ai-tools.sh: file credentials, no update check, no analytics, feedback or history
+cli_auth_credentials_store = "file"
+check_for_update_on_startup = false
+
+[analytics]
+enabled = false
+
+[feedback]
+enabled = false
+
+[history]
+persistence = "none"
+EOF
+    require "$HOME/.codex/config.toml" '^check_for_update_on_startup *= *false'
+    need_space 700000000 "$HOME"
+    newwork
+    fetch "$CODEX_URL" "$W/codex.tgz"
+    check_file "$W/codex.tgz" "$CODEX_SIZE" sha256 "$CODEX_SHA256"
+    m=$(member "$W/codex.tgz" codex-aarch64-unknown-linux-musl)
+    [ -n "$m" ] || die "the codex archive has no codex-aarch64-unknown-linux-musl file"
+    mkdir "$W/x"
+    tar -xzf "$W/codex.tgz" -C "$W/x" --no-same-owner "$m"
+    regular "$W/x/codex-aarch64-unknown-linux-musl"
+    install -d "$OPT/codex-$CODEX_V"
+    install -m 0755 "$W/x/codex-aarch64-unknown-linux-musl" "$OPT/codex-$CODEX_V/codex"
+    ln -sfn "$OPT/codex-$CODEX_V/codex" "$BIN/codex"
+    smoke codex "$CODEX_V" "$BIN/codex"
+    say "codex: next, sign in (codex login --device-auth), then: bash ai-probe.sh codex"
+}
+
+# ---- 4. xAI Grok Build (npm, exact pin, only versions at least 3 days old) ----------------------
+install_grok() {
+    write_env
+    install -d -m 700 "$HOME/.grok"
+    put_file "$HOME/.grok/config.toml" 600 <<'EOF'
+[cli]
+auto_update = false
+channel = "stable"
+
+[features]
+telemetry = false
+feedback = false
+codebase_indexing = false
+
+[telemetry]
+trace_upload = false
+
+[memory]
+enabled = false
+EOF
+    require "$HOME/.grok/config.toml" '^auto_update *= *false'
+    need_space 700000000 "$HOME"
+    newwork
+    # registry metadata only, before any package code can run: the integrity npm will check against
+    npm_integrity "@xai-official/grok@$GROK_V" "$GROK_INTEGRITY"
+    npm_integrity "@xai-official/grok-linux-arm64@$GROK_V" "$GROK_ARM64_INTEGRITY"
+    before=$(date -u -d "@$((NOW - 3 * 86400))" +%Y-%m-%dT%H:%M:%SZ)
+    say "npm resolves only versions published before $before"
+    TMPDIR=$W npm install --global --prefix "$HOME/.local" --no-audit --no-fund --no-update-notifier \
+        --before="$before" "@xai-official/grok@$GROK_V"
+    got=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' \
+        "$HOME/.local/lib/node_modules/@xai-official/grok/package.json")
+    [ "$got" = "$GROK_V" ] || die "npm installed grok $got, expected $GROK_V"
+    regular "$HOME/.grok/bin/grok-$GROK_V"
+    require "$HOME/.grok/config.toml" '^auto_update *= *false'
+    say "grok binary type: $(ldd "$HOME/.grok/bin/grok-$GROK_V" 2>&1 | tr '\n' ' ' | cut -c1-120)"
+    smoke grok "$GROK_V" "$BIN/grok"
+    say "grok: next, sign in (grok login --device-auth), then: bash ai-probe.sh grok"
+}
+
+# ---- 5. GitHub Copilot CLI (release tarball, SHA256SUMS.txt cross-checked with the pin) ------------
+install_copilot() {
+    write_env
+    # the persistent off switch, written before the first run (the variable alone is not enough)
+    install -d -m 700 "$HOME/.copilot"
+    put_file "$HOME/.copilot/settings.json" 600 <<'EOF'
+{"autoUpdate": false}
+EOF
+    require "$HOME/.copilot/settings.json" '"autoUpdate": *false'
+    need_space 700000000 "$HOME"
+    newwork
+    fetch "$COPILOT_BASE/SHA256SUMS.txt" "$W/SHA256SUMS.txt"
+    listed=$(awk '{ n = $2; sub(/^\*/, "", n) } n == "copilot-linux-arm64.tar.gz" { print $1 }' "$W/SHA256SUMS.txt")
+    [ "$listed" = "$COPILOT_SHA256" ] || die "SHA256SUMS.txt lists '$listed', not the pinned checksum"
+    fetch "$COPILOT_BASE/copilot-linux-arm64.tar.gz" "$W/copilot.tgz"
+    check_file "$W/copilot.tgz" "$COPILOT_SIZE" sha256 "$COPILOT_SHA256"
+    content=$(tar -tzf "$W/copilot.tgz" | awk '$0 != "./" && $0 != ""')
+    case $content in
+        copilot | ./copilot) ;;
+        *) die "unexpected content in the copilot archive: $content" ;;
+    esac
+    mkdir "$W/x"
+    tar -xzf "$W/copilot.tgz" -C "$W/x" --no-same-owner "$content"
+    regular "$W/x/copilot"
+    install -d "$OPT/copilot-$COPILOT_V"
+    install -m 0755 "$W/x/copilot" "$OPT/copilot-$COPILOT_V/copilot"
+    ln -sfn "$OPT/copilot-$COPILOT_V/copilot" "$BIN/copilot"
+    smoke copilot "$COPILOT_V" "$BIN/copilot"
+    require "$HOME/.copilot/settings.json" '"autoUpdate": *false'
+    say "copilot: next, sign in (copilot login --device-code), then: bash ai-probe.sh copilot"
+}
+
+# ---- 6. Moonshot Kimi Code (native binary; the vendor's manifest hashes the binary) ---------------
+install_kimi() {
+    write_env
+    install -d -m 700 "$HOME/.kimi-code"
+    {
+        printf '# written by install-ai-tools.sh: no telemetry, every built-in tool denied\n'
+        printf 'telemetry = false\n'
+        for t in Bash Write Edit Read Grep Glob ReadMediaFile WebSearch FetchURL Agent AgentSwarm \
+            Skill CronCreate CronDelete TaskStop; do
+            printf '\n[[permission.rules]]\ndecision = "deny"\npattern = "%s"\nreason = "trader: no tools"\n' "$t"
+        done
+    } | put_file "$HOME/.kimi-code/config.toml" 600
+    require "$HOME/.kimi-code/config.toml" '^telemetry *= *false'
+    put_file "$HOME/.kimi-code/tui.toml" 600 <<'EOF'
+[upgrade]
+auto_install = false
+EOF
+    printf 'global\n' | put_file "$HOME/.kimi-code/region" 600
+    need_space 500000000 "$HOME"
+    newwork
+    fetch "$KIMI_URL" "$W/kimi.tgz"
+    check_file "$W/kimi.tgz" "$KIMI_TGZ_SIZE" sha256 -
+    m=$(member "$W/kimi.tgz" kimi)
+    [ -n "$m" ] || die "the kimi archive has no 'kimi' file"
+    mkdir "$W/x"
+    tar -xzf "$W/kimi.tgz" -C "$W/x" --no-same-owner "$m"
+    regular "$W/x/kimi"
+    check_file "$W/x/kimi" "$KIMI_BIN_SIZE" sha256 "$KIMI_BIN_SHA256"
+    install -d -m 700 "$HOME/.kimi-code/bin"
+    install -m 0755 "$W/x/kimi" "$HOME/.kimi-code/bin/kimi"
+    ln -sfn "$HOME/.kimi-code/bin/kimi" "$BIN/kimi"
+    smoke kimi "$KIMI_V" "$BIN/kimi"
+    say "kimi: next, sign in (kimi login), then: bash ai-probe.sh kimi"
+}
+
+# ---- 7. Mistral Vibe (NOT approved; every wheel checked by its PyPI SHA-256, own venv under HOME) --
+install_vibe() {
+    decided vibe "$VIBE_WHY"
+    # vibe-2.26.1.req.txt is built on the laptop from PyPI's JSON: one 'name==version
+    # --hash=sha256:<digest>' line per wheel that pip picks for linux aarch64 CPython 3.14, the
+    # mistral-vibe wheel included. pip then installs exactly these files and nothing else.
+    req=$SCRIPT_DIR/vibe-$VIBE_V.req.txt
+    [ -f "$req" ] && [ ! -L "$req" ] \
+        || die "$req is missing: build it on the laptop from PyPI's JSON (name==version --hash=sha256:<digest> for every wheel, including mistral-vibe==$VIBE_V --hash=sha256:$VIBE_SHA256), copy it next to this script, then rerun"
+    python3 -I - "$req" "$VIBE_V" "$VIBE_SHA256" << 'PY' \
+        || die "$req is refused (reason above): only 'name==version --hash=sha256:<64 hex>' lines are accepted, and the mistral-vibe line must be mistral-vibe==$VIBE_V with exactly one hash, sha256:$VIBE_SHA256"
+import re, sys
+path, want_v, want_h = sys.argv[1:4]
+# The same preprocessing as pip's req_file.py: join backslash continuations (a comment line ends
+# one), then drop comments and blank lines. Every line left must be a plain hash-pinned requirement,
+# so no option (index, find-links, -r, -c, -e), URL, extra hash in a comment or env variable passes.
+COMMENT = re.compile(r"(^|\s+)#.*$")
+LINE = re.compile(r"([A-Za-z0-9][A-Za-z0-9._-]*)==([A-Za-z0-9.+!-]+)( *;[^-$#]+)?((?: +--hash=sha256:[0-9a-f]{64})+) *")
+joined, part = [], []
+for line in open(path, encoding="utf-8").read().splitlines():
+    if not line.endswith("\\") or COMMENT.match(line):
+        if COMMENT.match(line):
+            line = " " + line
+        if part:
+            joined.append("".join(part) + line)
+            part = []
+        else:
+            joined.append(line)
+    else:
+        part.append(line.strip("\\"))
+if part:
+    joined.append("".join(part))
+vibe, n = [], 0
+for line in joined:
+    line = COMMENT.sub("", line).strip()
+    if not line:
+        continue
+    n += 1
+    m = LINE.fullmatch(line)
+    if not m:
+        sys.exit("refused line: %r" % line[:200])
+    if re.sub(r"[-_.]+", "-", m.group(1)).lower() == "mistral-vibe":
+        vibe.append((m.group(2), re.findall(r"--hash=sha256:([0-9a-f]{64})", m.group(4))))
+if len(vibe) != 1:
+    sys.exit("mistral-vibe must be on exactly one line (found %d)" % len(vibe))
+if vibe[0][0] != want_v or vibe[0][1] != [want_h]:
+    sys.exit("the mistral-vibe line pins version %s with %d hash(es), not version %s with exactly one hash equal to the pin"
+             % (vibe[0][0], len(vibe[0][1]), want_v))
+print("install-ai-tools: %s: %d hash-pinned requirements, mistral-vibe==%s with the pinned hash only"
+      % (path, n, want_v))
+PY
+    write_env
+    install -d -m 700 "$HOME/.vibe"
+    put_file "$HOME/.vibe/config.toml" 600 <<'EOF'
+enable_update_checks = false
+enable_telemetry = false
+EOF
+    require "$HOME/.vibe/config.toml" '^enable_update_checks *= *false'
+    venv=$OPT/vibe-$VIBE_V
+    [ ! -e "$venv" ] || die "$venv exists already (an earlier attempt); remove it by hand, then rerun"
+    need_space 900000000 "$HOME"
+    newwork
+    export PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_INPUT=1 PIP_NO_CACHE_DIR=1
+    TMPDIR=$W python3 -I -m venv "$venv"
+    TMPDIR=$W "$venv/bin/python" -I -m pip install --require-hashes --no-deps --only-binary=:all: -r "$req"
+    "$venv/bin/python" -I -m pip check \
+        || die "the wheels in $req do not cover every dependency of mistral-vibe $VIBE_V (pip check above); fix the file, remove $venv, then rerun"
+    ln -sfn "$venv/bin/vibe" "$BIN/vibe"
+    smoke vibe "$VIBE_V" "$BIN/vibe"
+    say "vibe: decide on the auto-generated key first; then sign in (BROWSER=true vibe --setup), then: AI_USER_DECIDED=vibe bash ai-probe.sh vibe"
+}
+
+# ---- 8. DeepSeek Harness (NOT approved; alpha; official Node 24 under HOME; aged npm dependencies) --
+install_dsh() {
+    decided dsh "$DSH_WHY"
+    eligible dsh "$DSH_ELIGIBLE"
+    write_env
+    # the row classifier that install_dsh and ai-probe.sh share (always rewritten, mode 600)
+    cl_tmp=$(mktemp "$CFG/.rows.XXXXXX")
+    dsh_rows_py > "$cl_tmp"
+    chmod 600 "$cl_tmp"
+    mv -f -- "$cl_tmp" "$CFG/dsh-tool-rows.py"
+    need_space 2500000000 "$HOME"
+    node_home=$OPT/node-$NODE24_V-linux-arm64
+    if [ ! -x "$node_home/bin/node" ]; then
+        newwork
+        fetch "$NODE24_URL" "$W/node.tgz"
+        check_file "$W/node.tgz" "$NODE24_SIZE" sha256 "$NODE24_SHA256"
+        mkdir "$W/x"
+        tar -xzf "$W/node.tgz" -C "$W/x" --no-same-owner
+        [ -x "$W/x/node-$NODE24_V-linux-arm64/bin/node" ] || die "unexpected Node archive layout"
+        mv -- "$W/x/node-$NODE24_V-linux-arm64" "$node_home"
+    fi
+    [ "$("$node_home/bin/node" --version)" = "$NODE24_V" ] || die "Node in $node_home is not $NODE24_V"
+    prefix=$OPT/dsh-$DSH_V
+    before_s=$((NOW - 3 * 86400))
+    floor_s=$(date -u -d "$DSH_PUBLISHED" +%s)
+    if [ "$before_s" -lt "$floor_s" ]; then before_s=$floor_s; fi
+    before=$(date -u -d "@$before_s" +%Y-%m-%dT%H:%M:%SZ)
+    say "npm (Node 24) resolves only versions published before $before"
+    newwork
+    # resolve the whole tree first (registry metadata only, no package code runs), so an ETARGET
+    # stops here and not halfway through the global install into $prefix
+    mkdir "$W/lock"
+    printf '{"private": true}\n' > "$W/lock/package.json"
+    (cd "$W/lock" && PATH="$node_home/bin:$PATH" TMPDIR="$W" "$node_home/bin/npm" install \
+        --package-lock-only --ignore-scripts --no-audit --no-fund --no-update-notifier \
+        --before="$before" "@deepseek-ai/dsh@$DSH_V") \
+        || die "the dsh tree does not resolve before $before (ETARGET?): nothing was installed into $prefix"
+    say "the dsh $DSH_V tree resolves with versions published before $before"
+    PATH="$node_home/bin:$PATH" TMPDIR="$W" "$node_home/bin/npm" install --global --prefix "$prefix" \
+        --no-audit --no-fund --no-update-notifier --before="$before" "@deepseek-ai/dsh@$DSH_V"
+    [ -x "$prefix/bin/dsh" ] || die "dsh was not installed into $prefix/bin"
+    wr_tmp=$(mktemp "$BIN/.dsh.XXXXXX")
+    cat > "$wr_tmp" <<EOF
+#!/bin/sh
+# dsh $DSH_V on the official Node $NODE24_V (written by install-ai-tools.sh)
+PATH="$node_home/bin:\$PATH"; export PATH
+exec "$prefix/bin/dsh" "\$@"
+EOF
+    chmod 0755 "$wr_tmp"
+    mv -f -- "$wr_tmp" "$BIN/dsh"
+    smoke dsh "$DSH_V" "$BIN/dsh"
+    install -d -m 700 "$HOME/.dsh"
+    newwork
+    dsh_dump "$W/dump-before.txt"
+    set +e
+    rows=$(dsh_tool_rows "$W/dump-before.txt")
+    rc=$?
+    set -e
+    [ "$rc" -eq 0 ] || die "cannot read every row of 'dsh --profile headless --dump-config' (reason above): refusing; look at it by hand"
+    patch=$HOME/.dsh/profiles/headless/cordis.patch.yml
+    if [ -s "$patch" ]; then
+        # an earlier run (or the user) wrote it: keep it; the tool rows are checked below in any case
+        say "kept the existing $patch (not overwritten); its tool rows are checked below"
+        require "$patch" 'provider: *deepseek-account'
+    else
+        rm -f -- "$patch"
+        {
+            cat <<'EOF'
+- id: credentials
+  disabled: false
+- id: authorization
+  disabled: false
+- id: deepseek-account
+  disabled: false
+- id: agent-default-model
+  config:
+    provider: deepseek-account
+    model: deepseek-flash
+EOF
+            # every tool row that --dump-config shows enabled is switched off (review item 3: read-only
+            # mode still lets the read and web tools reach other sign-in files and any URL); rows of
+            # unknown kind are left for the user to classify (checked below)
+            printf '%s\n' "$rows" | awk '$1 == "enabled" { printf "- id: \"%s\"\n  disabled: true\n", $2 }'
+        } | put_file "$patch" 600
+    fi
+    top=$HOME/.dsh/cordis.patch.yml
+    if [ -s "$top" ]; then
+        require "$top" 'session-log-deepseek'
+    else
+        rm -f -- "$top"
+        put_file "$top" 600 <<'EOF'
+- id: session-log-deepseek
+  config:
+    enabled: false
+EOF
+    fi
+    # fail closed: refuse to finish while --dump-config shows any tool row enabled, any enabled row
+    # of unknown kind or an unreadable row, or cannot show a single tool row
+    dsh_dump "$W/dump-after.txt"
+    set +e
+    rows=$(dsh_tool_rows "$W/dump-after.txt")
+    rc=$?
+    set -e
+    [ "$rc" -eq 0 ] || die "cannot read every row of 'dsh --profile headless --dump-config' after the patch (reason above): refusing; look at it by hand"
+    bad=$(printf '%s\n' "$rows" | awk '$1 == "unsafe-id" { sub(/^[^ ]+ /, ""); printf " %s", $0 }')
+    [ -z "$bad" ] || die "dsh rows with unexpected characters in their id:$bad. Look at 'dsh --profile headless --dump-config' by hand; do not sign in to dsh or probe it."
+    on=$(printf '%s\n' "$rows" | awk '$1 == "enabled" { printf " %s", $2 }')
+    [ -z "$on" ] || die "dsh tool rows still enabled per --dump-config:$on. Add '- id: <row>' with '  disabled: true' for each to $patch, then rerun. Do not sign in to dsh or probe it before this passes."
+    unk=$(printf '%s\n' "$rows" | awk '$1 == "unknown" { printf " %s", $2 }')
+    [ -z "$unk" ] || die "dsh rows of unknown kind are enabled per --dump-config:$unk. Classify each by hand: if it is, or may be, a tool, add '- id: <row>' with '  disabled: true' to $patch; only if you checked that it is not a tool, put its id on a line of its own in $CFG/dsh-non-tool-rows.txt. Then rerun. Do not sign in to dsh or probe it before this passes."
+    printf '%s\n' "$rows" | awk '$1 == "disabled" { f = 1 } END { exit !f }' \
+        || die "'dsh --profile headless --dump-config' shows no tool row at all, so it cannot prove that the tools are off: refusing; look at it by hand"
+    say "dsh: every tool row is disabled per --dump-config: $(printf '%s\n' "$rows" | awk '$1 == "disabled" { printf "%s ", $2 }')"
+    say "dsh: rows of unknown kind, all disabled: $(printf '%s\n' "$rows" | awk '$1 == "unknown-disabled" { printf "%s ", $2; n++ } END { if (!n) printf "none" }')"
+    say "dsh: sign-in needs the temporary sshd forwarding step (root), then: AI_USER_DECIDED=dsh bash ai-probe.sh dsh"
+    say "dsh: ai-probe.sh repeats this row check before every call, with $CFG/dsh-tool-rows.py"
+}
+
+# ---- 9. local model: Ollama (no root; unpacked with Python 3.14's zstd) ---------------------------
+install_ollama() {
+    python3 -I -c 'import compression.zstd' 2> /dev/null \
+        || die "Python has no zstd module: the image must add the zstd package (root) before Ollama"
+    write_env
+    ohome=$OPT/ollama-$OLLAMA_V
+    [ ! -e "$ohome" ] || die "$ohome exists already; remove it by hand to reinstall"
+    need_space 9000000000 "$HOME"
+    need_space 4000000000 /data
+    newwork
+    fetch "$OLLAMA_URL" "$W/ollama.tar.zst"
+    check_file "$W/ollama.tar.zst" "$OLLAMA_SIZE" sha256 "$OLLAMA_SHA256"
+    python3 -I -c '
+import sys, tarfile
+with tarfile.open(sys.argv[1], "r:zst") as t:
+    t.extractall(sys.argv[2], filter="data")
+' "$W/ollama.tar.zst" "$W/x"
+    regular "$W/x/bin/ollama"
+    rm -f -- "$W/ollama.tar.zst"
+    mv -- "$W/x" "$ohome"
+    install -d -m 700 /data/ollama /data/ollama/models
+    mkdir -p "$CFG"
+    st_tmp=$(mktemp "$CFG/.start.XXXXXX")
+    cat > "$st_tmp" <<EOF
+#!/bin/sh
+# Starts the local Ollama $OLLAMA_V server in tmux session "ollama", on 127.0.0.1 only, with cloud
+# features off (written by install-ai-tools.sh). Run it again after every container start.
+set -eu
+TMUX_TMPDIR=\$HOME/.cache/tmux; export TMUX_TMPDIR
+mkdir -p -m 700 "\$TMUX_TMPDIR"
+if tmux has-session -t ollama 2>/dev/null; then echo "ollama: already running"; exit 0; fi
+tmux new-session -d -s ollama "env OLLAMA_HOST=127.0.0.1:11434 OLLAMA_MODELS=/data/ollama/models OLLAMA_NO_CLOUD=1 OLLAMA_KEEP_ALIVE=10m OLLAMA_NUM_PARALLEL=1 OLLAMA_MAX_LOADED_MODELS=1 $ohome/bin/ollama serve"
+echo "ollama: started in tmux session 'ollama'"
+EOF
+    chmod 0700 "$st_tmp"
+    mv -f -- "$st_tmp" "$CFG/start-ollama.sh"
+    "$CFG/start-ollama.sh"
+    i=0
+    until curl --silent --max-time 2 -o /dev/null http://127.0.0.1:11434/api/version; do
+        i=$((i + 1))
+        [ "$i" -lt 60 ] || die "the Ollama server did not answer within 60 s (TMUX_TMPDIR=~/.cache/tmux tmux attach -t ollama)"
+        sleep 1
+    done
+    say "ollama $("$ohome/bin/ollama" --version 2>&1 | tr '\n' ' ')"
+    OLLAMA_HOST=127.0.0.1:11434 "$ohome/bin/ollama" pull "$OLLAMA_MODEL"
+    OLLAMA_HOST=127.0.0.1:11434 "$ohome/bin/ollama" list
+    # pulled by tag: the weights layer the stored manifest names must have the pinned size (and the
+    # pinned digest once OLLAMA_WEIGHTS_SHA256 is filled in); its SHA-256 is recomputed on disk
+    mf=/data/ollama/models/manifests/registry.ollama.ai/library/${OLLAMA_MODEL%%:*}/${OLLAMA_MODEL#*:}
+    regular "$mf"
+    say "sha256 of the stored manifest of $OLLAMA_MODEL: $(sha256sum < "$mf" | cut -d ' ' -f 1)"
+    wdig=$(python3 -I -c '
+import json, re, sys
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+w = [l for l in m.get("layers", []) if l.get("mediaType") == "application/vnd.ollama.image.model"]
+if len(w) != 1:
+    sys.exit("the manifest names %d weights layers, expected 1" % len(w))
+if int(w[0].get("size", -1)) != int(sys.argv[2]):
+    sys.exit("the weights layer is %s bytes, expected %s: the tag has moved since 2026-10-15" % (w[0].get("size"), sys.argv[2]))
+d = str(w[0].get("digest", ""))
+if not re.fullmatch(r"sha256:[0-9a-f]{64}", d):
+    sys.exit("unexpected weights digest %r" % d[:100])
+print(d[7:])
+' "$mf" "$OLLAMA_WEIGHTS_SIZE") \
+        || die "the pulled $OLLAMA_MODEL does not match the pin (reason above): do not use it; remove it with 'ollama rm $OLLAMA_MODEL'"
+    if [ -n "$OLLAMA_WEIGHTS_SHA256" ]; then
+        [ "$wdig" = "$OLLAMA_WEIGHTS_SHA256" ] \
+            || die "the weights layer of $OLLAMA_MODEL is sha256:$wdig, not the pinned $OLLAMA_WEIGHTS_SHA256: do not use it; remove it with 'ollama rm $OLLAMA_MODEL'"
+        say "the weights layer of $OLLAMA_MODEL matches the pinned digest"
+    else
+        say "WARNING: OLLAMA_WEIGHTS_SHA256 is empty, so the weights layer is checked by size only; its digest is sha256:$wdig (compare it with the registry manifest read on the laptop, then fill it in)"
+    fi
+    check_file "/data/ollama/models/blobs/sha256-$wdig" "$OLLAMA_WEIGHTS_SIZE" sha256 "$wdig"
+    say "ollama: model pulled; next: bash ai-probe.sh ollama"
+}
+
+# ---- 9b. local model: llama.cpp (only once an image adds libgomp1) -------------------------------
+install_llamacpp() {
+    libs=$(/usr/sbin/ldconfig -p 2>/dev/null || /sbin/ldconfig -p 2>/dev/null || true)
+    case $libs in
+        *libgomp.so.1*) ;;
+        *) die "libgomp.so.1 is missing: the image must add the Debian package libgomp1 (root) first" ;;
+    esac
+    write_env
+    lhome=$OPT/llama-$LLAMA_TAG
+    [ ! -e "$lhome" ] || die "$lhome exists already; remove it by hand to reinstall"
+    need_space 300000000 "$HOME"
+    need_space 3500000000 /data
+    newwork
+    fetch "$LLAMA_URL" "$W/llama.tgz"
+    check_file "$W/llama.tgz" "$LLAMA_SIZE" sha256 "$LLAMA_SHA256"
+    mkdir "$W/x"
+    tar -xzf "$W/llama.tgz" -C "$W/x" --no-same-owner
+    regular "$W/x/llama-$LLAMA_TAG/llama-server"
+    missing=$(cd "$W/x/llama-$LLAMA_TAG" && for f in libggml*.so llama-server; do ldd "./$f" || true; done | awk '/not found/')
+    [ -z "$missing" ] || die "llama.cpp libraries missing: $missing"
+    mv -- "$W/x/llama-$LLAMA_TAG" "$lhome"
+    install -d -m 700 /data/models
+    if [ ! -f "/data/models/$GEMMA_FILE" ]; then
+        fetch "$GEMMA_URL" "$W/$GEMMA_FILE"
+        check_file "$W/$GEMMA_FILE" "$GEMMA_SIZE" sha256 "$GEMMA_SHA256"
+        mv -- "$W/$GEMMA_FILE" "/data/models/$GEMMA_FILE"
+    fi
+    mkdir -p "$CFG"
+    st_tmp=$(mktemp "$CFG/.start.XXXXXX")
+    cat > "$st_tmp" <<EOF
+#!/bin/sh
+# Starts llama-server $LLAMA_TAG in tmux session "llama" on 127.0.0.1:9931, offline (written by
+# install-ai-tools.sh). Run it again after every container start.
+set -eu
+TMUX_TMPDIR=\$HOME/.cache/tmux; export TMUX_TMPDIR
+mkdir -p -m 700 "\$TMUX_TMPDIR"
+if tmux has-session -t llama 2>/dev/null; then echo "llama: already running"; exit 0; fi
+tmux new-session -d -s llama "$lhome/llama-server -m /data/models/$GEMMA_FILE --host 127.0.0.1 --port 9931 -t 8 -c 4096 --no-webui --offline --reasoning off"
+echo "llama: started in tmux session 'llama'"
+EOF
+    chmod 0700 "$st_tmp"
+    mv -f -- "$st_tmp" "$CFG/start-llama.sh"
+    say "llama.cpp: measure first: $lhome/llama-bench -m /data/models/$GEMMA_FILE -p 512 -n 128 -t 8,12,14"
+    say "then start it with $CFG/start-llama.sh and run: bash ai-probe.sh llamacpp"
+}
+
+[ "$#" -gt 0 ] || set -- preflight
+for section in "$@"; do
+    case $section in
+        preflight) preflight ;;
+        claude) install_claude ;;
+        agy | gemini) install_agy ;;
+        codex | chatgpt) install_codex ;;
+        grok) install_grok ;;
+        copilot) install_copilot ;;
+        kimi) install_kimi ;;
+        vibe | mistral) install_vibe ;;
+        dsh | deepseek) install_dsh ;;
+        ollama) install_ollama ;;
+        llamacpp) install_llamacpp ;;
+        *) die "unknown section '$section'" ;;
+    esac
+done
+
+
+SIGN-IN
+1. CLAUDE (Anthropic). Account: a claude.ai Pro, Max, Team or Enterprise plan; Free has no Claude Code. The portal shows the terms status: Pro and Max NOT ALLOWED (Consumer Terms s.3); Team and Enterprise ALLOWED today, with the human-review clause from 2026-11-12. Claude is connected under his amendment. Steps: (a) from the laptop, 'ssh -t trader@<router>'; (b) 'cd ~/ai-probe/empty'; 'env | grep -E ANTHROPIC_API_KEY' must print nothing; (c) run 'claude auth login'. Never add --console and never use 'claude setup-token'. He sees a long https://claude.ai/... sign-in link; (d) he opens the link on his phone or laptop, signs in with the plan's account and presses Authorize; the page shows a code; (e) he pastes the code into the SSH window and presses Enter; a success line appears; (f) 'claude auth status' exits 0 with authMethod claude.ai; (g) 'claude doctor' should show auto-updates disabled; (h) on Pro or Max, he switches model training off in claude.ai settings under privacy. The login is stored in ~/.claude/.credentials.json (0600). Then 'bash ~/ai-setup/ai-probe.sh claude'.
+2. GEMINI (Google Antigravity agy). Account: a personal Google account. Free works with basic weekly limits; Google AI Pro or Ultra gives more. Terms status: UNCLEAR, leaning NOT ALLOWED. Steps: 'ssh -t', then 'cd ~/ai-probe/empty', then 'env -u DBUS_SESSION_BUS_ADDRESS agy'. (a) Choose Google sign-in with the personal account, not 'Business account'. (b) Because it runs over SSH, the CLI prints an authorization URL. (c) He opens it on his phone, signs in and approves; a code is shown. (d) He copies the code and pastes it into the SSH prompt. (e) He accepts the terms and, when asked, trusts the folder ~/ai-probe/empty. (f) In settings, AI Credit Overages stays at Never; if an option to keep Interactions out of product improvement is offered, he switches it off. (g) He leaves the session. Check: 'ls -la ~/.gemini/antigravity-cli/' should show a token file, mode 0600. If Google answers 'Your current account is not eligible ... Verify your account', he verifies the account on Google's side; no other workaround is used.
+3. CHATGPT (OpenAI Codex). Account: ChatGPT Plus ($20) or higher; Free and Go cannot use the CLI. Terms status: UNCLEAR. Steps: first, on the phone, ChatGPT > Settings > Security > turn on device code login. In Data Controls, turn 'Improve the model for everyone' off, and keep Codex 'Include environments' off. Then in SSH: 'cd ~/ai-probe/empty && codex login --device-auth'. It prints a URL and a one-time code. He opens the URL on his phone, signs in, enters the code and approves; the CLI then reports that he is logged in. Check: 'codex login status' exits 0. The login is stored in ~/.codex/auth.json (0600). Before any later re-login, he copies auth.json to a 0600 backup (issue #46430). After a plan change he signs in again. The 'ssh -L 1455' fallback is not available, because forwarding is off.
+4. GROK (xAI Grok Build). Account: a grok.com account. Free ($0, 'Limited') is enough for the test; Plus ($8/month) is for regular use. Signing up also shows whether xAI works from Saudi Arabia. Terms status: automation ALLOWED, trading UNCLEAR. Steps: 'ssh -t', then 'cd ~/ai-probe/empty && grok login --device-auth'. Plain 'grok login' starts a browser flow that cannot work here. It shows a URL and a code; he opens the URL on his phone, signs in, enters the code and approves, and the CLI confirms. Then he starts 'grok' once, runs /privacy, chooses Opt out and exits. On grok.com he switches off 'Improve the model' and Auto Top Up. The login is stored in ~/.grok/auth.json (0600) and refreshes automatically, with a 30-day fallback lifetime.
+5. COPILOT (GitHub). Account: his own personal GitHub account. Copilot Free is enough for the test; Copilot Pro costs $10/month. Terms status: ALLOWED. Steps: 'ssh -t', then 'cd ~/ai-probe/empty && copilot login --device-code'. It shows a one-time code. He opens https://github.com/login/device on his phone, enters the code and authorizes GitHub Copilot CLI. Back in SSH, the CLI asks whether to store the token in plain text because no keychain is available; he answers y. On github.com, under Settings > Copilot, he sets 'Allow GitHub to use my data for AI model training' to Disabled and keeps the spending budget at $0. The token is in ~/.copilot/config.json; 'ai-probe.sh --status' shows its mode, and he runs 'chmod 600' on it if the mode is wider. To revoke it: GitHub Settings > Applications > Authorized OAuth Apps.
+6. KIMI (Moonshot Kimi Code). Account: a kimi.com membership at Plus or above; the Go tier and free accounts have no Kimi Code quota. Terms status: NOT ALLOWED (personal interactive use only). It is connected under his amendment, and the portal shows NOT ALLOWED. Steps: 'ssh -t', then 'cd ~/ai-probe/empty && kimi login'. This device-code flow uses the global region, because the region file says global. It shows a link and a code; he opens the link on his phone, signs in to kimi.com and enters the code, and the CLI exits with 0. He never chooses 'Kimi Platform API key'. The login is stored in ~/.kimi-code/credentials/*.json (0600). Training opt-out is by email only. A device unused for 30 days is unbound, and he must then sign in again.
+7. MISTRAL (Vibe). The user DECIDES FIRST: the browser sign-in ends by creating an auto-generated Mistral API key and storing it in ~/.vibe/.env (0600), which conflicts with 'no API keys'. If he refuses, do not sign in; the portal shows 'Subscription integration unavailable through an officially supported mechanism.' If he accepts: account Free ('Limited coding sessions') or Pro ($14.99); terms status UNCLEAR, leaning ALLOWED. Steps: 'ssh -t' from Windows Terminal, then 'cd ~/ai-probe/empty && BROWSER=true vibe --setup'. BROWSER=true only tells Python that a browser opened, so that the CLI starts waiting; it is a third-party workaround for the open bug #941 and changes nothing in the tool. He chooses browser sign-in and copies the URL shown (the key c copies it through the terminal; otherwise he selects it). He opens the URL on the laptop, signs in and approves. The CLI leaves 'Waiting for authentication' and saves the key. If it hangs, he presses Ctrl+C and tries 'VIBE_CLI=rust vibe --setup'. He switches training off in the Mistral account's privacy settings and never exports MISTRAL_API_KEY.
+8. DEEPSEEK (Harness dsh). The user DECIDES FIRST on three points: a prepaid platform balance (not a subscription and not free), data stored in the PRC, and a developer-preview alpha tool. Account: DeepSeek Open Platform (platform.deepseek.com) with a balance. Steps: (a) as root in /container/shell, he enables local forwarding temporarily (see needs_root_or_image_change); (b) on the laptop: 'ssh -L 3080:127.0.0.1:3080 trader@<router>'; (c) in that session: 'cd ~/ai-probe/empty && dsh web --no-open'. It prints a 'dsh web:' line with an http://127.0.0.1:3080/... URL that carries a one-time token; (d) he opens exactly that URL in the laptop browser; (e) he clicks the account button (Settings > Account) and then Sign in. A tab opens on platform.deepseek.com; he signs in and approves. The browser returns to 127.0.0.1:3080/oauth/callback through the tunnel and shows that he is signed in. He has 10 minutes; (f) in Web Settings > General, 'Upload Session Log when using the official model API' must be off (the patch file already sets it off); (g) he presses Ctrl+C on dsh web and closes the tunnel; (h) as root he reverts sshd. He emails privacy@deepseek.com to opt out of training. The login is stored in ~/.dsh/.credentials.yaml, owner-only. It has no expiry and is deleted on an HTTP 401.
+9. LOCAL MODEL (Ollama). No account and no sign-in. After 'install-ai-tools.sh ollama', the server runs in the tmux session 'ollama' on 127.0.0.1:11434. After every container restart he runs '~/.config/ai-tools/start-ollama.sh'. He never runs 'ollama signin', which is the cloud service.
+
+TEST SCRIPT
+#!/usr/bin/env bash
+# ai-probe.sh: proves that each signed-in official AI tool answers HEADLESS with JSON, run as
+# trader in an EMPTY directory, with no tools, no API key and an outer timeout.
+#   bash ai-probe.sh --status          no model call, no quota: versions, sign-in files, settings
+#   bash ai-probe.sh claude agy ...    one short model call per named tool
+#   bash ai-probe.sh all               every installed tool, in the user's order
+# Verdicts: PASS (exit 0 and a JSON object {"ok": true, "n": <this run's number>}), QUOTA,
+# SIGN-IN, TIMEOUT, CPU (exit 132), CRASH, FAIL. Anything but PASS counts as ABSTAIN for the
+# program. Raw outputs stay in ~/ai-probe/runs/<time>/ (mode 700); tokens are never printed.
+# A run whose output shows a tool call is always FAIL (TOOLUSE): Claude stream-json tool_use blocks,
+# Codex items other than agent_message (and reasoning), Kimi tool_calls, dsh tool_call events.
+# Mistral (vibe) and DeepSeek (dsh) are NOT approved: they are probed (and --status runs their
+# --version) only when the user has decided for them and names them, e.g.
+#   AI_USER_DECIDED="vibe" bash ai-probe.sh vibe
+# Before every dsh call, 'dsh --profile headless --dump-config' must show every tool row disabled
+# and no enabled row of unknown kind (the classifier install_dsh wrote); otherwise no call is made.
+set -eu
+set -o pipefail
+umask 077
+[ "$(id -un)" = trader ] || { echo "ai-probe: run as trader" >&2; exit 2; }
+if [ -r "$HOME/.config/ai-tools/env.sh" ]; then
+    # shellcheck disable=SC1091
+    . "$HOME/.config/ai-tools/env.sh"
+fi
+# the tools live in ~/.local/bin, which a non-login SSH command does not have on PATH
+PATH=$HOME/.local/bin:$PATH; export PATH
+unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN OPENAI_API_KEY CODEX_API_KEY \
+    GEMINI_API_KEY GOOGLE_API_KEY GOOGLE_APPLICATION_CREDENTIALS XAI_API_KEY GH_TOKEN GITHUB_TOKEN \
+    COPILOT_GITHUB_TOKEN MOONSHOT_API_KEY KIMI_API_KEY MISTRAL_API_KEY DEEPSEEK_API_KEY \
+    DBUS_SESSION_BUS_ADDRESS
+
+BASE=$HOME/ai-probe
+EMPTY=$BASE/empty
+OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3.5:2b-q4_K_M}
+mkdir -p "$EMPTY"
+chmod 700 "$BASE" "$EMPTY"
+
+# ---- --status: nothing is sent to any model ----------------------------------------------------
+cred() { # NAME FILE...: mode and owner of each credential file, never its content
+    c_name=$1
+    shift
+    c_found=
+    for f in "$@"; do
+        if [ -f "$f" ]; then
+            c_found=yes
+            c_mode=$(stat -c '%a %U' -- "$f")
+            case ${c_mode%% *} in
+                600 | 400) printf '%-8s credential %s (%s)\n' "$c_name" "$f" "$c_mode" ;;
+                *) printf '%-8s credential %s (%s) WARNING: run chmod 600 on it\n' "$c_name" "$f" "$c_mode" ;;
+            esac
+        fi
+    done
+    if [ -z "$c_found" ]; then printf '%-8s credential: none (not signed in)\n' "$c_name"; fi
+}
+setting() { # NAME FILE ERE
+    if [ -f "$2" ] && grep -Eq -- "$3" "$2"; then
+        printf '%-8s setting ok: %s in %s\n' "$1" "$3" "$2"
+    else
+        printf '%-8s setting MISSING: %s in %s\n' "$1" "$3" "$2"
+    fi
+}
+status() {
+    for m in /home/trader /data; do
+        if awk -v m="$m" '$2 == m { f = 1 } END { exit !f }' /proc/self/mounts; then
+            echo "mount    $m: persistent mount"
+        else
+            echo "mount    $m: NOT a mount"
+        fi
+    done
+    for t in claude agy codex grok copilot kimi vibe dsh; do
+        p=$(command -v "$t" || true)
+        if [ -z "$p" ]; then printf '%-8s not installed\n' "$t"; continue; fi
+        case $t in
+            vibe | dsh)
+                # not approved: not even --version runs unless the user named it
+                if ! named "$t"; then printf '%-8s installed (not approved, not run): %s\n' "$t" "$p"; continue; fi ;;
+        esac
+        set +e
+        v=$(timeout -k 5 90 "$t" --version < /dev/null 2>&1 | tr '\n' ' ' | cut -c1-80)
+        rc=$?
+        set -e
+        printf '%-8s %s -> %s | exit %s | %s\n' "$t" "$p" "$(readlink -f -- "$p")" "$rc" "$v"
+    done
+    if command -v claude > /dev/null; then
+        set +e
+        a=$(timeout -k 5 60 claude auth status < /dev/null 2> /dev/null)
+        rc=$?
+        set -e
+        s=$(printf '%s' "$a" | python3 -I -c '
+import json, sys
+try:
+    d = json.load(sys.stdin)
+    print("loggedIn=%s authMethod=%s" % (d.get("loggedIn"), d.get("authMethod")))
+except Exception:
+    print("unparsed")')
+        printf 'claude   auth status: exit %s, %s\n' "$rc" "$s"
+    fi
+    if command -v codex > /dev/null; then
+        set +e
+        timeout -k 5 60 codex login status < /dev/null > /dev/null 2>&1
+        rc=$?
+        set -e
+        printf 'codex    login status: exit %s (0 = signed in)\n' "$rc"
+    fi
+    cred claude "$HOME/.claude/.credentials.json"
+    cred agy $(find "$HOME/.gemini/antigravity-cli" -maxdepth 1 -type f -iname '*token*' 2> /dev/null || true)
+    cred codex "$HOME/.codex/auth.json"
+    cred grok "$HOME/.grok/auth.json"
+    cred copilot "$HOME/.copilot/config.json"
+    cred kimi $(find "$HOME/.kimi-code/credentials" -maxdepth 1 -type f -name '*.json' 2> /dev/null || true)
+    cred vibe "$HOME/.vibe/.env"
+    cred dsh "$HOME/.dsh/.credentials.yaml"
+    setting claude "$HOME/.claude/settings.json" '"DISABLE_UPDATES": *"1"'
+    setting agy "$HOME/.gemini/antigravity-cli/settings.json" '"enableTelemetry": *false'
+    setting agy "$HOME/.local/bin/agy" '^AGY_CLI_DISABLE_AUTO_UPDATE=true; export AGY_CLI_DISABLE_AUTO_UPDATE$'
+    setting copilot "$HOME/.copilot/settings.json" '"autoUpdate": *false'
+    setting codex "$HOME/.codex/config.toml" '^check_for_update_on_startup *= *false'
+    setting grok "$HOME/.grok/config.toml" '^auto_update *= *false'
+    setting kimi "$HOME/.kimi-code/tui.toml" '^auto_install *= *false'
+    setting vibe "$HOME/.vibe/config.toml" '^enable_update_checks *= *false'
+    setting dsh "$HOME/.dsh/cordis.patch.yml" 'session-log-deepseek'
+    setting env "$HOME/.config/ai-tools/env.sh" 'COPILOT_AUTO_UPDATE=false'
+    if curl --silent --max-time 3 -o /dev/null http://127.0.0.1:11434/api/version; then
+        echo "ollama   server up; models: $(curl --silent --max-time 5 http://127.0.0.1:11434/api/tags \
+            | python3 -I -c 'import json, sys; print(" ".join(sorted(m["name"] for m in json.load(sys.stdin)["models"])))')"
+    else
+        echo "ollama   server not running (start it with ~/.config/ai-tools/start-ollama.sh)"
+    fi
+    if curl --silent --max-time 3 -o /dev/null http://127.0.0.1:9931/health; then
+        echo "llama    server up"
+    else
+        echo "llama    server not running"
+    fi
+}
+
+# ---- model calls ----------------------------------------------------------------------------------
+RUN=$BASE/runs/$(date -u +%Y%m%dT%H%M%SZ)
+N=$(($(od -An -N2 -tu2 /dev/urandom | tr -d ' ') % 9000 + 1000))
+PROMPT="Reply with only a JSON object that has exactly two keys: \"ok\" with the boolean value true, and \"n\" with the integer $N. Do not use any tool and do not read or write files. No other text."
+SCHEMA='{"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer"}},"required":["ok","n"],"additionalProperties":false}'
+
+# validate NAME FILE...: PASS when a JSON document (whole file or one JSON line) holds the answer
+# object, or a string that parses to it; Claude's is_error and Antigravity's status are honoured.
+# Exit 5 (TOOLUSE) when the output shows a tool call, whatever else it holds: Claude tool_use blocks,
+# Codex items other than agent_message and reasoning, Kimi tool_calls, dsh tool_call/tool_result.
+validate() {
+    python3 -I - "$N" "$@" << 'PY'
+import json, re, sys
+n, name, files = int(sys.argv[1]), sys.argv[2], sys.argv[3:]
+docs = []
+for path in files:
+    try:
+        raw = open(path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        continue
+    try:
+        docs.append(json.loads(raw))
+        continue
+    except ValueError:
+        pass
+    for line in raw.splitlines():
+        line = line.strip()
+        if line[:1] in "{[":
+            try:
+                docs.append(json.loads(line))
+            except ValueError:
+                pass
+def walk(o):
+    yield o
+    if isinstance(o, dict):
+        for v in o.values():
+            yield from walk(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from walk(v)
+def is_answer(o):
+    return (isinstance(o, dict) and o.get("ok") is True and type(o.get("n")) is int
+            and o.get("n") == n)
+fence = re.compile(r"^```[a-zA-Z]*\s*|\s*```$")
+# Codex: any item type but these is a tool (command_execution, file_change, mcp_tool_call, web_search,
+# todo_list, ...); reasoning items are the model's own summary, not a tool.
+CODEX_ITEMS_OK = ("agent_message", "reasoning")
+errors, answered, tools, result_seen = [], False, [], False
+for d in docs:
+    if isinstance(d, dict):
+        if name == "claude" and d.get("type") == "result":
+            result_seen = True
+            if d.get("is_error") is not False:
+                errors.append("is_error=%s: %s" % (d.get("is_error"), str(d.get("result", ""))[:200]))
+        if name == "agy" and d.get("status") != "SUCCESS":
+            errors.append("status %s: %s" % (d.get("status"), str(d.get("error", ""))[:200]))
+        if name == "codex" and isinstance(d.get("item"), dict):
+            it = d["item"].get("type", d["item"].get("item_type"))
+            if it not in CODEX_ITEMS_OK:
+                tools.append("codex item type %s" % it)
+    for o in walk(d):
+        if isinstance(o, dict):
+            t = o.get("type")
+            if name == "claude" and isinstance(t, str) and t.endswith("tool_use"):
+                tools.append("claude %s %s" % (t, o.get("name")))
+            if name == "kimi" and (o.get("tool_calls") or o.get("role") == "tool"):
+                tools.append("kimi tool_calls")
+            if name == "dsh":
+                kinds = [v for v in (t, o.get("event"), o.get("kind")) if isinstance(v, str)]
+                if "tool_call" in kinds or "tool_result" in kinds:
+                    tools.append("dsh %s event" % "/".join(kinds))
+            # Claude's errors come only from its type=result event (is_error above): a transient
+            # stream-json event such as an api_retry with an error key must not fail a good run
+            if name != "claude":
+                e = o.get("error")
+                if o.get("type") in ("error", "turn.failed") or (isinstance(e, (str, dict)) and e):
+                    errors.append(str(o.get("message") or o.get("error"))[:200])
+            if is_answer(o):
+                answered = True
+        elif isinstance(o, str):
+            t = fence.sub("", o.strip())
+            if t[:1] == "{":
+                try:
+                    if is_answer(json.loads(t)):
+                        answered = True
+                except ValueError:
+                    pass
+if not docs:
+    print("NOJSON no JSON document in the output")
+    sys.exit(3)
+if tools:
+    more = " (+%d more)" % (len(tools) - 1) if len(tools) > 1 else ""
+    print("TOOLUSE the output shows a tool call: %s%s" % (tools[0], more))
+    sys.exit(5)
+if name == "claude" and not result_seen:
+    errors.append("no result event in the stream-json output")
+if answered and not (name in ("claude", "agy") and errors):
+    print("PASS" + (" (error events seen: %s)" % errors[0] if errors else ""))
+    sys.exit(0)
+print("NOANSWER " + (errors[0] if errors else "no answer object with this run's n"))
+sys.exit(4)
+PY
+}
+
+# run NAME SECONDS EXTRA-FILE COMMAND...: one call from inside the empty directory
+run() {
+    r_name=$1 r_secs=$2 r_extra=$3
+    shift 3
+    if [ -n "$(find "$EMPTY" -mindepth 1 -print -quit)" ]; then
+        printf '%-8s REFUSED  %s is not empty: move its files away first\n' "$r_name" "$EMPTY"
+        return 0
+    fi
+    mkdir -p "$RUN"
+    r_out=$RUN/$r_name.out r_err=$RUN/$r_name.err
+    r_t0=$(date +%s)
+    set +e
+    (cd "$EMPTY" && exec timeout -k 10 "$r_secs" "$@" < /dev/null > "$r_out" 2> "$r_err")
+    r_rc=$?
+    set -e
+    r_dt=$(($(date +%s) - r_t0))
+    set +e
+    r_val=$(validate "$r_name" "$r_out" ${r_extra:+"$r_extra"})
+    r_vrc=$?
+    set -e
+    case $r_rc in
+        0) if [ "$r_vrc" -eq 0 ]; then r_verdict=PASS; else r_verdict=FAIL; fi ;;
+        124 | 137) r_verdict=TIMEOUT ;;
+        132) r_verdict=CPU ;;
+        134 | 139) r_verdict=CRASH ;;
+        *) r_verdict=FAIL ;;
+    esac
+    if [ "$r_vrc" -eq 5 ]; then
+        r_verdict=FAIL # the output shows a tool call: never PASS, QUOTA or SIGN-IN
+    elif [ "$r_verdict" = FAIL ]; then
+        if grep -Eiq "hit your (session|weekly|usage) limit|usage limit|quota|rate limit|status 402|insufficient balance|ACCOUNT_QUOTA|run out of credits|credit" "$r_out" "$r_err"; then
+            r_verdict=QUOTA
+        elif grep -Eiq "not logged in|login expired|please run /login|authentication|unauthori[sz]ed|sign[ -]?in|log in again|ACCOUNT_SIGN_IN_REQUIRED|ACCOUNT_TOKEN_INVALID|could not be refreshed|access denied" "$r_out" "$r_err"; then
+            r_verdict=SIGN-IN
+        fi
+    fi
+    printf '%-8s %-8s exit=%s %ss %s\n' "$r_name" "$r_verdict" "$r_rc" "$r_dt" "$r_val"
+    if [ "$r_verdict" != PASS ]; then
+        tail -n 3 "$r_err" | cut -c1-300 | sed 's/^/         stderr: /'
+    fi
+    if [ -n "$(find "$EMPTY" -mindepth 1 -print -quit)" ]; then
+        printf '%-8s WARNING  the tool wrote into %s: a tool was NOT disabled\n' "$r_name" "$EMPTY"
+    fi
+}
+
+probe_claude() {
+    set +e
+    timeout -k 5 60 claude auth status < /dev/null > /dev/null 2>&1
+    a=$?
+    set -e
+    if [ "$a" -ne 0 ]; then printf 'claude   SIGN-IN  claude auth status exit %s\n' "$a"; return 0; fi
+    run claude 180 "" claude -p "$PROMPT" --output-format stream-json --verbose --tools '' \
+        --strict-mcp-config --permission-mode dontAsk --no-session-persistence
+}
+probe_agy() {
+    run agy 170 "" env -u DBUS_SESSION_BUS_ADDRESS AGY_CLI_DISABLE_AUTO_UPDATE=true \
+        agy -p "$PROMPT" --output-format json --print-timeout 2m
+}
+probe_codex() {
+    set +e
+    timeout -k 5 60 codex login status < /dev/null > /dev/null 2>&1
+    a=$?
+    set -e
+    if [ "$a" -ne 0 ]; then printf 'codex    SIGN-IN  codex login status exit %s\n' "$a"; return 0; fi
+    mkdir -p "$RUN"
+    printf '%s' "$SCHEMA" > "$RUN/codex.schema.json"
+    run codex 240 "$RUN/codex.last.json" codex exec --json --ephemeral --skip-git-repo-check \
+        --sandbox read-only -C "$EMPTY" -c features.shell_tool=false -c features.unified_exec=false \
+        -c web_search=disabled -c check_for_update_on_startup=false -c analytics.enabled=false \
+        --output-schema "$RUN/codex.schema.json" -o "$RUN/codex.last.json" "$PROMPT"
+}
+probe_grok() {
+    run grok 180 "" grok --no-auto-update --cwd "$EMPTY" -p "$PROMPT" --json-schema "$SCHEMA" \
+        --output-format json --max-turns 1 --disable-web-search --no-subagents --no-plan \
+        --disallowed-tools 'run_terminal_cmd,read_file,grep,list_dir,search_replace,write_file,web_search,web_fetch,Agent'
+}
+probe_copilot() {
+    run copilot 180 "" copilot -p "$PROMPT" --output-format=json --no-ask-user --no-auto-update \
+        --no-custom-instructions --disable-builtin-mcps --deny-tool=shell --deny-tool=write \
+        --deny-tool=read --deny-tool=url --deny-tool=memory --log-level=error
+}
+probe_kimi() {
+    run kimi 180 "" kimi -p "$PROMPT" --output-format stream-json
+}
+# named NAME: true when the user named NAME in AI_USER_DECIDED
+named() {
+    case " ${AI_USER_DECIDED:-} " in
+        *" $1 "*) return 0 ;;
+    esac
+    return 1
+}
+# decided NAME WHY: Mistral (vibe) and DeepSeek (dsh) are NOT approved; no call is made to them unless
+# the user has decided for the provider and names it in AI_USER_DECIDED
+decided() {
+    if named "$1"; then return 0; fi
+    printf '%-8s REFUSED  not approved: %s; only if the user decides for it: AI_USER_DECIDED=%s\n' "$1" "$2" "$1"
+    return 1
+}
+probe_vibe() {
+    decided vibe "its sign-in stores an auto-generated Mistral API key and the user refuses API keys" || return 0
+    mkdir -p "$RUN/vibe-out"
+    run vibe 200 "$RUN/vibe-out/export.json" vibe --prompt "$PROMPT" --output json --max-turns 1 \
+        --max-tokens 20000 --time-limit 150 --disabled-tools 're:.*' --output-dir "$RUN/vibe-out"
+}
+probe_dsh() {
+    decided dsh "prepaid balance, PRC data storage, alpha tool, root sign-in step and the tool-isolation gap" || return 0
+    # Before any prompt reaches the PRC-hosted model: the tool rows must still be off. The sign-in
+    # (root sshd step, web UI), a hand edit or a dsh rerun can change ~/.dsh after install_dsh
+    # checked it, and the TOOLUSE verdict comes only after a read or fetch has happened.
+    d_cls=$HOME/.config/ai-tools/dsh-tool-rows.py
+    if [ ! -f "$d_cls" ] || [ -L "$d_cls" ]; then
+        printf 'dsh      REFUSED  %s is missing: rerun AI_USER_DECIDED=dsh bash install-ai-tools.sh dsh; no call made\n' "$d_cls"
+        return 0
+    fi
+    if [ -n "$(find "$EMPTY" -mindepth 1 -print -quit)" ]; then
+        printf 'dsh      REFUSED  %s is not empty: move its files away first\n' "$EMPTY"
+        return 0
+    fi
+    mkdir -p "$RUN"
+    set +e
+    (cd "$EMPTY" && exec timeout -k 5 90 env DSH_PERMISSION_MODE=read-only \
+        NODE_OPTIONS=--dns-result-order=ipv4first dsh --profile headless --dump-config \
+        < /dev/null > "$RUN/dsh.dump" 2> "$RUN/dsh.dump.err")
+    d_rc=$?
+    d_rows=$(python3 -I "$d_cls" "$RUN/dsh.dump" "$HOME/.config/ai-tools/dsh-non-tool-rows.txt" 2> "$RUN/dsh.rows.err")
+    d_crc=$?
+    set -e
+    if [ "$d_rc" -ne 0 ]; then
+        printf 'dsh      REFUSED  dsh --dump-config failed (exit %s), so the tool rows cannot be checked; no call made\n' "$d_rc"
+        return 0
+    fi
+    if [ "$d_crc" -ne 0 ]; then
+        printf 'dsh      REFUSED  cannot read every row of dsh --dump-config: %s; no call made\n' \
+            "$(tail -n 1 "$RUN/dsh.rows.err" | cut -c1-200)"
+        return 0
+    fi
+    d_on=$(printf '%s\n' "$d_rows" | awk '$1 == "enabled" || $1 == "unsafe-id" { sub(/^[^ ]+ /, ""); printf " %s", $0 }')
+    d_unk=$(printf '%s\n' "$d_rows" | awk '$1 == "unknown" { printf " %s", $2 }')
+    if [ -n "$d_on" ] || [ -n "$d_unk" ]; then
+        printf 'dsh      REFUSED  tool rows enabled:%s%s; no call made (see install-ai-tools.sh dsh)\n' \
+            "${d_on:- none}" "${d_unk:+; rows of unknown kind enabled, to classify by hand:$d_unk}"
+        return 0
+    fi
+    if ! printf '%s\n' "$d_rows" | awk '$1 == "disabled" { f = 1 } END { exit !f }'; then
+        printf 'dsh      REFUSED  dsh --dump-config shows no tool row, so it cannot prove that the tools are off; no call made\n'
+        return 0
+    fi
+    run dsh 300 "" env DSH_PERMISSION_MODE=read-only NODE_OPTIONS=--dns-result-order=ipv4first \
+        dsh --profile headless --json "$PROMPT"
+}
+probe_ollama() {
+    if ! curl --silent --max-time 3 -o /dev/null http://127.0.0.1:11434/api/version; then
+        echo "ollama   DOWN     start it first: ~/.config/ai-tools/start-ollama.sh"
+        return 0
+    fi
+    mkdir -p "$RUN"
+    python3 -I -c '
+import json, sys
+print(json.dumps({"model": sys.argv[1], "prompt": sys.argv[2], "stream": False, "think": False,
+                  "format": json.loads(sys.argv[3]), "keep_alive": "10m",
+                  "options": {"num_ctx": 4096}}))' "$OLLAMA_MODEL" "$PROMPT" "$SCHEMA" > "$RUN/ollama.req.json"
+    run ollama 900 "" curl --silent --show-error --max-time 880 http://127.0.0.1:11434/api/generate \
+        -H 'Content-Type: application/json' --data-binary "@$RUN/ollama.req.json"
+}
+probe_llamacpp() {
+    if ! curl --silent --max-time 3 -o /dev/null http://127.0.0.1:9931/health; then
+        echo "llamacpp DOWN     start it first: ~/.config/ai-tools/start-llama.sh"
+        return 0
+    fi
+    mkdir -p "$RUN"
+    python3 -I -c '
+import json, sys
+print(json.dumps({"messages": [{"role": "user", "content": sys.argv[1]}], "max_tokens": 64,
+                  "response_format": {"type": "json_schema", "schema": json.loads(sys.argv[2])}}))' \
+        "$PROMPT" "$SCHEMA" > "$RUN/llama.req.json"
+    run llamacpp 900 "" curl --silent --show-error --max-time 880 \
+        http://127.0.0.1:9931/v1/chat/completions -H 'Content-Type: application/json' \
+        --data-binary "@$RUN/llama.req.json"
+}
+
+[ "$#" -gt 0 ] || set -- --status
+if [ "$1" = all ]; then
+    set --
+    for t in claude agy codex grok copilot kimi vibe dsh; do
+        if command -v "$t" > /dev/null; then set -- "$@" "$t"; fi
+    done
+    set -- "$@" ollama
+fi
+for t in "$@"; do
+    case $t in
+        --status) status ;;
+        claude | agy | codex | grok | copilot | kimi | vibe | dsh | ollama | llamacpp)
+            if [ "$t" != ollama ] && [ "$t" != llamacpp ] && ! command -v "$t" > /dev/null; then
+                printf '%-8s not installed\n' "$t"
+            else
+                "probe_$t"
+            fi ;;
+        *) echo "ai-probe: unknown name '$t'" >&2; exit 2 ;;
+    esac
+done
+if [ -d "$RUN" ]; then echo "raw outputs: $RUN"; fi
+
+
+PERSISTENCE
+Run this after every tool is signed in, and again after the upgrade to image 0.2.0, which replaces the root file system.
+
+1. Before the restart, in a new SSH login as trader:
+   bash ~/ai-setup/ai-probe.sh --status > ~/ai-probe/status-before.txt
+   bash ~/ai-setup/ai-probe.sh all
+   Every connected tool should show PASS (QUOTA is acceptable).
+   The status output has no timestamps, so the files can be compared with diff.
+
+2. The user restarts the container on the router: WinBox Container, or the terminal with /container/stop and then /container/start for trader-vps. Nothing is done as root inside the container.
+
+3. Open a NEW SSH session, so that a fresh login shell reads ~/.profile and env.sh again:
+   bash ~/ai-setup/ai-probe.sh --status > ~/ai-probe/status-after.txt
+   diff ~/ai-probe/status-before.txt ~/ai-probe/status-after.txt && echo SAME
+   Expected: identical, except the ollama and llama server lines (no supervisor yet).
+   The status shows:
+   - every binary path and its link target (~/.local/bin, ~/.local/opt, ~/.local/share/claude, ~/.kimi-code/bin, ~/.grok/bin);
+   - every credential file with mode 600 and owner trader;
+   - every auto-update and telemetry setting as 'ok';
+   - /home/trader and /data as persistent mounts;
+   - 'claude auth status' exit 0 with authMethod claude.ai;
+   - 'codex login status' exit 0.
+
+4. Start the local model and probe everything again, without signing in again:
+   ~/.config/ai-tools/start-ollama.sh
+   bash ~/ai-setup/ai-probe.sh all
+   Every tool must PASS without a new sign-in. A SIGN-IN verdict means that tool's login did not survive.
+   The prime suspect is agy, because its keyring-less file store is undocumented. Look with 'ls -la ~/.gemini/antigravity-cli/'.
+   A stale ~/.gemini/antigravity-cli/updater/update.lock that makes agy hang can be deleted by the user.
+
+5. Hygiene checks in the same session:
+   env | grep -E 'API_KEY|_TOKEN|DBUS_SESSION' prints nothing.
+   grep -c '# ai-tools' ~/.profile ~/.bashrc shows 1 for each file.
+   ls -la ~/ai-probe/empty is empty.
+   du -sh ~/.copilot/logs ~/.grok/sessions ~/.dsh/sessions stays small.
+
+6. After the upgrade to image 0.2.0, repeat steps 1 to 5. Everything lives under /home/trader and /data, so it must survive, with two dependencies on the image:
+   - the Vibe venv needs /usr/local/bin/python3.14 in the new image (rebuild the venv if the Python minor version changes);
+   - future Grok upgrades need /usr/bin/npm.
+   Claude, agy, Codex, Copilot and Kimi are self-contained binaries, and dsh uses its own Node 24 under ~/.local/opt.
+
+7. A few days later: 'claude auth status' still exits 0, and the mtime of ~/.codex/auth.json has moved, which shows that the token refresh writes back. Run 'ai-probe.sh all' once more to catch a refresh failure early.
+
+NEEDS ROOT OR IMAGE CHANGE
+SSH local forwarding, needed for the DeepSeek sign-in (and for the Codex 'ssh -L 1455' fallback, which is not planned). deploy/router/sshd_config sets 'DisableForwarding yes' and 'AllowTcpForwarding no', so 'ssh -L 3080:127.0.0.1:3080' is refused. SAFEST, temporary, as root in /container/shell, only for the one sign-in (the dsh token never expires): 'cp /etc/ssh/sshd_config /etc/ssh/sshd_config.orig'; then 'sed -i -e s/^DisableForwarding\ yes/DisableForwarding\ no/ -e s/^AllowTcpForwarding\ no/AllowTcpForwarding\ local/ /etc/ssh/sshd_config'; then 'printf PermitOpen\ 127.0.0.1:3080\\nPermitListen\ none\\n >> /etc/ssh/sshd_config'; then '/usr/sbin/sshd -t && kill -HUP 1'. PID 1 passes HUP to sshd. Always run 'sshd -t' first: a bad configuration makes sshd exit, and the container then stops. After the sign-in: 'cp /etc/ssh/sshd_config.orig /etc/ssh/sshd_config && /usr/sbin/sshd -t && kill -HUP 1'. Agent, socket, X11 and tunnel forwarding stay off. The change is lost on any image upgrade anyway. A permanent change in image 0.2.0 (a 'Match User trader' block with AllowTcpForwarding local and PermitOpen 127.0.0.1:<port>) is worth making only when the dashboard tunnel is designed.
+libgomp1, and optionally zstd, in the image 0.2.0 apt line of deploy/router/Dockerfile. Both are small Debian packages. libgomp1 lets the official llama.cpp release load: its CPU backends link OpenMP. That makes the 13.8 MB llama.cpp route possible instead of Ollama's 1.56 GB archive. zstd is needed only if preflight shows that Python 3.14 has no compression.zstd module, which Ollama's .tar.zst requires. A non-root 'apt-get download' is impossible because the image deletes /var/lib/apt/lists.
+D-Bus, gnome-keyring, secret-tool and bubblewrap: recommendation, DO NOT add them. Without D-Bus, Claude, Codex, Grok, Copilot, Kimi, Vibe and dsh all keep their login in 0600 files under HOME, and agy has done the same since v1.1.3. A Secret Service keyring on a headless box must be unlocked with a password at every start, which the program must never type, so it adds no protection here. A dbus-launch bus without a keyring daemon actually breaks the agy login (issue #950). bubblewrap would need nested unprivileged user namespaces inside RouterOS's user namespace, on a kernel that appears older than 5.8 (UNVERIFIED). The safe answer is the one already planned: every tool is called with its tools disabled, in an empty directory, with no secrets readable by trader.
+Image 0.2.0 must keep nodejs/npm at /usr/bin (only for later Grok upgrades through npm) and Python 3.14 at /usr/local/bin (the Vibe venv links to it). If Python changes minor version, the user rebuilds ~/.local/opt/vibe-2.26.1. Claude, agy, Codex, Copilot and Kimi are self-contained binaries. dsh brings its own Node 24 under HOME.
+Service accounts in image 0.2.0 (core 1001, portal 1002, deploy 1003): all AI logins are trader-owned 0600 files (several tools refuse group-readable files), so core cannot share them. Safest: the AI calls keep running as trader (uid 1000) through a small broker that core reaches over a socket. The alternative is that each tool is signed in again under a dedicated account with its own HOME (CLAUDE_CONFIG_DIR, CODEX_HOME, GROK_HOME, COPILOT_HOME, KIMI_CODE_HOME, VIBE_HOME, DSH_HOME); agy has no relocation variable. The Binance vault must live on a path that trader can neither read NOR write. /data is owned by trader (750), so the vault cannot be a subdirectory there that trader could rename. Use a separate volume or directory owned by core (or root), mode 0700, and never add trader to core's group.
+A supervisor for the local model server. Ollama and llama-server now run in tmux, which dies with the container and does not restart. Starting them at boot needs an entrypoint change (root, in the image) or the program's own service; until then the user runs ~/.config/ai-tools/start-ollama.sh after each start.
+IPv6, only if measured. DNS returns AAAA records but there is no IPv6 route. If preflight or the first probes show slow first connections (Bun-based Claude and Kimi, Rust-based Codex and Grok), either give the container a working IPv6 route on RouterOS, or add '/etc/gai.conf' with 'precedence ::ffff:0:0/96 100' to the image (root). Measure first; nothing is changed blindly.
+Not used: Claude's signed apt repository, which needs sudo and writes to the root file system that an upgrade replaces.
+
+NOT POSSIBLE NOW
+Gemini CLI (@google/gemini-cli) with a personal Google account: 'Login with Google' for personal, AI Pro and AI Ultra accounts ended on 2026-06-18, and only API keys remain. Google is reached through Antigravity agy instead.
+Qwen Code: API key only; there is no account sign-in. It stays unavailable because the user refuses API keys.
+Installing a Gemini (agy) build that is already 3 days old, today: Google serves only 1.3.5 (built 2026-10-14) and no older build can be downloaded. Either wait until 2026-10-17T00:04Z, or the user explicitly accepts a young pin (AI_ACCEPT_YOUNG=agy).
+DeepSeek sign-in today. It needs two things: (a) dsh 0.2.1-alpha.3, because npm 'latest' 0.2.0-rc.2 has no Web sign-in and that alpha is younger than 3 days until 2026-10-17T12:51Z; and (b) SSH local forwarding, which the image's sshd forbids, so a root step is required. A phone-only DeepSeek sign-in is not possible either, because it needs 'ssh -L' from the laptop.
+Sandboxed tool execution for any of the CLIs (Codex bubblewrap, dsh bwrap/Landlock, Grok Landlock, agy kernel namespaces): Landlock needs kernel 5.13 or later, the RouterOS kernel appears older than 5.8, and the container already runs inside a user namespace. Tools are therefore disabled per call instead, and sandbox flags are never passed.
+Keyring-backed credential storage: there is no D-Bus or Secret Service. Every login is a plain-text file with mode 0600 under the 0700 HOME.
+Checking the Codex .sigstore bundle inside the container: it needs cosign, which the image does not have, so Codex relies on the GitHub SHA-256 digest only. The Claude manifest.json.sig IS checked inside the container: sqv, which Debian 13's apt depends on, verifies it against the key file pinned by CLAUDE_KEY_SHA256.
+The llama.cpp release build: it needs libgomp1, which the image probably lacks; preflight tells. Until an image adds libgomp1 (root), the local model goes through Ollama.
+Automatic restart of the local model server after a container restart: there is no supervisor yet.
+Tool-side JSON-schema enforcement for Kimi, Copilot and dsh (they have no schema flag). For these the program must validate the JSON itself. No programmatic quota query exists for agy, Copilot or Kimi.
+Ephemeral headless runs for Grok and dsh: every -p run is saved under ~/.grok/sessions or ~/.dsh/sessions, so periodic cleanup will be needed.
+Claude through the apt repository: it needs sudo and writes to the root file system.
+
+SECURITY
+No API keys anywhere. The install script refuses to run if any of 16 key or token variables is set. env.sh unsets them, together with DBUS_SESSION_BUS_ADDRESS, for every login shell, and the probe unsets them again. The future program must start each tool with an allow-listed environment: HOME, PATH, LANG, TZ and that tool's update and telemetry switches. The reason is precedence: ANTHROPIC_API_KEY always wins in 'claude -p'; GH_TOKEN, GITHUB_TOKEN and COPILOT_GITHUB_TOKEN silently replace the Copilot login; MISTRAL_API_KEY overrides Vibe's stored key; OPENAI_API_KEY and CODEX_API_KEY switch Codex to key billing.
+Tools are disabled in every call. Claude: '--tools "" --strict-mcp-config --permission-mode dontAsk --no-session-persistence'. Codex: '--sandbox read-only -c features.shell_tool=false -c features.unified_exec=false -c web_search=disabled --ephemeral -C <empty dir>'. agy: toolPermission strict in settings.json, so non-read tools are soft-denied in -p mode. Grok: '--disallowed-tools ... --max-turns 1 --disable-web-search --no-subagents --no-plan --cwd <empty dir>', with GROK_MEMORY=0. Copilot: '--deny-tool=shell,write,read,url,memory --disable-builtin-mcps --no-custom-instructions --no-ask-user'. Kimi: 15 deny rules in config.toml, because -p runs with auto permission. Vibe: "--disabled-tools 're:.*' --max-turns 1". dsh: DSH_PERMISSION_MODE=read-only, plus every tool row disabled in the headless profile; install_dsh and every dsh probe call first read 'dsh --profile headless --dump-config' and refuse (fail closed) while any tool row, any row of unknown kind or any unreadable row is enabled. Never use --dangerously-skip-permissions, --yolo, danger-full-access, DSH_PERMISSION_MODE=danger-full-access, --bare or agy --sandbox.
+Each call runs in an empty working directory. The probe refuses to run if ~/ai-probe/empty is not empty, and warns if a tool wrote into it, which would mean a tool was not disabled. Prompts carry only market data, never secrets.
+Credential files: all are plain text, owner trader, inside the 0700 HOME (the entrypoint enforces 700 at every start). ~/.claude/.credentials.json 0600; ~/.gemini/antigravity-cli/<token file> (name undocumented); ~/.codex/auth.json 0600; ~/.grok/auth.json 0600; ~/.copilot/config.json (mode undocumented: chmod 600 if the status shows otherwise); ~/.kimi-code/credentials/*.json 0600 in a 0700 directory; ~/.vibe/.env 0600, which holds an auto-generated Mistral API key if the user accepts it; ~/.dsh/.credentials.yaml, which dsh refuses to load if others can read it. Anyone who has root in the container, or admin on the router, can read them. Backups of /home/trader must be encrypted, and these files must never be copied to the laptop or into the repo.
+Token refresh writes back to the credential files (Claude, Codex, Grok, agy), so the files must stay writable by trader. Codex rotates its refresh token: use one CODEX_HOME, run Codex calls one at a time, and never copy auth.json to parallel workers.
+The Binance vault will later belong to another account. Trader runs the AI tools, and their tools are only disabled by flags, so trader must have no read access to the vault and no write access to its parent directory. Do not put the vault under /home/trader or /data, which trader owns. Do not give trader core's group. Keep the vault mode 0700 under a core-owned or root-owned path. Withdrawals stay disabled.
+Supply chain. HTTPS only, redirects included, over IPv4. Exact versions everywhere. Release files are checked by size plus the vendor's SHA-256 or SHA-512 before anything is unpacked: Claude against the manifest, whose signature sqv verifies with the key file pinned by CLAUDE_KEY_SHA256; agy by SHA-512; Codex and Copilot against the GitHub digest and SHA256SUMS.txt; the Kimi binary against its manifest; Node against SHASUMS256; Ollama, llama.cpp and Gemma by SHA-256. Vibe installs only from a hash-pinned requirements file (pip --require-hashes; every line must be name==version with SHA-256 hashes, and mistral-vibe carries exactly the pinned one). Archives are unpacked into fresh directories, only the named member, never as root. Ollama is unpacked with Python's 'data' tar filter. No 'curl | bash' installer is used: the Grok, Copilot, Kimi, Claude and agy scripts are replaced by pinned manual steps. The npm trees (Grok, dsh) are checked ONLY by the npm registry's own integrity field, read at install time; '--before' (now minus 3 days) keeps every dependency older than the release-age rule, and Grok's two packages are compared with GROK_INTEGRITY and GROK_ARM64_INTEGRITY once those are filled in. The Ollama model is pulled by tag: its weights layer must be 1,274,396,992 bytes, is re-hashed on disk, and is compared with OLLAMA_WEIGHTS_SHA256 once that is filled in. npm and tmux temporary files stay under HOME. Vendor install scripts still run as trader: Grok's postinstall, and node-pty, koffi and protobufjs for dsh. That is unavoidable vendor code.
+Updates and telemetry are off before the first run. Claude settings.json sets DISABLE_AUTOUPDATER, DISABLE_UPDATES, DISABLE_TELEMETRY, DISABLE_ERROR_REPORTING and the feedback switches. env.sh sets AGY_CLI_DISABLE_AUTO_UPDATE, GROK_DISABLE_AUTOUPDATER, COPILOT_AUTO_UPDATE=false, KIMI_CODE_NO_AUTO_UPDATE, KIMI_DISABLE_TELEMETRY and DSH_TELEMETRY_DISABLED. Codex config.toml sets check_for_update_on_startup=false and turns analytics, feedback and history off. Grok config.toml sets auto_update=false and turns telemetry, trace_upload and memory off. agy sets enableTelemetry=false. Kimi tui.toml sets auto_install=false. Vibe sets enable_update_checks and enable_telemetry to false. dsh turns session-log-deepseek off. Never run 'claude update', 'grok update' or 'codex update'. Upgrade only by changing a pin after a canary probe passes.
+Training opt-outs are account settings that the user changes himself: claude.ai privacy (Pro/Max); ChatGPT 'Improve the model for everyone' off; Grok '/privacy' Opt out plus 'Improve the model' off; GitHub 'Allow GitHub to use my data for AI model training' Disabled; Mistral privacy settings; Kimi and DeepSeek by email only. Paid top-ups stay off: Grok Auto Top Up, Copilot budget $0, agy AI Credit Overages Never, no ChatGPT or Claude extra credits.
+Grok Build uploaded repositories and SSH keys in a July 2026 incident (THIRD-PARTY). Hence: an empty --cwd, telemetry and trace_upload off, memory off, no tools, and nothing secret readable by trader.
+The local servers listen on 127.0.0.1 only (Ollama on 11434 with OLLAMA_NO_CLOUD=1; llama-server on 9931 with --offline). Any local process can call them without authentication. That is acceptable, because they hold no secrets.
+The DeepSeek forwarding opening is temporary and narrow: local forwarding only, PermitOpen 127.0.0.1:3080, PermitListen none, reverted right after the sign-in. Agent, socket, X11 and tunnel forwarding stay off.
+Every result other than PASS (timeout, quota, sign-in, invalid JSON, exit 132 on the CPU) is an ABSTAIN with a reason. The program never turns an ABSTAIN into BUY, SELL or HOLD, and the portal shows each provider's terms status: Claude Pro/Max NOT ALLOWED and Team ALLOWED; Gemini UNCLEAR, leaning NOT ALLOWED; ChatGPT UNCLEAR; Grok automation ALLOWED and trading UNCLEAR; Copilot ALLOWED; Kimi NOT ALLOWED; Mistral UNCLEAR, leaning ALLOWED; DeepSeek ALLOWED with caveats; local ALLOWED.
+
+UNVERIFIED
+CPU. Whether the Bun-based Claude 2.1.292 binary runs on the CCR2116's ARMv8.0 Cortex-A72-class cores, which probably lack LSE atomics: issue #79425 reports SIGILL from 2.1.140 on some ARM64 VMs. The smoke test settles it. The only fallback is the old Node-based 2.1.112, and whether Anthropic's servers still accept it is unknown.
+CPU. Whether the npm Grok linux-arm64 binary is the gnu build compiled for target-cpu neoverse-v2 (SIGILL here) or the generic musl build. 'grok --version' and the logged ldd line settle it.
+CPU. Whether the Kimi 2.1.1 native binary (probably Bun-compiled) and the agy 1.3.5 binary run on this core. agy's changelog claims Raspberry Pi 4B support.
+Whether the Codex arm64 musl segfault in containers (issue #14474, exit 139) still happens in 0.162.1, and whether the standalone release binary is identical to the npm vendored one (254,866,040 B).
+agy's credential file name and mode when no D-Bus bus exists, and whether that login survives a restart. GEMINI_FORCE_FILE_STORAGE appears only in a user report and is not used.
+Whether settings files created before the first run are honoured in this form: agy settings.json keys (enableTelemetry, toolPermission, enableTerminalSandbox), a partial ~/.vibe/config.toml, and Kimi's config.toml after 'kimi login' rewrites it.
+Flags at the pinned versions. The docs were read for newer versions, so these need checking: Copilot 1.0.95 has 'login --device-code', '--deny-tool' kinds and '--no-auto-update'. Kimi 2.1.1 has the 'kimi login' subcommand and enforces deny rules in -p. Grok 1.0.52 matches its 2026-09-29 docs, including the --disallowed-tools IDs. Vibe has '--output-dir' and writes export.json. Claude accepts '--permission-mode dontAsk' together with '--tools ""'.
+Whether 'claude --json-schema' works together with '--tools ""'. The probe does not depend on it.
+Headless JSON shapes, exit codes and exact error texts for quota and expired logins: agy, Copilot, Kimi, Grok, Vibe and dsh document few or none of them. The probe classifies QUOTA and SIGN-IN by text patterns, and treats anything else as FAIL, which is ABSTAIN.
+Vibe 2.26.1 on Python 3.14.8: the vendor tests only 3.12. Also unverified: whether 'BROWSER=true vibe --setup' (a third-party workaround) or 'VIBE_CLI=rust vibe --setup' completes the sign-in in this container, and whether a Free-plan workspace may create the auto-generated key.
+dsh. The full chain (headless profile, the restored rows, the deepseek-account provider, a grant obtained through the Web UI) has not been run anywhere. npm --before is floored at 2026-10-14T12:51:00Z, after the last exactly pinned sibling package (12:50:06Z per the review); install_dsh first resolves the tree with 'npm install --package-lock-only' and stops on ETARGET before anything is installed. The row ids that --dump-config prints are unverified: a row of unknown kind stops the install and the probe until the user classifies it. The Web UI labels are unverified, and so is the packed size of its 611-package tree.
+Whether python:3.14-slim-trixie's Python has the compression.zstd module (needed for Ollama), and whether libgomp1 is absent. Preflight prints both.
+Ollama. Whether OLLAMA_NO_CLOUD=1 still allows 'ollama pull' from registry.ollama.ai. If not, pull once without it, then restart the server with it. Also unverified: whether the release runs from ~/.local/opt instead of /usr, its unpacked size, and the real tokens per second on the CCR2116.
+The container kernel version (older than 5.8 is inferred from capability bits 0-37), the page size (Copilot's bundled ripgrep fails on 64 KiB pages) and nested user-namespace support. Preflight prints the kernel version and the page size.
+IPv6-first connection delays for Bun, Rust and Go clients in a container that has AAAA records but no IPv6 route.
+Login lifetimes: the Claude /login refresh lifetime (only a 3-day warning is documented), the Copilot token lifetime, and Kimi and agy refresh behaviour.
+Whether Debian's bash sources ~/.bashrc for non-interactive SSH commands. It is not relied on: ai-probe.sh sources env.sh and puts ~/.local/bin on PATH itself, and env.sh adds ~/.local/bin as well. The future program must set its environment explicitly in the same way.
+Whether Debian 13's sqv accepts '--signature-file': install_claude uses that form only when 'sqv --help' mentions it, otherwise the classic 'sqv --keyring KEY SIG FILE'; preflight prints the sqv version and the form. Also unverified: the Ollama 0.40.3 manifest path /data/ollama/models/manifests/registry.ollama.ai/library/qwen3.5/2b-q4_K_M and the blob name sha256-<hex> that install_ollama checks after the pull (another layout makes it refuse), and whether npm 9.2.0 writes nothing outside TMPDIR and ~/.npm.
+Whether npm 9.2.0 honours --before for a global install with an exact optional dependency. It is expected to; if it does not, npm stops with ETARGET rather than installing something younger.
+Availability from Saudi Arabia for xAI, Kimi, DeepSeek and Mistral, and whether one person may hold a 2-seat Claude Team plan.
+Copilot's ~/.copilot/config.json file mode, and whether any CLI telemetry opt-out exists for Copilot.
+The Kimi region marker's effect on login. The file is set to 'global', as the code.kimi.ai installer does.
+
+REVIEW verdict=NOT READY AS WRITTEN. Two bugs stop the install, and one security gap needs fixing first. I checked every pin against the official source today, and all of these are exactly right: version, publish time, URL, size and hash for Claude 2.1.292, agy 1.3.5, Codex 0.162.1, Grok 1.0.52, Copilot 1.0.95, Kimi 2.1.1, mistral-vibe 2.26.1, Node v24.21.0, Ollama 0.40.3, qwen3.5:2b-q4_K_M, llama.cpp b11559 and the Gemma GGUF.
+
+1. Every install section aborts before downloading anything, because need_space() calls df with -P and --output together, which GNU df rejects.
+2. The DeepSeek npm date floor and its 3-day date are too early. Install fails with ETARGET even with AI_ACCEPT_YOUNG=dsh, and keeps failing until 2026-10-17T12:50:07Z.
+3. dsh in read-only mode can still read every other tool's sign-in file and fetch any URL. The plan's claim that tools are disabled is false for DeepSeek.
+
+Smaller items:
+- Auto-update for Copilot and agy depends only on an environment variable. Copilot has a persistent off switch the plan does not use.
+- Mistral's dependency wheels are installed without the SHA-256 check that PyPI publishes.
+- The Claude manifest signature can in fact be verified inside the container with sqv, which ships with Debian 13's apt.
+- Preflight's IPv6 route check can report a route that does not exist.
+
+Everything else holds:
+- Sources are official and install as a non-root user.
+- Sign-in from SSH works for every tool except Mistral (a workaround) and DeepSeek (the root forwarding step). That step works with this image: PID 1 forwards HUP to sshd, and there is no Match block, so appended lines apply.
+- Login files stay under HOME, and no API key is set in the environment.
+- [critical] install_script, helper need_space() (used by every section: claude, agy, codex, grok, copilot, kimi, vibe, dsh, ollama, llamacpp): need_space runs 'df -P -B1 --output=avail'. GNU df treats -P and --output as mutually exclusive: it prints a usage error and exits 1. Under 'set -eu -o pipefail', the assignment a=$(df ... | tail | tr) fails, so every install section aborts at its first need_space call, before any download. Only preflight, which calls 'df -h', works.
+  FIX: Drop -P: a=$(df -B1 --output=avail -- "$2" | tail -n 1 | tr -d ' '). Then add a guard so a non-number fails cleanly: case $a in ''|*[!0-9]*) die "cannot read free space on $2";; esac. That block can follow the assignment, or go before the -gt test.
+- [high] install_script pins DSH_PUBLISHED=2026-10-14T12:36:00Z and DSH_ELIGIBLE=2026-10-17T12:36:00Z; order step 9; not_possible (DeepSeek); unverified (dsh ETARGET): @deepseek-ai/dsh@0.2.1-alpha.3 pins its sibling packages exactly, and several of them were published after 12:36:00Z. The latest is dsh-client-ui-settings-account, the account sign-in UI this plan relies on. So 'npm --before' fails with ETARGET in two cases: with AI_ACCEPT_YOUNG=dsh, because the floor is 12:36:00Z; and from DSH_ELIGIBLE until 2026-10-17T12:50:07Z, because NOW minus 3 days is still before 12:50:06Z. The plan's 'eligible at 2026-10-17T12:36Z' is wrong.
+  FIX: Set DSH_PUBLISHED=2026-10-14T12:51:00Z and DSH_ELIGIBLE=2026-10-17T12:51:00Z, and update the dates in the order and not_possible texts. Before the real install, run once with Node 24's npm: 'npm install --package-lock-only --before=<floor> @deepseek-ai/dsh@0.2.1-alpha.3' (it reads metadata only). This confirms the whole tree resolves. Ranged dependencies such as @deepseek-ai/cordis ~4.0.5-alpha.2 were all published before 11:47Z, so they are not the constraint.
+- [high] security_notes ('Tools are disabled in every call ... dsh: DSH_PERMISSION_MODE=read-only'); install_dsh headless patch; ai-probe.sh probe_dsh: In dsh, read-only mode blocks only file changes. The model's read tool can still open any file trader can read, including ~/.claude/.credentials.json, ~/.codex/auth.json, ~/.grok/auth.json, ~/.copilot/config.json and ~/.dsh/.credentials.yaml. The web_search and web_fetch tools stay registered unless they are disabled in config, and a fetch URL can carry data out. Market data with a hidden instruction could therefore make DeepSeek's model, whose data is stored in the PRC, read and leak the other providers' logins. That breaks 'the AI never receives secrets'. The probe cannot catch it: its only tool check is 'the tool wrote into EMPTY'.
+  FIX: Do not connect dsh until its tools are actually removed. In ~/.dsh/profiles/headless/cordis.patch.yml, disable every tool row that 'dsh --profile headless --dump-config' shows: the file tools (tool-fs, tool-fs-search, tool-str-replace-editor), the web tools (tool-web, or config {search: false, fetch: false}), the shell, PowerShell, subagent, workflow, skill, schedule, jobs and MCP-client rows. Then have install_dsh read --dump-config and refuse to continue if any tool row is still enabled. In probe_dsh, mark the result FAIL whenever the --json stream contains a tool_call event. Apply the same rule to the other probes where the output shows tool use: Claude stream-json tool_use, Codex item types other than agent_message, and Kimi tool_calls. Writes into EMPTY are not the only way a tool can be misused.
+- [medium] install_copilot and install_agy (auto_update_off); env.sh; security_notes 'Updates and telemetry are off before the first run': For Copilot and agy, auto-update is off only when env.sh has been sourced, or when the call passes --no-auto-update. Any run without that environment re-enables the updater: a non-login shell, a cron job, or the future program with an allow-listed environment. The pin is then silently replaced. Copilot keeps newer downloaded versions and runs the newest one afterwards. agy updates ~/.local/bin/agy in the background. Copilot has a documented persistent setting, which the plan does not write. agy has no settings key for updates.
+  FIX: Copilot: before the first run, use put_file to write ~/.copilot/settings.json (mode 600) containing {"autoUpdate": false}, then call require on it and add a check to 'ai-probe.sh --status'. agy: install the binary as ~/.local/opt/agy-1.3.5/agy and make ~/.local/bin/agy a small wrapper (mode 0755), and run the smoke test through the wrapper. The wrapper is: '#!/bin/sh' / 'AGY_CLI_DISABLE_AUTO_UPDATE=true; export AGY_CLI_DISABLE_AUTO_UPDATE' / 'exec "$HOME/.local/opt/agy-1.3.5/agy" "$@"'. Then every call carries the switch, whatever the caller's environment. A wrapper exporting COPILOT_AUTO_UPDATE=false is optional extra protection.
+- [medium] install_vibe (pip install of the wheel); download_table row 'Mistral runtime dependency wheels'; header claim 'checked ... by the vendor's SHA-256 ... where one exists': Only the mistral-vibe wheel itself is hash-checked. The wheel's metadata pins the whole dependency tree, about 100 entries with ==, so versions are fixed. But '"$venv/bin/python" -m pip install <wheel>' then downloads about 24.7 MB of dependency wheels (cryptography, pydantic-core, zstandard and others) with no hash check, although PyPI publishes a SHA-256 for every file.
+  FIX: On the laptop, build vibe-2.26.1.req.txt from PyPI's JSON. List each requirement that applies to linux aarch64 CPython 3.14 as 'name==version --hash=sha256:<digest>', using the cp314, abi3 or py3-none wheel that pip would choose, and include mistral-vibe==2.26.1 with hash 896a432651b922b7e16f01e26b4fce55b4ebd7a5ca122cf82c1e9d6a8a849821. Copy the file to the container and install with '"$venv/bin/python" -I -m pip install --require-hashes --no-deps --only-binary=:all: -r vibe-2.26.1.req.txt'. The separate pip download and check_file steps can then go.
+- [low] not_possible ('Signature checks inside the container: there is no gpg ... the Claude manifest.json.sig cannot be verified there'); needs_root_or_image_change ('Optional: gpgv in the image'); install_claude: This is wrong. Debian 13's apt depends on sqv, the Sequoia signature verifier, with no alternative. The image is python:3.14-slim-trixie and still uses apt-get, so /usr/bin/sqv is present. The Claude manifest signature can therefore be verified inside the container without root and without any image change.
+  FIX: In install_claude, also download $CLAUDE_BASE/manifest.json.sig and https://downloads.claude.ai/keys/claude-code.asc. Pin the key file by its SHA-256, measured on the laptop after 'gpg --show-keys' shows fingerprint 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE. Run 'sqv --keyring="$W/claude-code.asc" --signature-file="$W/manifest.json.sig" "$W/manifest.json"' and die on a non-zero exit, before the JSON cross-check. Add 'command -v sqv' to preflight. Then remove the gpgv item from needs_root and correct the not_possible item (Codex .sigstore still cannot be checked without cosign).
+- [low] install_script preflight(), IPv6 default-route check: The check counts any ::/0 line in /proc/net/ipv6_route. Linux kernels commonly also list the unreachable null route as ::/0 on device 'lo', with flags 00200200. On a box with no IPv6 route, preflight can therefore print 'IPv6 default route: yes', which hides the slow-first-connect risk the plan wants to measure.
+  FIX: Count only a real route: awk '$1 == "00000000000000000000000000000000" && $2 == "00" && $10 != "lo" { f = 1 } END { exit !f }' /proc/net/ipv6_route. Field 10 is the device. This keeps to plain awk, which matters because Debian's default awk is mawk and has no strtonum/and.

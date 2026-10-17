@@ -1,0 +1,257 @@
+This command makes about 46 REST requests (weight 132) and opens 2 to 4 read-only public WebSocket
+connections for 60 seconds. No key. No order.
+MARKET WATCH 2026-10-14 22:51:39 UTC  window 60 s, a block every 10 s  public data, no key, read
+  only
+WATCH   2 symbols: BTCUSDT, \u9f99\u867eUSDT
+  Ctrl+C ends the window early; the verdict then covers the seconds observed.
+22:51:46 +  10 s  NO_TRADE  gate CLOSED  FRESH 0  QUIET 0  DISCONNECTED 823 | EXCLUDED 134
+         worst  0GUSDT DISCONNECTED (MD-01.CONNECTION_SILENT); 1000000MOGUSDT DISCONNECTED
+                (MD-01.CONNECTION_SILENT); 1000BONKUSDC DISCONNECTED (MD-01.CONNECTION_SILENT)
+         feed   lag p50 294 ms  p95 610 ms  loop lag p99 271 ms  msgs/s fstream/market 7/s
+                fstream/public 242/s
+         pipes  REST weight 132 of 2400 a minute (5.5%)  reconnects 0  resyncs 0
+22:51:56 +  20 s  NO_TRADE  gate CLOSED  FRESH 0  QUIET 0  DISCONNECTED 823 | EXCLUDED 134
+         worst  0GUSDT DISCONNECTED (MD-01.CONNECTION_SILENT); 1000000MOGUSDT DISCONNECTED
+                (MD-01.CONNECTION_SILENT); 1000BONKUSDC DISCONNECTED (MD-01.CONNECTION_SILENT)
+         feed   lag p50 294 ms  p95 610 ms  loop lag p99 271 ms  msgs/s fstream/market 0/s
+                fstream/public 0/s
+         pipes  REST weight 144 of 2400 a minute (6.0%)  reconnects 0  resyncs 0
+22:52:06 +  30 s  NO_TRADE  gate CLOSED  FRESH 0  QUIET 0  DISCONNECTED 272  UNKNOWN 551 | EXCLUDED
+         134
+         worst  0GUSDT UNKNOWN (MD-20.NO_PRICE_YET); 1000000MOGUSDT UNKNOWN (MD-20.NO_PRICE_YET);
+                1000BONKUSDC UNKNOWN (MD-20.NO_PRICE_YET)
+         feed   lag p50 293 ms  p95 610 ms  loop lag p99 247 ms  msgs/s fstream/market CONNECTING
+                fstream/public CONNECTING
+         pipes  REST weight 132 of 2400 a minute (5.5%)  reconnects 2  resyncs 0
+
+WATCH ENDED after 30 s: stopped by Ctrl+C. Final verdict:
+
+MARKET CHECK 2026-10-14 22:52:06 UTC  window 30 s  public data, no key, read only
+CLOCK   offset -460 ms +/-182 ms  NO_TRADE   REST rtt dapi 652 ms  fapi 411 ms
+LATENCY lag p50 293 ms  p95 610 ms  (n 2333)   loop lag p99 247 ms
+GLOBAL  NO_TRADE  entry gate CLOSED   reasons: MD-52.BREADTH_FEED_FAULT   codes:
+        NTC.STALE_MARKET_DATA
+WATCH   2 symbols: BTCUSDT, \u9f99\u867eUSDT
+FEEDS   link             phase          msgs/s     KB/s  last frame canary
+        fstream/public   CONNECTING       79.7     20.8  -          !bookTicker
+          last failure SILENT: the canary stream is silent; 1 reconnects in the last hour
+        fstream/market   CONNECTING        2.3     32.7  -          !markPrice@arr@1s
+          last failure SILENT: the canary stream is silent; 1 reconnects in the last hour
+REST    reconcile passes 2 (failed 0)   gaps 0  mismatches 0   weight 132 of 2400 per minute (5.5%)
+STATES  FRESH 0  QUIET 0  LAGGING 0  STALE 0  GAP 0  DESYNC 0  CROSSED 0  INVALID 0  DISCONNECTED
+        272  UNKNOWN 551 | EXCLUDED 134
+FAMILY               scored  FRESH  QUIET  other
+  USDT/USDC perpetual    568      0      0    568
+  quarterly               4      0      0      4
+  TradFi                221      0      0    221
+  COIN-M                 30      0      0     30
+  SYMBOL             FAM  STATE          SILENT MARK-AGE DEV bps BOOK           CANDLE   NOTE
+  BTCUSDT            PERP UNKNOWN             -        -       - -              ok
+      reference; MD-20.NO_PRICE_YET; MD-30.BOOK_SYNCING
+  \u9f99\u867eUSDT   PERP UNKNOWN             -        -       - -              ok
+      reference; MD-20.NO_PRICE_YET; MD-30.BOOK_SYNCING
+  0GUSDT             PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  1000000MOGUSDT     PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  1000BONKUSDC       PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  1000BONKUSDT       PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  1000FLOKIUSDT      PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  1000LUNCUSDT       PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  1000PEPEUSDC       PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  1000PEPEUSDT       PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  1000RATSUSDT       PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  1000SHIBUSDT       PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  1INCHUSDT          PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  1MBABYDOGEUSDT     PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  AAOIUSDT           TFI  UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  AAPLUSDT           TFI  UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  AAVEUSDT           PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  AAVEUSD_PERP       CM   UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  ACEUSDT            PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  ACHUSDT            PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  ADAUSDC            PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  ADAUSDT            PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  ADAUSD_PERP        CM   UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  ADBEUSDT           TFI  UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  AEROUSDT           PERP UNKNOWN             -        -       - -              -
+      MD-20.NO_PRICE_YET; MD-01.LINK_NOT_LIVE
+  ... and 798 more
+
+CHECKS
+  [PASS]    MD.hub.ready  The hub came up
+             observed: ready
+  [PASS]    MD.watch  The watch set is what was asked for
+             observed: 2 symbols watched (requested): BTCUSDT, \u9f99\u867eUSDT
+  [UNKNOWN] MD.clock  Clock offset against the exchange
+             observed: offset -460 ms (exchange minus this PC), uncertainty +/-182 ms, state
+             NO_TRADE
+             required: state OK (state NO_TRADE blocks new entries; a signed read needs a usable
+             offset)
+             why/fix:  OFFSET_UNRESOLVED: the true offset may be as large as 641 ms (offset plus
+             uncertainty), which cannot be told apart from the alarm, so entries stay blocked. The
+             PC clock is at least 277 ms off the exchange clock. Fix: start the Windows Time service
+             and sync (BX-TIME-04), then repeat. The round trip to the exchange (356 ms at its
+             shortest) leaves the offset open to +/-182 ms: the exchange read its clock somewhere
+             inside it. That part is the distance to the exchange.
+  [PASS]    MD.listing.parse  Every listed symbol is read and classified
+             observed: USD_M: 927 symbols read, 0 unknown; COIN_M: 30 symbols read, 0 unknown
+  [PASS]    MD.listing.families  The four contract families exist in the listing
+             observed: USDT/USDC perpetual 702 listed / 568 TRADING; quarterly 4 listed / 4 TRADING;
+             TradFi 221 listed / 221 TRADING; COIN-M 30 listed / 30 TRADING
+  [PASS]    MD.listing.cross  USD_M listing matches the live order books
+             observed: 927 symbols, 793 in status TRADING; every TRADING symbol has a live book row;
+             795 live book rows, 2 of them expired delivery contracts
+             note:     2 expired delivery contracts still in the book: BTCUSDT_260925,
+             ETHUSDT_260925. 0 of 793 TRADING symbols have a book time older than 10 minutes
+             (information only: a TradFi perpetual is quiet outside its market hours).
+  [PASS]    MD.listing.cross.coinm  COIN_M listing matches the live order books
+             observed: 30 symbols, 30 in status TRADING; every TRADING symbol has a live book row;
+             35 live book rows, 5 of them expired delivery contracts
+             note:     5 expired delivery contracts still in the book: BNBUSD_260925, BTCUSD_260925,
+             ETHUSD_260925, SOLUSD_260925, XRPUSD_260925. 0 of 30 TRADING symbols have a book time
+             older than 10 minutes (information only: a TradFi perpetual is quiet outside its market
+             hours).
+  [PASS]    MD.route.fstream.public.book_top  First frame on fstream/public: book_top (dense, the
+             canary of the link)
+             observed: 2322 frames in 30 s (76.3/s), 2322 since the hub started
+  [PASS]    MD.route.fstream.market.mark  First frame on fstream/market: mark (dense, the canary of
+             the link)
+             observed: 12 frames in 30 s (0.4/s), 13 since the hub started
+  [PASS]    MD.route.fstream.market.session  First frame on fstream/market: session (dense)
+             observed: 36 frames in 30 s (1.2/s), 36 since the hub started
+  [UNKNOWN] MD.stream.control  The subscription echo equals the subscription asked for
+             observed: fstream/public CONNECTING; fstream/market CONNECTING
+             required: every link reaches LIVE only after LIST_SUBSCRIPTIONS echoes exactly the
+             streams asked for; no error reply, no unexplained reply, no unsent message
+             why/fix:  fstream/public is CONNECTING: LIST_SUBSCRIPTIONS has not echoed the streams
+             yet. fstream/market is CONNECTING: LIST_SUBSCRIPTIONS has not echoed the streams yet.
+  [FAIL]    MD.feed.fstream-public  Feed fstream/public is alive and loses nothing
+             observed: CONNECTING; 2425 frames in 30 s (79.7/s); last frame not seen ago; canary
+             !bookTicker last seen not seen ago; 0 frame gaps; 1 reconnects; deflate on
+             required: the canary stream flows (hub verdict FRESH), no frame lost, no unplanned
+             reconnect, compression negotiated
+             why/fix:  the connection fstream/public is DISCONNECTED: MD-01.LINK_NOT_LIVE. 1
+             unplanned reconnects in the last hour (data may have been missed).
+  [FAIL]    MD.feed.fstream-market  Feed fstream/market is alive and loses nothing
+             observed: CONNECTING; 71 frames in 30 s (2.3/s); last frame not seen ago; canary
+             !markPrice@arr@1s last seen not seen ago; 0 frame gaps; 1 reconnects; deflate on
+             required: the canary stream flows (hub verdict FRESH), no frame lost, no unplanned
+             reconnect, compression negotiated
+             why/fix:  the connection fstream/market is DISCONNECTED: MD-01.LINK_NOT_LIVE. 1
+             unplanned reconnects in the last hour (data may have been missed).
+  [FAIL]    MI-Q01.mark  Mark price rows are fresh
+             observed: 823 scored symbols: DISCONNECTED 823; EXCLUDED 134 (not scored)
+             required: each TRADING symbol: a mark price row newer than data.max_age_ms.mark, or a
+             proven dead connection (the symbol is then DISCONNECTED)
+             why/fix:  mark price: 823 symbols DISCONNECTED (0GUSDT, 1000000MOGUSDT, 1000BONKUSDC,
+             1000BONKUSDT, 1000CATUSDT and 818 more); rules MD-10.DEPENDENCY_DISCONNECTED.
+  [FAIL]    MI-Q01.book-top  Book tops are fresh or proven quiet
+             observed: 823 scored symbols: DISCONNECTED 823; EXCLUDED 134 (not scored)
+             required: each TRADING symbol: a top that changed within its adaptive silence timeout,
+             or a REST read that proves it unchanged; silence without a proof is STALE
+             why/fix:  book top: 823 symbols DISCONNECTED (0GUSDT, 1000000MOGUSDT, 1000BONKUSDC,
+             1000BONKUSDT, 1000CATUSDT and 818 more); rules MD-10.DEPENDENCY_DISCONNECTED.
+  [UNKNOWN] MI-Q02.price  Prices are sane
+             observed: 823 scored symbols: FRESH 271, LAGGING 1, UNKNOWN 551; EXCLUDED 134 (not
+             scored)
+             required: each TRADING symbol: positive finite prices, bid below ask, on the tick,
+             inside the percent band, within data.max_dev_bps of the mark
+             why/fix:  price: 1 symbol LAGGING (ZCSHUSDT); rules MD-24.DEVIATION_MID_OUTLIER. price:
+             551 symbols UNKNOWN (0GUSDT, 1000000MOGUSDT, 1000BONKUSDC, 1000BONKUSDT, 1000FLOKIUSDT
+             and 546 more); rules MD-20.NO_PRICE_YET.
+  [UNKNOWN] MI-Q03.book.0  Local order book is synchronised and verified
+             observed: BTCUSDT: no local book is kept
+             required: the book is SEEDED or SYNCED, verified within book.verify_max_age_s, with no
+             top mismatch and no resync storm
+             why/fix:  the local book of BTCUSDT is UNKNOWN: MD-30.BOOK_SYNCING (resyncs=0,
+             mismatch_streak=0). the hub keeps no local book for BTCUSDT.
+  [UNKNOWN] MI-Q03.book.1  Local order book is synchronised and verified
+             observed: \u9f99\u867eUSDT: no local book is kept
+             required: the book is SEEDED or SYNCED, verified within book.verify_max_age_s, with no
+             top mismatch and no resync storm
+             why/fix:  the local book of \u9f99\u867eUSDT is UNKNOWN: MD-30.BOOK_SYNCING (resyncs=0,
+             mismatch_streak=0). the hub keeps no local book for \u9f99\u867eUSDT.
+  [UNKNOWN] MI-Q03.pu-chain  Depth events chain without a break
+             observed: 0 books, 58 depth events applied, 0 ignored as old, 0 chain breaks, 0 resyncs
+             scheduled
+             required: every depth event has pu equal to the previous u (D2); a break rebuilds the
+             book
+             why/fix:  no local book is kept, so no update id chain was exercised.
+  [UNKNOWN] MI-Q03.top-crosscheck  Book tops equal the bookTicker stream
+             observed: 0 comparisons matched, 0 mismatched, 0 books withdrawn for two mismatches in
+             a row
+             required: at the update id of each depth event the local top equals the bookTicker row
+             (price and quantity); two mismatches in a row withdraw the book
+             why/fix:  no local book is kept, so no top was compared.
+  [PASS]    MI-Q05.candles  Closed bars of the decision frames are complete
+             observed: 2 scored symbols: FRESH 2; EXCLUDED 134 (not scored)
+  [PASS]    MI-Q06.latency  Stream lag is normal
+             observed: lag p50 293 ms, p95 610 ms over 2333 frames; excess over the baseline minimum
+             151 ms; clock uncertainty +/-182 ms
+  [PASS]    MI-Q06.rest-rtt  REST round trip is normal
+             observed: dapi 652 ms, fapi 411 ms
+  [PASS]    MD.loop-lag  The event loop is not blocked
+             observed: p99 247 ms over 256 ticks
+  [PASS]    MD.reconnects  No reconnect storm
+             observed: reconnects 2, storm_n 5
+  [PASS]    MD.resume  No clock step or resume is pending
+             observed: FRESH
+  [PASS]    MD.rest.reconcile  REST proves the streams
+             observed: 2 passes (0 failed); 823 rows compared, 7 unlisted, 0 not TRADING, 0
+             unreadable; 0 current, 0 behind, 0 mismatches; weight used about 132 of 2400 a minute
+  [WARN]    MD.hub.counters  The hub loses nothing it cannot account for
+             observed: 3143 tops and 5963 marks applied; ghost 48; st mismatches 0; parse errors 0;
+             dropped 0; conflated 0; overflow resyncs 0; unread kinds 0
+             required: every drop, filter and parse failure is counted; none of them is a flood
+             why/fix:  48 rows of symbols that are not in the listing were dropped (first: BDXNUSDT,
+             AERGOUSDT, EOSUSDT, SXPUSDT, MATICUSDT, BTCSTUSDT, BNBBTC, FRONTUSDT); the mark array
+             carries such ghost symbols all day.
+  [FAIL]    MD.breadth  Few symbols are stale at once
+             observed: scored 823, counted 823, bad 823; states: DISCONNECTED 272, UNKNOWN 551
+             required: stale, disconnected or unknown symbols stay below data.global_warn_frac of
+             the scored symbols that are not QUIET (data.global_stale_frac is a feed fault)
+             why/fix:  the feed is STALE: MD-52.BREADTH_FEED_FAULT (scored=823, counted=823,
+             bad=823).
+
+NOT VERIFIED BY THIS RUN (UNPROVEN; none of these is judged above)
+  - MD.window: The feed stays healthy for longer than this run lasted.
+      why not:  Only 30 s were observed. The 23 h rotation of a connection and the server's 24 h
+      connection cut are not exercised by a short run (UNVERIFIED live, plan decision D6), and slow
+      degradations do not show.
+      to close: Run the hub for a day under the application supervisor and read its health.
+  - MD.deep-book: A deep level of a local order book is right.
+      why not:  The update id chain and the top cross-check guard the touch. A wrong deep level with
+      an intact chain is found only by a periodic re-snapshot compare, which Phase 3 does not make.
+      to close: Phase 4 may add the compare for the books that size orders.
+
+RESULT
+  FAILED: 5 of 29 checks failed (16 PASS, 1 WARN, 5 FAIL, 7 UNKNOWN).
+  WARN (it passes; read its reason under CHECKS): MD.hub.counters.
+  exit code 1
+  This says only that the listed checks gave this result in this run, over this window. It is not a
+  statement about any other moment.
+  2 items are listed under NOT VERIFIED: this run did not establish them and they are not part of
+  the result.
+  This command only reads public data. It used no key, placed no order and changed nothing on the
+  exchange or in your account.

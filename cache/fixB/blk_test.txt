@@ -1,0 +1,37 @@
+def test_a_short_refusal_that_arrives_later_never_shortens_a_long_block() -> None:
+    """Review B-08 (T12-32): two calls are in flight; the 429 of 60 s comes first, a 429 of 1 s next."""
+    world = single_world()
+
+    async def main() -> None:
+        clock = world.world.clock
+        waiter = VirtualWaiter(clock)
+        driver = Driver(clock, waiter)
+        rest = FakeDepthRest(clock, waiter, round_trip_ns=S)
+        rest.serve("AUSDT", refusal(MarketRestFault.THROTTLED, 60))
+        rest.serve("BUSDT", refusal(MarketRestFault.THROTTLED, 1))
+        scheduler = SnapshotScheduler(rest, clock, waiter)
+
+        def request(ticket: int, symbol: str) -> SnapshotRequest:
+            return SnapshotRequest(
+                ticket=ticket,
+                symbol=symbol,
+                venue=ContractVenue.USD_M,
+                limit=1000,
+                link=PUBLIC,
+                generation=1,
+                attempt=1,
+                issued_mono_ns=clock.monotonic_ns(),
+            )
+
+        first = asyncio.create_task(scheduler.fetch(request(1, "AUSDT"), lambda _r: True))
+        second = asyncio.create_task(scheduler.fetch(request(2, "BUSDT"), lambda _r: True))
+        await driver.seconds(3)
+        assert first.done()
+        assert second.done()
+        assert rest.calls[1].finished_ns is not None
+        assert rest.calls[0].finished_ns is not None
+        assert rest.calls[1].finished_ns > rest.calls[0].finished_ns  # the short one came later
+        assert scheduler.counters.throttled == 2
+        assert scheduler.blocked_until_mono_ns == rest.calls[0].finished_ns + 60 * S
+
+    run_async(main())

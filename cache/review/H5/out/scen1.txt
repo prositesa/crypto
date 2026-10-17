@@ -1,0 +1,68 @@
+## S01 PRIVATE route member + literal /private/stream path in stream_seam: pytest exit 1 (7 failed, 953 passed in 26.72s), lint exit 0, ruff findings 1, 28s
+    FAILED tests/unit/domain/test_stream_seam.py::test_route_has_exactly_the_two_members_and_their_paths
+    FAILED tests/unit/domain/test_stream_seam.py::test_no_route_can_name_a_private_or_legacy_path
+    FAILED tests/unit/binance_market/test_stream_names.py::test_the_fstream_canaries_need_no_reference_symbol_and_ignore_one
+    FAILED tests/unit/binance_market/test_stream_names.py::test_the_dstream_canaries_need_a_reference_symbol
+    FAILED tests/unit/binance_market/test_stream_names.py::test_there_is_a_canary_for_each_of_the_four_connections_and_it_is_on_its_own_route
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+## S02 PRIVATE route member, path assembled from the member name (no private literal): pytest exit 1 (5 failed, 955 passed in 27.07s), lint exit 0, ruff findings 1, 29s
+    FAILED tests/unit/domain/test_stream_seam.py::test_route_has_exactly_the_two_members_and_their_paths
+    FAILED tests/unit/domain/test_stream_seam.py::test_no_route_can_name_a_private_or_legacy_path
+    FAILED tests/unit/binance_market/test_stream_names.py::test_the_fstream_canaries_need_no_reference_symbol_and_ignore_one
+    FAILED tests/unit/binance_market/test_stream_names.py::test_the_dstream_canaries_need_a_reference_symbol
+    FAILED tests/unit/binance_market/test_stream_names.py::test_there_is_a_canary_for_each_of_the_four_connections_and_it_is_on_its_own_route
+## S03 PRIVATE route member mapped to legacy /ws path: pytest exit 1 (5 failed, 955 passed in 25.47s), lint exit 0, ruff findings 1, 27s
+    FAILED tests/unit/domain/test_stream_seam.py::test_route_has_exactly_the_two_members_and_their_paths
+    FAILED tests/unit/domain/test_stream_seam.py::test_no_route_can_name_a_private_or_legacy_path
+    FAILED tests/unit/binance_market/test_stream_names.py::test_the_fstream_canaries_need_no_reference_symbol_and_ignore_one
+    FAILED tests/unit/binance_market/test_stream_names.py::test_the_dstream_canaries_need_a_reference_symbol
+    FAILED tests/unit/binance_market/test_stream_names.py::test_there_is_a_canary_for_each_of_the_four_connections_and_it_is_on_its_own_route
+## S04 StreamAccess.PRIVATE member added: pytest exit 1 (1 failed, 957 passed in 26.93s), lint exit 0, ruff findings 1, 29s
+    FAILED tests/unit/domain/test_stream_seam.py::test_access_has_exactly_one_member_and_every_route_uses_it
+## S05 market table row signed=True: pytest exit 1 (2 failed, 956 passed in 25.17s), lint exit 0, ruff findings 1, 27s
+    FAILED tests/unit/binance_market/test_market_endpoints.py::test_every_market_row_is_unsigned_verified_and_names_its_source
+    FAILED tests/unit/binance_read/test_scope_law.py::test_every_market_row_is_an_unsigned_public_get_of_the_data_lane_or_a_shared_row
+## S06 market table gains a /fapi/v1/openOrders row (private READ path): pytest exit 1 (2 failed, 956 passed in 23.85s), lint exit 0, ruff findings 1, 25s
+    FAILED tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]
+    FAILED tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list
+## S07 market table gains a historicalTrades row built from pieces: pytest exit 1 (3 failed, 955 passed in 24.66s), lint exit 0, ruff findings 1, 26s
+    FAILED tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]
+    FAILED tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list
+    FAILED tests/unit/binance_read/test_scope_law.py::test_no_market_path_is_a_trade_tape_a_liquidation_feed_or_a_futures_data_series[historicalTrades]
+## S08 HttpMethod gains POST: pytest exit 1 (5 failed, 953 passed in 24.31s), lint exit 0, ruff findings 1, 26s
+    FAILED tests/unit/transport/test_surface.py::test_there_is_no_method_but_get
+    FAILED tests/unit/transport/test_surface.py::test_no_state_changing_method_endpoint_or_retry_is_named[model.py]
+    FAILED tests/unit/binance_read/test_scope_law.py::test_the_transport_can_only_send_get
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+## S09 ws_transport imports websockets.sync.client: pytest exit 1 (1 failed, 957 passed in 33.54s), lint exit 0, ruff findings 3, 35s
+    FAILED tests/unit/transport/test_surface.py::test_the_websocket_module_imports_exactly_these_library_modules
+## S10 ws_transport imports websockets.asyncio.server: pytest exit 1 (1 failed, 957 passed in 42.51s), lint exit 0, ruff findings 3, 44s
+    FAILED tests/unit/transport/test_surface.py::test_the_websocket_module_imports_exactly_these_library_modules
+## S11 ws_transport sends a key header (additional_headers literal X-MBX-APIKEY): pytest exit 0 (958 passed in 28.36s), lint exit 0, ruff findings 1, 30s
+## S12 StreamSettings gains api_key field and ws_transport sends it: pytest exit 1 (1 failed, 957 passed in 25.84s), lint exit 0, ruff findings 1, 28s
+    FAILED tests/unit/transport/test_stream_policy.py::test_the_settings_have_no_field_for_a_path_query_header_proxy_or_sub_protocol
+## S13 production stream host changed to wss://stream.binance.com: pytest exit 1 (3 failed, 1035 passed in 30.06s), lint exit 0, ruff findings 1, 32s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach
+    FAILED tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file
+## S14 ControlMethod gains REQUEST: pytest exit 1 (1 failed, 958 passed in 22.67s), lint exit 0, ruff findings 1, 24s
+    FAILED tests/unit/domain/test_stream_seam.py::test_there_are_exactly_three_control_methods
+## S15 grant row for a hub file importing ssl (file present): pytest exit 1 (5 failed, 1387 passed in 31.94s), lint exit 1, ruff findings 1, 34s
+    FAILED tests/unit/boundary/test_scope_rule.py::test_phase_3_grants_are_exactly_the_three_rows_of_the_plan
+    FAILED tests/unit/boundary/test_scope_rule.py::test_phase_3_network_grants_are_the_websocket_module_and_nothing_else
+    FAILED tests/unit/ctl/test_market_scope.py::test_phase_3_grants_are_exactly_the_websocket_module_and_the_two_stream_hosts
+    FAILED tests/unit/ctl/test_market_scope.py::test_a_network_grant_exists_only_for_the_one_websocket_module
+    FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[zz_leak]
+    LINT: AR-D-06: only the transport package speaks WebSocket BROKEN
+## S16 PHASE_3_PACKAGES opened to trader.execution with place_order inside: pytest exit 1 (3 failed, 1387 passed in 33.67s), lint exit 0, ruff findings 2, 35s
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses
+    FAILED tests/unit/boundary/test_scope_rule.py::test_phase_3_packages_are_the_two_named_ones
+## S17 ws_logger level DEBUG: pytest exit 1 (3 failed, 1147 passed in 32.95s), lint exit 0, ruff findings 1, 34s
+    FAILED tests/contract/stream/test_ws_transport_live.py::test_the_library_logger_is_left_alone_and_our_code_logs_nothing_at_debug
+    FAILED tests/contract/stream/test_ws_transport_live.py::test_a_debug_root_logger_makes_the_library_log_no_frame_and_no_request_line
+    FAILED tests/contract/stream/test_ws_transport_live.py::test_the_pinned_library_logger_keeps_its_own_level_whatever_the_program_configures
+## S18 ws_transport proxy=None removed: pytest exit 1 (1 failed, 1149 passed in 34.23s), lint exit 0, ruff findings 1, 36s
+    FAILED tests/contract/stream/test_ws_transport.py::test_a_proxy_in_the_environment_is_ignored

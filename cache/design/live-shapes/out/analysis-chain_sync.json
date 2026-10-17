@@ -1,0 +1,687 @@
+{
+ "c2|BTCUSDT": {
+  "chain": {
+   "n": 784,
+   "span_s": 79.73629321289063,
+   "pu_ne_prev_u": 0,
+   "breaks_first": [],
+   "U_ne_prev_u_plus_1": 781,
+   "duplicate_u": 0,
+   "E_non_monotone": 0,
+   "inter_arrival_ms": {
+    "p50": 102.023193359375,
+    "p95": 121.39616699218729,
+    "p99": 213.46713867187498,
+    "max": 286.2041015625
+   },
+   "levels_per_event": {
+    "p50": 53.0,
+    "p95": 105.0,
+    "max": 320
+   },
+   "bytes_per_event": {
+    "p50": 1316.0,
+    "max": 6925
+   },
+   "E_minus_T_ms": {
+    "n": 784,
+    "min": 1,
+    "p1": 1.0,
+    "p5": 1.0,
+    "p25": 1.0,
+    "p50": 2.0,
+    "p75": 2.0,
+    "p95": 4.0,
+    "p99": 5.0,
+    "p999": 6.0,
+    "max": 6,
+    "mean": 2.076530612244898,
+    "stdev": 1.074642894688141,
+    "neg_frac": 0.0
+   }
+  },
+  "sync": {
+   "label": "BTCUSDT",
+   "lastUpdateId": 11781078651867,
+   "snapshot_rtt_ms": 445.6682000309229,
+   "snapshot_keys": [
+    "E",
+    "T",
+    "asks",
+    "bids",
+    "lastUpdateId"
+   ],
+   "n_events_total": 784,
+   "n_buffered_at_snapshot_response": 42,
+   "n_live_after_response": 742,
+   "n_dropped_u_lt_L": 41,
+   "n_kept": 743,
+   "first_buffered_event": {
+    "U": 11781078299633,
+    "u": 11781078309832
+   },
+   "buffer_u_range": [
+    11781078309832,
+    11781078652244
+   ],
+   "snapshot_L_minus_first_buffered_U": 352234,
+   "first_kept_event": {
+    "U": 11781078644241,
+    "u": 11781078652244,
+    "pu": 11781078644048,
+    "arrived_before_snapshot_response": true,
+    "arrival_minus_snapshot_response_ms": -0.648193359375
+   },
+   "first_event_condition_met": true,
+   "spot_style_condition_met": true,
+   "u_ge_L_events_whose_U_gt_L": 0,
+   "initial_book": {
+    "bids": 1000,
+    "asks": 1000,
+    "best_bid": "82784.30",
+    "best_ask": "82784.40",
+    "crossed": false,
+    "crossed_or_locked": false
+   },
+   "events_applied": 743,
+   "chain_breaks_after_first": 0,
+   "book_crossed_events": 0,
+   "book_locked_events": 0,
+   "crossed_examples": [],
+   "zero_qty_removals_of_unknown_level": 1193,
+   "final_book": {
+    "bids": 1688,
+    "asks": 1484
+   },
+   "empty_side_events": 0,
+   "same_top_nearest_state_delta_ms": {
+    "matched": 972,
+    "unmatched_or_beyond_1s": 3050,
+    "dist": {
+     "n": 972,
+     "min": -694.410400390625,
+     "p1": -207.173779296875,
+     "p5": -47.72310791015625,
+     "p25": 2.15338134765625,
+     "p50": 21.9534912109375,
+     "p75": 53.6639404296875,
+     "p95": 123.12346191406263,
+     "p99": 227.55028808593664,
+     "p999": 469.4559814453166,
+     "max": 505.3232421875,
+     "mean": 28.646106610082306,
+     "stdev": 72.25021265086463,
+     "neg_frac": 0.17901234567901234
+    }
+   },
+   "vs_bookTicker": {
+    "n_bookTicker_msgs": 4022,
+    "exact_u_match": {
+     "total": 19,
+     "equal": 19,
+     "different": 0,
+     "examples": []
+    },
+    "u_inside_event": {
+     "total": 3818,
+     "equal_to_state_before_or_after": 894
+    },
+    "wall_clock_aligned": {
+     "total": 3838,
+     "price_equal": 3616,
+     "price_and_qty_equal": 187
+    },
+    "bookTicker_crossed": 0
+   }
+  }
+ },
+ "c2|NVDAUSDT": {
+  "chain": {
+   "n": 337,
+   "span_s": 79.74885620117188,
+   "pu_ne_prev_u": 0,
+   "breaks_first": [],
+   "U_ne_prev_u_plus_1": 336,
+   "duplicate_u": 0,
+   "E_non_monotone": 0,
+   "inter_arrival_ms": {
+    "p50": 197.7628173828125,
+    "p95": 547.6292114257812,
+    "p99": 1003.6319946289047,
+    "max": 1116.700439453125
+   },
+   "levels_per_event": {
+    "p50": 2.0,
+    "p95": 8.0,
+    "max": 32
+   },
+   "bytes_per_event": {
+    "p50": 252.0,
+    "max": 904
+   },
+   "E_minus_T_ms": {
+    "n": 337,
+    "min": 1,
+    "p1": 2.0,
+    "p5": 2.0,
+    "p25": 22.0,
+    "p50": 73.0,
+    "p75": 100.0,
+    "p95": 102.0,
+    "p99": 103.0,
+    "p999": 103.0,
+    "max": 103,
+    "mean": 61.34124629080119,
+    "stdev": 37.56394179363821,
+    "neg_frac": 0.0
+   }
+  },
+  "sync": {
+   "label": "NVDAUSDT",
+   "lastUpdateId": 11781078697397,
+   "snapshot_rtt_ms": 859.1199000366032,
+   "snapshot_keys": [
+    "E",
+    "T",
+    "asks",
+    "bids",
+    "lastUpdateId"
+   ],
+   "n_events_total": 337,
+   "n_buffered_at_snapshot_response": 25,
+   "n_live_after_response": 312,
+   "n_dropped_u_lt_L": 21,
+   "n_kept": 316,
+   "first_buffered_event": {
+    "U": 11781078301754,
+    "u": 11781078305487
+   },
+   "buffer_u_range": [
+    11781078305487,
+    11781078726497
+   ],
+   "snapshot_L_minus_first_buffered_U": 395643,
+   "first_kept_event": {
+    "U": 11781078695834,
+    "u": 11781078697397,
+    "pu": 11781078683784,
+    "arrived_before_snapshot_response": true,
+    "arrival_minus_snapshot_response_ms": -568.608154296875
+   },
+   "first_event_condition_met": true,
+   "spot_style_condition_met": false,
+   "u_ge_L_events_whose_U_gt_L": 0,
+   "initial_book": {
+    "bids": 1000,
+    "asks": 1000,
+    "best_bid": "230.49000",
+    "best_ask": "230.50000",
+    "crossed": false,
+    "crossed_or_locked": false
+   },
+   "events_applied": 316,
+   "chain_breaks_after_first": 0,
+   "book_crossed_events": 0,
+   "book_locked_events": 0,
+   "crossed_examples": [],
+   "zero_qty_removals_of_unknown_level": 0,
+   "final_book": {
+    "bids": 1001,
+    "asks": 1002
+   },
+   "empty_side_events": 0,
+   "same_top_nearest_state_delta_ms": {
+    "matched": 67,
+    "unmatched_or_beyond_1s": 53,
+    "dist": {
+     "n": 67,
+     "min": -11.87646484375,
+     "p1": -4.0133447265625,
+     "p5": 0.8393554687499998,
+     "p25": 57.6597900390625,
+     "p50": 98.3154296875,
+     "p75": 100.7877197265625,
+     "p95": 102.74755859375,
+     "p99": 171.4678808593751,
+     "p999": 187.63987890625032,
+     "max": 189.436767578125,
+     "mean": 78.33411191114739,
+     "stdev": 40.080673163301036,
+     "neg_frac": 0.014925373134328358
+    }
+   },
+   "vs_bookTicker": {
+    "n_bookTicker_msgs": 120,
+    "exact_u_match": {
+     "total": 18,
+     "equal": 18,
+     "different": 0,
+     "examples": []
+    },
+    "u_inside_event": {
+     "total": 97,
+     "equal_to_state_before_or_after": 49
+    },
+    "wall_clock_aligned": {
+     "total": 116,
+     "price_equal": 116,
+     "price_and_qty_equal": 1
+    },
+    "bookTicker_crossed": 0
+   }
+  }
+ },
+ "c2|NAVERUSDT": {
+  "chain": {
+   "n": 24,
+   "span_s": 72.38253588867188,
+   "pu_ne_prev_u": 0,
+   "breaks_first": [],
+   "U_ne_prev_u_plus_1": 23,
+   "duplicate_u": 0,
+   "E_non_monotone": 0,
+   "inter_arrival_ms": {
+    "p50": 896.142333984375,
+    "p95": 5463.283959960932,
+    "p99": 37219.21672363285,
+    "max": 46076.500244140625
+   },
+   "levels_per_event": {
+    "p50": 1.0,
+    "p95": 2.0,
+    "max": 2
+   },
+   "bytes_per_event": {
+    "p50": 230.0,
+    "max": 251
+   },
+   "E_minus_T_ms": {
+    "n": 24,
+    "min": 8,
+    "p1": 9.15,
+    "p5": 15.099999999999998,
+    "p25": 101.0,
+    "p50": 101.0,
+    "p75": 102.0,
+    "p95": 103.0,
+    "p99": 103.0,
+    "p999": 103.0,
+    "max": 103,
+    "mean": 88.70833333333333,
+    "stdev": 28.586825588410864,
+    "neg_frac": 0.0
+   }
+  },
+  "sync": {
+   "label": "NAVERUSDT",
+   "lastUpdateId": 11781078727227,
+   "snapshot_rtt_ms": 497.52769991755486,
+   "snapshot_keys": [
+    "E",
+    "T",
+    "asks",
+    "bids",
+    "lastUpdateId"
+   ],
+   "n_events_total": 24,
+   "n_buffered_at_snapshot_response": 3,
+   "n_live_after_response": 21,
+   "n_dropped_u_lt_L": 2,
+   "n_kept": 22,
+   "first_buffered_event": {
+    "U": 11781078414335,
+    "u": 11781078416443
+   },
+   "buffer_u_range": [
+    11781078416443,
+    11781078727227
+   ],
+   "snapshot_L_minus_first_buffered_U": 312892,
+   "first_kept_event": {
+    "U": 11781078727227,
+    "u": 11781078727227,
+    "pu": 11781078602630,
+    "arrived_before_snapshot_response": true,
+    "arrival_minus_snapshot_response_ms": -1666.643798828125
+   },
+   "first_event_condition_met": true,
+   "spot_style_condition_met": false,
+   "u_ge_L_events_whose_U_gt_L": 0,
+   "initial_book": {
+    "bids": 112,
+    "asks": 204,
+    "best_bid": "135.75000",
+    "best_ask": "135.91000",
+    "crossed": false,
+    "crossed_or_locked": false
+   },
+   "events_applied": 22,
+   "chain_breaks_after_first": 0,
+   "book_crossed_events": 0,
+   "book_locked_events": 0,
+   "crossed_examples": [],
+   "zero_qty_removals_of_unknown_level": 0,
+   "final_book": {
+    "bids": 111,
+    "asks": 204
+   },
+   "empty_side_events": 0
+  }
+ },
+ "c2|BTCUSDT_261225": {
+  "chain": {
+   "n": 558,
+   "span_s": 79.72904638671875,
+   "pu_ne_prev_u": 0,
+   "breaks_first": [],
+   "U_ne_prev_u_plus_1": 556,
+   "duplicate_u": 0,
+   "E_non_monotone": 0,
+   "inter_arrival_ms": {
+    "p50": 102.306396484375,
+    "p95": 331.2582519531253,
+    "p99": 655.5410156250005,
+    "max": 1462.574462890625
+   },
+   "levels_per_event": {
+    "p50": 13.0,
+    "p95": 33.14999999999998,
+    "max": 101
+   },
+   "bytes_per_event": {
+    "p50": 475.0,
+    "max": 2237
+   },
+   "E_minus_T_ms": {
+    "n": 558,
+    "min": 1,
+    "p1": 1.0,
+    "p5": 2.0,
+    "p25": 9.0,
+    "p50": 16.5,
+    "p75": 24.0,
+    "p95": 90.14999999999998,
+    "p99": 102.0,
+    "p999": 102.0,
+    "max": 102,
+    "mean": 24.381720430107528,
+    "stdev": 25.268227515425433,
+    "neg_frac": 0.0
+   }
+  },
+  "sync": {
+   "label": "BTCUSDT_261225",
+   "lastUpdateId": 11781078786696,
+   "snapshot_rtt_ms": 517.8715999936685,
+   "snapshot_keys": [
+    "E",
+    "T",
+    "asks",
+    "bids",
+    "lastUpdateId"
+   ],
+   "n_events_total": 558,
+   "n_buffered_at_snapshot_response": 43,
+   "n_live_after_response": 515,
+   "n_dropped_u_lt_L": 43,
+   "n_kept": 515,
+   "first_buffered_event": {
+    "U": 11781078301639,
+    "u": 11781078308344
+   },
+   "buffer_u_range": [
+    11781078308344,
+    11781078771410
+   ],
+   "snapshot_L_minus_first_buffered_U": 485057,
+   "first_kept_event": {
+    "U": 11781078785205,
+    "u": 11781078787360,
+    "pu": 11781078771410,
+    "arrived_before_snapshot_response": false,
+    "arrival_minus_snapshot_response_ms": 0.693603515625
+   },
+   "first_event_condition_met": true,
+   "spot_style_condition_met": true,
+   "u_ge_L_events_whose_U_gt_L": 0,
+   "initial_book": {
+    "bids": 748,
+    "asks": 669,
+    "best_bid": "83674.5",
+    "best_ask": "83674.6",
+    "crossed": false,
+    "crossed_or_locked": false
+   },
+   "events_applied": 515,
+   "chain_breaks_after_first": 0,
+   "book_crossed_events": 0,
+   "book_locked_events": 0,
+   "crossed_examples": [],
+   "zero_qty_removals_of_unknown_level": 1176,
+   "final_book": {
+    "bids": 766,
+    "asks": 688
+   },
+   "empty_side_events": 0,
+   "same_top_nearest_state_delta_ms": {
+    "matched": 1289,
+    "unmatched_or_beyond_1s": 1642,
+    "dist": {
+     "n": 1289,
+     "min": -992.70751953125,
+     "p1": -862.116005859375,
+     "p5": -503.18481445312494,
+     "p25": -17.293212890625,
+     "p50": 26.2021484375,
+     "p75": 100.2734375,
+     "p95": 353.1902832031247,
+     "p99": 892.1288085937499,
+     "p999": 983.7020136718751,
+     "max": 987.997314453125,
+     "mean": 20.044052893473623,
+     "stdev": 259.0913214949986,
+     "neg_frac": 0.3165244375484872
+    }
+   },
+   "vs_bookTicker": {
+    "n_bookTicker_msgs": 2931,
+    "exact_u_match": {
+     "total": 64,
+     "equal": 64,
+     "different": 0,
+     "examples": []
+    },
+    "u_inside_event": {
+     "total": 2815,
+     "equal_to_state_before_or_after": 798
+    },
+    "wall_clock_aligned": {
+     "total": 2876,
+     "price_equal": 1555,
+     "price_and_qty_equal": 312
+    },
+    "bookTicker_crossed": 0
+   }
+  }
+ },
+ "c3|BTCUSD_PERP": {
+  "chain": {
+   "n": 715,
+   "span_s": 80.140935546875,
+   "pu_ne_prev_u": 0,
+   "breaks_first": [],
+   "U_ne_prev_u_plus_1": 714,
+   "duplicate_u": 0,
+   "E_non_monotone": 0,
+   "inter_arrival_ms": {
+    "p50": 111.8013916015625,
+    "p95": 125.33948974609375,
+    "p99": 129.80935546875,
+    "max": 218.37255859375
+   },
+   "levels_per_event": {
+    "p50": 7.0,
+    "p95": 32.0,
+    "max": 275
+   },
+   "bytes_per_event": {
+    "p50": 332.0,
+    "max": 4799
+   },
+   "E_minus_T_ms": {
+    "n": 715,
+    "min": 1,
+    "p1": 1.0,
+    "p5": 1.0,
+    "p25": 5.0,
+    "p50": 11.0,
+    "p75": 12.0,
+    "p95": 24.299999999999955,
+    "p99": 29.0,
+    "p999": 30.0,
+    "max": 30,
+    "mean": 10.013986013986013,
+    "stdev": 6.459325143890011,
+    "neg_frac": 0.0
+   }
+  },
+  "sync": {
+   "label": "BTCUSD_PERP",
+   "lastUpdateId": 11781084913747,
+   "snapshot_rtt_ms": 915.2384999906644,
+   "snapshot_keys": [
+    "E",
+    "T",
+    "asks",
+    "bids",
+    "lastUpdateId",
+    "pair",
+    "symbol"
+   ],
+   "n_events_total": 715,
+   "n_buffered_at_snapshot_response": 44,
+   "n_live_after_response": 671,
+   "n_dropped_u_lt_L": 42,
+   "n_kept": 673,
+   "first_buffered_event": {
+    "U": 11781084649754,
+    "u": 11781084658121
+   },
+   "buffer_u_range": [
+    11781084658121,
+    11781084925360
+   ],
+   "snapshot_L_minus_first_buffered_U": 263993,
+   "first_kept_event": {
+    "U": 11781084911177,
+    "u": 11781084918851,
+    "pu": 11781084908863,
+    "arrived_before_snapshot_response": true,
+    "arrival_minus_snapshot_response_ms": -175.677734375
+   },
+   "first_event_condition_met": true,
+   "spot_style_condition_met": true,
+   "u_ge_L_events_whose_U_gt_L": 0,
+   "initial_book": {
+    "bids": 1000,
+    "asks": 1000,
+    "best_bid": "82724.1",
+    "best_ask": "82724.2",
+    "crossed": false,
+    "crossed_or_locked": false
+   },
+   "events_applied": 673,
+   "chain_breaks_after_first": 0,
+   "book_crossed_events": 0,
+   "book_locked_events": 0,
+   "crossed_examples": [],
+   "zero_qty_removals_of_unknown_level": 648,
+   "final_book": {
+    "bids": 1078,
+    "asks": 1107
+   },
+   "empty_side_events": 0,
+   "same_top_nearest_state_delta_ms": {
+    "matched": 303,
+    "unmatched_or_beyond_1s": 415,
+    "dist": {
+     "n": 303,
+     "min": -915.083740234375,
+     "p1": -695.4433984375,
+     "p5": -246.5490234375,
+     "p25": 16.595947265625,
+     "p50": 51.472412109375,
+     "p75": 88.322265625,
+     "p95": 390.21970214843657,
+     "p99": 800.9240820312509,
+     "p999": 943.9275239257814,
+     "max": 945.865234375,
+     "mean": 53.77254392919761,
+     "stdev": 207.46956689869478,
+     "neg_frac": 0.10891089108910891
+    }
+   },
+   "vs_bookTicker": {
+    "n_bookTicker_msgs": 718,
+    "exact_u_match": {
+     "total": 12,
+     "equal": 12,
+     "different": 0,
+     "examples": []
+    },
+    "u_inside_event": {
+     "total": 689,
+     "equal_to_state_before_or_after": 241
+    },
+    "wall_clock_aligned": {
+     "total": 701,
+     "price_equal": 497,
+     "price_and_qty_equal": 22
+    },
+    "bookTicker_crossed": 0
+   }
+  }
+ },
+ "c4|BTCUSD_PERP(via fstream /public)": {
+  "chain": {
+   "n": 75,
+   "span_s": 8.319939453125,
+   "pu_ne_prev_u": 0,
+   "breaks_first": [],
+   "U_ne_prev_u_plus_1": 74,
+   "duplicate_u": 0,
+   "E_non_monotone": 0,
+   "inter_arrival_ms": {
+    "p50": 110.95703125,
+    "p95": 122.14927978515625,
+    "p99": 125.08172851562497,
+    "max": 128.6796875
+   },
+   "levels_per_event": {
+    "p50": 9.0,
+    "p95": 33.599999999999994,
+    "max": 190
+   },
+   "bytes_per_event": {
+    "p50": 314.0,
+    "max": 3323
+   },
+   "E_minus_T_ms": {
+    "n": 75,
+    "min": 1,
+    "p1": 1.0,
+    "p5": 1.7000000000000002,
+    "p25": 6.0,
+    "p50": 11.0,
+    "p75": 12.0,
+    "p95": 24.0,
+    "p99": 26.0,
+    "p999": 26.0,
+    "max": 26,
+    "mean": 10.32,
+    "stdev": 5.935565123333526,
+    "neg_frac": 0.0
+   }
+  }
+ }
+}

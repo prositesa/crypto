@@ -1,0 +1,43 @@
+{
+ "label": "L3-M3-no-cloexec-flag",
+ "head": "unknown",
+ "started_utc": "2026-10-15T08:08:50.327930+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78796,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.6,
+   "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}",
+   "files": 657,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 92
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_writer_lock.py::test_the_sidecar_is_opened_close_on_exec_without_following_links_and_owner_only",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

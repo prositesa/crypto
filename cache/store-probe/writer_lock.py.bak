@@ -1,0 +1,226 @@
+"""OS-level writer lock of one database file (ARCHITECTURE.md AR-D-07 SW-1 and SW-5).
+
+Exactly one handle at a time may hold the lock of ``core.db`` or of ``market.db``. Every
+read-write open goes through ``WriterLock.acquire`` first, in ``core`` and in ``core --emergency``
+(which also takes the D-01 single-instance lock) and in any maintenance tool (SW-5: ``ctl
+restore`` and by-hand migrations run only while ``core`` is stopped, because they cannot get this
+lock while it runs).
+
+Mechanism: one byte at ``LOCK_REGION_OFFSET`` of the sidecar file ``<database>.writer-lock`` is
+locked with ``msvcrt.locking`` (Win32 ``LockFile``). Windows owns the truth:
+
+* the lock belongs to the open file handle, so a second acquisition is refused even from the same
+  process (a second ``WriterLock`` object for the same file cannot succeed while the first holds
+  it);
+* the OS releases it when the holder dies, however it dies (kill, crash, power loss): a stale lock
+  file never blocks the next start. Measured (docs/evidence/step-1b/ar-vp-experiments.md): once
+  the dead process object is signalled, the next attempt succeeds at once (200 of 200). The Win32
+  documentation of ``LockFile`` says the unlock time "depends upon available system resources",
+  which is why ``wait_for_dead_holder`` exists;
+* the lock byte lies far beyond the diagnostic record, so other processes can read the record
+  while the byte is locked.
+
+The diagnostic record (pid, acquisition time) is written after the lock is held and blanked on a
+clean release. A record found while the lock is free therefore means the previous holder did not
+release cleanly. The record is never used to decide whether the lock is free.
+"""
+
+import contextlib
+import errno
+import json
+import os
+import sys
+from pathlib import Path
+from types import TracebackType
+from typing import Self
+
+from pydantic import BaseModel, ConfigDict, ValidationError
+
+from trader.store.constants import (
+    HOLDER_RECORD_MAX_BYTES,
+    LOCK_REGION_LENGTH,
+    LOCK_REGION_OFFSET,
+    WRITER_LOCK_SUFFIX,
+)
+from trader.store.errors import StoreError, StoreRefusal, WriterLockHeldError
+from trader_domain.clock import Clock
+
+if sys.platform == "win32":
+    import msvcrt
+
+_CONTENTION_ERRNOS = frozenset({errno.EACCES, errno.EDEADLOCK, errno.EAGAIN})
+
+
+class HolderInfo(BaseModel):
+    """What a holder wrote into the lock file. Diagnostic only; may be stale."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    pid: int
+    acquired_ts_utc_ns: int
+
+
+class LockAcquisition(BaseModel):
+    """Result of a successful ``acquire``."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    previous_exit_unclean: bool
+    previous_holder: HolderInfo | None
+
+
+def lock_path_for(database_path: Path) -> Path:
+    """Path of the writer-lock sidecar of ``database_path``."""
+    return database_path.with_name(database_path.name + WRITER_LOCK_SUFFIX)
+
+
+def _parse_record(raw: bytes) -> HolderInfo | None:
+    """Parse a diagnostic record; None for empty, partial or foreign content."""
+    if not raw.strip(b"\x00 \r\n\t"):
+        return None
+    try:
+        return HolderInfo.model_validate(json.loads(raw.decode("utf-8")))
+    except (ValueError, ValidationError):
+        return None
+
+
+def _read_holder(path: Path) -> HolderInfo | None:
+    """Read the diagnostic record of the lock file at ``path``; None when unreadable."""
+    try:
+        with path.open("rb") as handle:
+            raw = handle.read(HOLDER_RECORD_MAX_BYTES)
+    except OSError:
+        return None
+    return _parse_record(raw)
+
+
+class WriterLock:
+    """The exclusive writer lock of one database file. Not thread-safe; one owner."""
+
+    def __init__(self, database_path: Path, clock: Clock) -> None:
+        """Prepare the lock of ``database_path``; nothing is touched until ``acquire``."""
+        self._path = lock_path_for(database_path)
+        self._clock = clock
+        self._fd: int | None = None
+
+    @property
+    def path(self) -> Path:
+        """Path of the sidecar lock file."""
+        return self._path
+
+    @property
+    def held(self) -> bool:
+        """True between a successful ``acquire`` and ``release``."""
+        return self._fd is not None
+
+    def acquire(self, *, wait_for_dead_holder: bool = False) -> LockAcquisition:
+        """Take the lock or raise ``WriterLockHeldError`` (fail closed on any doubt).
+
+        ``wait_for_dead_holder`` blocks inside the C runtime (``LK_LOCK``: up to ten attempts one
+        second apart, then it gives up) so that a holder that was killed a moment ago has time to
+        be reaped by the OS (the Win32 documentation of ``LockFile`` gives no bound). Without it
+        the call never waits.
+        """
+        if sys.platform != "win32":
+            raise StoreError(
+                StoreRefusal.PLATFORM_UNSUPPORTED,
+                "the writer lock is implemented for Windows only (the Store runs in core on "
+                "Windows 11)",
+            )
+        if self._fd is not None:
+            raise StoreError(StoreRefusal.WRITER_ALREADY_OPEN, f"{self._path} is already held")
+        try:
+            fd = os.open(self._path, os.O_RDWR | os.O_CREAT | os.O_BINARY)
+        except OSError as exc:
+            raise StoreError(
+                StoreRefusal.OPEN_FAILED, f"cannot open lock file {self._path}: {exc}"
+            ) from exc
+        try:
+            os.lseek(fd, LOCK_REGION_OFFSET, os.SEEK_SET)
+            mode = msvcrt.LK_LOCK if wait_for_dead_holder else msvcrt.LK_NBLCK
+            msvcrt.locking(fd, mode, LOCK_REGION_LENGTH)
+        except OSError as exc:
+            os.close(fd)
+            if exc.errno in _CONTENTION_ERRNOS:
+                holder = _read_holder(self._path)
+                raise WriterLockHeldError(
+                    f"{self._path} is locked by another handle (holder record: {holder})", holder
+                ) from exc
+            raise StoreError(StoreRefusal.OPEN_FAILED, f"cannot lock {self._path}: {exc}") from exc
+        try:
+            previous = self._take_over_record(fd)
+        except BaseException:
+            self._unlock_and_close(fd)
+            raise
+        self._fd = fd
+        return previous
+
+    def _take_over_record(self, fd: int) -> LockAcquisition:
+        """Read the previous record, then write ours. Called with the byte locked."""
+        os.lseek(fd, 0, os.SEEK_SET)
+        raw = os.read(fd, HOLDER_RECORD_MAX_BYTES)
+        previous = _parse_record(raw)
+        unclean = bool(raw.strip(b"\x00 \r\n\t"))
+        record = HolderInfo(pid=os.getpid(), acquired_ts_utc_ns=self._clock.now_utc_ns())
+        os.lseek(fd, 0, os.SEEK_SET)
+        os.ftruncate(fd, 0)
+        os.write(fd, record.model_dump_json().encode("utf-8"))
+        return LockAcquisition(previous_exit_unclean=unclean, previous_holder=previous)
+
+    def verify_still_held(self) -> bool:
+        """Try to take the same lock through a second handle; True when that is refused.
+
+        A refusal proves the lock is still held (by this object). If the second handle gets the
+        lock, ours was lost: the probe lock is dropped again and False is returned.
+        """
+        if self._fd is None or sys.platform != "win32":
+            return False
+        try:
+            probe = os.open(self._path, os.O_RDWR | os.O_BINARY)
+        except OSError:
+            return False
+        try:
+            os.lseek(probe, LOCK_REGION_OFFSET, os.SEEK_SET)
+            try:
+                msvcrt.locking(probe, msvcrt.LK_NBLCK, LOCK_REGION_LENGTH)
+            except OSError as exc:
+                return exc.errno in _CONTENTION_ERRNOS
+            os.lseek(probe, LOCK_REGION_OFFSET, os.SEEK_SET)
+            msvcrt.locking(probe, msvcrt.LK_UNLCK, LOCK_REGION_LENGTH)
+            return False
+        finally:
+            os.close(probe)
+
+    def release(self) -> None:
+        """Blank the record, unlock and close. Idempotent."""
+        fd, self._fd = self._fd, None
+        if fd is None:
+            return
+        try:
+            os.ftruncate(fd, 0)
+        finally:
+            self._unlock_and_close(fd)
+
+    @staticmethod
+    def _unlock_and_close(fd: int) -> None:
+        """Unlock the byte (best effort, closing the handle releases it anyway) and close."""
+        try:
+            with contextlib.suppress(OSError):
+                os.lseek(fd, LOCK_REGION_OFFSET, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_UNLCK, LOCK_REGION_LENGTH)
+        finally:
+            os.close(fd)
+
+    def __enter__(self) -> Self:
+        """Context manager entry: acquire without waiting."""
+        self.acquire()
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        """Context manager exit: release."""
+        self.release()

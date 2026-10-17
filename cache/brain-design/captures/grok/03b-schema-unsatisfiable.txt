@@ -1,0 +1,23 @@
+# grok capture: case 3b: unsatisfiable schema (n minimum 10 and maximum 5), prompt asks n=7341
+case_file: 03b-schema-unsatisfiable
+captured_utc: 2026-10-15T14:14:30Z
+host: trader-vps (router container, aarch64, kernel 5.6.3), user trader
+grok_binary: /home/trader/.local/lib/node_modules/@xai-official/grok/bin/grok-native
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env: env -i PATH=/home/trader/.local/bin:/usr/bin:/bin HOME=/home/trader LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC TERM=dumb NO_COLOR=1 TMPDIR=/home/trader/ai-probe/captures/grok-20261015T141220Z-468/tmp GROK_DISABLE_AUTOUPDATER=1 GROK_MEMORY=0
+command: timeout -k 5 120 grok --no-auto-update --cwd /home/trader/ai-probe/empty -p Reply\ with\ only\ a\ JSON\ object\ that\ has\ exactly\ two\ keys:\ \"ok\"\ with\ the\ boolean\ value\ true\,\ and\ \"n\"\ with\ the\ integer\ 7341.\ Do\ not\ use\ any\ tool\ and\ do\ not\ read\ or\ write\ files.\ No\ other\ text. --output-format json --json-schema \{\"type\":\"object\"\,\"properties\":\{\"ok\":\{\"type\":\"boolean\"\}\,\"n\":\{\"type\":\"integer\"\,\"minimum\":10\,\"maximum\":5\}\}\,\"required\":\[\"ok\"\,\"n\"\]\,\"additionalProperties\":false\} -m grok-4.7 --max-turns 1 --disable-web-search --no-subagents --no-plan --disallowed-tools run_terminal_cmd\,read_file\,grep\,list_dir\,search_replace\,write_file\,web_search\,web_fetch\,Agent
+stdin: /dev/null
+exit_code: 124
+wall_time_ms: 120156
+peak_rss: 110220 kB (sum of per-process VmHWM over the descendants of 'timeout', sampled about every 0.05 s plus the walk time from /proc/<pid>/status; /usr/bin/time is absent)
+  pid 1636 (grok): VmHWM 110220 kB
+grok_sessions_dir_entries: before 2, after 2 (count only)
+grok_processes_before: none
+grok_processes_after: none
+stdout_bytes: 0
+stderr_bytes: 0
+redactions: none
+===== stdout =====
+===== end stdout =====
+===== stderr =====
+===== end stderr =====

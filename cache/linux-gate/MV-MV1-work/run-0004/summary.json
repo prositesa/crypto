@@ -1,0 +1,39 @@
+{
+ "label": "MV-MV1-work",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-16T02:33:54.312867+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 106824,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.9,
+   "tail": "{\"files\": 705, \"directories\": 95, \"skipped\": 0}",
+   "files": 705,
+   "directories": 95,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 23.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1097
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

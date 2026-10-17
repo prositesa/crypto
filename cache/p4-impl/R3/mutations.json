@@ -1,0 +1,183 @@
+[
+ {
+  "id": "R3-M1",
+  "edit": "maintMarginPercent read: the liquidation fee taken from maintMarginPercent (plan R3)",
+  "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+  "old": "        \"liquidation_fee\": _optional_decimal(obj, \"liquidationFee\", where),\n",
+  "new": "        \"liquidation_fee\": _optional_decimal(obj, \"maintMarginPercent\", where),\n",
+  "tests": [
+   "tests/unit/adapters/binance/test_parse_instrument_risk.py"
+  ]
+ },
+ {
+  "id": "R3-M1b",
+  "edit": "maintMarginPercent read: a required read of maintMarginPercent added to the row (plan R3)",
+  "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+  "old": "        \"base_asset\": _field(obj, \"baseAsset\", where),\n",
+  "new": "        \"base_asset\": _field(obj, \"baseAsset\", where) if _field(obj, \"maintMarginPercent\", where) else None,\n",
+  "tests": [
+   "tests/unit/adapters/binance/test_parse_instrument_risk.py"
+  ]
+ },
+ {
+  "id": "R3-M2",
+  "edit": "MIN_NOTIONAL required on COIN-M (plan R3)",
+  "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+  "old": "            None if coin_m else _filter_decimal(filters, \"MIN_NOTIONAL\", \"notional\", where)\n",
+  "new": "            _filter_decimal(filters, \"MIN_NOTIONAL\", \"notional\", where)\n",
+  "tests": [
+   "tests/unit/adapters/binance/test_parse_instrument_risk.py"
+  ]
+ },
+ {
+  "id": "R3-M3",
+  "edit": "contract size defaulted to 100 (plan R3)",
+  "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+  "old": "            Decimal(_integer(_field(obj, \"contractSize\", where), f\"{where}.contractSize\"))\n",
+  "new": "            Decimal(100)\n",
+  "tests": [
+   "tests/unit/adapters/binance/test_parse_instrument_risk.py"
+  ]
+ },
+ {
+  "id": "R3-M4",
+  "edit": "market max qty taken from LOT_SIZE (plan R3)",
+  "path": "src/trader/adapters/binance/parse_instrument_risk.py",
+  "old": "        \"market_max_qty\": _filter_decimal(filters, \"MARKET_LOT_SIZE\", \"maxQty\", where),\n",
+  "new": "        \"market_max_qty\": _filter_decimal(filters, \"LOT_SIZE\", \"maxQty\", where),\n",
+  "tests": [
+   "tests/unit/adapters/binance/test_parse_instrument_risk.py"
+  ]
+ },
+ {
+  "id": "R3-M5",
+  "edit": "SYNTHETIC admitted on LIVE: bracket_admissible returns True for the synthetic table (plan R3)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "        return book in SYNTHETIC_BRACKET_BOOKS\n",
+  "new": "        return True\n",
+  "tests": [
+   "tests/unit/risk/test_inputs.py"
+  ]
+ },
+ {
+  "id": "R3-M5b",
+  "edit": "SYNTHETIC admitted on LIVE: LIVE added to the synthetic books (plan R3)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "SYNTHETIC_BRACKET_BOOKS: Final = frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER})\n",
+  "new": "SYNTHETIC_BRACKET_BOOKS: Final = frozenset(RiskBook)\n",
+  "tests": [
+   "tests/unit/risk/test_inputs.py"
+  ]
+ },
+ {
+  "id": "R3-M6",
+  "edit": "liquidity proxy on PAPER (hand-off H-5, amendment 4)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "PROXY_LIQUIDITY_BOOKS: Final = frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION})\n",
+  "new": "PROXY_LIQUIDITY_BOOKS: Final = frozenset({RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER})\n",
+  "tests": [
+   "tests/unit/risk/test_inputs.py"
+  ]
+ },
+ {
+  "id": "R3-M7",
+  "edit": "the position control side blocks the other side (own)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "            return control == direction.value\n",
+  "new": "            return control != direction.value\n",
+  "tests": [
+   "tests/unit/risk/test_inputs.py",
+   "tests/unit/adapters/binance/test_parse_instrument_risk.py"
+  ]
+ },
+ {
+  "id": "R3-M8",
+  "edit": "an unknown position control text passes (own: UNKNOWN is never PASS)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "            return control == direction.value\n        return True\n",
+  "new": "            return control == direction.value\n        return False\n",
+  "tests": [
+   "tests/unit/risk/test_inputs.py"
+  ]
+ },
+ {
+  "id": "R3-M9",
+  "edit": "the depth band measured from the best bid instead of the mid (own)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "    mid = _ARITHMETIC.divide(_ARITHMETIC.add(best_bid, best_ask), _TWO)\n",
+  "new": "    mid = best_bid\n",
+  "tests": [
+   "tests/unit/risk/test_inputs.py"
+  ]
+ },
+ {
+  "id": "R3-M10",
+  "edit": "a COIN-M depth notional taken as price x contracts (own)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "            if contract_size is not None\n",
+  "new": "            if contract_size is None\n",
+  "tests": [
+   "tests/unit/risk/test_inputs.py"
+  ]
+ },
+ {
+  "id": "R3-M11",
+  "edit": "a band that is not reached called complete (own)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "        bid_complete=bid_edge or bids_whole,\n",
+  "new": "        bid_complete=True,\n",
+  "tests": [
+   "tests/unit/risk/test_inputs.py"
+  ]
+ },
+ {
+  "id": "R3-M12",
+  "edit": "the spread comparison counts the limit itself as too wide (own)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "        return width > _ARITHMETIC.multiply(limit_bps, _ARITHMETIC.add(ask, bid))\n",
+  "new": "        return width >= _ARITHMETIC.multiply(limit_bps, _ARITHMETIC.add(ask, bid))\n",
+  "tests": [
+   "tests/unit/risk/test_inputs.py"
+  ]
+ },
+ {
+  "id": "R3-M13",
+  "edit": "the oldest real bracket table wins (own)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "        key=lambda table: (-(table.as_of_utc_ns or 0), _SOURCE_RANK[table.source]),\n",
+  "new": "        key=lambda table: ((table.as_of_utc_ns or 0), _SOURCE_RANK[table.source]),\n",
+  "tests": [
+   "tests/unit/risk/test_inputs.py"
+  ]
+ },
+ {
+  "id": "R3-M14",
+  "edit": "a dry run may carry an executable approval (own)",
+  "path": "src/trader_domain/risk_ports.py",
+  "old": "            and not verdict.dry_run\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_inputs.py"
+  ]
+ },
+ {
+  "id": "R3-M15",
+  "edit": "a contract size accepted on a USD-M spec (own)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "        if coin_m != (self.contract_size is not None):\n",
+  "new": "        if coin_m and self.contract_size is None:\n",
+  "tests": [
+   "tests/unit/risk/test_inputs.py"
+  ]
+ },
+ {
+  "id": "R3-M16",
+  "edit": "a delivery contract accepted without its delivery time (own)",
+  "path": "src/trader_domain/risk_inputs.py",
+  "old": "        if self.family.is_delivery and self.delivery_ms is None:\n",
+  "new": "        if self.family.is_delivery and self.delivery_ms is None and False:\n",
+  "tests": [
+   "tests/unit/risk/test_inputs.py"
+  ]
+ }
+]

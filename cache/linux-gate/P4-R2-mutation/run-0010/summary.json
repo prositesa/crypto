@@ -1,0 +1,61 @@
+{
+ "label": "P4-R2-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+  "failed: tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused"
+ ],
+ "started_utc": "2026-10-15T20:47:49.106712+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 76964,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 671, \"directories\": 87, \"skipped\": 0}",
+   "files": 671,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 86
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+      "kind": "failed",
+      "fingerprint": "476a49832967737eba806a456321b980c107bfe65ee47654efdef934ba92e607",
+      "lines": [
+       "E       Failed: DID NOT RAISE RecordIntegrityError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused",
+      "kind": "failed",
+      "fingerprint": "476a49832967737eba806a456321b980c107bfe65ee47654efdef934ba92e607",
+      "lines": [
+       "E       Failed: DID NOT RAISE RecordIntegrityError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

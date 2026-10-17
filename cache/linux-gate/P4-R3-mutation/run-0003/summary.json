@@ -1,0 +1,241 @@
+{
+ "label": "P4-R3-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_quarterlies_carry_their_delivery_time",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_listing_keeps_every_row_in_order_with_its_venue_and_moment",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[x-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[-1-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[99.0000-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[contract size as a bool]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[contract size as text]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[contract size with a fraction]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[negative contract size]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[no MARKET_LOT_SIZE]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[no contract size]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[no contract status and no status]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[zero contract size]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_coin_m_row_states_its_status_in_contract_status_and_status_is_the_fallback",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_any_leaf_replaced_by_any_bad_value_gives_a_spec_or_a_named_skip[exchange_info_risk_dapi.json-BTCUSD_PERP-ETHUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_read_uses_the_exchange_info_row_of_each_host_for_weight_one[COIN_M-/dapi/v1/exchangeInfo-exchange_info_risk_dapi.json]"
+ ],
+ "started_utc": "2026-10-15T21:51:43.377237+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93384,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.3,
+   "tail": "{\"files\": 683, \"directories\": 90, \"skipped\": 0}",
+   "files": 683,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 22,
+     "passed": 66
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_quarterlies_carry_their_delivery_time",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_listing_keeps_every_row_in_order_with_its_venue_and_moment",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[x-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[-1-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[99.0000-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[contract size as a bool]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[contract size as text]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[contract size with a fraction]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[negative contract size]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[no MARKET_LOT_SIZE]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[no contract size]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[no contract status and no status]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[zero contract size]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_coin_m_row_states_its_status_in_contract_status_and_status_is_the_fallback",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_any_leaf_replaced_by_any_bad_value_gives_a_spec_or_a_named_skip[exchange_info_risk_dapi.json-BTCUSD_PERP-ETHUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_read_uses_the_exchange_info_row_of_each_host_for_weight_one[COIN_M-/dapi/v1/exchangeInfo-exchange_info_risk_dapi.json]",
+      "kind": "failed",
+      "fingerprint": "06ce04ae2ca7b27c934d372368f3a2e2b46cf34b70ab26f67385da45438f5a01",
+      "lines": [
+       "E           trader_domain.market_ports.MarketRestError: coin_m_exchange_info: UNREADABLE (parse:symbols:none_parsed)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

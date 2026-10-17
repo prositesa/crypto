@@ -1,0 +1,33 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+..................F..................................................... [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_ test_a_container_is_removed_initialised_never_pulled_offline_uid_1000_and_bounded _
+
+    def test_a_container_is_removed_initialised_never_pulled_offline_uid_1000_and_bounded() -> None:
+        spec = ContainerSpec(image="img:1", command=("python", "-V"))
+        args = create_args(spec, "slot-0")
+        assert args[:2] == ["docker", "create"]
+        assert {"--rm", "--init", "--pull=never"} <= set(args)
+>       assert {
+            ("--name", "slot-0"),
+            ("--platform", "linux/amd64"),
+            ("--network", "none"),
+            ("--user", "1000:1000"),
+            ("--memory", "4g"),
+            ("--workdir", "/work"),
+        } <= _pairs(args)
+E       AssertionError: assert {('--memory',...ir', '/work')} <= {('--init', '...atform'), ...}
+E         
+E         Extra items in the left set:
+E         ('--network', 'none')
+
+tests/unit/scaffold/test_linux_gate.py:138: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate.py::test_a_container_is_removed_initialised_never_pulled_offline_uid_1000_and_bounded
+1 failed, 236 passed in 1.07s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:08:10.148283+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67648, "steps": {"snapshot": {"exit": 0, "seconds": 7.0, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 236}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_a_container_is_removed_initialised_never_pulled_offline_uid_1000_and_bounded", "kind": "failed"}], "skips": {}}}}}

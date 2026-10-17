@@ -1,0 +1,36 @@
+MV0 note (multi-venue plan .cache/mv-design/PLAN.md, task MV0), 2026-10-16
+
+Done:
+- src/trader_domain/venues.py extended (R4's MarginModel kept verbatim): VenueId, venue_of,
+  SEGMENTS_OF, BINANCE_SEGMENTS, require_binance_segment, InstrumentKey (text form, parse),
+  CoinKey/coin_key, margin_model_of, CredentialKind, VenueDescriptor, VENUE_DESCRIPTORS; exports
+  ContractVenue, QuantityUnit, quantity_unit_of.
+- contract_family.py: ContractVenue += BYBIT_LINEAR, OKX_SWAP (appended; still defined here);
+  QuantityUnit + quantity_unit_of live HERE (venues.py imports contract_family; the other way is a
+  cycle) and are re-exported by venues.__all__; _RULES rows for the two segments (PERPETUAL on
+  COIN only); ContractRecord.contract_value; total per-segment rule table _SEGMENT_SIZES;
+  notional/coin_value by quantity unit (OKX exact via a 140-digit context); is_inverse.
+- The 14 K1 binary branches call require_binance_segment first; the 2 iterations use
+  BINANCE_SEGMENTS. Extra guards (same fail-closed rule): the lookups of the Binance-scoped tables
+  (status keys of both parsers, _REST_HOST, restmeter host_name and every MeteredRest read), the
+  public parser entries (parse_listing, parse_book_tickers_all, parse_mark_prices,
+  parse_instrument_risk), BookTarget (book_sync) and MarketStateStore.set_listing (state).
+- Scope rules (scope.py), scope_mv.py (MV_PACKAGES, MV_GRANTS = (), PINNED_MV_RESTRICTED = ()),
+  test_tripwires additions, contracts AR-D-06-SEAM-MV, AR-D-06-WS-MV, AR-MV-INDEP (pyproject +
+  contracts.py), docstring-only packages trader.adapters.bybit and .okx, GLOSSARY 2.1 rows.
+- ADDENDUM decision: ACCEPT CJK-named symbols everywhere MV0 owns (Symbol, Asset, InstrumentKey,
+  CoinKey [A-Z0-9 + U+3400-4DBF + U+4E00-9FFF, 1..20], ctl `exchange status --symbols`).
+  REFUSED by name: config key universe.active_set (EB-06 ^[A-Z0-9]{3,20}$, a pinned registry key;
+  MV0 has "Keys: none") -> SYS.CONFIG_INVALID, pinned by tests/unit/venues/test_non_ascii_symbols.py.
+  The brain pack grammar ^[A-Z0-9]{2,32}$ (CRYPTO-brain, not touched) refuses them too: MERGE-A.
+
+For later tasks:
+- MV1: tests/architecture/test_venue_static.py PENDING_MV1 holds risk_inputs
+  InstrumentRiskSpec._venue_problems and .is_inverse (unguarded binary branches) and
+  BINANCE_SCOPED_MAPPINGS holds risk_inputs._FAMILIES_OF_VENUE; MV1 replaces them by the total
+  per-segment table and empties PENDING_MV1 (the stale-row test then requires removing the rows).
+- MV7/MV8: classify_contract expects the adapter to write PERPETUAL/COIN and pair = symbol.
+- MV12: MarketStateStore.set_listing and BookTarget refuse non-Binance segments (bare-symbol keys,
+  Binance st tags); a venue hub needs its own store or a total tag table.
+
+Mutations (mutate.py, leg B, label MV-MV0-mutation): M0-1..M0-8 all KILLED (mutations.log).

@@ -1,0 +1,9 @@
+start 2026-10-09T15:13:52Z
+pytest HYPOTHESIS_PROFILE=gate exit=0  2463 passed, 1 skipped in 170.41s (0:02:50)
+pytest -X dev exit=0  2463 passed, 1 skipped in 142.56s (0:02:22)
+pytest -X warn_default_encoding exit=0  2463 passed, 1 skipped in 132.89s (0:02:12)  EncodingWarning lines: 0
+pytest --cov exit=0  2463 passed, 1 skipped in 133.02s (0:02:13)
+_______________ coverage: platform win32, python 3.14.6-final-0 _______________
+TOTAL                                2009     20    504     10  98.8%
+mutation replay exit=0  SUMMARY: {'KILLED': 23}
+ALL MORE DONE 2026-10-09T15:24:48Z

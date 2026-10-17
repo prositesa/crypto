@@ -1,0 +1,345 @@
+{
+ "header": {
+  "source_url": "wss://futures.kraken.com/ws/v1",
+  "captured_utc": "2026-10-16T03:56Z",
+  "trimmed": true,
+  "note": "55 s public session: counts, seq checks, lag, book replay, first sample per feed"
+ },
+ "summary": {
+  "url": "wss://futures.kraken.com/ws/v1",
+  "duration_s": 55.0,
+  "n_symbols_trade_and_ticker_lite": 207,
+  "messages_by_feed": {
+   "book_snapshot": 2,
+   "ticker": 87,
+   "ticker_lite": 5850,
+   "trade_snapshot": 207,
+   "book": 46960,
+   "trade": 251,
+   "heartbeat": 4
+  },
+  "bytes_total": 10648207,
+  "bytes_per_s": 193589,
+  "msgs_per_s": 970.1,
+  "seq_gaps": {},
+  "seq_backwards_or_dup": {},
+  "trade_types": {
+   "snapshot:fill": 18979,
+   "snapshot:partialLiquidation": 246,
+   "snapshot:partial liquidation": 157,
+   "snapshot:assignment": 9,
+   "snapshot:liquidation": 9,
+   "fill": 251
+  },
+  "lag_ms_recv_minus_exchange_ts_after_clock_fix": {
+   "book_snapshot": {
+    "n": 2,
+    "p50": 276.4,
+    "p90": 276.4,
+    "p99": 276.4
+   },
+   "ticker": {
+    "n": 87,
+    "p50": 186.7,
+    "p90": 620.8,
+    "p99": 1088.7
+   },
+   "book": {
+    "n": 46960,
+    "p50": 64.5,
+    "p90": 71.8,
+    "p99": 474.9
+   },
+   "trade": {
+    "n": 251,
+    "p50": 66.0,
+    "p90": 88.4,
+    "p99": 527.7
+   },
+   "heartbeat": {
+    "n": 4,
+    "p50": 63.9,
+    "p90": 64.3,
+    "p99": 64.3
+   }
+  },
+  "book_replay": {
+   "PF_ETHUSD": {
+    "snapshot_depth_bids_asks": [
+     677,
+     565
+    ],
+    "deltas": 14025,
+    "zero_qty_deltas": 499,
+    "final_best_bid": 2436.5,
+    "final_best_ask": 2436.6,
+    "crossed": false,
+    "levels_now": [
+     669,
+     574
+    ]
+   },
+   "PF_XBTUSD": {
+    "snapshot_depth_bids_asks": [
+     1807,
+     1459
+    ],
+    "deltas": 32935,
+    "zero_qty_deltas": 1862,
+    "final_best_bid": 82037.0,
+    "final_best_ask": 82038.0,
+    "crossed": false,
+    "levels_now": [
+     1754,
+     1513
+    ]
+   }
+  },
+  "events": [
+   {
+    "event": "info",
+    "version": 1,
+    "n_products": 0
+   },
+   {
+    "event": "subscribed",
+    "feed": "heartbeat",
+    "n_products": 0
+   },
+   {
+    "event": "subscribed",
+    "feed": "book",
+    "n_products": 1
+   },
+   {
+    "event": "subscribed",
+    "feed": "book",
+    "n_products": 1
+   },
+   {
+    "event": "subscribed",
+    "feed": "ticker",
+    "n_products": 1
+   },
+   {
+    "event": "subscribed",
+    "feed": "ticker_lite",
+    "n_products": 1
+   },
+   {
+    "event": "subscribed",
+    "feed": "ticker_lite",
+    "n_products": 1
+   },
+   {
+    "event": "subscribed",
+    "feed": "ticker_lite",
+    "n_products": 1
+   },
+   {
+    "event": "subscribed",
+    "feed": "ticker_lite",
+    "n_products": 1
+   },
+   {
+    "event": "subscribed",
+    "feed": "ticker_lite",
+    "n_products": 1
+   },
+   {
+    "event": "subscribed",
+    "feed": "ticker_lite",
+    "n_products": 1
+   },
+   {
+    "event": "subscribed",
+    "feed": "ticker_lite",
+    "n_products": 1
+   }
+  ]
+ },
+ "samples": {
+  "book_snapshot": {
+   "feed": "book_snapshot",
+   "product_id": "PF_ETHUSD",
+   "timestamp": 1792122978765,
+   "seq": 31006909,
+   "tickSize": null,
+   "bids": [
+    {
+     "price": 2437.9,
+     "qty": 0.164
+    },
+    {
+     "price": 2437.8,
+     "qty": 0.131
+    },
+    {
+     "price": 2437.7,
+     "qty": 0.828
+    },
+    {
+     "price": 2437.6,
+     "qty": 0.111
+    },
+    {
+     "price": 2437.5,
+     "qty": 8.293
+    }
+   ],
+   "asks": [
+    {
+     "price": 2438.0,
+     "qty": 1.435
+    },
+    {
+     "price": 2438.1,
+     "qty": 1.027
+    },
+    {
+     "price": 2438.2,
+     "qty": 0.37
+    },
+    {
+     "price": 2438.3,
+     "qty": 6.481
+    },
+    {
+     "price": 2438.4,
+     "qty": 4.278
+    }
+   ]
+  },
+  "ticker": {
+   "time": 1792122978712,
+   "product_id": "PF_XBTUSD",
+   "funding_rate": 1.4749901469794022,
+   "funding_rate_prediction": 1.521002618530306,
+   "relative_funding_rate": 1.8001504166667e-05,
+   "relative_funding_rate_prediction": 1.8535195833333e-05,
+   "next_funding_rate_time": 1792123200000,
+   "leverage": "100x",
+   "premium": 0.0,
+   "feed": "ticker",
+   "bid": 82102.0,
+   "ask": 82103.0,
+   "bid_size": 0.0451,
+   "ask_size": 0.1416,
+   "volume": 5817.51,
+   "dtm": 0,
+   "index": 82088.21,
+   "last": 82102.0,
+   "change": 1.58,
+   "suspended": false,
+   "tag": "perpetual",
+   "pair": "XBT:USD",
+   "openInterest": 2240.1682,
+   "markPrice": 82106.6562296597,
+   "maturityTime": 0,
+   "post_only": false,
+   "volumeQuote": 473506384.0214,
+   "open": 80824.0,
+   "high": 82570.0,
+   "low": 79616.0
+  },
+  "ticker_lite": {
+   "premium": 0.1,
+   "product_id": "PF_ALGOUSD",
+   "feed": "ticker_lite",
+   "bid": 0.11656,
+   "ask": 0.11669,
+   "change": 6.82,
+   "volume": 4122618.0,
+   "tag": "perpetual",
+   "pair": "ALGO:USD",
+   "dtm": 0,
+   "maturityTime": 0,
+   "volumeQuote": 462938.77165
+  },
+  "trade_snapshot": {
+   "feed": "trade_snapshot",
+   "product_id": "PF_AAVEUSD",
+   "trades": [
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "8d2d9541-bd46-40b5-a654-603740a8fc0e",
+     "side": "sell",
+     "type": "fill",
+     "time": 1792122722209,
+     "qty": 0.99,
+     "price": 158.09,
+     "seq": 7442
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "e325e7c0-b5f3-472f-be94-de2ec327b06b",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122664890,
+     "qty": 1.66,
+     "price": 158.29,
+     "seq": 7441
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "a96a7670-cb39-4f1d-bc05-5d2d361b2e4a",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122664773,
+     "qty": 3.15,
+     "price": 158.28,
+     "seq": 7440
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "a1179174-f5cb-49f1-8230-3a5c9bd277ef",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122615892,
+     "qty": 0.01,
+     "price": 158.08,
+     "seq": 7439
+    },
+    {
+     "product_id": "PF_AAVEUSD",
+     "feed": "trade",
+     "uid": "49d23ba9-1756-4917-a127-b67d8a2997b7",
+     "side": "buy",
+     "type": "fill",
+     "time": 1792122298846,
+     "qty": 0.32,
+     "price": 157.64,
+     "seq": 7438
+    }
+   ]
+  },
+  "book": {
+   "feed": "book",
+   "product_id": "PF_XBTUSD",
+   "side": "sell",
+   "seq": 61315583,
+   "price": 82114.0,
+   "qty": 0.074,
+   "timestamp": 1792122978803
+  },
+  "trade": {
+   "product_id": "PF_ONDOUSD",
+   "feed": "trade",
+   "uid": "9c3d62d1-6aea-4a5a-b0a3-de4ea97520fc",
+   "side": "sell",
+   "type": "fill",
+   "time": 1792122978852,
+   "qty": 1669.0,
+   "price": 0.4649,
+   "seq": 11571
+  },
+  "heartbeat": {
+   "feed": "heartbeat",
+   "time": 1792122985816
+  }
+ }
+}

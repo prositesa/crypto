@@ -1,0 +1,100 @@
+{
+  "version": "1",
+  "pip_version": "26.1.2",
+  "install": [
+    {
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/a1/da/8e8514fc29ea916c3cd71a524480b77409e19ed12d709e8a5d73be089b81/pyside6-6.12.0-cp310-abi3-win_amd64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "31a8d2893f2f28ab483b1534dde0438f27af6e234593de30425cb4729052d8f8"
+          },
+          "hash": "sha256=31a8d2893f2f28ab483b1534dde0438f27af6e234593de30425cb4729052d8f8"
+        }
+      },
+      "is_direct": false,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.4",
+        "name": "PySide6",
+        "version": "6.12.0",
+        "dynamic": [
+          "license-file"
+        ],
+        "summary": "Python bindings for the Qt cross-platform application and UI framework",
+        "description": "# PySide6\n\n### Introduction\n\n**Important:** for Qt5 compatibility, check [PySide2](https://pypi.org/project/PySide2)\n\nPySide6 is the official Python module from the\n[Qt for Python project](https://wiki.qt.io/Qt_for_Python),\nwhich provides access to the complete Qt 6.0+ framework.\n\nThe Qt for Python project is developed in the open, with all facilities you'd expect\nfrom any modern OSS project such as all code in a git repository and an open\ndesign process. We welcome any contribution conforming to the\n[Qt Contribution Agreement](https://www.qt.io/contributionagreement/).\n\n### Installation\n\nIt is possible to install via `pip`, both from Qt's servers\nand [PyPi](https://pypi.org/project/PySide6/):\n\n```\npip install PySide6\n```\n\n> Please note: this wheel is an alias to other two wheels\n> [PySide6_Essentials](https://pypi.org/project/PySide6_Essentials) and\n> [PySide6_Addons](https://pypi.org/project/PySide6_Addons), which contains\n> a predefined list of Qt Modules.\n\n#### Dependencies\n\nPySide6 versions following 6.0 use a C++ parser based on\n[Clang](https://clang.llvm.org/). The Clang library (C-bindings),\nis required for building. Prebuilt versions of it can be downloaded from\n[download.qt.io](https://download.qt.io/development_releases/prebuilt/libclang/).\n\nAfter unpacking the archive, set the environment variable *LLVM_INSTALL_DIR* to\npoint to the folder containing the *include* and *lib* directories of Clang:\n\n```\n7z x .../libclang-release_22.1.8-based-linux-Rhel9.6-gcc11.4-x86_64.7z\nexport LLVM_INSTALL_DIR=$PWD/libclang\n```\n\nOn Windows:\n\n```\n7z x .../libclang-release_22.1.8-based-windows-vs2022_64.7z\nSET LLVM_INSTALL_DIR=%CD%\\libclang\n```\n\n### Building from source\n\nFor building PySide6 from scratch, please read about\n[Building from Source](https://doc.qt.io/qtforpython-6/building_from_source/index.html).\nThis process will include getting the code:\n\n```\ngit clone https://code.qt.io/pyside/pyside-setup\ncd pyside-setup\ngit checkout 6.x # if a specific version is needed\n```\n\nthen install the dependencies, and following the instructions per platform.\nA common build command will look like:\n\n```\npython setup.py install --qtpaths=/path/to/bin/qtpaths6 --build-tests\n```\n\nYou can obtain more information about the options to build PySide and Shiboken\nin [our wiki](https://wiki.qt.io/Qt_for_Python).\n\n### Documentation and Bugs\n\nYou can find more information about the PySide6 module API in the\n[official Qt for Python documentation](https://doc.qt.io/qtforpython/).\n\nIf you come across any issue, please file a bug report at our\n[JIRA tracker](https://qt-project.atlassian.net/browse/PYSIDE) following\nour [guidelines](https://wiki.qt.io/Qt_for_Python/Reporting_Bugs).\n\n### Community\n\nCheck our channels on IRC (Libera), Telegram, Gitter, Matrix, and mailing list,\nand [join our community](https://wiki.qt.io/Qt_for_Python#Community)!\n\n### Licensing\n\nPySide6 is available under both Open Source (LGPLv3 or GPLv2 or GPLv3) and commercial\nlicense. Using PyPi is the recommended installation source, because the\ncontent of the wheels is valid for both cases. For more information, refer to\nthe [Qt Licensing page](https://www.qt.io/licensing/).\n",
+        "description_content_type": "text/markdown",
+        "keywords": [
+          "Qt"
+        ],
+        "author_email": "Qt for Python Team <pyside@qt-project.org>",
+        "license": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "license_file": [
+          "LicenseRef-Qt-Commercial.txt"
+        ],
+        "classifier": [
+          "Development Status :: 5 - Production/Stable",
+          "Environment :: Console",
+          "Environment :: MacOS X",
+          "Environment :: X11 Applications :: Qt",
+          "Environment :: Win32 (MS Windows)",
+          "Intended Audience :: Developers",
+          "Operating System :: MacOS :: MacOS X",
+          "Operating System :: POSIX",
+          "Operating System :: POSIX :: Linux",
+          "Operating System :: Microsoft",
+          "Operating System :: Microsoft :: Windows",
+          "Programming Language :: C++",
+          "Programming Language :: Python",
+          "Programming Language :: Python :: 3",
+          "Programming Language :: Python :: 3.10",
+          "Programming Language :: Python :: 3.11",
+          "Programming Language :: Python :: 3.12",
+          "Programming Language :: Python :: 3.13",
+          "Programming Language :: Python :: 3.14",
+          "Programming Language :: Python :: 3.15",
+          "Topic :: Database",
+          "Topic :: Software Development",
+          "Topic :: Software Development :: Code Generators",
+          "Topic :: Software Development :: Libraries :: Application Frameworks",
+          "Topic :: Software Development :: User Interfaces",
+          "Topic :: Software Development :: Widget Sets"
+        ],
+        "requires_dist": [
+          "PySide6_Essentials==6.12.0",
+          "PySide6_Addons==6.12.0",
+          "PySide6_WebEngine==6.12.0.140",
+          "PySide6_Pdf==6.12.0.140",
+          "tomli>=2.0.1; python_version < \"3.11\"",
+          "PySide6_Examples==6.12.0; extra == \"full\"",
+          "shiboken6_generator==6.12.0; extra == \"full\""
+        ],
+        "requires_python": "<3.16,>=3.10",
+        "project_url": [
+          "Homepage, https://pyside.org",
+          "Documentation, https://doc.qt.io/qtforpython",
+          "Repository, https://code.qt.io/cgit/pyside/pyside-setup.git/",
+          "Changelog, https://code.qt.io/cgit/pyside/pyside-setup.git/tree/doc/changelogs",
+          "Tracker, https://qt-project.atlassian.net/browse/PYSIDE"
+        ],
+        "provides_extra": [
+          "full"
+        ]
+      }
+    }
+  ],
+  "environment": {
+    "implementation_name": "cpython",
+    "implementation_version": "3.14.6",
+    "os_name": "nt",
+    "platform_machine": "AMD64",
+    "platform_release": "11",
+    "platform_system": "Windows",
+    "platform_version": "10.0.26300",
+    "python_full_version": "3.14.6",
+    "platform_python_implementation": "CPython",
+    "python_version": "3.14",
+    "sys_platform": "win32"
+  }
+}

@@ -1,0 +1,45 @@
+.......F................................................................ [  5%]
+........................................................................ [ 10%]
+..................F..................................................... [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+...................................F.................................... [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+......................                                                   [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert ['src/trader/...s websockets'] == []
+      
+      Left contains one more item: 'src/trader/adapters/base/transport/ws_transport.py [SCOPE-NET] imports websockets'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\architecture\test_tripwires.py:131: AssertionError: assert ['src/trader/...s websockets'] == []
+E   AssertionError: assert 'SCOPE-NET' in set()
+     +  where set() = rules_of([])
+     +    where [] = scan_text(scan_scope_law, 'from websockets import connect\n')
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:500: AssertionError: assert 'SCOPE-NET' in set()
+E   AssertionError: assert {'SCOPE-TRADE', 'SCOPE-URL'} == {'SCOPE-NET',..., 'SCOPE-URL'}
+      
+      Extra items in the right set:
+      'SCOPE-NET'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\unit\boundary\test_scope_rule.py:663: AssertionError: assert {'SCOPE-TRADE', 'SCOPE-URL'} == {'SCOPE-NET',..., 'SCOPE-URL'}
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach
+FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[websockets from-import]
+FAILED tests/unit/boundary/test_scope_rule.py::test_the_stream_rule_leaves_the_network_url_and_trade_tables_alone
+3 failed, 1387 passed in 82.93s (0:01:22)
+
+==== LINT
+(lint skipped)
+==== RUFF

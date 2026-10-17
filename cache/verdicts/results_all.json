@@ -1,0 +1,262 @@
+[
+ {
+  "id": "M01",
+  "what": "margin: an unrecognised margin type becomes PASS",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 38,
+  "failed": [
+   "FAILED tests/unit/ctl/test_margin_type_check.py::test_a_type_outside_the_enumeration_is_unknown_never_isolated_or_crossed[SOMETHING_NEW]"
+  ]
+ },
+ {
+  "id": "M02",
+  "what": "margin: a symbol the exchange did not list becomes PASS",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 32,
+  "failed": [
+   "FAILED tests/unit/ctl/test_margin_type_check.py::test_a_symbol_the_exchange_did_not_list_is_unknown_and_the_others_are_still_shown"
+  ]
+ },
+ {
+  "id": "M03",
+  "what": "apiTradingStatus: a recovery time still ahead no longer blocks",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 21,
+  "failed": [
+   "FAILED tests/unit/ctl/test_integration_binance.py::test_an_unlocked_entry_with_a_recovery_time_still_ahead_fails_too"
+  ]
+ },
+ {
+  "id": "M04",
+  "what": "apiTradingStatus: recovery boundary '>' becomes '>='",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 31,
+  "failed": [
+   "FAILED tests/unit/ctl/test_trading_status_check.py::test_a_recovery_time_equal_to_the_read_moment_has_passed"
+  ]
+ },
+ {
+  "id": "M05",
+  "what": "apiTradingStatus parser: a missing plannedRecoverTime is accepted as none",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 22,
+  "failed": [
+   "FAILED tests/unit/ctl/test_integration_binance.py::test_an_answer_this_code_does_not_understand_is_unknown_never_a_pass[no-plannedRecoverTime]"
+  ]
+ },
+ {
+  "id": "M06",
+  "what": "apiTradingStatus parser: a non-boolean isLocked is coerced (unknown -> unlocked)",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 72,
+  "failed": [
+   "FAILED tests/unit/binance_read/test_trading_status.py::test_a_shape_this_code_does_not_understand_is_a_parse_failure_never_a_status[isLocked null]"
+  ]
+ },
+ {
+  "id": "M07",
+  "what": "COIN-M: working orders no longer count against flat",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 6,
+  "failed": [
+   "FAILED tests/unit/ctl/test_coin_m_check.py::test_a_working_order_is_a_fail_that_counts_per_symbol"
+  ]
+ },
+ {
+  "id": "M08",
+  "what": "COIN-M: a short (negative) position row no longer counts as open",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 6,
+  "failed": [
+   "FAILED tests/unit/ctl/test_coin_m_check.py::test_a_position_is_a_fail_that_names_the_symbol_the_side_and_the_quantity"
+  ]
+ },
+ {
+  "id": "M09",
+  "what": "COIN-M: FAIL downgraded to WARN",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 6,
+  "failed": [
+   "FAILED tests/unit/ctl/test_coin_m_check.py::test_a_position_is_a_fail_that_names_the_symbol_the_side_and_the_quantity"
+  ]
+ },
+ {
+  "id": "M10",
+  "what": "model: UNKNOWN counts as a passing status",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 18,
+  "failed": [
+   "FAILED tests/unit/ctl/test_exit_codes.py::test_zero_is_returned_only_for_a_report_that_passed"
+  ]
+ },
+ {
+  "id": "M10b",
+  "what": "exit code: a FAIL next to an UNKNOWN gives 3 instead of 1",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 5,
+  "failed": [
+   "FAILED tests/unit/ctl/test_coin_m_check.py::test_the_command_fails_with_exit_one_on_a_coin_m_position_and_lists_it"
+  ]
+ },
+ {
+  "id": "M11",
+  "what": "listing: without an exchange time an unlisted delivery row counts as expired",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 36,
+  "failed": [
+   "FAILED tests/unit/ctl/test_listing_check.py::test_without_an_exchange_time_expired_contracts_cannot_be_told_from_unknown_ones"
+  ]
+ },
+ {
+  "id": "M12",
+  "what": "listing: TRADING symbols without a live row no longer raise the WARN",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 27,
+  "failed": [
+   "FAILED tests/unit/ctl/test_integration_binance.py::test_a_trading_symbol_with_no_live_row_warns_in_the_ping_and_the_status"
+  ]
+ },
+ {
+  "id": "M13",
+  "what": "listing: no live book read becomes WARN instead of UNKNOWN",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 25,
+  "failed": [
+   "FAILED tests/unit/ctl/test_integration_binance.py::test_a_live_book_that_cannot_be_read_makes_the_ping_unknown_never_a_pass"
+  ]
+ },
+ {
+  "id": "M14",
+  "what": "key model: withdrawals ON is only a WARN",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 16,
+  "failed": [
+   "FAILED tests/unit/ctl/test_exchange_commands.py::test_a_withdrawal_permission_is_a_failure"
+  ]
+ },
+ {
+  "id": "M15",
+  "what": "key model: BX-DC-14.key_model becomes a PASS",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 30,
+  "failed": [
+   "FAILED tests/unit/ctl/test_key_model_checks.py::test_the_key_model_check_is_always_a_warn_under_a_single_key_model[SINGLE_KEY_FUTURES-True]"
+  ]
+ },
+ {
+  "id": "M16",
+  "what": "wording: the margin note tells the user to switch to ISOLATED",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 29,
+  "failed": [
+   "FAILED tests/unit/ctl/test_margin_type_check.py::test_no_text_of_the_check_asks_the_user_to_change_anything[crossed]"
+  ]
+ },
+ {
+  "id": "M17",
+  "what": "wording: the single-key text tells the user to use a read-only key",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 29,
+  "failed": [
+   "FAILED tests/unit/ctl/test_key_model_report.py::test_the_key_model_section_is_exactly_these_words[SINGLE_KEY_FUTURES]"
+  ]
+ },
+ {
+  "id": "M18",
+  "what": "listing: a symbol the listing skipped no longer counts as listed",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 31,
+  "failed": [
+   "FAILED tests/unit/ctl/test_listing_check.py::test_a_symbol_the_listing_left_out_is_still_a_listed_symbol"
+  ]
+ },
+ {
+  "id": "M19",
+  "what": "report: the status report omits the listing check",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 14,
+  "failed": [
+   "FAILED tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_not_exit_zero_while_a_mandatory_check_cannot_be_made"
+  ]
+ },
+ {
+  "id": "M20",
+  "what": "report: the status report omits the COIN-M check",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 5,
+  "failed": [
+   "FAILED tests/unit/ctl/test_coin_m_check.py::test_the_check_sits_where_it_sat_before_and_the_ping_has_neither_check_nor_probe"
+  ]
+ },
+ {
+  "id": "M21",
+  "what": "render: the verdict no longer names the WARN checks",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 26,
+  "failed": [
+   "FAILED tests/unit/ctl/test_integration_binance.py::test_a_listing_that_misses_a_live_symbol_warns_in_the_ping_and_the_exit_code_stays_zero"
+  ]
+ },
+ {
+  "id": "M22",
+  "what": "key checks: an unsent core flag of an all-off check passes",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 14,
+  "failed": [
+   "FAILED tests/unit/ctl/test_exchange_commands.py::test_a_flag_the_exchange_did_not_send_is_unknown_and_not_zero"
+  ]
+ },
+ {
+  "id": "M23",
+  "what": "key checks: an unsent flag in a listed check is PASS",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 27,
+  "failed": [
+   "FAILED tests/unit/ctl/test_key_model_checks.py::test_a_flag_has_the_documented_verdict_under_each_model[SINGLE_KEY_FUTURES-enable_futures-null]"
+  ]
+ },
+ {
+  "id": "M24",
+  "what": "margin: scope with no symbol passes",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 32,
+  "failed": [
+   "FAILED tests/unit/ctl/test_margin_type_check.py::test_an_empty_scope_is_unknown_even_when_the_exchange_listed_symbols"
+  ]
+ },
+ {
+  "id": "M25",
+  "what": "apiTradingStatus: an unread status (None) is PASS",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 20,
+  "failed": [
+   "FAILED tests/unit/ctl/test_exchange_commands.py::test_a_refused_signature_stops_the_run_and_is_reported_as_the_probe_answer"
+  ]
+ }
+]

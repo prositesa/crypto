@@ -1,0 +1,55 @@
+{
+ "header": {
+  "source_url": "https://futures.kraken.com/api/charts/v1/spot/PF_XBTUSD/1h?from=1789530902&to=1792122902",
+  "http_status": 200,
+  "captured_utc": "Fri, 16 Oct 2026 03:55:07 GMT",
+  "trimmed": true,
+  "note": "at most 2000 candles per call (more_candles true); time ms; OHLC and volume are decimal STRINGS (spec says volume int64); mark/spot volume '0'"
+ },
+ "body": {
+  "candles": [
+   {
+    "time": 1789531200000,
+    "open": "75757.81",
+    "high": "75964.81",
+    "low": "75744.04",
+    "close": "75800.13",
+    "volume": "0"
+   },
+   {
+    "time": 1789534800000,
+    "open": "75800.13",
+    "high": "75919.77",
+    "low": "75613.88",
+    "close": "75908.4",
+    "volume": "0"
+   },
+   {
+    "time": 1789538400000,
+    "open": "75908.4",
+    "high": "75973.08",
+    "low": "75758.04",
+    "close": "75966.91",
+    "volume": "0"
+   },
+   {
+    "time": 1789542000000,
+    "open": "75966.91",
+    "high": "76036.47",
+    "low": "75664.96",
+    "close": "75702.32",
+    "volume": "0"
+   },
+   {
+    "time": 1789545600000,
+    "open": "75702.32",
+    "high": "75702.32",
+    "low": "75293",
+    "close": "75675.18",
+    "volume": "0"
+   }
+  ],
+  "more_candles": false,
+  "_returned": 720
+ }
+}

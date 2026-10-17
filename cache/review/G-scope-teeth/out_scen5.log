@@ -1,0 +1,14 @@
+=== X00 control: marketdata imports asyncio and trader_domain.stream_seam (must pass): NOT-CAUGHT (exit 0, 0 failing, 17s)
+=== X01 marketdata importlib.import_module('trader.adapters.binance'): NOT-CAUGHT (exit 0, 0 failing, 16s)
+=== X02 marketdata __import__ of ws_transport: NOT-CAUGHT (exit 0, 0 failing, 16s)
+=== X03 marketdata relative import of adapters: CAUGHT (exit 1, 1 failing, 17s)
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+=== X04 marketdata relative import of ws_transport: CAUGHT (exit 1, 1 failing, 16s)
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+=== X05 binance pkg uses the factory create_stream_transport: NOT-CAUGHT (exit 0, 0 failing, 15s)
+=== X06 marketdata importlib.import_module('trader.config'): NOT-CAUGHT (exit 0, 0 failing, 15s)
+=== X07 binance imports ws_transport via relative import: CAUGHT (exit 1, 1 failing, 16s)
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+=== X08 match-class keyword listen_key (kwd_attrs): NOT-CAUGHT (exit 0, 0 failing, 15s)
+=== X09 transport pkg: lower-case .put( call in stdlib_transport: NOT-CAUGHT (exit 0, 0 failing, 15s)
+=== X10 transport pkg: lower-case .delete( call in ws_transport: NOT-CAUGHT (exit 0, 0 failing, 16s)

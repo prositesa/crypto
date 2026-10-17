@@ -1,0 +1,832 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -p no:cacheprovider tests/unit/binance_market tests/unit/binance_read tests/unit/clock tests/unit/ctl tests/unit/domain tests/unit/exchange_core tests/unit/marketcheck tests/unit/marketdata tests/unit/transport tests/unit/boundary tests/contract tests/integration tests/sim
+........................................................................ [  0%]
+........F............................................................... [  1%]
+................................................................FFF..... [  1%]
+......................FFFFFFFFFFFFFF............................FFFFFF.. [  2%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+...............................................s........................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+.........................................F.............................. [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+........................................................................ [ 99%]
+................................                                         [100%]
+==================================== ERRORS ====================================
+________________ ERROR collecting tests/unit/ctl/test_entry.py _________________
+ImportError while importing test module '/work/tests/unit/ctl/test_entry.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/unit/ctl/test_entry.py:19: in <module>
+    from trader.admin.ctl import entry
+src/trader/admin/ctl/entry.py:28: in <module>
+    from trader.admin.vault.windows import WindowsVault
+src/trader/admin/vault/windows.py:54: in <module>
+    import pywintypes  # type: ignore[import-untyped]
+    ^^^^^^^^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'pywintypes'
+___________ ERROR collecting tests/unit/ctl/test_key_model_wiring.py ___________
+ImportError while importing test module '/work/tests/unit/ctl/test_key_model_wiring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/unit/ctl/test_key_model_wiring.py:16: in <module>
+    from trader.admin.ctl import entry, exchange, exit_codes
+src/trader/admin/ctl/entry.py:28: in <module>
+    from trader.admin.vault.windows import WindowsVault
+src/trader/admin/vault/windows.py:54: in <module>
+    import pywintypes  # type: ignore[import-untyped]
+    ^^^^^^^^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'pywintypes'
+_____________ ERROR collecting tests/unit/ctl/test_market_entry.py _____________
+ImportError while importing test module '/work/tests/unit/ctl/test_market_entry.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/unit/ctl/test_market_entry.py:18: in <module>
+    from trader.admin.ctl import entry
+src/trader/admin/ctl/entry.py:28: in <module>
+    from trader.admin.vault.windows import WindowsVault
+src/trader/admin/vault/windows.py:54: in <module>
+    import pywintypes  # type: ignore[import-untyped]
+    ^^^^^^^^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'pywintypes'
+=================================== FAILURES ===================================
+_ test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics _
+
+    def test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics() -> None:
+>       assert set(public_surface(BinanceMarketClient)) == {
+            "fetch_listing",
+            "fetch_depth",
+            "fetch_klines",
+            "fetch_book_tickers",
+            "fetch_mark_prices",
+            "fetch_trading_schedule",
+            "fetch_server_time",
+            "diagnostics",
+        }
+E       AssertionError: assert {'fetch_instrument_risk', 'diagnostics', 'fetch_depth', 'fetch_mark_prices', 'fetch_trading_schedule', 'fetch_book_tickers', 'fetch_klines', 'fetch_server_time', 'fetch_listing'} == {'diagnostics', 'fetch_depth', 'fetch_mark_prices', 'fetch_trading_schedule', 'fetch_book_tickers', 'fetch_klines', 'fetch_server_time', 'fetch_listing'}
+E         
+E         Extra items in the left set:
+E         'fetch_instrument_risk'
+E         
+E         Full diff:
+E           {
+E               'diagnostics',
+E               'fetch_book_tickers',
+E               'fetch_depth',
+E         +     'fetch_instrument_risk',
+E               'fetch_klines',
+E               'fetch_listing',
+E               'fetch_mark_prices',
+E               'fetch_server_time',
+E               'fetch_trading_schedule',
+E           }
+
+tests/unit/binance_market/test_market_client.py:539: AssertionError
+___ test_every_read_is_a_plain_get_without_a_key_a_signature_or_a_timestamp ____
+
+    def test_every_read_is_a_plain_get_without_a_key_a_signature_or_a_timestamp() -> None:
+        async def body(market: LoopbackMarket) -> None:
+            respond_all(market.rig)
+            await read_everything(market)
+            for fake in (market.futures, market.coin_m):
+                assert fake.requests, "each host was asked"
+                assert fake.methods_seen() == {"GET"}
+                for request in fake.requests:
+                    assert not request.has_api_key_header
+                    assert not {"signature", "timestamp", "recvWindow"} & set(request.query)
+    
+>       scenario(body, now_ms=LATE)
+
+tests/unit/binance_market/test_market_client_loopback.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/binance_market/test_market_client_loopback.py:49: in scenario
+    return asyncio.run(main())
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/binance_market/test_market_client_loopback.py:43: in main
+    return await body(market)
+           ^^^^^^^^^^^^^^^^^^
+tests/unit/binance_market/test_market_client_loopback.py:111: in body
+    await read_everything(market)
+tests/unit/binance_market/test_market_client_loopback.py:98: in read_everything
+    await client.fetch_listing(venue)
+src/trader/adapters/binance/market_client.py:348: in fetch_listing
+    endpoint = self._local("exchange_info", lambda: exchange_info_endpoint(_venue(venue)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.binance.market_client.BinanceMarketClient object at 0x754039536f00>
+operation = 'exchange_info'
+check = <function BinanceMarketClient.fetch_listing.<locals>.<lambda> at 0x754038fb03b0>
+
+    def _local[T](self, operation: str, check: Callable[[], T]) -> T:
+        """``check()``, or a REJECTED error when it raises ``ValueError`` or ``TypeError``.
+    
+        Nothing was sent and nothing is charged.
+    
+        Used for everything that is wrong before a request exists: a venue that is not one, a
+        ``limit`` that is not allowed, a symbol with odd characters, an interval that is not one of
+        the eight. The weight is not charged.
+        """
+        try:
+            return check()
+        except (ValueError, TypeError) as error:
+>           raise self._fail(
+                MarketRestFault.REJECTED, operation, f"{RULE_LOCAL_REFUSAL}: {error}"
+            ) from None
+E           trader_domain.market_ports.MarketRestError: exchange_info: REJECTED (local:request_not_sent: the listing segment BYBIT_LI...
+
+src/trader/adapters/binance/market_client.py:494: MarketRestError
+__________________ test_each_family_is_read_from_its_own_host __________________
+
+    def test_each_family_is_read_from_its_own_host() -> None:
+        async def body(market: LoopbackMarket) -> None:
+            respond_all(market.rig)
+            await read_everything(market)
+            assert {request.path for request in market.futures.requests} == {
+                "/fapi/v1/time",
+                "/fapi/v1/exchangeInfo",
+                "/fapi/v1/ticker/bookTicker",
+                "/fapi/v1/premiumIndex",
+                "/fapi/v1/depth",
+                "/fapi/v1/klines",
+                "/fapi/v1/tradingSchedule",
+            }
+            assert {request.path for request in market.coin_m.requests} == {
+                "/dapi/v1/exchangeInfo",
+                "/dapi/v1/ticker/bookTicker",
+                "/dapi/v1/premiumIndex",
+                "/dapi/v1/depth",
+                "/dapi/v1/klines",
+            }
+    
+>       scenario(body, now_ms=LATE)
+
+tests/unit/binance_market/test_market_client_loopback.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/binance_market/test_market_client_loopback.py:49: in scenario
+    return asyncio.run(main())
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/binance_market/test_market_client_loopback.py:43: in main
+    return await body(market)
+           ^^^^^^^^^^^^^^^^^^
+tests/unit/binance_market/test_market_client_loopback.py:125: in body
+    await read_everything(market)
+tests/unit/binance_market/test_market_client_loopback.py:98: in read_everything
+    await client.fetch_listing(venue)
+src/trader/adapters/binance/market_client.py:348: in fetch_listing
+    endpoint = self._local("exchange_info", lambda: exchange_info_endpoint(_venue(venue)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.binance.market_client.BinanceMarketClient object at 0x754038fad250>
+operation = 'exchange_info'
+check = <function BinanceMarketClient.fetch_listing.<locals>.<lambda> at 0x754038fb3060>
+
+    def _local[T](self, operation: str, check: Callable[[], T]) -> T:
+        """``check()``, or a REJECTED error when it raises ``ValueError`` or ``TypeError``.
+    
+        Nothing was sent and nothing is charged.
+    
+        Used for everything that is wrong before a request exists: a venue that is not one, a
+        ``limit`` that is not allowed, a symbol with odd characters, an interval that is not one of
+        the eight. The weight is not charged.
+        """
+        try:
+            return check()
+        except (ValueError, TypeError) as error:
+>           raise self._fail(
+                MarketRestFault.REJECTED, operation, f"{RULE_LOCAL_REFUSAL}: {error}"
+            ) from None
+E           trader_domain.market_ports.MarketRestError: exchange_info: REJECTED (local:request_not_sent: the listing segment BYBIT_LI...
+
+src/trader/adapters/binance/market_client.py:494: MarketRestError
+_____________ test_the_weights_of_one_of_each_read_go_to_one_pool ______________
+
+    def test_the_weights_of_one_of_each_read_go_to_one_pool() -> None:
+        async def body(market: LoopbackMarket) -> None:
+            respond_all(market.rig)
+            await read_everything(market)
+            # time 1, listings 1 + 1, books 5 + 5, marks 10 + 10, depth 5 + 2, klines 2 + 2, schedule 5
+            assert market.used() == 1 + 2 + 10 + 20 + 7 + 4 + 5
+            assert market.budgets[HostKind.COIN_M].snapshot().own_in_window == market.used()
+    
+>       scenario(body, now_ms=LATE)
+
+tests/unit/binance_market/test_market_client_loopback.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/binance_market/test_market_client_loopback.py:49: in scenario
+    return asyncio.run(main())
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/binance_market/test_market_client_loopback.py:43: in main
+    return await body(market)
+           ^^^^^^^^^^^^^^^^^^
+tests/unit/binance_market/test_market_client_loopback.py:149: in body
+    await read_everything(market)
+tests/unit/binance_market/test_market_client_loopback.py:98: in read_everything
+    await client.fetch_listing(venue)
+src/trader/adapters/binance/market_client.py:348: in fetch_listing
+    endpoint = self._local("exchange_info", lambda: exchange_info_endpoint(_venue(venue)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.binance.market_client.BinanceMarketClient object at 0x754038fad9a0>
+operation = 'exchange_info'
+check = <function BinanceMarketClient.fetch_listing.<locals>.<lambda> at 0x754038fb2980>
+
+    def _local[T](self, operation: str, check: Callable[[], T]) -> T:
+        """``check()``, or a REJECTED error when it raises ``ValueError`` or ``TypeError``.
+    
+        Nothing was sent and nothing is charged.
+    
+        Used for everything that is wrong before a request exists: a venue that is not one, a
+        ``limit`` that is not allowed, a symbol with odd characters, an interval that is not one of
+        the eight. The weight is not charged.
+        """
+        try:
+            return check()
+        except (ValueError, TypeError) as error:
+>           raise self._fail(
+                MarketRestFault.REJECTED, operation, f"{RULE_LOCAL_REFUSAL}: {error}"
+            ) from None
+E           trader_domain.market_ports.MarketRestError: exchange_info: REJECTED (local:request_not_sent: the listing segment BYBIT_LI...
+
+src/trader/adapters/binance/market_client.py:494: MarketRestError
+________ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[-5] ________
+
+limit = -5
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+________ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[0] _________
+
+limit = 0
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+________ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[1] _________
+
+limit = 1
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+________ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[4] _________
+
+limit = 4
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+________ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[6] _________
+
+limit = 6
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+________ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[25] ________
+
+limit = 25
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+________ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[99] ________
+
+limit = 99
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+_______ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[101] ________
+
+limit = 101
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+_______ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[250] ________
+
+limit = 250
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+_______ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[499] ________
+
+limit = 499
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+_______ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[501] ________
+
+limit = 501
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+_______ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[999] ________
+
+limit = 999
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+_______ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[1001] _______
+
+limit = 1001
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+_______ test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[5000] _______
+
+limit = 5000
+
+    @pytest.mark.parametrize("limit", [-5, 0, 1, 4, 6, 25, 99, 101, 250, 499, 501, 999, 1001, 5000])
+    def test_a_depth_limit_that_is_not_one_of_the_seven_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="depth limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'depth limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:90: AssertionError
+_____________ test_the_phase_3_page_limit_costs_two_on_both_hosts ______________
+
+    def test_the_phase_3_page_limit_costs_two_on_both_hosts() -> None:
+        """Decision D1: limit 499 costs 2 under the DOC table and under the live readings."""
+        assert PAGE_LIMIT == 499
+        for venue in ContractVenue:
+>           assert klines_endpoint(venue, PAGE_LIMIT).weight(symbol_given=True) == 2
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/binance_market/test_market_endpoints.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/adapters/binance/market_endpoints.py:285: in klines_endpoint
+    return KLINES_ROWS[(_host_of(venue), kline_weight(limit))]
+                        ^^^^^^^^^^^^^^^
+src/trader/adapters/binance/market_endpoints.py:254: in _host_of
+    require_binance_segment(venue)  # a Bybit or OKX segment never reaches the COIN-M arm
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+segment = <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>
+
+    def require_binance_segment(segment: ContractVenue) -> ContractVenue:
+        """``segment`` itself when it is one of ``BINANCE_SEGMENTS``: the guard of a Binance-only path.
+    
+        Every function written for USD-M and COIN-M calls it first (multi-venue plan K1 and task MV0),
+        so a Bybit or OKX segment is refused before anything is read, chosen or sent, instead of being
+        taken down the COIN-M arm of a two-way branch or reaching a lookup table that has no row for it.
+    
+        Raises:
+            TypeError: ``segment`` is not a ``ContractVenue``.
+            ValueError: ``segment`` is the listing segment of another venue.
+        """
+        checked = _segment(segment)
+        if checked not in BINANCE_SEGMENTS:
+>           raise ValueError(
+                f"the listing segment {checked.value} belongs to {venue_of(checked).value}, "
+                "not to Binance: this path serves the Binance segments only"
+            )
+E           ValueError: the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only
+
+src/trader_domain/venues.py:149: ValueError
+__ test_the_two_limits_on_which_the_tables_disagree_are_charged_the_doc_cost ___
+
+    def test_the_two_limits_on_which_the_tables_disagree_are_charged_the_doc_cost() -> None:
+        """LIVE charged 100 as 1 and 500 as 2; the DOC costs 2 and 5 are never lower."""
+        for venue in ContractVenue:
+>           assert klines_endpoint(venue, 100).weight(symbol_given=True) == 2
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/binance_market/test_market_endpoints.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/adapters/binance/market_endpoints.py:285: in klines_endpoint
+    return KLINES_ROWS[(_host_of(venue), kline_weight(limit))]
+                        ^^^^^^^^^^^^^^^
+src/trader/adapters/binance/market_endpoints.py:254: in _host_of
+    require_binance_segment(venue)  # a Bybit or OKX segment never reaches the COIN-M arm
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+segment = <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>
+
+    def require_binance_segment(segment: ContractVenue) -> ContractVenue:
+        """``segment`` itself when it is one of ``BINANCE_SEGMENTS``: the guard of a Binance-only path.
+    
+        Every function written for USD-M and COIN-M calls it first (multi-venue plan K1 and task MV0),
+        so a Bybit or OKX segment is refused before anything is read, chosen or sent, instead of being
+        taken down the COIN-M arm of a two-way branch or reaching a lookup table that has no row for it.
+    
+        Raises:
+            TypeError: ``segment`` is not a ``ContractVenue``.
+            ValueError: ``segment`` is the listing segment of another venue.
+        """
+        checked = _segment(segment)
+        if checked not in BINANCE_SEGMENTS:
+>           raise ValueError(
+                f"the listing segment {checked.value} belongs to {venue_of(checked).value}, "
+                "not to Binance: this path serves the Binance segments only"
+            )
+E           ValueError: the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only
+
+src/trader_domain/venues.py:149: ValueError
+____________ test_a_klines_limit_outside_one_to_1500_is_refused[-1] ____________
+
+limit = -1
+
+    @pytest.mark.parametrize("limit", [-1, 0, 1501, 2000])
+    def test_a_klines_limit_outside_one_to_1500_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:135: AssertionError
+____________ test_a_klines_limit_outside_one_to_1500_is_refused[0] _____________
+
+limit = 0
+
+    @pytest.mark.parametrize("limit", [-1, 0, 1501, 2000])
+    def test_a_klines_limit_outside_one_to_1500_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:135: AssertionError
+___________ test_a_klines_limit_outside_one_to_1500_is_refused[1501] ___________
+
+limit = 1501
+
+    @pytest.mark.parametrize("limit", [-1, 0, 1501, 2000])
+    def test_a_klines_limit_outside_one_to_1500_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:135: AssertionError
+___________ test_a_klines_limit_outside_one_to_1500_is_refused[2000] ___________
+
+limit = 2000
+
+    @pytest.mark.parametrize("limit", [-1, 0, 1501, 2000])
+    def test_a_klines_limit_outside_one_to_1500_is_refused(limit: int) -> None:
+        for venue in ContractVenue:
+>           with pytest.raises(ValueError, match="limit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'limit'
+E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'
+
+tests/unit/binance_market/test_market_endpoints.py:135: AssertionError
+_________ test_the_family_enum_has_exactly_the_six_members_of_the_plan _________
+
+    def test_the_family_enum_has_exactly_the_six_members_of_the_plan() -> None:
+        assert [member.name for member in ContractFamily] == [
+            "CRYPTO_PERPETUAL",
+            "QUARTERLY_DELIVERY",
+            "TRADIFI_PERPETUAL",
+            "COIN_M_PERPETUAL",
+            "COIN_M_DELIVERY",
+            "UNKNOWN",
+        ]
+>       assert [member.name for member in ContractVenue] == ["USD_M", "COIN_M"]
+E       AssertionError: assert ['USD_M', 'COIN_M', 'BYBIT_LINEAR', 'OKX_SWAP'] == ['USD_M', 'COIN_M']
+E         
+E         Left contains 2 more items, first extra item: 'BYBIT_LINEAR'
+E         
+E         Full diff:
+E           [
+E               'USD_M',
+E               'COIN_M',
+E         +     'BYBIT_LINEAR',
+E         +     'OKX_SWAP',
+E           ]
+
+tests/unit/domain/test_contract_family.py:412: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/unit/ctl/test_real_wiring.py:165: needs the Windows APIs
+ERROR tests/unit/ctl/test_entry.py
+ERROR tests/unit/ctl/test_key_model_wiring.py
+ERROR tests/unit/ctl/test_market_entry.py
+FAILED tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
+FAILED tests/unit/binance_market/test_market_client_loopback.py::test_every_read_is_a_plain_get_without_a_key_a_signature_or_a_timestamp
+FAILED tests/unit/binance_market/test_market_client_loopback.py::test_each_family_is_read_from_its_own_host
+FAILED tests/unit/binance_market/test_market_client_loopback.py::test_the_weights_of_one_of_each_read_go_to_one_pool
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[-5]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[0]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[1]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[4]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[6]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[25]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[99]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[101]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[250]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[499]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[501]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[999]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[1001]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[5000]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_the_phase_3_page_limit_costs_two_on_both_hosts
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_the_two_limits_on_which_the_tables_disagree_are_charged_the_doc_cost
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[-1]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[0]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[1501]
+FAILED tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[2000]
+FAILED tests/unit/domain/test_contract_family.py::test_the_family_enum_has_exactly_the_six_members_of_the_plan
+25 failed, 12318 passed, 1 skipped, 3 errors in 435.44s (0:07:15)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T03:06:37.162931+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 490356, "steps": {"snapshot": {"exit": 0, "seconds": 19.5, "tail": "{\"files\": 670, \"directories\": 88, \"skipped\": 0}", "files": 670, "directories": 88, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 439.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 3, "failed": 25, "passed": 12318, "skipped": 1}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_entry.py", "kind": "collect", "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1", "lines": ["E   ModuleNotFoundError: No module named 'pywintypes'"]}, {"id": "tests/unit/ctl/test_key_model_wiring.py", "kind": "collect", "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1", "lines": ["E   ModuleNotFoundError: No module named 'pywintypes'"]}, {"id": "tests/unit/ctl/test_market_entry.py", "kind": "collect", "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1", "lines": ["E   ModuleNotFoundError: No module named 'pywintypes'"]}, {"id": "tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics", "kind": "failed", "fingerprint": "162fe5bfd6cdba510a369b069113f616fa6071d3412a9d0a67dd2293d166ce76", "lines": ["E       AssertionError: assert {'fetch_instrument_risk', 'diagnostics', 'fetch_depth', 'fetch_mark_prices', 'fetch_trading_schedule', 'fetch_book_tickers', 'fetch_klines', 'fetch_server_time', 'fetch_listing'} == {'diagnostics', 'fetch_depth', 'fetch_mark_prices', 'fetch_trading_schedule', 'fetch_book_tickers', 'fetch_klines', 'fetch_server_time', 'fetch_listing'}", "E", "E         Extra items in the left set:", "E         'fetch_instrument_risk'", "E", "E         Full diff:", "E           {", "E               'diagnostics',", "E               'fetch_book_tickers',", "E               'fetch_depth',", "E         +     'fetch_instrument_risk',", "E               'fetch_klines',", "E               'fetch_listing',", "E               'fetch_mark_prices',", "E               'fetch_server_time',", "E               'fetch_trading_schedule',", "E           }"]}, {"id": "tests/unit/binance_market/test_market_client_loopback.py::test_every_read_is_a_plain_get_without_a_key_a_signature_or_a_timestamp", "kind": "failed", "fingerprint": "1ec53b0149b32362db6387f4fe7948cef23b00d37f5a2a871df4a2ad17c772fb", "lines": ["E           trader_domain.market_ports.MarketRestError: exchange_info: REJECTED (local:request_not_sent: the listing segment BYBIT_LI..."]}, {"id": "tests/unit/binance_market/test_market_client_loopback.py::test_each_family_is_read_from_its_own_host", "kind": "failed", "fingerprint": "1ec53b0149b32362db6387f4fe7948cef23b00d37f5a2a871df4a2ad17c772fb", "lines": ["E           trader_domain.market_ports.MarketRestError: exchange_info: REJECTED (local:request_not_sent: the listing segment BYBIT_LI..."]}, {"id": "tests/unit/binance_market/test_market_client_loopback.py::test_the_weights_of_one_of_each_read_go_to_one_pool", "kind": "failed", "fingerprint": "1ec53b0149b32362db6387f4fe7948cef23b00d37f5a2a871df4a2ad17c772fb", "lines": ["E           trader_domain.market_ports.MarketRestError: exchange_info: REJECTED (local:request_not_sent: the listing segment BYBIT_LI..."]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[-5]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[0]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[1]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[4]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[6]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[25]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[99]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[101]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[250]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[499]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[501]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[999]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[1001]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[5000]", "kind": "failed", "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'depth limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_the_phase_3_page_limit_costs_two_on_both_hosts", "kind": "failed", "fingerprint": "f0aa71d335d7fb5ed434faf31772be9fa6ec032fc901fcc2580a0575a8db56e6", "lines": ["E           ValueError: the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_the_two_limits_on_which_the_tables_disagree_are_charged_the_doc_cost", "kind": "failed", "fingerprint": "f0aa71d335d7fb5ed434faf31772be9fa6ec032fc901fcc2580a0575a8db56e6", "lines": ["E           ValueError: the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[-1]", "kind": "failed", "fingerprint": "81dd26215e9321d7967a805fecde6731a940c77e34452ae3cc4a0f6291710391", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[0]", "kind": "failed", "fingerprint": "81dd26215e9321d7967a805fecde6731a940c77e34452ae3cc4a0f6291710391", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[1501]", "kind": "failed", "fingerprint": "81dd26215e9321d7967a805fecde6731a940c77e34452ae3cc4a0f6291710391", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[2000]", "kind": "failed", "fingerprint": "81dd26215e9321d7967a805fecde6731a940c77e34452ae3cc4a0f6291710391", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'limit'", "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"]}, {"id": "tests/unit/domain/test_contract_family.py::test_the_family_enum_has_exactly_the_six_members_of_the_plan", "kind": "failed", "fingerprint": "848e15d16f75bc5721eea012b669037b2dae4195a80f81d74fa5aad215f81351", "lines": ["E       AssertionError: assert ['USD_M', 'COIN_M', 'BYBIT_LINEAR', 'OKX_SWAP'] == ['USD_M', 'COIN_M']", "E", "E         Left contains 2 more items, first extra item: 'BYBIT_LINEAR'", "E", "E         Full diff:", "E           [", "E               'USD_M',", "E               'COIN_M',", "E         +     'BYBIT_LINEAR',", "E         +     'OKX_SWAP',", "E           ]"]}], "skips": {"needs the Windows APIs": 1}}}}}

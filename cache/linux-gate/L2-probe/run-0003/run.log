@@ -1,0 +1,17 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+loop realpath /scratch/tmpbl8ua7ej/loop.db True
+fsenc utf-8 0
+procfd lstat islnk True /scratch/tmpbl8ua7ej/core.db
+double slash /scratch/tmpbl8ua7ej/core.db
+etc hostname 2096 84 1
+fsencode ok
+255 4096
+loop realpath /scratch/tmp1b7vnwdk/loop.db True
+fsenc utf-8 1
+procfd lstat islnk True /scratch/tmp1b7vnwdk/core.db
+double slash /scratch/tmp1b7vnwdk/core.db
+etc hostname 2096 84 1
+fsencode ok
+255 4096
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:50:05.743356+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55660, "steps": {"snapshot": {"exit": 0, "seconds": 3.8, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "run": {"exit": 0, "seconds": 0.3, "tail": ""}}}

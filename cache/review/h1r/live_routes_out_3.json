@@ -1,0 +1,110 @@
+[
+ {
+  "url": "wss://dstream.binance.com/market/stream",
+  "names": [
+   "!bookTicker",
+   "!markPrice@arr@1s",
+   "tradingSession",
+   "btcusd_perp@bookTicker",
+   "btcusd_perp@depth@100ms",
+   "btcusd_perp@markPrice@1s",
+   "btcusd_perp@kline_1m"
+  ],
+  "replies": [
+   {
+    "t": 1.094,
+    "doc": {
+     "result": null,
+     "id": 1
+    }
+   },
+   {
+    "t": 1.394,
+    "doc": {
+     "result": null,
+     "id": 2
+    }
+   },
+   {
+    "t": 1.694,
+    "doc": {
+     "result": [
+      "!bookTicker",
+      "!markPrice@arr@1s",
+      "tradingSession",
+      "btcusd_perp@bookTicker",
+      "btcusd_perp@depth@100ms",
+      "btcusd_perp@markPrice@1s",
+      "btcusd_perp@kline_1m",
+      "btcusdt@depth@250ms",
+      "BTCUSDT@bookTicker",
+      "btcusd@markPrice@1s",
+      "btcusdt@kline_1s",
+      "nosuchsymbolusdt@bookTicker"
+     ],
+     "id": 3
+    }
+   }
+  ],
+  "sent": [
+   {
+    "t": 0.877,
+    "doc": {
+     "method": "SUBSCRIBE",
+     "id": 1,
+     "params": [
+      "!bookTicker",
+      "!markPrice@arr@1s",
+      "tradingSession",
+      "btcusd_perp@bookTicker",
+      "btcusd_perp@depth@100ms",
+      "btcusd_perp@markPrice@1s",
+      "btcusd_perp@kline_1m"
+     ]
+    }
+   },
+   {
+    "t": 1.183,
+    "doc": {
+     "method": "SUBSCRIBE",
+     "id": 2,
+     "params": [
+      "btcusdt@depth@250ms",
+      "BTCUSDT@bookTicker",
+      "btcusd@markPrice@1s",
+      "btcusdt@kline_1s",
+      "nosuchsymbolusdt@bookTicker"
+     ]
+    }
+   },
+   {
+    "t": 1.483,
+    "doc": {
+     "method": "LIST_SUBSCRIPTIONS",
+     "id": 3
+    }
+   }
+  ],
+  "open_s": 0.876,
+  "close_code_local": null,
+  "counts": {
+   "!bookTicker": 2407,
+   "btcusd_perp@depth@100ms": 203,
+   "btcusd_perp@bookTicker": 620,
+   "tradingSession": 138,
+   "!markPrice@arr@1s": 45,
+   "btcusd_perp@markPrice@1s": 22,
+   "btcusd_perp@kline_1m": 4
+  },
+  "first_at": {
+   "!bookTicker": 1.114,
+   "btcusd_perp@depth@100ms": 1.15,
+   "btcusd_perp@bookTicker": 1.306,
+   "tradingSession": 1.306,
+   "!markPrice@arr@1s": 1.63,
+   "btcusd_perp@markPrice@1s": 2.0,
+   "btcusd_perp@kline_1m": 9.606
+  },
+  "duration_s": 25.81
+ }
+]

@@ -1,0 +1,17 @@
+2026-10-10T08:02:57.514521+00:00 WS-CONNECT wss://fstream.binance.com/public/stream
+2026-10-10T08:05:30.230855+00:00 WS-CONNECT wss://fstream.binance.com/market/stream
+2026-10-10T08:07:34.436728+00:00 WS-CONNECT wss://fstream.binance.com/public/stream?streams=!bookTicker
+2026-10-10T08:09:38.131692+00:00 WS-CONNECT wss://fstream.binance.com/market/stream?streams=!markPrice@arr/!ticker@arr/!miniTicker@arr/!forceOrder@arr
+2026-10-10T08:11:38.382071+00:00 WS-CONNECT wss://fstream.binance.com/stream?streams=btcusdt@depth/btcusdt@markPrice/btcusdt@bookTicker/btcusdt@aggTrade
+2026-10-10T08:12:21.646583+00:00 WS-CONNECT wss://fstream.binance.com/ws/btcusdt@depth
+2026-10-10T08:13:24.257195+00:00 WS-CONNECT wss://fstream.binance.com/public/stream?streams=btcusdt@depth@100ms/atomusdt@depth@100ms/xauusdt@depth@100ms/btcusdt_261225@depth@100ms
+REST depth BTCUSDT limit=1000 status=200 used_weight_hdr=20
+REST depth ATOMUSDT limit=1000 status=200 used_weight_hdr=40
+REST depth XAUUSDT limit=1000 status=200 used_weight_hdr=60
+REST depth BTCUSDT_261225 limit=1000 status=200 used_weight_hdr=80
+REST depth BTCUSDT limit=1000 status=200 used_weight_hdr=45
+REST depth ATOMUSDT limit=1000 status=200 used_weight_hdr=65
+REST depth XAUUSDT limit=1000 status=200 used_weight_hdr=85
+REST depth BTCUSDT_261225 limit=1000 status=200 used_weight_hdr=105
+2026-10-10T08:16:58.731312+00:00 WS-CONNECT wss://fstream.binance.com/public/ws/btcusdt@bookTicker/ethusdt@bookTicker
+REST depth BTCUSDT limit=5,100,500 (3 requests, weight check)

@@ -1,0 +1,261 @@
+=== M01 drop alt listen_?key: CAUGHT (exit 1, 11 failing, 12s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKey path]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenkey lower case]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listen_key with underscore]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKeyExpired event]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKey in an f-string part]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenKey path]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenkey lower case]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listen_key with underscore]
+    ... 3 more
+=== M02 drop alt userdatastream: CAUGHT (exit 1, 4 failing, 12s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[userDataStream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[userdatastream lower case]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[userDataStream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[userdatastream lower case]
+=== M03 drop alt user_data_stream: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[user_data_stream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[user_data_stream]
+=== M04 drop alt /private: CAUGHT (exit 1, 7 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[private stream path]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[private route alone]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[private stream path]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[private route alone]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_literal_is_shortened_in_the_finding
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_nested_docstring_is_prose_but_the_same_token_in_code_is_not
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_string_statement_that_is_not_a_docstring_is_scanned
+=== M05 drop alt ws-fapi: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[ws-fapi host]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[ws-fapi host]
+=== M06 drop order.place: CAUGHT (exit 1, 2 failing, 12s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[order.place]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[order.place]
+=== M07 drop order.modify: CAUGHT (exit 1, 2 failing, 12s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[order.modify]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[order.modify]
+=== M08 drop order.cancel: CAUGHT (exit 1, 4 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[order.cancel]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[order.cancel in upper case]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[order.cancel]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[order.cancel in upper case]
+=== M09 drop order.status: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[order.status]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[order.status]
+=== M10 drop algoorder: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[algoOrder method]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[algoOrder method]
+=== M11 drop account.position: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[account.position]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[account.position]
+=== M12 drop session.logon: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[session.logon]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[session.logon]
+=== M13 drop (?i) flag: CAUGHT (exit 1, 13 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKey path]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKeyExpired event]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKey in an f-string part]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[userDataStream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[order.cancel in upper case]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[algoOrder method]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenKey path]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[listenKeyExpired event]
+    ... 5 more
+=== M14 drop \b after /private: CAUGHT (exit 1, 1 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_look_alike_is_not_flagged[privateer is not /private]
+=== M15 identifier regex drops listen_?key: CAUGHT (exit 1, 33 failing, 10s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable listen_key]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable listenKey]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[constant LISTEN_KEY]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[function name]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[async function name]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[attribute]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[argument]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[keyword argument]
+    ... 25 more
+=== M16 identifier regex drops user_?data_?stream: CAUGHT (exit 1, 20 failing, 10s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable userDataStream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable user_data_stream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable userdatastream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[class name]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[attribute as a call]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[keyword-only argument]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[imported name]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[from-import module]
+    ... 12 more
+=== M17 verbs drop PATCH: CAUGHT (exit 1, 2 failing, 10s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb PATCH]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb PATCH]
+=== M18 verbs drop PUT: CAUGHT (exit 1, 2 failing, 10s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb PUT]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb PUT]
+=== M19 verbs drop DELETE: CAUGHT (exit 1, 2 failing, 10s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb DELETE]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb DELETE]
+=== M20 verbs drop POST: CAUGHT (exit 1, 4 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb POST]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[verb as a call argument]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb POST]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[verb as a call argument]
+=== M21 drop whitespace restriction: CAUGHT (exit 1, 6 failing, 10s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_look_alike_is_not_flagged[prose with a listenKey]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_look_alike_is_not_flagged[prose with a private path]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_look_alike_is_not_flagged[string with a tab]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_look_alike_is_not_flagged[string with a line break]
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+    FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+=== M22 scan docstrings: CAUGHT (exit 1, 5 failing, 9s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_look_alike_is_not_flagged[docstring of a module]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_look_alike_is_not_flagged[docstring of a function]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_look_alike_is_not_flagged[docstring of an async function]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_look_alike_is_not_flagged[docstring of a class]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_nested_docstring_is_prose_but_the_same_token_in_code_is_not
+=== M23 no identifier scan: CAUGHT (exit 1, 53 failing, 10s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable listen_key]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable listenKey]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[constant LISTEN_KEY]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable userDataStream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable user_data_stream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable userdatastream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[function name]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[async function name]
+    ... 45 more
+=== M24 stream findings not called: CAUGHT (exit 1, 104 failing, 9s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKey path]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenkey lower case]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listen_key with underscore]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKeyExpired event]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[listenKey in an f-string part]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[userDataStream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[userdatastream lower case]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[user_data_stream]
+    ... 96 more
+=== M300 drop identifier kind FunctionDef: CAUGHT (exit 1, 2 failing, 10s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[function name]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[function name]
+=== M301 drop identifier kind AsyncFunctionDef: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[async function name]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[async function name]
+=== M302 drop identifier kind ClassDef: CAUGHT (exit 1, 2 failing, 10s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[class name]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[class name]
+=== M303 drop identifier kind Name: CAUGHT (exit 1, 13 failing, 10s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable listen_key]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable listenKey]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[constant LISTEN_KEY]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable userDataStream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable user_data_stream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[variable userdatastream]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[variable listen_key]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[variable listenKey]
+    ... 5 more
+=== M304 drop identifier kind Attribute: CAUGHT (exit 1, 4 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[attribute]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[attribute as a call]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[attribute]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[attribute as a call]
+=== M305 drop identifier kind arg: CAUGHT (exit 1, 4 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[argument]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[keyword-only argument]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[argument]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[keyword-only argument]
+=== M306 drop identifier kind keyword: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[keyword argument]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[keyword argument]
+=== M307 drop identifier kind alias: CAUGHT (exit 1, 6 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[imported name]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[import alias]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[dotted import]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[imported name]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[import alias]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[dotted import]
+=== M308 drop identifier kind ImportFrom: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[from-import module]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[from-import module]
+=== M309 drop identifier kind ExceptHandler: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[except alias]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[except alias]
+=== M310 drop identifier kind MatchAs: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[match as capture]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[match as capture]
+=== M311 drop identifier kind MatchStar: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[match star capture]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[match star capture]
+=== M312 drop identifier kind MatchMapping: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[match mapping rest]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[match mapping rest]
+=== M313 drop identifier kind TypeVar: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[type parameter]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[type parameter]
+=== M314 drop identifier kind ParamSpec: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[parameter specification]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[parameter specification]
+=== M315 drop identifier kind TypeVarTuple: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[type variable tuple]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[type variable tuple]
+=== M60 Global/Nonlocal names ignored: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[global name]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_stream_snippet_is_flagged_by_the_stream_rule_alone[global name]
+=== C01 AR-D-08-MD drops trader.config: CAUGHT (exit 1, 1 failing, 7s)
+    FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-08-MD]
+=== C02 AR-D-08-MD drops trader.admin: CAUGHT (exit 1, 1 failing, 7s)
+    FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-08-MD]
+=== C03 AR-D-08-MD drops trader.adapters: CAUGHT (exit 1, 2 failing, 7s)
+    FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-08-MD]
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-08-MD]
+=== C04 AR-D-08-MD allow_indirect_imports = true: CAUGHT (exit 1, 1 failing, 7s)
+    FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-08-MD]
+=== C05 AR-D-06-WS allow_indirect_imports = false: CAUGHT (exit 1, 2 failing, 7s)
+    FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-WS]
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+=== C06 AR-D-06-WS drops ssl: CAUGHT (exit 1, 1 failing, 7s)
+    FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-WS]
+=== C07 AR-D-06-WS drops ws_transport: CAUGHT (exit 1, 1 failing, 7s)
+    FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-WS]
+=== C08 AR-D-06-WS drops websockets: CAUGHT (exit 1, 2 failing, 7s)
+    FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-WS]
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-WS]
+=== C09 AR-D-06-WS drops marketdata source: CAUGHT (exit 1, 2 failing, 7s)
+    FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-WS]
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-06-WS]
+=== C10 AR-D-06-WS drops binance source: CAUGHT (exit 1, 1 failing, 7s)
+    FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-WS]
+=== C11 AR-D-08-MD gets ignore_imports: CAUGHT (exit 1, 17 failing, 7s)
+    FAILED tests/architecture/test_import_contracts.py::test_no_contract_ignores_an_import[AR-D-08-MD]
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+    FAILED tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01]
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-IND]
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-01-L0]
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[SW-4]
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-01-NOCRED]
+    ... 9 more
+=== C12 AR-D-08-MD source narrowed to trader.marketdata.hub: CAUGHT (exit 1, 17 failing, 7s)
+    FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-08-MD]
+    FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+    FAILED tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01]
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-R-01-IND]
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-D-01-L0]
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[SW-4]
+    FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-01-NOCRED]
+    ... 9 more
+=== G01 Grant.matches ignores detail: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_grant_does_not_cover_a_different_file_rule_or_text[other module]
+    FAILED tests/unit/boundary/test_scope_rule.py::test_a_grant_does_not_cover_a_different_file_rule_or_text[longer text]
+=== G02 new_restricted_grants uses equality: CAUGHT (exit 1, 1 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_an_old_restricted_grant_is_not_reported_but_an_equal_copy_is
+=== G03 PHASE_3_PACKAGES opens trader.risk: CAUGHT (exit 1, 2 failing, 11s)
+    FAILED tests/unit/boundary/test_scope_rule.py::test_phase_3_packages_are_the_two_named_ones
+    FAILED tests/architecture/test_tripwires.py::test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses
+=== G04 test_tripwires CODE_PACKAGES drops PHASE_3_PACKAGES: CAUGHT (exit 1, 1 failing, 11s)
+    FAILED tests/architecture/test_tripwires.py::test_phase_3_packages_are_new_and_the_market_data_package_exists
+=== G05 test_tripwires ALL_GRANTS drops PHASE_3_GRANTS: CAUGHT (exit 1, 1 failing, 11s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+=== G06 code in empty package trader.risk: CAUGHT (exit 1, 1 failing, 11s)
+    FAILED tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty
+=== G07 code directly in trader.sys: CAUGHT (exit 1, 1 failing, 11s)
+    FAILED tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty
+=== G08 stale PHASE_3 grant (imports socket in ws_transport): CAUGHT (exit 1, 1 failing, 11s)
+    FAILED tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach
+=== G09 PHASE_3 grant row removed (table empty): CAUGHT (exit 1, 1 failing, 11s)
+    FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src

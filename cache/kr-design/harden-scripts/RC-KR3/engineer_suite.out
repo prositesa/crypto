@@ -1,0 +1,9 @@
+engineer suite on the reviewed code: green (OK)
+7 survivors of the engineer's suite:
+   M14 subscribe takes the change event after the sends (a listing during them is lost)
+   M15 the old connection's subscribe task is not cancelled
+   M18 symbol prefix match instead of full match
+   M24 Bybit retCode not checked
+   M41 Kraken trade rows written in the liquidations folder
+   M49 one floor coin swapped (ADA for AVAX)
+   M57 a gzip worker per folder without its lock (two at once)

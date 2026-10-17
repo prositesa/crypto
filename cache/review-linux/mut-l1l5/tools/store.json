@@ -1,0 +1,535 @@
+{
+ "timeout_s": 1200,
+ "mutants": [
+  {
+   "id": "S01",
+   "file": "src/trader/store/database_file.py",
+   "old": "    if len(encoded) + LONGEST_SIDECAR_SUFFIX > NAME_MAX:",
+   "new": "    if len(encoded) > NAME_MAX:",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S02",
+   "file": "src/trader/store/database_file.py",
+   "old": "    if len(encoded) + LONGEST_SIDECAR_SUFFIX >= PATH_MAX:",
+   "new": "    if len(encoded) + LONGEST_SIDECAR_SUFFIX > PATH_MAX:",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S03",
+   "file": "src/trader/store/database_file.py",
+   "old": "    if part == PARENT_SEGMENT:\n",
+   "new": "    if part == PARENT_SEGMENT + '/':\n",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S04",
+   "file": "src/trader/store/database_file.py",
+   "old": "    return sorted({char for char in text if not char.isprintable()})",
+   "new": "    return sorted({char for char in text if char == '\\x00'})",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S05",
+   "file": "src/trader/store/database_file.py",
+   "old": "        if status.st_nlink != 1:\n            found",
+   "new": "        if status.st_nlink > 2:\n            found",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S06",
+   "file": "src/trader/store/database_file.py",
+   "old": "        if directory_device != status.st_dev:\n            found",
+   "new": "        if directory_device != directory_device:\n            found",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S07",
+   "file": "src/trader/store/database_file.py",
+   "old": "        if resolved != str(self.path):",
+   "new": "        if resolved != resolved:",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S08",
+   "file": "src/trader/store/database_file.py",
+   "old": "        if (status.st_dev, status.st_ino) != self.key:",
+   "new": "        if status.st_ino != self.inode:",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S09",
+   "file": "src/trader/store/database_file.py",
+   "old": "    resolved = os.path.realpath(path)\n    if resolved != str(path):",
+   "new": "    resolved = os.path.realpath(path)\n    if resolved != os.path.realpath(path):",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S10",
+   "file": "src/trader/store/database_file.py",
+   "old": "    if status.st_nlink != 1:\n        raise",
+   "new": "    if status.st_nlink > 2:\n        raise",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S11",
+   "file": "src/trader/store/database_file.py",
+   "old": "    if directory_device != status.st_dev:\n        raise",
+   "new": "    if directory_device != directory_device:\n        raise",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S12",
+   "file": "src/trader/store/database_file.py",
+   "old": "    if (found.st_dev, found.st_ino) != (status.st_dev, status.st_ino):",
+   "new": "    if found.st_ino != status.st_ino:",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S13",
+   "file": "src/trader/store/database_file.py",
+   "old": "    flags = os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC",
+   "new": "    flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S14",
+   "file": "src/trader/store/store.py",
+   "old": "        if key in self._writers:",
+   "new": "        if key in self._writers and key not in self._writers:",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py",
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "V01",
+   "file": "src/trader/store/volume.py",
+   "old": "    return path == mount_point or path.startswith(mount_point.rstrip(\"/\") + \"/\")",
+   "new": "    return path == mount_point or path.startswith(mount_point)",
+   "tests": [
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "V02",
+   "file": "src/trader/store/volume.py",
+   "old": "len(entry.mount_point) >= len(found.mount_point)",
+   "new": "len(entry.mount_point) > len(found.mount_point)",
+   "tests": [
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "V03",
+   "file": "src/trader/store/volume.py",
+   "old": "    raw = MOUNTINFO_ESCAPE.sub(lambda match: bytes([int(match[1], OCTAL_BASE)]), field)",
+   "new": "    raw = field",
+   "tests": [
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "V04",
+   "file": "src/trader/store/volume.py",
+   "old": "    return \"not one of the local disk file systems ext4, xfs and btrfs\"",
+   "new": "    return None",
+   "tests": [
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "V05",
+   "file": "src/trader/store/volume.py",
+   "old": "    if USB_DEVICE_MARKER in device_path:",
+   "new": "    if device_path.endswith(USB_DEVICE_MARKER):",
+   "tests": [
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "V06",
+   "file": "src/trader/store/volume.py",
+   "old": "        return VolumeGrade.WARN, VOLUME_DEVICE_UNKNOWN_LABEL, unknown",
+   "new": "        return VolumeGrade.PASS, VOLUME_DEVICE_UNKNOWN_LABEL, unknown",
+   "tests": [
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "V07",
+   "file": "src/trader/store/volume.py",
+   "old": "    resolved = os.path.realpath(path)\n    try:",
+   "new": "    resolved = os.path.abspath(path)\n    try:",
+   "tests": [
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "V08",
+   "file": "src/trader/store/volume.py",
+   "old": "    if entry.mount_point == resolved:",
+   "new": "    if entry.mount_point == resolved + '/':",
+   "tests": [
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "V09",
+   "file": "src/trader/store/constants.py",
+   "old": "LOCAL_DISK_FILE_SYSTEMS: Final = frozenset({\"ext4\", \"xfs\", \"btrfs\"})",
+   "new": "LOCAL_DISK_FILE_SYSTEMS: Final = frozenset({\"ext4\", \"xfs\", \"btrfs\", \"overlay\"})",
+   "tests": [
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "W01",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "                fcntl.flock(fd, _EXCLUSIVE)",
+   "new": "                fcntl.lockf(fd, _EXCLUSIVE)",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W02",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "            fcntl.flock(probe, _EXCLUSIVE)",
+   "new": "            fcntl.lockf(probe, _EXCLUSIVE)",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W03",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "        fd = os.open(path, _SIDECAR_FLAGS, WRITER_LOCK_FILE_MODE)\n",
+   "new": "        fd = os.open(path, _SIDECAR_FLAGS, WRITER_LOCK_FILE_MODE)\n        os.set_inheritable(fd, True)\n",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W04",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "_SIDECAR_FLAGS = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC",
+   "new": "_SIDECAR_FLAGS = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W05",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "_SIDECAR_FLAGS = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC",
+   "new": "_SIDECAR_FLAGS = os.O_RDWR | os.O_CREAT | os.O_CLOEXEC",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W06",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "_LOOK_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC",
+   "new": "_LOOK_FLAGS = os.O_RDONLY | os.O_CLOEXEC",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W07",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "_CONTENTION_ERRNOS = frozenset({errno.EWOULDBLOCK, errno.EAGAIN})",
+   "new": "_CONTENTION_ERRNOS = frozenset({errno.EWOULDBLOCK, errno.EAGAIN, errno.ENOLCK, errno.EACCES})",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W08",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "            return _identity(probe) == _identity(self._fd) and self._probe_is_refused(probe)",
+   "new": "            return self._probe_is_refused(probe)",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W09",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "            _require_name_leads_to(fd, path)\n",
+   "new": "            _identity(fd)\n",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W10",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "    if not stat.S_ISREG(mode):",
+   "new": "    if stat.S_ISDIR(mode):",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W11",
+   "file": "src/trader/store/constants.py",
+   "old": "WRITER_LOCK_FILE_MODE: Final = 0o600",
+   "new": "WRITER_LOCK_FILE_MODE: Final = 0o644",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W12",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "attempts=WRITER_LOCK_ATTEMPTS if wait_for_dead_holder else 1",
+   "new": "attempts=1",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W13",
+   "file": "src/trader/store/constants.py",
+   "old": "WRITER_LOCK_ATTEMPTS: Final = 10",
+   "new": "WRITER_LOCK_ATTEMPTS: Final = 3",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W14",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "                if exc.errno not in _CONTENTION_ERRNOS:",
+   "new": "                if exc.errno in ():",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W15",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "            os.ftruncate(fd, 0)\n        finally:\n            self._unlock_and_close(fd)",
+   "new": "            os.fsync(fd)\n        finally:\n            self._unlock_and_close(fd)",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W16",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "        unclean = bool(raw.strip(_BLANK_RECORD_BYTES))",
+   "new": "        unclean = previous is not None",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W17",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "            self._require_file_unchanged(database)\n",
+   "new": "            database.problems()\n",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W18",
+   "file": "src/trader/store/store.py",
+   "old": "        acquisition = lock.acquire(wait_for_dead_holder=wait_for_dead_holder)",
+   "new": "        acquisition = lock.acquire()",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W19",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "            return exc.errno in _CONTENTION_ERRNOS",
+   "new": "            return True",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  }
+ ]
+}

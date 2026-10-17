@@ -1,0 +1,6 @@
+theta 200: n=7; dislocated venue counts Counter({'kr': 7})
+  plan replay mean net 105 bps, worst 10
+  trades where a leg hit its exchange-side stop min(2x entry dislocation, 15%) before exit: 2 of 7
+  trades whose z widened adversely by >= 100 bps before exit: 1 of 7
+  with the 1 % widening exit (1m closes): mean net 82 bps, median 91, worst -136, win 0.86
+  Kraken-dislocated only: n 7, replay mean 105, with 1% exit mean 82

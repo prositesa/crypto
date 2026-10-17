@@ -1,0 +1,70 @@
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 41%]
+........................................................................ [ 48%]
+........................................................................ [ 55%]
+........................................................................ [ 62%]
+........................................................................ [ 69%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 90%]
+.......FF.................F............................................. [ 97%]
+..............................                                           [100%]
+================================== FAILURES ===================================
+_____________________ test_step_1b_scope_law_holds_in_src _____________________
+tests\architecture\test_tripwires.py:121: in test_step_1b_scope_law_holds_in_src
+    assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E   assert ["src/trader/...binance.com'"] == []
+E     
+E     Left contains one more item: "src/trader/admin/ctl/market_real_wiring.py:76 [SCOPE-URL] literal 'wss://stream.binance.com'"
+E     Use -v to get more diff
+____ test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach ____
+tests\architecture\test_tripwires.py:131: in test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach
+    assert [f"{grant.path} [{grant.rule}] {grant.detail}" for grant in stale] == []
+E   assert ["src/trader/...binance.com'"] == []
+E     
+E     Left contains one more item: "src/trader/admin/ctl/market_real_wiring.py [SCOPE-URL] literal 'wss://fstream.binance.com'"
+E     Use -v to get more diff
+_______ test_the_two_stream_hosts_are_written_once_each_and_in_one_file _______
+tests\unit\ctl\test_market_scope.py:124: in test_the_two_stream_hosts_are_written_once_each_and_in_one_file
+    assert sorted(wss) == [(ROOT_REAL_WIRING, DSTREAM_LITERAL), (ROOT_REAL_WIRING, FSTREAM_LITERAL)]
+E   assert [('src/trader...inance.com'")] == [('src/trader...inance.com'")]
+E     
+E     At index 1 diff: ('src/trader/admin/ctl/market_real_wiring.py', "literal 'wss://stream.binance.com'") != ('src/trader/admin/ctl/market_real_wiring.py', "literal 'wss://fstream.binance.com'")
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach
+FAILED tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file
+3 failed, 1035 passed in 30.06s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

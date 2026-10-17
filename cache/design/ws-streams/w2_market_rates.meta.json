@@ -1,0 +1,138 @@
+{
+ "name": "w2_market_rates",
+ "url": "wss://fstream.binance.com/market/stream",
+ "start_utc": "2026-10-10T08:05:30.230855+00:00",
+ "duration_cfg": 90.0,
+ "sent": [
+  {
+   "at": 0.5186753000598401,
+   "wall_ns": 1791619531590278100,
+   "payload": "{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":1}"
+  },
+  {
+   "at": 1.0119485000614077,
+   "wall_ns": 1791619532083595600,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@aggTrade\",\"ethusdt@aggTrade\",\"atomusdt@aggTrade\",\"ongusdt@aggTrade\",\"xauusdt@aggTrade\",\"tslausdt@aggTrade\",\"spyusdt@aggTrade\",\"btcusdt_261225@aggTrade\",\"ethusdt_261225@aggTrade\"],\"id\":2}"
+  },
+  {
+   "at": 1.5084986999863759,
+   "wall_ns": 1791619532580295900,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@markPrice\",\"atomusdt@markPrice\",\"xauusdt@markPrice\",\"btcusdt_261225@markPrice\",\"btcusdt@markPrice@1s\",\"ethusdt@markPrice@1s\",\"atomusdt@markPrice@1s\",\"ongusdt@markPrice@1s\",\"xauusdt@markPrice@1s\",\"tslausdt@markPrice@1s\",\"spyusdt@markPrice@1s\",\"btcusdt_261225@markPrice@1s\",\"ethusdt_261225@markPrice@1s\"],\"id\":3}"
+  },
+  {
+   "at": 2.002815100015141,
+   "wall_ns": 1791619533074455300,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@kline_1m\",\"ethusdt@kline_1m\",\"atomusdt@kline_1m\",\"ongusdt@kline_1m\",\"xauusdt@kline_1m\",\"tslausdt@kline_1m\",\"spyusdt@kline_1m\",\"btcusdt_261225@kline_1m\",\"ethusdt_261225@kline_1m\",\"btcusdt@kline_5m\"],\"id\":4}"
+  },
+  {
+   "at": 2.5147010000655428,
+   "wall_ns": 1791619533586529400,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@miniTicker\",\"xauusdt@miniTicker\",\"btcusdt@ticker\",\"atomusdt@ticker\",\"xauusdt@ticker\",\"btcusdt_261225@ticker\"],\"id\":5}"
+  },
+  {
+   "at": 3.004196700057946,
+   "wall_ns": 1791619534076061200,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt_perpetual@continuousKline_1m\",\"btcusdt_current_quarter@continuousKline_1m\",\"btcusdt_next_quarter@continuousKline_1m\",\"xauusdt_tradifi_perpetual@continuousKline_1m\"],\"id\":6}"
+  },
+  {
+   "at": 3.5014496999792755,
+   "wall_ns": 1791619534573218700,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@forceOrder\",\"ethusdt@forceOrder\",\"btcdomusdt@compositeIndex\"],\"id\":7}"
+  },
+  {
+   "at": 5.011444800067693,
+   "wall_ns": 1791619536083160800,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusd_perp@aggTrade\"],\"id\":20}"
+  },
+  {
+   "at": 5.500575300073251,
+   "wall_ns": 1791619536572279200,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusd_perp@markPrice@1s\"],\"id\":21}"
+  },
+  {
+   "at": 6.0024404000723734,
+   "wall_ns": 1791619537074088300,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusd_perp@kline_1m\"],\"id\":22}"
+  },
+  {
+   "at": 6.500966100022197,
+   "wall_ns": 1791619537572852000,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusd_perp@ticker\"],\"id\":23}"
+  },
+  {
+   "at": 7.004882600042038,
+   "wall_ns": 1791619538076797800,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@kline_1s\"],\"id\":24}"
+  },
+  {
+   "at": 7.5116086000343785,
+   "wall_ns": 1791619538583231500,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@indexPrice\"],\"id\":25}"
+  },
+  {
+   "at": 8.010399700026028,
+   "wall_ns": 1791619539082160700,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@markPrice@3s\"],\"id\":26}"
+  },
+  {
+   "at": 8.504366700071841,
+   "wall_ns": 1791619539576084100,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"tradingSession\"],\"id\":27}"
+  },
+  {
+   "at": 9.012165099964477,
+   "wall_ns": 1791619540083883900,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"!contractInfo\"],\"id\":28}"
+  },
+  {
+   "at": 9.501270200009458,
+   "wall_ns": 1791619540573136800,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"!assetIndex@arr\"],\"id\":29}"
+  },
+  {
+   "at": 10.002613399992697,
+   "wall_ns": 1791619541074386500,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@bookTicker\"],\"id\":30}"
+  },
+  {
+   "at": 10.500804600073025,
+   "wall_ns": 1791619541572551500,
+   "payload": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@depth5\"],\"id\":31}"
+  },
+  {
+   "at": 12.011556799989194,
+   "wall_ns": 1791619543083436300,
+   "payload": "{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":9}"
+  }
+ ],
+ "pings": [
+  {
+   "at": 20.013107900042087,
+   "rtt_ms": 196.3363999966532
+  },
+  {
+   "at": 50.0077913000714,
+   "rtt_ms": 259.24380007199943
+  }
+ ],
+ "error": null,
+ "connect_ms": 839.7505000466481,
+ "resp_status": 101,
+ "resp_headers": {
+  "Date": "Sat, 10 Oct 2026 08:05:30 GMT",
+  "Connection": "upgrade",
+  "Upgrade": "websocket",
+  "Sec-WebSocket-Accept": "VwVXbnii2ZFU0Uu5ZsAR6w8daFo=",
+  "Sec-WebSocket-Extensions": "permessage-deflate; server_no_context_takeover; client_max_window_bits=15"
+ },
+ "extensions": [
+  "PerMessageDeflate(remote_no_context_takeover=True, local_no_context_takeover=False, remote_max_window_bits=15, local_max_window_bits=15)"
+ ],
+ "t0_wall_ns": 1791619531071351400,
+ "elapsed": 90.01413829997182,
+ "frames": 3547,
+ "close_code_before_close": null,
+ "close_reason_before_close": null,
+ "close_code": 1000,
+ "close_reason": ""
+}

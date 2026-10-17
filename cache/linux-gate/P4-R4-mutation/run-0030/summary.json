@@ -1,0 +1,56 @@
+{
+ "label": "P4-R4-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values"
+ ],
+ "started_utc": "2026-10-15T23:08:47.128425+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90428,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": "{\"files\": 688, \"directories\": 91, \"skipped\": 0}",
+   "files": 688,
+   "directories": 91,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 183
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values",
+      "kind": "failed",
+      "fingerprint": "c8d017bc849f432f9ff7d663637a4a52be15f891409b065c38140eefe79d8f89",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.00004089') == Decimal('0.00004090')",
+       "E        +  where Decimal('0.00004089') = maintenance_margin(BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.QUANTITY: 'QUANTITY'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000000000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000), quantity=Decimal('10'), price=Decimal",
+       "E        +    where Decimal('10') = Decimal(10)",
+       "E        +    and   Decimal('97800') = Decimal(97800)",
+       "E        +  and   Decimal('0.00004090') = Decimal('0.00004090')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

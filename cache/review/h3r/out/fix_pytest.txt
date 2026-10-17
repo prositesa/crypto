@@ -1,0 +1,74 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\NSDAA\CRYPTO\.venv\Scripts\python.exe
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: C:\Users\NSDAA\CRYPTO\.cache\review\h3r\fixcopy
+configfile: pyproject.toml
+plugins: anyio-4.15.1, hypothesis-6.168.5, cov-7.1.0
+collecting ... collected 192 items
+
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_frames_arrive_in_order_with_a_gap_free_sequence_and_nondecreasing_stamps PASSED [  0%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_stamps_come_from_the_injected_clock_each_from_its_own_reading PASSED [  1%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_the_counters_follow_the_frames_handed_out PASSED [  1%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_a_cancelled_receive_loses_and_duplicates_nothing PASSED [  2%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_send_control_puts_exactly_the_encoded_text_on_the_wire PASSED [  2%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_the_fifth_control_in_one_second_is_refused_sends_nothing_and_the_window_reopens PASSED [  3%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_the_control_rate_limit_is_per_session PASSED [  3%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_receive_after_a_peer_close_raises_server_close_with_the_code_every_time[1000] PASSED [  4%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_receive_after_a_peer_close_raises_server_close_with_the_code_every_time[1001] PASSED [  4%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_receive_after_a_peer_close_raises_server_close_with_the_code_every_time[1008] PASSED [  5%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_receive_after_a_peer_close_raises_server_close_with_the_code_every_time[1011] PASSED [  5%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_receive_after_a_peer_close_raises_server_close_with_the_code_every_time[4001] PASSED [  6%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_frames_sent_before_a_peer_close_are_delivered_before_the_fault PASSED [  6%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_receive_after_tcp_death_is_peer_eof_or_peer_reset_every_time PASSED [  7%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_a_binary_frame_is_a_bad_frame_fault_never_skipped_and_ends_the_session PASSED [  7%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_a_text_frame_that_is_not_utf8_is_a_bad_frame_fault PASSED [  8%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_close_is_idempotent_returns_close_info_and_the_session_is_then_closed PASSED [  8%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_close_abort_close_returns_the_first_close_info_unchanged PASSED [  9%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_close_after_a_peer_close_reports_the_peers_code PASSED [  9%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_abort_is_idempotent_synchronous_and_never_raises PASSED [ 10%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_abort_after_the_peer_ended_the_connection_changes_nothing PASSED [ 10%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_abort_ends_a_waiting_receive_with_local_close_and_a_new_receive_is_closed PASSED [ 11%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_an_unlisted_origin_is_refused_before_any_io PASSED [ 11%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_connecting_twice_gives_two_independent_sessions PASSED [ 12%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_aclose_aborts_every_session_and_refuses_later_connects PASSED [ 13%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_a_second_receive_while_one_waits_is_refused_and_the_first_is_undisturbed PASSED [ 13%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_the_reader_slot_is_free_again_after_a_cancelled_receive PASSED [ 14%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_aclose_ends_a_connect_that_is_still_under_way_with_stream_closed PASSED [ 14%]
+tests/contract/stream/test_fake_transport.py::TestFakeTransport::test_a_caller_that_cancels_its_connect_gets_a_cancellation_not_a_closed_error PASSED [ 15%]
+tests/contract/stream/test_fake_transport.py::test_the_fake_satisfies_the_protocols PASSED [ 15%]
+tests/contract/stream/test_fake_transport.py::test_auto_ack_answers_everything_even_invalid_names_and_list_returns_the_set PASSED [ 16%]
+tests/contract/stream/test_fake_transport.py::test_a_duplicate_name_is_subscribed_once PASSED [ 16%]
+tests/contract/stream/test_fake_transport.py::test_a_mute_server_never_answers PASSED [ 17%]
+tests/contract/stream/test_fake_transport.py::test_silent_accept_acknowledges_a_misrouted_name_and_delivers_nothing PASSED [ 17%]
+tests/contract/stream/test_fake_transport.py::test_the_server_cap_answers_with_error_code_4_and_closes_with_1008 PASSED [ 18%]
+tests/contract/stream/test_fake_transport.py::test_scripted_handshake_refusals_come_in_order_then_the_connect_succeeds PASSED [ 18%]
+tests/contract/stream/test_fake_transport.py::test_a_refusal_with_times_none_lasts_until_cleared PASSED [ 19%]
+tests/contract/stream/test_fake_transport.py::test_a_scripted_fault_is_raised_fresh_each_time PASSED [ 19%]
+tests/contract/stream/test_fake_transport.py::test_a_stalled_connect_hangs_until_released PASSED [ 20%]
+tests/contract/stream/test_fake_transport.py::test_a_stalled_connect_ends_with_closed_when_the_transport_is_closed PASSED [ 20%]
+tests/contract/stream/test_fake_transport.py::test_a_stalled_connect_can_be_cancelled_without_leaving_a_session PASSED [ 21%]
+tests/contract/stream/test_fake_transport.py::test_the_scripted_targets_are_the_allow_list_and_a_refusal_counts_no_attempt PASSED [ 21%]
+tests/contract/stream/test_fake_transport.py::test_the_session_ceiling_counts_live_sessions_only PASSED [ 22%]
+tests/contract/stream/test_fake_transport.py::test_the_default_ceiling_is_the_engineering_bound_of_eight PASSED [ 22%]
+tests/contract/stream/test_fake_transport.py::test_a_frame_is_stamped_when_it_is_received_not_when_it_is_pushed PASSED [ 23%]
+tests/contract/stream/test_fake_transport.py::test_a_push_after_the_server_ended_the_connection_is_a_test_error PASSED [ 23%]
+tests/contract/stream/test_fake_transport.py::test_a_push_after_the_client_closed_is_lost_and_counted PASSED [ 24%]
+tests/contract/stream/test_fake_transport.py::test_close_peer_defaults_to_1000_and_a_reset_is_reported_as_abnormal PASSED [ 25%]
+tests/contract/stream/test_fake_transport.py::test_a_reconnect_makes_a_new_peer_and_the_control_log_spans_all_of_them PASSED [ 25%]
+tests/contract/stream/test_fake_transport.py::test_there_is_no_newest_connection_before_the_first_connect PASSED [ 26%]
+tests/contract/stream/test_fake_transport.py::test_a_closed_session_frees_its_slot_and_a_fault_does_too PASSED [ 26%]
+tests/contract/stream/test_ws_transport.py::TestWebSocketTransport::test_frames_arrive_in_order_with_a_gap_free_sequence_and_nondecreasing_stamps PASSED [ 27%]
+tests/contract/stream/test_ws_transport.py::TestWebSocketTransport::test_stamps_come_from_the_injected_clock_each_from_its_own_reading PASSED [ 27%]
+tests/contract/stream/test_ws_transport.py::TestWebSocketTransport::test_the_counters_follow_the_frames_handed_out PASSED [ 28%]
+C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe : Timeout (0:01:00)!
+At line:1 char:496
++ ... r/fixcopy"; C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Timeout (0:01:00)!:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Thread 0x000056b4 (most recent call first):
+  File "C:\Python314\Lib\asyncio\events.py", line ??? in __init__
+  <invalid frame>
+tests/contract/stream/test_ws_transport.py::TestWebSocketTransport::test_a_cancelled_receive_loses_and_duplicates_nothing 
+exit -1

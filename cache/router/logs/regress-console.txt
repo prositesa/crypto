@@ -1,0 +1,50 @@
+R01 PASS trader session: soft and hard process limit 4096 (4096 4096 bash: line 1: ulimit: max user processes: cannot modify limit: Operation not permitted rc=1 )
+R02 PASS trader cannot raise the process limit (4096 4096 bash: line 1: ulimit: max user processes: cannot modify limit: Operation not permitted rc=1 )
+R03 PASS sshd runs with Max processes 4096 4096 (Max processes 4096 4096 processes )
+R04 PASS the kernel refuses a fork above trader's process limit (hard=4096 soft_used=50 forks_ok=3 error=BlockingIOError errno 11 )
+R05 PASS a new login works right after trader hit the limit (trader)
+R06 PASS the start log names the process limit
+R10a PASS four SIGTERM-trapping programs started (tmux, setsid+nohup, ssh command, ssh PTY)
+   /data after docker stop: got-fg-SIGTERM got-nohup-SIGTERM got-pty-SIGTERM got-tmux-SIGHUP got-tmux-SIGTERM started-fg started-nohup started-pty started-tmux 
+R10-tmux PASS docker stop: the tmux program received SIGTERM
+R10-nohup PASS docker stop: the nohup program received SIGTERM
+R10-fg PASS docker stop: the fg program received SIGTERM
+R10-pty PASS docker stop: the pty program received SIGTERM
+R11 PASS docker stop finished in 0.77 s (< 5 s) with exit code 0 (0)
+R12 PASS log: received SIGTERM, then stopped (signal: TERM)
+R13 PASS sshd itself logged the SIGTERM
+R14a PASS trapping programs started for the INT test
+R14 PASS docker kill -s INT: tmux and ssh programs got SIGTERM, exit code 0 (0; got-fg-SIGTERM got-nohup-SIGTERM got-pty-SIGTERM got-tmux-SIGHUP got-tmux-SIGTERM started-fg started-nohup started-pty started-tmux )
+R14b PASS log: received SIGINT
+R15 PASS a program ignoring SIGTERM is killed after the grace: stop took 8.64 s (8-14 s), exit 0
+   log: trader-vps: WARNING: still running after 8 s, now killed (pid:name): 135:python3
+R15b PASS the log names the process that had to be killed
+R16 PASS after SIGHUP sshd listens again (restart logged)
+R16b PASS after SIGHUP the container still runs (true) and a login works (trader)
+R16c PASS sshd logged its SIGHUP restart
+R16d PASS the SIGHUP was not passed to trader's programs (started-tmux )
+R17 PASS sshd killed from inside: container exits 1 (1), tmux program got SIGTERM (got-tmux-SIGHUP got-tmux-SIGTERM started-tmux )
+R17b PASS log: sshd ended on its own
+R18 PASS no zombie left 14 s after 100 orphans and a non-reaping parent (0)
+R20 PASS smallest capability set, ports from 1024, fresh volumes: sshd listens
+R20b PASS login with a terminal works under the smallest set (/dev/pts/0 )
+   log: trader-vps: root powers: CapEff 00000000200404c9; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 1024
+R21 PASS log: CapEff 200404c9, the uid map and unprivileged ports 1024
+R21b PASS no capability warning under the smallest set
+R22a PASS trapping programs started under the smallest set
+R22 PASS without CAP_KILL the stop still reaches trader's programs (got-fg-SIGTERM got-nohup-SIGTERM got-pty-SIGTERM got-tmux-SIGHUP got-tmux-SIGTERM started-fg started-nohup started-pty started-tmux )
+R23 PASS second start without CHOWN, FOWNER, DAC_OVERRIDE: sshd listens
+R23b PASS and a login works (trader)
+R23c PASS no owner or mode was changed on the second start
+R23d PASS the empty-home step did not run again (checked as trader)
+R24 PASS warnings name the missing capabilities (trader-vps: WARNING: capability CAP_CHOWN is missing: an empty volume cannot be given to trader (first start) trader-vps: WARNING: capability CAP_FOWNER is missing: an empty volume cannot be given to trader (first start) )
+R25 PASS a 777 home is set back to 1000:1000 750 without CAP_FOWNER (1000:1000 750)
+   log: trader-vps: ERROR: cannot give /home/trader to 1000:1000 (now 0:0 755): is CAP_CHOWN missing or the uid map short?
+R26 PASS fresh volumes without CAP_CHOWN: exit 1 (1) and the error names CAP_CHOWN
+R26b PASS and the warning before it says what fails
+R27 PASS no NET_BIND_SERVICE with ports from 1024: warning, then exit 1 (1)
+R28 PASS no AUDIT_WRITE: the warning says terminal sessions are closed
+R29 PASS no devpts on /dev/pts: warning logged
+R30 PASS Docker default capabilities and volumes: no WARNING line
+R99 PASS regression containers and volumes removed (containers left: 0; volume list as before)
+TOTAL PASS=45 FAIL=0

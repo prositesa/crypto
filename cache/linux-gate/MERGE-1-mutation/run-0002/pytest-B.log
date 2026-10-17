@@ -1,0 +1,94 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai tests/unit/config/test_registry.py::test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key tests/unit/config/test_loader_fail_closed.py::test_every_human_only_namespace_refuses_a_row_of_another_actor
+FF..F....F.                                                              [100%]
+=================================== FAILURES ===================================
+____ test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai _____
+
+    def test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai() -> None:
+        human_only = [rule for rule in NAMESPACE_RULES if rule.human_rows_only]
+>       assert "promo." in {rule.prefix for rule in human_only}
+E       AssertionError: assert 'promo.' in {'risk.limits.'}
+
+tests/unit/config/test_registry.py:505: AssertionError
+__ test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only __
+
+registry = <trader.config.registry.Registry object at 0x7c5b2cfe57f0>
+
+    def test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only(
+        registry: Registry,
+    ) -> None:
+        rule = registry.rule_for("promo.gate.vs_champion")
+        assert rule is not None
+        assert rule.prefix == "promo."
+        assert (rule.cls, rule.ai_reach) == (H, NEVER)
+        assert (rule.write_tool, rule.write_roles, rule.read_tools) == (None, frozenset(), frozenset())
+>       assert rule.human_rows_only is True
+E       AssertionError: assert False is True
+E        +  where False = NamespaceRule(prefix='promo.', cls=<KeyClass.H: 'H'>, ai_reach=<AiReach.NEVER: 'NEVER'>, owner='LEARNING_RESEARCH', write_tool=None, write_roles=frozenset(), read_tools=frozenset(), note='user-owned promotion criteria: M\xa738, M\xa753; RULES-PRECEDENCE void rows 1 and 4', human_rows_only=False).human_rows_only
+
+tests/unit/config/test_registry.py:477: AssertionError
+_____________ test_only_the_user_may_write_a_promotion_key[system] _____________
+
+actor = ActorRef(kind=<ActorKind.SYSTEM: 'SYSTEM'>, role=None, episode_id=None)
+
+    @pytest.mark.parametrize(
+        "actor", [GOVERNOR, ANALYST, SYSTEM], ids=["governor", "analyst", "system"]
+    )
+    def test_only_the_user_may_write_a_promotion_key(actor: ActorRef) -> None:
+        """RULES-PRECEDENCE void rows 1 and 4: no AI approves the promotion policy, and no SYSTEM
+        actor sets the user's criteria either (an AI or SYSTEM row is SYS.CLASS_VIOLATION)."""
+        key = _promotion_key()
+>       error = refused([row(key, "50", actor=actor)], Registry([key]))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_loader_fail_closed.py:613: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='promo.test.min_trades', key_class=<KeyClass.H: 'H'>, type_name='int', value_json='50', version=1, ts_u...0001, actor=ActorRef(kind=<ActorKind.SYSTEM: 'SYSTEM'>, role=None, episode_id=None), rationale=None, evidence_refs=())]
+registry = <trader.config.registry.Registry object at 0x7c5b2caa29e0>
+
+    def refused(rows: Sequence[ConfigRow], registry: Registry | None = None) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_loader_fail_closed.py:45: Failed
+_ test_every_human_only_namespace_refuses_a_row_of_another_actor[system-promo.] _
+
+prefix = 'promo.'
+actor = ActorRef(kind=<ActorKind.SYSTEM: 'SYSTEM'>, role=None, episode_id=None)
+
+    @pytest.mark.parametrize("prefix", HUMAN_ROWS_ONLY_NAMESPACES)
+    @pytest.mark.parametrize(
+        "actor", [GOVERNOR, ANALYST, SYSTEM], ids=["governor", "analyst", "system"]
+    )
+    def test_every_human_only_namespace_refuses_a_row_of_another_actor(
+        prefix: str, actor: ActorRef
+    ) -> None:
+        """The hard limits (Phase 4 D-23) and the promotion criteria (brain B0) through the one flag
+        ``NamespaceRule.human_rows_only``: an AI or SYSTEM row is SYS.CLASS_VIOLATION, once."""
+        key = _human_only_key(prefix)
+>       error = refused([row(key, "50", actor=actor)], Registry([key]))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_loader_fail_closed.py:654: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='promo.test.min_trades', key_class=<KeyClass.H: 'H'>, type_name='int', value_json='50', version=1, ts_u...0001, actor=ActorRef(kind=<ActorKind.SYSTEM: 'SYSTEM'>, role=None, episode_id=None), rationale=None, evidence_refs=())]
+registry = <trader.config.registry.Registry object at 0x7c5b2cb70350>
+
+    def refused(rows: Sequence[ConfigRow], registry: Registry | None = None) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_loader_fail_closed.py:45: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai
+FAILED tests/unit/config/test_registry.py::test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only
+FAILED tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]
+FAILED tests/unit/config/test_loader_fail_closed.py::test_every_human_only_namespace_refuses_a_row_of_another_actor[system-promo.]
+4 failed, 7 passed in 0.64s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T06:13:16.655084+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80592, "steps": {"snapshot": {"exit": 0, "seconds": 6.3, "tail": "{\"files\": 813, \"directories\": 104, \"skipped\": 0}", "files": 813, "directories": 104, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 7}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai", "kind": "failed", "fingerprint": "cb867932448467d9a9882c695192c5d5721fc8031cdd56e94bd2900b5d2e5ce2", "lines": ["E       AssertionError: assert 'promo.' in {'risk.limits.'}"]}, {"id": "tests/unit/config/test_registry.py::test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only", "kind": "failed", "fingerprint": "c7f19db540d3eaed65d531c10bfcf3fd9b105c5e4fd071c3c839fc02297c50e1", "lines": ["E       AssertionError: assert False is True", "E        +  where False = NamespaceRule(prefix='promo.', cls=<KeyClass.H: 'H'>, ai_reach=<AiReach.NEVER: 'NEVER'>, owner='LEARNING_RESEARCH', write_tool=None, write_roles=frozenset(), read_tools=frozenset(), note='user-owned promotion criteria: M\\xa738, M\\xa753; RULES-PRECEDENCE void rows 1 and 4', human_rows_only=False).human_rows_only"]}, {"id": "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]", "kind": "failed", "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44", "lines": ["E       Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_loader_fail_closed.py::test_every_human_only_namespace_refuses_a_row_of_another_actor[system-promo.]", "kind": "failed", "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44", "lines": ["E       Failed: DID NOT RAISE ConfigError"]}], "skips": {}}}}}

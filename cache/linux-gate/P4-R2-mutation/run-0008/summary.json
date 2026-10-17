@@ -1,0 +1,52 @@
+{
+ "label": "P4-R2-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_recorded_field_is_read_exactly"
+ ],
+ "started_utc": "2026-10-15T20:47:25.408195+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77612,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.5,
+   "tail": "{\"files\": 671, \"directories\": 87, \"skipped\": 0}",
+   "files": 671,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 127
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_recorded_field_is_read_exactly",
+      "kind": "failed",
+      "fingerprint": "742a1991497baf68b079feb5a34a36e07564ee8da5de06227e549351bf94d92e",
+      "lines": [
+       "E           trader_domain.risk_intent.IntentSchemaError: raw_confidence: float_refused; risk_reward: float_refused; expected_value_r: float_refused"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

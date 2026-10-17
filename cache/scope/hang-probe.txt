@@ -1,0 +1,196 @@
+============================= test session starts =============================
+collecting ... collected 144 items
+
+tests/unit/ctl/test_real_wiring.py::test_a_complete_key_pair_gives_its_public_facts PASSED [  0%]
+tests/unit/ctl/test_real_wiring.py::test_a_missing_pair_names_the_command_that_makes_one PASSED [  1%]
+tests/unit/ctl/test_real_wiring.py::test_a_pair_without_an_api_key_id_names_the_command_that_stores_it PASSED [  2%]
+tests/unit/ctl/test_real_wiring.py::test_the_record_check_does_not_decide_whether_the_private_key_is_there PASSED [  2%]
+tests/unit/ctl/test_real_wiring.py::test_a_missing_private_key_is_refused_where_the_signer_is_loaded_and_the_fix_is_named PASSED [  3%]
+tests/unit/ctl/test_real_wiring.py::test_a_damaged_record_is_refused_and_says_so PASSED [  4%]
+tests/unit/ctl/test_real_wiring.py::test_a_vault_that_refuses_is_not_turned_into_a_missing_key PASSED [  4%]
+tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_fetches_the_private_key PASSED [  5%]
+tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault PASSED [  6%]
+tests/unit/ctl/test_real_wiring.py::test_read_adapter_is_a_read_only_binance_adapter PASSED [  6%]
+tests/unit/ctl/test_real_wiring.py::test_read_adapter_refuses_a_private_key_that_does_not_match_the_record PASSED [  7%]
+tests/unit/ctl/test_real_wiring.py::test_read_adapter_needs_a_complete_key PASSED [  8%]
+tests/unit/ctl/test_real_wiring.py::test_the_public_adapter_has_no_credentials_and_sends_nothing_for_a_signed_read FAILED [  9%]
+tests/unit/ctl/test_real_wiring.py::test_the_public_adapter_cannot_name_the_coin_m_host_either PASSED [  9%]
+tests/unit/ctl/test_real_wiring.py::test_only_the_keyed_adapter_knows_the_spot_origin FAILED [ 10%]
+tests/unit/ctl/test_real_wiring.py::test_the_grade_is_the_real_release_grade_and_opens_no_file PASSED [ 11%]
+tests/unit/ctl/test_real_wiring.py::test_the_production_settings_name_the_documented_hosts_and_nothing_plain PASSED [ 11%]
+tests/unit/ctl/test_real_wiring.py::test_the_wiring_never_allows_plaintext_unless_the_test_asks PASSED [ 12%]
+tests/unit/ctl/test_real_wiring.py::test_the_transport_scrubber_knows_the_secrets_of_the_output_masker_and_the_given_ones PASSED [ 13%]
+tests/unit/ctl/test_real_wiring.py::test_the_production_settings_take_their_numbers_from_the_registry_defaults PASSED [ 13%]
+tests/unit/ctl/test_real_wiring.py::test_a_configured_value_reaches_the_read_settings PASSED [ 14%]
+tests/unit/ctl/test_real_wiring.py::test_a_configured_value_changes_what_the_adapter_signs_and_spends PASSED [ 15%]
+tests/unit/ctl/test_real_wiring.py::test_registry_defaults_refuse_a_key_that_has_no_default_value PASSED [ 15%]
+tests/unit/ctl/test_real_wiring.py::test_an_out_of_range_stored_value_is_refused_by_the_loader_not_by_the_adapter PASSED [ 16%]
+tests/unit/ctl/test_integration_binance.py::test_status_reads_everything_signs_correctly_and_fails_no_check[httpx2] PASSED [ 17%]
+tests/unit/ctl/test_integration_binance.py::test_status_reads_everything_signs_correctly_and_fails_no_check[stdlib] PASSED [ 18%]
+tests/unit/ctl/test_integration_binance.py::test_both_order_stores_are_read_and_a_working_algo_order_alone_fails PASSED [ 18%]
+tests/unit/ctl/test_integration_binance.py::test_an_open_position_fails_and_is_listed PASSED [ 19%]
+tests/unit/ctl/test_integration_binance.py::test_hedge_mode_and_a_withdrawal_permission_each_fail PASSED [ 20%]
+tests/unit/ctl/test_integration_binance.py::test_a_read_key_that_may_trade_futures_fails_the_status_and_is_not_a_warn PASSED [ 20%]
+tests/unit/ctl/test_integration_binance.py::test_a_flag_missing_from_the_restrictions_answer_is_unknown_not_off PASSED [ 21%]
+tests/unit/ctl/test_integration_binance.py::test_options_and_fix_flags_missing_from_the_answer_are_a_note_not_an_unknown PASSED [ 22%]
+tests/unit/ctl/test_integration_binance.py::test_an_options_or_fix_flag_that_is_not_a_boolean_makes_every_key_check_unknown[enableVanillaOptions] PASSED [ 22%]
+tests/unit/ctl/test_integration_binance.py::test_an_options_or_fix_flag_that_is_not_a_boolean_makes_every_key_check_unknown[enableFixApiTrade] PASSED [ 23%]
+tests/unit/ctl/test_integration_binance.py::test_a_refused_signature_stops_after_the_first_signed_request[httpx2] PASSED [ 24%]
+tests/unit/ctl/test_integration_binance.py::test_a_refused_signature_stops_after_the_first_signed_request[stdlib] PASSED [ 25%]
+tests/unit/ctl/test_integration_binance.py::test_an_ip_ban_is_not_repeated PASSED [ 25%]
+tests/unit/ctl/test_integration_binance.py::test_a_418_with_a_retry_after_tells_the_user_when_to_run_again[httpx2] PASSED [ 26%]
+tests/unit/ctl/test_integration_binance.py::test_a_418_with_a_retry_after_tells_the_user_when_to_run_again[stdlib] PASSED [ 27%]
+tests/unit/ctl/test_integration_binance.py::test_a_418_without_a_retry_after_names_the_documented_minimum_and_says_to_wait_longer PASSED [ 27%]
+tests/unit/ctl/test_integration_binance.py::test_a_run_that_was_not_limited_prints_no_wait_notice PASSED [ 28%]
+tests/unit/ctl/test_integration_binance.py::test_a_ping_that_is_banned_also_tells_the_user_to_wait PASSED [ 29%]
+tests/unit/ctl/test_integration_binance.py::test_an_answer_that_does_not_parse_is_unknown_never_empty PASSED [ 29%]
+tests/unit/ctl/test_integration_binance.py::test_a_locked_account_fails_the_status_and_names_the_symbol_the_indicator_and_the_time[httpx2] PASSED [ 30%]
+tests/unit/ctl/test_integration_binance.py::test_a_locked_account_fails_the_status_and_names_the_symbol_the_indicator_and_the_time[stdlib] PASSED [ 31%]
+tests/unit/ctl/test_integration_binance.py::test_an_unlocked_entry_with_a_recovery_time_still_ahead_fails_too PASSED [ 31%]
+tests/unit/ctl/test_integration_binance.py::test_a_lock_whose_time_has_passed_unlocked_passes PASSED [ 32%]
+tests/unit/ctl/test_integration_binance.py::test_an_account_with_no_indicator_passes PASSED [ 33%]
+tests/unit/ctl/test_integration_binance.py::test_an_answer_this_code_does_not_understand_is_unknown_never_a_pass[other-shape] PASSED [ 34%]
+tests/unit/ctl/test_integration_binance.py::test_an_answer_this_code_does_not_understand_is_unknown_never_a_pass[list] PASSED [ 34%]
+tests/unit/ctl/test_integration_binance.py::test_an_answer_this_code_does_not_understand_is_unknown_never_a_pass[no-isLocked] PASSED [ 35%]
+tests/unit/ctl/test_integration_binance.py::test_an_answer_this_code_does_not_understand_is_unknown_never_a_pass[no-plannedRecoverTime] PASSED [ 36%]
+tests/unit/ctl/test_integration_binance.py::test_a_rate_limit_on_this_read_alone_stops_the_run_and_tells_the_user_to_wait PASSED [ 36%]
+tests/unit/ctl/test_integration_binance.py::test_a_refused_signature_on_this_read_alone_is_unknown_and_stops_the_run PASSED [ 37%]
+tests/unit/ctl/test_integration_binance.py::test_ping_never_asks_for_the_trading_status PASSED [ 38%]
+tests/unit/ctl/test_integration_binance.py::test_a_server_clock_ten_minutes_ahead_fails_the_clock_check_but_signing_stays_correct PASSED [ 38%]
+tests/unit/ctl/test_integration_binance.py::test_ping_sends_twelve_unsigned_gets_to_the_futures_host_only[httpx2] PASSED [ 39%]
+tests/unit/ctl/test_integration_binance.py::test_ping_sends_twelve_unsigned_gets_to_the_futures_host_only[stdlib] PASSED [ 40%]
+tests/unit/ctl/test_integration_binance.py::test_ping_needs_no_key_at_all PASSED [ 40%]
+tests/unit/ctl/test_integration_binance.py::test_ping_can_lower_the_number_of_clock_probes PASSED [ 41%]
+tests/unit/ctl/test_integration_binance.py::test_a_frozen_listing_stamp_with_current_content_passes_and_is_only_an_observation[httpx2] PASSED [ 42%]
+tests/unit/ctl/test_integration_binance.py::test_a_frozen_listing_stamp_with_current_content_passes_and_is_only_an_observation[stdlib] PASSED [ 43%]
+tests/unit/ctl/test_integration_binance.py::test_a_listing_that_misses_a_live_symbol_warns_in_the_ping_and_the_exit_code_stays_zero PASSED [ 43%]
+tests/unit/ctl/test_integration_binance.py::test_a_trading_symbol_with_no_live_row_warns_in_the_ping_and_the_status PASSED [ 44%]
+tests/unit/ctl/test_integration_binance.py::test_an_expired_delivery_contract_in_the_live_book_does_not_warn PASSED [ 45%]
+tests/unit/ctl/test_integration_binance.py::test_a_live_book_that_cannot_be_read_makes_the_ping_unknown_never_a_pass PASSED [ 45%]
+tests/unit/ctl/test_integration_binance.py::test_a_book_row_that_does_not_parse_is_a_read_note_and_the_run_goes_on PASSED [ 46%]
+tests/unit/ctl/test_integration_binance.py::test_the_ping_and_the_status_send_no_key_to_the_listing_reads PASSED [ 47%]
+tests/unit/ctl/test_integration_binance.py::test_without_an_api_key_id_nothing_is_sent_and_the_fix_is_named PASSED [ 47%]
+tests/unit/ctl/test_integration_binance.py::test_without_a_key_pair_nothing_is_sent_and_the_fix_is_named PASSED [ 48%]
+tests/unit/ctl/test_integration_binance.py::test_a_pair_without_its_private_key_is_refused_before_a_request_and_the_fix_is_named PASSED [ 49%]
+tests/unit/ctl/test_integration_binance.py::test_a_damaged_private_key_is_refused_before_anything_is_sent PASSED [ 50%]
+tests/unit/ctl/test_integration_binance.py::test_no_secret_reaches_stdout_stderr_or_the_logs[httpx2] PASSED [ 50%]
+tests/unit/ctl/test_integration_binance.py::test_no_secret_reaches_stdout_stderr_or_the_logs[stdlib] PASSED [ 51%]
+tests/unit/ctl/test_exchange_commands.py::test_the_defaults_are_the_documented_read_key_and_no_scope PASSED [ 52%]
+tests/unit/ctl/test_exchange_commands.py::test_every_flag_can_be_given_with_a_space_or_an_equals_sign PASSED [ 52%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments0] PASSED [ 53%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments1] PASSED [ 54%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments2] PASSED [ 54%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments3] PASSED [ 55%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments4] PASSED [ 56%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments5] PASSED [ 56%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments6] PASSED [ 57%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments7] PASSED [ 58%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments8] PASSED [ 59%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments9] PASSED [ 59%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments10] PASSED [ 60%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments11] PASSED [ 61%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments12] PASSED [ 61%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments13] PASSED [ 62%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments14] PASSED [ 63%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments15] PASSED [ 63%]
+tests/unit/ctl/test_exchange_commands.py::test_bad_arguments_are_a_usage_error[arguments16] PASSED [ 64%]
+tests/unit/ctl/test_exchange_commands.py::test_a_usage_error_never_touches_the_wiring_and_never_echoes_the_argument PASSED [ 65%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_uses_the_public_adapter_only_and_loads_no_key PASSED [ 65%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_that_cannot_read_the_exchange_is_not_zero PASSED [ 66%]
+tests/unit/ctl/test_exchange_commands.py::test_status_checks_the_key_first_then_builds_the_adapter_then_grades_sqlite PASSED [ 67%]
+tests/unit/ctl/test_exchange_commands.py::test_status_reads_the_key_named_by_the_flag PASSED [ 68%]
+tests/unit/ctl/test_exchange_commands.py::test_status_enters_only_methods_of_the_read_protocol PASSED [ 68%]
+tests/unit/ctl/test_exchange_commands.py::test_status_wraps_the_adapter_in_the_read_only_view PASSED [ 69%]
+tests/unit/ctl/test_exchange_commands.py::test_the_api_key_id_is_registered_with_the_output_masker PASSED [ 70%]
+tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_not_exit_zero_while_a_mandatory_check_cannot_be_made PASSED [ 70%]
+tests/unit/ctl/test_exchange_commands.py::test_with_a_leverage_cap_nothing_is_unknown_on_a_clean_account PASSED [ 71%]
+tests/unit/ctl/test_exchange_commands.py::test_hedge_mode_is_a_failure PASSED [ 72%]
+tests/unit/ctl/test_exchange_commands.py::test_a_position_on_a_traded_symbol_is_a_failure PASSED [ 72%]
+tests/unit/ctl/test_exchange_commands.py::test_an_algo_order_alone_is_a_failure PASSED [ 73%]
+tests/unit/ctl/test_exchange_commands.py::test_a_normal_order_alone_is_a_failure PASSED [ 74%]
+tests/unit/ctl/test_exchange_commands.py::test_a_crossed_symbol_is_information_and_not_a_failure PASSED [ 75%]
+tests/unit/ctl/test_exchange_commands.py::test_a_withdrawal_permission_is_a_failure PASSED [ 75%]
+tests/unit/ctl/test_exchange_commands.py::test_a_flag_the_exchange_did_not_send_is_unknown_and_not_zero PASSED [ 76%]
+tests/unit/ctl/test_exchange_commands.py::test_a_read_key_with_the_futures_permission_fails_the_status_and_says_how_to_fix_it PASSED [ 77%]
+tests/unit/ctl/test_exchange_commands.py::test_a_futures_flag_the_exchange_did_not_send_is_unknown_never_off PASSED [ 77%]
+tests/unit/ctl/test_exchange_commands.py::test_no_symbol_in_scope_is_unknown_and_not_zero PASSED [ 78%]
+tests/unit/ctl/test_exchange_commands.py::test_a_refused_signature_stops_the_run_and_is_reported_as_the_probe_answer PASSED [ 79%]
+tests/unit/ctl/test_exchange_commands.py::test_the_leverage_cap_is_judged_only_when_given PASSED [ 79%]
+tests/unit/ctl/test_exchange_commands.py::test_the_sqlite_grade_decides_its_check[PASS-3-[PASS]   ] PASSED [ 80%]
+tests/unit/ctl/test_exchange_commands.py::test_the_sqlite_grade_decides_its_check[WARN-3-[WARN]   ] PASSED [ 81%]
+tests/unit/ctl/test_exchange_commands.py::test_the_sqlite_grade_decides_its_check[BLOCKER-1-[FAIL]   ] PASSED [ 81%]
+tests/unit/ctl/test_exchange_commands.py::test_a_grade_that_cannot_be_computed_is_unknown_and_not_zero PASSED [ 82%]
+tests/unit/ctl/test_exchange_commands.py::test_a_key_that_is_not_ready_stops_before_any_adapter_is_built PASSED [ 83%]
+tests/unit/ctl/test_exchange_commands.py::test_an_unavailable_vault_is_exit_four_with_its_own_safe_message PASSED [ 84%]
+tests/unit/ctl/test_exchange_commands.py::test_an_adapter_that_cannot_be_built_is_exit_four_and_shows_the_type_only PASSED [ 84%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_with_an_adapter_that_cannot_be_built_is_exit_four PASSED [ 85%]
+tests/unit/ctl/test_exchange_commands.py::test_an_interrupt_is_exit_four_and_the_adapter_is_closed PASSED [ 86%]
+tests/unit/ctl/test_exchange_commands.py::test_status_refuses_without_an_interactive_console_before_it_touches_anything PASSED [ 86%]
+tests/unit/ctl/test_exchange_commands.py::test_status_asks_the_console_exactly_once_and_then_runs PASSED [ 87%]
+tests/unit/ctl/test_exchange_commands.py::test_the_refusal_does_not_echo_the_label_or_the_key_id PASSED [ 88%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_needs_no_console_because_it_sends_no_key_and_signs_nothing PASSED [ 88%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_defaults_to_the_policy_probe_count PASSED [ 89%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_accepts_a_probe_count_from_one_to_the_maximum[1] PASSED [ 90%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_accepts_a_probe_count_from_one_to_the_maximum[2] PASSED [ 90%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_accepts_a_probe_count_from_one_to_the_maximum[8] PASSED [ 91%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_accepts_a_probe_count_from_one_to_the_maximum[64] PASSED [ 92%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_refuses_anything_else[arguments0] PASSED [ 93%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_refuses_anything_else[arguments1] PASSED [ 93%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_refuses_anything_else[arguments2] PASSED [ 94%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_refuses_anything_else[arguments3] PASSED [ 95%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_refuses_anything_else[arguments4] PASSED [ 95%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_refuses_anything_else[arguments5] PASSED [ 96%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_refuses_anything_else[arguments6] PASSED [ 97%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_refuses_anything_else[arguments7] PASSED [ 97%]
+tests/unit/ctl/test_exchange_commands.py::test_ping_refuses_anything_else[arguments8] PASSED [ 98%]
+tests/unit/ctl/test_exchange_commands.py::test_the_probe_count_reaches_the_wiring PASSED [ 99%]
+tests/unit/ctl/test_exchange_commands.py::test_status_does_not_take_the_probe_count PASSED [100%]
+
+================================== FAILURES ===================================
+_ test_the_public_adapter_has_no_credentials_and_sends_nothing_for_a_signed_read _
+
+    def test_the_public_adapter_has_no_credentials_and_sends_nothing_for_a_signed_read() -> None:
+        with world() as w:
+    
+            async def attempt() -> tuple[ExchangeReadError, ExchangeReadError]:
+                adapter = w.wiring.public_adapter()
+                try:
+                    with pytest.raises(ExchangeReadError) as spot:
+                        await adapter.api_permissions()
+                    with pytest.raises(ExchangeReadError) as futures:
+                        await adapter.account_config()
+                finally:
+                    await adapter.close()
+                return spot.value, futures.value
+    
+            spot_error, futures_error = asyncio.run(attempt())
+>           assert spot_error.outcome.rule == "local:spot_origin_not_configured"
+E           AssertionError: assert 'local:no_signing_key' == 'local:spot_o...ot_configured'
+E             
+E             - local:spot_origin_not_configured
+E             + local:no_signing_key
+
+tests\unit\ctl\test_real_wiring.py:252: AssertionError
+______________ test_only_the_keyed_adapter_knows_the_spot_origin ______________
+
+    def test_only_the_keyed_adapter_knows_the_spot_origin() -> None:
+        with world() as w:
+    
+            async def permission_read(label: str | None) -> bool:
+                adapter = w.wiring.public_adapter() if label is None else w.wiring.read_adapter(label)
+                try:
+                    return adapter.capabilities.permission_read
+                finally:
+                    await adapter.close()
+    
+>           assert asyncio.run(permission_read(None)) is False
+E           assert True is False
+E            +  where True = <function run at 0x0000018ECD15A560>(<coroutine object test_only_the_keyed_adapter_knows_the_spot_origin.<locals>.permission_read at 0x0000018ED0BFC040>)
+E            +    where <function run at 0x0000018ECD15A560> = asyncio.run
+E            +    and   <coroutine object test_only_the_keyed_adapter_knows_the_spot_origin.<locals>.permission_read at 0x0000018ED0BFC040> = <function test_only_the_keyed_adapter_knows_the_spot_origin.<locals>.permission_read at 0x0000018ED0BD8EB0>(None)
+
+tests\unit\ctl\test_real_wiring.py:285: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/ctl/test_real_wiring.py::test_the_public_adapter_has_no_credentials_and_sends_nothing_for_a_signed_read
+FAILED tests/unit/ctl/test_real_wiring.py::test_only_the_keyed_adapter_knows_the_spot_origin
+======================= 2 failed, 142 passed in 15.06s ========================

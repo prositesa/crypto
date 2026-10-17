@@ -1,0 +1,199 @@
+.\tests\unit\clock\test_offset_estimator.py:40:ALARM_NS = 500 * NS_PER_MS  # BX-CFG-03 time.offset_alarm_ms, amended from 300 on 2026-10-10
+.\tests\unit\clock\test_offset_estimator.py:194:        (ALARM_NS, ClockOffsetState.NO_TRADE, OffsetReason.OFFSET_ALARM),
+.\tests\unit\clock\test_offset_estimator.py:195:        (-ALARM_NS, ClockOffsetState.NO_TRADE, OffsetReason.OFFSET_ALARM),
+.\tests\unit\clock\test_offset_estimator.py:219:        # |offset| + uncertainty reaches the alarm: the true offset may be at or above it.
+.\tests\unit\clock\test_offset_estimator.py:227:        # the uncertainty alone reaches the alarm (which is also half of the uncertainty cap)
+.\tests\unit\clock\test_offset_estimator.py:234:        # one nanosecond short of it: the alarm is excluded
+.\tests\unit\clock\test_offset_estimator.py:238:        # the estimate alone is already at the alarm: it keeps its own reason
+.\tests\unit\clock\test_offset_estimator.py:239:        (ALARM_NS, 5 * NS_PER_MS, ClockOffsetState.NO_TRADE, (OffsetReason.OFFSET_ALARM,)),
+.\tests\unit\clock\test_offset_estimator.py:242:def test_the_alarm_is_judged_on_offset_plus_uncertainty(
+.\tests\unit\clock\test_offset_estimator.py:258:def test_an_unresolved_alarm_blocks_entries_but_not_a_corrected_timestamp() -> None:
+.\tests\unit\clock\test_offset_estimator.py:283:def test_the_unresolved_alarm_clears_with_a_better_round() -> None:
+.\tests\unit\clock\test_offset_estimator.py:286:    true_offset_ns = -(ALARM_NS - 60 * NS_PER_MS)  # 60 ms under the alarm
+.\tests\unit\clock\test_offset_estimator.py:301:# --- finding F1: a connection set-up inside every probe must not hide the alarm ---------------
+.\tests\unit\clock\test_offset_estimator.py:307:def policy_for(alarm_ms: int) -> ClockOffsetPolicy | None:
+.\tests\unit\clock\test_offset_estimator.py:308:    """The default policy when the alarm is the default one, so those rows test the default."""
+.\tests\unit\clock\test_offset_estimator.py:309:    return None if alarm_ms * NS_PER_MS == ALARM_NS else ClockOffsetPolicy(offset_alarm_ms=alarm_ms)
+.\tests\unit\clock\test_offset_estimator.py:312:# (alarm in ms, true offset in ms), every offset at or beyond the alarm. The first six rows are the
+.\tests\unit\clock\test_offset_estimator.py:314:# shape scaled to the 500 ms default: the alarm, 50 ms and 120 ms beyond it, on both sides.
+.\tests\unit\clock\test_offset_estimator.py:320:@pytest.mark.parametrize(("alarm_ms", "true_ms"), HANDSHAKE_CASES)
+.\tests\unit\clock\test_offset_estimator.py:321:def test_a_300_ms_handshake_cannot_hide_an_offset_at_or_beyond_the_alarm(
+.\tests\unit\clock\test_offset_estimator.py:322:    alarm_ms: int, true_ms: int
+.\tests\unit\clock\test_offset_estimator.py:324:    # The scenario of the review: before the fix, an offset at the 300 ms alarm gave OK and one 120
+.\tests\unit\clock\test_offset_estimator.py:328:        true_ms * NS_PER_MS, probes=(probe,), policy=policy_for(alarm_ms)
+.\tests\unit\clock\test_offset_estimator.py:359:@example(  # the review scenario scaled to the alarm: 300 ms handshake, 150 ms request, 120 ms past
+.\tests\unit\clock\test_offset_estimator.py:366:@example(  # and exactly at the alarm
+.\tests\unit\clock\test_offset_estimator.py:373:def test_the_state_is_no_trade_whenever_the_true_offset_is_at_or_beyond_the_alarm(
+.\tests\unit\clock\test_offset_estimator.py:380:    """DP-HC05 / BX-CFG-03 as a property: no latency shape and no sample age hides the alarm."""
+.\tests\unit\clock\test_offset_estimator.py:395:def test_an_offset_alarm_without_a_cause_needs_a_coarse_measurement(
+.\tests\unit\clock\test_offset_estimator.py:398:    """The block is not arbitrary: an alarm below the true alarm level only ever comes from an
+.\tests\unit\clock\test_offset_estimator.py:399:    uncertainty big enough to reach it (|true| + 2 * uncertainty >= alarm)."""
+.\tests\unit\clock\test_offset_estimator.py:409:def test_an_offset_alarm_blocks_entries_but_not_a_corrected_timestamp() -> None:
+.\tests\unit\clock\test_offset_estimator.py:415:    assert estimate.reasons == (OffsetReason.OFFSET_ALARM,)
+.\tests\unit\clock\test_offset_estimator.py:435:    # With the alarm out of reach (5 s) only the uncertainty cap is in play.
+.\tests\unit\clock\test_offset_estimator.py:437:    estimator = ClockOffsetEstimator(clock, ClockOffsetPolicy(offset_alarm_ms=5000))
+.\tests\unit\clock\test_offset_estimator.py:445:def test_an_uncertainty_beyond_the_default_alarm_blocks_entries_but_can_still_sign() -> None:
+.\tests\unit\clock\test_offset_estimator.py:446:    # 999.5 ms of uncertainty cannot exclude a 500 ms alarm: entries stay blocked (finding F1),
+.\tests\unit\clock\test_offset_estimator.py:552:    assert estimate.reasons == (OffsetReason.OFFSET_ALARM,)
+.\tests\unit\clock\test_offset_estimator.py:722:        {"offset_alarm_ms": 0},
+.\tests\unit\clock\test_offset_estimator.py:731:        {"offset_alarm_ms": True},
+.\tests\unit\clock\test_offset_estimator.py:742:    # BX-CFG-03; the alarm was proposed as 300 and amended to 500 on 2026-10-10
+.\tests\unit\clock\test_offset_estimator.py:743:    assert (policy.offset_alarm_ms, policy.resync_interval_s) == (500, 300)
+.\tests\unit\clock\test_offset_estimator.py:749:        ClockOffsetPolicy().offset_alarm_ms = 1  # type: ignore[misc]
+.\tests\unit\clock\test_offset_estimator.py:754:    estimator = ClockOffsetEstimator(clock, ClockOffsetPolicy(offset_alarm_ms=1000))
+.\tests\unit\clock\test_offset_alarm_default.py:1:"""The default clock alarm (BX-CFG-03 ``time.offset_alarm_ms``) on the slow link of the user's PC.
+.\tests\unit\clock\test_offset_alarm_default.py:6:the alarm on ``|offset| + uncertainty`` and the uncertainty of such a link is about 146 ms, so the
+.\tests\unit\clock\test_offset_alarm_default.py:7:proposed 300 ms alarm could not exclude that bound (302 ms) and the state could not be OK. The
+.\tests\unit\clock\test_offset_alarm_default.py:17:    DEFAULT_OFFSET_ALARM_MS,
+.\tests\unit\clock\test_offset_alarm_default.py:99:def test_the_default_alarm_is_500_ms() -> None:
+.\tests\unit\clock\test_offset_alarm_default.py:100:    assert DEFAULT_OFFSET_ALARM_MS == DEFAULT_ALARM_MS
+.\tests\unit\clock\test_offset_alarm_default.py:101:    assert ClockOffsetPolicy().offset_alarm_ms == DEFAULT_ALARM_MS
+.\tests\unit\clock\test_offset_alarm_default.py:104:@pytest.mark.parametrize("alarm_ms", [1, PROPOSED_ALARM_MS, 5000])
+.\tests\unit\clock\test_offset_alarm_default.py:105:def test_a_user_can_still_set_any_positive_alarm(alarm_ms: int) -> None:
+.\tests\unit\clock\test_offset_alarm_default.py:106:    assert ClockOffsetPolicy(offset_alarm_ms=alarm_ms).offset_alarm_ms == alarm_ms
+.\tests\unit\clock\test_offset_alarm_default.py:114:    assert estimate.max_abs_offset_ns == BOUND_HIGH_NS  # the bound reaches 302 ms, not the alarm
+.\tests\unit\clock\test_offset_alarm_default.py:123:        LINK_CENTRE_NS, LINK_HALF_WIDTH_NS, ClockOffsetPolicy(offset_alarm_ms=PROPOSED_ALARM_MS)
+.\tests\unit\clock\test_offset_alarm_default.py:134:    proposed = ClockOffsetPolicy(offset_alarm_ms=PROPOSED_ALARM_MS)
+.\tests\unit\clock\test_offset_alarm_default.py:155:        TRUE_OFFSET_NS, ClockOffsetPolicy(offset_alarm_ms=PROPOSED_ALARM_MS)
+.\tests\unit\clock\test_offset_alarm_default.py:165:        (249, ClockOffsetState.OK, ()),  # under half the alarm
+.\tests\unit\clock\test_offset_alarm_default.py:166:        (250, ClockOffsetState.DEGRADED, (OffsetReason.OFFSET_NEAR_ALARM,)),  # half the alarm
+.\tests\unit\clock\test_offset_alarm_default.py:170:        (500, ClockOffsetState.NO_TRADE, (OffsetReason.OFFSET_ALARM,)),
+.\tests\unit\clock\test_offset_alarm_default.py:174:def test_what_the_slow_link_can_prove_with_the_default_alarm(
+.\tests\unit\clock\test_offset_alarm_default.py:189:    assert estimate.reasons == (OffsetReason.OFFSET_ALARM,)
+.\tests\unit\clock\test_offset_alarm_default.py:197:    assert estimate.reasons == (OffsetReason.OFFSET_ALARM,)
+.\tests\unit\clock\test_offset_alarm_default.py:204:def test_an_estimate_exactly_at_the_alarm_blocks_and_one_nanosecond_less_does_not(
+.\tests\unit\clock\test_offset_alarm_default.py:207:    at_the_alarm = estimate_of(sign * ALARM_NS, 0)
+.\tests\unit\clock\test_offset_alarm_default.py:208:    assert at_the_alarm.state is ClockOffsetState.NO_TRADE
+.\tests\unit\clock\test_offset_alarm_default.py:209:    assert at_the_alarm.reasons == (OffsetReason.OFFSET_ALARM,)
+.\tests\unit\clock\test_offset_alarm_default.py:216:def test_a_bound_exactly_at_the_alarm_blocks_and_one_nanosecond_less_does_not(sign: int) -> None:
+.\tests\unit\clock\test_offset_alarm_default.py:235:def test_on_the_slow_link_entries_are_blocked_exactly_when_the_bound_reaches_the_alarm(
+.\tests\unit\clock\test_offset_alarm_default.py:239:    reaches_the_alarm = abs(offset_ns) + LINK_HALF_WIDTH_NS >= ALARM_NS
+.\tests\unit\clock\test_offset_alarm_default.py:240:    assert (estimate.state is ClockOffsetState.NO_TRADE) is reaches_the_alarm
+.\tests\unit\ctl\test_real_wiring.py:366:        "alarm": k.TIME_OFFSET_ALARM_MS,
+.\tests\unit\ctl\test_real_wiring.py:378:    assert settings.clock_policy.offset_alarm_ms == 500  # BX-CFG-03, amended on 2026-10-10
+.\tests\unit\ctl\test_real_wiring.py:383:    config = _config_with(recv_window="7000", ip_fraction="0.25", alarm="200", resync="120")
+.\tests\unit\ctl\test_real_wiring.py:387:    assert settings.clock_policy.offset_alarm_ms == 200
+.\config\settings\defaults.export.toml:131:# time.offset_alarm_ms: class H, AI reach NEVER; BX-CFG-03 (default 500, amended from 300 on 2026-10-10: a 291 ms round trip cannot prove less): an offset above the alarm blocks new intents (RC-S10)
+.\config\settings\defaults.export.toml:132:"time.offset_alarm_ms" = 500
+.\tests\unit\ctl\test_preflight_checks.py:52:ALARM_NS = 500 * NS_PER_MS  # BX-CFG-03 time.offset_alarm_ms, amended from 300 on 2026-10-10
+.\tests\unit\ctl\test_preflight_checks.py:86:def test_clock_over_the_alarm_fails_with_the_fix() -> None:
+.\tests\unit\ctl\test_preflight_checks.py:89:        reasons=(OffsetReason.OFFSET_ALARM,),
+.\tests\unit\ctl\test_preflight_checks.py:94:    assert "OFFSET_ALARM" in result.detail
+.\tests\unit\ctl\test_preflight_checks.py:99:def test_clock_unresolved_alarm_is_unknown_and_never_a_pass() -> None:
+.\tests\unit\ctl\test_preflight_checks.py:100:    # The estimate (-300 ms) is under the alarm but +/-225 ms reaches it (finding F1).
+.\tests\unit\ctl\test_preflight_checks.py:118:    # +/-146 ms; with the PC clock 380 ms off, |offset| + uncertainty reaches the 500 ms alarm.
+.\tests\unit\ctl\test_preflight_checks.py:156:        OffsetReason.OFFSET_ALARM,
+.\tests\unit\ctl\test_preflight_checks.py:190:# (alarm in ms or None for the default policy, true offset in ms), every offset at or beyond the
+.\tests\unit\ctl\test_preflight_checks.py:191:# alarm: the review scenario under the 300 ms proposal (a user may still set it) and the same shape
+.\tests\unit\ctl\test_preflight_checks.py:198:@pytest.mark.parametrize(("alarm_ms", "true_ms"), HANDSHAKE_CASES)
+.\tests\unit\ctl\test_preflight_checks.py:199:def test_clock_check_does_not_pass_with_a_300_ms_handshake_at_or_beyond_the_alarm(
+.\tests\unit\ctl\test_preflight_checks.py:200:    alarm_ms: int | None, true_ms: int
+.\tests\unit\ctl\test_preflight_checks.py:203:    # offset at the 300 ms alarm gave PASS and one 120 ms beyond it gave WARN (counted as passed).
+.\tests\unit\ctl\test_preflight_checks.py:204:    policy = None if alarm_ms is None else ClockOffsetPolicy(offset_alarm_ms=alarm_ms)
+.\tests\unit\ctl\test_preflight_checks.py:215:@example(  # the review scenario scaled to the alarm: PC 120 ms past it
+.\tests\unit\ctl\test_preflight_checks.py:219:def test_clock_check_never_passes_when_the_true_offset_is_at_or_beyond_the_alarm(
+.\tests\unit\ctl\test_preflight_checks.py:245:    proposed = ClockOffsetPolicy(offset_alarm_ms=300)
+.\tests\unit\ctl\test_preflight_checks.py:268:    assert "OFFSET_ALARM" in result.detail
+.\tests\unit\config\test_registry.py:38:    ("time.offset_alarm_ms", H, NEVER),
+.\tests\unit\config\test_registry.py:511:    "time.offset_alarm_ms": (["1", "300", "5000"], ["0", "-300", "300.5", '"300"']),
+.\tests\unit\config\test_properties.py:83:    "time.offset_alarm_ms",  # BX-CFG-03 (milliseconds)
+.\docs\RECONCILIATION.md:187:Resume is a computed condition, not a command. All must hold: (1) `recon.stable_reads_required` consecutive reads agree; (2) no journaled intent lacks terminal evidence; (3) every position in scope has verified protection, both sto
+.\docs\RECONCILIATION.md:254:| RC-C01 | Content. All `exchange.*` keys (environment, REST and WebSocket hosts BX-CFG-01, account selector, key type); the `sec.target.*` names and, where a private key lives in a DPAPI file, that file's path (names and paths onl
+.\docs\RECONCILIATION.md:312:| RC-S10 | Clock skew (not in the M§55 list; added because skew makes signed requests fail) | `Power`: offset above `time.offset_alarm_ms` (BX-CFG-03) | `NTC.CLOCK_SKEW` (G); `-1021` is a definitive reject, never a resend loop (BX
+.\docs\RECONCILIATION.md:433:All class H, AI reach NEVER (GL 2.14), "proposed default - to be calibrated by evidence". Reused from BX-CFG, defined elsewhere: `exec.settle_window_ms` (5000), `exec.indeterminate.recheck_ms` (1000), `exec.retry.*`, `protect.verif
+.\docs\spec\readme-answers.md:77:| Real run 2026-10-10 | BX-PROBE-14 / 15 | ANSWERED by the user's own run: Ed25519 accepted on the futures host (signed read answered); apiRestrictions callable on the spot host. Account: one-way, single-asset, no positions/ord
+.\tests\unit\ctl\test_integration_binance.py:465:        assert "OFFSET_ALARM" in result.stdout
+.\tests\unit\config\test_deferred_keys.py:96:        "time.offset_alarm_ms",
+.\tests\unit\config\test_defaults.py:109:    "time.offset_alarm_ms": 500,  # BX-CFG-03, amended from the proposed 300 on 2026-10-10
+.\docs\EXECUTION.md:442:| EX-76 | Classes and effects. A snapshot with `enableWithdrawals` true, or `enableInternalTransfer` or `permitsUniversalTransfer` true where the baseline is false, is `WITHDRAWAL_PERMISSION`: the `Adapter` raises `NTC.WITHDRAWAL_PERMIS
+.\docs\EXECUTION.md:596:| Q-EX-05 | May `ctl watch` start `core --emergency STOP` on a stale heartbeat with positions open (EX-66)? It can cancel working entry orders on a false alarm and never closes a verified-protected position | Yes: a leveraged position w
+.\docs\DEPLOYMENT_DESKTOP.md:75:| DP-W2 Configure exchange | Environment is live only: USER DEPARTURE 2026-10-09 (RD-Q-29) allows no Binance demo account, demo key or demo host anywhere, so the former demo option for contract tests (BX-DC-20) is removed from t
+.\docs\DEPLOYMENT_DESKTOP.md:266:Time (elevated step E-TIME): Windows Time was stopped on this PC (offset unknown, RV-17). Step 10 and the System page offer one elevated, individually approved sequence: make `W32Time` start automatically, set two or three peer
+.\tests\unit\binance_read\test_warm_clock_probes.py:207:    assert [reason.value for reason in estimate.reasons] == ["OFFSET_ALARM"]
+.\src\trader_domain\clock.py:143:DEFAULT_OFFSET_ALARM_MS: Final = 500
+.\src\trader_domain\clock.py:144:"""BX-CFG-03 ``time.offset_alarm_ms``: at or above it, new intents are blocked (NTC.CLOCK_SKEW).
+.\src\trader_domain\clock.py:146:The alarm is judged on the worst case the measurement allows: the estimator blocks when the offset
+.\src\trader_domain\clock.py:147:estimate, or the estimate plus its uncertainty, reaches the alarm
+.\src\trader_domain\clock.py:148:(``OffsetReason.OFFSET_UNRESOLVED``), because a measurement that cannot tell "below the alarm" from
+.\src\trader_domain\clock.py:154:[+11, +302] ms and could never be told from the 300 ms alarm. At 500 ms such a link reads OK for
+.\src\trader_domain\clock.py:169:"""Share of the alarm (or of the uncertainty cap) at which the state turns DEGRADED. Proposed key
+.\src\trader_domain\clock.py:198:    OFFSET_ALARM = "OFFSET_ALARM"  # |offset| >= ``offset_alarm_ms``
+.\src\trader_domain\clock.py:199:    OFFSET_UNRESOLVED = "OFFSET_UNRESOLVED"  # |offset| < alarm <= |offset| + uncertainty
+.\src\trader_domain\clock.py:214:        OffsetReason.OFFSET_ALARM,
+.\src\trader_domain\clock.py:265:    ``offset_alarm_ms`` and ``resync_interval_s`` are the documented keys ``time.offset_alarm_ms``
+.\src\trader_domain\clock.py:275:    offset_alarm_ms: int = Field(default=DEFAULT_OFFSET_ALARM_MS, gt=0)
+.\src\trader_domain\clock.py:309:    did between the two readings; the bias is why the alarm is judged on ``|offset| +
+.\src\trader_domain\clock.py:355:        None when no sample is usable. This is the figure the alarm is judged on.
+.\src\trader_domain\clock.py:363:        """True when a corrected timestamp can be produced (an alarm alone does not stop reads)."""
+.\src\trader_domain\clock.py:558:        stepped since); ``|offset| >= offset_alarm_ms`` (equality blocks: GLOSSARY clears the
+.\src\trader_domain\clock.py:559:        condition only when the offset is below the alarm); ``|offset| + uncertainty >=
+.\src\trader_domain\clock.py:560:        offset_alarm_ms`` (OFFSET_UNRESOLVED: the true offset lies somewhere in offset +/-
+.\src\trader_domain\clock.py:561:        uncertainty, so an estimate that cannot exclude the alarm does not count as below it); or
+.\src\trader_domain\clock.py:566:        Guarantee (property-tested): whenever the true offset is at or above the alarm in
+.\src\trader_domain\clock.py:568:        is not stopped by an alarm.
+.\src\trader_domain\clock.py:620:        alarm_ns = policy.offset_alarm_ms * NS_PER_MS
+.\src\trader_domain\clock.py:623:        if abs(best.offset_ns) >= alarm_ns:
+.\src\trader_domain\clock.py:624:            reasons.append(OffsetReason.OFFSET_ALARM)
+.\src\trader_domain\clock.py:625:        elif abs(best.offset_ns) + uncertainty_ns >= alarm_ns:
+.\src\trader_domain\clock.py:626:            # The true offset lies in offset +/- uncertainty: it may be at or above the alarm, and
+.\src\trader_domain\clock.py:629:        elif abs(best.offset_ns) >= int(alarm_ns * policy.degraded_fraction):
+.\src\trader_domain\clock.py:672:        ``recvWindow`` (5000 ms, BX-CFG-02). An alarm does not stop signing: the correction
+.\docs\research\binance.md:91:| BX-SEC-08 | `ACCOUNT_UPDATE` carries a reason `m` that includes `DEPOSIT`, `WITHDRAW`, `WITHDRAW_REJECT`, `ADMIN_WITHDRAW`, `ADMIN_DEPOSIT`, `MARGIN_TRANSFER`, `ASSET_TRANSFER`, `AUTO_EXCHANGE`. An unexpected `WITHDRAW` or `ADMI
+.\docs\research\binance.md:386:| BX-DC-10 | Clock: measure the offset against `GET /fapi/v1/time` at start-up, after every sleep/resume and periodically; sign with the corrected time; alarm above the offset threshold; a stopped Windows Time service must be fix
+.\docs\research\binance.md:390:| BX-DC-14 | Key hygiene: separate read-only and trade keys. Live preflight reads `GET /sapi/v1/account/apiRestrictions` on the spot host: `enableWithdrawals=false`, `enableFutures=true` on the trade key, no spot/margin trading, 
+.\docs\research\binance.md:483:| BX-CFG-03 `time.offset_alarm_ms`, `time.resync_interval_s` | 500, 300 | Offset above the alarm blocks new intents. Alarm amended from 300 to 500 on 2026-10-10: the shortest round trip from the user's PC to `fapi` is 291 ms, so 
+.\docs\GLOSSARY.md:125:| D-23 | Clock: measure offset against exchange time at start, after every resume and periodically; block entries above the alarm threshold; the installer offers a consented Windows Time step; `-1021` is handled by resync, never by resen
+.\docs\GLOSSARY.md:295:| Withdrawals | Disabled at the exchange | Exchange; alarm on `WITHDRAW` events (BX-SEC-08) |
+.\docs\GLOSSARY.md:358:| INV-15 | No code path exists for withdrawals or transfers; a `WITHDRAW` or `ADMIN_WITHDRAW` account event halts and alarms | M§56, BX-DC-14 | Adapter, Sys |
+.\docs\GLOSSARY.md:416:| Clock skew | `Power` against exchange time | `Power`, `Sys` | Block entries above `time.offset_alarm_ms`; resync; offer the consented Windows Time step | DEPLOYMENT_DESKTOP |
+.\docs\GLOSSARY.md:917:`OPEN_UNPROTECTED` is an alarm state with a deadline (`protect.verify_deadline_ms`); leaving it by anything other than verified protection or an emergency reduce-only close is illegal (INV-01). `CLOSED` queues a REVIEW cycle (`TRADE_COMP
+.\docs\GLOSSARY.md:943:| `NTC.CLOCK_SKEW` | G | Power | offset below `time.offset_alarm_ms` |
+.\docs\evidence\phase-2\report.md:17:- Config: five keys registered (recv window, two weight fractions, clock alarm, resync interval).
+.\docs\evidence\phase-2\report.md:63:- Needs your word: I read "offset above the alarm" (BX-CFG-03) as |offset| + uncertainty, so at the default 300 ms DEGRADED is unreachable; G4; whether to commit. [Amended 2026-10-10: the default alarm is 500 ms now, so DEG
+.\tests\unit\binance_read\test_clock_offset.py:42:def _policy(alarm_ms: int) -> ClockOffsetPolicy:
+.\tests\unit\binance_read\test_clock_offset.py:43:    """The rig's small policy with another alarm."""
+.\tests\unit\binance_read\test_clock_offset.py:44:    return ClockOffsetPolicy(sample_count=small_policy().sample_count, offset_alarm_ms=alarm_ms)
+.\tests\unit\binance_read\test_clock_offset.py:113:def test_an_offset_at_the_alarm_blocks_new_intents_but_signing_still_works() -> None:
+.\tests\unit\binance_read\test_clock_offset.py:119:        assert OffsetReason.OFFSET_ALARM in estimate.reasons
+.\tests\unit\binance_read\test_clock_offset.py:127:def test_an_offset_below_the_alarm_is_not_an_alarm() -> None:
+.\tests\unit\binance_read\test_clock_offset.py:130:    assert OffsetReason.OFFSET_ALARM not in estimate.reasons
+.\tests\unit\binance_read\test_clock_offset.py:134:# (alarm in ms or None for the default policy, skew in ms), every skew at or beyond the alarm: the
+.\tests\unit\binance_read\test_clock_offset.py:141:@pytest.mark.parametrize(("alarm_ms", "skew_ms"), SETUP_CASES)
+.\tests\unit\binance_read\test_clock_offset.py:142:def test_a_connection_set_up_inside_every_probe_cannot_hide_an_alarm(
+.\tests\unit\binance_read\test_clock_offset.py:143:    alarm_ms: int | None, skew_ms: int
+.\tests\unit\binance_read\test_clock_offset.py:147:    each way for the request. Before the fix, an offset at the 300 ms alarm read OK and one 120 ms
+.\tests\unit\binance_read\test_clock_offset.py:152:        policy = small_policy() if alarm_ms is None else _policy(alarm_ms)
+.\tests\unit\binance_read\test_clock_offset.py:166:def test_an_unresolved_alarm_is_named_by_its_own_reason() -> None:
+.\tests\unit\binance_read\test_clock_offset.py:181:def _slow_link_estimate(skew_ms: int, alarm_ms: int | None = None) -> OffsetEstimate:
+.\tests\unit\binance_read\test_clock_offset.py:185:    policy = small_policy() if alarm_ms is None else _policy(alarm_ms)
+.\tests\unit\binance_read\test_clock_offset.py:189:def test_the_slow_link_and_offset_of_the_users_pc_are_ok_under_the_default_alarm() -> None:
+.\tests\unit\binance_read\test_clock_offset.py:198:def test_the_same_link_and_offset_could_not_be_told_from_an_alarm_at_the_proposed_300_ms() -> None:
+.\tests\unit\binance_read\test_clock_offset.py:208:    assert estimate.reasons == (OffsetReason.OFFSET_ALARM,)
+.\docs\evidence\phase-2\public-probes.md:45:- Clock offset of this PC (probes 13 to 15, min-RTT of 3, `time.sample_count` lowered for the probe only): the exchange clock is about 402 ms BEHIND this PC's clock (offset -401.6 ms, best round trip 368.7 ms, uncert
+.\docs\evidence\phase-2\public-probes.md:51:- Second clock measurement on this PC (probe 19, one probe, so a weak sample): the exchange clock is 482 ms BEHIND this PC's clock, uncertainty +/-229 ms, state NO_TRADE (OFFSET_ALARM, alarm 300 ms, BX-CFG-03). The f
+.\docs\evidence\phase-2\public-probes.md:63:- Reading: the exchange clock is behind this PC by roughly the measured 402 ms and 482 ms or MORE (the bias makes the measurement look smaller), and the intervals themselves, [-586, -217] ms and [-711, -253] ms, do n
+.\docs\evidence\phase-2\public-probes.md:64:- What did change: the alarm used to compare only the estimate with 300 ms, so a PC clock AHEAD of the exchange by 300 to 420 ms could read OK or DEGRADED (DP-HC05 PASS or WARN) under this probe shape. The estimator 
+.\docs\evidence\phase-2\gates.md:71:1. **Real, unauthenticated: `PY -m trader.admin.ctl exchange ping --clock-samples 1`** at 2026-10-09T21:40:58Z. Exit 1. It sent exactly 3 GETs (1 server time, 1 clock probe, 1 exchange info); the count was fixed beforehand o
+.\docs\evidence\phase-2\gates.md:102:* The 300 ms clock alarm and the estimator numbers other than 300 ms and 1000 ms are engineering defaults, not calibrated. Two measurements on this PC (-402 ms and -482 ms) both exceed the alarm. [Amended 2026-10-10: the de
+.\docs\evidence\phase-2\gates.md:105:* Configuration keys: `exec.recv_window_ms`, `rate.ip_weight_fraction`, `rate.order_fraction`, `time.offset_alarm_ms` and `time.resync_interval_s` are registered in `keys.py` (review finding F9, GL 4.1) and `real_wiring.pro
+.\tests\unit\binance_read\test_adapter_behaviour.py:668:    assert policy.offset_alarm_ms == registry.resolve("time.offset_alarm_ms").default.value
+.\src\trader\admin\ctl\real_wiring.py:65:    TIME_OFFSET_ALARM_MS,
+.\src\trader\admin\ctl\real_wiring.py:121:    ``rate.ip_weight_fraction`` (BX-CFG-14), ``time.offset_alarm_ms`` and
+.\src\trader\admin\ctl\real_wiring.py:136:            offset_alarm_ms=config.get(TIME_OFFSET_ALARM_MS),
+.\src\trader\sys\preflight\report.py:309:                "Only the 1000 ms uncertainty cap comes from the documents; the 500 ms alarm "
+.\src\trader\config\keys.py:7:    ``time.offset_alarm_ms``, ``time.resync_interval_s``); the Phase 2 follow-up of 2026-10-10 added
+.\src\trader\config\keys.py:53:    DEFAULT_OFFSET_ALARM_MS,
+.\src\trader\config\keys.py:585:TIME_OFFSET_ALARM_MS: Final = int_key(
+.\src\trader\config\keys.py:586:    "time.offset_alarm_ms",
+.\src\trader\config\keys.py:587:    default=DEFAULT_OFFSET_ALARM_MS,
+.\src\trader\config\keys.py:590:        "prove less): an offset above the alarm blocks new intents (RC-S10)"
+.\src\trader\config\keys.py:621:    TIME_OFFSET_ALARM_MS,
+.\src\trader\sys\preflight\checks.py:294:    """DP-HC05: the measured clock offset is usable and below the alarm (BX-DC-10, BX-TIME-01).
+.\src\trader\sys\preflight\checks.py:296:    Only an estimate in state OK passes. The estimator judges the alarm on offset plus uncertainty,
+.\src\trader\sys\preflight\checks.py:297:    so a measurement too coarse to exclude the alarm is UNKNOWN here (never PASS or WARN); a
+.\src\trader\sys\preflight\checks.py:298:    definite alarm, a stepped or stale clock is FAIL.
+.\src\trader\sys\preflight\checks.py:338:        # The estimate is below the alarm, but its uncertainty reaches it: the check cannot say
+.\src\trader\sys\preflight\checks.py:339:        # PASS (the clock may be past the alarm) and cannot say FAIL (it may not be).
+.\src\trader\sys\preflight\checks.py:349:                "uncertainty), which cannot be told apart from the alarm, so entries stay blocked. "
+.\src\trader\adapters\binance\adapter.py:372:        connection per request, and the alarm is judged on offset plus uncertainty either way
+.\src\trader\adapters\base\transport\signing.py:33:the source cannot answer (never measured, stale, over the alarm) the request is NOT signed

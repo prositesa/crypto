@@ -1,0 +1,59 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+.........................FFF............................................ [ 60%]
+........................................................................ [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+____ test_a_windows_only_requirement_is_refused_in_pyproject[pywin32==312] _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_windows_only_requiremen0')
+requirement = 'pywin32==312'
+
+    @pytest.mark.parametrize("requirement", ["pywin32==312", "pywin32-ctypes==0.2.3", "PyPiWin32==223"])
+    def test_a_windows_only_requirement_is_refused_in_pyproject(
+        tmp_path: Path, requirement: str
+    ) -> None:
+        problems = _problems_of_pyproject(tmp_path, _pyproject_text(dash=(requirement,)))
+>       assert any("Windows-only" in problem for problem in problems)
+E       assert False
+E        +  where False = any(<generator object test_a_windows_only_requirement_is_refused_in_pyproject.<locals>.<genexpr> at 0x7f330c7f82b0>)
+
+tests/unit/scaffold/test_lock.py:586: AssertionError
+_ test_a_windows_only_requirement_is_refused_in_pyproject[pywin32-ctypes==0.2.3] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_windows_only_requiremen1')
+requirement = 'pywin32-ctypes==0.2.3'
+
+    @pytest.mark.parametrize("requirement", ["pywin32==312", "pywin32-ctypes==0.2.3", "PyPiWin32==223"])
+    def test_a_windows_only_requirement_is_refused_in_pyproject(
+        tmp_path: Path, requirement: str
+    ) -> None:
+        problems = _problems_of_pyproject(tmp_path, _pyproject_text(dash=(requirement,)))
+>       assert any("Windows-only" in problem for problem in problems)
+E       assert False
+E        +  where False = any(<generator object test_a_windows_only_requirement_is_refused_in_pyproject.<locals>.<genexpr> at 0x7f330cca0c70>)
+
+tests/unit/scaffold/test_lock.py:586: AssertionError
+___ test_a_windows_only_requirement_is_refused_in_pyproject[PyPiWin32==223] ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_windows_only_requiremen2')
+requirement = 'PyPiWin32==223'
+
+    @pytest.mark.parametrize("requirement", ["pywin32==312", "pywin32-ctypes==0.2.3", "PyPiWin32==223"])
+    def test_a_windows_only_requirement_is_refused_in_pyproject(
+        tmp_path: Path, requirement: str
+    ) -> None:
+        problems = _problems_of_pyproject(tmp_path, _pyproject_text(dash=(requirement,)))
+>       assert any("Windows-only" in problem for problem in problems)
+E       assert False
+E        +  where False = any(<generator object test_a_windows_only_requirement_is_refused_in_pyproject.<locals>.<genexpr> at 0x7f330cc8bc60>)
+
+tests/unit/scaffold/test_lock.py:586: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_lock.py::test_a_windows_only_requirement_is_refused_in_pyproject[pywin32==312]
+FAILED tests/unit/scaffold/test_lock.py::test_a_windows_only_requirement_is_refused_in_pyproject[pywin32-ctypes==0.2.3]
+FAILED tests/unit/scaffold/test_lock.py::test_a_windows_only_requirement_is_refused_in_pyproject[PyPiWin32==223]
+3 failed, 234 passed in 1.13s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:07:05.448393+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67732, "steps": {"snapshot": {"exit": 0, "seconds": 7.6, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 234}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_lock.py::test_a_windows_only_requirement_is_refused_in_pyproject[pywin32==312]", "kind": "failed"}, {"id": "tests/unit/scaffold/test_lock.py::test_a_windows_only_requirement_is_refused_in_pyproject[pywin32-ctypes==0.2.3]", "kind": "failed"}, {"id": "tests/unit/scaffold/test_lock.py::test_a_windows_only_requirement_is_refused_in_pyproject[PyPiWin32==223]", "kind": "failed"}], "skips": {}}}}}

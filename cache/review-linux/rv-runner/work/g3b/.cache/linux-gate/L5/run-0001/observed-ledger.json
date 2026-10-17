@@ -1,0 +1,42 @@
+{
+ "format": 1,
+ "label": "L5",
+ "run": "run-0001",
+ "head": "unknown",
+ "pytest": [],
+ "mypy": [
+  {
+   "file": "src/trader/admin/vault/console.py",
+   "code": "name-defined",
+   "message": "Name \"msvcrt\" is not defined",
+   "count": 1,
+   "owner": "L6",
+   "reason": "the console guard uses msvcrt (L6: os.isatty only)"
+  },
+  {
+   "file": "src/trader/admin/vault/console.py",
+   "code": "unreachable",
+   "message": "Statement is unreachable",
+   "count": 1,
+   "owner": "L6",
+   "reason": "the console guard uses msvcrt (L6: os.isatty only)"
+  },
+  {
+   "file": "tests/unit/vault/test_windows_real.py",
+   "code": "unreachable",
+   "message": "Statement is unreachable",
+   "count": 1,
+   "owner": "L7",
+   "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+  },
+  {
+   "file": "tests/unit/vault/test_windows_real.py",
+   "code": "unused-ignore",
+   "message": "Unused \"type: ignore\" comment",
+   "count": 3,
+   "owner": "L7",
+   "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+  }
+ ],
+ "skips": []
+}

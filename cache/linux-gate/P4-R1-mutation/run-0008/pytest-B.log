@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_risk_keys.py
+........................................................................ [ 11%]
+........................................................................ [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 66%]
+........................................................................ [ 78%]
+........................................................................ [ 89%]
+.......................................................F.............    [100%]
+=================================== FAILURES ===================================
+_ test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap _
+
+    def test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap() -> None:
+        gross, leverage, margin = (
+            "risk.limits.max_gross_exposure_fraction",
+            "risk.limits.max_leverage",
+            "risk.limits.max_margin_fraction",
+        )
+        budget = {leverage: 5, margin: D("0.60")}
+        issues = check_consistency({gross: D("3.000000001"), **budget})
+>       assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, gross)]
+E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')]
+E         
+E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     (
+E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,
+E         -         'risk.limits.max_gross_exposure_fraction',
+E         -     ),
+E         - ]
+
+tests/unit/config/test_risk_keys.py:582: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap
+1 failed, 644 passed in 1.10s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:45:18.971175+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79352, "steps": {"snapshot": {"exit": 0, "seconds": 5.5, "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}", "files": 660, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 644}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap", "kind": "failed", "fingerprint": "eb4b02bc4a430587cfb9a6ee9241d09a32b68125788237a4735b6e0d66acd12b", "lines": ["E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')]", "E", "E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')", "E", "E         Full diff:", "E         + []", "E         - [", "E         -     (", "E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,", "E         -         'risk.limits.max_gross_exposure_fraction',", "E         -     ),", "E         - ]"]}], "skips": {}}}}}

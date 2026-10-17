@@ -1,0 +1,72 @@
+[
+ {
+  "id": "K01",
+  "what": "config: the registry default of the key model becomes SINGLE_KEY_FUTURES",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 29,
+  "failed": [
+   "FAILED tests/unit/ctl/test_key_model_report.py::test_the_section_says_which_model_is_in_force_until_phase_5_and_that_no_switch_exists[SEPARATE_READ_TRADE]"
+  ]
+ },
+ {
+  "id": "K02",
+  "what": "wiring: production_key_model ignores the configuration and returns SEPARATE",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 29,
+  "failed": [
+   "FAILED tests/unit/ctl/test_key_model_report.py::test_the_section_says_which_model_is_in_force_until_phase_5_and_that_no_switch_exists[SEPARATE_READ_TRADE]"
+  ]
+ },
+ {
+  "id": "K03",
+  "what": "exchange status ignores the wiring and always judges as SEPARATE_READ_TRADE",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 28,
+  "failed": [
+   "FAILED tests/unit/ctl/test_key_model_report.py::test_the_full_model_prints_its_section_its_warns_and_exits_three"
+  ]
+ },
+ {
+  "id": "K05",
+  "what": "the subject line never says single key",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 29,
+  "failed": [
+   "FAILED tests/unit/ctl/test_key_model_report.py::test_a_single_key_report_adds_the_key_model_check_after_the_futures_check[SINGLE_KEY_FUTURES]"
+  ]
+ },
+ {
+  "id": "K07",
+  "what": "exchange status no longer requires an interactive console",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 8,
+  "failed": [
+   "FAILED tests/unit/ctl/test_entry.py::test_status_without_an_interactive_console_loads_no_key_and_builds_no_transport[none]"
+  ]
+ },
+ {
+  "id": "K08",
+  "what": "gather: an unusable clock offset no longer halts the signed reads",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 29,
+  "failed": [
+   "FAILED tests/unit/ctl/test_preflight_gather.py::test_no_usable_offset_means_no_signed_read_is_attempted"
+  ]
+ },
+ {
+  "id": "K12",
+  "what": "USD-M Position.is_open ignores shorts",
+  "status": "KILLED",
+  "code": 1,
+  "secs": 14,
+  "failed": [
+   "FAILED tests/unit/ctl/test_exchange_commands.py::test_a_position_on_a_traded_symbol_is_a_failure"
+  ]
+ }
+]

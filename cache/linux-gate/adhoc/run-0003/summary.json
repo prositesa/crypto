@@ -1,0 +1,39 @@
+{
+ "label": "adhoc",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-16T00:38:55.536173+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 106560,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": "{\"files\": 690, \"directories\": 91, \"skipped\": 0}",
+   "files": 690,
+   "directories": 91,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 27.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 307
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

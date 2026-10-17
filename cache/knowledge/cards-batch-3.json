@@ -1,0 +1,1207 @@
+[
+  {
+    "id": "NIS-C00",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.23-27, 155-157, 173-174; glossary pp.269-277"},
+    "kind": "method-lesson",
+    "title": "Candle measurements and size classes from closed klines only",
+    "summary_en": "Every candle rule uses the same numbers from closed Binance klines: range, body, upper and lower shadow, body midpoint and close location. Doji, small, long and extra-long classes are set relative to the median body of the 20 prior bars plus an ATR floor, computed before the pattern starts so pattern bars never set their own thresholds. Nison gives a number only for the hammer shadow; every other threshold is ours, versioned and frozen before testing.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Thresholds other than the hammer's 2-3x shadow are ours; every grid point is a counted trial",
+      "A zero-volume bar voids the patterns that touch it but is a liquidity matter (MI-F14), not a reason for symbol-wide NO_TRADE",
+      "A missing interval, MI-Q05 gap, maintenance or contract roll inside the pattern or its 20-bar reference window voids it and sets NO_TRADE for new entries (M§55)"
+    ]
+  },
+  {
+    "id": "NIS-C01",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.9, 33, 38-39, 67-68, 134, 165-168, 250"},
+    "kind": "rule",
+    "title": "Trend, extension and range context computed before the pattern",
+    "summary_en": "Nison stresses that one shape means opposite things after a rise or a fall, and that a reversal needs a trend to reverse. Each pattern therefore gets a context gate from bars before its first bar only: a short prior move (7-bar return of at least 1 ATR, close versus EMA20), an extension gate for high-price areas (RSI, distance from EMA20, new 50-bar high) and a range state where reversals count only at the edges. Failing patterns are discarded.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "No study shows the trend gate adds value; report lift against an ungated arm",
+      "Use a pivot only after its k-bar confirmation (leakage)",
+      "A pattern failing its gate is discarded, never relabelled into another pattern"
+    ]
+  },
+  {
+    "id": "NIS-C02",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.31-32, 85, 158-159, 268; glossary p.283"},
+    "kind": "risk-lesson",
+    "title": "A candle reversal against the major trend may only reduce, exit or tighten",
+    "summary_en": "Nison calls reversal patterns trend-change signals: the old trend often just goes sideways. He also says new positions should follow the major trend, so a top pattern in a bull market means selling longs, not shorting. Our plan validator refuses any position opened against the higher-timeframe trend on candle evidence alone. Pattern success is first measured as trend-change lift over matched controls; only a separate tradable label can let a pattern open positions.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Trend change with sideways counted succeeds about half the time by chance; never report raw hit rates",
+      "A pattern that passes the trend-change label but fails the tradable label is used only for exits",
+      "The higher-timeframe trend definition is a counted parameter"
+    ]
+  },
+  {
+    "id": "NIS-C03",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.10, 36-37, 64, 68-69, 249, 268"},
+    "kind": "rule",
+    "title": "A candle signal exists only at the close; three entry modes; stops and costs",
+    "summary_en": "A pattern is complete only when its last kline closes. Mode A trades at the next open with a price-capped IOC; mode B rests a limit inside the pattern toward its extreme for a few bars; mode C waits for a confirming close. Invalidation is a close beyond the pattern extreme, backed by an exchange-side stop. Targets never come from the pattern; size comes only from the Risk Engine. Only modes B and C are new to LR 6.1/6.4.",
+    "use": "execution",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Mode-B limits fill most often when the pattern is failing; report fill rate and missed-move cost",
+      "Backtest stops use the live workingType (MARK_PRICE); GTX cannot be GTD, so the engine cancels unfilled limits",
+      "Modes B and C are new grammar primitives: a human-approved software release"
+    ]
+  },
+  {
+    "id": "NIS-C04",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press), plus the skeptic's literature review", "pages": "pp.10, 157-158, 170, 268 (the protocol itself is ours)"},
+    "kind": "method-lesson",
+    "title": "Test protocol for every candle rule on Binance futures",
+    "summary_en": "Each candle rule has one pre-registered primary specification, tested per contract family and timeframe: an event study against matched controls, then a full strategy with all costs. Candle-specific additions: time-clustered effective sample size, returns in excess of BTC, a bull/bear split, two-sided reporting, holding-rule arms, a TA-Lib reference arm, break-even cost, rebuilt bar anchors and a known-null canary run first. All variants share one ledger with deflated Sharpe, PBO and Benjamini-Hochberg control.",
+    "use": "knowledge",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Results carry SURVIVORSHIP_RISK until delisted-symbol history is loaded (Q6 approval)",
+      "Apply the 300-event floor to the effective sample size, not the raw count",
+      "Holding rules decided profitability in Lu, Chen and Hsu (2015); pre-register both arms"
+    ]
+  },
+  {
+    "id": "NIS-C05",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.9, 49, 52, 126, 136, 141, 200-202, 237-265"},
+    "kind": "rule",
+    "title": "Candle-derived levels change state only on closes",
+    "summary_en": "Nison counts a level as broken only when a candle closes beyond it; an intraday poke is a test that leaves the level intact. Our breakout detector is already close-based and marks failure on a quick re-entry. The same states (test, break, failed break, valid break) are extended to levels derived from candle patterns, and the number of tests is logged as a feature.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "A close-based invalidation lets a bar run far against us; the exchange-side hard stop stays mandatory and takes priority (M§24)",
+      "Measure per timeframe how often intrabar breaches close back inside before assuming closes are better"
+    ]
+  },
+  {
+    "id": "NIS-C06",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.64-66, 127-129, 228"},
+    "kind": "data-lesson",
+    "title": "On 24/7 klines gaps almost never occur: measure, translate or refuse gap patterns",
+    "summary_en": "A continuous Binance kline opens at the first trade after the previous close, so windows and body gaps need a jump that rarely happens; Nison notes intraday windows form almost only between sessions. Before any star or window test, measure the gap distribution per family and timeframe. Translated patterns (a new extreme instead of an opening gap) are our hypotheses, never Nison's pattern. A literal window first gets a data check; a failed check means NO_TRADE.",
+    "use": "knowledge",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "A small gap on a thin symbol is not a data error; check aggTrades or REST before declaring NO_TRADE",
+      "One-tick windows can appear on 1m-15m bars and are noise",
+      "On 24/7 bars a harami is almost always opposite-coloured or a doji, and a star's middle candle colour is forced"
+    ]
+  },
+  {
+    "id": "NIS-C07",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.36-37, 53, 64, 97, 139, 143-148, 175, 187-188, 268"},
+    "kind": "risk-lesson",
+    "title": "Veto entries with poor reward-to-risk, late completion or a nearby opposing level",
+    "summary_en": "Nison warns that multi-candle patterns often complete after much of the move, that a long candle puts the stop far away, and that a bullish signal just under resistance is a poor buy. The veto layer refuses an entry when reward to the nearest opposing level is under 1.5 times the stop distance, the stop exceeds 2 ATR, or the entry sits within 0.5 ATR of an opposing or freshly broken level. Vetoes never block exits.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "The keys are Lab or Opportunity policy, not new user hard limits, and every setting is a counted trial",
+      "Log the veto rate and the counterfactual outcome of vetoed signals; a dense level memory could veto almost everything",
+      "A vetoed signal may convert into a mode-B retest plan only as a separate counted arm"
+    ]
+  },
+  {
+    "id": "NIS-C08",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.75-77, 93, 113-114, 182-191, 263-267"},
+    "kind": "indicator",
+    "title": "Level memory and a convergence count as features",
+    "summary_en": "Nison's central idea is convergence: several independent signals at one price raise the chance of a turn, never its size. We keep a memory of candle-derived levels (pattern extremes, long shadow tips, doji highs and lows) and count how many independent families sit within a quarter ATR: candle cluster, swing level, trend line, moving average, window zone, measured target, round number. These counts are features only, weighted zero until calibrated.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Shown only on hand-picked charts; Osler (2000) gives limited FX support for published levels",
+      "With many families most prices sit near something; measure how often CONV of 2 or more occurs before trusting it",
+      "Correlated tools count once (two MAs, RSI with stochastics, hourly and daily versions of one event)"
+    ]
+  },
+  {
+    "id": "NIS-C09",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "p.29; glossary pp.273-274"},
+    "kind": "risk-lesson",
+    "title": "Detect pushes in a kline's last seconds that paint a candle",
+    "summary_en": "The Japanese call a large order pushed in at the close a night attack, and at the open a morning attack. For us it is a trap to detect, never something to do. From recorded aggTrades, flag a bar when an abnormal share of its volume and price move came in its final seconds, especially at 00:00 UTC, hourly and funding boundaries. Patterns whose defining close sits on a flagged bar then need one more confirming close.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Detection only: the bot never places orders to move a close (REJECT-MANIPULATION)",
+      "Needs the D19 aggTrade recording; 1s sub-bars only where the 1s interval is served",
+      "Thresholds untested; report flag and false-positive rates before the guard changes any decision"
+    ]
+  },
+  {
+    "id": "NIS-S01",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.26-28, 37, 41, 85, 92"},
+    "kind": "indicator",
+    "title": "Spinning tops: a tentative loss-of-momentum clue",
+    "summary_en": "A spinning top is a small real body of either colour; its shadows do not matter. After a run of long candles it hints that the side in control is losing force, but Nison calls one session only a tentative clue. We publish warning flags (a small body after strong same-direction candles; three of the last five bars small near the highs) as context. They never trigger entries, and automatic stop tightening waits for an overlay test.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Overlaps T074 entropy and MI-F01 bandwidth; check redundancy before showing it to the brains",
+      "Never an entry trigger"
+    ]
+  },
+  {
+    "id": "NIS-S02",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.26-27, 155-158, 165-169, 245; glossary pp.270-273"},
+    "kind": "indicator",
+    "title": "Doji: relative definition, rarity filter, tops versus bottoms",
+    "summary_en": "A doji has open and close equal or nearly equal. Nison says it matters most after a rally, in an overbought market and on charts where doji are rare, and much less in declines, and he stresses this is his own experience. We define doji relative to range and recent bodies, accept near-doji only under his four tests, ignore doji where they are common, and test the top-versus-bottom claim. A Paris-stock study found doji did not forecast returns.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Quiet periods produce noise doji on 1m-5m bars; require a range floor and RV of at least 1",
+      "Each near-doji acceptance branch is a counted trial",
+      "A northern doji only weakens the trend state; a short needs a second independent signal"
+    ]
+  },
+  {
+    "id": "NIS-S03",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.158-161, 167, 169-170, 178-179"},
+    "kind": "rule",
+    "title": "Doji after a tall white candle, confirmed by a lower close",
+    "summary_en": "After a tall white candle or a run of them, a doji suggests the rally is tired. Resistance is the higher of the two highs, judged on closes. If the doji is also the highest close of 20 bars, a later close below the doji's close within two bars confirms it. Tested first as an exit overlay for longs, and as a short only when the higher-timeframe trend is down. Evidence: three hand-picked charts.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "General doji results in the literature are negative",
+      "The new-high-close confirmation costs a bar; log the move already spent"
+    ],
+    "test_rule": "Tier B, Phase 15, T163 ledger, protocol NIS-C04. Setup at bar t: DOJI(t) in CTX_UP, and bar t-1 LONG white with NEARHI, or at least 2 of the last 3 bars LONG white. Rz = max(H[t-1], H[t]). If C_t is the highest close of the prior 20 bars, require C[t+j] < C_t for some j in 1..2, else expire. Action per NIS-C02: in MAJ_UP reduce or exit longs at the next open; in MAJ_DN, or MAJ_FLAT at a range high, open short in mode A, stop Rz + buf. Invalidation: close > Rz. Counted arms: with and without the confirmation; REDUCE versus OPEN_SHORT. Labels: TC_5 lift over matched CTX_UP doji without a tall white candle; tradable triple barrier net of costs."
+  },
+  {
+    "id": "NIS-S04",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.71, 161-165, 239, 253, 265; glossary p.273"},
+    "kind": "indicator",
+    "title": "High-wave candles and long-legged doji: the market has lost direction",
+    "summary_en": "A high-wave candle has long upper and lower shadows and a small body; with a doji body it is a long-legged doji, and with the body mid-range a rickshaw man. Nison reads it as a market losing its prior direction, especially after a trend or near a target. We publish the flag as context. The optional block on new same-direction entries for a few bars stays off until a test shows it helps.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Wide-range bars cluster in liquidation cascades (T011), where fills and stops are worst",
+      "Never a standalone entry"
+    ]
+  },
+  {
+    "id": "NIS-S05",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.75, 162-164; glossary p.271"},
+    "kind": "rule",
+    "title": "Gravestone doji, tested only as a zero-body shooting star",
+    "summary_en": "A gravestone doji opens, closes and makes its low at the bottom of the bar, with a long upper shadow. Nison calls it a stronger shooting star, best at tops, and in his example turned bearish only after the next close fell back under the resistance it had poked through. We test it only as an arm inside the shooting-star test, to see whether a zero body adds anything over a small one.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Rare on liquid symbols; expect INSUFFICIENT DATA per family and timeframe",
+      "'More bearish than a shooting star' is an assertion"
+    ],
+    "test_rule": "Arm of NIS-S09 in the T163 ledger. GRAVE(t): DOJI(t), D <= 0.1R, U >= 0.67R, R >= 1.0 ATRr, CTX_UP. Trigger: C[t+1] < C_t and, if H_t exceeded a known resistance zone, C[t+1] below that zone's lower edge. Action per NIS-C02; stop H_t + buf; invalidation close > H_t. Compare with shooting stars whose body is 0.1-0.3R in the same contexts. Counted arms: with and without the resistance-reclaim requirement."
+  },
+  {
+    "id": "NIS-S06",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.162, 164-165, 177, 190; glossary p.271"},
+    "kind": "rule",
+    "title": "Dragonfly doji, tested only as a hammer at known support",
+    "summary_en": "The dragonfly doji opens and closes at the high after a long dip within the bar. Nison mostly uses it to confirm support that is already known. We test it only as an arm of the hammer test, acting only when its low sits within a quarter ATR of an existing support zone. After an extended rally the same shape is a hanging-man variant that needs the hanging man's close confirmation.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Rare; pool across symbols and use the clustered effective sample size",
+      "Away from known levels it gives no signal"
+    ],
+    "test_rule": "Arm of NIS-S07 in the T163 ledger, protocol NIS-C04. DRAGON(t): DOJI(t), U <= 0.1R, D >= 0.67R, R >= 1.0 ATRr. Acts only when L_t lies within 0.25 ATRr of a support zone with CONV >= 1 or a prior pattern low; then entry, stop (L_t - buf) and invalidation (close < L_t) as NIS-S07. In EXT_UP the same bar is a hanging-man arm needing C[t+j] < BOT_t within 2 bars. Report at-support against away-from-levels."
+  },
+  {
+    "id": "NIS-S07",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.32-38, 173-175, 242-243; glossary p.272"},
+    "kind": "rule",
+    "title": "Hammer: long lower shadow after a decline",
+    "summary_en": "Shape: lower shadow at least twice the body, almost no upper shadow, body near the top of the range, range at least 0.75 ATR, after a short decline. Nison says no confirmation is needed and the hammer's low becomes support. The prior is low: BATCH-1's crypto hammer rules lost money even without fees, and a DJIA study found no value in candle signals. Long entries open only on pullbacks within a higher-timeframe uptrend.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Long lower shadows put the stop far away; the 2-ATR stop veto will remove many signals",
+      "The shadow ratio grid (1.5, 2, 3) is counted",
+      "Never cite Nison's Wal-Mart or NDX charts as evidence"
+    ],
+    "test_rule": "Tier A, Phase 15, T163 ledger, protocol NIS-C04 on 1h, 4h, 1d first, then 15m. UMBRELLA(t): D >= 2.0B, U <= 0.10R, D >= 0.55R, R >= 0.75 ATRr, not DOJI. HAMMER = UMBRELLA and CTX_DN(s=t) (7-bar return <= -1 ATRr and C[t-1] < EMA20). Primary: no confirmation, mode A at the open of t+1 via price-capped IOC; long only in MAJ_UP after a pullback or at a MAJ_FLAT range low; NIS-C07 vetoes apply. Stop: exchange STOP_MARKET on MARK_PRICE at L_t - max(2 ticks, 0.2 ATRr); thesis exit on a close < L_t; expiry 5 bars. If bar t opened a falling window or zone, or an unbroken one lies within 1 ATRr above, require a close above its top first. Exits: 1, 1.5, 2, 3R plus a 10-bar time stop, and the CL exit arm. Counted arms: confirmation C[t+1] > C_t; mode B limit at L + 0.25-0.5(BOT - L) for 3 bars; NIS-V02 volume switch; shadow ratio 1.5/2/3; dragonfly (NIS-S06); TA-Lib CDLHAMMER reference."
+  },
+  {
+    "id": "NIS-S08",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.33-34, 38-42, 87, 91, 232-233, 251; glossary p.272"},
+    "kind": "rule",
+    "title": "Hanging man: hammer shape after an extended rally, confirmed and unconfirmed arms",
+    "summary_en": "Same shape as the hammer, but after an extended rally, ideally at a new high. Nison insists on confirmation: a later close below its real body. The one large crypto study (Moser and Brauneis 2026) reports the unconfirmed TA-Lib hanging man followed by declines, so both arms are tested. It is used first as an exit overlay for longs; a short is allowed only when the higher-timeframe trend is down or at a range high.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Events cluster in bull runs; use market-adjusted returns and a regime split",
+      "The open-based confirmation branch means nothing on 24/7 bars and is dropped",
+      "The crypto study is abstract-only, spot, many venues; do not import its sign"
+    ],
+    "test_rule": "Tier A, T163 ledger, protocol NIS-C04. HANGMAN(t) = UMBRELLA(t) and EXT_UP(t). Confirmed arm (primary): C[t+j] < BOT_t for some j in 1..2 with no earlier close > H_t; act at the next open. Unconfirmed arm: act at the open of t+1. Stage 2 first as an exit overlay on a baseline long strategy (exit or reduce 50%), then as a short only in MAJ_DN or at a MAJ_FLAT range high, stop H_t + buf. If an unbroken rising window or zone lies within 1.5 ATRr below, require a close under its bottom first. Invalidation: close > H_t. Report market-adjusted returns, a bull/bear split and the TA-Lib CDLHANGINGMAN reference."
+  },
+  {
+    "id": "NIS-S09",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.74-77, 174-175, 190-191, 259, 265; glossary p.275"},
+    "kind": "rule",
+    "title": "Shooting star: long upper shadow after an advance",
+    "summary_en": "A small body near the low of the bar with a long upper shadow and little lower shadow, after an advance. Nison drops the ideal body gap and ranks it as a caution signal, below the bearish engulfing and the evening star. A row of stars at one level marks a ceiling. We test it first as an exit overlay that tightens or reduces longs; a short needs a lower close and a down major trend.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "BATCH-1's hammer and shooting-star rule lost even with zero fees; Marshall et al. found no value",
+      "Report results two-sided and market-adjusted"
+    ],
+    "test_rule": "Tier A, T163 ledger, protocol NIS-C04. INV_UMBRELLA(t): U >= 2.0B, D <= 0.10R, U >= 0.55R, R >= 0.8 ATRr, not DOJI. SSTAR = INV_UMBRELLA and CTX_UP, no body-gap clause. Primary use: exit overlay that tightens a long's stop to L_t - buf or reduces it 50% at the next open. Short arm: C[t+1] < BOT_t within 1-2 bars, in MAJ_DN or at a range high, stop H_t + buf. Invalidation: close > H_t (for repeated stars, above their highest high). Strata: single star versus CS >= 3 rejections within 0.25 ATRr. Counted arms: gravestone (NIS-S05); shadow ratio 1.5/2/3; TA-Lib CDLSHOOTINGSTAR reference."
+  },
+  {
+    "id": "NIS-S10",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.77-79, 178, 196, 259; glossary p.273"},
+    "kind": "rule",
+    "title": "Inverted hammer: needs a higher close next bar",
+    "summary_en": "The shooting-star shape after a decline. Because its long upper shadow looks bearish, Nison treats it as bullish only after the next session closes above its real body, which puts recent shorts under water. Strongest when it sits on support already shown by another pattern. On 24/7 bars the 'higher open' branch is meaningless, so confirmation is close-only.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Two charts only",
+      "Confirmation costs a bar; account for the move already spent"
+    ],
+    "test_rule": "Tier A, T163 ledger, protocol NIS-C04. INVHAM(t) = INV_UMBRELLA(t) and CTX_DN. Confirmation: C[t+1] > TOP_t (arms: within 2 bars; weaker C[t+1] > C_t). Entry mode A at the open after the confirming bar, long only per NIS-C02. X_p = min(L_t, L of the confirming bar); stop X_p - buf; invalidation close < X_p. Strata: at an existing support (CONV >= 1, for example a prior hammer low) versus away; RV of the confirming bar. TA-Lib CDLINVERTEDHAMMER reference."
+  },
+  {
+    "id": "NIS-S11",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.93-95; glossary p.270"},
+    "kind": "method-lesson",
+    "title": "Belt-hold lines say little on 24/7 bars",
+    "summary_en": "A bullish belt-hold is a tall white candle that opens on its low and closes near its high; the bearish one mirrors it. On continuous klines the open equals the previous close, so 'opens on its low' only means price never traded below the prior close during the bar. The rule reduces to a long bar closing near its high, already a body feature. We keep the shaven-open flag and run no separate test.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Nison ranks belt-holds among the weaker signals",
+      "A separate test would add trials with almost no new information"
+    ]
+  },
+  {
+    "id": "NIS-S12",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.26-27, 69; glossary pp.279, 282"},
+    "kind": "indicator",
+    "title": "Body size, close location and extension as momentum features",
+    "summary_en": "Nison treats the real body as the essence of a move: long white bodies show buyers in control, shrinking bodies after a run show fading force, growing black bodies in a fall show rising selling. We publish body ratio, close location, body slope, shrinking-after-rise and growing-in-fall flags, distance from EMA20 in ATR and range expansion. Blow-off and selling-climax labels are applied only after a confirmed reversal, for research.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Keep a feature only if permutation importance beats MI-F01 momentum out of sample",
+      "A climax label used in real time is look-ahead"
+    ]
+  },
+  {
+    "id": "NIS-D01",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.42-47, 177, 187-188, 228, 247; glossary p.271"},
+    "kind": "rule",
+    "title": "Bullish engulfing, with a three-outside-up arm",
+    "summary_en": "In a decline, a white real body wraps the prior black body; shadows need not be engulfed and no new low is required. The pattern's low becomes support. On 24/7 bars the white bar opens at the black close, so the test reduces to a white bar closing above the prior black open, which is common; selectivity must come from context. Evidence is mixed: one in-sample BTC study liked it, a DJIA study found nothing.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "An oversized white bar gives a poor entry; the stop veto applies",
+      "Do not adopt Cohen's in-sample 0.9% strength threshold",
+      "Caginalp and Laurent's positive result was for the confirmed three-bar version, before costs"
+    ],
+    "test_rule": "Tier A, T163 ledger, protocol NIS-C04. Bar t-1 black (or DOJI), bar t white; O_t <= C[t-1] + eps_o and C_t >= O[t-1], one strict; B_t >= 1.3 BREF; CTX_DN(s=t-1). If bar t-1 is a DOJI, bar t must be XLONG and context EXT_DN. Sp = min(L[t-1], L_t). Entry mode A, long only per NIS-C02, NIS-C07 vetoes; stop Sp - buf; invalidation close < Sp; expiry 5 bars. Counted arms: three outside up (bar t+1 closes above C_t, enter next open); mode B limit toward Sp (f_b 0.25-0.5, 3 bars); CL exit versus fixed horizon; TA-Lib CDLENGULFING and CDL3OUTSIDE reference. Strata: B_t/B[t-1], number of black bodies engulfed, V_t/V[t-1] > 1, outside-reversal flag, CONV."
+  },
+  {
+    "id": "NIS-D02",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.42-49, 59, 67-68, 247, 254-255; glossary p.271"},
+    "kind": "rule",
+    "title": "Bearish engulfing, tested first as an exit for longs",
+    "summary_en": "In an uptrend, a black real body wraps the prior white body; after a decline the same shape does not qualify. The higher high of the two bars becomes resistance, judged on closes. Nison uses it to exit longs, which fits our rule that counter-trend candles only reduce. Bulkowski reports frequent reversals but weak follow-through, and a DJIA study found bearish signals often followed by gains.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "In crypto bull regimes bearish signals are dominated by drift; use market-adjusted returns",
+      "Report the failed-pattern rate and results two-sided"
+    ],
+    "test_rule": "Tier A, T163 ledger, protocol NIS-C04. Bar t-1 white (or DOJI), bar t black; O_t >= C[t-1] - eps_o and C_t <= O[t-1], one strict; B_t >= 1.3 BREF; CTX_UP(s=t-1). Rs = max(H[t-1], H_t). Stage 2 first as an exit overlay for longs in MAJ_UP (exit or reduce at the next open), then as a short only in MAJ_DN or at a MAJ_FLAT range high, stop Rs + buf, invalidation close > Rs. Counted arm: three outside down. Report the failed-pattern rate (a close above Rs within 20 bars), market-adjusted returns and a bull/bear split."
+  },
+  {
+    "id": "NIS-D03",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.8-9, 49-54, 57-58, 88, 177; glossary p.270"},
+    "kind": "rule",
+    "title": "Dark-cloud cover, 24/7 translation (our hypothesis)",
+    "summary_en": "Nison's dark cloud opens above the prior white candle's high and closes deep into its body. On continuous klines that opening gap is nearly impossible, so our translation asks that bar 2 trade above bar 1's high and then close below bar 1's body midpoint: a new high made and failed. This is a new hypothesis, never reported as Nison's pattern. The higher high of the two bars is resistance.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Count how often the new-high condition occurs (NIS-C06) before testing",
+      "Nison relabelled non-classic dark clouds after the fact (pp.57-58)",
+      "The OI-jump stratum needs recorded open interest"
+    ],
+    "test_rule": "Tier B, T163 ledger, protocol NIS-C04, after the NIS-C06 count. Bar 1 white LONG (B1 >= 1.3 BREF); bar 2 black; NEWHI: H2 > H1 + tick; p = (C1 - C2)/(C1 - O1) > 0.5 and C2 > O1 (if C2 <= O1 it is NIS-D02); CTX_UP or a range high. Rs = max(H1, H2); invalidation close > Rs. Action per NIS-C02; mode A, or a counted mode-B sell limit at C2 + 0.5(Rs - C2) for 3 bars. Counted arms: DC0 (no new-high requirement); shallow 0.3 < p <= 0.5 with confirmation C3 < C2 within 2 bars; p grid 0.3-0.7. Strata: both bars shaven, RV2, bar 2 first-quarter volume from 1m bars, OI jump."
+  },
+  {
+    "id": "NIS-D04",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.55-57, 88, 177, 260; glossary p.274"},
+    "kind": "rule",
+    "title": "Piercing pattern, 24/7 translation (our hypothesis)",
+    "summary_en": "Nison's piercing pattern opens below the prior black candle's low and closes more than halfway into its body; he is stricter here than for the dark cloud. Our translation asks that bar 2 make a lower low than bar 1 and then close above bar 1's body midpoint but below its open. Results are reported by penetration tercile, which absorbs the weaker on-neck, in-neck and thrusting look-alikes. The pattern's low is support.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A new hypothesis, not Nison's gap-open pattern",
+      "The midpoint rule is Japanese convention, not an estimated threshold",
+      "Lu, Shiu and Liu (2012) found some bullish two-day patterns profitable in Taiwan; cost treatment unverified"
+    ],
+    "test_rule": "Tier B, T163 ledger, protocol NIS-C04. Bar 1 black LONG; bar 2 white; NEWLO: L2 < L1 - tick; p = (C2 - C1)/(O1 - C1) > 0.5 strictly and C2 < O1 (else NIS-D01); CTX_DN. Sp = min(L1, L2); invalidation close < Sp; long only per NIS-C02; NIS-C07 vetoes. Counted arms: PP0 (no new-low requirement); PV (0.3 < p <= 0.5 only if bar 2 is the first white bar among the prior 8, or L2 lies on a CONV >= 1 zone); shallow arm with confirmation C3 > C2. Report by penetration tercile; stratum V2/V1 > 1."
+  },
+  {
+    "id": "NIS-D05",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.55-56, 59; glossary pp.273-276"},
+    "kind": "method-lesson",
+    "title": "On-neck, in-neck and thrusting lines: the book contradicts itself",
+    "summary_en": "These are piercing look-alikes whose white candle closes at, barely into, or less than halfway into the prior black body. Chapter 4 treats them as weak bottom hints needing a higher close; the glossary calls them bearish continuation. Testing both would invite picking the winner, and on 24/7 bars the neck class is nearly empty because the white bar starts at the black close. Penetration is kept as a stratum of the piercing test.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Do not run two opposite hypotheses as separate rules",
+      "Report the piercing test by penetration tercile instead"
+    ]
+  },
+  {
+    "id": "NIS-D06",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.81-87, 122, 175-177, 198-199; glossary pp.272-273"},
+    "kind": "rule",
+    "title": "Harami and harami cross, with a three-inside arm",
+    "summary_en": "A small real body inside an unusually long prior body; with a doji it is a harami cross. Nison reads it as the trend losing breath, often turning neutral. It has the most specific crypto support: Moser and Brauneis (2026) report bullish and bearish harami followed by matching hourly moves, while Cohen (2021) found the classic harami unprofitable on BTC in-sample. Tested as a trend-change overlay and, with a confirming third bar, as a directional entry.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "On 24/7 bars a contained body is almost always opposite-coloured or a doji; record the colour",
+      "The crypto study is abstract-only, spot and multi-venue; do not import its sign without our own test",
+      "Report tops and bottoms, harami and cross, separately and two-sided"
+    ],
+    "test_rule": "Tier A, T163 ledger, protocol NIS-C04. Bars t-1 (mother) and t. Mother LONG with B[t-1] >= 1.5 BREF; TOP_t <= TOP[t-1] and BOT_t >= BOT[t-1]; B_t <= 0.5 B[t-1]; HARAMI_CROSS if bar t is DOJI. Bearish: white mother in CTX_UP; bullish: black mother in CTX_DN. Primary label: TC_5 lift over matched controls. Overlay arm: against an open position, reduce 50% and tighten its stop to just beyond the pair's extreme. Directional arm: three inside up (bullish harami plus bar t+1 white closing above O[t-1]) or down, mode A at the next open per NIS-C02, X_p = the three bars' extreme. Other arms: range-based inside bar (NIS-D07); TA-Lib CDLHARAMI, CDLHARAMICROSS, CDL3INSIDE reference."
+  },
+  {
+    "id": "NIS-D07",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.82-83; glossary p.281"},
+    "kind": "indicator",
+    "title": "Inside bar (range-based), kept separate from the body-based harami",
+    "summary_en": "A Western inside session has its whole high-low range inside the prior range; a harami needs only the real body inside the prior body, even when shadows stick out. We publish both flags and their overlap, never merged. An inside bar followed by a false break (the Hikkake pattern reported in one crypto study) is registered as one counted variant within the failed-breakout family.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Descriptive only, never a trigger on its own",
+      "Hikkake is not Nison's pattern"
+    ]
+  },
+  {
+    "id": "NIS-D08",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.87-93; glossary p.277"},
+    "kind": "rule",
+    "title": "Tweezers: equal highs or lows, used only as a booster",
+    "summary_en": "Two back-to-back bars with the same high (top) or low (bottom). Nison says that on daily or intraday charts they matter only when the pair also forms another pattern, and that on weekly charts they can stand alone. Equal-high and equal-low flags already exist in T029 as stop-cluster zones. Tweezers are tested only as a booster stratum on partner patterns; a weekly standalone test runs only with enough pooled events.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Equality must be tick-aware: within max(2 ticks, 0.05 ATR)",
+      "Weekly standalone only if the pooled effective sample is at least 300",
+      "Equal highs and lows are where stops cluster; react after sweeps, never cause them"
+    ]
+  },
+  {
+    "id": "NIS-D09",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.109-113; glossary p.270"},
+    "kind": "rule",
+    "title": "Counterattack lines cannot occur on continuous bars; the substitute is rejected",
+    "summary_en": "A counterattack line opens sharply beyond the prior close and closes back at it. On continuous klines the open already equals the prior close, so the pattern collapses into a doji with a long shadow. An intrabar-excursion substitute was proposed but is our own invention, needs 1m sub-bars, and Nison ranks the original as weak. Only its early-excursion timing survives, as a strength feature inside the doji and hammer tests.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Literal occurrences are only counted, under NIS-NA01",
+      "A standalone test would spend multiple-testing budget on a very low prior"
+    ]
+  },
+  {
+    "id": "NIS-D10",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.150-153; glossary p.274"},
+    "kind": "rule",
+    "title": "Separating lines cannot occur on continuous bars; the substitute is rejected",
+    "summary_en": "Separating lines open at the previous opposite-coloured candle's open, which on continuous klines needs a jump the size of a full body. The proposed substitute overlaps the bullish engulfing, is rare, and Nison's own bullish separating lines failed at resistance. Literal occurrences are only counted as data-quality events.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Any literal hit goes through the data-quality check first (NIS-C06)"
+    ]
+  },
+  {
+    "id": "NIS-D11",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.43, 48; glossary p.282"},
+    "kind": "indicator",
+    "title": "Outside reversal and reversal session as overlap flags",
+    "summary_en": "A Western outside reversal makes a new extreme and closes beyond the prior close; a reversal session makes a new high for the move and closes below the prior close. Nison notes an engulfing needs no new extreme, so it can fire where an outside reversal does not. We publish both flags to measure overlap with engulfing, shooting star and dark cloud, so the convergence score does not count one event twice.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Never required by the engulfing rules",
+      "Descriptive only"
+    ]
+  },
+  {
+    "id": "NIS-D12",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "p.41"},
+    "kind": "indicator",
+    "title": "Failed follow-through: a long body followed by a small one",
+    "summary_en": "When a long candle in the trend direction is followed by a small body instead of further progress, the trending side tried and failed. Two or more such events in ten bars set a momentum-fading flag. Context only, from a single chart in the book.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Enters a trend-change score only after its lift is measured",
+      "Overlaps the spinning-top and body features; check redundancy"
+    ]
+  },
+  {
+    "id": "NIS-T01",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.61-68, 70-72, 134; glossary pp.273-274"},
+    "kind": "rule",
+    "title": "Morning star and morning doji star, 24/7 translation",
+    "summary_en": "A long black candle, a small body or doji at the low, then a white candle closing well into the black body. Nison accepts touching bodies where the open is about the prior close, as on intraday charts, which is our case. Caginalp and Laurent found the morning star among predictive three-day stock patterns, before costs. The lowest low of the three bars becomes support. Reported as our translation, not Nison's pattern.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Completes late; the reward-to-risk veto applies",
+      "On 24/7 bars the middle candle must be black or a near-doji",
+      "The stock evidence used real overnight gaps"
+    ],
+    "test_rule": "Tier A, T163 ledger, protocol NIS-C04. Bar t-2 black LONG; bar t-1 SMALL or DOJI (B <= 0.5 BREF or <= 0.3 B[t-2]) with TOP[t-1] <= C[t-2] + eps_o (touching allowed, primary); bar t white with C_t >= (O[t-2] + C[t-2])/2; CTX_DN(s=t-2). Morning doji star (bar t-1 DOJI) is a separate class. Sp = min(L of the three bars); invalidation close < Sp; long only per NIS-C02; NIS-C07 vetoes. Counted arms: strict star TOP[t-1] < C[t-2] - tick; penetration 0.3/0.7; mode B toward Sp; CL exit versus fixed horizon; TA-Lib CDLMORNINGSTAR reference. Strata: no bodies touching, RV_t/RV[t-2] > 1, failed-breakdown flag, CONV."
+  },
+  {
+    "id": "NIS-T02",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.66-72, 239, 251, 259; glossary p.271"},
+    "kind": "rule",
+    "title": "Evening star and evening doji star, 24/7 translation",
+    "summary_en": "A long white candle, a small body or doji at the high, then a black candle closing well into the white body. Unlike a Western island top it needs only body-level separation, but on continuous bars even that becomes touching bodies. The highest high of the three bars is resistance, judged on closes. Tested first as an exit overlay for longs; a short is allowed only when the major trend is down or at a range high.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Use market-adjusted returns; bearish signals are dominated by drift in bull regimes",
+      "The ideal 'no bodies touching' form cannot occur on 24/7 bars"
+    ],
+    "test_rule": "Tier A, T163 ledger, protocol NIS-C04. Mirror of NIS-T01: bar t-2 white LONG; bar t-1 SMALL or DOJI with BOT[t-1] >= C[t-2] - eps_o; bar t black with C_t <= (O[t-2] + C[t-2])/2; CTX_UP(s=t-2). Evening doji star is a separate class. Rs = max(H of the three bars). Exit overlay first; short only in MAJ_DN or at a range high, stop Rs + buf, invalidation close > Rs. Arms and strata as NIS-T01, plus bar t-1 also a hanging man, shooting star or high-wave candle; within 0.25 ATRr of a round number; at a measured target. Report how often later rallies stall within 0.25 ATRr of Rs against matched levels."
+  },
+  {
+    "id": "NIS-T03",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.97-99, 143-144; glossary p.276"},
+    "kind": "rule",
+    "title": "Three black crows: a late top signal",
+    "summary_en": "Three long black candles in a row, each closing near its low, after a mature advance. Caginalp and Laurent found it moderately predictive in their fund sample, before costs. It completes very late: in Nison's own example much of the move was gone before the signal. Tested as a short on 4h and daily bars and as an exit overlay on lower timeframes.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Log the share of the move already spent at completion",
+      "Our body-length rule is stricter than Caginalp and Laurent's; keep theirs as a reference arm"
+    ],
+    "test_rule": "Tier B, T163 ledger, protocol NIS-C04; short on 4h and 1d, exit overlay only on 15m-1h. Bars t-2..t black with strictly falling closes; each NEARLO and B >= 0.8 BREF; each O_j <= O[j-1] and O_j >= C[j-1] - eps_o; EXT_UP(s=t-2). Action per NIS-C02; stop above O[t-2] + buf; invalidation close > O[t-2]; NIS-C07 vetoes. Reference arm: Caginalp-Laurent definition (each open inside the prior bar's range, no length rule). Market-adjusted returns and a regime split."
+  },
+  {
+    "id": "NIS-T04",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.99-102, 126; glossary p.276"},
+    "kind": "rule",
+    "title": "Three white soldiers, entered on the pullback",
+    "summary_en": "Three white candles with rising closes, each near its high, after a base or a decline. Caginalp and Laurent found it positive in S&P stocks and funds, before costs and in a bull market. Because it completes after a large move, Nison suggests buying the pullback to the first or second soldier. That pullback plan is our primary entry; buying at completion is a counted comparison arm.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The supporting stock evidence has survivorship and bull-market drift; use market-adjusted returns",
+      "Do not chase very extended soldiers"
+    ],
+    "test_rule": "Tier B, T163 ledger, protocol NIS-C04. Bars t-2..t white with strictly rising closes; each NEARHI, B >= 0.8 BREF, O_j >= BOT[j-1] - eps_o. Context: CTX_DN(s=t-2), or the 20-bar range/ATRr in the bottom 30% of its own history. Primary: buy zone [O[t-2], C[t-1]] valid 20 bars, triggered by a confirmed bullish reversal bar (NIS-S07, D01, D04 or T01) whose low lies in the zone; stop L[t-2] - buf; invalidation close < O[t-2]. Arms: entry at completion (refused if (C_t - O[t-2])/ATRr > 3); Caginalp-Laurent definition."
+  },
+  {
+    "id": "NIS-T05",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.99-103; glossary pp.269-271"},
+    "kind": "rule",
+    "title": "Advance block and stalled pattern: protect longs, never short",
+    "summary_en": "Three rising white candles whose later bodies shrink or grow long upper shadows (advance block), or two long white candles followed by a small one riding near the top (stalled pattern). Nison says they are not top reversals but warnings to protect longs, and usually not reasons to short. Tested only as an exit overlay that tightens or reduces an existing long.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Tightening adds turnover and whipsaw cost",
+      "Never a short entry"
+    ],
+    "test_rule": "Tier B overlay, T163 ledger, protocol NIS-C04 stage 2 only. Base: three white bars with rising closes in CTX_UP. ADVANCE_BLOCK: B3 < B2 < B1, or U/R >= 0.3 on bars 2 and 3. STALLED: bars 1-2 white LONG with C2 > C1; bar 3 white with B3 <= 0.4 B2 and O3 >= C2 - 0.25 B2. Action on an open long: tighten the stop to min(L[t-1], L_t) - buf and/or reduce 25-50% at the next open. Compare with no overlay and with an ATR trail on net expectancy, drawdown and turnover; TC label as stage 1."
+  },
+  {
+    "id": "NIS-T06",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.166, 170-171; glossary p.277"},
+    "kind": "claim",
+    "title": "Tri-star: extraordinarily rare and single-source",
+    "summary_en": "Three doji at a new extreme, the middle one beyond the others. Nison included it on one trader's word, as an exception to his own rule of accepting a pattern only from two independent sources, and calls it extraordinarily rare. We only count occurrences as an informational flag.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never let the brains cite it as a reason for a trade",
+      "The gapped form cannot occur on continuous bars"
+    ]
+  },
+  {
+    "id": "NIS-T07",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.103-108; glossary pp.275-276, 281"},
+    "kind": "rule",
+    "title": "Three mountain top, three Buddha (head and shoulders) and double top",
+    "summary_en": "Three failed attempts at a high, with the middle peak highest in the three-Buddha form, which Nison equates with the Western head and shoulders. He wants a bearish candle at the last peak. Savin, Weller and Zvingelis (2007) found head and shoulders carried some risk-adjusted information in US stocks but little stand-alone profit. A broken neckline should then act as resistance. Low priority, pooled across symbols.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Pivots are known only k bars later: leakage risk",
+      "Few events per symbol; pool and use the clustered effective sample size"
+    ],
+    "test_rule": "Tier C, T165 ledger, protocol NIS-C04 on 4h, 1d, 1w, pooled. Pivots k=5, used after confirmation. Three consecutive pivot highs within 1.0 ATRr (or each rising by less than 1 ATRr), at least 5 bars apart; Buddha variant: middle peak > the others + 0.5 ATRr; double-top variant: two peaks. Trigger: a bearish candle signal (S03, S05, S08, S09, D02, D03 or T02) with its high within 0.5 ATRr of the last peak, then within 20 bars a close below the lowest trough between the peaks (or the neckline). Stop above the last peak + buf; invalidation close > max of the peaks; target = height projected down, exit-only. Arm: Western-only without the candle."
+  },
+  {
+    "id": "NIS-T08",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.104, 107-109; glossary pp.275-276"},
+    "kind": "rule",
+    "title": "Three river bottom, inverted three Buddha and double bottom",
+    "summary_en": "Three tests of a bottom area, with the middle trough lowest in the inverted-Buddha form. Nison states the confirmation explicitly: a close above the highest point between the troughs. The broken level should then act as support for pullback entries. Low priority, pooled across symbols, tested alongside the three-mountain top.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Same leakage and sample-size risks as NIS-T07"
+    ],
+    "test_rule": "Tier C, T165 ledger, protocol NIS-C04, pooled, mirror of NIS-T07. Three pivot lows (k=5) within 1.0 ATRr, at least 5 bars apart; inverted-Buddha variant: middle trough below the others by > 0.5 ATRr; double-bottom variant. Confirmation: a close above the highest high between the troughs within 20 bars of the third trough. Stop below the lowest trough - buf; invalidation close below it. A bullish candle at the third trough is a strength stratum. Target height projected up, exit-only."
+  },
+  {
+    "id": "NIS-T09",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.119-124; glossary p.277"},
+    "kind": "rule",
+    "title": "Tower top and tower bottom",
+    "summary_en": "One or more tall candles, a lull of small bodies near the extreme, then tall candles of the opposite colour, so the pattern looks like towers on both sides. It needs no gap, so it fits 24/7 bars, but the lull length ranges from days to weeks in the examples, which is a wide free parameter, and the pattern completes late.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "High degrees of freedom; every lull length is a counted trial",
+      "Late completion; the reward-to-risk veto applies"
+    ],
+    "test_rule": "Tier C, T163 ledger, protocol NIS-C04. TOWER TOP: a white bar with B >= 1.5 BREF in CTX_UP; then 1 to M bars (M arms 3, 8, 15) with B <= 0.5 BREF and closes within [the white bar's midpoint, its high + 0.5 ATRr]; then a black bar with B >= 1.5 BREF closing below the cluster's lowest low. Action per NIS-C02; stop above max(cluster high, black-bar high) + buf; NIS-C07 vetoes. TOWER BOTTOM mirrors it."
+  },
+  {
+    "id": "NIS-T10",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.114-119, 188-189; glossary p.271"},
+    "kind": "rule",
+    "title": "Dumpling top and frypan bottom: substitute rejected",
+    "summary_en": "Rounded tops and bottoms that Nison confirms only with a window. On continuous klines the window is almost never there, and the proposed substitute (a curve fit plus a range break) is our own construction that duplicates the box-breakout test. Only literal occurrences are counted. The 'market ignores bad news' idea behind the frypan may be studied with event windows instead.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "The breakout part is covered by NIS-M01",
+      "Literal window confirmations go through the data check first"
+    ]
+  },
+  {
+    "id": "NIS-T11",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.142-150, 175-179; glossary p.276"},
+    "kind": "rule",
+    "title": "Rising and falling three methods",
+    "summary_en": "A long candle, two to five small counter-trend bodies held within its range, then a strong candle closing beyond the first one's close: a rest within a trend, like a Western flag. It needs no gap and gives a clear stop at the first candle's far extreme. The book is inconsistent on whether the small candles' shadows or only their bodies must stay inside, so both are tested.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Completes late; check reward to risk against the stop at the first candle's low",
+      "Ideal counts like three may be cultural; the count is a parameter"
+    ],
+    "test_rule": "Tier B, T163 ledger, protocol NIS-C04. RISING: bar 1 white, B1 >= 1.5 BREF, CTX_UP or RANGE; 2-5 middle bars with B <= 0.5 B1 and bodies inside [L1, H1]; final bar white with C > C1 and C > the highest high of the middle bars. Entry mode A; stop L1 - buf; invalidation close < L1; NIS-C07 vetoes. Counted arms: strict containment (whole middle ranges inside [L1, H1]); final condition C > C1 only; exactly 3 middle bars. Stratum: V1 and V_final above every middle-bar volume. FALLING mirrors it with stop H1 + buf."
+  },
+  {
+    "id": "NIS-T12",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.136-139, 153; glossary pp.271-272"},
+    "kind": "rule",
+    "title": "Gapping plays become consolidation breakouts on 24/7 bars",
+    "summary_en": "Nison's high-price gapping play is a cluster of small bodies near the highs after a sharp rise, followed by a gap up; the low-price version mirrors it. Without gaps, it becomes a breakout from a tight consolidation near the extreme, which is the planned compression-expansion and trend-continuation setups. It is registered as one counted parameterisation there, with each event attributed once ahead of flags and boxes.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Do not open a new family for it",
+      "Attribution order: gapping play, then flag, then box breakout"
+    ]
+  },
+  {
+    "id": "NIS-W01",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.96-97, 126-141, 244-245, 258-265; glossary p.277"},
+    "kind": "rule",
+    "title": "Literal windows: tested only where enough real ones exist",
+    "summary_en": "Nison treats a window as a strong continuation signal: the whole gap is support or resistance, it breaks only on a close, it outranks single candles, the next window takes over when one fails, and a trend lasts until the last window closes. On Binance klines literal windows are nearly absent. These rules run on literal windows only where a family and timeframe has at least 300 that pass the data check.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A data hole is never a window",
+      "TradFi perpetuals across closed sessions are the only plausible source (UNVERIFIED)"
+    ],
+    "test_rule": "Conditional, T164 ledger, protocol NIS-C04. Count first (NIS-C06). RISING WINDOW: L_t > H[t-1] + tick (arm: + 0.05 ATRr), only after a data-quality pass; zone [H[t-1], L_t]. Test only in a family x timeframe with at least 300 data-checked windows, otherwise INSUFFICIENT DATA. Rules: continuation bias; buy limit from zone top to bottom with size from stop distance; break only on a close below the zone bottom; while an unbroken opposite window is within 1.5 ATRr, single-candle reversals against it need a close beyond it first; stack of unfilled windows; trailing exit on a close below the newest window against an ATR trail. Falling windows mirror."
+  },
+  {
+    "id": "NIS-W02",
+    "source": {"document": "Our hypothesis, carrying over rules from Nison 2001 pp.126-131, 141", "pages": "pp.126-131, 141 (rules); proxies are ours"},
+    "kind": "rule",
+    "title": "Impulse-zone proxies for windows (our hypothesis)",
+    "summary_en": "Because literal windows are missing on 24/7 bars, we test two proxies: a three-bar imbalance (the third bar's low above the first bar's high around a long white bar) and a displacement bar (a very long body closing near its high, zone in its lower half). Nison's window rules carry over: support on the first retest, close-based break, precedence over single candles, a stack of zones and trailing to the newest zone.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Not Nison's concept; close to the practitioner 'fair value gap', with no academic test found",
+      "Always reported as our hypothesis"
+    ],
+    "test_rule": "Tier C, T164 ledger, protocol NIS-C04. PROXY A: L_t > H[t-2] with bar t-1 white and B >= 1.5 BREF; zone [H[t-2], L_t], minimum width max(2 ticks, 0.1 ATRr). PROXY B: bar t white, B >= 2.0 BREF, NEARHI; zone [O_t, (O_t + C_t)/2]. Bearish mirrors. Stage 1: holding rate on the first retest against matched random zones of equal width and distance from price. Stage 2: limit entry in the zone, thesis stop on a close below the zone bottom plus an exchange stop; trailing exit to the newest unfilled zone against an ATR trail. Strength stratum: zone formed on RV >= 2."
+  },
+  {
+    "id": "NIS-NA01",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.70-74, 95-97, 131-141, 150-153; glossary pp.269-277, 281"},
+    "kind": "data-lesson",
+    "title": "Count-only registry of patterns that need a true gap",
+    "summary_en": "Eleven pattern types need an opening gap or a shadow window that continuous klines almost never produce: abandoned baby, island, upside-gap two crows, tasuki, side-by-side white lines, literal separating and counterattack lines, gapped doji star, window-confirmed dumpling top and frypan bottom, literal gapping plays and gapped tri-star. None may trade. Their detectors only count hits by family, timeframe and year, and every hit first goes through the data-quality check.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Every listed pattern is REJECT for trading",
+      "Reopen a pattern only on at least 300 data-checked occurrences in one family",
+      "A hit that fails the data check is logged as a data incident"
+    ]
+  },
+  {
+    "id": "NIS-F01",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.45-48, 75, 91-92, 98-103, 116-119, 174-178, 247-248"},
+    "kind": "indicator",
+    "title": "Shadow clusters: rejection overhead, support below",
+    "summary_en": "A series of long upper shadows during a rise shows the market rejecting higher prices even while highs keep rising; a series of long lower shadows at one level marks support. One shadow alone never changes the trend. We publish the average shadow share and counts of long shadows whose tips cluster within a quarter ATR, and deposit the tips into level memory.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A single long shadow never changes the state",
+      "Stop tightening on these flags waits for an overlay test"
+    ]
+  },
+  {
+    "id": "NIS-F02",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.40-41, 160; glossary pp.279, 282"},
+    "kind": "indicator",
+    "title": "Rally-exhaustion and first-break flags",
+    "summary_en": "Nison reads small clues together: new highs made at a slowing pace, the first black body or first spinning top since a rally began, and the first bar with a lower high, lower low and lower close after a long run of higher bars. We publish these as flags that may boost a reversal pattern on the same bar only after their interaction lift is measured. Never triggers.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Overlaps the momentum-exhaustion setup (mom_exh); de-duplicate",
+      "Anecdotal support only"
+    ]
+  },
+  {
+    "id": "NIS-X01",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.107, 109, 150, 185, 205-211, 252-262"},
+    "kind": "rule",
+    "title": "Change of polarity: broken support becomes resistance",
+    "summary_en": "Nison calls polarity simple and powerful: a level tested several times, once broken, flips role, because traders trapped at it sell the retest to get out even. This is already our reclaim-and-reject setup and its pattern families. His addition, a confirmed candle reversal inside the flipped zone as the trigger, becomes one counted variant.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "'Works everywhere' is unsupported; it must beat a no-level baseline",
+      "Zone width and touch count are counted trials",
+      "The bot never anchors its own exits to its entry price"
+    ]
+  },
+  {
+    "id": "NIS-X02",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.55-57, 65, 72, 98, 144, 199-205; glossary p.283"},
+    "kind": "rule",
+    "title": "Springs, upthrusts and failed new extremes",
+    "summary_en": "A spring breaks below a well-tested support and closes back above it; an upthrust mirrors it at resistance. Nison, after Wyckoff, adds that the break on light volume and the reclaim on heavy volume is stronger. These are our existing sweep-reversal and failed-breakout setups (T029). His volume filter and targets become counted variants, and fading is tested against following.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Osler (2003): stops cluster beyond round numbers and price often accelerates through them, so do not fade automatically",
+      "React only after others' sweeps; the bot never causes one"
+    ]
+  },
+  {
+    "id": "NIS-X03",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.48-49, 54, 200-202, 248, 254-255"},
+    "kind": "rule",
+    "title": "Breakouts count only when held; a failed bearish pattern is a bullish breakout",
+    "summary_en": "A close beyond a level counts only if the next closes hold it; a quick close back inside marks a failed breakout that cancels breakout plans. Nison adds that a close above the resistance of a completed bearish pattern is itself a bullish breakout. The breakout detector already marks failures; the failed-pattern breakout becomes one counted variant in the failed-breakout family.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "De-duplicate against box breakouts (NIS-M01)"
+    ]
+  },
+  {
+    "id": "NIS-X04",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.179, 193-199, 265; glossary pp.282-283"},
+    "kind": "rule",
+    "title": "Trend lines through shadow extremes: tested before any use",
+    "summary_en": "Nison draws support lines through lower-shadow lows and resistance lines through upper-shadow highs, including rising resistance lines at all-time highs, and uses candles for the turn and lines for targets. Lines have many free choices (which pivots, scale, tolerance) and invite stories after the fact. They are tested against random lines before they may become a convergence family or a target source.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Pivots are known only k bars later",
+      "Not shown to the brains until the test passes"
+    ],
+    "test_rule": "Tier C, T165 ledger, protocol NIS-C04. Pivots k=3, used only k bars after forming. Lines through the last 2-3 pivots: rising support (higher lows), falling resistance (lower highs), rising resistance at all-time highs, falling support. Line value by linear extrapolation in bar index (log-price arm). Touch: bar extreme within 0.2 ATRr; break: close beyond by 0.1 ATRr. Stage 1: rejection rate at touches against random lines of equal slope and age. Only a pass lets lines enter MI-F16 as a C08 family and an exit-target source."
+  },
+  {
+    "id": "NIS-X05",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.213-216, 257; glossary pp.281-282"},
+    "kind": "indicator",
+    "title": "Fibonacci retracements: one slot in the convergence ablation at most",
+    "summary_en": "Nison uses the 38.2%, 50% and 61.8% retracements only with a candle confirmation, ideally beside another level. Three levels and a flexible choice of swing produce chance hits, and a crypto study (Gurrib, Nourani and Bhaskaran 2022) found weak results. No separate test; at most one counted family in the convergence ablation, where it is expected to add nothing.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never act on a retracement level alone",
+      "Do not let the brains cite Fibonacci levels as support"
+    ]
+  },
+  {
+    "id": "NIS-X06",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.217-224"},
+    "kind": "rule",
+    "title": "Candle signals at moving averages",
+    "summary_en": "Nison never trades a moving average alone: a bullish candle at a rising average that has held before is a buy point, while bullish candles under a falling average that keeps rejecting price are not, until a close above it. Intraday pokes through the average do not count. Moving-average lengths are fixed in advance, never optimised per symbol.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Crypto MA evidence concerns trend following, not bounces, and is mixed (Detzel et al. 2021; Hudson and Urquhart 2021)",
+      "Neighbouring MA lengths only as robustness checks"
+    ],
+    "test_rule": "Tier C, T163 ledger, protocol NIS-C04. EMA20 and SMA50, fixed. RESPECTED_MA: at least 2 touches in 100 bars where L came within 0.2 ATRr of a rising MA and the close stayed above it. Long trigger: a confirmed bullish candle (S07, S06, D01, D04 or T01) with its low within 0.25 ATRr of a rising respected MA. Against a falling MA that rejected price at least twice, require a close above the MA first. Stop below min(pattern low, MA - 0.25 ATRr) - buf. Compare candle-at-MA, MA-touch only and candle only. Shorts mirror."
+  },
+  {
+    "id": "NIS-X07",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.9, 225-237, 265; glossary pp.280-283"},
+    "kind": "indicator",
+    "title": "Oscillators arm a setup; a confirmed candle triggers it",
+    "summary_en": "Nison treats an overbought or oversold reading as a warning that may or may not bring a turn, and waits for a candle pattern as the trigger; divergence adds weight. RSI is already a pinned context feature; stochastics and the MA oscillator count as one family with it, and divergence uses only confirmed pivots. Price structure always overrides the oscillator.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Indicator filters did not improve candle patterns on Thai stocks (Tharavanij et al. 2017)",
+      "Nison's RSI uses simple averages; Wilder is primary, his version a counted variant",
+      "The book's MA-oscillator sign is described two ways; we use short minus long"
+    ]
+  },
+  {
+    "id": "NIS-X08",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.3-4, 237-239; glossary p.281"},
+    "kind": "claim",
+    "title": "Candles before MACD crossovers is not evidence for candles",
+    "summary_en": "Nison shows candle reversals arriving days before MACD crossovers and concludes that candles signal turns earlier than Western tools. MACD lags by construction, so an earlier signal is guaranteed; what matters is the false-alarm rate of the earlier signal, which the book never shows. MACD is not added to candle rules, consistent with BATCH-1.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Only successful cases were shown",
+      "At most a slow regime feature"
+    ]
+  },
+  {
+    "id": "NIS-X09",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.59, 136-139, 231-233"},
+    "kind": "rule",
+    "title": "Exit longs on overbought plus a confirmed bearish candle",
+    "summary_en": "Nison exits longs only when the market is overbought and a bearish candle is confirmed; overbought alone, or an unconfirmed hanging man, is not enough, and a rising window below must be closed under first. As an overlay this never widens stops and keeps the fixed exchange-side stop. Evidence is one annotated chart.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The fixed exchange-side stop stays (T006)",
+      "Compare against a plain ATR trail"
+    ],
+    "test_rule": "Tier B overlay, T163 ledger, protocol NIS-C04 stage 2 on baseline long (mirror short) strategies. Exit or reduce 50-100% at the next open when all hold: (a) RSI14 >= 70, slow %K >= 80, or the MA oscillator in its top decile over 200 bars; (b) a bearish candle confirmed on a closed bar (completed D02; S08 with a close under its body; S03 confirmation; D03 with p > 0.5); (c) no unbroken rising window or zone within 1.5 ATRr below, unless price has closed under it. Overbought alone only tightens a trail. Compare with no overlay, overbought-only, candle-only and an ATR trail."
+  },
+  {
+    "id": "NIS-X10",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.71-72"},
+    "kind": "indicator",
+    "title": "Distance to the nearest round number",
+    "summary_en": "In one example a round 400 level capped an index for weeks. Urquhart (2017) found Bitcoin prices cluster at round numbers but no return pattern after them; Osler (2003) found FX take-profit orders cluster at round numbers and stop orders just beyond them, which implies both bounces and accelerations. We publish the distance to the nearest round number in ATR units as one convergence family.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Never assume a round number is support",
+      "Test both the bounce and the acceleration reading; effects may differ for high- and low-priced coins"
+    ]
+  },
+  {
+    "id": "NIS-X11",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.264-265"},
+    "kind": "method-lesson",
+    "title": "A lower-timeframe pattern can confirm a higher-timeframe signal",
+    "summary_en": "At the March 2000 NASDAQ top, an hourly bearish engulfing appeared the same morning as a daily shooting star, and a window too small to see on the daily chart was clear on the hourly. Our multi-timeframe layers and alignment score already cover this. A multi-timeframe confirmation flag is added as a pattern stratum.",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never read a partial higher-timeframe bar; a daily bar exists only after 00:00 UTC",
+      "One event seen on two timeframes counts once in the convergence score"
+    ]
+  },
+  {
+    "id": "NIS-X12",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.136-139"},
+    "kind": "claim",
+    "title": "Small bodies can relieve an overbought market without a price fall",
+    "summary_en": "In one chart, four small bodies moved an oscillator from overbought to neutral while price held near its high, after which the stock broke higher. This is kept only as a stratum inside the consolidation-breakout tests: did the oscillator reset through time before the breakout?",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "One chart only"
+    ]
+  },
+  {
+    "id": "NIS-V01",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.67, 145-146, 241-247"},
+    "kind": "indicator",
+    "title": "Relative volume and candle volume profiles",
+    "summary_en": "Nison judges volume only relative to the same market's history. For two-candle reversals he wants lighter volume on the first candle and heavier on the second; for stars, heavier on the third. Our volume features already use the ratio to a rolling median and the taker-buy share. New: an hour-of-week reference for short timeframes and the second-to-first candle volume ratio, as strata.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Binance volume is only its own share of crypto volume; compare a symbol only with itself",
+      "Open-interest and liquidation follow-up features need the D19 extension; forceOrder is a size-biased sample"
+    ]
+  },
+  {
+    "id": "NIS-V02",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.36-37, 242-243"},
+    "kind": "rule",
+    "title": "Entry choice for a high-volume hammer",
+    "summary_en": "A long-shadow hammer often closes far above its low, so buying at the close risks a lot. Nison argues that unusually high volume on the hammer makes a retrace to the low less likely, so one can buy at the close; otherwise wait for a pullback into the lower shadow. Tested as an entry-policy arm of the hammer test.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "One chart",
+      "Report fill rate and missed-move cost"
+    ],
+    "test_rule": "Arm of NIS-S07, T163 ledger, protocol NIS-C04 stage 2. If the hammer's RV >= 2.0 (grid 1.5-3), enter in mode A at the next open; else rest a limit at L + 0.25-0.5(BOT - L) for 3 bars, filled only on trade-through; skip when (C - L)/ATRr > 2.5 and RV < 2. Compare the switch with always-A and always-B on fill rate, missed-move cost and net expectancy."
+  },
+  {
+    "id": "NIS-V03",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.243-247"},
+    "kind": "indicator",
+    "title": "High-volume doji or spinning top: supply met, or absorption",
+    "summary_en": "After an advance, a doji or small body on unusually high volume suggests heavy supply stalled the rally; after a steep decline it suggests heavy selling was absorbed. This is the same module as our planned effort-versus-result feature (T058).",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Such bars can also come before breakouts (Karpoff 1987)",
+      "Never a standalone entry"
+    ]
+  },
+  {
+    "id": "NIS-V04",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.241, 244-245, 248"},
+    "kind": "indicator",
+    "title": "Volume on breakouts and windows",
+    "summary_en": "Nison is more cautious about a new high made by a tall white candle on light volume and gives windows opened on heavy volume more weight. Our breakout detector already requires a volume ratio. A downward-only size multiplier for low-volume breakouts is tested as a counted variant before it is enabled.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A size reducer can still lower expectancy; measure it",
+      "Nison does not turn bearish on a low-volume breakout, he only becomes more careful"
+    ]
+  },
+  {
+    "id": "NIS-M01",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.250-255"},
+    "kind": "rule",
+    "title": "Box breakout with a measured target",
+    "summary_en": "Nison claims markets spend most of their time in sideways boxes and that a breakout implies a move at least the box height, projected from the broken edge. A close back inside the box voids the target. Box breakouts are already planned; the measured target is a new exit variant inside that family, sharing its ledger with the Donchian breakout (T162).",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Nison's examples overshot their targets",
+      "A target is an exit only, never support or resistance"
+    ],
+    "test_rule": "Tier B, breakout family (T165, ledger shared with T162 and brk_vol), protocol NIS-C04. BOX: at least 15 bars within a band W <= 4 ATRr, at least 2 touches of each edge within 0.2 ATRr, efficiency ratio < 0.3. Breakout: a close > top + 0.1 ATRr. Target = top + W (arm: top + 0.5W), exit-only; a close back inside the box cancels it. Downside mirrors. Stage 1: target reach before invalidation and time to target against a volatility-matched random walk. Stage 2: compare with the T162 exits. Attribution T12 > M03 > M01."
+  },
+  {
+    "id": "NIS-M02",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.255-258"},
+    "kind": "rule",
+    "title": "Swing target: the next leg at least equals the first",
+    "summary_en": "After a brisk move and a correction, Nison projects the first leg's length from the correction low. In his one example a bearish engulfing formed exactly at the target. Tested only as an exit-target module, with objective swing detection.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "One chart",
+      "The zigzag must be confirmed without look-ahead"
+    ],
+    "test_rule": "Tier C, T165 ledger, protocol NIS-C04. First leg A->B of at least 4 ATRr within at most 15 bars, efficiency ratio >= 0.6; correction to a confirmed pivot C (k=3) retracing 30-70%. Target = C + (B - A), armed by a confirmed bullish reversal at C or a close above B; exit-only; cancelled by a close below C. Stage 1: reach rate before cancellation against matched random targets of equal distance."
+  },
+  {
+    "id": "NIS-M03",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.255-260; glossary p.281"},
+    "kind": "rule",
+    "title": "Flags and pennants with Nison's conservative target",
+    "summary_en": "A brief congestion after a sharp move (a flag if flat, a pennant if converging), then a breakout in the move's direction. Nison projects the pole height from the less favourable edge of the congestion, preferring to exit early rather than miss the last ticks. Both his and the classic projection are tested, compared on expectancy rather than hit rate.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Selected examples only",
+      "Merge with the Bulkowski statistics when batch 8 is judged"
+    ],
+    "test_rule": "Tier B, T165 ledger, protocol NIS-C04. Pole: a move of at least 3 ATRr within at most 8 bars. Congestion: 3-15 bars with total range <= 0.5 x pole; flag = flat or slight counter-slope, pennant = lower highs and higher lows. Breakout: a close beyond the band edge in the pole direction. Target (primary): pole added to the far, less favourable band edge; classic arm: from the breakout edge. Invalidation: a close back inside the band. Compare targets on expectancy and MAE/MFE, not hit rate. Attribution T12 > M03 > M01."
+  },
+  {
+    "id": "NIS-M04",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.260-262"},
+    "kind": "rule",
+    "title": "Ascending and descending triangles",
+    "summary_en": "A flat edge tested many times against a sloping edge of rising lows or falling highs; a close through the flat edge projects the widest height. The broken edge then flips role. The book gives one 5-minute example and mislabels the triangle in the text. Low priority.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Pivot leakage risk",
+      "Symmetrical triangles and wedges are not covered"
+    ],
+    "test_rule": "Tier C, T165 ledger, protocol NIS-C04. Descending: flat support with at least 3 touches within 0.2 ATRr and at least 2 descending pivot highs (k=3) with regression t-stat < -2. Break: a close below support. Target: support minus the widest height, exit-only. Invalidation: a close back above support. Ascending mirrors it. Pivot leakage test required."
+  },
+  {
+    "id": "NIS-M05",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.201, 203-204, 250, 252, 256-259"},
+    "kind": "risk-lesson",
+    "title": "Targets are exit-only zones",
+    "summary_en": "Nison says a price target is not support or resistance: reaching it is a reason to take profit, not to open the opposite trade, and prices often stop a few ticks short. Our plans use targets only to reduce or close, place take-profit orders slightly in front of the level, allow conservative and liberal targets, and fill take-profit limits in backtests only when price trades through.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "A counter-position at a target needs its own reversal trigger plus convergence",
+      "Scale-out levels are counted trials"
+    ]
+  },
+  {
+    "id": "NIS-EVID-01",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.v-vi, 8-10, 57-58, 170, 268, 285-288"},
+    "kind": "result",
+    "title": "The book's evidence is hand-picked charts, with no statistics",
+    "summary_en": "Every claim in the book rests on charts chosen and annotated after the fact, mostly US stocks and indexes of about 1990-2000 plus some FX, bonds and commodities, on 3-minute to weekly bars. There are no counts, base rates, costs or out-of-sample tests. Nison admits patterns fail, are missed and need subjective reading, relabels non-ideal patterns, cites no statistical study and closes by promoting his paid services. Grade: expert opinion.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Never cite a Nison chart as evidence that a pattern works",
+      "Useful as a dictionary of definitions, not as evidence of profit"
+    ]
+  },
+  {
+    "id": "NIS-LIT-01",
+    "source": {"document": "External studies found by the skeptic (listed in BATCH-3 section 4.4)", "pages": "n/a"},
+    "kind": "result",
+    "title": "Stock-market tests of candle patterns disagree, mostly negative after costs",
+    "summary_en": "Caginalp and Laurent (1998, S&P 500 stocks 1992-96) found confirmed three-day reversal patterns predictive before costs, in a bull market with survivorship. Marshall, Young and Rose (2006, DJIA) and Marshall, Young and Cahan (2008, Japan) found no value. Lu, Chen and Hsu (2015) found three-day patterns profitable after costs only with the Caginalp-Laurent exit, not a 10-day exit. A Thai study found indicator filters did not help.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Only Caginalp and Laurent was read in full; the others come from abstracts or summaries",
+      "Stocks have real overnight gaps; crypto perpetuals do not"
+    ]
+  },
+  {
+    "id": "NIS-LIT-02",
+    "source": {"document": "External studies found by the skeptic (listed in BATCH-3 section 4.4)", "pages": "n/a"},
+    "kind": "result",
+    "title": "Intraday and futures tests of candle patterns are negative",
+    "summary_en": "Fock, Klein and Zwergel (2005) found candle patterns on intraday DAX and Bund futures poor even before costs and mostly no better than random trades. Duvinage, Mazza and Petitjean (2013) tested 83 rules on 5-minute Dow-30 stocks: about a third beat buy-and-hold before costs, none survived costs plus data-snooping control. A Paris study found hammers and doji did not forecast returns. Our 5m and 15m tests have the weakest prior.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Details come from summaries, not full texts",
+      "Test 1h, 4h and 1d before 15m"
+    ]
+  },
+  {
+    "id": "NIS-LIT-03",
+    "source": {"document": "External studies found by the skeptic (listed in BATCH-3 section 4.4)", "pages": "n/a"},
+    "kind": "result",
+    "title": "Crypto tests of candle patterns are thin and mixed",
+    "summary_en": "A daily test of 68 patterns on 23 coins found them of little use. Cohen (2021) reported a profitable engulfing rule on BTC, but in-sample with patterns optimised on the same data. Moser and Brauneis (2026; hourly spot, about 2000 pairs on 36 venues, data-snooping control) report bullish harami and Hikkake followed by gains and bearish harami and hanging man by declines; costs and venue liquidity are unverified. Nothing was tested on Binance perpetuals.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Moser and Brauneis is known only from its abstract",
+      "Do not import any sign or threshold without our own test on Binance perpetuals"
+    ]
+  },
+  {
+    "id": "NIS-CAUT-01",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.10, 31-32, 38-42, 77-79, 147-148, 155-158, 249-251, 268"},
+    "kind": "risk-lesson",
+    "title": "Nison's own cautions, built into our rules",
+    "summary_en": "Nison himself says: candles give no price targets; a reversal pattern means the trend changes, often to sideways; new positions should follow the major trend; a signal exists only at the close and levels break only on closes; check reward to risk because patterns complete late; where a pattern forms matters more than its shape; hanging man and inverted hammer need confirmation; doji matter less in declines; and not every turn is signalled.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "These are sound risk logic but untested; they are encoded in NIS-C02, C03, C05, C07, M05, S02, S08 and S10",
+      "Not every turn gets a candle signal, so exchange-side stops are always required (M§24)"
+    ]
+  },
+  {
+    "id": "NIS-BRAIN-01",
+    "source": {"document": "Writer's synthesis of BATCH-3 (judge and skeptic reviews)", "pages": "n/a"},
+    "kind": "risk-lesson",
+    "title": "Named candle patterns are hypotheses until our Lab validates them",
+    "summary_en": "Language models have read much Nison-style material and tend to over-weight named patterns. Every candle flag reaches the brains as a feature carrying its measured lift, or marked UNVALIDATED or INSUFFICIENT_DATA. An unvalidated pattern may be mentioned as context but never stated as the reason for an entry, never raises score or size, and a candle signal alone never opens a position against the higher-timeframe trend.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "LR-15: only validated patterns may be strategy building blocks",
+      "Translated patterns must never be described as Nison's patterns"
+    ]
+  },
+  {
+    "id": "NIS1-002",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.3-4, 23, 237-239"},
+    "kind": "claim",
+    "title": "'Candles signal turns earlier' is not evidence",
+    "summary_en": "Nison says candles often show reversals well before bar-chart or point-and-figure tools, and later shows candle signals arriving days before MACD crossovers. No counts are given, the false-alarm rate of the earlier signal is unknown, and lagging indicators are later by construction. The only true part is that candles use the same OHLC data, so they cost nothing extra.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never cite 'candles lead' as fact"
+    ]
+  },
+  {
+    "id": "NIS1-021",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.15-19"},
+    "kind": "claim",
+    "title": "Homma's 100 consecutive winning trades is a legend",
+    "summary_en": "The book retells that the 18th-century rice trader Munehisa Homma made 100 winning trades in a row. No records support it. As described, his edge came from crop information and a private flag-signal relay between cities, that is, information and speed, not chart patterns.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never cite it as evidence for candles"
+    ]
+  },
+  {
+    "id": "NIS1-057",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.v-vi, 2-8, 287-288"},
+    "kind": "claim",
+    "title": "'Ageless, for all markets and time frames' is an authority claim",
+    "summary_en": "The preface calls candle techniques usable in every market and time frame, without data, from an author who sells seminars and advisory services. Published tests contradict universality: no value in DJIA stocks or Japanese stocks, and none on intraday DAX and Bund futures. Whether a rule works is decided per Binance contract family and timeframe in our Lab.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never use as a reason to apply a rule to an untested family or timeframe"
+    ]
+  },
+  {
+    "id": "B3P2-14",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "p.81"},
+    "kind": "claim",
+    "title": "Nison's ranking of pattern strength has no counts behind it",
+    "summary_en": "Nison ranks engulfing, stars, piercing and dark cloud as strong, harami, tweezers, belt-holds and counterattack lines as weaker, and crows, three mountains and towers as more potent. No counts support this. Bulkowski's statistics show reversal rate and follow-through can rank very differently. Our test order comes from the literature and sample sizes, and no rule is weighted by this ranking.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never use as weights in a score"
+    ]
+  },
+  {
+    "id": "B3P2-43",
+    "source": {"document": "Nison 2001, Japanese Candlestick Charting Techniques, 2nd ed. (Prentice Hall Press)", "pages": "pp.104, 132"},
+    "kind": "method-lesson",
+    "title": "Pattern counts like three may be cultural, not empirical",
+    "summary_en": "A sidebar explains that the number three had near-mystical weight in premodern Japan, which may explain three soldiers, three crows, three mountains, three methods and the three-window rule. Nison himself relaxes several counts (two to five small bodies, any number of windows). Every count in a candle rule is therefore a free parameter, and each value tried is a counted trial.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Never treat a count as a magic number"
+    ]
+  }
+]

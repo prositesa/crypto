@@ -1,0 +1,132 @@
+[
+ {
+  "id": "M41 snapshot loop does not cancel its requests on exit",
+  "status": "KILLED",
+  "run_against": "book",
+  "seconds": 7,
+  "evidence": [
+   "E       AssertionError: assert [<Task pendin...t.discard()]>] == []",
+   "tests\\unit\\marketdata\\test_snapshots.py:91: AssertionError",
+   "FAILED tests/unit/marketdata/test_snapshots.py::test_cancelling_the_loop_cancels_the_calls_on_their_way_and_leaves_no_task"
+  ]
+ },
+ {
+  "id": "M42 closing a feed does not wake the getters",
+  "status": "KILLED",
+  "run_against": "feeds",
+  "seconds": 3,
+  "evidence": [
+   "exc_type = <class 'asyncio.exceptions.CancelledError'>",
+   "exc_val = CancelledError(), exc_tb = <traceback object at 0x0000019FD436E540>",
+   "                if issubclass(exc_type, exceptions.CancelledError):"
+  ]
+ },
+ {
+  "id": "M43 rotation never due for the watchdog",
+  "status": "KILLED",
+  "run_against": "link",
+  "seconds": 7,
+  "evidence": [
+   "E       AssertionError: assert 1 == 2",
+   "tests\\unit\\marketdata\\test_supervisor_rotation.py:83: AssertionError",
+   "FAILED tests/unit/marketdata/test_supervisor_rotation.py::test_the_old_connection_closes_only_after_the_replacement_delivered_and_books_are_ready"
+  ]
+ },
+ {
+  "id": "M44 no wait after an abandoned rotation",
+  "status": "KILLED",
+  "run_against": "link",
+  "seconds": 2,
+  "evidence": [
+   "tests\\unit\\marketdata\\test_rotation.py:174: AssertionError",
+   "FAILED tests/unit/marketdata/test_rotation.py::test_after_an_abandoned_rotation_the_link_waits_before_it_tries_again",
+   "1 failed, 100 passed in 0.90s"
+  ]
+ },
+ {
+  "id": "M45 rotation takes no turn in the host budget",
+  "status": "KILLED",
+  "run_against": "link",
+  "seconds": 7,
+  "evidence": [
+   "E       AssertionError: assert 0 == 2",
+   "tests\\unit\\marketdata\\test_supervisor_rotation.py:88: AssertionError",
+   "FAILED tests/unit/marketdata/test_supervisor_rotation.py::test_the_old_connection_closes_only_after_the_replacement_delivered_and_books_are_ready"
+  ]
+ },
+ {
+  "id": "M46 hand-over ignores a connection that died meanwhile",
+  "status": "SURVIVED",
+  "run_against": "all",
+  "seconds": 123,
+  "evidence": [
+   "1445 passed in 106.04s (0:01:46)"
+  ]
+ },
+ {
+  "id": "M47 after a hand-over the new connection is not the one watched",
+  "status": "KILLED",
+  "run_against": "link",
+  "seconds": 7,
+  "evidence": [
+   "E           AssertionError: assert None is not None",
+   "tests\\unit\\marketdata\\test_supervisor_rotation.py:81: AssertionError",
+   "FAILED tests/unit/marketdata/test_supervisor_rotation.py::test_the_old_connection_closes_only_after_the_replacement_delivered_and_books_are_ready"
+  ]
+ },
+ {
+  "id": "M48 a crashed task is not recorded",
+  "status": "KILLED",
+  "run_against": "link",
+  "seconds": 3,
+  "evidence": [
+   "E       AssertionError: assert 0 == 1",
+   "tests\\unit\\marketdata\\test_supervisor_core.py:444: AssertionError",
+   "FAILED tests/unit/marketdata/test_supervisor_core.py::test_a_frame_that_makes_the_decoder_crash_is_counted_and_the_link_starts_over"
+  ]
+ },
+ {
+  "id": "M49 a cancelled link leaves its data in the store",
+  "status": "KILLED",
+  "run_against": "link",
+  "seconds": 14,
+  "evidence": [
+   "E       AssertionError: assert 0 == (0 + 2)",
+   "tests\\unit\\marketdata\\test_supervisor_lifecycle.py:310: AssertionError",
+   "FAILED tests/unit/marketdata/test_supervisor_lifecycle.py::test_the_first_coin_m_symbol_starts_the_dstream_links_and_the_last_one_stops_them"
+  ]
+ },
+ {
+  "id": "M50 commit leaves the active marker on the old generation",
+  "status": "KILLED",
+  "run_against": "book",
+  "seconds": 2,
+  "evidence": [
+   "tests\\unit\\marketdata\\test_book_sync_generations.py:263: AssertionError",
+   "FAILED tests/unit/marketdata/test_book_sync_generations.py::test_a_replacement_builds_in_parallel_and_the_store_switches_on_commit",
+   "1 failed, 74 passed in 0.89s"
+  ]
+ },
+ {
+  "id": "M51 snapshot request issued while one is in flight",
+  "status": "KILLED",
+  "run_against": "book",
+  "seconds": 2,
+  "evidence": [
+   "E       AssertionError: assert (SnapshotRequ...01000000000),) == ()",
+   "tests\\unit\\marketdata\\test_book_sync_core.py:114: AssertionError",
+   "FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_request_is_issued_once_until_it_is_answered"
+  ]
+ },
+ {
+  "id": "M52 rebuild after resync cap ignores the cool-off",
+  "status": "KILLED",
+  "run_against": "book",
+  "seconds": 7,
+  "evidence": [
+   "E       AssertionError: assert 4600000000000 == (4300000000000 + 600000000000)",
+   "tests\\unit\\marketdata\\test_resync.py:92: AssertionError",
+   "FAILED tests/unit/marketdata/test_resync.py::test_the_cooloff_is_the_floor_of_a_refusal"
+  ]
+ }
+]

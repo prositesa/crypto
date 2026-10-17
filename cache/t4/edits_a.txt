@@ -1,0 +1,36 @@
+    assert book.state is BookState.SEEDED
+    assert book.apply(make_delta(98, 105, 99, bids=(("100", "6"),))) is ApplyOutcome.APPLIED
+    assert book.state is BookState.SYNCED
+-----
+    assert state_of(book) is BookState.SEEDED
+    assert book.apply(make_delta(98, 105, 99, bids=(("100", "6"),))) is ApplyOutcome.APPLIED
+    assert state_of(book) is BookState.SYNCED
+=====
+    assert book.counters.resync_limited == 1
+    book.reset()
+    assert book.state is BookState.EMPTY
+-----
+    assert book.counters.resync_limited == 1
+    book.reset()
+    assert state_of(book) is BookState.EMPTY
+=====
+    """LIVE 2026-10-10: 1,397 such removals on BTCUSDT in one run (snapshot 1000 levels, book deeper)."""
+-----
+    """LIVE 2026-10-10: 1,397 such removals on BTCUSDT in one run (1000-level snapshot)."""
+=====
+    assert first is not None and first.bids[0] == (
+        number("100"),
+        number("5"),
+    )  # the old one is frozen
+-----
+    assert first is not None
+    assert first.bids[0] == (number("100"), number("5"))  # the old view is frozen
+=====
+    seeded_book,
+)
+from trader_domain import order_book
+-----
+    seeded_book,
+    state_of,
+)
+from trader_domain import order_book

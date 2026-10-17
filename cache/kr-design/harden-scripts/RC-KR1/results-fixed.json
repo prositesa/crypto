@@ -1,0 +1,227 @@
+[
+ {
+  "mutant": "M01 key check: try SHORT after any failure, not only a 401",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_a_failure_other_than_401_does_not_try_the_short_form"
+  ]
+ },
+ {
+  "mutant": "M02 a Cloudflare 403 page counts as a key refusal",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_a_cloudflare_page_on_both_reads_is_a_block_not_a_key_refusal"
+  ]
+ },
+ {
+  "mutant": "M03 the 'IP restriction is not enforced' branch is gone",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_accepted_from_another_line_while_bound_only_to_the_fixed_ip",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "M04 the legacy single CIDR field is ignored beside the list",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_the_legacy_single_field_is_joined_to_the_list"
+  ]
+ },
+ {
+  "mutant": "M05 the consumer-fee note fires on the normal 0.05 % taker",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_volume_on_the_futures_schedule_gives_no_consumer_note"
+  ]
+ },
+ {
+  "mutant": "M06 clock offset sign flipped",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_a_clock_behind_kraken_moves_the_nonce_back",
+   "test_the_nonce_follows_krakens_time"
+  ]
+ },
+ {
+  "mutant": "M07 nonce ignores Kraken's clock",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_a_clock_behind_kraken_moves_the_nonce_back",
+   "test_the_nonce_follows_krakens_time"
+  ]
+ },
+ {
+  "mutant": "M08 a second nonce refusal is still counted as 'went through'",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_two_refusals_on_a_later_read_are_not_reported_as_went_through"
+  ]
+ },
+ {
+  "mutant": "M09 'funded' ignores the wallet's collateral value",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_odd_shapes_do_not_crash"
+  ]
+ },
+ {
+  "mutant": "M10 Read Only general passes",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_both_wrong_give_one_fix_step",
+   "test_general_must_be_full_access"
+  ]
+ },
+ {
+  "mutant": "M11 a wide range beside the exact /32 is silent",
+  "status": "NOT APPLIED (pattern found 0 times)"
+ },
+ {
+  "mutant": "M12 a web page is not recognised",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=3)",
+  "failing_tests": [
+   "test_a_cloudflare_page_is_a_block_not_a_key_refusal",
+   "test_a_cloudflare_page_on_both_reads_is_a_block_not_a_key_refusal",
+   "test_error_shapes"
+  ]
+ },
+ {
+  "mutant": "M13 PnL note dropped",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_a_market_not_in_usd_is_a_note_and_never_blocks",
+   "test_selftest_passes_without_any_network"
+  ]
+ },
+ {
+  "mutant": "M14 the private key text is not scrubbed",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_a_private_key_echoed_by_the_server_is_hidden"
+  ]
+ },
+ {
+  "mutant": "M15 open orders alone do not give the flat note",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_open_orders_alone_are_a_note"
+  ]
+ },
+ {
+  "mutant": "M16 the key check is signed with the SHORT form first",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=4)",
+  "failing_tests": [
+   "test_nonces_strictly_increase",
+   "test_full_form_success_tries_nothing_else",
+   "test_short_form_is_tried_after_a_401_and_printed",
+   "test_every_request_is_a_get_to_kraken_or_the_trace_and_few"
+  ]
+ },
+ {
+  "mutant": "M17 the trace's ip= line is misread",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=39)",
+  "failing_tests": [
+   "test_unknown_schedule_and_missing_list_still_print",
+   "test_unreadable_or_empty_fee_reads_never_block",
+   "test_volume_on_the_consumer_schedule_is_a_note",
+   "test_volume_on_the_futures_schedule_gives_no_consumer_note"
+  ]
+ },
+ {
+  "mutant": "M18 Withdrawal READ_ONLY passes",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_withdrawal_must_be_no_access"
+  ]
+ },
+ {
+  "mutant": "M19 errors given only as a list of strings are dropped",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_error_shapes"
+  ]
+ },
+ {
+  "mutant": "M20 a 0.0.0.0/0 entry beside the exact /32 is only a note",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_an_every_address_range_is_off_even_beside_the_exact_ip"
+  ]
+ },
+ {
+  "mutant": "M21 a wide range beside the exact /32 is only a note again",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_a_wide_range_beside_the_exact_ip_is_still_a_problem"
+  ]
+ },
+ {
+  "mutant": "M22 the nonce re-sign does not wait",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=2)",
+  "failing_tests": [
+   "test_one_nonce_refusal_is_signed_again_and_harmless",
+   "test_two_nonce_refusals_are_not_ready_with_the_harmless_fix"
+  ]
+ },
+ {
+  "mutant": "M23 the GetPassWarning is not turned into a stop",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1)",
+  "failing_tests": [
+   "test_a_window_that_cannot_hide_input_stops_before_the_private_key"
+  ]
+ },
+ {
+  "mutant": "M25 the egress trace goes to another host than Kraken",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=65)",
+  "failing_tests": [
+   "test_the_perps_advice_is_always_printed",
+   "test_unknown_schedule_and_missing_list_still_print",
+   "test_unreadable_or_empty_fee_reads_never_block",
+   "test_volume_on_the_consumer_schedule_is_a_note"
+  ]
+ },
+ {
+  "mutant": "M26 the trace carries the API key header",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=1, errors=1)",
+  "failing_tests": [
+   "test_the_nonce_follows_krakens_time",
+   "test_every_request_is_a_get_to_kraken_or_the_trace_and_few"
+  ]
+ },
+ {
+  "mutant": "M24 the account id is printed in full",
+  "status": "CAUGHT",
+  "summary": "FAILED (failures=61)",
+  "failing_tests": [
+   "test_a_listed_consumer_schedule_without_volume_is_quiet",
+   "test_the_perps_advice_is_always_printed",
+   "test_unknown_schedule_and_missing_list_still_print",
+   "test_unreadable_or_empty_fee_reads_never_block"
+  ]
+ }
+]

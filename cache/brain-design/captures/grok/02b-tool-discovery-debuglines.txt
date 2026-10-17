@@ -1,0 +1,39 @@
+redactions: none
+# grok capture: case 2b extract from the --debug-file log (the log itself is not kept)
+debug_log_bytes: 76049
+debug_log_lines: 293
+===== "name" fields (count name) =====
+      1 "workflow"
+      1 "session-info"
+      1 "goal"
+      1 "deep-research"
+      1 "context"
+      1 "compact"
+      1 "cached_token"
+      1 "always-approve"
+      1 "Model"
+      1 "Medium"
+      1 "Low"
+      1 "High"
+      1 "Grok"
+===== lines containing 'tool' (first 120, cut at 300 chars, token-like lines dropped) =====
+2026-10-15T14:14:46.940373Z DEBUG xai_acp_lib::gateway: received "initialize" response: {"protocolVersion":1,"agentCapabilities":{"loadSession":true,"promptCapabilities":{"image":false,"audio":false,"embeddedContext":true},"mcpCapabilities":{"http":true,"sse":true},"sessionCapabilities":{"list":{},"
+2026-10-15T14:14:46.966877Z  INFO agent.new_session: xai_grok_hooks::discovery: hooks: discovery complete total_hooks=0 session_start=0 pre_tool=0 post_tool=0 session_end=0 stop=0 notification=0 user_prompt_submit=0 subagent_start=0 subagent_stop=0
+2026-10-15T14:14:46.967207Z  INFO agent.new_session: xai_grok_shell::agent::mvp_agent::agent_ops: startup hints session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a startup_hints=StartupHints { non_interactive: true, inherited_prefix_len: None, is_subagent: false, parent_session_id: None, subagent_type: 
+2026-10-15T14:14:46.967398Z DEBUG agent.new_session: xai_grok_shell::agent::mvp_agent::agent_ops: cli agent overrides applied agent=grok-build-plan tools=None disallowed=Some(["run_terminal_cmd", "read_file", "grep", "list_dir", "search_replace", "write_file", "web_search", "web_fetch", "Agent"]) pe
+2026-10-15T14:14:46.990492Z  WARN startup:startup.session_create:timer{name="session.new_session"}:timer{name="session.spawn_session_actor"}:timer{name="session.spawn"}:startup.session_spawn:session.spawn{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a client_type=Generic start_type="new"}:startup.s
+2026-10-15T14:14:46.990654Z  WARN startup:startup.session_create:timer{name="session.new_session"}:timer{name="session.spawn_session_actor"}:timer{name="session.spawn"}:startup.session_spawn:session.spawn{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a client_type=Generic start_type="new"}:startup.s
+2026-10-15T14:14:46.990718Z  WARN startup:startup.session_create:timer{name="session.new_session"}:timer{name="session.spawn_session_actor"}:timer{name="session.spawn"}:startup.session_spawn:session.spawn{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a client_type=Generic start_type="new"}:startup.s
+2026-10-15T14:14:46.997677Z  INFO startup:startup.session_create:timer{name="session.new_session"}:timer{name="session.spawn_session_actor"}:timer{name="session.spawn"}:startup.session_spawn:session.spawn{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a client_type=Generic start_type="new"}:startup.s
+2026-10-15T14:14:47.001139Z  INFO startup:startup.session_create:timer{name="session.new_session"}:timer{name="session.spawn_session_actor"}:timer{name="session.spawn"}:startup.session_spawn:session.spawn{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a client_type=Generic start_type="new"}: xai_grok
+2026-10-15T14:14:47.022605Z  INFO agent.new_session: xai_grok_instrumentation: event="timing" name="session.new_session.tool_overrides_echo" elapsed_us=11
+2026-10-15T14:14:47.023369Z DEBUG xai_grok_tools::implementations::grok_build::scheduler::actor: SchedulerActor shutting down (cancelled)
+2026-10-15T14:14:47.073467Z  INFO session{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a}:initialize:send_available_commands_update: xai_grok_shell::session::acp_session::session_setup: Advertising available slash commands session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a trigger="session_start" comm
+2026-10-15T14:14:47.073658Z  INFO session.mcp_startup{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a}: xai_grok_shell::session::acp_session::mcp: ensure_mcp_tools_initialized: starting MCP init session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a config_count=0 config_names=[] existing_client_count=0
+2026-10-15T14:14:47.074386Z DEBUG xai_grok_shell::session::acp_session::mcp: ensure_mcp_tools_initialized: skipped (already initialized or in progress) session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a
+2026-10-15T14:14:47.100183Z  INFO session{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a}:send_available_commands_update: xai_grok_shell::session::acp_session::session_setup: Advertising available slash commands session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a trigger="session_start" command_count=2
+2026-10-15T14:14:47.105743Z DEBUG xai_acp_lib::gateway: sending "session/prompt" request: {"sessionId":"01a13fea-5fa6-7b42-98a6-9379fac8c22a","prompt":[{"type":"text","text":"Reply with only a JSON object that has exactly two keys: \"ok\" with the boolean value true, and \"n\" with the integer 7342.
+2026-10-15T14:14:47.185975Z DEBUG session{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a}:session.handle_prompt{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a prompt_id=1496eb2a-878f-41e6-af41-ff20d6ae8616 prompt_length=188}:session.process_conversation_turn_with_recovery{req_id=1496eb2a-878f-41e6
+2026-10-15T14:14:56.440833Z  INFO session{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a}:session.handle_prompt{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a prompt_id=1496eb2a-878f-41e6-af41-ff20d6ae8616 prompt_length=188}:session.process_conversation_turn_with_recovery{req_id=1496eb2a-878f-41e6
+2026-10-15T14:14:56.441549Z  INFO session{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a}:session.handle_prompt{session_id=01a13fea-5fa6-7b42-98a6-9379fac8c22a prompt_id=1496eb2a-878f-41e6-af41-ff20d6ae8616 prompt_length=188}:session.process_conversation_turn_with_recovery{req_id=1496eb2a-878f-41e6
+===== end =====

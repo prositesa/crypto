@@ -1,0 +1,55 @@
+This command makes 5 REST requests (weight 13) and opens no WebSocket connection. No key. No order.
+MARKET UNIVERSE 2026-10-14 22:55:40 UTC  public data, no key, read only
+
+FAMILY               listed  TRADING  other
+  total                   0        0
+
+MARGIN ASSETS of the TRADING contracts
+
+NOTES
+  - USD_M listing not read: TIMEOUT: exchange_info: TIMEOUT (transport:connect:deadline_expired)
+  - COIN_M listing not read: TIMEOUT: coin_m_exchange_info: TIMEOUT
+    (transport:connect:deadline_expired)
+  - exchange time not read: TIMEOUT: server_time: TIMEOUT (transport:connect:deadline_expired)
+  - USD_M bookTicker not read: TIMEOUT: book_ticker: TIMEOUT (transport:connect:deadline_expired)
+  - COIN_M bookTicker not read: UNREACHABLE: coin_m_book_ticker: UNREACHABLE
+    (transport:connect:name_resolution_failed)
+  - expired delivery rows cannot be told apart from unknown ones
+
+CHECKS
+  [UNKNOWN] MD.listing.parse  Every listed symbol is read and classified
+             observed: USD_M: not read; COIN_M: not read
+             required: every symbol of both listings parses and has a known family and status
+             (unknown symbols: 0)
+             why/fix:  the listing of USD_M was never read, so it is not verified. the listing of
+             COIN_M was never read, so it is not verified.
+  [UNKNOWN] MD.listing.families  The four contract families exist in the listing
+             observed: USDT/USDC perpetual 0 listed / 0 TRADING; quarterly 0 listed / 0 TRADING;
+             TradFi 0 listed / 0 TRADING; COIN-M 0 listed / 0 TRADING
+             required: USDT/USDC perpetual, quarterly, TradFi and COIN-M each have listed contracts,
+             at least one TRADING
+             why/fix:  the USDT/USDC perpetual family cannot be judged: the USD_M listing is
+             missing. the quarterly family cannot be judged: the USD_M listing is missing. the
+             TradFi family cannot be judged: the USD_M listing is missing. the COIN-M family cannot
+             be judged: the COIN_M listing is missing.
+  [UNKNOWN] MD.listing.cross  USD_M listing matches the live order books
+             observed: not read
+             required: GET /fapi/v1/exchangeInfo parses with at least one symbol; every TRADING
+             symbol has a row in GET /fapi/v1/ticker/bookTicker; every live row is listed or an
+             expired delivery contract
+             why/fix:  exchange_info: the hub has no listing of this host
+  [UNKNOWN] MD.listing.cross.coinm  COIN_M listing matches the live order books
+             observed: not read
+             required: GET /fapi/v1/exchangeInfo parses with at least one symbol; every TRADING
+             symbol has a row in GET /fapi/v1/ticker/bookTicker; every live row is listed or an
+             expired delivery contract
+             why/fix:  exchange_info: the hub has no listing of this host
+
+RESULT
+  NOT VERIFIED: nothing failed, but 4 of 4 checks could not be verified (0 PASS, 4 UNKNOWN). UNKNOWN
+  is never a pass.
+  exit code 3
+  This says only that the listed checks gave this result in this run, over this window. It is not a
+  statement about any other moment.
+  This command only reads public data. It used no key, placed no order and changed nothing on the
+  exchange or in your account.

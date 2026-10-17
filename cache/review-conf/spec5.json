@@ -1,0 +1,34 @@
+[
+ {
+  "id": "Y01_prod_futures_host_typo",
+  "file": "src/trader/admin/ctl/real_wiring.py",
+  "old": "PRODUCTION_FUTURES_ORIGIN: Final = \"https://fapi.binance.com\"",
+  "new": "PRODUCTION_FUTURES_ORIGIN: Final = \"https://fapi.binance.org\"",
+  "tests": [
+   "tests/unit/ctl",
+   "tests/architecture",
+   "tests/unit/boundary"
+  ]
+ },
+ {
+  "id": "Y02_prod_spot_host_is_futures",
+  "file": "src/trader/admin/ctl/real_wiring.py",
+  "old": "PRODUCTION_SPOT_ORIGIN: Final = \"https://api.binance.com\"",
+  "new": "PRODUCTION_SPOT_ORIGIN: Final = \"https://fapi.binance.com\"",
+  "tests": [
+   "tests/unit/ctl",
+   "tests/architecture",
+   "tests/unit/boundary"
+  ]
+ },
+ {
+  "id": "Y03_emitter_unmasked",
+  "file": "src/trader/admin/vault/scrub.py",
+  "old": "self._stream.write(self._masker.mask(text) + \"\\n\")",
+  "new": "self._stream.write(text + \"\\n\")",
+  "tests": [
+   "tests/unit/vault",
+   "tests/unit/ctl"
+  ]
+ }
+]

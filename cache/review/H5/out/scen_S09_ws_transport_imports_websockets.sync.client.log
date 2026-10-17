@@ -1,0 +1,57 @@
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+........................................................................ [ 37%]
+........................................................................ [ 45%]
+.........................................................F.............. [ 52%]
+........................................................................ [ 60%]
+........................................................................ [ 67%]
+........................................................................ [ 75%]
+........................................................................ [ 82%]
+........................................................................ [ 90%]
+........................................................................ [ 97%]
+......................                                                   [100%]
+================================== FAILURES ===================================
+_______ test_the_websocket_module_imports_exactly_these_library_modules _______
+tests\unit\transport\test_surface.py:197: in test_the_websocket_module_imports_exactly_these_library_modules
+    assert named == WEBSOCKET_SUBMODULES
+E   AssertionError: assert {'websockets.....sync.client'} == frozenset({'w...ts.protocol'})
+E     
+E     Extra items in the left set:
+E     'websockets.sync.client'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/transport/test_surface.py::test_the_websocket_module_imports_exactly_these_library_modules
+1 failed, 957 passed in 33.54s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+src\trader\adapters\base\transport\ws_transport.py:74:1: unsorted-imports: [*] Import block is un-sorted or un-formatted
+src\trader\adapters\base\transport\ws_transport.py:89:8: unused-import: [*] `websockets.sync.client` imported but unused
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.

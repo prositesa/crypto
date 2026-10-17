@@ -1,0 +1,12 @@
+frames 10478 watch ('BTCUSD_PERP', 'NVDAUSDT', 'NAVERUSDT') tracked ['BTCUSD_PERP', 'NVDAUSDT']
+replay took 25.7 s; delivered 10478 dropped(no peer) 0 dropped(unsubscribed) 0
+symbol-seconds by state (t >= 15 s): {'LAGGING': 2325, 'EXCLUDED': 8640, 'FRESH': 49398, 'INVALID': 693}
+symbols with only MD-24 deviation findings (artifact of composing two minutes): 73
+symbols with any other non-FRESH/QUIET state: 2
+       21  LAGGING MD-24.DEVIATION_MID_OUTLIER|MD-54.HOLD_PENDING
+   first at  15.0 s  C98USDT                LAGGING MD-24.DEVIATION_MID_OUTLIER|MD-54.HOLD_PENDING
+   first at  15.0 s  RLCUSDT                LAGGING MD-24.DEVIATION_MID_OUTLIER|MD-54.HOLD_PENDING
+global verdict (t >= 15 s): {('OK', ()): 64}
+store counters: tops 9551 marks 75069 ghost 624 id_regress 0 dup 0 mark_regress 23 overage 0 nonpositive 0 st_mismatch 0
+rest calls: Counter({'time': 9, 'book_tickers': 4, 'depth': 3, 'listing': 2, 'mark_prices': 2, 'schedule': 1})
+QUIET symbols: 0

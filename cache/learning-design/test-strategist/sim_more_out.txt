@@ -1,0 +1,8 @@
+recovery {'tau': 0.1} (down med, down p90, up-to-0.5 med, p90) = (92, 192, 3001, 3001)
+recovery {'tau': 0.2} (down med, down p90, up-to-0.5 med, p90) = (92, 191, 3001, 3001)
+recovery {'tau': 0.1, 'restore': True} (down med, down p90, up-to-0.5 med, p90) = (92, 192, 2945, 3001)
+recovery {'tau': 0.2, 'restore': True} (down med, down p90, up-to-0.5 med, p90) = (92, 191, 3001, 3001)
+seconds 2.4
+200 null cells x 1000 trades, per-cell alpha 0.05000: P(any false up) = 0.85, mean false ups = 2.00
+200 null cells x 1000 trades, per-cell alpha 0.00025: P(any false up) = 0.05, mean false ups = 0.05
+seconds 4.5

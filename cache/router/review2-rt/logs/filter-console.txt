@@ -1,0 +1,6 @@
+   after SIGKILL to the filter: running=true sshd 208 -> 208; logins: 'trader ' 'trader '
+   log tail: SSH host key fingerprint: 256 SHA256:7a/QxiobtfzSK+HDkeOmQpwVGkH+A4WQDprHSnh3QAk trader-vps (ED25519)|authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)|key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them|starting sshd on port 22 (user trader, public key only, at most 4096 processes)|Server listening on 0.0.0.0 port 22.|Server listening on :: port 22.|
+F01 PASS the filter killed: sshd keeps running and logins still work (or the container restarts by itself)
+   container exit code if it stopped: n/a
+F02 PASS after that, the stop is still graceful: exit 0 after 0.82 s
+TOTAL 2 PASS, 0 FAIL

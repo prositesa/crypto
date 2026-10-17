@@ -1,0 +1,37 @@
+{
+ "label": "L5",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "98352a7286812065165f500de371e3063de8d1a42c84b5be01f90d4411a80438",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-15T12:13:46.440144+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 153184,
+   "durations": {
+    "snapshot": 5.4,
+    "install": 3.0,
+    "ruff-check": 0.0,
+    "ruff-format": 0.0,
+    "mypy": 1.2,
+    "lint-imports": 0.4,
+    "lock-verify": 0.3
+   }
+  }
+ },
+ "counts": {},
+ "verdict": "INFRA",
+ "findings": [
+  "pytest-A: no result line (exit 0; C:\\Users\\NSDAA\\CRYPTO\\.cache\\review-linux\\rv-runner\\work\\g3\\.cache\\linux-gate\\L5\\run-0001\\pytest-A.log)",
+  "pytest-B: no result line (exit 0; C:\\Users\\NSDAA\\CRYPTO\\.cache\\review-linux\\rv-runner\\work\\g3\\.cache\\linux-gate\\L5\\run-0001\\pytest-B.log)"
+ ]
+}

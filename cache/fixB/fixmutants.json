@@ -1,0 +1,214 @@
+{
+ "F1-revert": {
+  "id": "F1-revert",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "    hold = min(failing_holds) if failing_holds else 0\n",
+  "new": "    hold = min(found.hold_ms for found in ordered if found.state is worst)\n",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "F1-lagging-counts": {
+  "id": "F1-lagging-counts",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "found.hold_ms for found in ordered if found.state.rank > DataState.LAGGING.rank",
+  "new": "found.hold_ms for found in ordered if found.state.rank >= DataState.LAGGING.rank",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "F2-revert": {
+  "id": "F2-revert",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "            if fact.lookup is BarLookup.NOT_FOUND or _overdue_past_deadline(\n                fact.timeframe, latest, exchange_now_ms, policy\n            ):",
+  "new": "            if fact.lookup is BarLookup.NOT_FOUND:",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "F2-edge-ge": {
+  "id": "F2-edge-ge",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "    return exchange_now_ms - due_since_ms > policy.backfill_deadline_s * MS_PER_S",
+  "new": "    return exchange_now_ms - due_since_ms >= policy.backfill_deadline_s * MS_PER_S",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "F2-one-length": {
+  "id": "F2-one-length",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "latest_open_ms + 2 * timeframe.milliseconds - 1 + policy.max_age_bar_close_ms",
+  "new": "latest_open_ms + timeframe.milliseconds - 1 + policy.max_age_bar_close_ms",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "F2-no-grace": {
+  "id": "F2-no-grace",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "latest_open_ms + 2 * timeframe.milliseconds - 1 + policy.max_age_bar_close_ms",
+  "new": "latest_open_ms + 2 * timeframe.milliseconds - 1",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "F2-minus-one": {
+  "id": "F2-minus-one",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "latest_open_ms + 2 * timeframe.milliseconds - 1 + policy.max_age_bar_close_ms",
+  "new": "latest_open_ms + 2 * timeframe.milliseconds + policy.max_age_bar_close_ms",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "F3-revert": {
+  "id": "F3-revert",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "    if state is DataState.UNKNOWN and reasons and _UNMEASURED_REASONS.issuperset(reasons):",
+  "new": "    if False:",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py",
+   "tests/unit/marketdata/test_publisher.py",
+   "tests/unit/marketdata/test_hub_verdicts.py"
+  ]
+ },
+ "F3-empty-reasons": {
+  "id": "F3-empty-reasons",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "    if state is DataState.UNKNOWN and reasons and _UNMEASURED_REASONS.issuperset(reasons):",
+  "new": "    if state is DataState.UNKNOWN and _UNMEASURED_REASONS.issuperset(reasons):",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "F3-any-state": {
+  "id": "F3-any-state",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "    if state is DataState.UNKNOWN and reasons and _UNMEASURED_REASONS.issuperset(reasons):",
+  "new": "    if reasons and _UNMEASURED_REASONS.issuperset(reasons):",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "F3-any-reason": {
+  "id": "F3-any-reason",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "_UNMEASURED_REASONS.issuperset(reasons)",
+  "new": "bool(_UNMEASURED_REASONS.intersection(reasons))",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "F3-no-input-missing": {
+  "id": "F3-no-input-missing",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "        Reason.LOOP_LAG_UNMEASURED,\n        Reason.INPUT_MISSING,\n",
+  "new": "        Reason.LOOP_LAG_UNMEASURED,\n",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "F3-no-clock": {
+  "id": "F3-no-clock",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "        Reason.CLOCK_UNUSABLE,\n        Reason.LAG_SAMPLES_INSUFFICIENT,\n",
+  "new": "        Reason.LAG_SAMPLES_INSUFFICIENT,\n",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "F3-reasons-not-passed-global": {
+  "id": "F3-reasons-not-passed-global",
+  "file": "src/trader_domain/market_quality.py",
+  "old": "        if (code := ntc_code_for(item.kind, item.state, item.reasons)) is not None\n    )\n    latency",
+  "new": "        if (code := ntc_code_for(item.kind, item.state, ())) is not None\n    )\n    latency",
+  "targets": [
+   "tests/unit/domain/test_market_quality.py",
+   "tests/unit/domain/test_market_quality_rules.py",
+   "tests/unit/domain/test_market_quality_aggregation.py"
+  ]
+ },
+ "S-F1-revert": {
+  "id": "S-F1-revert",
+  "file": "src/trader/marketdata/session.py",
+  "old": "            except asyncio.CancelledError:\n",
+  "new": "            except BaseException:\n                raise\n            except asyncio.CancelledError:\n",
+  "targets": [
+   "tests/unit/marketdata/test_session.py",
+   "tests/unit/marketdata/test_hub_startup.py"
+  ]
+ },
+ "S-F1-no-wait": {
+  "id": "S-F1-no-wait",
+  "file": "src/trader/marketdata/session.py",
+  "old": "                await self._wind_down()\n                raise\n",
+  "new": "                self._stop.set() if self._stop else None\n                raise\n",
+  "targets": [
+   "tests/unit/marketdata/test_session.py",
+   "tests/unit/marketdata/test_hub_startup.py"
+  ]
+ },
+ "N-F2-no-prune": {
+  "id": "N-F2-no-prune",
+  "file": "src/trader/marketdata/snapshots.py",
+  "old": "                self._prune(source)\n",
+  "new": "",
+  "targets": [
+   "tests/unit/marketdata/test_snapshots.py"
+  ]
+ },
+ "N-F2-pace-takes-slot": {
+  "id": "N-F2-pace-takes-slot",
+  "file": "src/trader/marketdata/snapshots.py",
+  "old": "            if not wanted(request):\n                return False\n            now = self._clock.monotonic_ns()",
+  "new": "            now = self._clock.monotonic_ns()",
+  "targets": [
+   "tests/unit/marketdata/test_snapshots.py"
+  ]
+ },
+ "N-F2-prune-in-flight": {
+  "id": "N-F2-prune-in-flight",
+  "file": "src/trader/marketdata/snapshots.py",
+  "old": "            self._waiting.pop(request.ticket, None)  # the call starts now: it is not cancelled\n",
+  "new": "",
+  "targets": [
+   "tests/unit/marketdata/test_snapshots.py"
+  ]
+ },
+ "N-F2-no-skip-count": {
+  "id": "N-F2-no-skip-count",
+  "file": "src/trader/marketdata/snapshots.py",
+  "old": "                del self._waiting[ticket]\n                self._skipped += 1\n",
+  "new": "                del self._waiting[ticket]\n",
+  "targets": [
+   "tests/unit/marketdata/test_snapshots.py"
+  ]
+ }
+}

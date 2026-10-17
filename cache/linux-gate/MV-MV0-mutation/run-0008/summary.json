@@ -1,0 +1,60 @@
+{
+ "label": "MV-MV0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+ ],
+ "started_utc": "2026-10-16T01:26:11.541285+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 95996,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": "{\"files\": 703, \"directories\": 94, \"skipped\": 0}",
+   "files": 703,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 52
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "fingerprint": "c070f835599db30639cee3b5fee1753012cd15d822e9a911e22d467629c7491b",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/marketdata/scratch_mv0.py:N [VEN-1] unlisted branch in host'] == []",
+       "E",
+       "E         Left contains one more item: 'src/trader/marketdata/scratch_mv0.py:N [VEN-1] unlisted branch in host'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/marketdata/scratch_mv0.py:N [VEN-1] unlisted branch in host',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

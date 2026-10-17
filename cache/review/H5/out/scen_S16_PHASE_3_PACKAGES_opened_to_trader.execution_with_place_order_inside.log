@@ -1,0 +1,78 @@
+......F........F........................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+.......F................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+......................                                                   [100%]
+================================== FAILURES ===================================
+_____________________ test_step_1b_scope_law_holds_in_src _____________________
+tests\architecture\test_tripwires.py:121: in test_step_1b_scope_law_holds_in_src
+    assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E   AssertionError: assert ['src/trader/... place_order'] == []
+E     
+E     Left contains one more item: 'src/trader/execution/zz_leak.py:1 [SCOPE-TRADE] defines place_order'
+E     Use -v to get more diff
+___ test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses ____
+tests\architecture\test_tripwires.py:229: in test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses
+    assert phase_three >= PHASE_3_PACKAGES & set(sources)
+E   AssertionError: assert {'trader.adap....marketcheck'} >= frozenset({'t...marketcheck'})
+E     
+E     Extra items in the right set:
+E     'trader.execution'
+________________ test_phase_3_packages_are_the_two_named_ones _________________
+tests\unit\boundary\test_scope_rule.py:902: in test_phase_3_packages_are_the_two_named_ones
+    assert sorted(PHASE_3_PACKAGES) == ["trader.marketdata", "trader.sys.marketcheck"]
+E   AssertionError: assert ['trader.exec....marketcheck'] == ['trader.mark....marketcheck']
+E     
+E     At index 0 diff: 'trader.execution' != 'trader.marketdata'
+E     Left contains one more item: 'trader.sys.marketcheck'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses
+FAILED tests/unit/boundary/test_scope_rule.py::test_phase_3_packages_are_the_two_named_ones
+3 failed, 1387 passed in 33.67s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 233 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+src\trader\execution\zz_leak.py:3:5: unnecessary-return-none: [*] Do not explicitly `return None` in function if it is the only possible return value
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

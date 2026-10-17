@@ -1,0 +1,13 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/store -x -q -p no:randomly
+........................................................................ [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 36%]
+........................................................................ [ 48%]
+........................................................................ [ 61%]
+........................................................................ [ 73%]
+........................................................................ [ 85%]
+........................................................................ [ 97%]
+.............                                                            [100%]
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T12:47:38.230125+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82996, "steps": {"snapshot": {"exit": 0, "seconds": 7.4, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 37.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 589}, "deselected": 0, "failures": [], "skips": {}}}}}

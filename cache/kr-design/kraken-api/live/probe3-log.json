@@ -1,0 +1,34 @@
+[
+ {
+  "name": "error_orderbook_unknown_symbol",
+  "url": "https://futures.kraken.com/derivatives/api/v3/orderbook?symbol=PF_NOSUCHUSD",
+  "status": 400,
+  "content_type": "application/json",
+  "bytes": 92,
+  "body_head": "{\"result\":\"error\",\"error\":\"invalidArgument: symbol\",\"serverTime\":\"2026-10-16T04:00:35.888Z\"}"
+ },
+ {
+  "name": "error_funding_hist_not_perp",
+  "url": "https://futures.kraken.com/derivatives/api/v3/historical-funding-rates?symbol=FF_XBTUSD_261030",
+  "status": 400,
+  "content_type": "application/json",
+  "bytes": 141,
+  "body_head": "{\"status\":\"BAD_REQUEST\",\"result\":\"error\",\"errors\":[{\"code\":11,\"message\":\"Argument invalid: symbol\"}],\"serverTime\":\"2026-10-16T04:00:42.006Z\"}"
+ },
+ {
+  "name": "error_unknown_path",
+  "url": "https://futures.kraken.com/derivatives/api/v3/nosuchpath",
+  "status": 404,
+  "content_type": "application/json",
+  "bytes": 127,
+  "body_head": "{\"status\":\"NOT_FOUND\",\"result\":\"error\",\"errors\":[{\"code\":0,\"message\":\"404 NOT_FOUND\"}],\"serverTime\":\"2026-10-16T04:00:48.117Z\"}"
+ },
+ {
+  "name": "error_candles_bad_resolution",
+  "url": "https://futures.kraken.com/api/charts/v1/trade/PF_XBTUSD/7m",
+  "status": 400,
+  "content_type": "text/plain; charset=utf-8",
+  "bytes": 18,
+  "body_head": "Invalid resolution"
+ }
+]

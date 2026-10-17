@@ -1,0 +1,296 @@
+"""Temporary market-tape recorder for trader-vps (the user's approval of 2026-10-15).
+
+Binance keeps no history of liquidations and only about 30 days of the futures statistics, so this
+records them from today until the program's own Phase 3 hub runs on the router and takes over:
+
+* liquidations: the all-market streams ``!forceOrder@arr`` of USD-M (fstream) and COIN-M (dstream).
+  Binance pushes at most the largest liquidation per symbol per second, so counts are lower bounds.
+  One JSON line per message: {"rt": local receive time in ms, "m": the raw message}.
+* futures statistics for every TRADING USD-M perpetual: openInterestHist, takerlongshortRatio and
+  basis at period 5m. The first pass backfills the 30 days Binance still has; afterwards each
+  symbol is refreshed every hour. Rows are appended once each (deduplicated by timestamp).
+
+Public data only, no key. Requests to /futures/data/* are paced to at most 300 per 5 minutes (the
+documented IP limit is 1000 per 5 minutes); a 418 or 429 stops all polling for the time Binance
+asks. Files live under /data/tape (the persistent NVMe); finished days are gzipped. One instance
+only (flock on /data/tape/.lock). Stdlib plus websockets 17.2 (the project's own pin).
+"""
+
+import asyncio
+import contextlib
+import datetime as dt
+import fcntl
+import gzip
+import json
+import logging
+import logging.handlers
+import os
+import shutil
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import deque
+from pathlib import Path
+
+import websockets
+
+ROOT = Path(os.environ.get("TAPE_ROOT", "/data/tape"))
+STREAMS = {
+    "um": "wss://fstream.binance.com/ws/!forceOrder@arr",
+    "cm": "wss://dstream.binance.com/ws/!forceOrder@arr",
+}
+FAPI = "https://fapi.binance.com"
+METRICS = {
+    # name: (path, symbol parameter name, extra parameters)
+    "open_interest": ("/futures/data/openInterestHist", "symbol", {}),
+    "taker_ratio": ("/futures/data/takerlongshortRatio", "symbol", {}),
+    "basis": ("/futures/data/basis", "pair", {"contractType": "PERPETUAL"}),
+}
+PERIOD = "5m"
+PERIOD_MS = 5 * 60 * 1000
+BACKFILL_DAYS = 29
+PAGE = 500
+PACE_REQUESTS = 300
+PACE_WINDOW_S = 300.0
+REFRESH_S = 3600.0
+HTTP_TIMEOUT_S = 15.0
+USER_AGENT = "trader-vps-tape-recorder/1"
+
+log = logging.getLogger("tape")
+
+
+def utc_day(ms: int) -> str:
+    return dt.datetime.fromtimestamp(ms / 1000, dt.UTC).strftime("%Y-%m-%d")
+
+
+def now_ms() -> int:
+    return time.time_ns() // 1_000_000
+
+
+class DayFiles:
+    """Append-only JSONL files per UTC day; earlier days are gzipped once a newer day starts."""
+
+    def __init__(self, folder: Path) -> None:
+        self.folder = folder
+        folder.mkdir(parents=True, exist_ok=True)
+        self.day = ""
+        self.handle = None
+
+    def write(self, line: str, at_ms: int) -> None:
+        day = utc_day(at_ms)
+        if day != self.day:
+            self.close()
+            self.day = day
+            self.handle = open(self.folder / f"{day}.jsonl", "a", encoding="utf-8")  # noqa: SIM115
+            self.compress_old()
+        assert self.handle is not None
+        self.handle.write(line + "\n")
+        self.handle.flush()
+
+    def compress_old(self) -> None:
+        for path in sorted(self.folder.glob("*.jsonl")):
+            if path.stem < self.day:
+                target = path.with_suffix(".jsonl.gz")
+                with open(path, "rb") as src, gzip.open(target, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+                path.unlink()
+
+    def close(self) -> None:
+        if self.handle is not None:
+            self.handle.close()
+            self.handle = None
+
+
+async def record_stream(name: str, url: str, stop: asyncio.Event) -> None:
+    files = DayFiles(ROOT / "liquidations" / name)
+    gaps = DayFiles(ROOT / "liquidations" / f"{name}-gaps")
+    backoff = 1.0
+    down_since: int | None = now_ms()
+    while not stop.is_set():
+        try:
+            async with websockets.connect(url, open_timeout=20, close_timeout=5, max_size=2**22) as ws:
+                log.info("%s: connected", name)
+                if down_since is not None:
+                    up = now_ms()
+                    gaps.write(json.dumps({"from": down_since, "to": up}), up)
+                    down_since = None
+                backoff = 1.0
+                async for message in ws:
+                    received = now_ms()
+                    files.write(json.dumps({"rt": received, "m": json.loads(message)}, separators=(",", ":")), received)
+                    if stop.is_set():
+                        break
+        except (OSError, websockets.WebSocketException, asyncio.TimeoutError, json.JSONDecodeError) as exc:
+            log.warning("%s: %s: %s", name, type(exc).__name__, exc)
+        if down_since is None:
+            down_since = now_ms()
+        if stop.is_set():
+            break
+        await asyncio.sleep(backoff)
+        backoff = min(backoff * 2, 60.0)
+    files.close()
+    gaps.close()
+
+
+class Pacer:
+    """At most PACE_REQUESTS requests per PACE_WINDOW_S, and a global pause after 418 or 429."""
+
+    def __init__(self) -> None:
+        self.sent: deque[float] = deque()
+        self.paused_until = 0.0
+
+    async def wait(self) -> None:
+        while True:
+            now = time.monotonic()
+            if now < self.paused_until:
+                await asyncio.sleep(self.paused_until - now)
+                continue
+            while self.sent and now - self.sent[0] > PACE_WINDOW_S:
+                self.sent.popleft()
+            if len(self.sent) < PACE_REQUESTS:
+                self.sent.append(now)
+                return
+            await asyncio.sleep(PACE_WINDOW_S - (now - self.sent[0]) + 0.1)
+
+    def pause(self, seconds: float) -> None:
+        self.paused_until = max(self.paused_until, time.monotonic() + seconds)
+
+
+def http_get(path: str, params: dict[str, str]) -> tuple[int, object, dict[str, str]]:
+    url = f"{FAPI}{path}?{urllib.parse.urlencode(params)}"
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_S) as response:  # noqa: S310 - fixed https host
+            return response.status, json.loads(response.read()), dict(response.headers)
+    except urllib.error.HTTPError as exc:
+        return exc.code, None, dict(exc.headers or {})
+
+
+async def fetch(pacer: Pacer, path: str, params: dict[str, str]) -> object | None:
+    await pacer.wait()
+    status, body, headers = await asyncio.to_thread(http_get, path, params)
+    if status in (418, 429):
+        retry = float(headers.get("Retry-After") or 120)
+        log.warning("rate limited (%s) on %s; pausing %.0f s", status, path, retry)
+        pacer.pause(retry)
+        return None
+    if status != 200:
+        log.warning("HTTP %s on %s %s", status, path, params)
+        return None
+    return body
+
+
+async def perpetual_symbols(pacer: Pacer) -> list[str]:
+    body = await fetch(pacer, "/fapi/v1/exchangeInfo", {})
+    if not isinstance(body, dict):
+        return []
+    return sorted(
+        s["symbol"]
+        for s in body.get("symbols", [])
+        if s.get("status") == "TRADING" and s.get("contractType") == "PERPETUAL"
+    )
+
+
+class MetricFile:
+    """One JSONL file per metric and symbol; remembers the last timestamp written."""
+
+    def __init__(self, metric: str, symbol: str) -> None:
+        folder = ROOT / "futures_data" / metric
+        folder.mkdir(parents=True, exist_ok=True)
+        self.path = folder / f"{symbol}.jsonl"
+        self.last = 0
+        if self.path.exists():
+            with open(self.path, "rb") as handle:
+                with contextlib.suppress(OSError):
+                    handle.seek(-4096, os.SEEK_END)
+                for raw in handle.read().splitlines()[-5:]:
+                    with contextlib.suppress(ValueError, KeyError, TypeError):
+                        self.last = max(self.last, int(json.loads(raw)["timestamp"]))
+
+    def append(self, rows: list[dict[str, object]]) -> int:
+        fresh = sorted((r for r in rows if int(r.get("timestamp", 0)) > self.last), key=lambda r: int(r["timestamp"]))
+        if fresh:
+            with open(self.path, "a", encoding="utf-8") as handle:
+                for row in fresh:
+                    handle.write(json.dumps(row, separators=(",", ":")) + "\n")
+            self.last = int(fresh[-1]["timestamp"])
+        return len(fresh)
+
+
+async def poll_symbol(pacer: Pacer, symbol: str, files: dict[tuple[str, str], MetricFile]) -> int:
+    added = 0
+    for metric, (path, key, extra) in METRICS.items():
+        mf = files.setdefault((metric, symbol), MetricFile(metric, symbol))
+        start = mf.last + 1 if mf.last else now_ms() - BACKFILL_DAYS * 86_400_000
+        end_all = now_ms() - PERIOD_MS
+        while start < end_all:
+            # basis refuses startTime without endTime (-1102); a window of PAGE periods is one page.
+            end = min(start + PAGE * PERIOD_MS - 1, end_all)
+            params = {key: symbol, "period": PERIOD, "limit": str(PAGE), "startTime": str(start), "endTime": str(end)} | extra
+            body = await fetch(pacer, path, params)
+            if not isinstance(body, list):
+                break  # an error or a rate-limit pause: the next pass retries from mf.last
+            added += mf.append([r for r in body if isinstance(r, dict)])
+            start = end + 1  # an empty window (no data yet, for example before a listing) is skipped
+    return added
+
+
+async def poll_statistics(stop: asyncio.Event) -> None:
+    pacer = Pacer()
+    files: dict[tuple[str, str], MetricFile] = {}
+    while not stop.is_set():
+        began = time.monotonic()
+        symbols = await perpetual_symbols(pacer)
+        added = 0
+        for symbol in symbols:
+            if stop.is_set():
+                break
+            try:
+                added += await poll_symbol(pacer, symbol, files)
+            except (OSError, ValueError, TypeError) as exc:
+                log.warning("statistics %s: %s: %s", symbol, type(exc).__name__, exc)
+        log.info("statistics pass: %d symbols, %d new rows, %.0f s", len(symbols), added, time.monotonic() - began)
+        with contextlib.suppress(asyncio.TimeoutError):
+            await asyncio.wait_for(stop.wait(), timeout=max(60.0, REFRESH_S - (time.monotonic() - began)))
+
+
+def setup_logging() -> None:
+    ROOT.mkdir(parents=True, exist_ok=True)
+    handler = logging.handlers.RotatingFileHandler(ROOT / "recorder.log", maxBytes=5_000_000, backupCount=3)
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+    logging.basicConfig(level=logging.INFO, handlers=[handler])
+
+
+async def main() -> None:
+    setup_logging()
+    lock = open(ROOT / ".lock", "w")  # noqa: SIM115 - held for the life of the process
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        log.error("another recorder holds %s; exiting", ROOT / ".lock")
+        return
+    lock.write(str(os.getpid()))
+    lock.flush()
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    import signal
+
+    tasks = [asyncio.create_task(record_stream(n, u, stop)) for n, u in STREAMS.items()]
+    tasks.append(asyncio.create_task(poll_statistics(stop)))
+
+    def shutdown() -> None:
+        # A quiet stream would wait for its next message before seeing ``stop``: cancel instead.
+        stop.set()
+        for task in tasks:
+            task.cancel()
+
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        loop.add_signal_handler(sig, shutdown)
+    log.info("recorder started (pid %d)", os.getpid())
+    await asyncio.gather(*tasks, return_exceptions=True)
+    log.info("recorder stopped")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

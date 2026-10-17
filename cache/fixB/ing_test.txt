@@ -1,0 +1,28 @@
+def test_a_mark_is_attributed_to_the_link_that_delivered_it_and_goes_when_the_link_goes() -> None:
+    """Review B-05 (T11-58): M§66, a mark from before an outage must not stay in the snapshot."""
+    ingest, world = ingest_over()
+    text = mark_array_text(EVENT_MS, [("BTCUSDT", 1)], stream="!markPrice@arr@1s")
+    src = IngestSource("fstream/market", 1, "!markPrice@arr@1s", frozenset(), LinkCounters())
+    ingest.handle(frame(text), src)
+    links = world.store.links("BTCUSDT")
+    assert links is not None
+    assert links.mark == "fstream/market"
+    assert links.top is None  # nothing else came over that link
+    other = world.store.mark_connection_down("fstream/public")  # another link's loss: no effect
+    assert other == ()
+    assert world.store.mark_connection_down("fstream/market") == ("BTCUSDT",)
+    snapshot = world.store.snapshot("BTCUSDT")
+    assert snapshot is not None
+    assert snapshot.mark is None
+
+
+def test_a_single_mark_frame_is_attributed_to_its_link_too() -> None:
+    ingest, world = ingest_over()
+    text = mark_single_text("BTCUSD_PERP", EVENT_MS, stream="btcusd_perp@markPrice@1s", venue_tag=2)
+    src = IngestSource("dstream/market", 3, "btcusd_perp@markPrice@1s", frozenset(), LinkCounters())
+    ingest.handle(frame(text), src)
+    links = world.store.links("BTCUSD_PERP")
+    assert links is not None
+    assert links.mark == "dstream/market"
+
+

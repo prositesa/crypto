@@ -1,0 +1,50 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_venue_inputs.py
+.........................F.............................................. [ 90%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+_________ test_a_segment_without_a_rule_is_refused_not_a_lookup_error __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7183bd446ea0>
+
+    def test_a_segment_without_a_rule_is_refused_not_a_lookup_error(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Mutation M1-4: a missing row must give a refusal (ValidationError), never a KeyError."""
+        partial = MappingProxyType(
+            {
+                segment: rule
+                for segment, rule in risk_inputs._SEGMENT_RULES.items()
+                if segment is not OKX
+            }
+        )
+        monkeypatch.setattr(risk_inputs, "_SEGMENT_RULES", partial)
+        with pytest.raises(ValidationError, match="no instrument rule"):
+>           make_okx_spec()
+
+tests/unit/risk/test_venue_inputs.py:251: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/input_support.py:229: in make_okx_spec
+    return InstrumentRiskSpec(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_inputs.py:399: in _consistent
+    problems = [*self._segment_problems(), *self._filter_problems()]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = InstrumentRiskSpec(symbol='BTC-USDT-SWAP', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, quantity_unit=<QuantityUnit.CON...ery_ms=None, onboard_ms=1573557408000, position_control_side=None, status_raw='live', as_of_utc_ns=1791619140000000000)
+
+    def _segment_problems(self) -> list[str]:
+        """The spec against the rule of its segment (``_SEGMENT_RULES``): a segment without a
+        rule is refused here, never a lookup error."""
+>       rule = _SEGMENT_RULES[self.venue]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: <ContractVenue.OKX_SWAP: 'OKX_SWAP'>
+
+src/trader_domain/risk_inputs.py:407: KeyError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error
+1 failed, 79 passed in 0.61s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T02:15:18.589950+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 81448, "steps": {"snapshot": {"exit": 0, "seconds": 8.4, "tail": "{\"files\": 705, \"directories\": 95, \"skipped\": 0}", "files": 705, "directories": 95, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 79}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error", "kind": "failed", "fingerprint": "c2194254a3ac9d2a6411bb2cc7eb4e556aa3250b98359264eef951b9aa014799", "lines": ["E       KeyError: <ContractVenue.OKX_SWAP: 'OKX_SWAP'>"]}], "skips": {}}}}}

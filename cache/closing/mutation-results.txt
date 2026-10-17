@@ -1,0 +1,26 @@
+scratch import resolves to: C:\Users\NSDAA\CRYPTO\.cache\reporter\mut\src\trader\__init__.py | C:\Users\NSDAA\CRYPTO\.cache\reporter\mut\src\trader_domain\__init__.py 
+BASELINE (unmutated scratch copy): 980 passed, 1 skipped in 34.00s
+S1 | SW-1: hard link (2 names) no longer refused at open | KILLED | FAILED tests/unit/store/test_database_aliases.py::test_a_hard_link_to_a_database_held_by_another_store_cannot_become_a_second_writer
+S2 | MAX_PATH boundary off by one | KILLED | FAILED tests/unit/store/test_database_names.py::test_the_longest_accepted_path_is_one_below_the_boundary_and_the_next_is_refused
+S3 | writer authorizer lets load_extension through | KILLED | FAILED tests/unit/store/test_writer_guard.py::test_the_writer_authorizer_denies_what_would_step_around_sw1[31-None-load_extension]
+S4 | release 3.50.4 treated as fixed (3.50 backport at 4 instead of 7) | KILLED | FAILED tests/unit/store/test_grade.py::test_fixed_release_set_matches_the_documents[3.50.4-False]
+S5 | lock probe: an EACCES is no longer contention | KILLED | FAILED tests/unit/store/test_writer_lock.py::test_second_lock_object_is_refused_even_in_the_same_process
+S6 | DBCONFIG_DEFENSIVE switched off on the writer | KILLED | FAILED tests/unit/store/test_pragma_guards.py::test_a_live_writer_that_lost_its_hardening_is_reported
+S7 | open_writer no longer enforces the grade (first call) | KILLED | FAILED tests/unit/store/test_opener.py::test_affected_release_with_a_second_writer_planned_is_a_blocker_and_leaves_nothing_open
+C1 | phase exit passes on any truthy result | KILLED | FAILED tests/unit/config/test_posture_and_phase_gate.py::test_only_the_boolean_true_passes_never_a_truthy_stand_in[1]
+C2 | software live lock accepts live_requires below 19 | KILLED | FAILED tests/unit/config/test_posture_and_phase_gate.py::test_a_lock_height_below_the_decision_or_above_the_roadmap_never_opens[-1]
+C3 | tree depth bound 8 -> 9 (secret scan) | KILLED | FAILED tests/unit/config/test_secret_names_and_depth.py::test_the_deepest_accepted_tree_has_exactly_the_limit_of_containers
+C4 | ConfigIssue stores the key unredacted | KILLED | FAILED tests/unit/config/test_secret_names_and_depth.py::test_an_issue_never_stores_prints_or_reprs_a_secret_shaped_key[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+C5 | live_authorized_at_start true | KILLED | FAILED tests/unit/config/test_defaults.py::test_code_constants_equal_the_decisions
+C6 | first-run stage SHADOW instead of OBSERVE | KILLED | FAILED tests/unit/config/test_defaults.py::test_code_constants_equal_the_decisions
+K1 | pyproject: starlette back to a range | KILLED | FAILED tests/unit/scaffold/test_lock.py::test_repository_lock_files_verify - ...
+K2 | pyproject: build backend unpinned | KILLED | FAILED tests/unit/scaffold/test_lock.py::test_repository_lock_files_verify - ...
+K3 | lock manifest: one sha256 changed | KILLED | FAILED tests/unit/scaffold/test_lock.py::test_repository_lock_files_verify - ...
+K4 | requirements.lock: a hash changed | KILLED | FAILED tests/unit/scaffold/test_lock.py::test_repository_lock_files_verify - ...
+K5 | .gitignore no longer ignores *.secret | KILLED | FAILED tests/unit/scaffold/test_layout.py::test_git_ignores_every_secret_key_and_runtime_file_name
+K6 | DEPLOYMENT_DESKTOP pin table names a wrong ruff version | KILLED | FAILED tests/unit/scaffold/test_lock.py::test_locked_versions_equal_the_pins_of_deployment_desktop_section_2
+B1 | import socket added in a core module | KILLED | FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+B2 | time.time() read outside the clock module | KILLED | FAILED tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module
+B3 | satellite process imports the process core | KILLED | FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+B4 | SW-4 import-linter contract removed from pyproject | KILLED | FAILED tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set
+SUMMARY: {'KILLED': 23}

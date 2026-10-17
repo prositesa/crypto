@@ -1,0 +1,25 @@
+{
+ "url": "wss://fstream.binance.com/ws/btcusdt@depth",
+ "duration": 20,
+ "actions": [
+  {
+   "at": 2,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@markPrice",
+     "btcusdt@aggTrade"
+    ],
+    "id": 1
+   }
+  },
+  {
+   "at": 3,
+   "send": {
+    "method": "LIST_SUBSCRIPTIONS",
+    "id": 2
+   }
+  }
+ ],
+ "name": "w6_legacy_ws"
+}

@@ -1,0 +1,40 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 4.79kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 172B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 21.05kB done
+#4 DONE 0.1s
+
+#5 [1/5] FROM docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604
+#5 resolve docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604 0.0s done
+#5 DONE 0.1s
+
+#6 [2/5] RUN set -eux;     export DEBIAN_FRONTEND=noninteractive;     apt-get update;     apt-get upgrade -y --no-install-recommends;     apt-get install -y --no-install-recommends         systemd-standalone-sysusers openssh-server tini nodejs npm ca-certificates tzdata         sqlite3 git curl procps less nano tmux;     rm -rf /var/lib/apt/lists/*;     rm -f /etc/ssh/ssh_host_*;     ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime;     echo Etc/UTC > /etc/timezone;     useradd --uid 1000 --user-group --create-home --shell /bin/bash trader;     usermod --password '*' trader;     passwd --lock root;     find / -xdev -perm /6000 -type f -exec chmod a-s {} +;     install -d -m 0700 -o root -g root /etc/ssh/keys;     install -d -m 0755 -o root -g root /etc/ssh/authorized_keys /run/sshd;     install -d -m 0750 -o trader -g trader /data
+#6 CACHED
+
+#7 [3/5] COPY --chmod=0644 sshd_config /etc/ssh/sshd_config
+#7 CACHED
+
+#8 [4/5] COPY --chmod=0644 profile.sh /etc/profile.d/trader-vps.sh
+#8 CACHED
+
+#9 [5/5] COPY --chmod=0755 entrypoint.sh /usr/local/sbin/trader-vps-entrypoint
+#9 DONE 0.1s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 0.2s done
+#10 exporting manifest sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643 0.0s done
+#10 exporting config sha256:ed963b60a03428f505f679c885af12f9ab959d15ba482d6f8e3849fa07ecbcd6 0.0s done
+#10 naming to docker.io/library/trader-vps:0.1.2 done
+#10 DONE 0.3s

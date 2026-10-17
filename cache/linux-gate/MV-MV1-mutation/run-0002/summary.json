@@ -1,0 +1,54 @@
+{
+ "label": "MV-MV1-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_intent_schema.py::test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol"
+ ],
+ "started_utc": "2026-10-16T02:14:50.278067+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 76700,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.6,
+   "tail": "{\"files\": 705, \"directories\": 95, \"skipped\": 0}",
+   "files": 705,
+   "directories": 95,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 137
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_intent_schema.py::test_the_scope_is_asked_with_the_reference_symbol_never_the_venue_symbol",
+      "kind": "failed",
+      "fingerprint": "6be7e969e3ce8b2bfc471c87ea2951ccc1f90c74485d16587a893c31d35bcb82",
+      "lines": [
+       "E       AssertionError: assert False",
+       "E        +  where False = authority_covers(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <PositionDirection.LONG: 'LONG'>)",
+       "E        +    where authority_covers = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTC-USDT-SWAP', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, t"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

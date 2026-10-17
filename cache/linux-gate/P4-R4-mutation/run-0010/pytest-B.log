@@ -1,0 +1,101 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py
+............................F...F................F...................... [ 39%]
+......................................F.................F............... [ 78%]
+........................................                                 [100%]
+=================================== FAILURES ===================================
+_________________ test_doc_coin_m_fee_faq_example_in_the_coin __________________
+
+    def test_doc_coin_m_fee_faq_example_in_the_coin() -> None:
+        # 10 x 100 / 10104 = 0.09897070 BTC (cut); 0.05% of it is 0.000049485 BTC (DOC fee FAQ)
+        cs = captured_spec("BTCUSD_PERP").contract_size
+        assert cs is not None
+        assert coin_value(Decimal(10), cs, Decimal(10_104)) == Decimal("0.09897070")
+        fee = fee_estimate(quantity=Decimal(10), price=Decimal(10_104), rate=TAKER, contract_size=cs)
+>       assert fee == Decimal("0.00004949")
+E       AssertionError: assert Decimal('50.52000000') == Decimal('0.00004949')
+E        +  where Decimal('0.00004949') = Decimal('0.00004949')
+
+tests/unit/risk/test_risk_math_golden.py:256: AssertionError
+_______ test_g12_doc_faq_ceccfcfb_coin_m_maintenance_margin_in_the_coin ________
+
+    def test_g12_doc_faq_ceccfcfb_coin_m_maintenance_margin_in_the_coin() -> None:
+        # 100 contracts x 100 / 25,000 = 0.4 BTC of notional, 0.4%, cum 0 -> 0.0016 BTC
+        margin = maintenance_margin(
+            COIN_M_ONE_TIER, quantity=Decimal(100), price=Decimal(25_000), contract_size=Decimal(100)
+        )
+>       assert margin == Decimal("0.0016")
+E       AssertionError: assert Decimal('10000.00000000') == Decimal('0.0016')
+E        +  where Decimal('0.0016') = Decimal('0.0016')
+
+tests/unit/risk/test_risk_math_golden.py:289: AssertionError
+___________________ test_a_cum_of_unknown_unit_is_never_used ___________________
+
+    def test_a_cum_of_unknown_unit_is_never_used() -> None:
+        # COIN-M on a USD (notional) basis: the synthetic table's cum is 0, which is usable; a non-zero
+        # cum on that basis has no known unit, so there is no maintenance margin and no estimate.
+        usd_basis = make_table([("0", "50000", "0.01", "5", 20)], basis=BracketBasis.NOTIONAL)
+        assert (
+            maintenance_margin(
+                usd_basis, quantity=Decimal(10), price=Decimal(50_000), contract_size=Decimal(100)
+            )
+            is None
+        )
+        estimate = liquidation_price(
+            usd_basis,
+            side=LONG,
+            quantity=Decimal(10),
+            entry_price=Decimal(50_000),
+            wallet=Decimal("0.002"),
+            contract_size=Decimal(100),
+            tick=CENT,
+            cross=None,
+        )
+        assert estimate.status is LiquidationStatus.CALC_FAILURE
+        synthetic = synthetic_paper_table("BTCUSD_PERP", ContractFamily.COIN_M_PERPETUAL)
+        assert synthetic is not None
+        coin_margin = maintenance_margin(
+            synthetic, quantity=Decimal(10), price=Decimal(50_000), contract_size=Decimal(100)
+        )
+>       assert coin_margin == Decimal("0.0002")
+E       AssertionError: assert Decimal('5000.00000000') == Decimal('0.0002')
+E        +  where Decimal('0.0002') = Decimal('0.0002')
+
+tests/unit/risk/test_risk_math_golden.py:394: AssertionError
+________ test_the_coin_m_cross_rests_are_the_engines_own_rounded_values ________
+
+    def test_the_coin_m_cross_rests_are_the_engines_own_rounded_values() -> None:
+        # X2: each leg's MM is rounded UP and its uPnL DOWN to 1E-8 BTC (the safe side of the pool)
+        cs = Decimal(100)
+>       assert maintenance_margin(
+            COIN_M_ONE_TIER, quantity=Decimal(10), price=Decimal(97_800), contract_size=cs
+        ) == Decimal("0.00004090")  # exact 0.0000408997955...
+E       AssertionError: assert Decimal('3912.00000000') == Decimal('0.00004090')
+E        +  where Decimal('3912.00000000') = maintenance_margin(BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.QUANTITY: 'QUANTITY'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000000000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000), quantity=Decimal('10'), price=Decimal('97800'), contract_size=Decimal('100'))
+E        +    where Decimal('10') = Decimal(10)
+E        +    and   Decimal('97800') = Decimal(97800)
+E        +  and   Decimal('0.00004090') = Decimal('0.00004090')
+
+tests/unit/risk/test_risk_math_golden.py:702: AssertionError
+________ test_the_initial_margin_of_an_inverse_position_is_in_the_coin _________
+
+    def test_the_initial_margin_of_an_inverse_position_is_in_the_coin() -> None:
+        # C1: 10 contracts of 100 USD at 100,000 and 10x hold 0.001 BTC
+        margin = initial_margin(
+            quantity=Decimal(10), price=Decimal(100_000), leverage=10, contract_size=Decimal(100)
+        )
+>       assert margin == Decimal("0.001")
+E       AssertionError: assert Decimal('100000.00000000') == Decimal('0.001')
+E        +  where Decimal('0.001') = Decimal('0.001')
+
+tests/unit/risk/test_risk_math_golden.py:980: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_doc_coin_m_fee_faq_example_in_the_coin
+FAILED tests/unit/risk/test_risk_math_golden.py::test_g12_doc_faq_ceccfcfb_coin_m_maintenance_margin_in_the_coin
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_cum_of_unknown_unit_is_never_used
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_initial_margin_of_an_inverse_position_is_in_the_coin
+5 failed, 179 passed in 1.70s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T23:04:38.220997+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 91432, "steps": {"snapshot": {"exit": 0, "seconds": 3.3, "tail": "{\"files\": 688, \"directories\": 91, \"skipped\": 0}", "files": 688, "directories": 91, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 179}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_doc_coin_m_fee_faq_example_in_the_coin", "kind": "failed", "fingerprint": "31519a98f1a9e72a79af2b91c39b0bf93bb61e614ec48d999cce3b91b6e40d4f", "lines": ["E       AssertionError: assert Decimal('50.52000000') == Decimal('0.00004949')", "E        +  where Decimal('0.00004949') = Decimal('0.00004949')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_g12_doc_faq_ceccfcfb_coin_m_maintenance_margin_in_the_coin", "kind": "failed", "fingerprint": "ef5cac10c55f087a324b8f60635f90eb6b708fbce3bcba26b65ae100b5e42ee8", "lines": ["E       AssertionError: assert Decimal('10000.00000000') == Decimal('0.0016')", "E        +  where Decimal('0.0016') = Decimal('0.0016')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_a_cum_of_unknown_unit_is_never_used", "kind": "failed", "fingerprint": "d628b602c22b4c481aff4b1bf68301b12cb550ca6ef4e922f78520d002cdfc2f", "lines": ["E       AssertionError: assert Decimal('5000.00000000') == Decimal('0.0002')", "E        +  where Decimal('0.0002') = Decimal('0.0002')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values", "kind": "failed", "fingerprint": "2e21296dd21d2c49497cebeba4116dcf8e2c7edede6cda41d82a41d8761c7d50", "lines": ["E       AssertionError: assert Decimal('3912.00000000') == Decimal('0.00004090')", "E        +  where Decimal('3912.00000000') = maintenance_margin(BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.QUANTITY: 'QUANTITY'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000000000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000), quantity=Decimal('10'), price=Deci", "E        +    where Decimal('10') = Decimal(10)", "E        +    and   Decimal('97800') = Decimal(97800)", "E        +  and   Decimal('0.00004090') = Decimal('0.00004090')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_initial_margin_of_an_inverse_position_is_in_the_coin", "kind": "failed", "fingerprint": "cea8dc735a6673fb445f3f61a42528d158c9af8a178e7142695ea1340f4a7130", "lines": ["E       AssertionError: assert Decimal('100000.00000000') == Decimal('0.001')", "E        +  where Decimal('0.001') = Decimal('0.001')"]}], "skips": {}}}}}

@@ -1,0 +1,220 @@
+{
+ "timeout_s": 1200,
+ "mutants": [
+  {
+   "id": "S15",
+   "file": "src/trader/store/database_file.py",
+   "old": "    if len(encoded) > NAME_MAX:\n        return f\"a directory name",
+   "new": "    if len(encoded) > NAME_MAX + 1:\n        return f\"a directory name",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S16",
+   "file": "src/trader/store/database_file.py",
+   "old": "_NOT_A_FILE_NAME = frozenset({\"\", \".\", PARENT_SEGMENT})",
+   "new": "_NOT_A_FILE_NAME = frozenset({\"\", \".\"})",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "S17",
+   "file": "src/trader/store/database_file.py",
+   "old": "    bad = _unprintable(part)\n",
+   "new": "    bad = _unprintable('')\n",
+   "tests": [
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_settings.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "W20",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "        except OSError:\n            return False\n        finally:",
+   "new": "        except OSError:\n            return True\n        finally:",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "W21",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "        self._never_set.wait(duration_ns / NS_PER_S)",
+   "new": "        self._never_set.wait(0)",
+   "tests": [
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_faults_inprocess.py",
+    "tests/unit/store/test_fail_closed_paths.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/store/test_database_aliases.py"
+   ]
+  },
+  {
+   "id": "V10",
+   "file": "src/trader/store/volume.py",
+   "old": "        if not mount_point.startswith(ROOT_DIRECTORY) or not tail[0]:",
+   "new": "        if not tail[0]:",
+   "tests": [
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_opener.py"
+   ]
+  },
+  {
+   "id": "K21",
+   "file": "scripts/lock.py",
+   "old": "        if not found and wheel_arch(filename) != wheel[\"arch\"]:",
+   "new": "        if not found and wheel_arch(filename) != wheel_arch(filename):",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K22",
+   "file": "scripts/lock.py",
+   "old": "        if tags.name != name or tags.version != version:",
+   "new": "        if tags.name != name:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K23",
+   "file": "scripts/lock.py",
+   "old": "            if other is not None and other != pin:",
+   "new": "            if other is not None and other != other:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K24",
+   "file": "scripts/lock.py",
+   "old": "        if any(note != group_notes[0] for note in group_notes):",
+   "new": "        if any(note != note for note in group_notes):",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K25",
+   "file": "scripts/lock.py",
+   "old": "    if len({wheel.sha256 for wheel in wheels.values()}) != len(wheels):",
+   "new": "    if len({wheel.sha256 for wheel in wheels.values()}) > len(wheels):",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K26",
+   "file": "scripts/lock.py",
+   "old": "        if tags.name != name or tags.version not in versions:",
+   "new": "        if tags.name != name:",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K27",
+   "file": "scripts/lock.py",
+   "old": "    if sorted(options) != sorted(GLOBAL_OPTIONS):",
+   "new": "    if set(options) - set(GLOBAL_OPTIONS):",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ]
+  },
+  {
+   "id": "K28",
+   "tests": [
+    "tests/unit/scaffold/test_lock.py"
+   ],
+   "edits": [
+    {
+     "file": "scripts/lock.py",
+     "old": "        if sorted(hashes) != sorted(listed) or",
+     "new": "        if not set(hashes) <= set(listed) or"
+    },
+    {
+     "file": "requirements.lock",
+     "old": "cryptography==50.0.2 \\\n    --hash=sha256:9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079 \\\n    --hash=sha256:87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04\n",
+     "new": "cryptography==50.0.2 \\\n    --hash=sha256:9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079\n"
+    }
+   ]
+  },
+  {
+   "id": "C24",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if not text or text != text.strip():",
+   "new": "    if not text:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C25",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    match = _LOCAL_RANGE_TEXT.fullmatch(text)",
+   "new": "    match = _LOCAL_RANGE_TEXT.match(text)",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C26",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "        match = _RESERVED_ITEM.fullmatch(item)",
+   "new": "        match = _RESERVED_ITEM.match(item)",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C27",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if low > high or high > TCP_PORT_MAX:",
+   "new": "    if high > TCP_PORT_MAX:",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C28",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "        except OSError as exc:\n            raise single_issue(\n                IssueKind.UNREADABLE, _PROC,",
+   "new": "        except FileNotFoundError as exc:\n            raise single_issue(\n                IssueKind.UNREADABLE, _PROC,",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  },
+  {
+   "id": "C29",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    return path == base or path.is_relative_to(base)",
+   "new": "    return str(path).startswith(str(base))",
+   "tests": [
+    "tests/unit/config",
+    "tests/unit/ctl/test_preflight_checks.py"
+   ]
+  }
+ ]
+}

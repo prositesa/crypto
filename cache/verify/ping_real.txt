@@ -1,0 +1,48 @@
+Binance USD-M public reachability (no key)
+  at 2026-10-09 21:41:02 UTC
+  public endpoints only: no key was loaded and nothing was signed
+
+SERVER TIME
+  the exchange says 2026-10-09 21:40:59 UTC
+
+CLOCK (this PC against the exchange)
+  offset -482 ms (exchange minus this PC), uncertainty +/-229 ms
+  state NO_TRADE
+  reasons: OFFSET_ALARM
+  samples usable 1 of 1 held
+
+EXCHANGE INFO
+  924 symbols, 789 in status TRADING
+  rate limits: REQUEST_WEIGHT 2400 per 1 MINUTE, ORDERS 1200 per 1 MINUTE, ORDERS 300 per 10 SECOND
+
+CHECKS
+  [PASS]    PING.server_time  Public server time is readable
+             observed: answered
+  [PASS]    PING.exchange_info  Public exchange info is readable
+             observed: 924 symbols, 789 in status TRADING
+  [FAIL]    DP-HC05  Clock offset against the exchange
+             observed: offset -482 ms (exchange minus this PC), uncertainty +/-229 ms, state
+             NO_TRADE
+             required: state OK (state NO_TRADE blocks new entries; a signed read needs a usable
+             offset)
+             why/fix:  OFFSET_ALARM. Fix: start the Windows Time service and sync (BX-TIME-04),
+             repeat
+
+NOT VERIFIED BY THIS RUN (UNPROVEN; none of these is judged above)
+  - NV-PING-KEY: The exchange accepts your read key and its signature scheme.
+      why not:  A ping sends no key and no signature. Whether fapi REST accepts an Ed25519 signature
+      is BX-PROBE-14 and is answered only by a signed read.
+      to close: Run: exchange status (needs the stored read key; it is made by you).
+  - NV-PING-ACCOUNT: The account modes, balances, positions and orders are as required.
+      why not:  Nothing about an account can be read without a key.
+      to close: Run: exchange status.
+
+RESULT
+  FAILED: 1 of 3 checks failed (2 PASS, 1 FAIL).
+  exit code 1
+  This says only that the listed checks gave this result at this moment. It is not a statement that
+  the account is ready.
+  2 items are listed under NOT VERIFIED: this run did not establish them and they are not part of
+  the result.
+  This command only reads. It placed no order and changed nothing on the exchange or in your
+  account.

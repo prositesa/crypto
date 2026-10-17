@@ -1,0 +1,216 @@
+class CyclingSource:
+    """Books that give a ticket up and ask again, as ``book_sync`` does when nobody answers.
+
+    Every ``cycle_ns`` each symbol's old ticket is abandoned (no longer wanted) and a new request is
+    issued, which is what the real synchroniser does after ``2 x book.align_deadline_s``.
+    """
+
+    def __init__(self, symbols: Sequence[str], cycle_ns: int) -> None:
+        self.symbols = tuple(symbols)
+        self.cycle_ns = cycle_ns
+        self.wanted: dict[int, SnapshotRequest] = {}
+        self.issued = 0
+        self.answered: list[tuple[str, MarketRestFault | None]] = []
+        self.next_cycle_ns = 0
+        self.fail_wanted = False
+
+    def poll(self, now_mono_ns: int) -> Sequence[SnapshotRequest]:
+        if now_mono_ns < self.next_cycle_ns:
+            return ()
+        self.next_cycle_ns = now_mono_ns + self.cycle_ns
+        self.wanted.clear()
+        requests = []
+        for symbol in self.symbols:
+            self.issued += 1
+            request = SnapshotRequest(
+                ticket=self.issued,
+                symbol=symbol,
+                venue=ContractVenue.USD_M,
+                limit=1000,
+                link=PUBLIC,
+                generation=1,
+                attempt=1,
+                issued_mono_ns=now_mono_ns,
+            )
+            self.wanted[request.ticket] = request
+            requests.append(request)
+        return tuple(requests)
+
+    def is_wanted(self, request: SnapshotRequest) -> bool:
+        if self.fail_wanted:
+            raise RuntimeError("wanted bug")
+        return request.ticket in self.wanted
+
+    def snapshot_arrived(self, request: SnapshotRequest, outcome: SnapshotOutcome) -> None:
+        self.wanted.pop(request.ticket, None)
+        self.answered.append((request.symbol, outcome.fault))
+
+
+def cycling_run(
+    source: CyclingSource,
+    scenario: Callable[[SnapshotScheduler, FakeDepthRest, Driver], Awaitable[None]],
+    *,
+    round_trip_s: float = 0.0,
+) -> None:
+    world = single_world()
+
+    async def main() -> None:
+        clock = world.world.clock
+        waiter = VirtualWaiter(clock)
+        driver = Driver(clock, waiter)
+        rest = FakeDepthRest(clock, waiter, round_trip_ns=round(round_trip_s * S))
+        scheduler = SnapshotScheduler(rest, clock, waiter)
+        task = asyncio.create_task(scheduler.run(source))
+        try:
+            await scenario(scheduler, rest, driver)
+        finally:
+            task.cancel()
+            async with asyncio.timeout(5):
+                await asyncio.gather(task, return_exceptions=True)
+        assert scheduler.waiting == 0
+        assert [t for t in asyncio.all_tasks() if t is not asyncio.current_task()] == []
+
+    run_async(main())
+
+
+def test_a_long_ban_does_not_pile_up_tasks_and_the_fresh_requests_go_first_after_it() -> None:
+    """Review F2 (concurrency): 13 books, a 429 with a ten minute wait, the books ask every 65 s.
+
+    Before the fix every abandoned request kept its task and took a 250 ms start slot when the
+    ban ended: with this script 100 stale tasks held the 13 fresh ones back for about 30 s.
+    """
+    symbols = [f"S{index}USDT" for index in range(13)]
+    source = CyclingSource(symbols, 65 * S)
+    ban_s = 600
+    peak = 0
+
+    async def scenario(scheduler: SnapshotScheduler, rest: FakeDepthRest, driver: Driver) -> None:
+        nonlocal peak
+        for symbol in symbols:
+            rest.serve(symbol, snapshot(100))
+        rest.serve(symbols[0], refusal(MarketRestFault.THROTTLED, ban_s), snapshot(100))
+        await driver.seconds(2)  # the first call of the first cycle is refused: the ban begins
+        banned_at = driver.clock.monotonic_ns()
+        for _ in range(ban_s // 5 - 1):
+            await driver.seconds(5)
+            peak = max(peak, scheduler.waiting)
+            assert len(asyncio.all_tasks()) <= 2 * len(symbols) + 4
+        lifted = scheduler.blocked_until_mono_ns
+        assert lifted - banned_at > (ban_s - 5) * S
+        await driver.advance(max(0, lifted - driver.clock.monotonic_ns()))
+        await driver.seconds(8)
+        lifted_calls = [call for call in rest.calls if call.started_ns >= lifted]
+        assert {call.symbol for call in lifted_calls} >= set(symbols)  # a fresh request each
+        assert lifted_calls[0].started_ns - lifted <= 2 * SPACING_NS  # no stale request in front
+        first_round = lifted_calls[: len(symbols)]
+        assert first_round[-1].started_ns - lifted <= (len(symbols) + 1) * SPACING_NS
+
+    cycling_run(source, scenario)
+    assert peak <= len(symbols)  # one task per wanted request, never more than the books
+    assert source.issued >= 8 * len(symbols)  # the books did ask again and again during the ban
+
+
+def test_a_request_nobody_wants_takes_no_start_slot() -> None:
+    world = single_world()
+
+    async def main() -> None:
+        clock = world.world.clock
+        waiter = VirtualWaiter(clock)
+        driver = Driver(clock, waiter)
+        rest = FakeDepthRest(clock, waiter, round_trip_ns=0)
+        rest.serve(BTC, snapshot(100))
+        scheduler = SnapshotScheduler(rest, clock, waiter)
+
+        def request(ticket: int) -> SnapshotRequest:
+            return SnapshotRequest(
+                ticket=ticket,
+                symbol=BTC,
+                venue=ContractVenue.USD_M,
+                limit=1000,
+                link=PUBLIC,
+                generation=1,
+                attempt=1,
+                issued_mono_ns=clock.monotonic_ns(),
+            )
+
+        for ticket in range(1, 11):  # ten stale requests, one after the other
+            assert await scheduler.fetch(request(ticket), lambda _r: False) is None
+        assert scheduler.counters.skipped_unwanted == 10
+        assert scheduler.counters.started == 0
+        begin = clock.monotonic_ns()
+        fresh = asyncio.create_task(scheduler.fetch(request(11), lambda _r: True))
+        await driver.settle()  # no time passes: the fresh one needs no spacing after the stale ones
+        assert fresh.done()
+        assert rest.calls[0].started_ns == begin
+        outcome = fresh.result()
+        assert outcome is not None and outcome.snapshot is not None
+
+    run_async(main())
+
+
+def test_a_request_that_loses_its_book_while_it_waits_in_a_ban_is_cancelled_at_the_next_poll() -> (
+    None
+):
+    symbols = ["AUSDT", "BUSDT", "CUSDT"]
+    source = CyclingSource(symbols, 10_000 * S)
+
+    async def scenario(scheduler: SnapshotScheduler, rest: FakeDepthRest, driver: Driver) -> None:
+        rest.serve(symbols[0], refusal(MarketRestFault.BANNED, 300), snapshot(100))
+        rest.serve(symbols[1], snapshot(100))
+        rest.serve(symbols[2], snapshot(100))
+        await driver.seconds(2)
+        assert scheduler.counters.throttled == 1
+        assert scheduler.waiting == 2  # the other two wait inside the ban
+        source.wanted.pop(2)  # the book of the second symbol was dropped
+        await driver.advance(POLL_NS)
+        assert scheduler.waiting == 1
+        assert scheduler.counters.skipped_unwanted == 1
+        source.wanted.clear()
+        await driver.advance(POLL_NS)
+        assert scheduler.waiting == 0
+        assert scheduler.counters.skipped_unwanted == 2
+        await driver.seconds(400)  # the ban ends: nothing is left to start
+        assert len(rest.calls) == 1
+
+    cycling_run(source, scenario)
+
+
+def test_a_call_that_has_started_is_never_cancelled_because_its_book_gave_it_up() -> None:
+    source = CyclingSource(["AUSDT"], 10_000 * S)
+
+    async def scenario(scheduler: SnapshotScheduler, rest: FakeDepthRest, driver: Driver) -> None:
+        rest.serve("AUSDT", snapshot(100))
+        await driver.seconds(1)
+        assert rest.in_flight == 1  # on its way: the round trip is five seconds
+        assert scheduler.waiting == 0  # it left the waiting room when it started
+        source.wanted.clear()  # the book lets the ticket go
+        await driver.seconds(1)
+        assert rest.in_flight == 1  # still on its way
+        await driver.seconds(5)
+        assert rest.calls[0].finished_ns is not None
+        assert scheduler.counters.completed == 1
+        assert source.answered == [("AUSDT", None)]  # the answer was handed back (and discarded)
+
+    cycling_run(source, scenario, round_trip_s=5)
+
+
+def test_a_source_whose_wanted_check_fails_is_counted_and_the_loop_goes_on() -> None:
+    source = CyclingSource(["AUSDT", "BUSDT"], 10_000 * S)
+
+    async def scenario(scheduler: SnapshotScheduler, rest: FakeDepthRest, driver: Driver) -> None:
+        rest.serve("AUSDT", refusal(MarketRestFault.BANNED, 300), snapshot(100))
+        rest.serve("BUSDT", snapshot(100))
+        await driver.seconds(2)
+        source.fail_wanted = True
+        await driver.advance(3 * POLL_NS)
+        assert scheduler.crashes.count >= 1
+        assert scheduler.crashes.samples[0].startswith("wanted: RuntimeError")
+        assert scheduler.waiting == 1  # nothing was cancelled on a guess
+        source.fail_wanted = False
+        await driver.advance(POLL_NS)
+        assert scheduler.waiting == 1
+
+
+    cycling_run(source, scenario)
+
+

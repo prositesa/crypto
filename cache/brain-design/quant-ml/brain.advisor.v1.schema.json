@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "brain.advisor.v1",
+  "description": "BULL, BEAR, RISK and (later) PORTFOLIO analyst output for ONE symbol of a candidate cycle. Portable subset. p_scenario_pct is scored: BULL/BEAR = P(their target before their invalidation within max_hold), RISK = P(the candidate's stop before its first take-profit).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_id", "pack_hash", "role", "symbol", "stance", "thesis", "supporting", "contradicting", "invalidation", "target", "max_hold_min", "p_scenario_pct", "objection_level", "scenarios", "portfolio_effect", "data_used"],
+  "properties": {
+    "schema_id": {"type": "string", "enum": ["brain.advisor.v1"]},
+    "pack_hash": {"type": "string", "maxLength": 64},
+    "role": {"type": "string", "enum": ["BULL", "BEAR", "RISK", "PORTFOLIO"]},
+    "symbol": {"type": "string", "maxLength": 24},
+    "stance": {"type": "string", "enum": ["LONG", "SHORT", "HOLD", "NO_TRADE", "ABSTAIN"]},
+    "thesis": {"type": "string", "maxLength": 400},
+    "supporting": {"type": "array", "maxItems": 6, "items": {"type": "object", "additionalProperties": false, "required": ["ref", "claim"], "properties": {"ref": {"type": "string", "maxLength": 40}, "claim": {"type": "string", "maxLength": 160}}}},
+    "contradicting": {"type": "array", "maxItems": 6, "items": {"type": "object", "additionalProperties": false, "required": ["ref", "claim"], "properties": {"ref": {"type": "string", "maxLength": 40}, "claim": {"type": "string", "maxLength": 160}}}},
+    "invalidation": {"type": "object", "additionalProperties": false, "required": ["price", "condition"], "properties": {"price": {"type": "string", "maxLength": 32}, "condition": {"type": "string", "maxLength": 160}}},
+    "target": {"type": "string", "maxLength": 32},
+    "max_hold_min": {"type": "integer", "minimum": 15, "maximum": 1440},
+    "p_scenario_pct": {"type": "integer", "minimum": 1, "maximum": 99},
+    "objection_level": {"type": "string", "enum": ["NONE", "MINOR", "MATERIAL", "BLOCKING"]},
+    "scenarios": {"type": "array", "maxItems": 7, "items": {"type": "string", "enum": ["VOL_EXPANSION", "LIQUIDITY_VANISH", "GAP_THROUGH_STOP", "CORRELATION_SPIKE", "NEWS_SHOCK", "FUNDING_FLIP", "SESSION_GAP"]}},
+    "portfolio_effect": {"type": "string", "enum": ["NOT_APPLICABLE", "REDUCES", "NEUTRAL", "ADDS", "CONCENTRATES"]},
+    "data_used": {"type": "array", "maxItems": 12, "items": {"type": "string", "maxLength": 40}}
+  }
+}

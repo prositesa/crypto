@@ -1,0 +1,66 @@
+{
+ "label": "P4-R0-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document",
+  "failed: tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes"
+ ],
+ "started_utc": "2026-10-15T19:03:00.619612+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 68092,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.4,
+   "tail": "{\"files\": 658, \"directories\": 86, \"skipped\": 0}",
+   "files": 658,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 18.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 23
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document",
+      "kind": "failed",
+      "fingerprint": "38e19259a9212745aea282d842627a6f1d131026068b3c80cc35e6af25b4471f",
+      "lines": [
+       "E           AssertionError: Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault')",
+       "E           assert 'AR-P-04' in 'ARCHITECTURE AR-P-02; AR-D-06'",
+       "E            +  where 'ARCHITECTURE AR-P-02; AR-D-06' = Grant(path='src/trader/adapters/base/transport/faults.py', rule='SCOPE-NET', detail='imports socket', document='ARCHITECTURE AR-P-02; AR-D-06', reason='maps socket errors to the phase and class of a TransportFault').document"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+      "kind": "failed",
+      "fingerprint": "5e60690cd6ebb989c491d60c005e6ba09f36beaeb54b5f78dc66e59c1c1b78a4",
+      "lines": [
+       "E       AssertionError: assert {'SCOPE-NET'} <= frozenset({'SCOPE-LATER'})",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'SCOPE-NET'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

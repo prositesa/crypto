@@ -1,0 +1,53 @@
+{
+ "name": "c2",
+ "url": "wss://fstream.binance.com/public/stream",
+ "compression_offered": null,
+ "marks": [],
+ "streams": [
+  "btcusdt@bookTicker",
+  "nvdausdt@bookTicker",
+  "xauusdt@bookTicker",
+  "naverusdt@bookTicker",
+  "btcusdt_261225@bookTicker",
+  "btcusdt@depth@100ms",
+  "nvdausdt@depth@100ms",
+  "naverusdt@depth@100ms",
+  "btcusdt_261225@depth@100ms"
+ ],
+ "connect_ms": 1380.8751999167725,
+ "connect_wall_start_ns": 1791619679760397100,
+ "response_status": 101,
+ "response_headers": {
+  "Date": "Sat, 10 Oct 2026 08:08:00 GMT",
+  "Connection": "upgrade",
+  "Upgrade": "websocket",
+  "Sec-WebSocket-Accept": "T/ksDrZQxBVxa8h1JvFTVaD13lo="
+ },
+ "remote": "('16.76.53.143', 443)",
+ "extensions_negotiated": [],
+ "subscribe_ack": {
+  "result": null,
+  "id": 1
+ },
+ "subscribe_ack_ms": 383.09209991712123,
+ "first_data_after_open_ms": 384.6758999861777,
+ "first_data_after_subscribe_send_ms": 384.56239993683994,
+ "close_handshake_ms": 2014.0363000100479,
+ "n_msgs": 9036,
+ "n_bytes": 3037599,
+ "n_data_msgs": 9035,
+ "duration_s": 82.02163420000579,
+ "close_info": {
+  "code": 1000,
+  "reason": "",
+  "exc": "normal-iteration-end",
+  "at_s": 82.02140179998241
+ },
+ "pings_ms": [
+  240.27920002117753,
+  273.0823999736458
+ ],
+ "sent_methods": [
+  "SUBSCRIBE"
+ ]
+}

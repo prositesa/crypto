@@ -1,0 +1,73 @@
+{
+ "label": "MERGE-1-collect-brain",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "collect: tests/unit/ctl/test_entry.py",
+  "collect: tests/unit/ctl/test_key_model_wiring.py",
+  "collect: tests/unit/ctl/test_market_entry.py"
+ ],
+ "started_utc": "2026-10-16T06:10:54.390116+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 232732,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 762, \"directories\": 94, \"skipped\": 0}",
+   "files": 762,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 20.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 3,
+     "skipped": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_entry.py",
+      "kind": "collect",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+      "lines": [
+       "E   ModuleNotFoundError: No module named 'pywintypes'"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_key_model_wiring.py",
+      "kind": "collect",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+      "lines": [
+       "E   ModuleNotFoundError: No module named 'pywintypes'"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_market_entry.py",
+      "kind": "collect",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+      "lines": [
+       "E   ModuleNotFoundError: No module named 'pywintypes'"
+      ]
+     }
+    ],
+    "skips": {
+     "the Windows Credential Manager exists on Windows only": 1
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "label": "c4_ws",
+ "url": "wss://dstream.binance.com/ws",
+ "seconds": 12.017082200036384,
+ "open_ms": 806,
+ "summary": {
+  "<raw>:bookTicker:BTCUSD_PERP": {
+   "n": 181,
+   "rate": 15.062,
+   "max_per_sec": 173,
+   "bytes_per_msg": 161,
+   "lag_med": 363.705322265625,
+   "lag_p95": 432.6611328125,
+   "E_minus_T_med": 0
+  },
+  "<raw>:IndexUpdate:BTCUSD": {
+   "n": 10,
+   "rate": 0.832,
+   "max_per_sec": 1,
+   "bytes_per_msg": 71,
+   "lag_med": 277.8663330078125,
+   "lag_p95": 342.208984375,
+   "E_minus_T_med": null
+  },
+  "<raw>:markPriceUpdate:BTCUSD_PERP": {
+   "n": 10,
+   "rate": 0.832,
+   "max_per_sec": 1,
+   "bytes_per_msg": 186,
+   "lag_med": 298.751708984375,
+   "lag_p95": 342.269287109375,
+   "E_minus_T_med": -28205497.0
+  }
+ },
+ "first_payload": {
+  "<raw>:IndexUpdate:BTCUSD": "{\"E\":1791619790000,\"s\":\"BTCUSD\",\"p\":\"82758.13874208\",\"e\":\"IndexUpdate\"}",
+  "<raw>:markPriceUpdate:BTCUSD_PERP": "{\"e\":\"markPriceUpdate\",\"E\":1791619790000,\"s\":\"BTCUSD_PERP\",\"p\":\"82724.84829610\",\"ap\":\"82724.84829610\",\"P\":\"82716.04062877\",\"i\":\"82758.01396570\",\"r\":\"0.00008142\",\"T\":1791648000000,\"st\":2}",
+  "<raw>:bookTicker:BTCUSD_PERP": "{\"e\":\"bookTicker\",\"u\":11781085498034,\"s\":\"BTCUSD_PERP\",\"ps\":\"BTCUSD\",\"b\":\"82724.1\",\"B\":\"1259\",\"a\":\"82724.2\",\"A\":\"5296\",\"T\":1791619790597,\"E\":1791619790598,\"st\":2}"
+ },
+ "samples": {
+  "<raw>:IndexUpdate:BTCUSD": [
+   "{\"E\":1791619790000,\"s\":\"BTCUSD\",\"p\":\"82758.13874208\",\"e\":\"IndexUpdate\"}"
+  ],
+  "<raw>:markPriceUpdate:BTCUSD_PERP": [
+   "{\"e\":\"markPriceUpdate\",\"E\":1791619790000,\"s\":\"BTCUSD_PERP\",\"p\":\"82724.84829610\",\"ap\":\"82724.84829610\",\"P\":\"82716.04062877\",\"i\":\"82758.01396570\",\"r\":\"0.00008142\",\"T\":1791648000000,\"st\":2}"
+  ],
+  "<raw>:bookTicker:BTCUSD_PERP": [
+   "{\"e\":\"bookTicker\",\"u\":11781085498034,\"s\":\"BTCUSD_PERP\",\"ps\":\"BTCUSD\",\"b\":\"82724.1\",\"B\":\"1259\",\"a\":\"82724.2\",\"A\":\"5296\",\"T\":1791619790597,\"E\":1791619790598,\"st\":2}"
+  ]
+ },
+ "ctl": [
+  [
+   0.28,
+   {
+    "result": null,
+    "id": 1
+   }
+  ],
+  [
+   6.69,
+   {
+    "result": [
+     "btcusd_perp@bookTicker",
+     "btcusd_perp@markPrice@1s",
+     "btcusd@indexPrice"
+    ],
+    "id": 2
+   }
+  ]
+ ],
+ "closed": null,
+ "subscribed": [
+  "btcusd_perp@bookTicker",
+  "btcusd_perp@markPrice@1s",
+  "btcusd@indexPrice"
+ ]
+}

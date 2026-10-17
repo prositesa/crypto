@@ -1,0 +1,47 @@
+{
+ "label": "t3",
+ "head": "unknown",
+ "started_utc": "2026-10-15T10:54:01.744176+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 100140,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.2,
+   "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}",
+   "files": 657,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 262
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/transport/test_wire_and_tls.py::test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[no-ca-certificate]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/transport/test_wire_and_tls.py::test_a_trust_anchor_file_without_a_ca_certificate_is_refused",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

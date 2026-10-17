@@ -1,0 +1,79 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+.................FF....F................................................ [ 60%]
+........................................................................ [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_ test_resolve_is_refused_off_its_target[Windows-AMD64-libc0-x86_64-Linux only] _
+
+system = 'Windows', machine = 'AMD64', libc = ('', ''), arch = 'x86_64'
+needle = 'Linux only'
+
+    @pytest.mark.parametrize(
+        ("system", "machine", "libc", "arch", "needle"),
+        [
+            ("Windows", "AMD64", ("", ""), "x86_64", "Linux only"),
+            ("Darwin", "arm64", ("", ""), "aarch64", "Linux only"),
+            ("Linux", "x86_64", ("glibc", "2.41"), "aarch64", "on that machine"),
+            ("Linux", "x86_64", ("glibc", "2.36"), "x86_64", "glibc 2.41"),
+            ("Linux", "x86_64", ("musl", "1.2"), "x86_64", "glibc 2.41"),
+            ("Linux", "armv7l", ("glibc", "2.41"), "armv7l", "unknown architecture"),
+        ],
+    )
+    def test_resolve_is_refused_off_its_target(
+        system: str, machine: str, libc: tuple[str, str], arch: str, needle: str
+    ) -> None:
+>       assert any(needle in problem for problem in platform_problems(system, machine, libc, arch))
+E       assert False
+E        +  where False = any(<generator object test_resolve_is_refused_off_its_target.<locals>.<genexpr> at 0x76e9197f8ba0>)
+
+tests/unit/scaffold/test_lock.py:562: AssertionError
+_ test_resolve_is_refused_off_its_target[Darwin-arm64-libc1-aarch64-Linux only] _
+
+system = 'Darwin', machine = 'arm64', libc = ('', ''), arch = 'aarch64'
+needle = 'Linux only'
+
+    @pytest.mark.parametrize(
+        ("system", "machine", "libc", "arch", "needle"),
+        [
+            ("Windows", "AMD64", ("", ""), "x86_64", "Linux only"),
+            ("Darwin", "arm64", ("", ""), "aarch64", "Linux only"),
+            ("Linux", "x86_64", ("glibc", "2.41"), "aarch64", "on that machine"),
+            ("Linux", "x86_64", ("glibc", "2.36"), "x86_64", "glibc 2.41"),
+            ("Linux", "x86_64", ("musl", "1.2"), "x86_64", "glibc 2.41"),
+            ("Linux", "armv7l", ("glibc", "2.41"), "armv7l", "unknown architecture"),
+        ],
+    )
+    def test_resolve_is_refused_off_its_target(
+        system: str, machine: str, libc: tuple[str, str], arch: str, needle: str
+    ) -> None:
+>       assert any(needle in problem for problem in platform_problems(system, machine, libc, arch))
+E       assert False
+E        +  where False = any(<generator object test_resolve_is_refused_off_its_target.<locals>.<genexpr> at 0x76e919815b60>)
+
+tests/unit/scaffold/test_lock.py:562: AssertionError
+______________ test_resolve_refuses_to_run_on_windows_before_pip _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76e919b829f0>
+
+    def test_resolve_refuses_to_run_on_windows_before_pip(monkeypatch: pytest.MonkeyPatch) -> None:
+        """A resolution on Windows would evaluate the win32 markers (pywin32, colorama)."""
+        monkeypatch.setattr(platform, "system", lambda: "Windows")
+        monkeypatch.setattr(platform, "machine", lambda: "AMD64")
+        monkeypatch.setattr(platform, "libc_ver", lambda: ("", ""))
+        monkeypatch.setattr(subprocess, "run", _no_subprocess)
+>       with pytest.raises(LockError, match="Linux only"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Linux only'
+E         Actual message: "resolve --arch x86_64 must run on that machine, this is 'AMD64'; resolve needs glibc 2.41 (Debian 13), this is ('', '')"
+
+tests/unit/scaffold/test_lock.py:571: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_lock.py::test_resolve_is_refused_off_its_target[Windows-AMD64-libc0-x86_64-Linux only]
+FAILED tests/unit/scaffold/test_lock.py::test_resolve_is_refused_off_its_target[Darwin-arm64-libc1-aarch64-Linux only]
+FAILED tests/unit/scaffold/test_lock.py::test_resolve_refuses_to_run_on_windows_before_pip
+3 failed, 234 passed in 1.13s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:06:32.945577+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67572, "steps": {"snapshot": {"exit": 0, "seconds": 4.2, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 234}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_lock.py::test_resolve_is_refused_off_its_target[Windows-AMD64-libc0-x86_64-Linux only]", "kind": "failed"}, {"id": "tests/unit/scaffold/test_lock.py::test_resolve_is_refused_off_its_target[Darwin-arm64-libc1-aarch64-Linux only]", "kind": "failed"}, {"id": "tests/unit/scaffold/test_lock.py::test_resolve_refuses_to_run_on_windows_before_pip", "kind": "failed"}], "skips": {}}}}}

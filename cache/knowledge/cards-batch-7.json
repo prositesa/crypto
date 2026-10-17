@@ -1,0 +1,839 @@
+[
+  {
+    "id": "WYK-F01",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.12-13, 17-18, 20-24"},
+    "kind": "indicator",
+    "title": "Swing segmentation: ATR zigzag with confirmation timestamps",
+    "summary_en": "Price is cut into swings by a zigzag that confirms a swing high only when a later bar's low falls k_zz x ATR (default 2.0) below it; lows mirror this. Each swing keeps two timestamps, and no rule may use it before its confirmation bar. From confirmed swings we measure length, duration, speed, impulse projection, pullback depth, a strength score from -4 to +4, a shortening-of-thrust flag and a trend label. The book compares waves only by eye.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "A confirmed swing is never revised; timing a feature at the extreme bar instead of the confirmation bar is look-ahead",
+      "The strength score and the shortening-of-thrust flag are not signals; they reach the brains only after the F01 information test passes",
+      "Freeze k_zz per timeframe before fitting any entry rule, because it moves every later event"
+    ]
+  },
+  {
+    "id": "WYK-F02",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.61-65, 69-70"},
+    "kind": "indicator",
+    "title": "Effort versus result per bar (T058 module)",
+    "summary_en": "Each closed bar is classed by relative volume against relative range: harmony (high volume with a wide bar, or low with narrow), effort without result (high volume, narrow bar), or result without effort. A high-volume bar is resolved only by the bars after it: harmonic when a close goes beyond its extreme, divergent when none does and price falls back past its midpoint. Volume is quote notional, normalised within the symbol and by hour-of-week on 1h and below.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Already planned as TRIAGE T058/T036; this adds notional volume, seasonal normalisation and the resolution timestamp",
+      "The label exists only from its resolution bar",
+      "Whether divergence leads to reversal or breakout is estimated by T058, never assumed; the same bars also come before breakouts"
+    ]
+  },
+  {
+    "id": "WYK-F03",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.66-68, 169, 232-238"},
+    "kind": "indicator",
+    "title": "Wave volume (Weis waves), absorption and dominance flip",
+    "summary_en": "Volume is summed over each confirmed zigzag wave. In an advance, harmony means up waves carry more volume than down waves and grow at new highs; divergence means a new high on a smaller up wave, or down waves outweighing up waves. Absorption is a wave with large volume but little progress. A dominance flip is a sign change of up-minus-down wave volume over the last four waves, which the book uses to read a change of character.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A practitioner tool (Weis); no systematic test was found",
+      "A wave still in progress is never compared",
+      "Reaches the brains only after it beats the F01 price-only wave features and a shuffled-volume placebo",
+      "ATR-sized waves differ from Weis's fixed price reversal"
+    ]
+  },
+  {
+    "id": "WYK-F04",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.162, 166, 208-210, 215"},
+    "kind": "rule",
+    "title": "Significant bar (SOS bar / SOW bar)",
+    "summary_en": "A bullish significant bar needs four things (p.209): a range wider than the previous bars, higher volume to match, a close in the upper half, and a close above a prior resistance that the bar crossed (we use a confirmed fractal pivot inside the bar). Two ordinary bars may be merged and tested the same way. In the right place, the book treats such a bar as the entry trigger that shows professional intent. Bearish bars mirror this.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A trigger only inside an operative zone (after a shake, after a break, in a trend); elsewhere a feature",
+      "Fills on wide bars are expensive: use size-aware slippage",
+      "No gaps on 24/7 perpetuals; the gap variant applies only to TradFi perpetuals",
+      "Conditions 1-3 are the plain VSA bar; condition 4 must earn its place"
+    ],
+    "test_rule": "Phase 15 grammar primitive sig_bar. Event study out of sample under CM-1 and VP-1: net returns over 1-10 bars after significant bars inside versus outside operative zones, against matched random bars. Ablation: conditions 1-3 (the VSA twin) versus 1-4; two-bar composite on and off; close-location threshold 0.5 versus 0.67; a generic momentum bar (range at least k ATR, close in the top third, no volume) as the price-only twin. Drop the volume condition if it adds nothing. Parameters are frozen together with E01-E05."
+  },
+  {
+    "id": "WYK-F05",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.210-212"},
+    "kind": "rule",
+    "title": "Reversal of movement: a close beyond the last significant bar",
+    "summary_en": "The last significant bar in the move's direction is the control anchor; each new one replaces it. An up-move counts as reversed when a bar closes below the anchor's low (loose version), or when that closing bar is itself a bearish significant bar (strict version). Down-moves mirror this. It uses only closes and already confirmed bars, so it needs no future data. The book uses it to time the end of the AR, ST and test legs.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The book's text and its bullet list disagree; the strict and loose versions are separate trials",
+      "Must beat random closes and must not merely duplicate zigzag confirmation"
+    ],
+    "test_rule": "Phase 15 grammar primitive rom. Out of sample: P(the next zigzag swing confirms in the reversal direction within N bars) after the loose version, the strict version and random closes; lead in bars over zigzag confirmation; false-signal rate. Choose the version per timeframe on training windows only, and count the choice as a trial."
+  },
+  {
+    "id": "WYK-F06",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.129-133, 149"},
+    "kind": "rule",
+    "title": "Test bar: No Supply / No Demand",
+    "summary_en": "This is the book's one explicit numeric rule (p.132): a test is valid when the candle's volume is below that of each of the two previous candles. In a context of strength (after a spring, a bullish break, or in an uptrend) it should be a narrow down bar, called No Supply; in weakness, a narrow up bar, called No Demand. It is confirmed when the next bar closes beyond its far side or a significant bar follows.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The volume part alone passes on about one bar in three; any value must come from location",
+      "The same rule as the VSA No Supply / No Demand bar of Williams and Holmes (batches 6 and 2); one primitive, their page citations still pending",
+      "The book says the secondary test and the generic test are the same action (p.133)",
+      "Any close below the calling rule's reference low voids the test"
+    ],
+    "test_rule": "Phase 15 grammar primitive test_bar. Out-of-sample event study: report the unconditional share of bars that qualify; forward net returns after confirmed No Supply bars in strength contexts versus the same bar shape in neutral contexts versus random bars in the same state. Ablation: volume rule alone; plus down bar and narrow spread; plus relative volume at most 0.8; Williams' probe variant. If the lift is the same in neutral locations, record a generic VSA effect, not a Wyckoff one."
+  },
+  {
+    "id": "WYK-F07",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.24-32"},
+    "kind": "indicator",
+    "title": "Lines, channels, wedges and polarity levels",
+    "summary_en": "Demand and supply lines run through the last two confirmed swing lows or highs. A parallel through the extreme between them is the overbought or oversold line, beyond which the book expects a correction, not a reversal. Inverted lines estimate a pullback zone in fast early trends; converging lines flag exhaustion. Support or resistance needs two swings at about one level, and a broken level changes role. Lines are recomputed only at swing confirmations and never trigger trades.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Subjective; the book's habit of redrawing the line to fit is hindsight",
+      "A line break is an alert only",
+      "Stop orders cluster beyond levels and price often accelerates through them (Osler 2003)",
+      "Tier 3: drop every component that shows no out-of-sample information"
+    ],
+    "test_rule": "Phase 15 Tier 3 feature screen. Out of sample: P(a correction of at least 1 ATR within N bars | overbought or oversold flag) versus matched random bars; wedge flag versus the next swing's reversal; retest hold rate of broken polarity levels versus random levels, with touch count and level age as covariates. Keep only components that carry out-of-sample information."
+  },
+  {
+    "id": "WYK-F08",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.171-173, 225-226, 232-238"},
+    "kind": "indicator",
+    "title": "Volume profile and VWAP levels (T083)",
+    "summary_en": "From closed 1m klines, each bar's volume is spread over its range into bins of 0.05 ATR. The VPOC is the busiest bin; the value area holds 70% of volume, a convention rather than the book's. Profiles are built per UTC day, per structure and over several days, and a naked VPOC is an old one never revisited. VWAP resets daily, weekly and monthly. Features: signed distances in ATR and a touched-and-rejected flag.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Already planned as TRIAGE T083; exact profiles later need aggTrade (D19 extension)",
+      "The claim that VPOC and VWAP attract price is untested; never assume a revisit",
+      "The UTC-day session is arbitrary on a 24/7 market; TradFi perpetuals use the underlying session"
+    ]
+  },
+  {
+    "id": "WYK-S01",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.25, 33-35, 38, 42, 56, 102, 115, 187, 241-242"},
+    "kind": "rule",
+    "title": "Trading range: event-anchored bounds, Creek and ICE",
+    "summary_en": "A Wyckoff range exists only once Phase A ends. After a downtrend its inner bounds are the climax low and the automatic-rally high; the outer bounds add later Phase B extremes, including false breaks that re-entered. The Creek, the bullish breakout level, is the AR high plus Phase B highs (p.38) or the AR high alone (p.187); the ICE mirrors it. A plain Donchian box marks undetermined ranges for context and never allows a Wyckoff entry.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Bounds update only on re-entered excursions, never from future bars",
+      "Random ranges must not be forced into a schematic: RANGE_UNDETERMINED means NO_TRADE for Wyckoff plans",
+      "Ranges also appear in random series; compare with GARCH or block-bootstrap synthetic data",
+      "4h and 1d bars depend on the UTC cut; re-run with offsets"
+    ],
+    "test_rule": "VP-1: truncation invariance of the bounds; funnel per symbol-year (count, duration, height, exit up, down or timeout); frequency of detected ranges in GARCH and stationary block-bootstrap synthetic price-volume series; ablations FLAT versus CHANNEL and Creek = AR high plus Phase B highs versus AR high only, judged by E01-E05 net R after CM-1 costs."
+  },
+  {
+    "id": "WYK-S02",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.38, 43, 93-100"},
+    "kind": "rule",
+    "title": "Preliminary stop candidates (PS / PSY)",
+    "summary_en": "In a downtrend, a bar or cluster with a climax-like form on somewhat lower relative volume (1.5x), followed within five bars by a visible halt, is a preliminary-support candidate. Candidates are kept in a list; their count and volume trend are real-time features. The book says the genuine PS is known only once Phase A completes (p.98-100), so the final PS label is written at the secondary-test bar and never earlier. The first candidate arms warning gate G02.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A hindsight PS label used as an input is look-ahead",
+      "Never a trade trigger"
+    ],
+    "test_rule": "Out of sample: P(automatic rally within 50 bars | PS candidate) versus P(| random bar in the same trend state); value delivered through gate G02; the truncation test must show that the confirmed-PS label is never visible before the secondary test is confirmed."
+  },
+  {
+    "id": "WYK-S03",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.39, 69, 94-111, 181, 229, 231, 237"},
+    "kind": "rule",
+    "title": "Climax candidate (selling or buying climax, or exhaustion)",
+    "summary_en": "After a downtrend, at a new 50-bar low, a climax candidate is: a wide bar (range of at least 2 ATR) on high relative volume (at least 2.5x); a high-volume bar with a long lower wick; or a cluster of high-volume narrow bars. The author adds an exhaustion form without volume. The label stays a candidate until the automatic rally and the secondary test confirm it (p.101-103). No position is opened on a candidate (p.105). Buying climaxes mirror this.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Perpetual climaxes are often forced liquidations or exchange stress, not professional buying: split results by FORCED_CLIMAX (our own forceOrder recording only)",
+      "The exhaustion form is the author's own proposal; classical VSA needs ultra-high volume",
+      "Four forms with many thresholds: use deflated statistics",
+      "Fills on climax bars use crash slippage"
+    ],
+    "test_rule": "Out of sample per form (wide, wick, cluster, exhaustion): P(automatic rally confirmed within T_ar) and P(Phase A completes) versus a price-only twin (a new extreme without the form), split by FORCED_CLIMAX; thresholds fitted on training windows; deflated metrics for the multi-form search; climax-bar fills at x10 slippage in the crash replay."
+  },
+  {
+    "id": "WYK-S04",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.39, 102, 112-120, 181, 187, 212"},
+    "kind": "rule",
+    "title": "Automatic rally or reaction (AR): the first change of character",
+    "summary_en": "After a climax candidate, the AR is the first large opposite move. We confirm it when it travels at least 3 ATR and at least 1.5 times the recent counter-swings, and the leg has ended by a reversal bar or zigzag confirmation. The book's example ratio is about 2 (p.113), and the author gives no mechanical end rule (p.114). Its high becomes the provisional range top. A weak, overlapping, low-volume AR suggests the old trend will resume.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The end rule and every threshold are ours",
+      "No AR plus sideways drift means continuation of the prior trend (p.102)",
+      "AR strength depends on k_zz through the counter-swing lengths"
+    ],
+    "test_rule": "Out of sample: P(secondary test confirmed | AR) and P(range resolves up | AR-strength quintile, weak-AR flag) after downtrends (mirror after uptrends), versus a price-only twin without the volume part of the weak-AR flag; sensitivity grid over the size, ratio and timeout parameters on training windows only."
+  },
+  {
+    "id": "WYK-S05",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.39, 102, 121-124, 180-181"},
+    "kind": "rule",
+    "title": "Secondary test (ST): end of Phase A",
+    "summary_en": "After the AR, price returns toward the climax low. We confirm the ST when the leg ends in a zone running from half an ATR below the climax low to halfway up the range, on volume below the climax (under 0.7x) and with narrowing bars; volume counts most (p.124). An ST in the upper half shows strength; one just under the climax shows weakness. Confirmation ends Phase A, freezes the range and makes earlier labels final.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Classic sources require the ST to hold above the climax low; Villahermosa allows a slight undercut",
+      "After a forced-flow climax, low ST volume is almost automatic: split results by FORCED_CLIMAX"
+    ],
+    "test_rule": "Out of sample: P(range resolves up | ST position bucket, ST-to-climax volume ratio bucket) versus a price-only twin; ablation with no undercut allowed (classic) versus half an ATR (Villahermosa); funnel of Phase A completion per symbol-year; every result split by FORCED_CLIMAX."
+  },
+  {
+    "id": "WYK-S06",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.39, 43, 125-128, 141-142, 162, 165, 182-183"},
+    "kind": "rule",
+    "title": "Phase B events, maturity and the Phase C prior",
+    "summary_en": "In Phase B price tests both edges. A brief break above the top that closes back inside within three bars is an upthrust action; a brief break below the bottom is an ST-as-SOW or minor SOW. Their extremes widen the outer bounds, and labels stay neutral until the range resolves (p.125-128). Phase B is mature after at least 20 bars and at least Phase A's length. Earlier strength tests make a later break below likelier to be a spring (p.141-142).",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never rename past Phase B events after the outcome inside entry features",
+      "The maturity parameters are extra searched parameters: count them in the trial budget",
+      "Phase B's length relative to Phase C is known only after C"
+    ],
+    "test_rule": "Out of sample: does the Phase C prior (bias_c) predict whether the first Phase C break re-enters (a shake) or is accepted (a genuine break)? Logistic regression against a price-only version, with a block-bootstrap CI; effect of the maturity ratio on E01-E05 outcomes; Phase B duration statistics per timeframe."
+  },
+  {
+    "id": "WYK-S07",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.76, 79, 84-85, 87, 113-114, 229-238"},
+    "kind": "rule",
+    "title": "Range character score: accumulation, distribution or undetermined",
+    "summary_en": "Inside a range we measure volume and volatility trends, volume on tests of the top and bottom, the size and volume of up legs against down legs, the direction of late swings, re-entered breaks, slope and the prior trend. The book lists five signs each for accumulation and distribution (p.76, 84-85). A logistic score fitted only on past ranges estimates the chance of an upside exit; a score near 0.5 means undetermined and no Wyckoff plan.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The training label looks ahead: use purged and embargoed cross-validation",
+      "Practitioner data suggest most rectangles show falling volume anyway and that rising volume does better; let the data set the sign",
+      "The book's own cases read falling volume both ways",
+      "A filter only, never an entry"
+    ],
+    "test_rule": "Walk-forward logistic fit with purging and an embargo at least as long as the label horizon; out-of-sample Brier score, AUC and calibration against the prior-trend-only model and against price-only features; ablation of each volume feature; must improve E01-E05 net R when used as a filter."
+  },
+  {
+    "id": "WYK-S08",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.39, 74-75, 82-83, 134-153, 184-185, 199, 207, 217"},
+    "kind": "rule",
+    "title": "Spring or UTAD candidate (the Phase C shake)",
+    "summary_en": "Once Phase B is mature, a drop below the range low that closes back inside within three bars is a spring candidate. By depth and supply (p.145-147): type 3 is a slight break on low volume, which may be bought directly; type 1, the terminal shakeout, is a deep break on heavy volume; type 2 lies between and, like type 1, needs a test. Spring becomes a final name only after the breakout it causes (p.142). UTADs mirror this.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The bot only detects other traders' stop runs and never causes one",
+      "Stop runs often accelerate instead of reversing (Osler 2003/2005): compare fading with following (T029)",
+      "Nine or more thresholds: pre-register the defaults; use deflated metrics and PBO",
+      "Backtests use candidates only, never the final label",
+      "Shake bars need stress slippage"
+    ],
+    "test_rule": "Out-of-sample base rates per type, re-entry window and timeframe: P(upside break within T | spring candidate) versus P(| range-low touch without a break) versus P(| break accepted below and reclaimed later); T029 fade versus follow after range-edge breaks; price-only twin (types by depth only); truncation test showing the final spring label is never an input; slippage x2, and x10 in the crash replay."
+  },
+  {
+    "id": "WYK-S09",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.75, 83, 130, 132-133, 147, 149, 152, 200, 218"},
+    "kind": "rule",
+    "title": "Test of the spring or UTAD (Phase C to Phase D)",
+    "summary_en": "After a type-1 or type-2 spring, within 20 bars, a pullback must revisit the lower part of the range, hold strictly above the spring low and print a No Supply bar on volume well below the shake's (under 0.6x). Its confirmation moves the structure to Phase D. A test with heavy volume or wide bars is poor: wait for another, at most three. A type-3 spring needs no test. The UTAD test mirrors this (p.149, 152).",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A close below the spring low fails the candidate",
+      "After a liquidation-driven shake, low test volume is almost automatic: split by FORCED_CLIMAX and by type"
+    ],
+    "test_rule": "Out of sample: P(Creek break with acceptance within T | confirmed test) versus P(| spring candidate without a confirmed test) versus P(| poor test); price-only twin without the volume part of the test; distribution of bars from spring to test."
+  },
+  {
+    "id": "WYK-S10",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.39-40, 154-166, 186-188, 201, 240"},
+    "kind": "rule",
+    "title": "Sign of strength (SOS/JAC) and major sign of weakness: breakout acceptance",
+    "summary_en": "From the Phase C low, an easy up-leg (wide bars, little overlap, rising wave volume) should reach at least mid-range (p.161). A close above the Creek on a significant bar is the jump across the creek. It is accepted when, within five bars, no close falls back below the Creek and price runs at least one ATR or a quarter of the range beyond it. The breakout bar itself is never an entry (p.154). The MSOW mirrors this.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Breakouts alone have not survived costs and data-snooping control (Sullivan, Timmermann & White 1999; Bajgrowicz & Scaillet 2012)",
+      "Low-volume breakouts: Villahermosa accepts them, VSA distrusts them; both are tested",
+      "A failed break is relabelled an upthrust",
+      "The two-refused-re-entries variant rests on one case study"
+    ],
+    "test_rule": "Out of sample: P(acceptance | jump across the creek) and P(reaching Creek + 1 range height before re-entry | acceptance); low-volume versus volume breaks; price-only twin; grid over the acceptance parameters on training windows; mandatory baseline: the T162 Donchian breakout with the identical acceptance rule, which the Wyckoff preconditions must beat."
+  },
+  {
+    "id": "WYK-S11",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.40-41, 44-45, 157-159, 167-177, 188, 203-204, 232-242"},
+    "kind": "rule",
+    "title": "Confirmation event: back-up to the creek (BUEC/LPS) or LPSY under the ice",
+    "summary_en": "After an accepted breakout, a pullback that returns to the broken Creek zone, holds above it and is corrective (narrow overlapping bars, volume below 0.7x the breakout leg's) is a confirmation candidate. A significant bar, reversal bar or No Supply bar confirms it, and its low becomes the LPS. A wide, high-volume pullback cancels the break. If price runs a full range height with no pullback, there is no BUEC entry. LPSY under the broken ICE mirrors this.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Practitioner statistics suggest about a third of breakouts never pull back: measure the missed trades",
+      "The cancel rule is untested; report what cancelled candidates did",
+      "Use only bars after acceptance"
+    ],
+    "test_rule": "Out of sample: P(price reaches Creek + 1 range height before closing below the Creek minus the tolerance | BUEC confirmed) versus pullbacks failing the corrective condition (price-only twin) versus runaways; runaway frequency; outcomes of cancelled candidates; child-timeframe form versus same-timeframe form."
+  },
+  {
+    "id": "WYK-S12",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.37-45, 89-92, 178-190, 195, 201, 235-236"},
+    "kind": "rule",
+    "title": "Wyckoff phase state machine A to E (no look-ahead)",
+    "summary_en": "One machine per symbol and timeframe moves through trend, climax candidate, AR, Phase B, mature Phase B, shake candidate, Phase D, accepted breakout and Phase E. Failure edges lead back to Phase B, to the trend, to an undetermined range or to a V-reversal (no Wyckoff trade). It updates once per closed bar, with at most one transition, and stores each event with its candidate and confirmation bars. Final labels are written only when Phase E begins.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "No systematic out-of-sample test of Wyckoff schematics was found",
+      "The book's own labels are retroactive (PS, climax, spring, Phase C LPS)",
+      "Delisted symbols are missing, so accumulation-long results are biased upward until they are covered",
+      "No plan may trigger on the state before an entry rule passes LAB_to_PAPER"
+    ],
+    "test_rule": "Build first, with defaults only. Mandatory truncation-invariance test on 1,000 random (symbol, t); funnel report of every transition per symbol-year and timeframe; frequency of full structures in GARCH and block-bootstrap synthetic series; 4h and 1d bar-offset invariance; outcome per resolution label versus matched random entries; one-at-a-time parameter extremes; crash replay; PAPER shadow on live klines for at least 3 months before any plan reads it."
+  },
+  {
+    "id": "WYK-S13",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.14-15, 58, 77-79, 86-88, 116, 137-139, 192-193, 232-234, 241-242"},
+    "kind": "rule",
+    "title": "Re-accumulation, redistribution and nested structures across timeframes",
+    "summary_en": "Re-accumulation is the same machine run after an uptrend halts, resolving upward; redistribution is its mirror. A structure on the next lower timeframe can stand in for a parent event. A small accumulation inside the parent's back-up zone is its BUEC; one inside the spring window is a slow spring. A small distribution at the AR top marks the AR-to-ST trade. The parent always takes precedence, and the mapping lapses if the parent changes first.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Searching child timeframes multiplies forking paths: count every check as a trial",
+      "Telling re-accumulation from distribution is the book's hardest call (p.79, 87)"
+    ],
+    "test_rule": "Tier 3, after S12 passes. Out of sample: reliability (probability of the next parent state) of parent events confirmed through child structures versus same-timeframe confirmations; outcomes of re-accumulation versus fresh accumulation, and of redistribution versus distribution; check that parent precedence removes conflicting signals."
+  },
+  {
+    "id": "WYK-E01",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.147, 199-200, 207, 215, 217"},
+    "kind": "strategy",
+    "title": "Entry 1: buy a type-3 spring directly, or sell an upthrust without volume",
+    "summary_en": "When a spring candidate is type 3 (slight break, low volume, narrow bars), the book allows a direct long without waiting for a test (p.147, 199-200). Trigger: the re-entry bar closes back above the range low, in the upper half of its own range. Entry: a buy-stop above that bar, valid two bars. Stop below the spring low plus a buffer; first target just under the Creek, with net reward-to-risk at least 2. Upthrusts without volume mirror this.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Type-3 springs are rare: expect a small sample and report INCONCLUSIVE rather than tune",
+      "The best-reward-to-risk claim is the author's, without data",
+      "Stop-entry orders need Phase 5 algoOrder support"
+    ],
+    "test_rule": "Strategy Lab with CM-1 and VP-1: out-of-sample net expectancy in R with a weekly block-bootstrap 90% CI, hit rate, MAE/MFE, holding time. Benchmarks: price-only twin, random entries at range-low touches in mature Phase B, and the T029 generic false-break fade. Pass: CI lower bound above 0 after costs, deflated Sharpe significant, PBO below 0.3, beats every benchmark, at least 200 out-of-sample trades, and no limit breach in the crash replay; then PAPER."
+  },
+  {
+    "id": "WYK-E02",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.130, 149, 152, 200, 207, 215, 217-218"},
+    "kind": "strategy",
+    "title": "Entry 2: buy the spring test (types 1-2), or sell the UTAD test",
+    "summary_en": "After a type-1 or type-2 spring, wait for the test. Trigger: the bar that confirms No Supply, or a bullish significant bar within three bars of the test. Entry: a buy-stop above the trigger. Stop below the spring low (wide, the default) or below the trigger and test low (tight); first target the Creek. The book calls this a favourite low-risk entry (p.200, 218). The UTAD-test short mirrors it and is preferred over shorting the UTAD bar itself.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The wide-versus-tight stop and the trigger choice are extra trials",
+      "The book gives no outcome statistics"
+    ],
+    "test_rule": "Same protocol as E01 (CM-1, VP-1, block-bootstrap CI, deflated Sharpe, PBO, at least 200 out-of-sample trades, crash replay, then PAPER). Extra comparisons: wide versus tight stop; significant-bar trigger versus a close above the test bar; price-only twin of the test; E02 versus E01 on the same structures."
+  },
+  {
+    "id": "WYK-E03",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.201-203, 207, 218-219"},
+    "kind": "strategy",
+    "title": "Entry 3: Phase D continuation inside the range",
+    "summary_en": "After a confirmed shake and test, with price still below the Creek, three triggers may start a long (p.201-203): a significant bar closing above an internal swing high; a minor spring of an internal low in mid-range; or a small re-accumulation on the next lower timeframe. Stops go below that bar's or structure's low. Targets: the Creek, then the range projection. Less room remains than in Phase C, so net reward-to-risk to the Creek must be at least 1.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Overlaps E04 on the same moves: count each move once when pooling",
+      "Lowest priority among E01-E05"
+    ],
+    "test_rule": "CM-1 and VP-1; the three triggers tested separately and pooled; price-only twins for the bar and minor-spring triggers; comparison with E02 on the same structures; no double counting with E04."
+  },
+  {
+    "id": "WYK-E04",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.40-41, 44-45, 59, 130-131, 170-171, 203-204, 207, 215, 220, 226"},
+    "kind": "strategy",
+    "title": "Entry 4: the break test (BUEC/LPS long, LPSY under the ice short)",
+    "summary_en": "After an accepted breakout and a corrective pullback to the broken Creek, go long on the confirming trigger: a significant bar, reversal bar or No Supply bar. The stop goes below the trigger bar, the pullback low and the Creek (p.220), or at mid-range as a variant. The book's target adds the range height to the Creek. It calls this Wyckoff's favourite entry, because the whole structure is visible (p.170-171), and the only entry when there was no spring.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Tested first, but 'Wyckoff's favourite' is not evidence",
+      "The full 1:1 target is probably too far; scaled targets are tested",
+      "The VPOC/VWAP confluence filter is a separate trial"
+    ],
+    "test_rule": "CM-1 and VP-1, first among the entries. Comparisons: book stop versus mid-range stop; pre-registered target at 1.0 range height versus scaled 0.5, 0.65 and 0.8 versus liquidity targets versus P&F targets; confluence filter on and off; price-only twin; mandatory baseline 'Donchian breakout then first pullback' (T162 family) with identical stops and targets. Pass as for E01, then PAPER."
+  },
+  {
+    "id": "WYK-E05",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.26, 131, 148, 153, 204-207"},
+    "kind": "strategy",
+    "title": "Entry 5: Phase E trend continuation",
+    "summary_en": "Once the structure is confirmed and price trends away, join on pauses (p.204-207): a pullback with a No Supply bar followed by a significant bar; an ordinary shakeout of the pullback low that closes back within three bars; or a small re-accumulation on the lower timeframe. Skip once the range-projection target is already reached (p.131). Add only to winners whose stops are at breakeven or better, never to losers. An opposite Phase A ends all of it.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The skip rule depends on an untested target: test it on and off",
+      "Adding is tested only after the no-add version passes; never averaging down (M§26)"
+    ],
+    "test_rule": "CM-1 and VP-1; triggers compared separately; target-reached skip on versus off; adding on versus off with the Phase 4 exposure caps simulated and its marginal net R reported; price-only twins; results split by higher-timeframe state."
+  },
+  {
+    "id": "WYK-E06",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.122, 198"},
+    "kind": "strategy",
+    "title": "Entry 6 (off by default): fading the range edges in Phase B",
+    "summary_en": "In a confirmed Phase B, near the range bottom, a reversal bar, or a small reversal structure on the lower timeframe, triggers a long toward mid-range with a stop below the zone; the top mirrors this. The book describes it in chapter 17 (p.122) but later limits its own trades to Phases C, D and E (p.198). It therefore stays off by default and is cancelled as soon as any shake candidate appears.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The book contradicts itself on Phase B trading",
+      "Lowest priority; must beat simpler mean-reversion rules"
+    ],
+    "test_rule": "Tier 3, CM-1 and VP-1. Benchmarks: the same fade on plain Donchian boxes with no Wyckoff anchor, and T069 z-score mean reversion. Keep only if it beats both after costs out of sample."
+  },
+  {
+    "id": "WYK-E07",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.105, 116"},
+    "kind": "strategy",
+    "title": "Entry 7 (off by default): climax scalp and AR-to-ST trade",
+    "summary_en": "(a) Right after a climax candidate, a reversal bar triggers a long with a stop under the climax low, exited fully at the end of the automatic rally and never held into Phase B; the book discourages it as too risky (p.105). (b) Once the AR is confirmed, a small distribution on the lower timeframe at the AR top triggers a short back toward the secondary-test zone (p.116). Both are low-priority Lab ideas.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Climaxes coincide with blown spreads, liquidation bursts and exchange overload: the worst fills",
+      "Part (a) is studied inside TRIAGE T056",
+      "Expect a small sample; report INCONCLUSIVE"
+    ],
+    "test_rule": "Tier 3. CM-1 with at least doubled slippage (x10 in the crash replay), VP-1, split by FORCED_CLIMAX; part (a) folded into the T056 flash-crash study. Report INCONCLUSIVE below 200 clustered out-of-sample trades and never tune on a small sample."
+  },
+  {
+    "id": "WYK-X01",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.95-96, 139-140, 170-171, 212-213, 216-220, 226"},
+    "kind": "rule",
+    "title": "Stops where the scenario fails; protective orders sent on fill",
+    "summary_en": "Each Wyckoff plan puts its stop where being hit would prove the idea wrong: below the spring low; below both the trigger bar and the broken Creek for a break test; below the minor structure's low for in-range entries. An ATR buffer and the spread are added. Entry, stop and target are fixed before entry, and the exchange-side stop and target go out as soon as the entry fills, so a dropped home link never leaves a position unprotected (p.212-220).",
+    "use": "execution",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Already planned (M§24, Phase 5); the buffer size comes from the Lab",
+      "Stops are only ever tightened, never widened",
+      "Never place a stop exactly at an obvious level: that is the liquidity shakes target (T031)"
+    ]
+  },
+  {
+    "id": "WYK-X02",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.59, 130-131, 196-197, 220-226"},
+    "kind": "rule",
+    "title": "Exits: Creek first, range projection, liquidity zones, climactic and structural exits",
+    "summary_en": "Exits, first hit wins: take part of the position at the Creek and move the stop to breakeven plus fees; the range-height projection; the nearest untouched higher-timeframe swing level if nearer; a climactic bar in the trade's favour at a new extreme (p.222); a new opposite Phase A (p.223); a structure failure; and a time stop. The author avoids trailing stops (p.220-221); a trailing variant may only be added on top of the fixed stop.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "None of these exits has outcome data in the book",
+      "Liquidity zones may use only pivots confirmed before the decision bar",
+      "Funding matters on long holds"
+    ],
+    "test_rule": "Hold the E01-E05 entries fixed and compare exit sets out of sample with CM-1, including funding: Creek plus projection, Creek plus liquidity, projection only, P&F targets, trailing variants, and a time-only exit. Report net R, MFE capture and holding time; deflated metrics across the exit variants."
+  },
+  {
+    "id": "WYK-X03",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.56-59, 221"},
+    "kind": "method-lesson",
+    "title": "Point-and-figure cause-count targets (test only)",
+    "summary_en": "Wyckoff measured the cause by counting P&F columns across the range, from the last point of support back to the first sign of demand. The count times the box size is added to the LPS (classic), to the range low (moderate), or per phase (conservative) (p.57-58). The author himself calls counts subjective and useless (p.59) and has dropped them (p.221). His one example was drawn after price had already passed both targets.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "No published accuracy test of count targets was found; Anderson & Faff 2008 tested P&F signals, not counts",
+      "Box size, reversal, multiplier (x3 on the chart, x1 in the text) and endpoints form a garden of forking paths",
+      "Usable only for E04/E05: the LPS does not exist yet when E01-E03 enter",
+      "Distribution counts are subtracted, though the text says added"
+    ],
+    "test_rule": "Lowest priority. Pre-register one variant before seeing any result: high-low P&F, box 1% of price at the range start, 3-box reversal, multiplier 3. Over all E04/E05 trades out of sample: P(target before stop) and net R for classic, moderate and conservative targets versus the scaled range projection, random placebo targets at the same distance distribution, and a fixed 2R; deflated metrics. Keep only if it beats both the projection and the placebo."
+  },
+  {
+    "id": "WYK-X04",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.34, 54-55, 73, 81, 182-183"},
+    "kind": "method-lesson",
+    "title": "Cause and effect: does a bigger cause give a bigger move?",
+    "summary_en": "The book's second law says the move out of a range is proportional to the cause built inside it: longer ranges should give longer trends (p.34, 54-55), and a short Phase B shows urgency and a stronger trend (p.183). We record each structure's phase durations, height in ATR, P&F count and shake effort at the breakout, then measure the favourable excursion that follows. Only a stable relation may be used to scale targets.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Range duration is shaped by the outcome: ranges that break early never become long ones",
+      "Wide ranges in volatile regimes give bigger moves mechanically; control for that"
+    ],
+    "test_rule": "Research. Spearman correlation between the cause metrics and the maximum favourable excursion from the Creek (until an opposite Phase A or 3x the structure length), with block-bootstrap CIs, walk-forward sign stability, and controls for height/ATR, volatility regime and BTC trend. Without a stable out-of-sample relation, mark it REJECTED for target sizing."
+  },
+  {
+    "id": "WYK-G01",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.15-16, 34, 56, 79, 189-193, 206-207, 236"},
+    "kind": "rule",
+    "title": "Context gate: trade with the higher-timeframe structure, and latch the bias",
+    "summary_en": "Wyckoff plans on a timeframe may trade only in the direction the next higher timeframe allows: longs only under a bullish trend or a bullish Phase D/E, shorts only in the mirror case, with the higher timeframe winning any conflict (p.192-193). After a confirmed Phase E, only that direction is allowed until an opposite Phase A completes (p.206-207). Neutral or undetermined states mean no Wyckoff trade.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The book's line that you may not win but will not lose is a claim, not evidence",
+      "Measure the profitable trades the gate removes",
+      "It never loosens a Risk Engine limit"
+    ],
+    "test_rule": "Ablation out of sample with CM-1: E01-E05 with no gate, the higher-timeframe gate only, the latch only, and both; net R, drawdown and the opportunity cost of removed trades; alternative timeframe ratios (x4 versus x16) as counted trials."
+  },
+  {
+    "id": "WYK-G02",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.97, 105"},
+    "kind": "risk-lesson",
+    "title": "Warning gate after a preliminary stop or climax",
+    "summary_en": "When a preliminary-stop or climax candidate appears in a downtrend, the book says to stop trend-following and take profits (p.97, 105). The gate blocks new Wyckoff-family shorts on that symbol, on that timeframe and lower ones, until the climax idea fails or the structure resolves down. It also signals open shorts to take partial profit or tighten their stop. Uptrends mirror this. It never blocks reducing, closing or tightening a stop.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "If candidates fire often in strong trends, the gate may cost more than it saves: report its firing rate"
+    ],
+    "test_rule": "Out of sample with CM-1: counterfactual net R of the entries the gate blocked; the protect signal on versus off for open trend positions (net R and give-back); firing rate per symbol-year."
+  },
+  {
+    "id": "WYK-G03",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.47-53, 61, 227-228, 235-236"},
+    "kind": "data-lesson",
+    "title": "Volume-data gate: NO_TRADE for volume rules on bad or unrepresentative data",
+    "summary_en": "Every rule that uses volume stands down when: kline times have gaps or reconnects are not yet backfilled; zero-volume bars exceed 2%; a 50x volume spike sits on a narrow bar; history is too short; the symbol is not trading; TradFi bars fall outside the underlying session; a quarterly contract is near delivery; or a symbol was just listed or is being delisted. Volume is used only relative to the symbol's own history.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Binance is one venue whose share of crypto derivatives drifts over time: multi-week volume trends are the most exposed",
+      "Wash trading inflates volume on unregulated venues; uniform inflation cancels in ratios, but inflation that changes over time does not",
+      "Each volume condition must beat its price-only twin and a shuffled-volume placebo, or it is removed"
+    ]
+  },
+  {
+    "id": "WYK-G04",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.18-19, 26, 212-214"},
+    "kind": "rule",
+    "title": "Position handling for Wyckoff plans",
+    "summary_en": "Size equals the risk budget divided by the stop distance, so leverage never changes the risk per trade. The budget is the user's own maximum risk per trade (the Phase 4 paper proposal is 0.5%), capped by the book's 1% ceiling (p.214), times the Risk Engine's downward-only factors. Net reward-to-risk after fees, slippage and expected funding must be at least 1.5. No averaging down; one side per symbol; entry, stop and target declared in the plan.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Already planned in Phases 4 and 5; the user sets the real limits before PAPER-to-SHADOW",
+      "The book's 1% can only lower risk, never raise it",
+      "Costs count before the reward-to-risk floor"
+    ]
+  },
+  {
+    "id": "WMD1-META-01",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.1-8, 25-31, 58, 62, 65, 132, 144-146, 180-248 (part 3 scope)"},
+    "kind": "data-lesson",
+    "title": "The source: Villahermosa 2019, an English translation with misleading terms",
+    "summary_en": "The book is Rubén Villahermosa Chaves, The Wyckoff Methodology in Depth (2019, independently published): 248 pages translated from Spanish, with Spanish chart labels. Some translated terms change a rule's meaning: 'bid line' is the downtrend supply line, 'overbooking' is oversold, 'sails' are candles, 'shaft line' is a polarity line, 'offer' is supply, and 'Last Point of Support' for redistribution (p.58) means LPSY. Pages are unnumbered; citations use whole-book pages.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Identity only; not evidence",
+      "Part 2 page = PDF page + 89; part 3 page = PDF page + 179"
+    ]
+  },
+  {
+    "id": "WMD1-CLAIM-01",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.9-10, 36"},
+    "kind": "claim",
+    "title": "Rejected: 'a century of use proves the method'",
+    "summary_en": "The book says Wyckoff earned high returns and that more than 100 years of use have proven the method's value on every instrument (p.9-10, 36). No records, samples or tests support either claim. Methods are remembered through famous users, not through those who failed with them. Neither the method's age nor its popularity is evidence of an edge on Binance futures.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never cite age or popularity as evidence",
+      "Survivorship bias"
+    ]
+  },
+  {
+    "id": "WMD1-PRIN-02",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.14-15, 56"},
+    "kind": "method-lesson",
+    "title": "The price cycle and its range types",
+    "summary_en": "In the book's model, markets either trend or move sideways. A range after a decline is accumulation; one after an advance is distribution. A pause inside an uptrend that resolves upward is re-accumulation; inside a downtrend resolving downward, redistribution. Markup starts only after tests show little supply above (p.14-15). For our bot, the cycle stage shown to the brains comes only from the state machine (S12), never from a brain's own reading of a chart.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A narrative model with no data",
+      "Not every range is a campaign; many are random (p.56)"
+    ]
+  },
+  {
+    "id": "WMD1-SD-01",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.47-53"},
+    "kind": "method-lesson",
+    "title": "Supply and demand as resting orders; price moves need initiative",
+    "summary_en": "The book separates passive limit orders, which can stop a move but not cause one, from aggressive market orders that lift offers or hit bids. Price rises when buyers take every offer at a level and keep buying, or when shorts' stop-losses fire; falls mirror this (p.47-51). Who sends an order matters less than the liquidity it adds (p.53). On Binance, taker-buy volume and liquidation prints are the observable proxies.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Background for reading taker flow (T036/T058) and liquidations (T011)",
+      "Resting orders can be cancelled and spoofed"
+    ]
+  },
+  {
+    "id": "WMD1-SD-02",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.50-51"},
+    "kind": "data-lesson",
+    "title": "Initiative and forced flow: taker-buy volume and liquidation prints",
+    "summary_en": "The book says up-moves come from aggressive buyers or from shorts' stops being executed, and down-moves from the mirror (p.50-51). On Binance these map to features already planned: the taker-buy volume in each kline, with full history (T036/T058), and the forceOrder liquidation stream (T011), which we must record ourselves. A climax made mostly of liquidations is forced flow, not absorption by professionals.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Since 2026-04-10 the USD-M forceOrder stream shows only the largest liquidation per symbol per second: a size-biased lower bound",
+      "No REST history: FORCED_CLIMAX can be tested only on our own recording"
+    ]
+  },
+  {
+    "id": "WMD1-ACC-02",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.74-75, 80-83"},
+    "kind": "risk-lesson",
+    "title": "Trap anatomy in accumulation and distribution: detect, never imitate",
+    "summary_en": "The book describes how large traders shake out weaker hands. A dull range wears out early buyers; a sudden break of support triggers longs' stops and draws in late shorts; then price returns and those shorts' stops add fuel (p.74-75). Distribution mirrors this with upthrusts (p.80-83). Lesson for the bot: do not short a fresh break of support inside a suspected accumulation until the break is accepted. The bot never creates such moves.",
+    "use": "risk",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Intent cannot be verified; this is narrative",
+      "Stop runs also often continue: acceptance decides, not the story (S08)",
+      "Manipulation ideas are used only to detect and avoid traps"
+    ]
+  },
+  {
+    "id": "WMD1-ER-02",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.62"},
+    "kind": "claim",
+    "title": "Do not assume 'harmony continues, divergence reverses'",
+    "summary_en": "The book's law of effort and result says that volume and price moving together signal continuation, while high volume with little progress (or the reverse) signals a turn, with the move proportional to the effort (p.62). Research shows the sign of a volume signal depends on liquidity and on why people trade, and the same high-volume, low-progress bars also come before breakouts. Our T058/F02 tests estimate the direction; the brains must not assume it.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Campbell, Grossman & Wang 1993; Llorente et al. 2002; Bianchi, Babiak & Dickerson 2022 (crypto)",
+      "Testable form: WYK-F02"
+    ]
+  },
+  {
+    "id": "WMD1-PF-03",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.59"},
+    "kind": "claim",
+    "title": "Rejected: 'targets are met because algorithms use the same premises'",
+    "summary_en": "The author prefers simple projections (range height, Fibonacci, Elliott or harmonic patterns) to P&F counts. He claims they are met with high probability because many algorithms are programmed on the same premises (p.59). No data supports this self-fulfilment claim. The range-height projection itself is tested in our exit rules (X02, E04); Fibonacci, Elliott and harmonic targets are not adopted.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "No evidence offered",
+      "Practitioner statistics suggest the full range height works poorly as a target"
+    ]
+  },
+  {
+    "id": "W7P2-04",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.94"},
+    "kind": "claim",
+    "title": "A wide bar on peak volume after a long move: a reading, not evidence",
+    "summary_en": "Citing Tom Williams, the book reads a large bearish bar on a volume surge that closes at its low after a long decline as professional buying, the opposite of how it looks, often with price stretched below its channel (p.94). This is an appeal to authority without statistics. In perpetual futures such bars are often liquidation cascades. Our climax rule records where the bar closes but does not require it; the bot never acts on this reading alone.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Appeal to authority; no data",
+      "Liquidation bars look the same: check FORCED_CLIMAX"
+    ]
+  },
+  {
+    "id": "W7P2-05",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.95-96, 104, 139-140"},
+    "kind": "risk-lesson",
+    "title": "Our own breakout entries and obvious stops are the liquidity others take",
+    "summary_en": "At preliminary stops, climaxes and shakes, large traders fill against three groups (p.95-96, 139-140): the greedy chasing a move (including automated breakout and momentum systems), the fearful capitulating, and early contrarians whose stops get hit. For our bot, a breakout entry without confirmation, or a stop placed exactly at an obvious range edge, is that liquidity. Hence: confirmation before breakout entries, and stops beyond the structure plus a volatility buffer.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Already planned: no stops at obvious levels (T031); confirmation in S10 and S11",
+      "Stop clusters beyond levels are documented in FX (Osler 2003/2005)"
+    ]
+  },
+  {
+    "id": "W7P2-40",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.136"},
+    "kind": "claim",
+    "title": "Rejected: 'every significant trend is preceded by a shake'",
+    "summary_en": "The author claims that on every chart, market and timeframe a shake precedes every significant trend (p.136). No sample is given. Shakes are spotted in hindsight before trends, while false breaks followed by nothing are never counted. The base rate is measured instead in the spring rule's tests (S08): how often a range-edge false break leads to a trend, compared with breaks that do not.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Selection bias",
+      "No plan may require or assume a shake because of this claim"
+    ]
+  },
+  {
+    "id": "W7P2-73",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.178-179"},
+    "kind": "claim",
+    "title": "Phases A to E give structure, not higher odds",
+    "summary_en": "The book gives each phase one function: A stops the old trend, B builds the cause, C tests the other side, D trends inside the range, and E trends out of it (p.178-179). It claims, without data, that this context yields scenarios with a higher chance of success. The phase definitions live in our state machine (S12). The brains must not give Wyckoff-based plans more weight in their debate because of this probability claim.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Unsupported claim",
+      "Only measured Lab results may change a plan's weight"
+    ]
+  },
+  {
+    "id": "B7P3-09",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.98-103, 142, 180-190, 195, 201, 235-236"},
+    "kind": "method-lesson",
+    "title": "Wyckoff labels are retroactive: trade only on candidates",
+    "summary_en": "The book's own definitions name many events only after later price action: the preliminary support after Phase A (p.98-100), the climax after the secondary test (p.103), the spring after the breakout it causes (p.142), and the Phase C last point of support after the range breaks (p.201). In its BTC case, a low is called ST-as-SOW rather than a spring because no breakout followed. A backtest that uses final labels as inputs leaks the future.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Store candidate and confirmation bars for every event",
+      "Final names are written at their confirming bar and never back-filled"
+    ],
+    "test_rule": "Phase 12/15 truncation-invariance test on 1,000 random (symbol, t): every state, event and feature at t, computed from data up to t, must equal the value computed from the full series. Specific checks that the confirmed PS, climax, spring, Phase C LPS and resolution labels are never visible before their confirmation bars. Any mismatch is a leakage flag that blocks promotion."
+  },
+  {
+    "id": "B7P3-10",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.185, 191, 216, 221, 228, 242"},
+    "kind": "method-lesson",
+    "title": "Plan template: context, then structure, then trading area",
+    "summary_en": "The author bases every decision on three elements in priority order: the context (the higher-timeframe structure and what lies to the left), the structure on the trading timeframe, and the trading area where an entry is allowed (p.191, 242). He stresses understanding function over labels, yet urges quantifying triggers and backtesting them. Wyckoff plans from our brains state these three in order, then the rule id, entry, stop, target, invalidation and expected hold.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A framework, not evidence",
+      "A plan that names an unvalidated pattern becomes NO_TRADE"
+    ]
+  },
+  {
+    "id": "B7P3-12",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.194"},
+    "kind": "claim",
+    "title": "Rejected: 'structures are still valid; V-turns are not the norm'",
+    "summary_en": "The author concedes that markets have changed since Wyckoff's time. He asserts that supply and demand still print the same repeating structures, and that sharp V-turns happen but are not the norm (p.194). Neither claim is tested. In crypto perpetuals, liquidation cascades may make V-turns common. Our state machine measures how often V-reversals occur on Binance instead of assuming it.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Asserted without data"
+    ]
+  },
+  {
+    "id": "B7P3-17",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.40-41, 201, 207"},
+    "kind": "method-lesson",
+    "title": "Rejected: entering at a Phase C 'last point of support' with no shake",
+    "summary_en": "The book lists a Phase C entry at the last point of support when no spring occurs, but admits that this point is known to be the last only after the structure breaks, so it often cannot be traded (p.201). As a live entry it would need future information. The valid form is the entry at the back-up to the broken Creek (E04), which is also the only entry the book allows for structures without a spring (p.40-41).",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Look-ahead if used live"
+    ]
+  },
+  {
+    "id": "B7P3-36",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.227-242"},
+    "kind": "result",
+    "title": "The seven case studies are illustrations, not evidence",
+    "summary_en": "Part 3 ends with seven annotated charts, mostly from about 2015-2019 (p.227-242): S&P 500 weekly, GBP/USD 8h, EUR/USD, BTCUSDT, Inditex 2h, Google and AUD/USD 15m. Each was chosen and labelled after the outcome, with no failed structures, counts or costs shown. The author says every structure is unique and labels need not be exact. They serve only to illustrate events such as nested structures, sloped ranges and refused re-entries.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Hand-picked hindsight charts; never evidence",
+      "None involves 24/7 perpetuals with funding and liquidations",
+      "The book asks for centralised-market volume yet uses single-venue BTC data"
+    ]
+  },
+  {
+    "id": "B7P3-40",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.228, 235-236"},
+    "kind": "result",
+    "title": "The BTCUSDT case: a single venue, with labels decided by what came next",
+    "summary_en": "The book's crypto example reads a classic accumulation on a single-venue BTCUSDT chart (p.235-236). A Phase B low is called ST-as-SOW rather than a spring because no breakout followed at once. The real Phase C is a shakeout of a minor low inside a small structure near the volume point of control. Volume rises on the break and falls on the pullback. It shows why our rules use candidates, and why volume is used only relative to one venue.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A single venue, contradicting the author's own rule (p.228)",
+      "One hindsight chart"
+    ]
+  },
+  {
+    "id": "B7P3-49",
+    "source": {"document": "Villahermosa Chaves 2019, The Wyckoff Methodology in Depth (independently published, English translation)", "pages": "p.36, 56-59, 113, 132, 161, 164, 209, 214, 227-244"},
+    "kind": "result",
+    "title": "Evidence grade: the book has no quantitative evidence",
+    "summary_en": "Across all 248 pages there are no win rates, samples, expectancy, out-of-sample results, costs or counts of failed structures. The only numbers: test-candle volume below the two previous candles, an illustrative AR ratio, midpoint rules for the SOS and MSOW, a significant-bar close in the half of its range pointing the way of the move, a 1:1 projection and 1% risk. Every other threshold in our Wyckoff rules is ours and must be fitted in the Lab.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Evidence grade about 1 out of 5 as trading evidence",
+      "The bibliography cites practitioners only (p.243-244)",
+      "The skeptic found no systematic out-of-sample test of Wyckoff schematics or P&F targets"
+    ]
+  }
+]

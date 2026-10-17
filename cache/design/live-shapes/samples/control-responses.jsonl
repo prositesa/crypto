@@ -1,0 +1,55 @@
+{"exp":"c2","t_recv_ms":1791619681524.438,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@bookTicker\",\"nvdausdt@bookTicker\",\"xauusdt@bookTicker\",\"naverusdt@bookTicker\",\"btcusdt_261225@bookTicker\",\"btcusdt@depth@100ms\",\"nvdausdt@depth@100ms\",\"naverusdt@depth@100ms\",\"btcusdt_261225@depth@100ms\"],\"id\":1}","response":{"result":null,"id":1}}
+{"exp":"c2","t_ms":1791619763163.137,"close":{"code":1000,"reason":""}}
+{"exp":"c4","t_recv_ms":1791619867235.284,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"!bookTicker\"],\"id\":1}","response":{"result":null,"id":1}}
+{"exp":"c4","t_recv_ms":1791619897482.48,"request":"{\"method\":\"UNSUBSCRIBE\",\"params\":[\"!bookTicker\"],\"id\":2}","response":{"result":null,"id":2}}
+{"exp":"c4","t_recv_ms":1791619899688.168,"request":"{\"method\":\"SUBSCRIBE\",\"id\":3,\"params\":[\"btcusdt@bookTicker\"]}","response":{"result":null,"id":3}}
+{"exp":"c4","t_recv_ms":1791619902391.5,"request":"{\"method\":\"SUBSCRIBE\",\"id\":4,\"params\":[\"btcusdt@bookTicker\"]}","response":{"result":null,"id":4}}
+{"exp":"c4","t_recv_ms":1791619905095.86,"request":"{\"method\":\"SUBSCRIBE\",\"id\":5,\"params\":[\"btcusdt@bogus\"]}","response":{"result":null,"id":5}}
+{"exp":"c4","t_recv_ms":1791619907798.31,"request":"{\"method\":\"SUBSCRIBE\",\"id\":6,\"params\":[\"BTCUSDT@bookTicker\"]}","response":{"result":null,"id":6}}
+{"exp":"c4","t_recv_ms":1791619910504.368,"request":"{\"method\":\"SUBSCRIBE\",\"id\":7,\"params\":[\"btcusdt@aggTrade\"]}","response":{"result":null,"id":7}}
+{"exp":"c4","t_recv_ms":1791619913323.653,"request":"{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":8}","response":{"result":["btcusdt@bookTicker","btcusdt@bogus","BTCUSDT@bookTicker","btcusdt@aggTrade"],"id":8}}
+{"exp":"c4","t_recv_ms":1791619916125.873,"request":"{\"method\":\"SUBSCRIBE\",\"id\":9,\"params\":[\"btcusd_perp@bookTicker\"]}","response":{"result":null,"id":9}}
+{"exp":"c4","t_recv_ms":1791619918817.709,"request":"{\"method\":\"SUBSCRIBE\",\"id\":10,\"params\":[\"btcusd_perp@depth@100ms\"]}","response":{"result":null,"id":10}}
+{"exp":"c4","t_recv_ms":1791619921520.693,"request":"{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":11}","response":{"result":["btcusdt@bookTicker","btcusdt@bogus","BTCUSDT@bookTicker","btcusdt@aggTrade","btcusd_perp@bookTicker","btcusd_perp@depth@100ms"],"id":11}}
+{"exp":"c4","t_ms":1791619929026.251,"close":{"code":1000,"reason":""}}
+{"exp":"c5","t_recv_ms":1791619994342.632,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"!markPrice@arr\"],\"id\":1}","response":{"result":null,"id":1}}
+{"exp":"c5","t_recv_ms":1791620024605.434,"request":"{\"method\":\"UNSUBSCRIBE\",\"params\":[\"!markPrice@arr\"],\"id\":2}","response":{"result":null,"id":2}}
+{"exp":"c5","t_recv_ms":1791620024910.185,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"!markPrice@arr@1s\"],\"id\":3}","response":{"result":null,"id":3}}
+{"exp":"c5","t_recv_ms":1791620055166.802,"request":"{\"method\":\"UNSUBSCRIBE\",\"params\":[\"!markPrice@arr@1s\"],\"id\":4}","response":{"result":null,"id":4}}
+{"exp":"c5","t_recv_ms":1791620055466.902,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusd_perp@markPrice@1s\",\"btcusd_perp@aggTrade\",\"btcusd_perp@kline_1m\"],\"id\":5}","response":{"result":null,"id":5}}
+{"exp":"c5","t_ms":1791620061491.577,"close":{"code":1000,"reason":""}}
+{"exp":"c6","t_recv_ms":1791620067737.484,"request":"{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":1}","response":{"result":[],"id":1}}
+{"exp":"c6","t_recv_ms":1791620067941.418,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@aggTrade\"],\"id\":2}","response":{"result":null,"id":2}}
+{"exp":"c6","t_recv_ms":1791620068238.178,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@aggTrade\"],\"id\":3}","response":{"result":null,"id":3}}
+{"exp":"c6","t_recv_ms":1791620068539.231,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@bogus\"],\"id\":4}","response":{"result":null,"id":4}}
+{"exp":"c6","t_recv_ms":1791620068838.499,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"nosuchusdt@aggTrade\"],\"id\":5}","response":{"result":null,"id":5}}
+{"exp":"c6","t_recv_ms":1791620069038.452,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"BTCUSDT@aggTrade\"],\"id\":6}","response":{"result":null,"id":6}}
+{"exp":"c6","t_recv_ms":1791620069338.812,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@bookTicker\"],\"id\":7}","response":{"result":null,"id":7}}
+{"exp":"c6","t_recv_ms":1791620069638.993,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@markPrice@1s\",\"garbage@@\"],\"id\":8}","response":{"result":null,"id":8}}
+{"exp":"c6","t_recv_ms":1791620069939.15,"request":"{\"method\":\"LIST_SUBSCRIPTIONS\",\"id\":9}","response":{"result":["btcusdt@aggTrade","btcusdt@bogus","nosuchusdt@aggTrade","BTCUSDT@aggTrade","btcusdt@bookTicker","btcusdt@markPrice@1s","garbage@@"],"id":9}}
+{"exp":"c6","t_recv_ms":1791620070139.908,"request":"{\"method\":\"UNSUBSCRIBE\",\"params\":[\"ethusdt@aggTrade\"],\"id\":10}","response":{"result":null,"id":10}}
+{"exp":"c6","t_recv_ms":1791620070439.707,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[\"ethusdt@aggTrade\"],\"id\":\"e9d6b4349871b40611412680b3445fac\"}","response":{"result":null,"id":"e9d6b4349871b40611412680b3445fac"}}
+{"exp":"c6","t_recv_ms":1791620070739.952,"request":"{\"method\":\"SUBSCRIBE\",\"params\":[],\"id\":12}","response":{"error":{"code":2,"msg":"Invalid request: streams must have non-zero length"},"id":12}}
+{"exp":"c6","t_ms":1791620072745.875,"close":{"code":1008,"reason":"Invalid request"}}
+{"exp":"c7","t_recv_ms":1791620104896.185,"request":null,"response":{"result":null,"id":101}}
+{"exp":"c7","t_recv_ms":1791620105196.589,"request":null,"response":{"result":null,"id":102}}
+{"exp":"c7","t_recv_ms":1791620105498.856,"request":null,"response":{"result":null,"id":103}}
+{"exp":"c7","t_recv_ms":1791620105797.282,"request":null,"response":{"result":null,"id":104}}
+{"exp":"c7","t_recv_ms":1791620106097.529,"request":null,"response":{"result":null,"id":105}}
+{"exp":"c7","t_recv_ms":1791620106491.417,"request":null,"response":{"result":null,"id":106}}
+{"exp":"c7","t_recv_ms":1791620106697.938,"request":null,"response":{"result":null,"id":107}}
+{"exp":"c7","t_recv_ms":1791620106998.234,"request":null,"response":{"result":null,"id":108}}
+{"exp":"c7","t_recv_ms":1791620107488.687,"request":null,"response":{"result":null,"id":109}}
+{"exp":"c7","t_recv_ms":1791620107700.765,"request":null,"response":{"result":null,"id":110}}
+{"exp":"c7","t_recv_ms":1791620108008.208,"request":null,"response":{"result":null,"id":111}}
+{"exp":"c7","t_recv_ms":1791620108306.293,"request":null,"response":{"result":null,"id":112}}
+{"exp":"c7","t_recv_ms":1791620108599.663,"request":null,"response":{"result":null,"id":113}}
+{"exp":"c7","t_recv_ms":1791620108899.932,"request":null,"response":{"result":null,"id":114}}
+{"exp":"c7","t_recv_ms":1791620109201.885,"request":null,"response":{"result":null,"id":115}}
+{"exp":"c7","t_recv_ms":1791620109505.823,"request":null,"response":{"result":null,"id":116}}
+{"exp":"c7","t_recv_ms":1791620109805.816,"request":null,"response":{"result":null,"id":117}}
+{"exp":"c7","t_recv_ms":1791620110106.262,"request":null,"response":{"result":null,"id":118}}
+{"exp":"c7","t_recv_ms":1791620110406.707,"request":null,"response":{"result":null,"id":119}}
+{"exp":"c7","t_recv_ms":1791620110706.699,"request":null,"response":{"result":null,"id":120}}
+{"exp":"c7","t_recv_ms":1791620111007.095,"request":null,"response":{"error":{"code":4,"msg":"Too many subscriptions"},"id":121}}
+{"exp":"c7","t_ms":1791620113025.025,"close":{"code":1008,"reason":"Invalid request"}}

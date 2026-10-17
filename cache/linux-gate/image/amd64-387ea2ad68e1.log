@@ -1,0 +1,434 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.72kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.14-slim-trixie@sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9
+#2 ...
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.14-slim-trixie@sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9
+#2 DONE 1.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.1s
+
+#5 [1/6] FROM docker.io/library/python:3.14-slim-trixie@sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9
+#5 resolve docker.io/library/python:3.14-slim-trixie@sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9 0.0s done
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 22.80kB 0.0s done
+#6 DONE 0.2s
+
+#5 [1/6] FROM docker.io/library/python:3.14-slim-trixie@sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9
+#5 DONE 0.3s
+
+#7 [2/6] RUN apt-get update  && apt-get install -y --no-install-recommends git  && rm -rf /var/lib/apt/lists/*
+#7 0.626 Hit:1 http://deb.debian.org/debian trixie InRelease
+#7 0.684 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#7 0.862 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#7 0.967 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9678 kB]
+#7 2.010 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [4412 B]
+#7 2.099 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [267 kB]
+#7 2.579 Fetched 10.0 MB in 2s (4349 kB/s)
+#7 2.579 Reading package lists...
+#7 3.007 Reading package lists...
+#7 3.432 Building dependency tree...
+#7 3.560 Reading state information...
+#7 3.694 The following additional packages will be installed:
+#7 3.694   git-man libbrotli1 libcom-err2 libcurl3t64-gnutls liberror-perl libexpat1
+#7 3.694   libgdbm-compat4t64 libgnutls30t64 libgssapi-krb5-2 libidn2-0 libk5crypto3
+#7 3.695   libkeyutils1 libkrb5-3 libkrb5support0 libldap2 libnghttp2-14 libnghttp3-9
+#7 3.695   libngtcp2-16 libngtcp2-crypto-gnutls8 libp11-kit0 libperl5.40 libpsl5t64
+#7 3.695   librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64 libtasn1-6
+#7 3.696   libunistring5 perl perl-modules-5.40
+#7 3.697 Suggested packages:
+#7 3.697   gettext-base git-doc git-email git-gui gitk gitweb git-cvs git-mediawiki
+#7 3.697   git-svn gnutls-bin krb5-doc krb5-user sensible-utils perl-doc
+#7 3.697   libterm-readline-gnu-perl | libterm-readline-perl-perl make
+#7 3.697   libtap-harness-archive-perl
+#7 3.697 Recommended packages:
+#7 3.697   patch less ssh-client krb5-locales libldap-common publicsuffix
+#7 3.697   libsasl2-modules
+#7 3.829 The following NEW packages will be installed:
+#7 3.829   git git-man libbrotli1 libcom-err2 libcurl3t64-gnutls liberror-perl
+#7 3.829   libexpat1 libgdbm-compat4t64 libgnutls30t64 libgssapi-krb5-2 libidn2-0
+#7 3.829   libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0 libldap2 libnghttp2-14
+#7 3.829   libnghttp3-9 libngtcp2-16 libngtcp2-crypto-gnutls8 libp11-kit0 libperl5.40
+#7 3.830   libpsl5t64 librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64 libtasn1-6
+#7 3.830   libunistring5 perl perl-modules-5.40
+#7 4.030 0 upgraded, 31 newly installed, 0 to remove and 1 not upgraded.
+#7 4.030 Need to get 23.6 MB of archives.
+#7 4.030 After this operation, 119 MB of additional disk space will be used.
+#7 4.030 Get:1 http://deb.debian.org/debian trixie/main amd64 libexpat1 amd64 2.8.3-1~deb13u1 [123 kB]
+#7 4.254 Get:2 http://deb.debian.org/debian trixie/main amd64 perl-modules-5.40 all 5.40.1-6+deb13u1 [3014 kB]
+#7 4.703 Get:3 http://deb.debian.org/debian trixie/main amd64 libgdbm-compat4t64 amd64 1.24-2 [50.3 kB]
+#7 4.704 Get:4 http://deb.debian.org/debian trixie/main amd64 libperl5.40 amd64 5.40.1-6+deb13u1 [4326 kB]
+#7 5.023 Get:5 http://deb.debian.org/debian trixie/main amd64 perl amd64 5.40.1-6+deb13u1 [268 kB]
+#7 5.043 Get:6 http://deb.debian.org/debian trixie/main amd64 libbrotli1 amd64 1.1.0-2+b7 [307 kB]
+#7 5.063 Get:7 http://deb.debian.org/debian trixie/main amd64 libunistring5 amd64 1.3-2 [477 kB]
+#7 5.097 Get:8 http://deb.debian.org/debian trixie/main amd64 libidn2-0 amd64 2.3.8-2 [109 kB]
+#7 5.105 Get:9 http://deb.debian.org/debian trixie/main amd64 libp11-kit0 amd64 0.25.5-3 [425 kB]
+#7 5.135 Get:10 http://deb.debian.org/debian trixie/main amd64 libtasn1-6 amd64 4.20.0-2+deb13u1 [50.1 kB]
+#7 5.139 Get:11 http://deb.debian.org/debian trixie/main amd64 libgnutls30t64 amd64 3.8.9-3+deb13u4 [1469 kB]
+#7 5.252 Get:12 http://deb.debian.org/debian trixie/main amd64 libkrb5support0 amd64 1.21.3-5+deb13u1 [33.1 kB]
+#7 5.255 Get:13 http://deb.debian.org/debian trixie/main amd64 libcom-err2 amd64 1.47.2-3+b12 [25.0 kB]
+#7 5.257 Get:14 http://deb.debian.org/debian trixie/main amd64 libk5crypto3 amd64 1.21.3-5+deb13u1 [81.2 kB]
+#7 5.263 Get:15 http://deb.debian.org/debian trixie/main amd64 libkeyutils1 amd64 1.6.3-6 [9456 B]
+#7 5.264 Get:16 http://deb.debian.org/debian trixie/main amd64 libkrb5-3 amd64 1.21.3-5+deb13u1 [326 kB]
+#7 5.289 Get:17 http://deb.debian.org/debian trixie/main amd64 libgssapi-krb5-2 amd64 1.21.3-5+deb13u1 [138 kB]
+#7 5.299 Get:18 http://deb.debian.org/debian trixie/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg1-9 [19.8 kB]
+#7 5.301 Get:19 http://deb.debian.org/debian trixie/main amd64 libsasl2-2 amd64 2.1.28+dfsg1-9 [57.5 kB]
+#7 5.305 Get:20 http://deb.debian.org/debian trixie/main amd64 libldap2 amd64 2.6.10+dfsg-1 [194 kB]
+#7 5.341 Get:21 http://deb.debian.org/debian trixie/main amd64 libnghttp2-14 amd64 1.64.0-1.1+deb13u1 [76.2 kB]
+#7 5.346 Get:22 http://deb.debian.org/debian trixie/main amd64 libnghttp3-9 amd64 1.8.0-1 [67.7 kB]
+#7 5.351 Get:23 http://deb.debian.org/debian trixie/main amd64 libngtcp2-16 amd64 1.11.0-1+deb13u1 [132 kB]
+#7 5.356 Get:24 http://deb.debian.org/debian trixie/main amd64 libngtcp2-crypto-gnutls8 amd64 1.11.0-1+deb13u1 [29.5 kB]
+#7 5.358 Get:25 http://deb.debian.org/debian trixie/main amd64 libpsl5t64 amd64 0.21.2-1.1+b1 [57.2 kB]
+#7 5.378 Get:26 http://deb.debian.org/debian trixie/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-2+b5 [58.8 kB]
+#7 5.390 Get:27 http://deb.debian.org/debian trixie/main amd64 libssh2-1t64 amd64 1.11.1-1+deb13u2 [245 kB]
+#7 5.401 Get:28 http://deb.debian.org/debian-security trixie-security/main amd64 libcurl3t64-gnutls amd64 8.14.1-2+deb13u7 [385 kB]
+#7 5.412 Get:29 http://deb.debian.org/debian trixie/main amd64 liberror-perl all 0.17030-1 [26.9 kB]
+#7 5.413 Get:30 http://deb.debian.org/debian trixie/main amd64 git-man all 1:2.47.3-0+deb13u1 [2205 kB]
+#7 5.549 Get:31 http://deb.debian.org/debian trixie/main amd64 git amd64 1:2.47.3-0+deb13u1 [8862 kB]
+#7 6.334 debconf: unable to initialize frontend: Dialog
+#7 6.334 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#7 6.334 debconf: falling back to frontend: Readline
+#7 6.334 debconf: unable to initialize frontend: Readline
+#7 6.334 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 31.)
+#7 6.334 debconf: falling back to frontend: Teletype
+#7 6.338 debconf: unable to initialize frontend: Teletype
+#7 6.338 debconf: (This frontend requires a controlling tty.)
+#7 6.338 debconf: falling back to frontend: Noninteractive
+#7 7.216 Fetched 23.6 MB in 2s (9972 kB/s)
+#7 7.271 Selecting previously unselected package libexpat1:amd64.
+#7 7.271 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 5660 files and directories currently installed.)
+#7 7.276 Preparing to unpack .../00-libexpat1_2.8.3-1~deb13u1_amd64.deb ...
+#7 7.311 Unpacking libexpat1:amd64 (2.8.3-1~deb13u1) ...
+#7 7.399 Selecting previously unselected package perl-modules-5.40.
+#7 7.400 Preparing to unpack .../01-perl-modules-5.40_5.40.1-6+deb13u1_all.deb ...
+#7 7.420 Unpacking perl-modules-5.40 (5.40.1-6+deb13u1) ...
+#7 7.667 Selecting previously unselected package libgdbm-compat4t64:amd64.
+#7 7.667 Preparing to unpack .../02-libgdbm-compat4t64_1.24-2_amd64.deb ...
+#7 7.678 Unpacking libgdbm-compat4t64:amd64 (1.24-2) ...
+#7 7.767 Selecting previously unselected package libperl5.40:amd64.
+#7 7.768 Preparing to unpack .../03-libperl5.40_5.40.1-6+deb13u1_amd64.deb ...
+#7 7.782 Unpacking libperl5.40:amd64 (5.40.1-6+deb13u1) ...
+#7 8.080 Selecting previously unselected package perl.
+#7 8.081 Preparing to unpack .../04-perl_5.40.1-6+deb13u1_amd64.deb ...
+#7 8.093 Unpacking perl (5.40.1-6+deb13u1) ...
+#7 8.201 Selecting previously unselected package libbrotli1:amd64.
+#7 8.201 Preparing to unpack .../05-libbrotli1_1.1.0-2+b7_amd64.deb ...
+#7 8.218 Unpacking libbrotli1:amd64 (1.1.0-2+b7) ...
+#7 8.347 Selecting previously unselected package libunistring5:amd64.
+#7 8.348 Preparing to unpack .../06-libunistring5_1.3-2_amd64.deb ...
+#7 8.359 Unpacking libunistring5:amd64 (1.3-2) ...
+#7 8.466 Selecting previously unselected package libidn2-0:amd64.
+#7 8.466 Preparing to unpack .../07-libidn2-0_2.3.8-2_amd64.deb ...
+#7 8.477 Unpacking libidn2-0:amd64 (2.3.8-2) ...
+#7 8.572 Selecting previously unselected package libp11-kit0:amd64.
+#7 8.573 Preparing to unpack .../08-libp11-kit0_0.25.5-3_amd64.deb ...
+#7 8.583 Unpacking libp11-kit0:amd64 (0.25.5-3) ...
+#7 8.690 Selecting previously unselected package libtasn1-6:amd64.
+#7 8.691 Preparing to unpack .../09-libtasn1-6_4.20.0-2+deb13u1_amd64.deb ...
+#7 8.702 Unpacking libtasn1-6:amd64 (4.20.0-2+deb13u1) ...
+#7 8.803 Selecting previously unselected package libgnutls30t64:amd64.
+#7 8.804 Preparing to unpack .../10-libgnutls30t64_3.8.9-3+deb13u4_amd64.deb ...
+#7 8.831 Unpacking libgnutls30t64:amd64 (3.8.9-3+deb13u4) ...
+#7 8.972 Selecting previously unselected package libkrb5support0:amd64.
+#7 8.973 Preparing to unpack .../11-libkrb5support0_1.21.3-5+deb13u1_amd64.deb ...
+#7 8.984 Unpacking libkrb5support0:amd64 (1.21.3-5+deb13u1) ...
+#7 9.063 Selecting previously unselected package libcom-err2:amd64.
+#7 9.064 Preparing to unpack .../12-libcom-err2_1.47.2-3+b12_amd64.deb ...
+#7 9.074 Unpacking libcom-err2:amd64 (1.47.2-3+b12) ...
+#7 9.181 Selecting previously unselected package libk5crypto3:amd64.
+#7 9.182 Preparing to unpack .../13-libk5crypto3_1.21.3-5+deb13u1_amd64.deb ...
+#7 9.199 Unpacking libk5crypto3:amd64 (1.21.3-5+deb13u1) ...
+#7 9.303 Selecting previously unselected package libkeyutils1:amd64.
+#7 9.304 Preparing to unpack .../14-libkeyutils1_1.6.3-6_amd64.deb ...
+#7 9.322 Unpacking libkeyutils1:amd64 (1.6.3-6) ...
+#7 9.429 Selecting previously unselected package libkrb5-3:amd64.
+#7 9.429 Preparing to unpack .../15-libkrb5-3_1.21.3-5+deb13u1_amd64.deb ...
+#7 9.448 Unpacking libkrb5-3:amd64 (1.21.3-5+deb13u1) ...
+#7 9.608 Selecting previously unselected package libgssapi-krb5-2:amd64.
+#7 9.609 Preparing to unpack .../16-libgssapi-krb5-2_1.21.3-5+deb13u1_amd64.deb ...
+#7 9.620 Unpacking libgssapi-krb5-2:amd64 (1.21.3-5+deb13u1) ...
+#7 9.709 Selecting previously unselected package libsasl2-modules-db:amd64.
+#7 9.710 Preparing to unpack .../17-libsasl2-modules-db_2.1.28+dfsg1-9_amd64.deb ...
+#7 9.720 Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg1-9) ...
+#7 9.798 Selecting previously unselected package libsasl2-2:amd64.
+#7 9.800 Preparing to unpack .../18-libsasl2-2_2.1.28+dfsg1-9_amd64.deb ...
+#7 9.818 Unpacking libsasl2-2:amd64 (2.1.28+dfsg1-9) ...
+#7 9.899 Selecting previously unselected package libldap2:amd64.
+#7 9.899 Preparing to unpack .../19-libldap2_2.6.10+dfsg-1_amd64.deb ...
+#7 9.917 Unpacking libldap2:amd64 (2.6.10+dfsg-1) ...
+#7 10.05 Selecting previously unselected package libnghttp2-14:amd64.
+#7 10.05 Preparing to unpack .../20-libnghttp2-14_1.64.0-1.1+deb13u1_amd64.deb ...
+#7 10.06 Unpacking libnghttp2-14:amd64 (1.64.0-1.1+deb13u1) ...
+#7 10.17 Selecting previously unselected package libnghttp3-9:amd64.
+#7 10.17 Preparing to unpack .../21-libnghttp3-9_1.8.0-1_amd64.deb ...
+#7 10.18 Unpacking libnghttp3-9:amd64 (1.8.0-1) ...
+#7 10.27 Selecting previously unselected package libngtcp2-16:amd64.
+#7 10.27 Preparing to unpack .../22-libngtcp2-16_1.11.0-1+deb13u1_amd64.deb ...
+#7 10.28 Unpacking libngtcp2-16:amd64 (1.11.0-1+deb13u1) ...
+#7 10.36 Selecting previously unselected package libngtcp2-crypto-gnutls8:amd64.
+#7 10.36 Preparing to unpack .../23-libngtcp2-crypto-gnutls8_1.11.0-1+deb13u1_amd64.deb ...
+#7 10.37 Unpacking libngtcp2-crypto-gnutls8:amd64 (1.11.0-1+deb13u1) ...
+#7 10.46 Selecting previously unselected package libpsl5t64:amd64.
+#7 10.46 Preparing to unpack .../24-libpsl5t64_0.21.2-1.1+b1_amd64.deb ...
+#7 10.47 Unpacking libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#7 10.56 Selecting previously unselected package librtmp1:amd64.
+#7 10.56 Preparing to unpack .../25-librtmp1_2.4+20151223.gitfa8646d.1-2+b5_amd64.deb ...
+#7 10.58 Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#7 10.67 Selecting previously unselected package libssh2-1t64:amd64.
+#7 10.67 Preparing to unpack .../26-libssh2-1t64_1.11.1-1+deb13u2_amd64.deb ...
+#7 10.68 Unpacking libssh2-1t64:amd64 (1.11.1-1+deb13u2) ...
+#7 10.80 Selecting previously unselected package libcurl3t64-gnutls:amd64.
+#7 10.80 Preparing to unpack .../27-libcurl3t64-gnutls_8.14.1-2+deb13u7_amd64.deb ...
+#7 10.81 Unpacking libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+#7 10.88 Selecting previously unselected package liberror-perl.
+#7 10.88 Preparing to unpack .../28-liberror-perl_0.17030-1_all.deb ...
+#7 10.89 Unpacking liberror-perl (0.17030-1) ...
+#7 10.96 Selecting previously unselected package git-man.
+#7 10.96 Preparing to unpack .../29-git-man_1%3a2.47.3-0+deb13u1_all.deb ...
+#7 10.97 Unpacking git-man (1:2.47.3-0+deb13u1) ...
+#7 11.11 Selecting previously unselected package git.
+#7 11.12 Preparing to unpack .../30-git_1%3a2.47.3-0+deb13u1_amd64.deb ...
+#7 11.13 Unpacking git (1:2.47.3-0+deb13u1) ...
+#7 11.44 Setting up libexpat1:amd64 (2.8.3-1~deb13u1) ...
+#7 11.51 Setting up libkeyutils1:amd64 (1.6.3-6) ...
+#7 11.56 Setting up libgdbm-compat4t64:amd64 (1.24-2) ...
+#7 11.59 Setting up libbrotli1:amd64 (1.1.0-2+b7) ...
+#7 11.62 Setting up libnghttp2-14:amd64 (1.64.0-1.1+deb13u1) ...
+#7 11.67 Setting up libcom-err2:amd64 (1.47.2-3+b12) ...
+#7 11.73 Setting up libkrb5support0:amd64 (1.21.3-5+deb13u1) ...
+#7 11.78 Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg1-9) ...
+#7 11.83 Setting up libp11-kit0:amd64 (0.25.5-3) ...
+#7 11.88 Setting up libunistring5:amd64 (1.3-2) ...
+#7 11.92 Setting up libk5crypto3:amd64 (1.21.3-5+deb13u1) ...
+#7 11.97 Setting up libsasl2-2:amd64 (2.1.28+dfsg1-9) ...
+#7 12.01 Setting up libnghttp3-9:amd64 (1.8.0-1) ...
+#7 12.06 Setting up perl-modules-5.40 (5.40.1-6+deb13u1) ...
+#7 12.12 Setting up libtasn1-6:amd64 (4.20.0-2+deb13u1) ...
+#7 12.18 Setting up git-man (1:2.47.3-0+deb13u1) ...
+#7 12.21 Setting up libngtcp2-16:amd64 (1.11.0-1+deb13u1) ...
+#7 12.24 Setting up libkrb5-3:amd64 (1.21.3-5+deb13u1) ...
+#7 12.27 Setting up libssh2-1t64:amd64 (1.11.1-1+deb13u2) ...
+#7 12.30 Setting up libldap2:amd64 (2.6.10+dfsg-1) ...
+#7 12.33 Setting up libidn2-0:amd64 (2.3.8-2) ...
+#7 12.37 Setting up libperl5.40:amd64 (5.40.1-6+deb13u1) ...
+#7 12.40 Setting up perl (5.40.1-6+deb13u1) ...
+#7 12.49 Setting up libgssapi-krb5-2:amd64 (1.21.3-5+deb13u1) ...
+#7 12.55 Setting up libgnutls30t64:amd64 (3.8.9-3+deb13u4) ...
+#7 12.59 Setting up libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#7 12.63 Setting up liberror-perl (0.17030-1) ...
+#7 12.68 Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#7 12.71 Setting up libngtcp2-crypto-gnutls8:amd64 (1.11.0-1+deb13u1) ...
+#7 12.74 Setting up libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+#7 12.78 Setting up git (1:2.47.3-0+deb13u1) ...
+#7 12.85 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+#7 DONE 13.4s
+
+#8 [3/6] RUN useradd --uid 1000 --user-group --create-home --shell /bin/sh tester  && install -d -o 1000 -g 1000 /opt/venv /opt/locks /work /work/.cache /work/.cache/hypothesis /work/.tmp
+#8 DONE 0.5s
+
+#9 [4/6] COPY --chown=1000:1000 requirements.lock requirements-dev.lock /opt/locks/
+#9 DONE 0.2s
+
+#10 [5/6] RUN python -m venv /opt/venv  && /opt/venv/bin/python -m pip install --isolated --no-cache-dir --no-deps --require-hashes       --disable-pip-version-check --compile -r /opt/locks/requirements.lock  && /opt/venv/bin/python -m pip check  && /opt/venv/bin/python -m pip install --isolated --no-cache-dir --no-deps --require-hashes       --disable-pip-version-check --compile -r /opt/locks/requirements-dev.lock  && /opt/venv/bin/python -m pip check
+#10 3.834 Collecting alembic==1.20.0 (from -r /opt/locks/requirements.lock (line 12))
+#10 4.258   Downloading alembic-1.20.0-py3-none-any.whl (268 kB)
+#10 4.620 Collecting annotated-doc==0.0.5 (from -r /opt/locks/requirements.lock (line 15))
+#10 4.705   Downloading annotated_doc-0.0.5-py3-none-any.whl (5.3 kB)
+#10 4.798 Collecting annotated-types==0.8.0 (from -r /opt/locks/requirements.lock (line 18))
+#10 4.883   Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#10 4.991 Collecting anyio==4.15.1 (from -r /opt/locks/requirements.lock (line 21))
+#10 5.077   Downloading anyio-4.15.1-py3-none-any.whl (132 kB)
+#10 5.200 Collecting attrs==26.1.0 (from -r /opt/locks/requirements.lock (line 24))
+#10 5.285   Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+#10 5.630 Collecting cffi==2.1.1 (from -r /opt/locks/requirements.lock (line 28))
+#10 5.717   Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#10 5.847 Collecting click==8.5.0 (from -r /opt/locks/requirements.lock (line 32))
+#10 5.931   Downloading click-8.5.0-py3-none-any.whl (125 kB)
+#10 6.217 Collecting cryptography==50.0.2 (from -r /opt/locks/requirements.lock (line 36))
+#10 6.303   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+#10 6.747      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 12.4 MB/s  0:00:00
+#10 6.863 Collecting fastapi==0.142.2 (from -r /opt/locks/requirements.lock (line 40))
+#10 6.949   Downloading fastapi-0.142.2-py3-none-any.whl (144 kB)
+#10 7.056 Collecting h11==0.16.0 (from -r /opt/locks/requirements.lock (line 43))
+#10 7.142   Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#10 7.237 Collecting httpcore2==2.13.1 (from -r /opt/locks/requirements.lock (line 46))
+#10 7.328   Downloading httpcore2-2.13.1-py3-none-any.whl (83 kB)
+#10 7.432 Collecting httpx2==2.13.1 (from -r /opt/locks/requirements.lock (line 49))
+#10 7.517   Downloading httpx2-2.13.1-py3-none-any.whl (95 kB)
+#10 7.620 Collecting idna==3.20 (from -r /opt/locks/requirements.lock (line 52))
+#10 7.707   Downloading idna-3.20-py3-none-any.whl (69 kB)
+#10 7.812 Collecting jsonschema==4.26.0 (from -r /opt/locks/requirements.lock (line 55))
+#10 7.898   Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+#10 7.996 Collecting jsonschema-specifications==2025.9.1 (from -r /opt/locks/requirements.lock (line 58))
+#10 8.084   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+#10 8.181 Collecting mako==1.4.3 (from -r /opt/locks/requirements.lock (line 61))
+#10 8.269   Downloading mako-1.4.3-py3-none-any.whl (80 kB)
+#10 8.400 Collecting markupsafe==3.0.4 (from -r /opt/locks/requirements.lock (line 65))
+#10 8.484   Downloading markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+#10 8.580 Collecting mcp==2.3.0 (from -r /opt/locks/requirements.lock (line 69))
+#10 8.665   Downloading mcp-2.3.0-py3-none-any.whl (368 kB)
+#10 8.780 Collecting mcp-types==2.3.0 (from -r /opt/locks/requirements.lock (line 72))
+#10 8.866   Downloading mcp_types-2.3.0-py3-none-any.whl (69 kB)
+#10 9.090 Collecting numpy==2.5.3 (from -r /opt/locks/requirements.lock (line 76))
+#10 9.174   Downloading numpy-2.5.3-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.7 MB)
+#10 10.45      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.7/16.7 MB 13.2 MB/s  0:00:01
+#10 10.56 Collecting opentelemetry-api==1.45.0 (from -r /opt/locks/requirements.lock (line 80))
+#10 10.64   Downloading opentelemetry_api-1.45.0-py3-none-any.whl (60 kB)
+#10 10.73 Collecting pycparser==3.0 (from -r /opt/locks/requirements.lock (line 83))
+#10 10.82   Downloading pycparser-3.0-py3-none-any.whl (48 kB)
+#10 10.96 Collecting pydantic==2.13.5 (from -r /opt/locks/requirements.lock (line 86))
+#10 11.05   Downloading pydantic-2.13.5-py3-none-any.whl (472 kB)
+#10 11.63 Collecting pydantic-core==2.46.5 (from -r /opt/locks/requirements.lock (line 90))
+#10 11.78   Downloading pydantic_core-2.46.5-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.1 MB)
+#10 11.94      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 13.1 MB/s  0:00:00
+#10 12.05 Collecting pyjwt==2.15.1 (from -r /opt/locks/requirements.lock (line 94))
+#10 12.13   Downloading pyjwt-2.15.1-py3-none-any.whl (33 kB)
+#10 12.33 Collecting python-multipart==0.0.32 (from -r /opt/locks/requirements.lock (line 97))
+#10 12.52   Downloading python_multipart-0.0.32-py3-none-any.whl (30 kB)
+#10 12.73 Collecting referencing==0.37.0 (from -r /opt/locks/requirements.lock (line 100))
+#10 12.93   Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+#10 13.29 Collecting rpds-py==2026.9.1 (from -r /opt/locks/requirements.lock (line 104))
+#10 13.42   Downloading rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+#10 13.93 Collecting sqlalchemy==2.1.3 (from -r /opt/locks/requirements.lock (line 109))
+#10 14.03   Downloading sqlalchemy-2.1.3-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.6 MB)
+#10 14.46      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.6/4.6 MB 10.6 MB/s  0:00:00
+#10 14.65 Collecting sse-starlette==3.5.0 (from -r /opt/locks/requirements.lock (line 113))
+#10 14.85   Downloading sse_starlette-3.5.0-py3-none-any.whl (17 kB)
+#10 15.07 Collecting starlette==1.7.0 (from -r /opt/locks/requirements.lock (line 116))
+#10 15.26   Downloading starlette-1.7.0-py3-none-any.whl (78 kB)
+#10 15.36 Collecting truststore==0.10.4 (from -r /opt/locks/requirements.lock (line 119))
+#10 15.44   Downloading truststore-0.10.4-py3-none-any.whl (18 kB)
+#10 15.54 Collecting typing-extensions==4.16.0 (from -r /opt/locks/requirements.lock (line 122))
+#10 15.62   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#10 15.71 Collecting typing-inspection==0.4.4 (from -r /opt/locks/requirements.lock (line 125))
+#10 15.80   Downloading typing_inspection-0.4.4-py3-none-any.whl (14 kB)
+#10 15.90 Collecting uvicorn==0.54.0 (from -r /opt/locks/requirements.lock (line 128))
+#10 15.98   Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+#10 16.15 Collecting websockets==17.2 (from -r /opt/locks/requirements.lock (line 132))
+#10 16.24   Downloading websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (225 kB)
+#10 16.29 Installing collected packages: websockets, uvicorn, typing-inspection, typing-extensions, truststore, starlette, sse-starlette, sqlalchemy, rpds-py, referencing, python-multipart, pyjwt, pydantic-core, pydantic, pycparser, opentelemetry-api, numpy, mcp-types, mcp, markupsafe, mako, jsonschema-specifications, jsonschema, idna, httpx2, httpcore2, h11, fastapi, cryptography, click, cffi, attrs, anyio, annotated-types, annotated-doc, alembic
+#10 21.25 
+#10 21.25 Successfully installed alembic-1.20.0 annotated-doc-0.0.5 annotated-types-0.8.0 anyio-4.15.1 attrs-26.1.0 cffi-2.1.1 click-8.5.0 cryptography-50.0.2 fastapi-0.142.2 h11-0.16.0 httpcore2-2.13.1 httpx2-2.13.1 idna-3.20 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 mako-1.4.3 markupsafe-3.0.4 mcp-2.3.0 mcp-types-2.3.0 numpy-2.5.3 opentelemetry-api-1.45.0 pycparser-3.0 pydantic-2.13.5 pydantic-core-2.46.5 pyjwt-2.15.1 python-multipart-0.0.32 referencing-0.37.0 rpds-py-2026.9.1 sqlalchemy-2.1.3 sse-starlette-3.5.0 starlette-1.7.0 truststore-0.10.4 typing-extensions-4.16.0 typing-inspection-0.4.4 uvicorn-0.54.0 websockets-17.2
+#10 21.90 No broken requirements found.
+#10 22.56 Requirement already satisfied: alembic==1.20.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 12)) (1.20.0)
+#10 22.56 Requirement already satisfied: annotated-doc==0.0.5 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 15)) (0.0.5)
+#10 22.56 Requirement already satisfied: annotated-types==0.8.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 18)) (0.8.0)
+#10 22.56 Requirement already satisfied: anyio==4.15.1 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 21)) (4.15.1)
+#10 22.99 Collecting ast-serialize==0.12.1 (from -r /opt/locks/requirements-dev.lock (line 25))
+#10 23.27   Downloading ast_serialize-0.12.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.3 MB)
+#10 23.73      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 5.7 MB/s  0:00:00
+#10 23.74 Requirement already satisfied: attrs==26.1.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 29)) (26.1.0)
+#10 23.74 Requirement already satisfied: cffi==2.1.1 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 33)) (2.1.1)
+#10 23.74 Requirement already satisfied: click==8.5.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 37)) (8.5.0)
+#10 24.28 Collecting coverage==7.16.2 (from -r /opt/locks/requirements-dev.lock (line 41))
+#10 24.38   Downloading coverage-7.16.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (258 kB)
+#10 24.39 Requirement already satisfied: cryptography==50.0.2 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 46)) (50.0.2)
+#10 24.39 Requirement already satisfied: fastapi==0.142.2 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 50)) (0.142.2)
+#10 24.55 Collecting grimp==3.17 (from -r /opt/locks/requirements-dev.lock (line 54))
+#10 24.64   Downloading grimp-3.17-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.3 MB)
+#10 24.81      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 13.4 MB/s  0:00:00
+#10 24.81 Requirement already satisfied: h11==0.16.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 58)) (0.16.0)
+#10 24.81 Requirement already satisfied: httpcore2==2.13.1 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 61)) (2.13.1)
+#10 24.81 Requirement already satisfied: httpx2==2.13.1 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 64)) (2.13.1)
+#10 25.09 Collecting hypothesis==6.168.5 (from -r /opt/locks/requirements-dev.lock (line 68))
+#10 25.19   Downloading hypothesis-6.168.5-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.2 MB)
+#10 25.25      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 19.9 MB/s  0:00:00
+#10 25.25 Requirement already satisfied: idna==3.20 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 72)) (3.20)
+#10 25.35 Collecting import-linter==2.15 (from -r /opt/locks/requirements-dev.lock (line 75))
+#10 25.44   Downloading import_linter-2.15-py3-none-any.whl (640 kB)
+#10 25.47      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 640.5/640.5 kB 20.0 MB/s  0:00:00
+#10 25.56 Collecting iniconfig==2.3.0 (from -r /opt/locks/requirements-dev.lock (line 78))
+#10 25.65   Downloading iniconfig-2.3.0-py3-none-any.whl (7.5 kB)
+#10 25.65 Requirement already satisfied: jsonschema==4.26.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 81)) (4.26.0)
+#10 25.65 Requirement already satisfied: jsonschema-specifications==2025.9.1 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 84)) (2025.9.1)
+#10 25.82 Collecting librt==0.16.0 (from -r /opt/locks/requirements-dev.lock (line 88))
+#10 25.91   Downloading librt-0.16.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (523 kB)
+#10 25.95 Requirement already satisfied: mako==1.4.3 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 92)) (1.4.3)
+#10 26.04 Collecting markdown-it-py==4.2.0 (from -r /opt/locks/requirements-dev.lock (line 95))
+#10 26.13   Downloading markdown_it_py-4.2.0-py3-none-any.whl (91 kB)
+#10 26.14 Requirement already satisfied: markupsafe==3.0.4 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 99)) (3.0.4)
+#10 26.14 Requirement already satisfied: mcp==2.3.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 103)) (2.3.0)
+#10 26.14 Requirement already satisfied: mcp-types==2.3.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 106)) (2.3.0)
+#10 26.23 Collecting mdurl==0.1.2 (from -r /opt/locks/requirements-dev.lock (line 109))
+#10 26.32   Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+#10 26.49 Collecting mypy==2.4.0 (from -r /opt/locks/requirements-dev.lock (line 113))
+#10 26.58   Downloading mypy-2.4.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (15.4 MB)
+#10 27.73      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.4/15.4 MB 13.4 MB/s  0:00:01
+#10 27.84 Collecting mypy-extensions==1.1.0 (from -r /opt/locks/requirements-dev.lock (line 117))
+#10 27.93   Downloading mypy_extensions-1.1.0-py3-none-any.whl (5.0 kB)
+#10 27.93 Requirement already satisfied: numpy==2.5.3 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 121)) (2.5.3)
+#10 27.93 Requirement already satisfied: opentelemetry-api==1.45.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 125)) (1.45.0)
+#10 28.02 Collecting packaging==26.3 (from -r /opt/locks/requirements-dev.lock (line 128))
+#10 28.11   Downloading packaging-26.3-py3-none-any.whl (129 kB)
+#10 28.21 Collecting pathspec==1.1.1 (from -r /opt/locks/requirements-dev.lock (line 131))
+#10 28.30   Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+#10 28.39 Collecting pluggy==1.6.0 (from -r /opt/locks/requirements-dev.lock (line 134))
+#10 28.49   Downloading pluggy-1.6.0-py3-none-any.whl (20 kB)
+#10 28.49 Requirement already satisfied: pycparser==3.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 137)) (3.0)
+#10 28.49 Requirement already satisfied: pydantic==2.13.5 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 140)) (2.13.5)
+#10 28.49 Requirement already satisfied: pydantic-core==2.46.5 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 144)) (2.46.5)
+#10 28.58 Collecting pygments==2.21.0 (from -r /opt/locks/requirements-dev.lock (line 148))
+#10 28.68   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#10 28.76      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 13.9 MB/s  0:00:00
+#10 28.77 Requirement already satisfied: pyjwt==2.15.1 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 151)) (2.15.1)
+#10 28.87 Collecting pytest==9.1.1 (from -r /opt/locks/requirements-dev.lock (line 154))
+#10 28.96   Downloading pytest-9.1.1-py3-none-any.whl (386 kB)
+#10 29.07 Collecting pytest-cov==7.1.0 (from -r /opt/locks/requirements-dev.lock (line 157))
+#10 29.16   Downloading pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+#10 29.17 Requirement already satisfied: python-multipart==0.0.32 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 160)) (0.0.32)
+#10 29.17 Requirement already satisfied: referencing==0.37.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 163)) (0.37.0)
+#10 29.27 Collecting rich==15.0.0 (from -r /opt/locks/requirements-dev.lock (line 166))
+#10 29.36   Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+#10 29.38 Requirement already satisfied: rpds-py==2026.9.1 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 170)) (2026.9.1)
+#10 29.71 Collecting ruff==0.16.10 (from -r /opt/locks/requirements-dev.lock (line 175))
+#10 29.80   Downloading ruff-0.16.10-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (10.4 MB)
+#10 30.42      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.4/10.4 MB 16.8 MB/s  0:00:00
+#10 30.56 Collecting setuptools==84.0.0 (from -r /opt/locks/requirements-dev.lock (line 179))
+#10 30.65   Downloading setuptools-84.0.0-py3-none-any.whl (818 kB)
+#10 30.70      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 818.2/818.2 kB 21.9 MB/s  0:00:00
+#10 30.79 Collecting sortedcontainers==2.4.0 (from -r /opt/locks/requirements-dev.lock (line 182))
+#10 30.89   Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+#10 30.89 Requirement already satisfied: sqlalchemy==2.1.3 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 186)) (2.1.3)
+#10 30.89 Requirement already satisfied: sse-starlette==3.5.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 190)) (3.5.0)
+#10 30.89 Requirement already satisfied: starlette==1.7.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 193)) (1.7.0)
+#10 30.89 Requirement already satisfied: truststore==0.10.4 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 196)) (0.10.4)
+#10 30.89 Requirement already satisfied: typing-extensions==4.16.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 199)) (4.16.0)
+#10 30.89 Requirement already satisfied: typing-inspection==0.4.4 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 202)) (0.4.4)
+#10 30.89 Requirement already satisfied: uvicorn==0.54.0 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 205)) (0.54.0)
+#10 30.89 Requirement already satisfied: websockets==17.2 in ./opt/venv/lib/python3.14/site-packages (from -r /opt/locks/requirements-dev.lock (line 209)) (17.2)
+#10 30.94 Installing collected packages: sortedcontainers, setuptools, ruff, rich, pytest-cov, pytest, pygments, pluggy, pathspec, packaging, mypy-extensions, mypy, mdurl, markdown-it-py, librt, iniconfig, import-linter, hypothesis, grimp, coverage, ast-serialize
+#10 34.60 
+#10 34.60 Successfully installed ast-serialize-0.12.1 coverage-7.16.2 grimp-3.17 hypothesis-6.168.5 import-linter-2.15 iniconfig-2.3.0 librt-0.16.0 markdown-it-py-4.2.0 mdurl-0.1.2 mypy-2.4.0 mypy-extensions-1.1.0 packaging-26.3 pathspec-1.1.1 pluggy-1.6.0 pygments-2.21.0 pytest-9.1.1 pytest-cov-7.1.0 rich-15.0.0 ruff-0.16.10 setuptools-84.0.0 sortedcontainers-2.4.0
+#10 35.28 No broken requirements found.
+#10 DONE 36.5s
+
+#11 [6/6] WORKDIR /work
+#11 DONE 0.2s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 8.0s done
+#12 exporting manifest sha256:6595f8f0a2a69a96727509e15d6c4e14ed83766b48e9acff3b14998c64341716 0.0s done
+#12 exporting config sha256:cc440f0c96f043950cdcf3d66909ac815b5a2125e8c8d4f9c302e53e03f89acf 0.0s done
+#12 exporting attestation manifest sha256:70735bc66e61085c68361692bf7936d5147840ebded587a255a72924b8e6038d
+#12 exporting attestation manifest sha256:70735bc66e61085c68361692bf7936d5147840ebded587a255a72924b8e6038d 0.1s done
+#12 exporting manifest list sha256:fee3b67fdecefbf6d12ef5fb27880c900d685df5c711ea6f4c5aca719702c5dc 0.0s done
+#12 naming to docker.io/library/trader-linux-test:387ea2ad68e1
+#12 naming to docker.io/library/trader-linux-test:387ea2ad68e1 0.0s done
+#12 unpacking to docker.io/library/trader-linux-test:387ea2ad68e1
+#12 unpacking to docker.io/library/trader-linux-test:387ea2ad68e1 2.5s done
+#12 DONE 10.8s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${BASE} results in empty or invalid base image name (line 16)

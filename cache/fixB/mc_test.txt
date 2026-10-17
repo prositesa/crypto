@@ -1,0 +1,13 @@
+def test_the_wait_probe_gives_its_weight_back_and_reads_the_retry_after_in_seconds() -> None:
+    """Review B-20 (T8-41, T8-42): the budget would admit after all, so only the header is left."""
+    rig = scripted_market()
+    endpoint = depth_endpoint(ContractVenue.USD_M, 1000)  # weight 20
+    assert endpoint.weight(symbol_given=True) == 20
+    before = rig.used()
+    assert rig.client._wait_ns(endpoint, 3, symbol_given=True) == 3 * NS_PER_S
+    assert rig.used() == before  # the trial admission was refunded, not leaked into the pool
+    assert rig.client._wait_ns(endpoint, None, symbol_given=True) is None
+    assert rig.client._wait_ns(endpoint, 0, symbol_given=True) == 0
+    assert rig.used() == before
+
+

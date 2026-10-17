@@ -1,0 +1,14 @@
+start 2026-10-09T14:53:59Z
+lock verify exit=0  lock files: OK
+ruff check exit=0  All checks passed!
+ruff format exit=0  139 files already formatted
+mypy exit=0  Success: no issues found in 138 source files
+lint-imports exit=0  Contracts: 10 kept, 0 broken.
+pip check exit=0  No broken requirements found.
+freeze_vs_lock: installed=61 pinned=59 extra={'pip': '26.1.2', 'trader-desktop': '0.0.0.dev0'} missing={} version_diff={}
+pytest utf8-unset start 2026-10-09T14:54:08Z
+pytest PYTHONUTF8 unset exit=0  2463 passed, 1 skipped in 140.29s (0:02:20)
+pytest utf8=1 start 2026-10-09T14:56:30Z
+pytest PYTHONUTF8=1 exit=0  2463 passed, 1 skipped in 134.50s (0:02:14)
+end 2026-10-09T14:58:46Z
+TOOLCHAIN DONE

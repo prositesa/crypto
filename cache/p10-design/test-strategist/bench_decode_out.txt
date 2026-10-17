@@ -1,0 +1,12 @@
+usdm_perp_book_ticker                        202 bytes       24.4 us/frame (laptop, real Phase 3 decoder)
+usdm_perp_book_ticker                        202 bytes       19.1 us/frame (laptop, real Phase 3 decoder)
+['all_book_ticker_coinm', 'all_book_ticker_usdm', 'chinese_all_book_ticker', 'chinese_book_ticker', 'chinese_partial_depth_unknown_stream', 'coinm_dstream_book_ticker', 'coinm_dstream_depth', 'coinm_dstream_kline', 'coinm_dstream_mark_price', 'coinm_fstream_book_ticker', 'coinm_fstream_depth', 'coinm_fstream_mark_price', 'ctl_ack', 'ctl_ack_null_id', 'ctl_ack_string_id', 'ctl_error_code_2', 'ctl_error_code_4', 'ctl_get_property_false', 'ctl_get_property_true', 'ctl_list_empty', 'ctl_list_with_invalid_names', 'quarterly_book_ticker', 'quarterly_depth', 'quarterly_kline_closed', 'quarterly_mark_price', 'session_CN_EquityUpdate', 'session_CommodityUpdate', 'session_EquityUpdate', 'session_FXUpdate', 'session_HK_EquityUpdate', 'session_KR_EquityUpdate', 'tradfi_naver_kline_empty', 'tradfi_nvda_depth', 'tradfi_xau_book_ticker', 'tradfi_xau_kline_closed', 'tradfi_xau_mark_price', 'unknown_agg_trade_coinm', 'unknown_agg_trade_usdm', 'unknown_asset_index_array', 'unknown_continuous_kline', 'unknown_force_order', 'unknown_index_price', 'unknown_mini_ticker', 'unknown_mini_ticker_array', 'unknown_ticker_24h', 'usdm_perp_book_ticker', 'usdm_perp_depth', 'usdm_perp_kline_closed', 'usdm_perp_kline_open', 'usdm_perp_mark_price']
+usdm_perp_depth              btcusdt@depth@100ms             1277 bytes      146.9 us/frame  -> DepthEvent 
+usdm_perp_mark_price         btcusdt@markPrice@1s             224 bytes       21.0 us/frame  -> MarkPriceEvents 
+all_book_ticker_usdm         !bookTicker                      193 bytes       19.3 us/frame  -> BookTopEvent 
+usdm_perp_kline_closed       btcusdt@kline_1m                 344 bytes       29.7 us/frame  -> KlineEvent 
+unknown_mini_ticker_array    !miniTicker@arr                17341 bytes      147.4 us/frame  -> UnknownEvent 
+unknown_force_order          !forceOrder@arr                  245 bytes        9.7 us/frame  -> UnknownEvent 
+unknown_agg_trade_usdm       btcusdt@aggTrade                 205 bytes        9.7 us/frame  -> UnknownEvent 
+!markPrice@arr@1s (real frame)                125.2 KB  744 rows     8.14 ms/frame  -> MarkPriceEvents
+!miniTicker@arr (real frame, unread kind)      35.7 KB  199 rows     0.25 ms/frame  -> UnknownEvent

@@ -1,0 +1,82 @@
+{
+ "timeout_s": 1200,
+ "mutants": [
+  {
+   "id": "P-S08",
+   "file": "src/trader/store/database_file.py",
+   "old": "        if (status.st_dev, status.st_ino) != self.key:",
+   "new": "        if status.st_ino != self.inode:",
+   "cmd": [
+    "/opt/venv/bin/python",
+    "/src/_wf/mutation/probes.py",
+    "identity_device"
+   ]
+  },
+  {
+   "id": "P-S12",
+   "file": "src/trader/store/database_file.py",
+   "old": "    if (found.st_dev, found.st_ino) != (status.st_dev, status.st_ino):",
+   "new": "    if found.st_ino != status.st_ino:",
+   "cmd": [
+    "/opt/venv/bin/python",
+    "/src/_wf/mutation/probes.py",
+    "resolve_device"
+   ]
+  },
+  {
+   "id": "P-W06",
+   "file": "src/trader/store/writer_lock.py",
+   "old": "_LOOK_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC",
+   "new": "_LOOK_FLAGS = os.O_RDONLY | os.O_CLOEXEC",
+   "cmd": [
+    "/opt/venv/bin/python",
+    "/src/_wf/mutation/probes.py",
+    "look_nofollow"
+   ]
+  },
+  {
+   "id": "P-K09",
+   "file": "scripts/lock.py",
+   "old": "        if sorted(hashes) != sorted(listed) or",
+   "new": "        if not set(hashes) <= set(listed) or",
+   "cmd": [
+    "/opt/venv/bin/python",
+    "/src/_wf/mutation/probes.py",
+    "manifest_hash_set"
+   ]
+  },
+  {
+   "id": "P-K15",
+   "file": "scripts/lock.py",
+   "old": "            if prior[:2] != (version, frozenset(hashes)):",
+   "new": "            if prior[0] != version:",
+   "cmd": [
+    "/opt/venv/bin/python",
+    "/src/_wf/mutation/probes.py",
+    "cross_lock_hashes"
+   ]
+  },
+  {
+   "id": "P-K16",
+   "file": "scripts/lock.py",
+   "old": "        if len(set(hashes)) != len(hashes):",
+   "new": "        if len(set(hashes)) > len(hashes):",
+   "cmd": [
+    "/opt/venv/bin/python",
+    "/src/_wf/mutation/probes.py",
+    "duplicate_hash"
+   ]
+  },
+  {
+   "id": "P-C08",
+   "file": "src/trader/config/bootstrap.py",
+   "old": "    if len(encoded) > MAX_DIRECTORY_BYTES:",
+   "new": "    if len(text) > MAX_DIRECTORY_BYTES:",
+   "cmd": [
+    "/opt/venv/bin/python",
+    "/src/_wf/mutation/probes.py",
+    "directory_bytes"
+   ]
+  }
+ ]
+}

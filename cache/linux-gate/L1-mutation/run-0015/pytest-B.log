@@ -1,0 +1,73 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+........................................................................ [ 91%]
+............FF.......                                                    [100%]
+=================================== FAILURES ===================================
+___________________ test_the_recorder_classifies_every_phase ___________________
+
+    def test_the_recorder_classifies_every_phase() -> None:
+        recorder = PytestRecorder()
+        recorder.test_report(_report(when="call", outcome="passed"))
+        recorder.test_report(_report(when="call", outcome="failed", nodeid="t.py::f"))
+        recorder.test_report(_report(when="setup", outcome="failed", nodeid="t.py::e"))
+        recorder.test_report(_report(when="teardown", outcome="failed", nodeid="t.py::e"))
+        recorder.test_report(_report(when="setup", outcome="skipped", longrepr=("t.py", 1, "why")))
+        recorder.test_report(_report(when="call", outcome="skipped", wasxfail=""))
+        recorder.test_report(_report(when="call", outcome="passed", wasxfail=""))
+        recorder.collect_report(_report(outcome="failed", nodeid="tests/broken.py"))
+        recorder.collect_report(_report(outcome="passed", nodeid="tests/fine.py"))
+        document = recorder.document(1, 4)
+>       assert document["outcomes"] == {"collect": 1, "error": 2, "failed": 1, "passed": 1,
+                                        "skipped": 1, "xfailed": 1, "xpassed": 1}  # fmt: skip
+E       AssertionError: assert {'collect': 1...pped': 1, ...} == {'collect': 1...ssed': 1, ...}
+E         
+E         Omitting 5 identical items, use -vv to show
+E         Differing items:
+E         {'failed': 3} != {'failed': 1}
+E         Right contains 1 more item:
+E         {'error': 2}
+E         Use -v to get more diff
+
+tests/unit/scaffold/test_linux_gate.py:604: AssertionError
+________________ test_the_plugin_reports_a_real_nested_session _________________
+
+tmp_path = PosixPath('/scratch/basetemp/test_the_plugin_reports_a_real0')
+
+    def test_the_plugin_reports_a_real_nested_session(tmp_path: Path) -> None:
+        """The plugin as the gate loads it: -p scripts.linux_gate in a nested pytest."""
+        (tmp_path / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
+        (tmp_path / "test_planted.py").write_text(PLANTED, encoding="utf-8")
+        (tmp_path / "test_broken.py").write_text("import no_such_module_xyz\n", encoding="utf-8")
+        report = tmp_path / "report.json"
+        done = subprocess.run(
+            [
+                sys.executable, "-m", "pytest", "-c", str(tmp_path / "pytest.ini"),
+                "--rootdir", str(tmp_path), "-p", "scripts.linux_gate", "--linux-gate-report",
+                str(report), "--continue-on-collection-errors", "-q", "-p", "no:cacheprovider",
+                "-p", "no:hypothesispytest", str(tmp_path),
+            ],
+            capture_output=True, text=True, encoding="utf-8", check=False, cwd=PROJECT_ROOT,
+            env={**os.environ, "PYTHONUTF8": "1"}, timeout=NESTED_TIMEOUT_S,
+        )  # fmt: skip
+        assert done.returncode == 1, done.stdout + done.stderr
+        document = json.loads(report.read_text(encoding="utf-8"))
+>       assert document["outcomes"] == {"collect": 1, "error": 1, "failed": 1, "passed": 1,
+                                        "skipped": 1, "xfailed": 1}  # fmt: skip
+E       AssertionError: assert {'collect': 1...pped': 1, ...} == {'collect': 1...ssed': 1, ...}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing items:
+E         {'failed': 2} != {'failed': 1}
+E         Right contains 1 more item:
+E         {'error': 1}
+E         Use -v to get more diff
+
+tests/unit/scaffold/test_linux_gate.py:666: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate.py::test_the_recorder_classifies_every_phase
+FAILED tests/unit/scaffold/test_linux_gate.py::test_the_plugin_reports_a_real_nested_session
+2 failed, 235 passed in 1.07s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:08:44.304192+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67436, "steps": {"snapshot": {"exit": 0, "seconds": 3.9, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 235}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_the_recorder_classifies_every_phase", "kind": "failed"}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_the_plugin_reports_a_real_nested_session", "kind": "failed"}], "skips": {}}}}}

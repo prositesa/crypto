@@ -1,0 +1,85 @@
+﻿ready: Readiness(ready=True, missing=())
+t=     0s ws=   88.9MiB priv=   70.1MiB traced=   9.9MiB handles=314 gcobj=98308 aio_tasks=45 hub_tasks=37 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=4 threads=9 crashes=0/0 resumes=0
+    dstream/market=LIVE/r0/g1 dstream/public=SUBSCRIBING/r0/g1 fstream/market=LIVE/r0/g1 fstream/public=SUBSCRIBING/r0/g1
+    objects: {'_Connection': 4, 'ServerConnection': 4, 'ScriptedPeer': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=    31s ws=   93.0MiB priv=   73.8MiB traced=  10.5MiB handles=294 gcobj=100851 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=5 threads=5 crashes=0/0 resumes=0
+    dstream/market=LIVE/r0/g1 dstream/public=LIVE/r0/g1 fstream/market=LIVE/r1/g2 fstream/public=LIVE/r0/g1
+    objects: {'_Connection': 4, 'ServerConnection': 5, 'ScriptedPeer': 5, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=    61s ws=   93.9MiB priv=   74.5MiB traced=  10.9MiB handles=292 gcobj=101429 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=6 threads=5 crashes=0/0 resumes=0
+    dstream/market=LIVE/r0/g1 dstream/public=LIVE/r0/g1 fstream/market=LIVE/r2/g3 fstream/public=LIVE/r0/g1
+    objects: {'_Connection': 4, 'ServerConnection': 6, 'ScriptedPeer': 6, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=    91s ws=   97.2MiB priv=   77.8MiB traced=  12.2MiB handles=292 gcobj=101479 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=11 threads=5 crashes=0/0 resumes=0
+    dstream/market=LIVE/r1/g3 dstream/public=LIVE/r0/g2 fstream/market=LIVE/r2/g4 fstream/public=LIVE/r0/g2
+    objects: {'ServerConnection': 11, 'ScriptedPeer': 11, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   121s ws=   97.2MiB priv=   78.5MiB traced=  12.6MiB handles=292 gcobj=101744 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=12 threads=5 crashes=0/0 resumes=0
+    dstream/market=LIVE/r1/g3 dstream/public=LIVE/r1/g3 fstream/market=LIVE/r2/g4 fstream/public=LIVE/r0/g2
+    objects: {'ServerConnection': 12, 'ScriptedPeer': 12, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   150s ws=  107.2MiB priv=   87.8MiB traced=  13.5MiB handles=284 gcobj=186857 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=16 threads=5 crashes=0/0 resumes=1
+    dstream/market=LIVE/r2/g4 dstream/public=LIVE/r2/g4 fstream/market=LIVE/r3/g5 fstream/public=LIVE/r1/g3
+    objects: {'ServerConnection': 16, 'ScriptedPeer': 16, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   180s ws=  108.1MiB priv=   88.6MiB traced=  14.1MiB handles=284 gcobj=102266 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=17 threads=5 crashes=0/0 resumes=1
+    dstream/market=LIVE/r2/g4 dstream/public=LIVE/r2/g4 fstream/market=LIVE/r3/g5 fstream/public=LIVE/r2/g4
+    objects: {'ServerConnection': 17, 'ScriptedPeer': 17, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   211s ws=  109.0MiB priv=   89.5MiB traced=  14.7MiB handles=284 gcobj=102650 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=19 threads=5 crashes=0/0 resumes=1
+    dstream/market=LIVE/r4/g6 dstream/public=LIVE/r2/g4 fstream/market=LIVE/r3/g5 fstream/public=LIVE/r2/g4
+    objects: {'ServerConnection': 19, 'ScriptedPeer': 19, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   241s ws=  110.2MiB priv=   91.6MiB traced=  15.9MiB handles=284 gcobj=102903 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=23 threads=5 crashes=0/0 resumes=1
+    dstream/market=LIVE/r4/g7 dstream/public=LIVE/r2/g5 fstream/market=LIVE/r3/g6 fstream/public=LIVE/r2/g5
+    objects: {'ServerConnection': 23, 'ScriptedPeer': 23, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   270s ws=  110.6MiB priv=   91.6MiB traced=  16.3MiB handles=284 gcobj=103442 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=24 threads=5 crashes=0/0 resumes=1
+    dstream/market=LIVE/r4/g7 dstream/public=LIVE/r2/g5 fstream/market=LIVE/r4/g7 fstream/public=LIVE/r2/g5
+    objects: {'ServerConnection': 24, 'ScriptedPeer': 24, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   301s ws=  112.2MiB priv=   93.1MiB traced=  17.5MiB handles=283 gcobj=104461 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=28 threads=5 crashes=0/0 resumes=2
+    dstream/market=LIVE/r5/g8 dstream/public=LIVE/r3/g6 fstream/market=LIVE/r5/g8 fstream/public=LIVE/r3/g6
+    objects: {'ServerConnection': 28, 'ScriptedPeer': 28, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   330s ws=  113.5MiB priv=   94.3MiB traced=  18.1MiB handles=283 gcobj=104417 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=30 threads=5 crashes=0/0 resumes=2
+    dstream/market=LIVE/r7/g10 dstream/public=LIVE/r3/g6 fstream/market=LIVE/r5/g8 fstream/public=LIVE/r3/g6
+    objects: {'ServerConnection': 30, 'ScriptedPeer': 30, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   361s ws=  113.5MiB priv=   94.3MiB traced=  17.8MiB handles=275 gcobj=100497 aio_tasks=19 hub_tasks=16 leaked=0 sessions=0 tracked=4 srv_open=0 srv_peers=31 threads=5 crashes=0/0 resumes=2
+    dstream/market=CLOSED/r7/g10 dstream/public=CLOSED/r3/g6 fstream/market=CLOSED/r5/g8 fstream/public=CLOSED/r4/g7
+    objects: {'ServerConnection': 31, 'ScriptedPeer': 31, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 0
+t=   391s ws=  114.6MiB priv=   95.4MiB traced=  19.3MiB handles=283 gcobj=104820 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=35 threads=5 crashes=0/0 resumes=2
+    dstream/market=LIVE/r7/g11 dstream/public=LIVE/r3/g7 fstream/market=LIVE/r5/g9 fstream/public=LIVE/r4/g8
+    objects: {'ServerConnection': 35, 'ScriptedPeer': 35, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   420s ws=  112.1MiB priv=   95.6MiB traced=  19.7MiB handles=283 gcobj=104932 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=36 threads=5 crashes=0/0 resumes=2
+    dstream/market=LIVE/r7/g11 dstream/public=LIVE/r3/g7 fstream/market=LIVE/r5/g9 fstream/public=LIVE/r5/g9
+    objects: {'ServerConnection': 36, 'ScriptedPeer': 36, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   451s ws=  113.9MiB priv=   97.5MiB traced=  21.1MiB handles=283 gcobj=105636 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=41 threads=5 crashes=0/0 resumes=3
+    dstream/market=LIVE/r8/g12 dstream/public=LIVE/r5/g9 fstream/market=LIVE/r6/g10 fstream/public=LIVE/r6/g10
+    objects: {'ServerConnection': 41, 'ScriptedPeer': 41, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   480s ws=  114.7MiB priv=   98.2MiB traced=  21.6MiB handles=283 gcobj=105753 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=42 threads=5 crashes=0/0 resumes=3
+    dstream/market=LIVE/r8/g12 dstream/public=LIVE/r5/g9 fstream/market=LIVE/r7/g11 fstream/public=LIVE/r6/g10
+    objects: {'ServerConnection': 42, 'ScriptedPeer': 42, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   510s ws=  116.4MiB priv=  100.8MiB traced=  23.0MiB handles=283 gcobj=106176 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=47 threads=5 crashes=0/0 resumes=3
+    dstream/market=LIVE/r8/g13 dstream/public=LIVE/r5/g10 fstream/market=LIVE/r8/g13 fstream/public=LIVE/r6/g11
+    objects: {'ServerConnection': 47, 'ScriptedPeer': 47, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   540s ws=  116.3MiB priv=  100.6MiB traced=  23.3MiB handles=283 gcobj=106247 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=48 threads=5 crashes=0/0 resumes=3
+    dstream/market=LIVE/r9/g14 dstream/public=LIVE/r5/g10 fstream/market=LIVE/r8/g13 fstream/public=LIVE/r6/g11
+    objects: {'ServerConnection': 48, 'ScriptedPeer': 48, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+t=   571s ws=  117.7MiB priv=  101.9MiB traced=  23.6MiB handles=281 gcobj=104455 aio_tasks=32 hub_tasks=31 leaked=0 sessions=3 tracked=3 srv_open=3 srv_peers=51 threads=5 crashes=0/0 resumes=4
+    dstream/market=RECONNECTING/r10/g14 dstream/public=LIVE/r6/g11 fstream/market=LIVE/r9/g14 fstream/public=LIVE/r7/g12
+    objects: {'ServerConnection': 51, 'ScriptedPeer': 51, '_Connection': 3, 'WebSocketStreamSession': 3, 'ClientConnection': 3} open client connections: 3
+t=   601s ws=  118.0MiB priv=  102.0MiB traced=  24.8MiB handles=283 gcobj=106977 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=53 threads=5 crashes=0/0 resumes=4
+    dstream/market=LIVE/r10/g15 dstream/public=LIVE/r6/g11 fstream/market=LIVE/r10/g15 fstream/public=LIVE/r7/g12
+    objects: {'ServerConnection': 53, 'ScriptedPeer': 53, '_Connection': 4, 'WebSocketStreamSession': 4, 'ClientConnection': 4} open client connections: 4
+tracemalloc growth from 120s to the end (top lines):
+      +6569.9 KiB    +123 blk  ib\site-packages\websockets\extensions\permessage_deflate.py:75
+      +2626.3 KiB     +82 blk  C:\Python314\Lib\asyncio\proactor_events.py:191
+      +1693.5 KiB    +123 blk  ib\site-packages\websockets\extensions\permessage_deflate.py:72
+       -157.7 KiB    -917 blk  C:\Python314\Lib\asyncio\base_events.py:459
+       +137.4 KiB   +2688 blk  che\review\h3f\work\tests\unit\binance_read\fake_exchange.py:238
+       +115.1 KiB   +2240 blk  C:\Python314\Lib\email\_policybase.py:320
+       +111.3 KiB   +2392 blk  C:\Python314\Lib\urllib\parse.py:856
+        -98.5 KiB   -1001 blk  PTO\.venv\Lib\site-packages\websockets\asyncio\connection.py:709
+        +81.7 KiB    +325 blk  \Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pydantic\main.py:732
+        +60.9 KiB    +164 blk  C:\Python314\Lib\asyncio\locks.py:168
+        +51.2 KiB    +710 blk  che\review\h3f\work\tests\unit\binance_read\fake_exchange.py:232
+        +50.5 KiB    +431 blk  \.cache\review\h3f\work\src\trader_domain\exchange_models.py:85
+final stop took 0.07s hub_tasks=0 leaked=0 sessions=0 aio_tasks=1
+supervisor crashes: 0 ()
+session crashes: 0 ()
+hub events: ['20s abort', '41s close1001', '61s error_reply', '80s restart_hub', '   stop took 0.00s tasks,sessions after stop=(0, 0) srv_open 1s after stop=0', '100s silence', '121s pings', '140s stall_loop', '160s abort', '180s close1001', '201s error_reply', '220s restart_hub', '   stop took 0.00s tasks,sessions after stop=(0, 0) srv_open 1s after stop=0', '241s silence', '260s pings', '281s stall_loop', '301s abort', '320s close1001', '341s error_reply', '361s restart_hub', '   stop took 0.01s tasks,sessions after stop=(0, 0) srv_open 1s after stop=0', '380s silence', '401s pings', '420s stall_loop', '441s abort', '460s close1001', '480s error_reply', '500s restart_hub', '   stop took 0.01s tasks,sessions after stop=(0, 0) srv_open 1s after stop=0', '521s silence', '540s pings', '561s stall_loop', '581s abort', '601s close1001']
+after runtime exit: srv_open=0 aio_tasks=1
+server faults: ['abort:/market/stream', 'close1001:/market/stream', 'error_reply:/market/stream', 'silence:/public/stream', 'pings:/market/stream', 'abort:/public/stream', 'close1001:/market/stream', 'error_reply:/market/stream', 'silence:/market/stream', 'pings:/market/stream', 'abort:/market/stream', 'close1001:/market/stream', 'error_reply:/public/stream', 'silence:/public/stream', 'pings:/market/stream', 'abort:/public/stream', 'close1001:/market/stream', 'error_reply:/market/stream', 'silence:/market/stream', 'pings:/market/stream', 'abort:/market/stream', 'close1001:/market/stream']
+server open after: 0
+threads after: 1 (baseline 1)

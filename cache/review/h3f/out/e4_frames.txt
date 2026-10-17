@@ -1,0 +1,6 @@
+﻿[5a length 2^63-1 announced, peer silent] NO END within 20s (ended=True state=CLOSING parser_exc=PayloadTooBig(9223372036854775807, 1048576)) (1 reads) after 20.00s stall=25ms
+[5b length cap+1 announced, peer silent] NO END within 20s (ended=True state=CLOSING parser_exc=PayloadTooBig(1048577, 1048576)) (1 reads) after 20.00s stall=24ms
+[5c RSV2 bit set, peer silent] NO END within 20s (ended=True state=CLOSING parser_exc=ProtocolError('reserved bits must be 0')) (1 reads) after 20.01s stall=21ms
+[5d Close 1000 then TCP kept open] NO END within 20s (ended=True state=CLOSING parser_exc=None) (1 reads) after 20.00s stall=23ms
+[5e invalid UTF-8, peer silent] StreamFault LIVE/PROTOCOL/BAD_FRAME close=1007 http=None retry_after=None (1 reads) after 0.51s stall=17ms
+warnings: []

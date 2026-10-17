@@ -1,0 +1,248 @@
+{
+ "url": "wss://fstream.binance.com/market/stream",
+ "duration": 90,
+ "actions": [
+  {
+   "at": 0.5,
+   "send": {
+    "method": "LIST_SUBSCRIPTIONS",
+    "id": 1
+   }
+  },
+  {
+   "at": 1.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@aggTrade",
+     "ethusdt@aggTrade",
+     "atomusdt@aggTrade",
+     "ongusdt@aggTrade",
+     "xauusdt@aggTrade",
+     "tslausdt@aggTrade",
+     "spyusdt@aggTrade",
+     "btcusdt_261225@aggTrade",
+     "ethusdt_261225@aggTrade"
+    ],
+    "id": 2
+   }
+  },
+  {
+   "at": 1.5,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@markPrice",
+     "atomusdt@markPrice",
+     "xauusdt@markPrice",
+     "btcusdt_261225@markPrice",
+     "btcusdt@markPrice@1s",
+     "ethusdt@markPrice@1s",
+     "atomusdt@markPrice@1s",
+     "ongusdt@markPrice@1s",
+     "xauusdt@markPrice@1s",
+     "tslausdt@markPrice@1s",
+     "spyusdt@markPrice@1s",
+     "btcusdt_261225@markPrice@1s",
+     "ethusdt_261225@markPrice@1s"
+    ],
+    "id": 3
+   }
+  },
+  {
+   "at": 2.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@kline_1m",
+     "ethusdt@kline_1m",
+     "atomusdt@kline_1m",
+     "ongusdt@kline_1m",
+     "xauusdt@kline_1m",
+     "tslausdt@kline_1m",
+     "spyusdt@kline_1m",
+     "btcusdt_261225@kline_1m",
+     "ethusdt_261225@kline_1m",
+     "btcusdt@kline_5m"
+    ],
+    "id": 4
+   }
+  },
+  {
+   "at": 2.5,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@miniTicker",
+     "xauusdt@miniTicker",
+     "btcusdt@ticker",
+     "atomusdt@ticker",
+     "xauusdt@ticker",
+     "btcusdt_261225@ticker"
+    ],
+    "id": 5
+   }
+  },
+  {
+   "at": 3.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt_perpetual@continuousKline_1m",
+     "btcusdt_current_quarter@continuousKline_1m",
+     "btcusdt_next_quarter@continuousKline_1m",
+     "xauusdt_tradifi_perpetual@continuousKline_1m"
+    ],
+    "id": 6
+   }
+  },
+  {
+   "at": 3.5,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@forceOrder",
+     "ethusdt@forceOrder",
+     "btcdomusdt@compositeIndex"
+    ],
+    "id": 7
+   }
+  },
+  {
+   "at": 5.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusd_perp@aggTrade"
+    ],
+    "id": 20
+   }
+  },
+  {
+   "at": 5.5,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusd_perp@markPrice@1s"
+    ],
+    "id": 21
+   }
+  },
+  {
+   "at": 6.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusd_perp@kline_1m"
+    ],
+    "id": 22
+   }
+  },
+  {
+   "at": 6.5,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusd_perp@ticker"
+    ],
+    "id": 23
+   }
+  },
+  {
+   "at": 7.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@kline_1s"
+    ],
+    "id": 24
+   }
+  },
+  {
+   "at": 7.5,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@indexPrice"
+    ],
+    "id": 25
+   }
+  },
+  {
+   "at": 8.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@markPrice@3s"
+    ],
+    "id": 26
+   }
+  },
+  {
+   "at": 8.5,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "tradingSession"
+    ],
+    "id": 27
+   }
+  },
+  {
+   "at": 9.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "!contractInfo"
+    ],
+    "id": 28
+   }
+  },
+  {
+   "at": 9.5,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "!assetIndex@arr"
+    ],
+    "id": 29
+   }
+  },
+  {
+   "at": 10.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@bookTicker"
+    ],
+    "id": 30
+   }
+  },
+  {
+   "at": 10.5,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@depth5"
+    ],
+    "id": 31
+   }
+  },
+  {
+   "at": 12.0,
+   "send": {
+    "method": "LIST_SUBSCRIPTIONS",
+    "id": 9
+   }
+  },
+  {
+   "at": 20,
+   "ping": true
+  },
+  {
+   "at": 50,
+   "ping": true
+  }
+ ],
+ "name": "w2_market_rates"
+}

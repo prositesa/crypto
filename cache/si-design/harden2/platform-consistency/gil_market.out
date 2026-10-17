@@ -1,0 +1,8 @@
+python 3.14.6 switchinterval 5.0 ms
+frame sizes: markPrice 137618 B, ticker 224629 B
+laptop json.loads only: markPrice 1.138 ms, ticker 1.799 ms
+laptop decode+process:  markPrice 2.666 ms, ticker 2.649 ms
+router decode LIVE (P10 E16): markPrice 2.565 ms, ticker 1.721 ms -> factor 2.3x / 1.0x
+no market thread                                        n=  9988 p50 0.453 p99 0.969 p99.9 1.865 max 4.800 ms (sleep-jitter included)
+market thread, 1 frame pair/s (laptop speed)            n=  9935 p50 0.449 p99 0.961 p99.9 5.795 max 7.291 ms (sleep-jitter included)
+market thread, 6 frame pairs/s (~router CPU share)      n=  9834 p50 0.392 p99 2.304 p99.9 4.007 max 5.327 ms (sleep-jitter included)

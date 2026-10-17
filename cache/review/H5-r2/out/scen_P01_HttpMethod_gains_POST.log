@@ -1,0 +1,102 @@
+......F..F.............................................................. [  2%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+....................................F.......F........................... [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+............................................................F........... [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+..................................................................       [100%]
+================================== FAILURES ===================================
+E   assert ['src/trader/...teral 'POST'"] == []
+      
+      Left contains 2 more items, first extra item: 'src/trader/adapters/base/transport/model.py:52 [SCOPE-STREAM] identifier POST'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\architecture\test_tripwires.py:121: assert ['src/trader/...teral 'POST'"] == []
+E   assert ['src/trader/...teral 'POST'"] == []
+      
+      Left contains 2 more items, first extra item: 'src/trader/adapters/base/transport/model.py:52 [SCOPE-STREAM] identifier POST'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\architecture\test_tripwires.py:149: assert ['src/trader/...teral 'POST'"] == []
+E   AssertionError: assert ['GET', 'POST'] == ['GET']
+      
+      Left contains one more item: 'POST'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\transport\test_surface.py:94: AssertionError: assert ['GET', 'POST'] == ['GET']
+E   AssertionError: model.py names ['POST', 'POST', '"POST"']
+    assert ['POST', 'POST', '"POST"'] == []
+      
+      Left contains 3 more items, first extra item: 'POST'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\transport\test_surface.py:101: AssertionError: model.py names ['POST', 'POST', '"POST"']
+E   AssertionError: assert ['GET', 'POST'] == ['GET']
+      
+      Left contains one more item: 'POST'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work\tests\unit\binance_read\test_scope_law.py:336: AssertionError: assert ['GET', 'POST'] == ['GET']
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+FAILED tests/unit/transport/test_surface.py::test_there_is_no_method_but_get
+FAILED tests/unit/transport/test_surface.py::test_no_state_changing_method_endpoint_or_retry_is_named[model.py]
+FAILED tests/unit/binance_read/test_scope_law.py::test_the_transport_can_only_send_get
+5 failed, 2869 passed in 58.03s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

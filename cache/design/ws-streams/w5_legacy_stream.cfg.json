@@ -1,0 +1,14 @@
+{
+ "url": "wss://fstream.binance.com/stream?streams=btcusdt@depth/btcusdt@markPrice/btcusdt@bookTicker/btcusdt@aggTrade",
+ "duration": 30,
+ "actions": [
+  {
+   "at": 2,
+   "send": {
+    "method": "LIST_SUBSCRIPTIONS",
+    "id": 1
+   }
+  }
+ ],
+ "name": "w5_legacy_stream"
+}

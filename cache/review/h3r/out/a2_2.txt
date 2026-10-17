@@ -1,0 +1,7 @@
+﻿[2a length 2^64-1] outcome=no fault in 90 s; session.ended=True state=CLOSING parser_exc=PayloadTooBig(18446744073709551615, 1048576) after 92.01s peak=0.0MiB stall=22ms server_saw_end=False
+[2a2 length cap+1, peer silent] outcome=no fault in 90 s; session.ended=True state=CLOSING parser_exc=PayloadTooBig(1048577, 1048576) after 92.01s peak=0.0MiB stall=22ms server_saw_end=False
+[2c pings interleaved inside a fragmented message] outcome=no fault in 90 s; session.ended=False state=OPEN parser_exc=None after 92.01s peak=0.2MiB stall=23ms server_saw_end=False
+[2d RSV1 frame without deflate negotiated] outcome=no fault in 90 s; session.ended=True state=CLOSING parser_exc=ProtocolError('reserved bits must be 0') after 92.02s peak=0.0MiB stall=35ms server_saw_end=False
+[2e compressed message in 200 fragments of 100 KB (20 MB)] FRAME_TOO_LARGE close=1009 after 0 frames t=0.18s peak=1.2MiB current=1.0MiB stall=0ms
+[2f 300 x 1 MiB compressed messages, stalled consumer] stalled consumer: queued frames=66 t=3.00s peak=68.1MiB current=67.0MiB stall=221ms
+done

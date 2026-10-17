@@ -1,0 +1,8 @@
+gate MV-MUTMV: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/MV-MUTMV/run-0001
+started tools
+started pytest-A
+started pytest-B
+all slots are busy (other gates are running); waiting
+  note: owner order not checked: 'MV-MUTMV' is not a task label (L<n>)
+GREEN MV-MUTMV: ledger-exact (16 pytest, 4 mypy, 2 skip entries); pytest-A {'collect': 3, 'failed': 5, 'passed': 18550, 'skipped': 115}; pytest-B {'collect': 3, 'failed': 5, 'passed': 18550, 'skipped': 115}; .cache/linux-gate/MV-MUTMV/run-0001
+EXIT 0

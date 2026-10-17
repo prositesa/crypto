@@ -1,0 +1,11 @@
+gate L5: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/L5/run-0001
+started tools
+started pytest-A
+started pytest-B
+all slots are busy (other gates are running); waiting
+all slots are busy (other gates are running); waiting
+all slots are busy (other gates are running); waiting
+  - pytest-A: no result line (exit 0; C:\Users\NSDAA\CRYPTO\.cache\review-linux\rv-runner\work\g3\.cache\linux-gate\L5\run-0001\pytest-A.log)
+  - pytest-B: no result line (exit 0; C:\Users\NSDAA\CRYPTO\.cache\review-linux\rv-runner\work\g3\.cache\linux-gate\L5\run-0001\pytest-B.log)
+RED L5: infrastructure failure, the gate could not judge the tree (.cache/linux-gate/L5/run-0001)
+exit 3

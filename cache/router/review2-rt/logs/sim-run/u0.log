@@ -1,0 +1,20 @@
+trader-vps: root powers: CapEff 000001ffffffffff; uid map (inside outside count) 0 32768 1878523903; unprivileged ports start at 1024
+trader-vps: SSH host key fingerprint: 256 SHA256:GvlCPiGCctDrFaXu3CIGNkGSSn/TSW7TKeh6gl/mBcE trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: key path checked for sshd (StrictModes): /etc/ssh/authorized_keys/trader and every directory above it belong to root and only root can write them
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on :: port 22.
+Server listening on 0.0.0.0 port 22.
+Connection from 127.0.0.1 port 52644 on 127.0.0.1 port 22 rdomain ""
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Postponed publickey for trader from 127.0.0.1 port 52644 ssh2 [preauth]
+Accepted key ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 found at /etc/ssh/authorized_keys/trader:1
+Accepted publickey for trader from 127.0.0.1 port 52644 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+User child is on pid 203
+Starting session: command for trader from 127.0.0.1 port 52644 id 0
+Close session: user trader from 127.0.0.1 port 52644 id 0
+Received disconnect from 127.0.0.1 port 52644:11: disconnected by user
+Disconnected from user trader 127.0.0.1 port 52644
+trader-vps: received SIGTERM: SIGTERM to every process, SIGKILL to what is left after 8 s
+Received signal 15; terminating.
+trader-vps: stopped (signal: TERM)

@@ -1,0 +1,79 @@
+E01 depth 100 -> 10                              KILLED      2.7s 
+E02 depth 1000 -> 10                             KILLED      3.5s 
+E03 depth 500 -> 20                              KILLED      2.6s 
+E04 depth 50 -> 5                                KILLED      2.5s 
+E05 dapi depth path = fapi                       KILLED      2.6s 
+E06 dapi klines path = fapi                      KILLED      2.8s 
+E07 coin_m bookTicker header reliable            KILLED      6.4s 
+E08 dapi premiumIndex weight 1                   KILLED      2.9s 
+E09 fapi premium w/o symbol 1                    KILLED      3.1s 
+E10 tradingSchedule 10                           KILLED      3.1s 
+E11 coin_m bookTicker all = 2                    KILLED      2.9s 
+E12 market rows lane RECON                       KILLED      6.4s 
+E13 coin_m exchangeInfo cap ORDINARY             KILLED      6.0s 
+E14 rows signed                                  KILLED      2.9s 
+E15 klines rows host swapped                     KILLED      2.9s 
+E16 kline tier 99->100                           KILLED      2.9s 
+E17 kline tier 499->500                          KILLED      2.8s 
+E18 kline tier 1000->1001                        KILLED      2.7s 
+E19 kline above 10->5                            KILLED      2.8s 
+E20 phase2 BOOK_TICKER reliable                  KILLED      5.7s 
+C01 symbol check off                             KILLED      3.0s 
+C02 depth limit param wrong                      KILLED      2.7s 
+C03 klines pair instead of symbol                KILLED      2.6s 
+C04 klines endTime name                          KILLED      2.5s 
+C05 forming bar kept                             KILLED      2.6s 
+C06 forming_dropped always False                 KILLED      2.7s 
+C07 exchange time read after request             KILLED      2.6s 
+C08 retry once in _get                           KILLED      2.8s 
+C09 418 -> THROTTLED                             KILLED      2.8s 
+C10 trial ticket not refunded                    SURVIVED    8.7s  97%] | ..............................................                           [100%] | 1630 passed in 7.68s
+C11 wait_ns always None                          KILLED      3.0s 
+C12 403 not throttled                            KILLED      2.8s 
+C13 unreadable not counted                       KILLED      3.1s 
+C14 listing stamped before request               SURVIVED    9.3s  97%] | ..............................................                           [100%] | 1630 passed in 8.25s
+C15 depth requested_limit dropped                KILLED      2.5s 
+C16 rejected rows not counted                    KILLED      2.5s 
+C17 samples unbounded                            KILLED      3.3s 
+C18 faults not counted                           KILLED      2.8s 
+C19 clock unusable -> use 0                      KILLED      2.5s 
+C20 server error mapping lost                    KILLED      2.8s 
+C21 TransportClosed not mapped                   KILLED      3.0s 
+C22 cap rule -> THROTTLED                        KILLED      2.9s 
+C23 uncertainty rounding down                    SURVIVED    9.2s  97%] | ..............................................                           [100%] | 1630 passed in 8.20s
+C24 venue not validated (listing)                KILLED      3.5s 
+C25 end_ms bool accepted                         KILLED      3.2s 
+P01 exponent allowed                             KILLED      6.2s 
+P02 12 slots not enforced                        KILLED      6.8s 
+P03 klines order not checked                     KILLED      6.8s 
+P04 depth symbol mismatch ignored                KILLED      3.1s 
+P05 object row not accepted                      KILLED      2.8s 
+P06 duplicate book row kept (no check)           KILLED      7.2s 
+P07 skipped symbols not named                    KILLED      2.5s 
+P08 status fallback removed                      KILLED      6.8s 
+P09 signed numbers everywhere                    SURVIVED    9.0s  97%] | ..............................................                           [100%] | 1630 passed in 8.03s
+P10 book update_id from time                     KILLED      5.9s 
+P11 unknown group parsed as skip->kept           SURVIVED    8.9s  97%] | ..............................................                           [100%] | 1630 passed in 7.87s
+P12 depth requested_limit dropped                KILLED      2.7s 
+P13 listing none parsed ok                       KILLED      6.8s 
+P14 book none parsed ok                          KILLED      3.0s 
+P15 coin-m contract size not read                KILLED      2.5s 
+P16 funding rate signed off                      KILLED      2.7s 
+P17 decimal length cap off                       SURVIVED    8.6s  97%] | ..............................................                           [100%] | 1630 passed in 7.66s
+P18 integer bool accepted                        SURVIVED    8.4s  97%] | ..............................................                           [100%] | 1630 passed in 7.45s
+P19 text type loosened                           SURVIVED    8.9s  97%] | ..............................................                           [100%] | 1630 passed in 7.88s
+P20 duplicate filter allowed                     KILLED      7.0s 
+P21 sample not rejection-noted                   KILLED      2.6s 
+P22 level pair type loosened                     KILLED      6.1s 
+P23 symbols no readable name tolerated           KILLED      7.0s 
+A01 budgets coin_m separate                      KILLED      2.6s 
+A02 checked_budgets no same-object check         KILLED      7.9s 
+A03 budgets argument ignored                     KILLED      7.8s 
+A04 checked_budgets host set                     KILLED      8.3s 
+B01 book last_update_id not read                 KILLED      2.6s 
+R01 failed call refunded (any fault)             KILLED      3.1s 
+R02 header adopted for unreliable endpoint       KILLED      6.0s 
+R03 429 not recorded                             KILLED      2.9s 
+R04 ban only on this host                        KILLED      2.9s 
+R05 retry-after ignored                          KILLED      2.9s 
+restored all; survivors: ['C10 trial ticket not refunded', 'C14 listing stamped before request', 'C23 uncertainty rounding down', 'P09 signed numbers everywhere', 'P11 unknown group parsed as skip->kept', 'P17 decimal length cap off', 'P18 integer bool accepted', 'P19 text type loosened']

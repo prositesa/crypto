@@ -1,0 +1,19 @@
+# agy O2 capture: environment
+date_utc: 2026-10-15T18:59:44Z
+host: Linux 5.6.3 aarch64  debian: 13.7
+user: trader
+agy_path: /home/trader/.local/bin/agy
+agy_realpath: /home/trader/.local/bin/agy
+agy_sha256: 60a0718437b7a422027629bc464389d0e0543827bdf21c701b3a2002bb7b9183
+agy_file_type:  # ! / b
+usr_bin_time: absent
+script(1): /usr/bin/script  setpriv: /usr/bin/setpriv  prlimit: /usr/bin/prlimit  perl: /usr/bin/perl
+empty_dir_empty: yes
+forbidden env NAMES present after sourcing env.sh (values never printed):
+  none
+(the child env is built with env -i from the allow-list, so none of these reach agy)
+settings.json keys from PLAN 5.2 (read-only check; this capture does NOT merge-write settings):
+  /home/trader/.gemini/antigravity-cli/settings.json:
+    "toolPermission": "strict"
+  /home/trader/.gemini/settings.json: absent
+

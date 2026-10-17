@@ -1,0 +1,308 @@
+start 2026-10-09T14:58:51Z
+dev: lock=requirements-dev.lock install_exit=0 (128 s) pip_check_exit=0 downloaded_whl_lines=59 non_wheel_lines=0
+dev: python in venv 3.14.6
+dev: Traceback (most recent call last):
+dev:   File "C:\Users\NSDAA\CRYPTO\.cache\reporter\freeze_vs_lock.py", line 14, in <module>
+dev:     out = subprocess.run(
+dev:           ~~~~~~~~~~~~~~^
+dev:         [py, "-m", "pip", "list", "--format=freeze", "--disable-pip-version-check"],
+dev:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+dev:     ...<3 lines>...
+dev:         check=True,
+dev:         ^^^^^^^^^^^
+dev:     ).stdout
+dev:     ^
+dev:   File "C:\Python314\Lib\subprocess.py", line 555, in run
+dev:     with Popen(*popenargs, **kwargs) as process:
+dev:          ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+dev:   File "C:\Python314\Lib\subprocess.py", line 1039, in __init__
+dev:     self._execute_child(args, executable, preexec_fn, close_fds,
+dev:     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+dev:                         pass_fds, cwd, env,
+dev:                         ^^^^^^^^^^^^^^^^^^^
+dev:     ...<5 lines>...
+dev:                         gid, gids, uid, umask,
+dev:                         ^^^^^^^^^^^^^^^^^^^^^^
+dev:                         start_new_session, process_group)
+dev:                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+dev:   File "C:\Python314\Lib\subprocess.py", line 1553, in _execute_child
+dev:     hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+dev:                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+dev:                              # no special security
+dev:                              ^^^^^^^^^^^^^^^^^^^^^
+dev:     ...<4 lines>...
+dev:                              cwd,
+dev:                              ^^^^
+dev:                              startupinfo)
+dev:                              ^^^^^^^^^^^^
+dev: FileNotFoundError: [WinError 2] The system cannot find the file specified
+dev: project editable install exit=0
+dev: pip check after project exit=0
+dev: vp08_import_check --dev exit=0
+runtime: lock=requirements.lock install_exit=0 (53 s) pip_check_exit=0 downloaded_whl_lines=37 non_wheel_lines=0
+runtime: python in venv 3.14.6
+runtime: Traceback (most recent call last):
+runtime:   File "C:\Users\NSDAA\CRYPTO\.cache\reporter\freeze_vs_lock.py", line 14, in <module>
+runtime:     out = subprocess.run(
+runtime:           ~~~~~~~~~~~~~~^
+runtime:         [py, "-m", "pip", "list", "--format=freeze", "--disable-pip-version-check"],
+runtime:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime:     ...<3 lines>...
+runtime:         check=True,
+runtime:         ^^^^^^^^^^^
+runtime:     ).stdout
+runtime:     ^
+runtime:   File "C:\Python314\Lib\subprocess.py", line 555, in run
+runtime:     with Popen(*popenargs, **kwargs) as process:
+runtime:          ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+runtime:   File "C:\Python314\Lib\subprocess.py", line 1039, in __init__
+runtime:     self._execute_child(args, executable, preexec_fn, close_fds,
+runtime:     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime:                         pass_fds, cwd, env,
+runtime:                         ^^^^^^^^^^^^^^^^^^^
+runtime:     ...<5 lines>...
+runtime:                         gid, gids, uid, umask,
+runtime:                         ^^^^^^^^^^^^^^^^^^^^^^
+runtime:                         start_new_session, process_group)
+runtime:                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime:   File "C:\Python314\Lib\subprocess.py", line 1553, in _execute_child
+runtime:     hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+runtime:                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+runtime:                              # no special security
+runtime:                              ^^^^^^^^^^^^^^^^^^^^^
+runtime:     ...<4 lines>...
+runtime:                              cwd,
+runtime:                              ^^^^
+runtime:                              startupinfo)
+runtime:                              ^^^^^^^^^^^^
+runtime: FileNotFoundError: [WinError 2] The system cannot find the file specified
+runtime: vp08_import_check exit=0
+shim: lock=deps/locks/shim.lock install_exit=0 (38 s) pip_check_exit=0 downloaded_whl_lines=29 non_wheel_lines=0
+shim: python in venv 3.14.6
+shim: Traceback (most recent call last):
+shim:   File "C:\Users\NSDAA\CRYPTO\.cache\reporter\freeze_vs_lock.py", line 14, in <module>
+shim:     out = subprocess.run(
+shim:           ~~~~~~~~~~~~~~^
+shim:         [py, "-m", "pip", "list", "--format=freeze", "--disable-pip-version-check"],
+shim:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+shim:     ...<3 lines>...
+shim:         check=True,
+shim:         ^^^^^^^^^^^
+shim:     ).stdout
+shim:     ^
+shim:   File "C:\Python314\Lib\subprocess.py", line 555, in run
+shim:     with Popen(*popenargs, **kwargs) as process:
+shim:          ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+shim:   File "C:\Python314\Lib\subprocess.py", line 1039, in __init__
+shim:     self._execute_child(args, executable, preexec_fn, close_fds,
+shim:     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+shim:                         pass_fds, cwd, env,
+shim:                         ^^^^^^^^^^^^^^^^^^^
+shim:     ...<5 lines>...
+shim:                         gid, gids, uid, umask,
+shim:                         ^^^^^^^^^^^^^^^^^^^^^^
+shim:                         start_new_session, process_group)
+shim:                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+shim:   File "C:\Python314\Lib\subprocess.py", line 1553, in _execute_child
+shim:     hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+shim:                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+shim:                              # no special security
+shim:                              ^^^^^^^^^^^^^^^^^^^^^
+shim:     ...<4 lines>...
+shim:                              cwd,
+shim:                              ^^^^
+shim:                              startupinfo)
+shim:                              ^^^^^^^^^^^^
+shim: FileNotFoundError: [WinError 2] The system cannot find the file specified
+shim: group import check exit=1
+harness: lock=deps/locks/harness.lock install_exit=0 (23 s) pip_check_exit=0 downloaded_whl_lines=12 non_wheel_lines=0
+harness: python in venv 3.14.6
+harness: Traceback (most recent call last):
+harness:   File "C:\Users\NSDAA\CRYPTO\.cache\reporter\freeze_vs_lock.py", line 14, in <module>
+harness:     out = subprocess.run(
+harness:           ~~~~~~~~~~~~~~^
+harness:         [py, "-m", "pip", "list", "--format=freeze", "--disable-pip-version-check"],
+harness:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+harness:     ...<3 lines>...
+harness:         check=True,
+harness:         ^^^^^^^^^^^
+harness:     ).stdout
+harness:     ^
+harness:   File "C:\Python314\Lib\subprocess.py", line 555, in run
+harness:     with Popen(*popenargs, **kwargs) as process:
+harness:          ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+harness:   File "C:\Python314\Lib\subprocess.py", line 1039, in __init__
+harness:     self._execute_child(args, executable, preexec_fn, close_fds,
+harness:     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+harness:                         pass_fds, cwd, env,
+harness:                         ^^^^^^^^^^^^^^^^^^^
+harness:     ...<5 lines>...
+harness:                         gid, gids, uid, umask,
+harness:                         ^^^^^^^^^^^^^^^^^^^^^^
+harness:                         start_new_session, process_group)
+harness:                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+harness:   File "C:\Python314\Lib\subprocess.py", line 1553, in _execute_child
+harness:     hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+harness:                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+harness:                              # no special security
+harness:                              ^^^^^^^^^^^^^^^^^^^^^
+harness:     ...<4 lines>...
+harness:                              cwd,
+harness:                              ^^^^
+harness:                              startupinfo)
+harness:                              ^^^^^^^^^^^^
+harness: FileNotFoundError: [WinError 2] The system cannot find the file specified
+harness: group import check exit=0
+ctl: lock=deps/locks/ctl.lock install_exit=0 (8 s) pip_check_exit=0 downloaded_whl_lines=5 non_wheel_lines=0
+ctl: python in venv 3.14.6
+ctl: Traceback (most recent call last):
+ctl:   File "C:\Users\NSDAA\CRYPTO\.cache\reporter\freeze_vs_lock.py", line 14, in <module>
+ctl:     out = subprocess.run(
+ctl:           ~~~~~~~~~~~~~~^
+ctl:         [py, "-m", "pip", "list", "--format=freeze", "--disable-pip-version-check"],
+ctl:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ctl:     ...<3 lines>...
+ctl:         check=True,
+ctl:         ^^^^^^^^^^^
+ctl:     ).stdout
+ctl:     ^
+ctl:   File "C:\Python314\Lib\subprocess.py", line 555, in run
+ctl:     with Popen(*popenargs, **kwargs) as process:
+ctl:          ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+ctl:   File "C:\Python314\Lib\subprocess.py", line 1039, in __init__
+ctl:     self._execute_child(args, executable, preexec_fn, close_fds,
+ctl:     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ctl:                         pass_fds, cwd, env,
+ctl:                         ^^^^^^^^^^^^^^^^^^^
+ctl:     ...<5 lines>...
+ctl:                         gid, gids, uid, umask,
+ctl:                         ^^^^^^^^^^^^^^^^^^^^^^
+ctl:                         start_new_session, process_group)
+ctl:                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ctl:   File "C:\Python314\Lib\subprocess.py", line 1553, in _execute_child
+ctl:     hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+ctl:                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+ctl:                              # no special security
+ctl:                              ^^^^^^^^^^^^^^^^^^^^^
+ctl:     ...<4 lines>...
+ctl:                              cwd,
+ctl:                              ^^^^
+ctl:                              startupinfo)
+ctl:                              ^^^^^^^^^^^^
+ctl: FileNotFoundError: [WinError 2] The system cannot find the file specified
+ctl: group import check exit=0
+lab: lock=deps/locks/lab.lock install_exit=0 (22 s) pip_check_exit=0 downloaded_whl_lines=6 non_wheel_lines=0
+lab: python in venv 3.14.6
+lab: Traceback (most recent call last):
+lab:   File "C:\Users\NSDAA\CRYPTO\.cache\reporter\freeze_vs_lock.py", line 14, in <module>
+lab:     out = subprocess.run(
+lab:           ~~~~~~~~~~~~~~^
+lab:         [py, "-m", "pip", "list", "--format=freeze", "--disable-pip-version-check"],
+lab:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lab:     ...<3 lines>...
+lab:         check=True,
+lab:         ^^^^^^^^^^^
+lab:     ).stdout
+lab:     ^
+lab:   File "C:\Python314\Lib\subprocess.py", line 555, in run
+lab:     with Popen(*popenargs, **kwargs) as process:
+lab:          ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+lab:   File "C:\Python314\Lib\subprocess.py", line 1039, in __init__
+lab:     self._execute_child(args, executable, preexec_fn, close_fds,
+lab:     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lab:                         pass_fds, cwd, env,
+lab:                         ^^^^^^^^^^^^^^^^^^^
+lab:     ...<5 lines>...
+lab:                         gid, gids, uid, umask,
+lab:                         ^^^^^^^^^^^^^^^^^^^^^^
+lab:                         start_new_session, process_group)
+lab:                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lab:   File "C:\Python314\Lib\subprocess.py", line 1553, in _execute_child
+lab:     hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+lab:                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+lab:                              # no special security
+lab:                              ^^^^^^^^^^^^^^^^^^^^^
+lab:     ...<4 lines>...
+lab:                              cwd,
+lab:                              ^^^^
+lab:                              startupinfo)
+lab:                              ^^^^^^^^^^^^
+lab: FileNotFoundError: [WinError 2] The system cannot find the file specified
+lab: group import check exit=0
+dash: lock=deps/locks/dash.lock install_exit=0 (28 s) pip_check_exit=0 downloaded_whl_lines=15 non_wheel_lines=0
+dash: python in venv 3.14.6
+dash: Traceback (most recent call last):
+dash:   File "C:\Users\NSDAA\CRYPTO\.cache\reporter\freeze_vs_lock.py", line 14, in <module>
+dash:     out = subprocess.run(
+dash:           ~~~~~~~~~~~~~~^
+dash:         [py, "-m", "pip", "list", "--format=freeze", "--disable-pip-version-check"],
+dash:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+dash:     ...<3 lines>...
+dash:         check=True,
+dash:         ^^^^^^^^^^^
+dash:     ).stdout
+dash:     ^
+dash:   File "C:\Python314\Lib\subprocess.py", line 555, in run
+dash:     with Popen(*popenargs, **kwargs) as process:
+dash:          ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+dash:   File "C:\Python314\Lib\subprocess.py", line 1039, in __init__
+dash:     self._execute_child(args, executable, preexec_fn, close_fds,
+dash:     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+dash:                         pass_fds, cwd, env,
+dash:                         ^^^^^^^^^^^^^^^^^^^
+dash:     ...<5 lines>...
+dash:                         gid, gids, uid, umask,
+dash:                         ^^^^^^^^^^^^^^^^^^^^^^
+dash:                         start_new_session, process_group)
+dash:                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+dash:   File "C:\Python314\Lib\subprocess.py", line 1553, in _execute_child
+dash:     hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+dash:                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+dash:                              # no special security
+dash:                              ^^^^^^^^^^^^^^^^^^^^^
+dash:     ...<4 lines>...
+dash:                              cwd,
+dash:                              ^^^^
+dash:                              startupinfo)
+dash:                              ^^^^^^^^^^^^
+dash: FileNotFoundError: [WinError 2] The system cannot find the file specified
+dash: group import check exit=0
+core: lock=deps/locks/core.lock install_exit=0 (46 s) pip_check_exit=0 downloaded_whl_lines=20 non_wheel_lines=0
+core: python in venv 3.14.6
+core: Traceback (most recent call last):
+core:   File "C:\Users\NSDAA\CRYPTO\.cache\reporter\freeze_vs_lock.py", line 14, in <module>
+core:     out = subprocess.run(
+core:           ~~~~~~~~~~~~~~^
+core:         [py, "-m", "pip", "list", "--format=freeze", "--disable-pip-version-check"],
+core:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core:     ...<3 lines>...
+core:         check=True,
+core:         ^^^^^^^^^^^
+core:     ).stdout
+core:     ^
+core:   File "C:\Python314\Lib\subprocess.py", line 555, in run
+core:     with Popen(*popenargs, **kwargs) as process:
+core:          ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+core:   File "C:\Python314\Lib\subprocess.py", line 1039, in __init__
+core:     self._execute_child(args, executable, preexec_fn, close_fds,
+core:     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core:                         pass_fds, cwd, env,
+core:                         ^^^^^^^^^^^^^^^^^^^
+core:     ...<5 lines>...
+core:                         gid, gids, uid, umask,
+core:                         ^^^^^^^^^^^^^^^^^^^^^^
+core:                         start_new_session, process_group)
+core:                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core:   File "C:\Python314\Lib\subprocess.py", line 1553, in _execute_child
+core:     hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+core:                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+core:                              # no special security
+core:                              ^^^^^^^^^^^^^^^^^^^^^
+core:     ...<4 lines>...
+core:                              cwd,
+core:                              ^^^^
+core:                              startupinfo)
+core:                              ^^^^^^^^^^^^
+core: FileNotFoundError: [WinError 2] The system cannot find the file specified
+core: group import check exit=0
+ALL DONE status=0  2026-10-09T15:06:13Z

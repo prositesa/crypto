@@ -1,0 +1,98 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/transport/test_wire_and_tls.py tests/contract/transport/test_contract.py
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+.......FFF.........F.................................................... [ 81%]
+................................................                         [100%]
+=================================== FAILURES ===================================
+_____________________ test_a_missing_ca_bundle_is_refused ______________________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_missing_ca_bundle_is_re0')
+
+    def test_a_missing_ca_bundle_is_refused(tmp_path: Path) -> None:
+>       with pytest.raises(RequestRefusedError, match="system CA bundle cannot be loaded"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RequestRefusedError
+
+tests/unit/transport/test_wire_and_tls.py:451: Failed
+_____ test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[empty-file] _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_ca_bundle_that_holds_no0')
+content = 'empty', message = 'system CA bundle cannot be loaded'
+
+    @pytest.mark.parametrize(
+        ("content", "message"),
+        [
+            pytest.param("empty", "system CA bundle cannot be loaded", id="empty-file"),
+            pytest.param("junk", "system CA bundle cannot be loaded", id="not-pem"),
+            pytest.param("leaf", "system CA bundle holds no CA certificate", id="no-ca-certificate"),
+        ],
+    )
+    def test_a_ca_bundle_that_holds_no_ca_certificate_is_refused(
+        tmp_path: Path, content: str, message: str
+    ) -> None:
+        bundle = tmp_path / "bundle.crt"
+        if content == "leaf":  # a certificate, but a server's, not a CA's: nothing could verify
+            material = make_server_certificate(
+                tmp_path, "leaf", make_ca(tmp_path, "leaf"), loopback_names()
+            )
+            bundle.write_bytes(material.cert_file.read_bytes())
+        else:
+            bundle.write_text("" if content == "empty" else "not a certificate", encoding="utf-8")
+>       with pytest.raises(RequestRefusedError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RequestRefusedError
+
+tests/unit/transport/test_wire_and_tls.py:474: Failed
+______ test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[not-pem] _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_ca_bundle_that_holds_no1')
+content = 'junk', message = 'system CA bundle cannot be loaded'
+
+    @pytest.mark.parametrize(
+        ("content", "message"),
+        [
+            pytest.param("empty", "system CA bundle cannot be loaded", id="empty-file"),
+            pytest.param("junk", "system CA bundle cannot be loaded", id="not-pem"),
+            pytest.param("leaf", "system CA bundle holds no CA certificate", id="no-ca-certificate"),
+        ],
+    )
+    def test_a_ca_bundle_that_holds_no_ca_certificate_is_refused(
+        tmp_path: Path, content: str, message: str
+    ) -> None:
+        bundle = tmp_path / "bundle.crt"
+        if content == "leaf":  # a certificate, but a server's, not a CA's: nothing could verify
+            material = make_server_certificate(
+                tmp_path, "leaf", make_ca(tmp_path, "leaf"), loopback_names()
+            )
+            bundle.write_bytes(material.cert_file.read_bytes())
+        else:
+            bundle.write_text("" if content == "empty" else "not a certificate", encoding="utf-8")
+>       with pytest.raises(RequestRefusedError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RequestRefusedError
+
+tests/unit/transport/test_wire_and_tls.py:474: Failed
+_____________ test_a_missing_or_empty_trust_anchor_file_is_refused _____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_missing_or_empty_trust_0')
+
+    def test_a_missing_or_empty_trust_anchor_file_is_refused(tmp_path: Path) -> None:
+>       with pytest.raises(RequestRefusedError, match="trust anchor"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RequestRefusedError
+
+tests/unit/transport/test_wire_and_tls.py:578: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/transport/test_wire_and_tls.py::test_a_missing_ca_bundle_is_refused
+FAILED tests/unit/transport/test_wire_and_tls.py::test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[empty-file]
+FAILED tests/unit/transport/test_wire_and_tls.py::test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[not-pem]
+FAILED tests/unit/transport/test_wire_and_tls.py::test_a_missing_or_empty_trust_anchor_file_is_refused
+4 failed, 260 passed in 8.82s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T10:54:34.946820+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 100296, "steps": {"snapshot": {"exit": 0, "seconds": 16.5, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 260}, "deselected": 0, "failures": [{"id": "tests/unit/transport/test_wire_and_tls.py::test_a_missing_ca_bundle_is_refused", "kind": "failed"}, {"id": "tests/unit/transport/test_wire_and_tls.py::test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[empty-file]", "kind": "failed"}, {"id": "tests/unit/transport/test_wire_and_tls.py::test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[not-pem]", "kind": "failed"}, {"id": "tests/unit/transport/test_wire_and_tls.py::test_a_missing_or_empty_trust_anchor_file_is_refused", "kind": "failed"}], "skips": {}}}}}
+  - failed: tests/unit/transport/test_wire_and_tls.py::test_a_missing_ca_bundle_is_refused
+  - failed: tests/unit/transport/test_wire_and_tls.py::test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[empty-file]
+  - failed: tests/unit/transport/test_wire_and_tls.py::test_a_ca_bundle_that_holds_no_ca_certificate_is_refused[not-pem]
+  - failed: tests/unit/transport/test_wire_and_tls.py::test_a_missing_or_empty_trust_anchor_file_is_refused
+RED t4: pytest-B: steps ['pytest-B'], 4 pytest failure(s)

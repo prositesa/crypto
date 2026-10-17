@@ -1,0 +1,1980 @@
+
+##### /{symbol}@aggTrade:
+    post:
+      summary: Aggregate Trade Streams
+      description: >-
+        The Aggregate Trade Streams push market trade information that is aggregated for fills with same price and
+        taking side every 100 milliseconds. Only market trades will be aggregated, which means the insurance fund trades
+        and ADL trades won't be aggregated.
+        > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM).
+        归集交易流每100毫秒推送一次市场交易信息，这些信息是针对相同价格和方向的成交进行归集的。只有市场交易会被归集，保险基金交易和ADL交易不会被归集。
+        > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)。
+      tags:
+        - market
+      operationId: aggregateTradeStreams
+      x-update-speed: 100ms
+      x-response-notes: "- Retail Price Improvement(RPI) orders are aggregated into field q and without special tags to be distinguished."
+  [Raw Stream]
+          description: Aggregate Trade Streams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: aggTrade
+                    description: Event type
+                  E:
+                    type: integer
+                    example: 123456789
+                    format: int64
+                    description: Event time
+                  s:
+                    type: string
+                    example: BNBUSDT
+                    description: Symbol
+                  a:
+                    type: integer
+                    example: 5933014
+                    format: int64
+                    description: Aggregate trade ID
+                  p:
+                    type: string
+                    example: "0.001"
+                    description: Price
+                  q:
+                    type: string
+                    example: "100"
+                    description: Quantity with all the market trades
+                  nq:
+                    type: string
+                    example: "100"
+                    description: Normal quantity without the trades involving RPI orders
+                  f:
+                    type: integer
+                    example: 100
+                    format: int64
+                    description: First trade ID
+                  l:
+                    type: integer
+                    example: 105
+                    format: int64
+                    description: Last trade ID
+                  T:
+                    type: integer
+                    example: 123456785
+                    format: int64
+                    description: Trade time
+                  m:
+                    type: boolean
+                    example: true
+                    description: Is the buyer the market maker?
+                  st:
+                    type: integer
+                    example: 1
+                    description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                e: aggTrade
+                E: 123456789
+                s: BNBUSDT
+                a: 5933014
+                p: "0.001"
+                q: "100"
+                nq: "100"
+                f: 100
+                l: 105
+                T: 123456785
+                m: true
+                st: 1
+
+##### /!forceOrder@arr:
+    post:
+      summary: All Market Liquidation Order Streams
+      description: >-
+        The All Liquidation Order Snapshot Streams push force liquidation order information for all symbols in the
+        market. For each symbol，only the latest one liquidation order within 1000ms will be pushed as the snapshot. If
+        no liquidation happens in the interval of 1000ms, no stream will be pushed.
+        > **After CM migration**, this stream pushes the merged UM + CM universe (subscribable on both `fstream` and
+        `dstream`); each payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps` field (pair
+        symbol).
+        全市场强平订单快照流推送市场上所有交易对的强平订单信息。对于每个交易对，在1000毫秒内只会推送最新的一笔强平订单作为快照。如果在1000毫秒的时间间隔内没有发生强平，则不会推送任何流。
+        > **迁移后**,此 stream 推送合并的 UM + CM universe(`fstream` 与 `dstream` 都可订阅);payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及
+        `ps`(pair symbol)字段。
+      tags:
+        - market
+      operationId: allMarketLiquidationOrderStreams
+      x-update-speed: 1000ms
+  [Raw Stream]
+          description: All Market Liquidation Order Streams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: forceOrder
+                    description: Event Type
+                  E:
+                    type: integer
+                    example: 1568014460893
+                    format: int64
+                    description: Event Time
+                  o:
+                    type: object
+                    properties:
+                      s:
+                        type: string
+                        example: BTCUSDT
+                        description: Symbol
+                      S:
+                        type: string
+                        example: SELL
+                        description: Side
+                      o:
+                        type: string
+                        example: LIMIT
+                        description: Order Type
+                      f:
+                        type: string
+                        example: IOC
+                        description: Time in Force
+                      q:
+                        type: string
+                        example: "0.014"
+                        description: Original Quantity
+                      p:
+                        type: string
+                        example: "9910"
+                        description: Price
+                      ap:
+                        type: string
+                        example: "9910"
+                        description: Average Price
+                      X:
+                        type: string
+                        example: FILLED
+                        description: Order Status
+                      l:
+                        type: string
+                        example: "0.014"
+                        description: Order Last Filled Quantity
+                      z:
+                        type: string
+                        example: "0.014"
+                        description: Order Filled Accumulated Quantity
+                      T:
+                        type: integer
+                        example: 1568014460893
+                        format: int64
+                        description: Order Trade Time
+                    description: Order Type
+                  ps:
+                    type: string
+                    example: BTCUSDT
+                    description: (After CM migration) Pair symbol
+                  st:
+                    type: integer
+                    example: 1
+                    description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                e: forceOrder
+                E: 1568014460893
+                o:
+                  s: BTCUSDT
+                  S: SELL
+                  o: LIMIT
+                  f: IOC
+                  q: "0.014"
+                  p: "9910"
+                  ap: "9910"
+                  X: FILLED
+                  l: "0.014"
+                  z: "0.014"
+                  T: 1568014460893
+                ps: BTCUSDT
+                st: 1
+
+##### /!miniTicker@arr:
+    post:
+      summary: All Market Mini Tickers Stream
+      description: >-
+        24hr rolling window mini-ticker statistics for all symbols. These are NOT the statistics of the UTC day, but a
+        24hr rolling window from requestTime to 24hrs before. Note that only tickers that have changed will be present
+        in the array.
+        > **After CM migration**, this stream pushes the merged UM + CM universe (subscribable on both `fstream` and
+        `dstream`); each payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps` field (pair
+        symbol).
+        所有交易对的24小时滚动窗口精简Ticker统计。这些不是UTC日的统计数据，而是从请求时间到24小时前的24小时滚动窗口。请注意，只有发生变化的Ticker才会出现在数组中。
+        > **迁移后**,此 stream 推送合并的 UM + CM universe(`fstream` 与 `dstream` 都可订阅);payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及
+        `ps`(pair symbol)字段。
+      tags:
+        - market
+      operationId: allMarketMiniTickersStream
+      x-update-speed: 1000ms
+  [Raw Stream]
+          description: All Market Mini Tickers Stream
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    e:
+                      type: string
+                      example: 24hrMiniTicker
+                      description: Event type
+                    E:
+                      type: integer
+                      example: 123456789
+                      format: int64
+                      description: Event time
+                    s:
+                      type: string
+                      example: BNBUSDT
+                      description: Symbol
+                    c:
+                      type: string
+                      example: "0.0025"
+                      description: Close price
+                    o:
+                      type: string
+                      example: "0.0010"
+                      description: Open price
+                    h:
+                      type: string
+                      example: "0.0025"
+                      description: High price
+                    l:
+                      type: string
+                      example: "0.0010"
+                      description: Low price
+                    v:
+                      type: string
+                      example: "10000"
+                      description: Total traded base asset volume
+                    q:
+                      type: string
+                      example: "18"
+                      description: Total traded quote asset volume
+                    ps:
+                      type: string
+                      example: BTCUSDT
+                      description: (After CM migration) Pair symbol
+                    st:
+                      type: integer
+                      example: 1
+                      description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                - e: 24hrMiniTicker
+                  E: 123456789
+                  s: BNBUSDT
+                  c: "0.0025"
+                  o: "0.0010"
+                  h: "0.0025"
+                  l: "0.0010"
+                  v: "10000"
+                  q: "18"
+                  ps: BTCUSDT
+                  st: 1
+
+##### /!ticker@arr:
+    post:
+      summary: All Market Tickers Streams
+      description: >-
+        24hr rolling window ticker statistics for all symbols. These are NOT the statistics of the UTC day, but a 24hr
+        rolling window from requestTime to 24hrs before. Note that only tickers that have changed will be present in the
+        array.
+        > **After CM migration**, this stream pushes the merged UM + CM universe (subscribable on both `fstream` and
+        `dstream`); each payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps` field (pair
+        symbol).
+        所有交易对的24小时滚动窗口完整Ticker统计。这些不是UTC日的统计数据，而是从请求时间到24小时前的24小时滚动窗口。请注意，只有发生变化的Ticker才会出现在数组中。
+        > **迁移后**,此 stream 推送合并的 UM + CM universe(`fstream` 与 `dstream` 都可订阅);payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及
+        `ps`(pair symbol)字段。
+      tags:
+        - market
+      operationId: allMarketTickersStreams
+      x-update-speed: 1000ms
+  [Raw Stream]
+          description: All Market Tickers Streams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    e:
+                      type: string
+                      example: 24hrTicker
+                      description: Event type
+                    E:
+                      type: integer
+                      example: 123456789
+                      format: int64
+                      description: Event time
+                    s:
+                      type: string
+                      example: BNBUSDT
+                      description: Symbol
+                    p:
+                      type: string
+                      example: "0.0015"
+                      description: Price change
+                    P:
+                      type: string
+                      example: "250.00"
+                      description: Price change percent
+                    w:
+                      type: string
+                      example: "0.0018"
+                      description: Weighted average price
+                    c:
+                      type: string
+                      example: "0.0025"
+                      description: Last price
+                    Q:
+                      type: string
+                      example: "10"
+                      description: Last quantity
+                    o:
+                      type: string
+                      example: "0.0010"
+                      description: Open price
+                    h:
+                      type: string
+                      example: "0.0025"
+                      description: High price
+                    l:
+                      type: string
+                      example: "0.0010"
+                      description: Low price
+                    v:
+                      type: string
+                      example: "10000"
+                      description: Total traded base asset volume
+                    q:
+                      type: string
+                      example: "18"
+                      description: Total traded quote asset volume
+                    O:
+                      type: integer
+                      example: 0
+                      format: int64
+                      description: Statistics open time
+                    C:
+                      type: integer
+                      example: 86400000
+                      format: int64
+                      description: Statistics close time
+                    F:
+                      type: integer
+                      example: 0
+                      format: int64
+                      description: First trade ID
+                    L:
+                      type: integer
+                      example: 18150
+                      format: int64
+                      description: Last trade Id
+                    "n":
+                      type: integer
+                      example: 18151
+                      format: int64
+                      description: Total number of trades
+                    ps:
+                      type: string
+                      example: BTCUSDT
+                      description: (After CM migration) Pair symbol
+                    st:
+                      type: integer
+                      example: 1
+                      description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                - e: 24hrTicker
+                  E: 123456789
+                  s: BNBUSDT
+                  p: "0.0015"
+                  P: "250.00"
+                  w: "0.0018"
+                  c: "0.0025"
+                  Q: "10"
+                  o: "0.0010"
+                  h: "0.0025"
+                  l: "0.0010"
+                  v: "10000"
+                  q: "18"
+                  O: 0
+                  C: 86400000
+                  F: 0
+                  L: 18150
+                  "n": 18151
+                  ps: BTCUSDT
+                  st: 1
+
+##### /{symbol}@compositeIndex:
+    post:
+      summary: Composite Index Symbol Information Streams
+      description: Composite index information for index symbols pushed every second.
+      tags:
+        - market
+      operationId: compositeIndexSymbolInformationStreams
+      x-update-speed: 1000ms
+  [Raw Stream]
+          description: Composite Index Symbol Information Streams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: compositeIndex
+                    description: Event type
+                  E:
+                    type: integer
+                    example: 1602310596000
+                    format: int64
+                    description: Event time
+                  s:
+                    type: string
+                    example: DEFIUSDT
+                    description: Symbol
+                  p:
+                    type: string
+                    example: "554.41604065"
+                    description: Price
+                  C:
+                    type: string
+                    example: baseAsset
+                    description: Base asset category.
+                  c:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        b:
+                          type: string
+                          example: BAL
+                          description: Base asset
+                        q:
+                          type: string
+                          example: USDT
+                          description: Quote asset
+                        w:
+                          type: string
+                          example: "1.04884844"
+                          description: Weight in quantity
+                        W:
+                          type: string
+                          example: "0.01457800"
+                          description: Weight in percentage
+                        i:
+                          type: string
+                          example: "24.33521021"
+                          description: Index price
+                    description: Composition
+              example:
+                e: compositeIndex
+                E: 1602310596000
+                s: DEFIUSDT
+                p: "554.41604065"
+                C: baseAsset
+                c:
+                  - b: BAL
+                    q: USDT
+                    w: "1.04884844"
+                    W: "0.01457800"
+                    i: "24.33521021"
+
+##### /{pair}_{contractType}@continuousKline_{interval}:
+    post:
+      summary: Continuous Contract Kline/Candlestick Streams
+      description: |-
+        Continuous Contract Kline/Candlestick Streams
+        > **After CM migration**, both `fstream` and `dstream` may subscribe to either UM or CM symbols on this stream.
+        连续合约K线
+        > **迁移后**,`fstream` 与 `dstream` 都可订阅 UM 或 CM 的 symbol。
+      tags:
+        - market
+      operationId: continuousContractKlineCandlestickStreams
+      x-update-speed: 250ms
+  [Raw Stream]
+          description: Continuous Contract Kline/Candlestick Streams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: continuous_kline
+                    description: Event type
+                  E:
+                    type: integer
+                    example: 1607443058651
+                    format: int64
+                    description: Event time
+                  ps:
+                    type: string
+                    example: BTCUSDT
+                    description: Pair
+                  ct:
+                    type: string
+                    example: PERPETUAL
+                    description: Contract type
+                  k:
+                    type: object
+                    description: Kline payload.
+                    properties:
+                      t:
+                        type: integer
+                        example: 1607443020000
+                        format: int64
+                        description: Kline start time
+                      T:
+                        type: integer
+                        example: 1607443079999
+                        format: int64
+                        description: Kline close time
+                      i:
+                        type: string
+                        example: 1m
+                        description: Interval
+                      f:
+                        type: integer
+                        example: 116467658886
+                        format: int64
+                        description: First updateId
+                      L:
+                        type: integer
+                        example: 116468012423
+                        format: int64
+                        description: Last updateId
+                      o:
+                        type: string
+                        example: "18787.00"
+                        description: Open price
+                      c:
+                        type: string
+                        example: "18804.04"
+                        description: Close price
+                      h:
+                        type: string
+                        example: "18804.04"
+                        description: High price
+                      l:
+                        type: string
+                        example: "18786.54"
+                        description: Low price
+                      v:
+                        type: string
+                        example: "197.664"
+                        description: volume
+                      "n":
+                        type: integer
+                        example: 543
+                        format: int64
+                        description: Number of trades
+                      x:
+                        type: boolean
+                        example: false
+                        description: Is this kline closed?
+                      q:
+                        type: string
+                        example: "3715253.19494"
+                        description: Quote asset volume
+                      V:
+                        type: string
+                        example: "184.769"
+                        description: Taker buy volume
+                      Q:
+                        type: string
+                        example: "3472925.84746"
+                        description: Taker buy quote asset volume
+                      B:
+                        type: string
+                        example: "0"
+                        description: Ignore
+              example:
+                e: continuous_kline
+                E: 1607443058651
+                ps: BTCUSDT
+                ct: PERPETUAL
+                k:
+                  t: 1607443020000
+                  T: 1607443079999
+                  i: 1m
+                  f: 116467658886
+                  L: 116468012423
+                  o: "18787.00"
+                  c: "18804.04"
+                  h: "18804.04"
+                  l: "18786.54"
+                  v: "197.664"
+                  "n": 543
+                  x: false
+                  q: "3715253.19494"
+                  V: "184.769"
+                  Q: "3472925.84746"
+                  B: "0"
+
+##### /!contractInfo:
+    post:
+      summary: Contract Info Stream
+      description: >-
+        ContractInfo stream pushes when contract info updates(listing/settlement/contract bracket update). bks field
+        only shows up when bracket gets updated.
+        > **After CM migration**, this stream pushes the merged UM + CM universe (subscribable on both `fstream` and
+        `dstream`); each payload is appended with a new `st` field (`1` = UM, `2` = CM).
+        当合约信息更新（上新/结算/档位更新）时推送；`bks` 字段仅在档位更新时出现。
+        > **迁移后**,此 stream 推送合并的 UM + CM universe(`fstream` 与 `dstream` 都可订阅);payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)。
+      tags:
+        - market
+      operationId: contractInfoStream
+      x-update-speed: Real-time
+  [Raw Stream]
+          description: Contract Info Stream
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: contractInfo
+                    description: Event type.
+                  E:
+                    type: integer
+                    example: 1669356423908
+                    format: int64
+                    description: Event time.
+                  s:
+                    type: string
+                    example: IOTAUSDT
+                    description: Symbol.
+                  ct:
+                    type: string
+                    example: PERPETUAL
+                    description: Contract type.
+                  dt:
+                    type: integer
+                    example: 4133404800000
+                    format: int64
+                    description: Delivery date time.
+                  ot:
+                    type: integer
+                    example: 1569398400000
+                    format: int64
+                    description: Onboard date time.
+                  cs:
+                    type: string
+                    example: TRADING
+                    description: Contract status.
+                  bks:
+                    type: array
+                    description: Notional bracket updates.
+                    items:
+                      type: object
+                      properties:
+                        bs:
+                          type: integer
+                          example: 1
+                          format: int64
+                          description: Notional bracket
+                        bnf:
+                          type: integer
+                          example: 0
+                          format: int64
+                          description: Floor notional of this bracket
+                        bnc:
+                          type: integer
+                          example: 5000
+                          format: int64
+                          description: Cap notional of this bracket
+                        mmr:
+                          type: number
+                          example: 0.01
+                          format: float
+                          description: Maintenance ratio for this bracket
+                        cf:
+                          type: integer
+                          example: 0
+                          format: int64
+                          description: Auxiliary number for quick calculation
+                        mi:
+                          type: integer
+                          example: 21
+                          format: int64
+                          description: Min leverage for this bracket
+                        ma:
+                          type: integer
+                          example: 50
+                          format: int64
+                          description: Max leverage for this bracket
+                  st:
+                    type: integer
+                    example: 1
+                    description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                e: contractInfo
+                E: 1669356423908
+                s: IOTAUSDT
+                ct: PERPETUAL
+                dt: 4133404800000
+                ot: 1569398400000
+                cs: TRADING
+                bks:
+                  - bs: 1
+                    bnf: 0
+                    bnc: 5000
+                    mmr: 0.01
+                    cf: 0
+                    mi: 21
+                    ma: 50
+                st: 1
+
+##### /{symbol}@miniTicker:
+    post:
+      summary: Individual Symbol Mini Ticker Stream
+      description: >-
+        24hr rolling window mini-ticker statistics for a single symbol. These are NOT the statistics of the UTC day, but
+        a 24hr rolling window from requestTime to 24hrs before.
+        > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps`
+        field (pair symbol).
+        单交易对的24小时滚动窗口精简Ticker统计。这些不是UTC日的统计数据，而是从请求时间到24小时前的24小时滚动窗口。
+        > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及 `ps`(pair symbol)字段。
+      tags:
+        - market
+      operationId: individualSymbolMiniTickerStream
+      x-update-speed: 2s
+  [Raw Stream]
+          description: Individual Symbol Mini Ticker Stream
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: 24hrMiniTicker
+                    description: Event type
+                  E:
+                    type: integer
+                    example: 123456789
+                    format: int64
+                    description: Event time
+                  s:
+                    type: string
+                    example: BNBUSDT
+                    description: Symbol
+                  c:
+                    type: string
+                    example: "0.0025"
+                    description: Close price
+                  o:
+                    type: string
+                    example: "0.0010"
+                    description: Open price
+                  h:
+                    type: string
+                    example: "0.0025"
+                    description: High price
+                  l:
+                    type: string
+                    example: "0.0010"
+                    description: Low price
+                  v:
+                    type: string
+                    example: "10000"
+                    description: Total traded base asset volume
+                  q:
+                    type: string
+                    example: "18"
+                    description: Total traded quote asset volume
+                  ps:
+                    type: string
+                    example: BTCUSDT
+                    description: (After CM migration) Pair symbol
+                  st:
+                    type: integer
+                    example: 1
+                    description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                e: 24hrMiniTicker
+                E: 123456789
+                s: BNBUSDT
+                c: "0.0025"
+                o: "0.0010"
+                h: "0.0025"
+                l: "0.0010"
+                v: "10000"
+                q: "18"
+                ps: BTCUSDT
+                st: 1
+
+##### /{symbol}@ticker:
+    post:
+      summary: Individual Symbol Ticker Streams
+      description: >-
+        24hr rolling window ticker statistics for a single symbol. These are NOT the statistics of the UTC day, but a
+        24hr rolling window from requestTime to 24hrs before.
+        > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps`
+        field (pair symbol).
+        单交易对的24小时滚动窗口完整Ticker统计。这些不是UTC日的统计数据，而是从请求时间到24小时前的24小时滚动窗口。
+        > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及 `ps`(pair symbol)字段。
+      tags:
+        - market
+      operationId: individualSymbolTickerStreams
+      x-update-speed: 2000ms
+  [Raw Stream]
+          description: Individual Symbol Ticker Streams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: 24hrTicker
+                    description: Event type
+                  E:
+                    type: integer
+                    example: 123456789
+                    format: int64
+                    description: Event time
+                  s:
+                    type: string
+                    example: BNBUSDT
+                    description: Symbol
+                  p:
+                    type: string
+                    example: "0.0015"
+                    description: Price change
+                  P:
+                    type: string
+                    example: "250.00"
+                    description: Price change percent
+                  w:
+                    type: string
+                    example: "0.0018"
+                    description: Weighted average price
+                  c:
+                    type: string
+                    example: "0.0025"
+                    description: Last price
+                  Q:
+                    type: string
+                    example: "10"
+                    description: Last quantity
+                  o:
+                    type: string
+                    example: "0.0010"
+                    description: Open price
+                  h:
+                    type: string
+                    example: "0.0025"
+                    description: High price
+                  l:
+                    type: string
+                    example: "0.0010"
+                    description: Low price
+                  v:
+                    type: string
+                    example: "10000"
+                    description: Total traded base asset volume
+                  q:
+                    type: string
+                    example: "18"
+                    description: Total traded quote asset volume
+                  O:
+                    type: integer
+                    example: 0
+                    format: int64
+                    description: Statistics open time
+                  C:
+                    type: integer
+                    example: 86400000
+                    format: int64
+                    description: Statistics close time
+                  F:
+                    type: integer
+                    example: 0
+                    format: int64
+                    description: First trade ID
+                  L:
+                    type: integer
+                    example: 18150
+                    format: int64
+                    description: Last trade Id
+                  "n":
+                    type: integer
+                    example: 18151
+                    format: int64
+                    description: Total number of trades
+                  ps:
+                    type: string
+                    example: BTCUSDT
+                    description: (After CM migration) Pair symbol
+                  st:
+                    type: integer
+                    example: 1
+                    description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                e: 24hrTicker
+                E: 123456789
+                s: BNBUSDT
+                p: "0.0015"
+                P: "250.00"
+                w: "0.0018"
+                c: "0.0025"
+                Q: "10"
+                o: "0.0010"
+                h: "0.0025"
+                l: "0.0010"
+                v: "10000"
+                q: "18"
+                O: 0
+                C: 86400000
+                F: 0
+                L: 18150
+                "n": 18151
+                ps: BTCUSDT
+                st: 1
+
+##### /{symbol}@kline_{interval}:
+    post:
+      summary: Kline/Candlestick Streams
+      description: >-
+        The Kline/Candlestick Stream push updates to the current klines/candlestick every 250 milliseconds (if
+        existing).
+        > **After CM migration**, both `fstream` and `dstream` may subscribe to either UM or CM symbols on this stream.
+        K线stream逐秒推送所请求的K线种类(最新一根K线)的更新。推送间隔250毫秒(如有刷新)
+        > **迁移后**,`fstream` 与 `dstream` 都可订阅 UM 或 CM 的 symbol。
+      tags:
+        - market
+      operationId: klineCandlestickStreams
+      x-update-speed: 250ms
+  [Raw Stream]
+          description: Kline/Candlestick Streams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: kline
+                    description: Event type
+                  E:
+                    type: integer
+                    example: 1638747660000
+                    format: int64
+                    description: Event time
+                  s:
+                    type: string
+                    example: BTCUSDT
+                    description: Symbol
+                  k:
+                    type: object
+                    description: Kline payload.
+                    properties:
+                      t:
+                        type: integer
+                        example: 1638747660000
+                        format: int64
+                        description: Kline start time
+                      T:
+                        type: integer
+                        example: 1638747719999
+                        format: int64
+                        description: Kline close time
+                      s:
+                        type: string
+                        example: BTCUSDT
+                        description: Symbol
+                      i:
+                        type: string
+                        example: 1m
+                        description: Interval
+                      f:
+                        type: integer
+                        example: 100
+                        format: int64
+                        description: First trade ID
+                      L:
+                        type: integer
+                        example: 200
+                        format: int64
+                        description: Last trade ID
+                      o:
+                        type: string
+                        example: "0.0010"
+                        description: Open price
+                      c:
+                        type: string
+                        example: "0.0020"
+                        description: Close price
+                      h:
+                        type: string
+                        example: "0.0025"
+                        description: High price
+                      l:
+                        type: string
+                        example: "0.0015"
+                        description: Low price
+                      v:
+                        type: string
+                        example: "1000"
+                        description: Base asset volume
+                      "n":
+                        type: integer
+                        example: 100
+                        format: int64
+                        description: Number of trades
+                      x:
+                        type: boolean
+                        example: false
+                        description: Is this kline closed?
+                      q:
+                        type: string
+                        example: "1.0000"
+                        description: Quote asset volume
+                      V:
+                        type: string
+                        example: "500"
+                        description: Taker buy base asset volume
+                      Q:
+                        type: string
+                        example: "0.500"
+                        description: Taker buy quote asset volume
+                      B:
+                        type: string
+                        example: "123456"
+                        description: Ignore
+              example:
+                e: kline
+                E: 1638747660000
+                s: BTCUSDT
+                k:
+                  t: 1638747660000
+                  T: 1638747719999
+                  s: BTCUSDT
+                  i: 1m
+                  f: 100
+                  L: 200
+                  o: "0.0010"
+                  c: "0.0020"
+                  h: "0.0025"
+                  l: "0.0015"
+                  v: "1000"
+                  "n": 100
+                  x: false
+                  q: "1.0000"
+                  V: "500"
+                  Q: "0.500"
+                  B: "123456"
+
+##### /{symbol}@forceOrder:
+    post:
+      summary: Liquidation Order Streams
+      description: >-
+        The Liquidation Order Snapshot Streams push force liquidation order information for specific symbol. For each
+        symbol，only the latest one liquidation order within 1000ms will be pushed as the snapshot. If no liquidation
+        happens in the interval of 1000ms, no stream will be pushed.
+      tags:
+        - market
+      operationId: liquidationOrderStreams
+      x-update-speed: 1000ms
+  [Raw Stream]
+          description: Liquidation Order Streams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: forceOrder
+                    description: Event Type
+                  E:
+                    type: integer
+                    example: 1568014460893
+                    format: int64
+                    description: Event Time
+                  o:
+                    type: object
+                    properties:
+                      s:
+                        type: string
+                        example: BTCUSDT
+                        description: Symbol
+                      S:
+                        type: string
+                        example: SELL
+                        description: Side
+                      o:
+                        type: string
+                        example: LIMIT
+                        description: Order Type
+                      f:
+                        type: string
+                        example: IOC
+                        description: Time in Force
+                      q:
+                        type: string
+                        example: "0.014"
+                        description: Original Quantity
+                      p:
+                        type: string
+                        example: "9910"
+                        description: Price
+                      ap:
+                        type: string
+                        example: "9910"
+                        description: Average Price
+                      X:
+                        type: string
+                        example: FILLED
+                        description: Order Status
+                      l:
+                        type: string
+                        example: "0.014"
+                        description: Order Last Filled Quantity
+                      z:
+                        type: string
+                        example: "0.014"
+                        description: Order Filled Accumulated Quantity
+                      T:
+                        type: integer
+                        example: 1568014460893
+                        format: int64
+                        description: Order Trade Time
+                    description: Order Type
+              example:
+                e: forceOrder
+                E: 1568014460893
+                o:
+                  s: BTCUSDT
+                  S: SELL
+                  o: LIMIT
+                  f: IOC
+                  q: "0.014"
+                  p: "9910"
+                  ap: "9910"
+                  X: FILLED
+                  l: "0.014"
+                  z: "0.014"
+                  T: 1568014460893
+
+##### /{symbol}@markPrice@{updateSpeed}:
+    post:
+      summary: Mark Price Stream
+      description: >-
+        Mark price and funding rate for a single symbol pushed every 3 seconds or every second.
+        > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM); both `fstream` and
+        `dstream` may subscribe to either UM or CM symbols on this stream.
+        单交易对的标记价格和资金费率，每 3 秒或每秒推送一次。
+        > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM);`fstream` 与 `dstream` 都可订阅 UM 或 CM 的 symbol。
+      tags:
+        - market
+      operationId: markPriceStream
+  [Raw Stream]
+          description: Mark Price Stream
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: markPriceUpdate
+                    description: Event type
+                  E:
+                    type: integer
+                    example: 1562305380000
+                    format: int64
+                    description: Event time
+                  s:
+                    type: string
+                    example: BTCUSDT
+                    description: Symbol
+                  p:
+                    type: string
+                    example: "11794.15000000"
+                    description: Mark price
+                  i:
+                    type: string
+                    example: "11784.62659091"
+                    description: Index price
+                  P:
+                    type: string
+                    example: "11784.25641265"
+                    description: Estimated Settle Price, only useful in the last hour before the settlement starts
+                  r:
+                    type: string
+                    example: "0.00038167"
+                    description: Funding rate
+                  ap:
+                    type: string
+                    example: "11794.15000000"
+                    description: Mark price moving average
+                  T:
+                    type: integer
+                    example: 1562306400000
+                    format: int64
+                    description: Next funding time
+                  st:
+                    type: integer
+                    example: 1
+                    description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                e: markPriceUpdate
+                E: 1562305380000
+                s: BTCUSDT
+                p: "11794.15000000"
+                i: "11784.62659091"
+                P: "11784.25641265"
+                r: "0.00038167"
+                ap: "11794.15000000"
+                T: 1562306400000
+                st: 1
+
+##### /!markPrice@arr@{updateSpeed}:
+    post:
+      summary: Mark Price Stream for All market
+      description: >-
+        Mark price and funding rate for all symbols pushed every 3 seconds or every second.
+        **Note:**
+        - TradFi symbols will be pushed through a seperate message.
+        > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM); both `fstream` and
+        `dstream` may subscribe to either UM or CM symbols on this stream.
+        全市场交易对的标记价格与资金费率，每 3 秒或每 1 秒推送一次。
+        **注意：**
+        - TradFi 交易对会通过独立消息推送。
+        > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM);`fstream` 与 `dstream` 都可订阅 UM 或 CM 的 symbol。
+      tags:
+        - market
+      operationId: markPriceStreamForAllMarket
+      x-update-speed: 3s or 1s
+  [Raw Stream]
+          description: Mark Price Stream for All market
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    e:
+                      type: string
+                      example: markPriceUpdate
+                      description: Event type
+                    E:
+                      type: integer
+                      example: 1562305380000
+                      format: int64
+                      description: Event time
+                    s:
+                      type: string
+                      example: BTCUSDT
+                      description: Symbol
+                    p:
+                      type: string
+                      example: "11185.87786614"
+                      description: Mark price
+                    i:
+                      type: string
+                      example: "11784.62659091"
+                      description: Index price
+                    P:
+                      type: string
+                      example: "11784.25641265"
+                      description: Estimated Settle Price, only useful in the last hour before the settlement starts
+                    r:
+                      type: string
+                      example: "0.00030000"
+                      description: Funding rate
+                    ap:
+                      type: string
+                      example: "11185.87786614"
+                      description: Mark price moving average
+                    T:
+                      type: integer
+                      example: 1562306400000
+                      format: int64
+                      description: Next funding time
+                    st:
+                      type: integer
+                      example: 1
+                      description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                - e: markPriceUpdate
+                  E: 1562305380000
+                  s: BTCUSDT
+                  p: "11185.87786614"
+                  i: "11784.62659091"
+                  P: "11784.25641265"
+                  r: "0.00030000"
+                  ap: "11185.87786614"
+                  T: 1562306400000
+                  st: 1
+
+##### /!assetIndex@arr:
+    post:
+      summary: Multi-Assets Mode Asset Index
+      description: >-
+        Asset index price. Subscribe with `!assetIndex@arr` for all assets, or `<assetSymbol>@assetIndex` for a specific
+        asset.
+        > **CM-UM Integration (Effective 2026-06-30):** Renamed from *Multi-Assets Mode Asset Index*. The stream
+        `!assetIndex@arr` now additionally pushes COIN-M settlement-asset price index entries (e.g., `BTCUSD`, `ETHUSD`,
+        `BNBUSD`). The on-the-wire stream key is unchanged; existing subscriptions continue to work.
+        资产汇率指数。使用 `!assetIndex@arr` 订阅所有资产，或使用 `<assetSymbol>@assetIndex` 订阅指定资产。
+        > **币本位/U本位整合迁移(2026-06-30 生效):** Stream 名由 *多资产模式资产汇率指数* 变更为 *资产汇率指数*。Stream `!assetIndex@arr`
+        现在**额外推送**币本位结算资产的价格指数(如 `BTCUSD`、`ETHUSD`、`BNBUSD`)。订阅键不变,已有订阅继续可用。
+      tags:
+        - market
+      operationId: assetIndex
+      x-update-speed: 1s
+  [Raw Stream]
+          description: Multi-Assets Mode Asset Index
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    e:
+                      type: string
+                      example: assetIndexUpdate
+                      description: Event type.
+                    E:
+                      type: integer
+                      example: 1686749230000
+                      format: int64
+                      description: Event time.
+                    s:
+                      type: string
+                      example: ADAUSD
+                      description: Asset index symbol.
+                    i:
+                      type: string
+                      example: "0.27462452"
+                      description: Index price.
+                    b:
+                      type: string
+                      example: "0.10000000"
+                      description: Bid buffer.
+                    a:
+                      type: string
+                      example: "0.10000000"
+                      description: Ask buffer.
+                    B:
+                      type: string
+                      example: "0.24716207"
+                      description: Bid rate.
+                    A:
+                      type: string
+                      example: "0.30208698"
+                      description: Ask rate.
+                    q:
+                      type: string
+                      example: "0.05000000"
+                      description: Auto exchange bid buffer.
+                    g:
+                      type: string
+                      example: "0.05000000"
+                      description: Auto exchange ask buffer.
+                    Q:
+                      type: string
+                      example: "0.26089330"
+                      description: Auto exchange bid rate.
+                    G:
+                      type: string
+                      example: "0.28835575"
+                      description: Auto exchange ask rate.
+              example:
+                - e: assetIndexUpdate
+                  E: 1686749230000
+                  s: ADAUSD
+                  i: "0.27462452"
+                  b: "0.10000000"
+                  a: "0.10000000"
+                  B: "0.24716207"
+                  A: "0.30208698"
+                  q: "0.05000000"
+                  g: "0.05000000"
+                  Q: "0.26089330"
+                  G: "0.28835575"
+
+##### /tradingSession:
+    post:
+      summary: Trading Session Stream
+      description: >-
+        Trading session information for the underlying assets of TradFi Perpetual contracts, covering the U.S. equity
+        market, Korean equity market, Hong Kong equity market, China equity market, the commodity market, and the FX
+        market, is updated every second. Trading session information for different underlying markets is pushed in
+        separate messages.
+        **Event type:**
+        - `EquityUpdate`: Session types for the U.S. equity market include "PRE_MARKET", "REGULAR", "AFTER_MARKET",
+        "OVERNIGHT", and "NO_TRADING".
+        - `CommodityUpdate`: Session types for the commodity market include "REGULAR" and "NO_TRADING".
+        - `KR_EquityUpdate`: Session types for the Korean equity market include "REGULAR" and "NO_TRADING".
+        - `HK_EquityUpdate`: Session types for the Hong Kong equity market include "REGULAR" and "NO_TRADING".
+        - `CN_EquityUpdate`: Session types for the China equity market include "REGULAR" and "NO_TRADING".
+        - `FXUpdate`: Session types for the FX market include "REGULAR" and "NO_TRADING".
+        每秒返回传统金融合约标的资产（美股市场、韩国股票市场、香港股票市场、中国股票市场、大宗商品市场及外汇市场）的当前交易时段信息。不同标的市场的交易时段信息由不同消息推送。
+        **事件类型：**
+        - `EquityUpdate`：美股市场的时段类型包括 "PRE_MARKET"、"REGULAR"、"AFTER_MARKET"、"OVERNIGHT" 和 "NO_TRADING"。
+        - `CommodityUpdate`：大宗商品市场的时段类型包括 "REGULAR" 和 "NO_TRADING"。
+        - `KR_EquityUpdate`：韩国股票市场的时段类型包括 "REGULAR" 和 "NO_TRADING"。
+        - `HK_EquityUpdate`：香港股票市场的时段类型包括 "REGULAR" 和 "NO_TRADING"。
+        - `CN_EquityUpdate`：中国股票市场的时段类型包括 "REGULAR" 和 "NO_TRADING"。
+        - `FXUpdate`：外汇市场的时段类型包括 "REGULAR" 和 "NO_TRADING"。
+      tags:
+        - market
+      operationId: tradingSessionStream
+      x-update-speed: 1s
+  [Raw Stream]
+          description: Trading Session Stream
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: EquityUpdate
+                    description: >-
+                      Event type, can also be CommodityUpdate, KR_EquityUpdate, HK_EquityUpdate, CN_EquityUpdate or
+                      FXUpdate
+                  E:
+                    type: integer
+                    example: 1765244143062
+                    format: int64
+                    description: Event time
+                  t:
+                    type: integer
+                    example: 1765242000000
+                    format: int64
+                    description: Session start time
+                  T:
+                    type: integer
+                    example: 1765270800000
+                    format: int64
+                    description: Session end time
+                  S:
+                    type: string
+                    example: OVERNIGHT
+                    description: Session type
+              example:
+                e: EquityUpdate
+                E: 1765244143062
+                t: 1765242000000
+                T: 1765270800000
+                S: OVERNIGHT
+
+##### /!bookTicker:
+    post:
+      summary: All Book Tickers Stream
+      description: >-
+        Pushes any update to the best bid or ask's price or quantity in real-time for all symbols.
+        > **After CM migration**, this stream pushes the merged UM + CM universe (subscribable on both `fstream` and
+        `dstream`); each payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps` field (pair
+        symbol).
+        实时推送所有交易对的最优挂单价格或数量的任何更新。
+        > **迁移后**,此 stream 推送合并的 UM + CM universe(`fstream` 与 `dstream` 都可订阅);payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及
+        `ps`(pair symbol)字段。
+      tags:
+        - public
+      operationId: allBookTickersStream
+      x-update-speed: 5s
+      x-response-notes: "- Retail Price Improvement(RPI) orders are not visible and excluded in the response message."
+  [Raw Stream]
+          description: All Book Tickers Stream
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: bookTicker
+                    description: event type
+                  u:
+                    type: integer
+                    example: 400900217
+                    format: int64
+                    description: order book updateId
+                  E:
+                    type: integer
+                    example: 1568014460893
+                    format: int64
+                    description: event time
+                  T:
+                    type: integer
+                    example: 1568014460891
+                    format: int64
+                    description: transaction time
+                  s:
+                    type: string
+                    example: BNBUSDT
+                    description: symbol
+                  b:
+                    type: string
+                    example: "25.35190000"
+                    description: best bid price
+                  B:
+                    type: string
+                    example: "31.21000000"
+                    description: best bid qty
+                  a:
+                    type: string
+                    example: "25.36520000"
+                    description: best ask price
+                  A:
+                    type: string
+                    example: "40.66000000"
+                    description: best ask qty
+                  ps:
+                    type: string
+                    example: BTCUSDT
+                    description: (After CM migration) Pair symbol
+                  st:
+                    type: integer
+                    example: 1
+                    description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                e: bookTicker
+                u: 400900217
+                E: 1568014460893
+                T: 1568014460891
+                s: BNBUSDT
+                b: "25.35190000"
+                B: "31.21000000"
+                a: "25.36520000"
+                A: "40.66000000"
+                ps: BTCUSDT
+                st: 1
+
+##### /{symbol}@depth@{updateSpeed}:
+    post:
+      summary: Diff. Book Depth Streams
+      description: >-
+        Bids and asks, pushed every 250 milliseconds, 500 milliseconds, 100 milliseconds (if existing).
+        > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps`
+        field (pair symbol).
+        买卖盘，每 250 毫秒、500 毫秒、100 毫秒推送一次（如果存在）。
+        > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及 `ps`(pair symbol)字段。
+      tags:
+        - public
+      operationId: diffBookDepthStreams
+      x-update-speed: 250ms, 500ms, 100ms
+      x-response-notes: "- Retail Price Improvement(RPI) orders are not visible and excluded in the response message."
+  [Raw Stream]
+          description: Diff. Book Depth Streams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: depthUpdate
+                    description: Event type.
+                  E:
+                    type: integer
+                    example: 123456789
+                    format: int64
+                    description: Event time.
+                  T:
+                    type: integer
+                    example: 123456788
+                    format: int64
+                    description: Transaction time.
+                  s:
+                    type: string
+                    example: BNBUSDT
+                    description: Symbol.
+                  U:
+                    type: integer
+                    example: 157
+                    format: int64
+                    description: First update ID in the event.
+                  u:
+                    type: integer
+                    example: 160
+                    format: int64
+                    description: Final update ID in the event.
+                  pu:
+                    type: integer
+                    example: 149
+                    format: int64
+                    description: Final update ID in the previous stream event.
+                  b:
+                    type: array
+                    description: Bid updates.
+                    items:
+                      type: array
+                      minItems: 2
+                      maxItems: 2
+                      x-prefixItems:
+                        - type: string
+                          description: Price level to be updated
+                          example: "0.0024"
+                        - type: string
+                          description: Quantity
+                          example: "10"
+                      items:
+                        oneOf:
+                          - type: string
+                            description: Price level to be updated
+                            example: "0.0024"
+                          - type: string
+                            description: Quantity
+                            example: "10"
+                  a:
+                    type: array
+                    description: Ask updates.
+                    items:
+                      type: array
+                      minItems: 2
+                      maxItems: 2
+                      x-prefixItems:
+                        - type: string
+                          description: Price level to be updated
+                          example: "0.0026"
+                        - type: string
+                          description: Quantity
+                          example: "100"
+                      items:
+                        oneOf:
+                          - type: string
+                            description: Price level to be updated
+                            example: "0.0026"
+                          - type: string
+                            description: Quantity
+                            example: "100"
+                  ps:
+                    type: string
+                    example: BTCUSDT
+                    description: (After CM migration) Pair symbol
+                  st:
+                    type: integer
+                    example: 1
+                    description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                e: depthUpdate
+                E: 123456789
+                T: 123456788
+                s: BNBUSDT
+                U: 157
+                u: 160
+                pu: 149
+                b:
+                  - - "0.0024"
+                    - "10"
+                a:
+                  - - "0.0026"
+                    - "100"
+                ps: BTCUSDT
+                st: 1
+
+##### /{symbol}@bookTicker:
+    post:
+      summary: Individual Symbol Book Ticker Streams
+      description: |-
+        Pushes any update to the best bid or ask's price or quantity in real-time for a specified symbol.
+        > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM).
+        实时推送指定交易对的最优挂单价格或数量的任何更新。
+        > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)。
+      tags:
+        - public
+      operationId: individualSymbolBookTickerStreams
+      x-update-speed: Real-time
+      x-response-notes: Retail Price Improvement (RPI) orders are not visible and excluded in the response message.
+  [Raw Stream]
+          description: Individual Symbol Book Ticker Streams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: bookTicker
+                    description: event type
+                  u:
+                    type: integer
+                    example: 400900217
+                    format: int64
+                    description: order book updateId
+                  E:
+                    type: integer
+                    example: 1568014460893
+                    format: int64
+                    description: event time
+                  T:
+                    type: integer
+                    example: 1568014460891
+                    format: int64
+                    description: transaction time
+                  s:
+                    type: string
+                    example: BNBUSDT
+                    description: symbol
+                  ps:
+                    type: string
+                    example: BNBUSDT
+                    description: pair (After CM migration)
+                  b:
+                    type: string
+                    example: "25.35190000"
+                    description: best bid price
+                  B:
+                    type: string
+                    example: "31.21000000"
+                    description: best bid qty
+                  a:
+                    type: string
+                    example: "25.36520000"
+                    description: best ask price
+                  A:
+                    type: string
+                    example: "40.66000000"
+                    description: best ask qty
+                  st:
+                    type: integer
+                    example: 1
+                    description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                e: bookTicker
+                u: 400900217
+                E: 1568014460893
+                T: 1568014460891
+                s: BNBUSDT
+                ps: BNBUSDT
+                b: "25.35190000"
+                B: "31.21000000"
+                a: "25.36520000"
+                A: "40.66000000"
+                st: 1
+
+##### /{symbol}@depth{levels}@{updateSpeed}:
+    post:
+      summary: Partial Book Depth Streams
+      description: >-
+        Top <levels> bids and asks
+        > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps`
+        field (pair symbol).
+        前 <levels> 档买卖盘深度。
+        > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及 `ps`(pair symbol)字段。
+      tags:
+        - public
+      operationId: partialBookDepthStreams
+      x-update-speed: 250ms or 500ms or 100ms
+      x-response-notes: Retail Price Improvement (RPI) orders are not visible and excluded in the response message.
+  [Raw Stream]
+          description: Partial Book Depth Streams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: depthUpdate
+                    description: Event type
+                  E:
+                    type: integer
+                    example: 1571889248277
+                    format: int64
+                    description: Event time
+                  T:
+                    type: integer
+                    example: 1571889248276
+                    format: int64
+                    description: Transaction time
+                  s:
+                    type: string
+                    example: BTCUSDT
+                    description: Symbol
+                  U:
+                    type: integer
+                    example: 390497796
+                    format: int64
+                    description: First update ID in event
+                  u:
+                    type: integer
+                    example: 390497878
+                    format: int64
+                    description: Final update ID in event
+                  pu:
+                    type: integer
+                    example: 390497794
+                    format: int64
+                    description: Final update Id in last stream(ie `u` in last stream)
+                  b:
+                    type: array
+                    items:
+                      type: array
+                      items:
+                        type: string
+                        example: "7403.89"
+                    description: Bids to be updated
+                  a:
+                    type: array
+                    items:
+                      type: array
+                      items:
+                        type: string
+                        example: "7405.96"
+                    description: Asks to be updated
+                  ps:
+                    type: string
+                    example: BTCUSDT
+                    description: (After CM migration) Pair symbol
+                  st:
+                    type: integer
+                    example: 1
+                    description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                e: depthUpdate
+                E: 1571889248277
+                T: 1571889248276
+                s: BTCUSDT
+                U: 390497796
+                u: 390497878
+                pu: 390497794
+                b:
+                  - - "7403.89"
+                a:
+                  - - "7405.96"
+                ps: BTCUSDT
+                st: 1
+
+##### /{symbol}@rpiDepth@500ms:
+    post:
+      summary: RPI Diff. Book Depth Streams
+      description: >-
+        Bids and asks including RPI orders, pushed every 500 milliseconds
+        > **After CM migration**, the payload is appended with a new `st` field (`1` = UM, `2` = CM) and a new `ps`
+        field (pair symbol).
+        买卖盘增量深度（包含RPI订单），每500毫秒推送一次
+        > **迁移后**,payload 末尾新增 `st` 字段(`1` = UM,`2` = CM)以及 `ps`(pair symbol)字段。
+      tags:
+        - public
+      operationId: rpiDiffBookDepthStreams
+      x-update-speed: 500ms
+      x-response-notes: >-
+  [Raw Stream]
+          description: RPI Diff. Book Depth Streams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  e:
+                    type: string
+                    example: depthUpdate
+                    description: Event type
+                  E:
+                    type: integer
+                    example: 123456789
+                    format: int64
+                    description: Event time
+                  T:
+                    type: integer
+                    example: 123456788
+                    format: int64
+                    description: Transaction time
+                  s:
+                    type: string
+                    example: BNBUSDT
+                    description: Symbol
+                  U:
+                    type: integer
+                    example: 157
+                    format: int64
+                    description: First update ID in event
+                  u:
+                    type: integer
+                    example: 160
+                    format: int64
+                    description: Final update ID in event
+                  pu:
+                    type: integer
+                    example: 149
+                    format: int64
+                    description: Final update Id in last stream(ie `u` in last stream)
+                  b:
+                    type: array
+                    items:
+                      type: array
+                      minItems: 2
+                      maxItems: 2
+                      x-prefixItems:
+                        - type: string
+                          description: Price level to be updated
+                          example: "0.0024"
+                        - type: string
+                          description: Quantity
+                          example: "10"
+                      items:
+                        oneOf:
+                          - type: string
+                            description: Price level to be updated
+                            example: "0.0024"
+                          - type: string
+                            description: Quantity
+                            example: "10"
+                    description: Bids to be updated
+                  a:
+                    type: array
+                    items:
+                      type: array
+                      minItems: 2
+                      maxItems: 2
+                      x-prefixItems:
+                        - type: string
+                          description: Price level to be updated
+                          example: "0.0026"
+                        - type: string
+                          description: Quantity
+                          example: "100"
+                      items:
+                        oneOf:
+                          - type: string
+                            description: Price level to be updated
+                            example: "0.0026"
+                          - type: string
+                            description: Quantity
+                            example: "100"
+                    description: Asks to be updated
+                  ps:
+                    type: string
+                    example: BTCUSDT
+                    description: (After CM migration) Pair symbol
+                  st:
+                    type: integer
+                    example: 1
+                    description: "(After CM migration) Symbol type: 1 = UM, 2 = CM"
+              example:
+                e: depthUpdate
+                E: 123456789
+                T: 123456788
+                s: BNBUSDT
+                U: 157
+                u: 160
+                pu: 149
+                b:
+                  - - "0.0024"
+                    - "10"
+                a:
+                  - - "0.0026"
+                    - "100"
+                ps: BTCUSDT
+                st: 1

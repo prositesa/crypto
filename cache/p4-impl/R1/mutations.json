@@ -1,0 +1,166 @@
+[
+ {
+  "id": "R1-M1",
+  "edit": "the risk.limits row back to class A, AI WRITE with set_risk_limits/get_risk_limits (plan R1)",
+  "path": "src/trader/config/registry.py",
+  "old": "        \"risk.limits.\",\n        KeyClass.H,\n        AiReach.NEVER,\n        \"RISK_PORTFOLIO\",\n",
+  "new": "        \"risk.limits.\",\n        KeyClass.A,\n        AiReach.WRITE,\n        \"RISK_PORTFOLIO\",\n        write_tool=\"set_risk_limits\",\n        write_roles=_RISK_GOVERNOR,\n        read_tools=frozenset({\"get_risk_limits\"}),\n",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py",
+   "tests/unit/config/test_documented_names.py"
+  ]
+ },
+ {
+  "id": "R1-M1b",
+  "edit": "the risk.limits row stays class H but AI READ through get_risk_limits (own)",
+  "path": "src/trader/config/registry.py",
+  "old": "        \"risk.limits.\",\n        KeyClass.H,\n        AiReach.NEVER,\n        \"RISK_PORTFOLIO\",\n",
+  "new": "        \"risk.limits.\",\n        KeyClass.H,\n        AiReach.READ,\n        \"RISK_PORTFOLIO\",\n        read_tools=frozenset({\"get_risk_limits\"}),\n",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py"
+  ]
+ },
+ {
+  "id": "R1-M2",
+  "edit": "le removed from one key: kelly_fraction without its 0.5 bound (plan R1)",
+  "path": "src/trader/config/keys.py",
+  "old": "    gt=_ZERO,\n    le=KELLY_FRACTION_MAX,\n)\n",
+  "new": "    gt=_ZERO,\n)\n",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py"
+  ]
+ },
+ {
+  "id": "R1-M2b",
+  "edit": "le removed from every share key (the (0, 1] helper) (own)",
+  "path": "src/trader/config/keys.py",
+  "old": "name, default=Decimal(default), source=_labelled(reason), gt=_ZERO, le=_ONE, cls=cls",
+  "new": "name, default=Decimal(default), source=_labelled(reason), gt=_ZERO, cls=cls",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py"
+  ]
+ },
+ {
+  "id": "R1-M2c",
+  "edit": "decimal_key drops its le bound (own)",
+  "path": "src/trader/config/keys.py",
+  "old": "Field(strict=True, ge=ge, gt=gt, le=le, allow_inf_nan=False)",
+  "new": "Field(strict=True, ge=ge, gt=gt, allow_inf_nan=False)",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py",
+   "tests/unit/config/test_properties.py"
+  ]
+ },
+ {
+  "id": "R1-M2d",
+  "edit": "a share key takes 0 (gt becomes ge) (own)",
+  "path": "src/trader/config/keys.py",
+  "old": "name, default=Decimal(default), source=_labelled(reason), gt=_ZERO, le=_ONE, cls=cls",
+  "new": "name, default=Decimal(default), source=_labelled(reason), ge=_ZERO, le=_ONE, cls=cls",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py"
+  ]
+ },
+ {
+  "id": "R1-M3",
+  "edit": "one consistency rule removed: rule 10 (depth snapshot age <= verdict age) (plan R1)",
+  "path": "src/trader/config/consistency.py",
+  "old": "    LimitOrdering(\n        10, keys.DATA_MAX_AGE_DEPTH_SNAPSHOT_MS.name, keys.EXEC_RISK_MAX_VERDICT_AGE_MS.name\n    ),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py"
+  ]
+ },
+ {
+  "id": "R1-M3b",
+  "edit": "rule 8 (gross <= leverage x margin) removed (own)",
+  "path": "src/trader/config/consistency.py",
+  "old": "    issues += _margin_rule(values)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py"
+  ]
+ },
+ {
+  "id": "R1-M3c",
+  "edit": "the orderings refuse equality (> becomes >=) (own)",
+  "path": "src/trader/config/consistency.py",
+  "old": "if smaller is not None and larger is not None and smaller > larger:",
+  "new": "if smaller is not None and larger is not None and smaller >= larger:",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py"
+  ]
+ },
+ {
+  "id": "R1-M3d",
+  "edit": "one family ordering of rule 4 dropped (only the first four families) (own)",
+  "path": "src/trader/config/consistency.py",
+  "old": "    *(LimitOrdering(4, _PER_TRADE, key.name) for key in keys.FAMILY_MAX_RISK_KEYS),\n",
+  "new": "    *(LimitOrdering(4, _PER_TRADE, key.name) for key in keys.FAMILY_MAX_RISK_KEYS[:4]),\n",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py"
+  ]
+ },
+ {
+  "id": "R1-M4",
+  "edit": "a SYSTEM row of a hard limit accepted (plan R1)",
+  "path": "src/trader/config/settings.py",
+  "old": "elif key.name.startswith(HUMAN_ONLY_PREFIXES) and row.actor.kind is not ActorKind.HUMAN:",
+  "new": "elif key.name.startswith(HUMAN_ONLY_PREFIXES) and row.actor.kind is ActorKind.AI:",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py"
+  ]
+ },
+ {
+  "id": "R1-M4b",
+  "edit": "the HUMAN-only prefix misspelt (own)",
+  "path": "src/trader/config/settings.py",
+  "old": "HUMAN_ONLY_PREFIXES: Final[tuple[str, ...]] = (\"risk.limits.\",)",
+  "new": "HUMAN_ONLY_PREFIXES: Final[tuple[str, ...]] = (\"risk.limit.\",)",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py"
+  ]
+ },
+ {
+  "id": "R1-M5",
+  "edit": "a default without the label: kelly_fraction's source loses it (plan R1)",
+  "path": "src/trader/config/keys.py",
+  "old": "    source=_labelled(\n        \"Quarter Kelly",
+  "new": "    source=(\n        \"Quarter Kelly",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py"
+  ]
+ },
+ {
+  "id": "R1-M6",
+  "edit": "a list key accepts UNKNOWN (the member check widened) (own)",
+  "path": "src/trader/config/keys.py",
+  "old": "        if not set(value) <= allowed:\n            return \"an entry is not one of the members",
+  "new": "        if not set(value) <= allowed | {\"UNKNOWN\"}:\n            return \"an entry is not one of the members",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py"
+  ]
+ },
+ {
+  "id": "R1-M7",
+  "edit": "a default changed: the crypto perpetual spread 15 to 50 bps (own)",
+  "path": "src/trader/config/keys.py",
+  "old": "        ContractFamily.CRYPTO_PERPETUAL: \"15\",\n",
+  "new": "        ContractFamily.CRYPTO_PERPETUAL: \"50\",\n",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py",
+   "tests/unit/config/test_export_and_scan.py"
+  ]
+ },
+ {
+  "id": "R1-M8",
+  "edit": "a moved key changes its default on the way: exec.intent.ttl_s 60 to 30 (own)",
+  "path": "src/trader/config/keys.py",
+  "old": "    \"exec.intent.ttl_s\",\n    default=60,\n",
+  "new": "    \"exec.intent.ttl_s\",\n    default=30,\n",
+  "tests": [
+   "tests/unit/config/test_risk_keys.py",
+   "tests/unit/config/test_deferred_keys.py"
+  ]
+ }
+]

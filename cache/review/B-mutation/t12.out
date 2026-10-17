@@ -1,0 +1,85 @@
+T12-01 KILLED       2.0s L213   FAILED tests/unit/marketdata/test_resync.py::test_the_first_rebuild_is_immediate_and_each_further_one_waits_twice_as_long
+T12-02 KILLED       1.9s L49    FAILED tests/unit/marketdata/test_resync.py::test_the_first_rebuild_is_immediate_and_each_further_one_waits_twice_as_long
+T12-03 KILLED       2.1s L52    FAILED tests/unit/marketdata/test_book_sync_generations.py::test_breaks_far_apart_in_time_are_each_charged_and_nobody_is_asked
+T12-04 KILLED       2.0s L57    FAILED tests/unit/marketdata/test_resync.py::test_one_book_alone_cannot_be_a_common_cause
+T12-05 KILLED       2.0s L198   FAILED tests/unit/marketdata/test_resync.py::test_half_of_the_books_of_a_link_breaking_together_is_the_connections_fault
+T12-06 KILLED       1.9s L209   FAILED tests/unit/marketdata/test_resync.py::test_the_seventh_rebuild_in_an_hour_is_refused_not_counted_and_says_until_when
+T12-07 KILLED       2.0s L210   FAILED tests/unit/marketdata/test_resync.py::test_the_seventh_rebuild_in_an_hour_is_refused_not_counted_and_says_until_when
+T12-08 KILLED       2.0s L232   FAILED tests/unit/marketdata/test_resync.py::test_a_refused_symbol_stays_refused_until_the_time_and_is_allowed_after
+T12-09 SURVIVED     7.2s L177   
+T12-10 SURVIVED     6.9s L245   
+T12-11 KILLED       1.9s L258   FAILED tests/unit/marketdata/test_resync.py::test_a_common_cause_gives_back_every_rebuild_of_the_burst_not_only_one
+T12-12 SURVIVED     7.1s L61    
+T12-13 KILLED       1.9s L213   FAILED tests/unit/marketdata/test_resync.py::test_the_first_rebuild_is_immediate_and_each_further_one_waits_twice_as_long
+T12-14 SURVIVED     7.0s L197   
+T12-15 KILLED       2.0s L92    FAILED tests/unit/marketdata/test_resync.py::test_the_settings_refuse_numbers_no_configuration_could_hold[kwargs0]
+T12-16 KILLED       2.0s L43    FAILED tests/unit/marketdata/test_topcheck.py::test_the_pending_list_is_bounded_and_counts_what_it_drops
+T12-17 SURVIVED     7.3s L47    
+T12-18 KILLED       2.1s L52    FAILED tests/unit/marketdata/test_topcheck.py::test_an_event_is_compared_only_when_a_later_ticker_has_arrived
+T12-19 KILLED       2.1s L201   FAILED tests/unit/marketdata/test_topcheck.py::test_ids_that_do_not_grow_are_counted_and_ignored
+T12-20 KILLED       2.1s L221   FAILED tests/unit/marketdata/test_topcheck.py::test_ids_that_do_not_grow_are_counted_and_ignored
+T12-21 KILLED       2.1s L241   FAILED tests/unit/marketdata/test_topcheck.py::test_an_event_that_waits_longer_than_the_grace_expires_without_failing
+T12-22 KILLED       2.1s L261   FAILED tests/unit/marketdata/test_topcheck.py::test_an_event_waits_for_a_ticker_with_a_larger_id_not_for_an_equal_one
+T12-23 KILLED       2.1s L250   FAILED tests/unit/marketdata/test_topcheck.py::test_the_ticker_history_is_bounded_by_count_and_by_age
+T12-24 KILLED       2.1s L268   FAILED tests/unit/marketdata/test_topcheck.py::test_a_match_resets_the_streak
+T12-25 KILLED       2.0s L267   FAILED tests/unit/marketdata/test_topcheck.py::test_a_modified_quantity_is_a_mismatch_and_two_in_a_row_make_the_streak
+T12-26 SURVIVED     7.1s L275   
+T12-27 SURVIVED     7.3s L228   
+T12-28 KILLED       2.6s L49    FAILED tests/unit/marketdata/test_snapshots.py::test_twenty_five_books_are_built_at_four_starts_a_second_with_two_calls_in_flight
+T12-29 SURVIVED     7.5s L52    
+T12-30 KILLED       2.9s L59    FAILED tests/unit/marketdata/test_snapshots.py::test_a_refusal_with_no_wait_uses_the_default_wait
+T12-31 SURVIVED     7.3s L247   
+T12-32 SURVIVED     7.4s L263   
+T12-33 KILLED       3.0s L262   FAILED tests/unit/marketdata/test_snapshots.py::test_a_refusal_with_no_wait_uses_the_default_wait
+T12-34 KILLED       3.0s L222   FAILED tests/unit/marketdata/test_snapshots.py::test_a_request_for_a_book_that_was_dropped_while_it_waited_costs_no_call
+T12-35 KILLED       2.6s L248   FAILED tests/unit/marketdata/test_snapshots.py::test_twenty_five_books_are_built_at_four_starts_a_second_with_two_calls_in_flight
+T12-36 SURVIVED     7.2s L226   
+T12-37 SURVIVED     7.1s L296   
+T12-38 KILLED       3.3s L300   FAILED tests/unit/marketdata/test_snapshots.py::test_prepare_of_a_generation_that_cannot_exist_is_false
+T12-39 KILLED       3.1s L55    FAILED tests/unit/marketdata/test_snapshots.py::test_prepare_returns_true_when_every_book_of_the_new_generation_is_usable
+T12-40 KILLED       2.7s L258   FAILED tests/unit/marketdata/test_snapshots.py::test_a_refusal_holds_every_request_until_the_wait_is_over_and_nobody_loops[BUDGET_REFUSED]
+T12-41 KILLED       2.0s L99    FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_quiet_book_becomes_seeded_and_joins_with_its_first_event
+T12-42 KILLED       2.3s L104   FAILED tests/unit/marketdata/test_book_sync_replay.py::test_the_book_synchronises_on_every_captured_sequence[nvdausdt_equal_end]
+T12-43 SURVIVED     7.3s L109   
+T12-44 KILLED       2.0s L116   FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_failed_request_backs_off_and_is_not_an_anomaly_of_the_book
+T12-45 KILLED       2.0s L120   FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_failed_request_backs_off_and_is_not_an_anomaly_of_the_book
+T12-46 KILLED       2.1s L123   FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_refusal_without_a_wait_uses_the_default_wait
+T12-47 SURVIVED     7.2s L127   
+T12-48 KILLED       2.2s L132   FAILED tests/unit/marketdata/test_book_sync_generations.py::test_a_book_whose_known_range_is_eroding_is_refreshed_before_it_runs_thin
+T12-49 KILLED       2.2s L139   FAILED tests/unit/marketdata/test_book_sync_generations.py::test_a_book_is_refreshed_at_most_once_a_minute
+T12-50 SURVIVED     7.3s L143   
+T12-51 KILLED       2.1s L880   FAILED tests/unit/marketdata/test_book_sync_core.py::test_events_ignored_in_a_row_make_a_synced_book_stuck
+T12-52 KILLED       2.3s L1063  FAILED tests/unit/marketdata/test_book_sync_generations.py::test_a_deep_enough_censored_book_is_left_alone
+T12-53 SURVIVED     7.2s L1057  
+T12-54 KILLED       2.2s L1048  FAILED tests/unit/marketdata/test_book_sync_generations.py::test_a_book_whose_known_range_is_eroding_is_refreshed_before_it_runs_thin
+T12-55 KILLED       2.1s L1041  FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_seeded_book_that_only_ignores_events_is_stuck_after_the_alignment_deadline
+T12-56 KILLED       2.0s L941   FAILED tests/unit/marketdata/test_book_sync_core.py::test_the_throttled_all_symbol_stream_proves_nothing_about_order
+T12-57 KILLED       2.1s L959   FAILED tests/unit/marketdata/test_book_sync_core.py::test_two_mismatches_in_a_row_withdraw_the_book
+T12-58 KILLED       2.1s L957   FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_matching_ticker_verifies_the_book
+T12-59 KILLED       2.1s L789   FAILED tests/unit/marketdata/test_book_sync_core.py::test_the_seventh_break_in_an_hour_leaves_the_book_out
+T12-60 KILLED       2.1s L792   FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_broken_chain_withdraws_the_book_and_it_is_rebuilt_at_once
+T12-61 KILLED       2.1s L1022  FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_limited_book_is_rebuilt_when_the_window_has_room_again
+T12-62 SURVIVED     7.2s L1077  
+T12-63 KILLED       2.0s L1069  FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_request_that_is_never_answered_is_given_up_and_its_late_answer_is_discarded
+T12-64 KILLED       2.0s L1088  FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_failed_request_backs_off_and_is_not_an_anomaly_of_the_book
+T12-65 KILLED       2.0s L1144  FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_refusal_waits_at_least_as_long_as_the_rest_side_asked[THROTTLED]
+T12-66 KILLED       1.9s L1123  FAILED tests/unit/marketdata/test_book_sync_core.py::test_the_alignment_gives_up_after_the_attempts_and_the_book_is_rebuilt
+T12-67 KILLED       2.0s L1113  FAILED tests/unit/marketdata/test_book_sync_core.py::test_the_snapshot_limit_that_was_asked_for_is_filled_in_when_the_client_left_it_out
+T12-68 KILLED       2.1s L803   FAILED tests/unit/marketdata/test_book_sync_generations.py::test_the_link_is_asked_once_per_connection_however_many_books_break
+T12-69 SURVIVED     6.8s L657   
+T12-70 KILLED       2.1s L674   FAILED tests/unit/marketdata/test_book_sync_generations.py::test_a_replacement_builds_in_parallel_and_the_store_switches_on_commit
+T12-71 SURVIVED     6.9s L583   
+T12-72 KILLED       1.9s L613   FAILED tests/unit/marketdata/test_book_sync_core.py::test_nothing_is_requested_before_the_link_is_live_even_with_an_event_buffered
+T12-73 KILLED       2.1s L821   FAILED tests/unit/marketdata/test_book_sync_core.py::test_events_ignored_in_a_row_make_a_synced_book_stuck
+T12-74 KILLED       2.0s L552   FAILED tests/unit/marketdata/test_book_sync_core.py::test_targets_can_be_replaced_and_a_removed_symbol_loses_its_book
+T12-75 KILLED       2.1s L524   FAILED tests/unit/marketdata/test_book_sync_core.py::test_more_targets_than_book_max_symbols_are_refused
+T12-76 KILLED       2.0s L726   FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_book_is_unverified_after_book_verify_max_age_s
+T12-77 KILLED       2.0s L752   FAILED tests/unit/marketdata/test_book_sync_generations.py::test_a_refresh_that_fails_leaves_the_serving_book_and_costs_no_resync
+T12-78 KILLED       2.1s L711   FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_symbol_added_to_a_live_link_gets_its_book_at_once
+T12-79 KILLED       2.1s L1221  FAILED tests/unit/marketdata/test_book_sync_core.py::test_the_facts_carry_the_rebuilds_of_the_last_hour
+T12-80 KILLED       2.0s L1156  FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_resync_can_be_demanded_and_a_verification_noted
+T12-81 KILLED       2.0s L1167  FAILED tests/unit/marketdata/test_book_sync_core.py::test_a_resync_can_be_demanded_and_a_verification_noted
+T12-82 KILLED       6.9s L169   FAILED tests/unit/marketdata/test_settings.py::test_a_snapshot_must_hold_at_least_twice_the_minimum_levels
+T12-83 KILLED       6.8s L175   FAILED tests/unit/marketdata/test_settings.py::test_more_watch_symbols_than_the_limit_are_refused
+T12-84 KILLED       7.1s L102   FAILED tests/unit/marketdata/test_settings.py::test_the_watch_symbols_are_a_comma_separated_text
+T12-85 KILLED       7.1s L736   FAILED tests/unit/domain/test_order_book_withdraw.py::test_the_reason_is_kept_short

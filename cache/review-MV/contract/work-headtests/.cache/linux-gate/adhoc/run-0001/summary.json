@@ -1,0 +1,361 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "collect: tests/unit/ctl/test_entry.py",
+  "collect: tests/unit/ctl/test_key_model_wiring.py",
+  "collect: tests/unit/ctl/test_market_entry.py",
+  "failed: tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics",
+  "failed: tests/unit/binance_market/test_market_client_loopback.py::test_every_read_is_a_plain_get_without_a_key_a_signature_or_a_timestamp",
+  "failed: tests/unit/binance_market/test_market_client_loopback.py::test_each_family_is_read_from_its_own_host",
+  "failed: tests/unit/binance_market/test_market_client_loopback.py::test_the_weights_of_one_of_each_read_go_to_one_pool",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[-5]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[0]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[1]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[4]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[6]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[25]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[99]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[101]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[250]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[499]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[501]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[999]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[1001]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[5000]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_the_phase_3_page_limit_costs_two_on_both_hosts",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_the_two_limits_on_which_the_tables_disagree_are_charged_the_doc_cost",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[-1]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[0]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[1501]",
+  "failed: tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[2000]",
+  "failed: tests/unit/domain/test_contract_family.py::test_the_family_enum_has_exactly_the_six_members_of_the_plan"
+ ],
+ "started_utc": "2026-10-16T03:06:37.162931+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 490356,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.5,
+   "tail": "{\"files\": 670, \"directories\": 88, \"skipped\": 0}",
+   "files": 670,
+   "directories": 88,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 439.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 3,
+     "failed": 25,
+     "passed": 12318,
+     "skipped": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_entry.py",
+      "kind": "collect",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+      "lines": [
+       "E   ModuleNotFoundError: No module named 'pywintypes'"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_key_model_wiring.py",
+      "kind": "collect",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+      "lines": [
+       "E   ModuleNotFoundError: No module named 'pywintypes'"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_market_entry.py",
+      "kind": "collect",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+      "lines": [
+       "E   ModuleNotFoundError: No module named 'pywintypes'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics",
+      "kind": "failed",
+      "fingerprint": "162fe5bfd6cdba510a369b069113f616fa6071d3412a9d0a67dd2293d166ce76",
+      "lines": [
+       "E       AssertionError: assert {'fetch_instrument_risk', 'diagnostics', 'fetch_depth', 'fetch_mark_prices', 'fetch_trading_schedule', 'fetch_book_tickers', 'fetch_klines', 'fetch_server_time', 'fetch_listing'} == {'diagnostics', 'fetch_depth', 'fetch_mark_prices', 'fetch_trading_schedule', 'fetch_book_tickers', 'fetch_klines', 'fetch_server_time', 'fetch_listing'}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'fetch_instrument_risk'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'diagnostics',",
+       "E               'fetch_book_tickers',",
+       "E               'fetch_depth',",
+       "E         +     'fetch_instrument_risk',",
+       "E               'fetch_klines',",
+       "E               'fetch_listing',",
+       "E               'fetch_mark_prices',",
+       "E               'fetch_server_time',",
+       "E               'fetch_trading_schedule',",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_client_loopback.py::test_every_read_is_a_plain_get_without_a_key_a_signature_or_a_timestamp",
+      "kind": "failed",
+      "fingerprint": "1ec53b0149b32362db6387f4fe7948cef23b00d37f5a2a871df4a2ad17c772fb",
+      "lines": [
+       "E           trader_domain.market_ports.MarketRestError: exchange_info: REJECTED (local:request_not_sent: the listing segment BYBIT_LI..."
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_client_loopback.py::test_each_family_is_read_from_its_own_host",
+      "kind": "failed",
+      "fingerprint": "1ec53b0149b32362db6387f4fe7948cef23b00d37f5a2a871df4a2ad17c772fb",
+      "lines": [
+       "E           trader_domain.market_ports.MarketRestError: exchange_info: REJECTED (local:request_not_sent: the listing segment BYBIT_LI..."
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_client_loopback.py::test_the_weights_of_one_of_each_read_go_to_one_pool",
+      "kind": "failed",
+      "fingerprint": "1ec53b0149b32362db6387f4fe7948cef23b00d37f5a2a871df4a2ad17c772fb",
+      "lines": [
+       "E           trader_domain.market_ports.MarketRestError: exchange_info: REJECTED (local:request_not_sent: the listing segment BYBIT_LI..."
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[-5]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[0]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[1]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[4]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[6]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[25]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[99]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[101]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[250]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[499]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[501]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[999]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[1001]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_depth_limit_that_is_not_one_of_the_seven_is_refused[5000]",
+      "kind": "failed",
+      "fingerprint": "0e08e18eef89dda44a560b0dbba261777973e1cddd874425f93946f39d27b872",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'depth limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_the_phase_3_page_limit_costs_two_on_both_hosts",
+      "kind": "failed",
+      "fingerprint": "f0aa71d335d7fb5ed434faf31772be9fa6ec032fc901fcc2580a0575a8db56e6",
+      "lines": [
+       "E           ValueError: the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_the_two_limits_on_which_the_tables_disagree_are_charged_the_doc_cost",
+      "kind": "failed",
+      "fingerprint": "f0aa71d335d7fb5ed434faf31772be9fa6ec032fc901fcc2580a0575a8db56e6",
+      "lines": [
+       "E           ValueError: the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[-1]",
+      "kind": "failed",
+      "fingerprint": "81dd26215e9321d7967a805fecde6731a940c77e34452ae3cc4a0f6291710391",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[0]",
+      "kind": "failed",
+      "fingerprint": "81dd26215e9321d7967a805fecde6731a940c77e34452ae3cc4a0f6291710391",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[1501]",
+      "kind": "failed",
+      "fingerprint": "81dd26215e9321d7967a805fecde6731a940c77e34452ae3cc4a0f6291710391",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_market_endpoints.py::test_a_klines_limit_outside_one_to_1500_is_refused[2000]",
+      "kind": "failed",
+      "fingerprint": "81dd26215e9321d7967a805fecde6731a940c77e34452ae3cc4a0f6291710391",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'limit'",
+       "E             Actual message: 'the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: this path serves the Binance segments only'"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_contract_family.py::test_the_family_enum_has_exactly_the_six_members_of_the_plan",
+      "kind": "failed",
+      "fingerprint": "848e15d16f75bc5721eea012b669037b2dae4195a80f81d74fa5aad215f81351",
+      "lines": [
+       "E       AssertionError: assert ['USD_M', 'COIN_M', 'BYBIT_LINEAR', 'OKX_SWAP'] == ['USD_M', 'COIN_M']",
+       "E",
+       "E         Left contains 2 more items, first extra item: 'BYBIT_LINEAR'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'USD_M',",
+       "E               'COIN_M',",
+       "E         +     'BYBIT_LINEAR',",
+       "E         +     'OKX_SWAP',",
+       "E           ]"
+      ]
+     }
+    ],
+    "skips": {
+     "needs the Windows APIs": 1
+    }
+   }
+  }
+ }
+}

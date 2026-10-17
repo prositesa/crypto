@@ -1,0 +1,548 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/config tests/unit/ctl tests/architecture -p no:randomly
+........................................................................ [  1%]
+.................................................FFFF.FFFFFFFFFFFF...... [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+..s..................................................................... [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+..............F...........................                               [100%]
+==================================== ERRORS ====================================
+________________ ERROR collecting tests/unit/ctl/test_entry.py _________________
+ImportError while importing test module '/work/tests/unit/ctl/test_entry.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/unit/ctl/test_entry.py:19: in <module>
+    from trader.admin.ctl import entry
+src/trader/admin/ctl/entry.py:28: in <module>
+    from trader.admin.vault.windows import WindowsVault
+src/trader/admin/vault/windows.py:54: in <module>
+    import pywintypes  # type: ignore[import-untyped]
+    ^^^^^^^^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'pywintypes'
+___________ ERROR collecting tests/unit/ctl/test_key_model_wiring.py ___________
+ImportError while importing test module '/work/tests/unit/ctl/test_key_model_wiring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/unit/ctl/test_key_model_wiring.py:16: in <module>
+    from trader.admin.ctl import entry, exchange, exit_codes
+src/trader/admin/ctl/entry.py:28: in <module>
+    from trader.admin.vault.windows import WindowsVault
+src/trader/admin/vault/windows.py:54: in <module>
+    import pywintypes  # type: ignore[import-untyped]
+    ^^^^^^^^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'pywintypes'
+_____________ ERROR collecting tests/unit/ctl/test_market_entry.py _____________
+ImportError while importing test module '/work/tests/unit/ctl/test_market_entry.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/unit/ctl/test_market_entry.py:18: in <module>
+    from trader.admin.ctl import entry
+src/trader/admin/ctl/entry.py:28: in <module>
+    from trader.admin.vault.windows import WindowsVault
+src/trader/admin/vault/windows.py:54: in <module>
+    import pywintypes  # type: ignore[import-untyped]
+    ^^^^^^^^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'pywintypes'
+=================================== FAILURES ===================================
+_____ test_an_unsafe_directory_refuses_the_start[the home of the AI tools] _____
+
+path = '/home/trader', why = 'the home of the AI tools'
+
+    @pytest.mark.parametrize(("path", "why"), BAD_DIRECTORIES, ids=[why for _, why in BAD_DIRECTORIES])
+    def test_an_unsafe_directory_refuses_the_start(path: str, why: str) -> None:
+>       error = refused(with_data_dir(path))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/home/trader"\nbackups_dir = "/data/backups"\nlogs_dir = "/data/logs"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_an_unsafe_directory_refuses_the_start[inside the home of the AI tools] __
+
+path = '/home/trader/data', why = 'inside the home of the AI tools'
+
+    @pytest.mark.parametrize(("path", "why"), BAD_DIRECTORIES, ids=[why for _, why in BAD_DIRECTORIES])
+    def test_an_unsafe_directory_refuses_the_start(path: str, why: str) -> None:
+>       error = refused(with_data_dir(path))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/home/trader/data"\nbackups_dir = "/data/backups"\nlogs_dir = "/data/logs"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_an_unsafe_directory_refuses_the_start[deep inside the home of the AI tools] _
+
+path = '/home/trader/.local/share/trader'
+why = 'deep inside the home of the AI tools'
+
+    @pytest.mark.parametrize(("path", "why"), BAD_DIRECTORIES, ids=[why for _, why in BAD_DIRECTORIES])
+    def test_an_unsafe_directory_refuses_the_start(path: str, why: str) -> None:
+>       error = refused(with_data_dir(path))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/home/trader/.local/share/trader"\nbackups_dir = "/data/backups"\nlogs_dir = "/data/logs"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+__________________ test_a_refusal_never_echoes_the_directory ___________________
+
+    def test_a_refusal_never_echoes_the_directory() -> None:
+        for path in ("/data/SENTINEL..x/..", "relative/SENTINEL", "/home/trader/SENTINEL"):
+>           assert "SENTINEL" not in str(refused(with_data_dir(path)))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:340: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/home/trader/SENTINEL"\nbackups_dir = "/data/backups"\nlogs_dir = "/data/logs"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-data_dir] _
+
+field = 'data_dir', path = '/home/trader'
+
+    @pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+    @pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+    def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+        field: str, path: str
+    ) -> None:
+        """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+        can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+        control socket. This rule replaced the Windows sync-folder rule."""
+>       error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/home/trader"\nbackups_dir = "/data/backups"\nlogs_dir = "/data/logs"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-backups_dir] _
+
+field = 'backups_dir', path = '/home/trader'
+
+    @pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+    @pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+    def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+        field: str, path: str
+    ) -> None:
+        """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+        can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+        control socket. This rule replaced the Windows sync-folder rule."""
+>       error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/data/state"\nbackups_dir = "/home/trader"\nlogs_dir = "/data/logs"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-logs_dir] _
+
+field = 'logs_dir', path = '/home/trader'
+
+    @pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+    @pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+    def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+        field: str, path: str
+    ) -> None:
+        """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+        can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+        control socket. This rule replaced the Windows sync-folder rule."""
+>       error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/data/state"\nbackups_dir = "/data/backups"\nlogs_dir = "/home/trader"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-run_dir] _
+
+field = 'run_dir', path = '/home/trader'
+
+    @pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+    @pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+    def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+        field: str, path: str
+    ) -> None:
+        """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+        can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+        control socket. This rule replaced the Windows sync-folder rule."""
+>       error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/data/state"\nbackups_dir = "/data/backups"\nlogs_dir = "/data/logs"\nrun_dir = "/home/trader"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-data_dir] _
+
+field = 'data_dir', path = '/home/trader/x'
+
+    @pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+    @pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+    def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+        field: str, path: str
+    ) -> None:
+        """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+        can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+        control socket. This rule replaced the Windows sync-folder rule."""
+>       error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/home/trader/x"\nbackups_dir = "/data/backups"\nlogs_dir = "/data/logs"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-backups_dir] _
+
+field = 'backups_dir', path = '/home/trader/x'
+
+    @pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+    @pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+    def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+        field: str, path: str
+    ) -> None:
+        """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+        can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+        control socket. This rule replaced the Windows sync-folder rule."""
+>       error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/data/state"\nbackups_dir = "/home/trader/x"\nlogs_dir = "/data/logs"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-logs_dir] _
+
+field = 'logs_dir', path = '/home/trader/x'
+
+    @pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+    @pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+    def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+        field: str, path: str
+    ) -> None:
+        """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+        can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+        control socket. This rule replaced the Windows sync-folder rule."""
+>       error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/data/state"\nbackups_dir = "/data/backups"\nlogs_dir = "/home/trader/x"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-run_dir] _
+
+field = 'run_dir', path = '/home/trader/x'
+
+    @pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+    @pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+    def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+        field: str, path: str
+    ) -> None:
+        """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+        can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+        control socket. This rule replaced the Windows sync-folder rule."""
+>       error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/data/state"\nbackups_dir = "/data/backups"\nlogs_dir = "/data/logs"\nrun_dir = "/home/trader/x"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-data_dir] _
+
+field = 'data_dir', path = '/home/trader/a/b/c'
+
+    @pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+    @pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+    def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+        field: str, path: str
+    ) -> None:
+        """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+        can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+        control socket. This rule replaced the Windows sync-folder rule."""
+>       error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/home/trader/a/b/c"\nbackups_dir = "/data/backups"\nlogs_dir = "/data/logs"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-backups_dir] _
+
+field = 'backups_dir', path = '/home/trader/a/b/c'
+
+    @pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+    @pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+    def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+        field: str, path: str
+    ) -> None:
+        """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+        can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+        control socket. This rule replaced the Windows sync-folder rule."""
+>       error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/data/state"\nbackups_dir = "/home/trader/a/b/c"\nlogs_dir = "/data/logs"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-logs_dir] _
+
+field = 'logs_dir', path = '/home/trader/a/b/c'
+
+    @pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+    @pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+    def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+        field: str, path: str
+    ) -> None:
+        """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+        can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+        control socket. This rule replaced the Windows sync-folder rule."""
+>       error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/data/state"\nbackups_dir = "/data/backups"\nlogs_dir = "/home/trader/a/b/c"\nrun_dir = "/data/run"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+_ test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-run_dir] _
+
+field = 'run_dir', path = '/home/trader/a/b/c'
+
+    @pytest.mark.parametrize("field", ["data_dir", "backups_dir", "logs_dir", "run_dir"])
+    @pytest.mark.parametrize("path", [HARNESS_HOME, "/home/trader/x", "/home/trader/a/b/c"])
+    def test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools(
+        field: str, path: str
+    ) -> None:
+        """Plan L5: data, backups (and the vault later) never under /home/trader, which the AI tools
+        can write. Logs and run files too: a writer there could forge a log line, the heartbeat or the
+        control socket. This rule replaced the Windows sync-folder rule."""
+>       error = refused(bootstrap_text(paths={**VALID_PATHS, field: path}))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_bootstrap.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '[paths]\ndata_dir = "/data/state"\nbackups_dir = "/data/backups"\nlogs_dir = "/data/logs"\nrun_dir = "/home/trader/a/b/c"\n[dashboard]\nport = 8765\n[ipc]\nkind = "unix_socket"\n[release]\ncurrent = "0.0.0.dev0"\n'
+
+    def refused(text: str) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_bootstrap.py:59: Failed
+______________ test_every_import_respects_the_process_boundaries _______________
+
+    def test_every_import_respects_the_process_boundaries() -> None:
+        distributions = installed_distributions()
+        closures = {package: lock_closure(group) for package, group in LOCK_GROUP_OF.items()}
+        findings = []
+        for path in SOURCE_FILES:
+            package = owner_package(path)
+            label = label_of(path)
+            tree = parse_source(path.read_bytes(), label)
+            findings += scan_process_boundary(tree, label, package, closures[package], distributions)
+>       assert [finding.render() for finding in findings] == []
+E       AssertionError: assert ['src/trader/... provides it'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it'
+E         Use -v to get more diff
+
+tests/architecture/test_process_boundaries.py:95: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/unit/ctl/test_real_wiring.py:165: needs the Windows APIs
+ERROR tests/unit/ctl/test_entry.py
+ERROR tests/unit/ctl/test_key_model_wiring.py
+ERROR tests/unit/ctl/test_market_entry.py
+FAILED tests/unit/config/test_bootstrap.py::test_an_unsafe_directory_refuses_the_start[the home of the AI tools]
+FAILED tests/unit/config/test_bootstrap.py::test_an_unsafe_directory_refuses_the_start[inside the home of the AI tools]
+FAILED tests/unit/config/test_bootstrap.py::test_an_unsafe_directory_refuses_the_start[deep inside the home of the AI tools]
+FAILED tests/unit/config/test_bootstrap.py::test_a_refusal_never_echoes_the_directory
+FAILED tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-data_dir]
+FAILED tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-backups_dir]
+FAILED tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-logs_dir]
+FAILED tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-run_dir]
+FAILED tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-data_dir]
+FAILED tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-backups_dir]
+FAILED tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-logs_dir]
+FAILED tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-run_dir]
+FAILED tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-data_dir]
+FAILED tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-backups_dir]
+FAILED tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-logs_dir]
+FAILED tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-run_dir]
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+17 failed, 3768 passed, 1 skipped, 3 errors in 158.44s (0:02:38)
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T10:43:46.833241+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 174812, "steps": {"snapshot": {"exit": 0, "seconds": 14.4, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 160.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 3, "failed": 17, "passed": 3768, "skipped": 1}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_entry.py", "kind": "collect"}, {"id": "tests/unit/ctl/test_key_model_wiring.py", "kind": "collect"}, {"id": "tests/unit/ctl/test_market_entry.py", "kind": "collect"}, {"id": "tests/unit/config/test_bootstrap.py::test_an_unsafe_directory_refuses_the_start[the home of the AI tools]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_an_unsafe_directory_refuses_the_start[inside the home of the AI tools]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_an_unsafe_directory_refuses_the_start[deep inside the home of the AI tools]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_a_refusal_never_echoes_the_directory", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-data_dir]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-backups_dir]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-logs_dir]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-run_dir]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-data_dir]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-backups_dir]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-logs_dir]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-run_dir]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-data_dir]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-backups_dir]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-logs_dir]", "kind": "failed"}, {"id": "tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-run_dir]", "kind": "failed"}, {"id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries", "kind": "failed"}], "skips": {"needs the Windows APIs": 1}}}}}
+  - collect: tests/unit/ctl/test_entry.py
+  - collect: tests/unit/ctl/test_key_model_wiring.py
+  - collect: tests/unit/ctl/test_market_entry.py
+  - failed: tests/unit/config/test_bootstrap.py::test_an_unsafe_directory_refuses_the_start[the home of the AI tools]
+  - failed: tests/unit/config/test_bootstrap.py::test_an_unsafe_directory_refuses_the_start[inside the home of the AI tools]
+  - failed: tests/unit/config/test_bootstrap.py::test_an_unsafe_directory_refuses_the_start[deep inside the home of the AI tools]
+  - failed: tests/unit/config/test_bootstrap.py::test_a_refusal_never_echoes_the_directory
+  - failed: tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-data_dir]
+  - failed: tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-backups_dir]
+  - failed: tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-logs_dir]
+  - failed: tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader-run_dir]
+  - failed: tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-data_dir]
+  - failed: tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-backups_dir]
+  - failed: tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-logs_dir]
+  - failed: tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/x-run_dir]
+  - failed: tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-data_dir]
+  - failed: tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-backups_dir]
+  - failed: tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-logs_dir]
+  - failed: tests/unit/config/test_bootstrap.py::test_no_directory_of_the_program_may_lie_in_the_home_of_the_ai_tools[/home/trader/a/b/c-run_dir]
+  - failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+RED g2-probe: pytest-B: steps ['pytest-B'], 20 pytest failure(s)

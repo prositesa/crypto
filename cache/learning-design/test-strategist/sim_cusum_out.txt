@@ -1,0 +1,31 @@
+in-control model {'p': 0.45, 'b': 1.5, 'g': 0.0, 'G': 2.5, 'c': 0.0, 'j': 0.2, 'mu': 0.125, 'sd': 1.2491}
+m1(-0.10) mu -0.1 sd 1.2055
+m0.0 mu 0.0 sd 1.2302
+m(-0.25) mu -0.25 sd 1.1514
+k_ref 0.0125 k standardised 0.0901
+
+h=8.0: Siegmund ARL0=158
+  sim ARL0 mean=151 median=110 p90=324 censored=0
+  m1(-0.10): Siegmund ARL1=52 sim mean=52 median=42 p90=98
+  m0.0: Siegmund ARL1=79 sim mean=77 median=58 p90=154
+  m(-0.25): Siegmund ARL1=33 sim mean=32 median=27 p90=56
+
+h=12.0: Siegmund ARL0=453
+  sim ARL0 mean=430 median=318 p90=937 censored=0
+  m1(-0.10): Siegmund ARL1=90 sim mean=91 median=74 p90=168
+  m0.0: Siegmund ARL1=159 sim mean=167 median=127 p90=323
+  m(-0.25): Siegmund ARL1=51 sim mean=51 median=45 p90=87
+
+h=18.8: Siegmund ARL0=1965
+  sim ARL0 mean=1914 median=1273 p90=4286 censored=0
+  m1(-0.10): Siegmund ARL1=162 sim mean=159 median=130 p90=290
+  m0.0: Siegmund ARL1=350 sim mean=354 median=280 p90=706
+  m(-0.25): Siegmund ARL1=84 sim mean=82 median=75 p90=129
+
+heavy-tail null {'p': 0.486, 'b': 1.5, 'g': 0.04, 'G': 2.5, 'c': 0.0, 'j': 0.2, 'mu': 0.155, 'sd': 1.3442}
+  h=12.0 ARL0 heavy tails using sd0 of the light model: mean=429 median=302
+  h=12.0 ARL0 heavy tails with re-estimated sd=1.344: mean=530 median=394
+  h=18.8 ARL0 heavy tails using sd0 of the light model: mean=1891 median=1222
+  h=18.8 ARL0 heavy tails with re-estimated sd=1.344: mean=2439 median=1682
+
+steps 4178531 in 0.9 s => 218 ns per CUSUM step (Windows x86, py 3.14.6)

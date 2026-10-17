@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+............................................................F........... [ 30%]
+........................................................................ [ 60%]
+........................................................................ [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_____________ test_a_lock_hash_without_a_manifest_wheel_is_refused _____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_lock_hash_without_a_man0')
+
+    def test_a_lock_hash_without_a_manifest_wheel_is_refused(tmp_path: Path) -> None:
+        """The hashes of a pin and the wheels of its manifest row are compared as SETS."""
+        manifest, locks = _manifest_case(tmp_path)
+        locks["demo.lock"].write_text(_lock_text(_pin("demo", "1.0", HASH_A, HASH_B)), encoding="utf-8")
+>       assert any("sha256 set" in problem for problem in check_manifest(manifest, locks))
+E       assert False
+E        +  where False = any(<generator object test_a_lock_hash_without_a_manifest_wheel_is_refused.<locals>.<genexpr> at 0x7744d0d139f0>)
+
+tests/unit/scaffold/test_lock.py:394: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_lock.py::test_a_lock_hash_without_a_manifest_wheel_is_refused
+1 failed, 236 passed in 1.06s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:06:22.752643+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67572, "steps": {"snapshot": {"exit": 0, "seconds": 4.0, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 236}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_lock.py::test_a_lock_hash_without_a_manifest_wheel_is_refused", "kind": "failed"}], "skips": {}}}}}

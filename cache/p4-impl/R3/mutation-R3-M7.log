@@ -1,0 +1,50 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_inputs.py tests/unit/adapters/binance/test_parse_instrument_risk.py
+..................................FF.................................... [ 29%]
+........................................................................ [ 59%]
+........................................................................ [ 89%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+__ test_the_position_control_side_blocks_entries_on_its_side[LONG-True-False] __
+
+control = 'LONG', long_blocked = True, short_blocked = False
+
+    @pytest.mark.parametrize(("control", "long_blocked", "short_blocked"), CONTROL_MATRIX)
+    def test_the_position_control_side_blocks_entries_on_its_side(
+        control: str | None, *, long_blocked: bool, short_blocked: bool
+    ) -> None:
+        spec = make_spec(position_control_side=control)
+>       assert spec.entry_side_blocked(PositionDirection.LONG) is long_blocked
+E       AssertionError: assert False is True
+E        +  where False = entry_side_blocked(<PositionDirection.LONG: 'LONG'>)
+E        +    where entry_side_blocked = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='LONG', status_raw='TRADING', as_of_utc_ns=1791619140000000000).entry_side_blocked
+E        +    and   <PositionDirection.LONG: 'LONG'> = PositionDirection.LONG
+
+tests/unit/risk/test_inputs.py:249: AssertionError
+_ test_the_position_control_side_blocks_entries_on_its_side[SHORT-False-True] __
+
+control = 'SHORT', long_blocked = False, short_blocked = True
+
+    @pytest.mark.parametrize(("control", "long_blocked", "short_blocked"), CONTROL_MATRIX)
+    def test_the_position_control_side_blocks_entries_on_its_side(
+        control: str | None, *, long_blocked: bool, short_blocked: bool
+    ) -> None:
+        spec = make_spec(position_control_side=control)
+>       assert spec.entry_side_blocked(PositionDirection.LONG) is long_blocked
+E       AssertionError: assert True is False
+E        +  where True = entry_side_blocked(<PositionDirection.LONG: 'LONG'>)
+E        +    where entry_side_blocked = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='SHORT', status_raw='TRADING', as_of_utc_ns=1791619140000000000).entry_side_blocked
+E        +    and   <PositionDirection.LONG: 'LONG'> = PositionDirection.LONG
+
+tests/unit/risk/test_inputs.py:249: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[LONG-True-False]
+FAILED tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[SHORT-False-True]
+2 failed, 240 passed in 1.23s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T21:52:58.886935+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 94824, "steps": {"snapshot": {"exit": 0, "seconds": 6.8, "tail": "{\"files\": 683, \"directories\": 90, \"skipped\": 0}", "files": 683, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 240}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[LONG-True-False]", "kind": "failed", "fingerprint": "7166f2b6fddf15ab15a43ba2f7f9a4cedcb521d140dc5821466c7fda3e56b64a", "lines": ["E       AssertionError: assert False is True", "E        +  where False = entry_side_blocked(<PositionDirection.LONG: 'LONG'>)", "E        +    where entry_side_blocked = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=De", "E        +    and   <PositionDirection.LONG: 'LONG'> = PositionDirection.LONG"]}, {"id": "tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[SHORT-False-True]", "kind": "failed", "fingerprint": "887a53dd865f38abd95680d9a7a00c0f4a242e082a94ea6069c0f2c39201ab89", "lines": ["E       AssertionError: assert True is False", "E        +  where True = entry_side_blocked(<PositionDirection.LONG: 'LONG'>)", "E        +    where entry_side_blocked = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=De", "E        +    and   <PositionDirection.LONG: 'LONG'> = PositionDirection.LONG"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[LONG-True-False]
+  - failed: tests/unit/risk/test_inputs.py::test_the_position_control_side_blocks_entries_on_its_side[SHORT-False-True]
+RED P4-R3-mutation: pytest-B: 3 finding(s)

@@ -1,0 +1,50 @@
+native probe image: trader-vps-pid1-native:0 (linux/amd64 sha256:64127edbf7733f962998768f88aa4c9530c4bba8dacbfb1cf74fc52c16e27459)
+== tini: PID 1 = tini (/bin/tini -- /bin/dash /probe.sh)
+   SigCgt 0000000000000000 = -
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000300000 = TTIN,TTOU
+   SigCgt bits: TERM=0 INT=0 QUIT=0 -> SIGTERM NOT caught (RouterOS: kill immediately)
+   zombies 3 s after an orphan ended: 0
+   docker stop: 2.47 s, exit code 0; log: probe.sh: stopped (signal: TERM) 
+== tini-static: PID 1 = tini-static (/bin/tini-static -- /bin/dash /probe.sh)
+   SigCgt 0000000000000000 = -
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000300000 = TTIN,TTOU
+   SigCgt bits: TERM=0 INT=0 QUIT=0 -> SIGTERM NOT caught (RouterOS: kill immediately)
+   zombies 3 s after an orphan ended: 0
+   docker stop: 2.46 s, exit code 0; log: probe.sh: stopped (signal: TERM) 
+== tini-g: PID 1 = tini (/bin/tini -g -- /bin/dash /probe.sh)
+   SigCgt 0000000000000000 = -
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000300000 = TTIN,TTOU
+   SigCgt bits: TERM=0 INT=0 QUIT=0 -> SIGTERM NOT caught (RouterOS: kill immediately)
+   zombies 3 s after an orphan ended: 0
+   docker stop: 2.44 s, exit code 0; log: probe.sh: stopped (signal: TERM) 
+== tini-s-g-p: PID 1 = tini (/bin/tini -s -g -p SIGTERM -- /bin/dash /probe.sh)
+   SigCgt 0000000000000000 = -
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000300000 = TTIN,TTOU
+   SigCgt bits: TERM=0 INT=0 QUIT=0 -> SIGTERM NOT caught (RouterOS: kill immediately)
+   zombies 3 s after an orphan ended: 0
+   docker stop: 2.44 s, exit code 0; log: probe.sh: stopped (signal: TERM) 
+== dumb-init: PID 1 = dumb-init (/bin/dumb-init /bin/dash /probe.sh)
+   SigCgt 000000007ffbfeff = HUP,INT,QUIT,ILL,TRAP,ABRT,BUS,FPE,USR1,SEGV,USR2,PIPE,ALRM,TERM,STKFLT,CHLD,CONT,TSTP,TTIN,TTOU,URG,XCPU,XFSZ,VTALRM,PROF,WINCH,IO,PWR,SYS
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000000000 = -
+   SigCgt bits: TERM=1 INT=1 QUIT=1 -> SIGTERM caught (RouterOS would send SIGTERM and wait)
+   zombies 3 s after an orphan ended: 0
+   docker stop: 2.46 s, exit code 0; log: probe.sh: stopped (signal: TERM) 
+== dumb-init-c: PID 1 = dumb-init (/bin/dumb-init --single-child /bin/dash /probe.sh)
+   SigCgt 000000007ffbfeff = HUP,INT,QUIT,ILL,TRAP,ABRT,BUS,FPE,USR1,SEGV,USR2,PIPE,ALRM,TERM,STKFLT,CHLD,CONT,TSTP,TTIN,TTOU,URG,XCPU,XFSZ,VTALRM,PROF,WINCH,IO,PWR,SYS
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000000000 = -
+   SigCgt bits: TERM=1 INT=1 QUIT=1 -> SIGTERM caught (RouterOS would send SIGTERM and wait)
+   zombies 3 s after an orphan ended: 0
+   docker stop: 2.45 s, exit code 0; log: probe.sh: stopped (signal: TERM) 
+== dash-pid1: PID 1 = dash (/bin/dash /probe.sh)
+   SigCgt 0000000000014007 = HUP,INT,QUIT,TERM,CHLD
+   SigBlk 0000000000000000 = -
+   SigIgn 0000000000000000 = -
+   SigCgt bits: TERM=1 INT=1 QUIT=1 -> SIGTERM caught (RouterOS would send SIGTERM and wait)
+   zombies 3 s after an orphan ended: 0
+   docker stop: 2.42 s, exit code 0; log: probe.sh: stopped (signal: TERM) 

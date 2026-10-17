@@ -1,0 +1,55 @@
+This command makes about 28 REST requests (weight 73) and opens 2 to 4 read-only public WebSocket
+connections for 20 seconds. No key. No order.
+MARKET BOOK 2026-10-11 14:34:08 UTC  public data, no key, read only
+
+BOOK    \u9f99\u867eUSDT  USD_M USDT/USDC perpetual  window 20 s  streams on fstream/public
+        snapshot from fapi limit 1000
+        state SYNCED  last update id 11788461006392  generation 1  resyncs in the last hour 0
+        verified 0.69 s ago
+
+SYNC     how the book was joined to its REST snapshot (decision D2, Futures rule)
+  1  events buffered when the snapshot was loaded ... 6
+  2  snapshot lastUpdateId L ....................... 11788459464270
+  3  events dropped, because u < L ................. 6
+  4  first event kept .............................. U 11788459463488  u 11788459466867  pu
+                                                     11788459459552
+  5  rule that matched ............................. STRADDLE  U <= L <= u (the snapshot lies inside
+                                                     the event)
+  6  events applied after it (pu == last u) ........ 0
+  7  result of the join ............................ SYNCED
+
+TOP     bid 0.0446300 x 8081   ask 0.0446400 x 2740   spread 0.0000100 (2.24 bps)
+LEVELS   top 5 per side, best first: quantity and price of the bids | asks
+   8081 0.0446300  |  0.0446400  2740
+   4971 0.0446200  |  0.0446500 10165
+  47272 0.0446100  |  0.0446600  8861
+  15898 0.0446000  |  0.0446700 14154
+  21603 0.0445900  |  0.0446800 24130
+DEPTH   within the bands of the touch, base quantity / price x quantity ("at least": the band
+        reaches beyond what the snapshot knows)
+  BID  5 bps 60324 / 2691   10 bps 97825 / 4364   25 bps 261831 / 11671   [known to 2233.9 bps]
+  ASK  5 bps 21766 / 972   10 bps 60050 / 2682   25 bps 224013 / 10013   [known to 2298.4 bps]
+CHAIN   depth events applied 140  ignored as old 0  pu chain breaks 0  resyncs scheduled 0
+        snapshots loaded 1 (stale 0)
+TOPCHK  top cross-check against bookTicker: matched 132  mismatched 0  streak 0
+
+CHECKS
+  [PASS]    MD.watch  The watch set is what was asked for
+             observed: 1 symbol watched (requested): \u9f99\u867eUSDT
+  [PASS]    MI-Q03.book.0  Local order book is synchronised and verified
+             observed: \u9f99\u867eUSDT: SYNCED, verified 0.6 s ago, 0 resyncs in the last hour, 0
+             buffered events, top check 132 matched and 0 mismatched
+  [PASS]    MI-Q03.pu-chain  Depth events chain without a break
+             observed: 1 book, 140 depth events applied, 0 ignored as old, 0 chain breaks, 0 resyncs
+             scheduled
+  [PASS]    MI-Q03.top-crosscheck  Book tops equal the bookTicker stream
+             observed: 132 comparisons matched, 0 mismatched, 0 books withdrawn for two mismatches
+             in a row
+
+RESULT
+  PASSED: 4 of 4 checks passed (4 PASS).
+  exit code 0
+  This says only that the listed checks gave this result in this run, over this window. It is not a
+  statement about any other moment.
+  This command only reads public data. It used no key, placed no order and changed nothing on the
+  exchange or in your account.

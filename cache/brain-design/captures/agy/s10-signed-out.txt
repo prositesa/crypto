@@ -1,0 +1,20 @@
+# agy O2 capture: case s10: signed out (HOME is a fresh empty throwaway dir; the real login is untouched)
+command: agy -p 'Reply with the word ok.' --output-format json --print-timeout 45s
+wrapper: env -i <allow-list, HOME=<empty tmp>> timeout -k 5 60; stdin /dev/null
+exit_code: 124
+wall_time_s: 60305ms
+empty_after: yes
+files the CLI created in the throwaway HOME: .gemini/antigravity-cli/installation_id .gemini/antigravity-cli/cache/default_project_id.txt .gemini/antigravity-cli/implicit/<redacted:uuid>.pb .gemini/antigravity-cli/log/cli-20261015_190113.log .gemini/antigravity-cli/builtin/.checksum .gemini/antigravity-cli/builtin/skills/run-workflow/SKILL.md .gemini/antigravity-cli/builtin/skills/agy-customizations/SKILL.md .gemini/antigravity-cli/builtin/skills/agy-customizations/docs/plugins.md .gemini/antigravity-cli/builtin/skills/agy-customizations/docs/hooks.md .gemini/antigravity-cli/builtin/skills/agy-customizations/docs/skills.md .gemini/antigravity-cli/builtin/skills/agy-customizations/docs/mcp_servers.md .gemini/antigravity-cli/builtin/skills/agy-customizations/docs/json_configs.md .gemini/antigravity-cli/builtin/skills/agy-customizations/docs/rules.md .gemini/antigravity-cli/builtin/skills/permissioned-github/SKILL.md .gemini/antigravity-cli/builtin/skills/automation/SKILL.md .gemini/antigravity-cli/builtin/skills/generative_ui/SKILL.md .gemini/antigravity-cli/builtin/skills/antigravity_guide/SKILL.md .gemini/antigravity-cli/builtin/skills/antigravity_guide/references/app.md .gemini/antigravity-cli/builtin/skills/antigravity_guide/references/sdk.md .gemini/antigravity-cli/builtin/skills/antigravity_guide/references/ide.md .gemini/antigravity-cli/builtin/skills/antigravity_guide/references/cli.md .gemini/antigravity-cli/builtin/skills/ui-plugin-navigation/SKILL.md .gemini/antigravity-cli/builtin/skills/migrate-workflows/SKILL.md .gemini/antigravity-cli/builtin/skills/plugin/SKILL.md .gemini/antigravity-cli/builtin/keep.txt .gemini/antigravity-cli/conversation_summaries.db .gemini/antigravity-cli/jetski_state.pbtxt .gemini/config/projects/default-cli-project.json .gemini/config/.migrated .gemini/config/mcp_config.json <redacted:long-token>.json 
+----- STDOUT -----
+{"conversation_id":"","status":"ERROR","response":"","error":"authentication failed or timed out","duration_seconds":0,"num_turns":0,"usage":{"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"total_tokens":0}}
+
+----- STDERR -----
+Authentication required. Please visit the URL to log in:
+  https://accounts.google.com/o/oauth2/auth?access_type=<redacted:qv>&client_id=<redacted:qv>&code_challenge=<redacted:qv>&code_challenge_method=<redacted:qv>&prompt=<redacted:qv>&redirect_uri=<redacted:qv>&response_type=<redacted:qv>&scope=<redacted:qv>&state=<redacted:qv>
+
+Waiting for authentication (timeout 60s)...
+Or, paste the authorization code here and press Enter:
+
+Error: authentication interrupted.
+error: authentication failed or timed out
+

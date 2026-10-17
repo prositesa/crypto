@@ -1,0 +1,54 @@
+{
+ "label": "P4-R2-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_records.py::test_the_ai_view_has_no_money_named_and_no_benchmark_field[AiRiskView]"
+ ],
+ "started_utc": "2026-10-15T20:47:13.491409+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77008,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 671, \"directories\": 87, \"skipped\": 0}",
+   "files": 671,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 87
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_records.py::test_the_ai_view_has_no_money_named_and_no_benchmark_field[AiRiskView]",
+      "kind": "failed",
+      "fingerprint": "1007884e870a9b96606f3a3fa0f7719047d0e8a52edc8d202a9b4e97a4ca9ef3",
+      "lines": [
+       "E           AssertionError: wallet_balance",
+       "E           assert not True",
+       "E            +  where True = is_money_name('wallet_balance')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

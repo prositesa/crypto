@@ -1,0 +1,42 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+................................................................FF...... [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_____________________ test_an_entry_that_now_passes_is_red _____________________
+
+    def test_an_entry_that_now_passes_is_red() -> None:
+        entry = PytestEntry("tests/t.py::test_a", "failed", "A", "L2", "store")
+        findings, _ = compare(Ledger(pytest=(entry,)), _green_observed(), "L1")
+>       assert findings == [
+            "pytest entry tests/t.py::test_a [failed, leg A] now passes: delete this entry"
+        ]
+E       AssertionError: assert [] == ['pytest entr...e this entry']
+E         
+E         Right contains one more item: 'pytest entry tests/t.py::test_a [failed, leg A] now passes: delete this entry'
+E         Use -v to get more diff
+
+tests/unit/scaffold/test_linux_gate.py:430: AssertionError
+________________ test_the_kind_and_the_leg_are_part_of_the_key _________________
+
+    def test_the_kind_and_the_leg_are_part_of_the_key() -> None:
+        entry = PytestEntry("tests/t.py::test_a", "failed", "A", "L2", "store")
+        observed = _green_observed()
+        observed.failures = {
+            ("tests/t.py::test_a", "error", "A"),
+            ("tests/t.py::test_a", "failed", "B"),
+        }
+        findings, _ = compare(Ledger(pytest=(entry,)), observed, "L1")
+>       assert len(findings) == 3
+E       AssertionError: assert 2 == 3
+E        +  where 2 = len(['new pytest error in leg A: tests/t.py::test_a', 'new pytest failed in leg B: tests/t.py::test_a'])
+
+tests/unit/scaffold/test_linux_gate.py:443: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate.py::test_an_entry_that_now_passes_is_red
+FAILED tests/unit/scaffold/test_linux_gate.py::test_the_kind_and_the_leg_are_part_of_the_key
+2 failed, 235 passed in 1.10s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:07:40.448920+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67420, "steps": {"snapshot": {"exit": 0, "seconds": 3.9, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 235}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_an_entry_that_now_passes_is_red", "kind": "failed"}, {"id": "tests/unit/scaffold/test_linux_gate.py::test_the_kind_and_the_leg_are_part_of_the_key", "kind": "failed"}], "skips": {}}}}}

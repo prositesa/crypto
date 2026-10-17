@@ -1,0 +1,15 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+HASH good d056ca04 d056ca04 True
+HASH Other CA ad1d4007 775bcad2 False
+HASH x dca14eac dca14eac True
+DIR positive control (set_default_verify_paths): ok
+DIR positive control (load_default_certs): ok
+DIR positive control (create_default_context): ok
+DIR negative (bundle only): SSLCertVerificationError: CERTIFICATE_VERIFY_FAILED
+FILE positive control (load_default_certs): ok 1
+FILE negative (bundle only): SSLCertVerificationError: CERTIFICATE_VERIFY_FAILED 150
+LOAD empty SSLError [X509: NO_CERTIFICATE_OR_CRL_FOUND] no certificate or crl found (_ssl.c:4419)
+LOAD leaf-only loaded {'x509': 1, 'crl': 0, 'x509_ca': 0}
+LOAD junk FileNotFoundError [Errno 2] No such file or directory
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T08:53:27.729777+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55716, "steps": {"snapshot": {"exit": 0, "seconds": 6.8, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "run": {"exit": 0, "seconds": 0.5, "tail": ""}}}

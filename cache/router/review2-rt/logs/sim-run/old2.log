@@ -1,0 +1,15 @@
+trader-vps: root powers: CapEff 000001ffffffffff; uid map (inside outside count) 0 32768 1878523903; unprivileged ports start at 1024
+trader-vps: /home/trader: owner and mode set to 1000:1000 750 (were 1000:1000 700)
+trader-vps: prepared an empty /home/trader (first start on this volume)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:qBt/vhP+a8zJvzqSPERKZpQZqFrftk7cLHxrPRKhXcQ trader-vps (ED25519)
+trader-vps: authorized key for trader: 256 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0 rv2rt-test (ED25519)
+trader-vps: starting sshd on port 22 (user trader, public key only, at most 4096 processes)
+Server listening on :: port 22.
+Server listening on 0.0.0.0 port 22.
+Connection from 127.0.0.1 port 52604 on 127.0.0.1 port 22 rdomain ""
+Authentication refused: bad ownership or modes for directory /etc/ssh
+Failed publickey for trader from 127.0.0.1 port 52604 ssh2: ED25519 SHA256:jTAZ807HnifpNktUJdvAi+CIpmo6WKXEC/1IRuOWvI0
+Connection closed by authenticating user trader 127.0.0.1 port 52604 [preauth]
+srclimit_penalise: ipv4: new 127.0.0.1/32 deferred penalty of 5 seconds for penalty: failed authentication
+unshare: sigprocmask unblock failed: Invalid argument

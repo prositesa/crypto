@@ -1,0 +1,811 @@
+key                                                       n    min     p5    p50    p95    p99    max   mean  neg%
+c1|all|!forceOrder@arr                                   34     99    100    101    150    202    212    109   0.0
+c1|all|tradingSession                                   480    101    102    108    210    274    274    121   0.0
+c1|usdm-perp|aggTrade|BTCUSDT                           184     99     99    100    200    232    248    112   0.0
+c1|usdm-perp|kline_1m|BTCUSDT                           124    101    103    106    195    239    287    117   0.0
+c1|usdm-perp|markPrice|BTCUSDT                           27    134    136    142    293    398    430    164   0.0
+c1|usdm-perp|markPrice@1s|BTCUSDT                        80    134    136    141    256    333    430    153   0.0
+c1|usdm-quarterly|aggTrade|BTCUSDT_261225                23     99     99    101    124    154    162    105   0.0
+c1|usdm-quarterly|kline_1m|BTCUSDT_261225                 8    104    104    106    120    125    127    108   0.0
+c1|usdm-quarterly|markPrice@1s|BTCUSDT_261225            80    150    154    165    304    336    430    181   0.0
+c1|usdm-tradfi|aggTrade|ANTHROPICUSDT                     8    102    105    157    302    302    302    196   0.0
+c1|usdm-tradfi|aggTrade|NVDAUSDT                         12     99     99    100    111    122    124    102   0.0
+c1|usdm-tradfi|aggTrade|XAUUSDT                          26     99     99     99    190    221    229    111   0.0
+c1|usdm-tradfi|kline_1m|ANTHROPICUSDT                     5    106    106    131    294    300    302    181   0.0
+c1|usdm-tradfi|kline_1m|NVDAUSDT                         11    104    104    106    145    168    173    113   0.0
+c1|usdm-tradfi|kline_1m|XAUUSDT                          24    102    103    106    118    198    222    111   0.0
+c1|usdm-tradfi|markPrice@1s|ANTHROPICUSDT                80    135    137    157    265    311    327    168   0.0
+c1|usdm-tradfi|markPrice@1s|NAVERUSDT                    80    135    137    157    265    311    327    168   0.0
+c1|usdm-tradfi|markPrice@1s|NVDAUSDT                     80    135    137    157    265    311    327    168   0.0
+c1|usdm-tradfi|markPrice@1s|XAUUSDT                      80    135    137    157    265    311    327    168   0.0
+c2|usdm-perp|bookTicker|BTCUSDT                        4022    109    109    110    180    249    342    118   0.0
+   (vs T)                                              4022    109    109    110    180    249    342    118   0.0
+c2|usdm-perp|depth@100ms|BTCUSDT                        784    108    109    109    194    253    339    118   0.0
+   (vs T)                                               784    110    110    112    195    254    341    120   0.0
+c2|usdm-quarterly|bookTicker|BTCUSDT_261225            2931    109    109    110    117    211    300    113   0.0
+   (vs T)                                              2931    109    109    110    117    211    300    113   0.0
+c2|usdm-quarterly|depth@100ms|BTCUSDT_261225            558    109    109    109    155    221    306    115   0.0
+   (vs T)                                               558    110    112    127    211    262    393    140   0.0
+c2|usdm-tradfi|bookTicker|NVDAUSDT                      120    109    109    110    140    238    243    115   0.0
+   (vs T)                                               120    109    109    110    140    238    243    115   0.0
+c2|usdm-tradfi|bookTicker|XAUUSDT                       259    109    109    110    188    249    320    120   0.0
+   (vs T)                                               259    109    109    110    188    249    320    120   0.0
+c2|usdm-tradfi|depth@100ms|NAVERUSDT                     24    109    109    109    157    167    168    114   0.0
+   (vs T)                                                24    118    125    211    238    261    266    203   0.0
+c2|usdm-tradfi|depth@100ms|NVDAUSDT                     337    109    109    109    132    200    233    113   0.0
+   (vs T)                                               337    110    111    183    214    244    300    174   0.0
+c3|all|!forceOrder@arr                                  100    100    101    101    104    108    116    102   0.0
+c3|coinm|aggTrade|BTCUSD_PERP                            11    100    100    102    216    218    218    122   0.0
+c3|coinm|bookTicker|BTCUSD_PERP                         718    100    101    101    215    274    277    117   0.0
+   (vs T)                                               718    100    101    102    215    275    277    117   0.0
+c3|coinm|depth@100ms|BTCUSD_PERP                        715    100    100    100    104    108    205    101   0.0
+   (vs T)                                               715    101    102    111    126    130    222    111   0.0
+c3|coinm|markPrice@1s|BTCUSD_PERP                        80    150    154    166    184    188    189    167   0.0
+c4|coinm|bookTicker|BTCUSD_PERP                         182     99    100    101    299    305    305    142   0.0
+   (vs T)                                               182    100    100    101    299    305    306    142   0.0
+c4|coinm|depth@100ms|BTCUSD_PERP                         75     99     99    100    100    102    103    100   0.0
+   (vs T)                                                75    100    102    111    124    126    126    110   0.0
+c4|other|bookTicker|0GUSDT                                5    100    100    101    104    104    104    101   0.0
+   (vs T)                                                 5    100    100    101    104    104    104    101   0.0
+c4|other|bookTicker|1000000MOGUSDT                        6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|1000BONKUSDC                          5    100    100    101    104    104    104    102   0.0
+   (vs T)                                                 5    101    101    101    104    105    105    102   0.0
+c4|other|bookTicker|1000BONKUSDT                          6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|1000PEPEUSDC                          5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|1000PEPEUSDT                          6    100    100    101    102    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    102    103    103    101   0.0
+c4|other|bookTicker|1000SATSUSDT                          6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|1000SHIBUSDC                          5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|1000SHIBUSDT                          6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    102    102    102    101   0.0
+c4|other|bookTicker|1000XECUSDT                           5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|1INCHUSDT                             5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|2ZUSDT                                5    101    101    101    102    102    102    101   0.0
+   (vs T)                                                 5    101    101    101    102    102    102    101   0.0
+c4|other|bookTicker|4USDT                                 5    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    103    103    101   0.0
+c4|other|bookTicker|AAVEUSDC                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    102    102    102    100   0.0
+c4|other|bookTicker|AAVEUSDT                              6    100    100    100    103    104    104    101   0.0
+   (vs T)                                                 6    100    100    101    103    104    104    101   0.0
+c4|other|bookTicker|ACEUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|ACHUSDT                               6    100    100    101    104    105    105    101   0.0
+   (vs T)                                                 6    101    101    101    104    105    105    102   0.0
+c4|other|bookTicker|ADAUSDC                               5    100    100    102    108    108    108    104   0.0
+   (vs T)                                                 5    100    100    102    108    108    108    104   0.0
+c4|other|bookTicker|ADAUSDT                               6    100    100    101    103    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    103    103    103    101   0.0
+c4|other|bookTicker|ADAUSD_PERP                           5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    101    101    101    102    102    102    101   0.0
+c4|other|bookTicker|AEROUSDT                              6    100    100    101    103    104    104    101   0.0
+   (vs T)                                                 6    100    100    101    103    104    104    101   0.0
+c4|other|bookTicker|AIAUSDT                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|AIOTUSDT                              5    100    100    101    104    104    104    101   0.0
+   (vs T)                                                 5    100    100    101    104    105    105    102   0.0
+c4|other|bookTicker|AKEUSDT                               6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    101    101    102    102    102    101   0.0
+c4|other|bookTicker|ALABUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|ALGOUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|ALICEUSDT                             5    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|ALLOUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|ALTUSDT                               5    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 5    101    101    101    102    102    102    101   0.0
+c4|other|bookTicker|AMDUSDT                               5    100    100    100    102    103    103    101   0.0
+   (vs T)                                                 5    100    100    101    102    103    103    101   0.0
+c4|other|bookTicker|ANKRUSDT                              5    100    100    101    105    105    106    102   0.0
+   (vs T)                                                 5    101    101    101    105    105    106    102   0.0
+c4|other|bookTicker|APRUSDT                               6    100    100    101    107    108    108    102   0.0
+   (vs T)                                                 6    100    100    101    107    108    108    102   0.0
+c4|other|bookTicker|APTUSDT                               6    100    100    101    102    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    103    103    103    101   0.0
+c4|other|bookTicker|ARBUSDC                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|ARBUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|ARIAUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|ARKUSDT                               5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|ARPAUSDT                              6    100    101    101    105    106    107    102   0.0
+   (vs T)                                                 6    100    101    101    105    106    107    102   0.0
+c4|other|bookTicker|ARUSDT                                5    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|ASTERUSDT                             6    100    100    100    103    103    103    101   0.0
+   (vs T)                                                 6    100    100    100    103    103    103    101   0.0
+c4|other|bookTicker|ASTSUSDT                              5    100    101    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    101    101    102    102    102    101   0.0
+c4|other|bookTicker|ATOMUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|AUSDT                                 6    100    100    100    101    101    102    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    102    101   0.0
+c4|other|bookTicker|AVAAIUSDT                             5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|AVAUSDT                               5    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    100   0.0
+c4|other|bookTicker|AVAXUSDC                              5    100    100    101    105    105    105    102   0.0
+   (vs T)                                                 5    100    100    101    105    105    105    102   0.0
+c4|other|bookTicker|AVAXUSDT                              6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|AVAXUSD_PERP                          6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    101    101    101    102    102    102    101   0.0
+c4|other|bookTicker|AXLUSDT                               5    100    100    101    103    103    103    101   0.0
+   (vs T)                                                 5    100    100    101    104    104    104    102   0.0
+c4|other|bookTicker|AXSUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|B2USDT                                6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|BANANAS31USDT                         5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|BANDUSDT                              5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|BANKUSDT                              6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|BASEDUSDT                             5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|BATUSDT                               6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|BCHUSDC                               5    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|BCHUSDT                               6    100    100    100    101    102    102    100   0.0
+   (vs T)                                                 6    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|BEAMXUSDT                             5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|BEATUSDT                              6    100    100    100    104    104    105    101   0.0
+   (vs T)                                                 6    100    100    100    104    104    105    101   0.0
+c4|other|bookTicker|BERAUSDT                              5    100    100    101    104    104    104    102   0.0
+   (vs T)                                                 5    100    100    102    104    104    104    102   0.0
+c4|other|bookTicker|BILLUSDT                              5    101    101    101    103    103    103    101   0.0
+   (vs T)                                                 5    101    101    101    103    103    103    101   0.0
+c4|other|bookTicker|BIOUSDT                               5    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 5    100    101    101    101    101    101    101   0.0
+c4|other|bookTicker|BNBUSDC                               5    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|BNBUSDT                               6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|BNBUSD_PERP                           6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|BOMEUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|BRETTUSDT                             5    100    100    100    102    102    102    100   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|BREVUSDT                              5    100    100    102    105    106    106    102   0.0
+   (vs T)                                                 5    101    101    102    105    106    106    103   0.0
+c4|other|bookTicker|BRUSDT                                6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|BSVUSDT                               5    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|BTCU                                  6    100    100    100    108    110    110    102   0.0
+   (vs T)                                                 6    100    100    101    108    110    110    102   0.0
+c4|other|bookTicker|BTCUSDC                               6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|BTCUSDT_270326                        6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|BTCUSD_261225                         5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|BTWUSDT                               6    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|BULLAUSDT                             5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|BYDUSDT                               6    100    100    101    103    103    104    101   0.0
+   (vs T)                                                 6    100    100    101    104    104    105    101   0.0
+c4|other|bookTicker|BZUSDT                                5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|C98USDT                               5    100    100    100    101    102    102    100   0.0
+   (vs T)                                                 5    100    100    100    101    102    102    100   0.0
+c4|other|bookTicker|CAKEUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|CAPUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    102    101   0.0
+c4|other|bookTicker|CARVUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|CELRUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|CFXUSDT                               5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|CHILLGUYUSDT                          6    100    100    101    102    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    102    103    103    101   0.0
+c4|other|bookTicker|CHIPUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|CHRUSDT                               5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    101    101    101    102    102    102    101   0.0
+c4|other|bookTicker|CHZUSDT                               5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|CIENUSDT                              5    100    101    101    101    101    101    101   0.0
+   (vs T)                                                 5    101    101    101    101    101    101    101   0.0
+c4|other|bookTicker|CLOUSDT                               6    100    100    101    101    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|CLUSDT                                6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|COAIUSDT                              6    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    100    102    102    102    101   0.0
+c4|other|bookTicker|COLLECTUSDT                           5    101    101    101    101    101    101    101   0.0
+   (vs T)                                                 5    101    101    101    101    101    101    101   0.0
+c4|other|bookTicker|COWUSDT                               6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    101    101    101    101    101    101    101   0.0
+c4|other|bookTicker|CRCLUSDT                              6    100    100    100    100    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|CROSSUSDT                             5    100    100    100    100    100    100    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|CRVUSDC                               5    100    100    100    101    102    102    101   0.0
+   (vs T)                                                 5    100    100    100    101    102    102    101   0.0
+c4|other|bookTicker|CRVUSDT                               6    100    100    101    110    113    114    103   0.0
+   (vs T)                                                 6    100    100    101    111    113    114    103   0.0
+c4|other|bookTicker|CTSIUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|CTUSDT                                5    100    100    101    103    103    103    101   0.0
+   (vs T)                                                 5    100    100    101    103    103    103    101   0.0
+c4|other|bookTicker|CUSDT                                 5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|CVCUSDT                               6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|CYBERUSDT                             5    100    100    101    104    104    104    101   0.0
+   (vs T)                                                 5    100    100    101    104    104    104    102   0.0
+c4|other|bookTicker|DASHUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|DEXEUSDT                              6    100    100    101    108    110    110    102   0.0
+   (vs T)                                                 6    100    100    101    108    110    110    102   0.0
+c4|other|bookTicker|DIAUSDT                               5    100    100    101    101    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|DOGEUSDC                              5    100    100    101    163    175    179    116   0.0
+   (vs T)                                                 5    100    100    101    163    175    179    116   0.0
+c4|other|bookTicker|DOGEUSDT                              6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|DOODUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|DOSUSDT                               6    100    100    101    103    104    104    101   0.0
+   (vs T)                                                 6    100    100    101    103    104    104    101   0.0
+c4|other|bookTicker|DOTUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|DOTUSD_PERP                           5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|DRIFTUSDT                             5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|DYDXUSDT                              5    100    100    101    102    103    103    101   0.0
+   (vs T)                                                 5    100    100    101    102    103    103    101   0.0
+c4|other|bookTicker|EDGEUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|EDUUSDT                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|EIGENUSDT                             5    100    100    100    100    100    100    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|ENAUSDC                               5    100    100    100    101    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|ENAUSDT                               6    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|ENSOUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|ENSUSDT                               5    101    101    101    103    103    103    101   0.0
+   (vs T)                                                 5    101    101    101    104    104    104    102   0.0
+c4|other|bookTicker|ERAUSDT                               5    100    100    101    106    107    108    102   0.0
+   (vs T)                                                 5    100    100    101    106    107    108    102   0.0
+c4|other|bookTicker|ESPORTSUSDT                           6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|ESPUSDT                               6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|ETCUSDT                               5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    103    103    103    101   0.0
+c4|other|bookTicker|ETHFIUSDC                             5    100    100    101    135    142    144    110   0.0
+   (vs T)                                                 5    100    100    101    136    142    144    110   0.0
+c4|other|bookTicker|ETHFIUSDT                             6    100    100    100    170    188    193    116   0.0
+   (vs T)                                                 6    100    100    100    170    188    193    116   0.0
+c4|other|bookTicker|ETHUSDC                               6    100    100    101    107    109    109    102   0.0
+   (vs T)                                                 6    100    100    101    107    109    109    102   0.0
+c4|other|bookTicker|ETHUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|ETHUSDT_261225                        6    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|ETHUSD_261225                         5    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|ETHUSD_PERP                           6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    101    101    101    101    102    102    101   0.0
+c4|other|bookTicker|EULUSDT                               6    100    100    101    102    102    103    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    103    101   0.0
+c4|other|bookTicker|FARTCOINUSDT                          6    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|FETUSDT                               6    100    100    101    166    183    188    115   0.0
+   (vs T)                                                 6    100    100    101    166    183    188    115   0.0
+c4|other|bookTicker|FFUSDT                                5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|FILUSDC                               5    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    100   0.0
+c4|other|bookTicker|FILUSDT                               6    100    100    100    102    102    102    100   0.0
+   (vs T)                                                 6    100    100    100    102    103    103    101   0.0
+c4|other|bookTicker|FLEXUSDT                              5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|FOGOUSDT                              5    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|FOLKSUSDT                             5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|FUSDT                                 6    100    100    101    102    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    102    103    103    101   0.0
+c4|other|bookTicker|GALAUSDT                              6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|GASUSDT                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|GENIUSUSDT                            5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|GIGGLEUSDT                            5    100    100    102    103    103    103    102   0.0
+   (vs T)                                                 5    100    100    102    103    103    103    102   0.0
+c4|other|bookTicker|GLMUSDT                               5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    103    103    103    101   0.0
+c4|other|bookTicker|GMTUSDT                               6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|GMXUSDT                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|GOATUSDT                              6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|GPROUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|GPSUSDT                               5    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|GRAMUSDT                              6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|GRASSUSDT                             5    100    100    101    103    104    104    101   0.0
+   (vs T)                                                 5    100    100    101    103    104    104    101   0.0
+c4|other|bookTicker|GRIFFAINUSDT                          5    100    100    101    107    108    109    102   0.0
+   (vs T)                                                 5    101    101    101    108    109    110    103   0.0
+c4|other|bookTicker|GTCUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|GUNUSDT                               5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|GUSDT                                 6    100    100    101    103    103    104    101   0.0
+   (vs T)                                                 6    100    100    101    103    103    104    101   0.0
+c4|other|bookTicker|HAEDALUSDT                            5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|HBARUSDT                              6    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|HEMIUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|HOODUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|HOTUSDT                               5    100    100    101    105    106    106    102   0.0
+   (vs T)                                                 5    101    101    101    105    106    106    102   0.0
+c4|other|bookTicker|HUMAUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|HUSDT                                 5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|HYPERUSDT                             5    100    100    100    102    102    102    100   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|HYPEUSDT                              6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|ICNTUSDT                              6    100    100    100    151    163    166    112   0.0
+   (vs T)                                                 6    100    100    100    151    163    166    112   0.0
+c4|other|bookTicker|ICPUSDT                               5    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    100    102    102    102    101   0.0
+c4|other|bookTicker|IDOLUSDT                              5    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 5    101    101    101    101    101    101    101   0.0
+c4|other|bookTicker|IMXUSDT                               5    100    100    100    102    102    103    100   0.0
+   (vs T)                                                 5    100    100    101    103    103    104    101   0.0
+c4|other|bookTicker|INITUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|INJUSDT                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|INTCUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|IONQUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|IOSTUSDT                              5    100    100    100    103    104    104    101   0.0
+   (vs T)                                                 5    100    100    100    104    104    105    101   0.0
+c4|other|bookTicker|IOTXUSDT                              5    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    100    102    102    102    101   0.0
+c4|other|bookTicker|IOUSDT                                5    101    101    101    102    102    102    101   0.0
+   (vs T)                                                 5    101    101    101    102    103    103    101   0.0
+c4|other|bookTicker|JCTUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|JSTUSDT                               5    100    100    101    104    105    105    101   0.0
+   (vs T)                                                 5    100    100    101    104    105    105    101   0.0
+c4|other|bookTicker|JTOUSDT                               6    100    100    101    103    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    103    103    103    101   0.0
+c4|other|bookTicker|JUPUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|KAIAUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|KAITOUSDC                             5    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    103    103    103    101   0.0
+c4|other|bookTicker|KAITOUSDT                             5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|KASUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|KAVAUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|KGENUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|KITEUSDT                              6    100    100    100    100    100    100    100   0.0
+   (vs T)                                                 6    100    100    100    100    100    100    100   0.0
+c4|other|bookTicker|KORUUSDT                              6    100    100    100    103    104    104    101   0.0
+   (vs T)                                                 6    100    100    101    104    105    105    101   0.0
+c4|other|bookTicker|LABUSDT                               5    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    100   0.0
+c4|other|bookTicker|LAUSDT                                5    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|LDOUSDT                               5    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|LIGHTUSDT                             5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|LINKUSDC                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|LINKUSDT                              6    100    100    100    176    194    199    118   0.0
+   (vs T)                                                 6    100    100    100    176    194    199    118   0.0
+c4|other|bookTicker|LITEUSDT                              6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|LITUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|LPTUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|LSKUSDT                               6    100    100    101    101    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|LTCUSDC                               5    100    100    100    101    102    102    100   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|LTCUSDT                               5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|LTCUSD_PERP                           5    101    101    101    101    101    101    101   0.0
+   (vs T)                                                 5    101    101    101    101    101    101    101   0.0
+c4|other|bookTicker|LUMIAUSDT                             6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|LYNUSDT                               5    100    100    100    102    103    103    101   0.0
+   (vs T)                                                 5    100    100    100    102    103    103    101   0.0
+c4|other|bookTicker|MAGICUSDT                             6    100    100    100    102    102    102    100   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|MAGMAUSDT                             5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|MANTAUSDT                             5    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|MANTRAUSDT                            6    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    103    103    101   0.0
+c4|other|bookTicker|MARSCOINUSDT                          5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|MASKUSDT                              5    100    100    100    100    100    100    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|MAVIAUSDT                             5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|MAVUSDT                               5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|MEMEUSDT                              5    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|MERLUSDT                              5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    102    102    102    102    101   0.0
+c4|other|bookTicker|METAUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    101    101    101    101    101    101    101   0.0
+c4|other|bookTicker|METUSDT                               6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|MEWUSDT                               5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|MINAUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|MONUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|MOODENGUSDT                           6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|MORPHOUSDT                            5    100    100    101    104    105    105    102   0.0
+   (vs T)                                                 5    100    100    101    104    105    105    102   0.0
+c4|other|bookTicker|MOVRUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|MRVLUSDT                              5    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|MSTRUSDT                              5    100    100    100    100    100    100    100   0.0
+   (vs T)                                                 5    100    100    100    100    100    100    100   0.0
+c4|other|bookTicker|MUBARAKUSDT                           5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|MUUSDT                                5    100    100    100    105    105    106    102   0.0
+   (vs T)                                                 5    100    100    100    105    105    106    102   0.0
+c4|other|bookTicker|MYXUSDT                               5    100    100    102    103    103    103    101   0.0
+   (vs T)                                                 5    100    100    102    103    103    103    101   0.0
+c4|other|bookTicker|NAORISUSDT                            5    100    100    101    101    102    102    101   0.0
+   (vs T)                                                 5    101    101    101    102    102    103    101   0.0
+c4|other|bookTicker|NEARUSDC                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|NEARUSDT                              6    100    100    101    104    105    105    101   0.0
+   (vs T)                                                 6    100    100    101    105    106    106    102   0.0
+c4|other|bookTicker|NEARUSD_PERP                          5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|NEIROUSDT                             6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|NEOUSDT                               5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|NIGHTUSDT                             6    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|NILUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|NMRUSDT                               6    100    100    100    105    106    106    101   0.0
+   (vs T)                                                 6    100    100    101    105    106    106    102   0.0
+c4|other|bookTicker|NOMUSDT                               5    100    100    100    104    104    104    101   0.0
+   (vs T)                                                 5    100    100    100    104    104    104    101   0.0
+c4|other|bookTicker|OGNUSDT                               6     99    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|ONDOUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|ONEUSDT                               6    100    100    102    199    222    228    124   0.0
+   (vs T)                                                 6    100    100    102    199    222    228    124   0.0
+c4|other|bookTicker|ONGUSDT                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|ONTUSDT                               5    100    100    101    106    107    107    102   0.0
+   (vs T)                                                 5    100    100    101    106    107    107    102   0.0
+c4|other|bookTicker|OPGUSDT                               5    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|OPNUSDT                               5    100    100    100    100    100    100    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|OPUSDT                                6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|ORCAUSDT                              5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|ORCLUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|ORDIUSDT                              6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    101    101    102    102    102    101   0.0
+c4|other|bookTicker|OUSDT                                 5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|PARTIUSDT                             5    100    100    101    103    103    103    101   0.0
+   (vs T)                                                 5    100    100    101    104    104    104    101   0.0
+c4|other|bookTicker|PAXGUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|PENDLEUSDT                            5    100    100    101    103    103    103    101   0.0
+   (vs T)                                                 5    100    100    101    104    104    104    101   0.0
+c4|other|bookTicker|PENGUUSDC                             5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|PENGUUSDT                             6    100    100    101    103    104    104    101   0.0
+   (vs T)                                                 6    100    100    101    103    104    104    101   0.0
+c4|other|bookTicker|PEOPLEUSDT                            5    100    100    100    103    103    103    101   0.0
+   (vs T)                                                 5    100    100    101    103    103    103    101   0.0
+c4|other|bookTicker|PHAUSDT                               5    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|PIEVERSEUSDT                          5    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 5    101    101    101    101    101    101    101   0.0
+c4|other|bookTicker|PIXELUSDT                             6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|PLUMEUSDT                             5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|POLUSDT                               6    100    100    101    105    106    106    101   0.0
+   (vs T)                                                 6    100    100    101    105    106    106    101   0.0
+c4|other|bookTicker|PONSUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|PORTALUSDT                            5    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|PRLUSDT                               6    101    101    101    101    101    101    101   0.0
+   (vs T)                                                 6    101    101    101    102    102    102    101   0.0
+c4|other|bookTicker|PROMUSDT                              6    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|PROVEUSDT                             5    100    100    100    167    180    184    117   0.0
+   (vs T)                                                 5    100    100    101    167    180    184    117   0.0
+c4|other|bookTicker|PUMPUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|PYTHUSDT                              5    100    100    100    102    103    103    101   0.0
+   (vs T)                                                 5    100    100    101    102    103    103    101   0.0
+c4|other|bookTicker|QNTUSDT                               6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|QQQUSDT                               5    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 5    101    101    101    101    101    101    101   0.0
+c4|other|bookTicker|QTUMUSDT                              5    100    100    100    103    103    103    101   0.0
+   (vs T)                                                 5    100    100    100    103    103    103    101   0.0
+c4|other|bookTicker|QUSDT                                 6    100    100    100    103    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    103    103    103    101   0.0
+c4|other|bookTicker|RAREUSDT                              5    100    100    100    102    102    102    100   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|RAYSOLUSDT                            6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|RENDERUSDT                            6    100    100    101    104    104    104    101   0.0
+   (vs T)                                                 6    100    100    101    104    104    104    101   0.0
+c4|other|bookTicker|REUSDT                                5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|REZUSDT                               5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|RIFUSDT                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    102    102    101   0.0
+c4|other|bookTicker|RLCUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|ROBOUSDT                              5    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    100    102    102    102    101   0.0
+c4|other|bookTicker|ROSEUSDT                              5    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|RSRUSDT                               6    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|RUNEUSDT                              5    101    101    101    101    101    101    101   0.0
+   (vs T)                                                 5    101    101    101    101    101    101    101   0.0
+c4|other|bookTicker|RVNUSDT                               5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|SAFEUSDT                              5    100    100    100    100    100    100    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|SAGAUSDT                              5    100    100    100    103    103    103    101   0.0
+   (vs T)                                                 5    100    100    101    103    103    103    101   0.0
+c4|other|bookTicker|SANDUSDT                              6    100    100    100    103    104    104    101   0.0
+   (vs T)                                                 6    100    100    100    103    104    104    101   0.0
+c4|other|bookTicker|SANTOSUSDT                            5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|SAPIENUSDT                            5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|SCRUSDT                               5    100    100    101    104    104    105    101   0.0
+   (vs T)                                                 5    100    100    101    104    104    105    101   0.0
+c4|other|bookTicker|SEIUSDT                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|SENTUSDT                              5    100    100    101    105    106    106    102   0.0
+   (vs T)                                                 5    100    100    101    105    106    106    102   0.0
+c4|other|bookTicker|SKHYNIXUSDT                           6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    100   0.0
+c4|other|bookTicker|SKHYUSDT                              6    100    100    100    101    101    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|SKLUSDT                               6    101    101    101    103    103    103    101   0.0
+   (vs T)                                                 6    101    101    101    103    103    103    101   0.0
+c4|other|bookTicker|SKYAIUSDT                             5    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 5    101    101    101    101    101    101    101   0.0
+c4|other|bookTicker|SKYUSDT                               6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|SLXUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    102    102    102    101   0.0
+c4|other|bookTicker|SNDKUSDT                              6    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|SNXUSDT                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|SNXXUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|SOLUSDC                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|SOLUSDT                               6    100    100    101    102    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    103    104    104    101   0.0
+c4|other|bookTicker|SOONUSDT                              5    100    100    100    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|SOXLUSDT                              5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    101    101    101    102    102    102    101   0.0
+c4|other|bookTicker|SPACEUSDT                             5    100    100    101    108    110    110    103   0.0
+   (vs T)                                                 5    100    100    101    108    110    110    103   0.0
+c4|other|bookTicker|SPCXUSDT                              6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|SPKUSDT                               6    100    100    100    101    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|STRKUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|STXUSDT                               5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|SUIUSDC                               6     99    100    100    101    102    102    100   0.0
+   (vs T)                                                 6    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|SUIUSDT                               6    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|SUIUSD_PERP                           5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|SUNUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|SUPERUSDT                             5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    101    101    101    102    102    102    101   0.0
+c4|other|bookTicker|SUSDT                                 6    100    100    100    104    105    105    101   0.0
+   (vs T)                                                 6    100    100    101    104    105    105    101   0.0
+c4|other|bookTicker|SUSHIUSDT                             5    100    100    101    193    211    216    124   0.0
+   (vs T)                                                 5    100    100    101    193    211    216    124   0.0
+c4|other|bookTicker|SXTUSDT                               5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|SYNUSDT                               6    100    100    101    102    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    102    103    103    101   0.0
+c4|other|bookTicker|SYRUPUSDT                             6    100    100    100    104    105    105    101   0.0
+   (vs T)                                                 6    100    100    101    104    105    105    101   0.0
+c4|other|bookTicker|TAOUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|TAUSDT                                5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|TIAUSDC                               5    101    101    101    103    103    104    101   0.0
+   (vs T)                                                 5    101    101    101    103    103    104    101   0.0
+c4|other|bookTicker|TIAUSDT                               6     99     99    101    103    104    104    101   0.0
+   (vs T)                                                 6    100    100    101    103    104    104    101   0.0
+c4|other|bookTicker|TRADOORUSDT                           5    100    100    100    105    105    106    101   0.0
+   (vs T)                                                 5    100    100    101    105    105    106    101   0.0
+c4|other|bookTicker|TRUMPUSDC                             5    100    100    101    103    104    104    101   0.0
+   (vs T)                                                 5    100    100    101    103    104    104    101   0.0
+c4|other|bookTicker|TRUMPUSDT                             6    100    100    101    101    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|TRXUSDT                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|TRXUSD_PERP                           5    100    100    101    105    105    106    102   0.0
+   (vs T)                                                 5    100    100    101    105    105    106    102   0.0
+c4|other|bookTicker|TSLAUSDT                              5    100    100    101    102    102    102    101   0.0
+   (vs T)                                                 5    100    100    101    102    102    102    101   0.0
+c4|other|bookTicker|TUTUSDT                               5     99    100    101    101    102    102    101   0.0
+   (vs T)                                                 5     99    100    101    102    102    102    101   0.0
+c4|other|bookTicker|UNIUSDC                               5    100    100    101    101    101    101    100   0.0
+   (vs T)                                                 5    101    101    101    101    101    101    101   0.0
+c4|other|bookTicker|UNIUSDT                               6    100    100    101    104    104    104    102   0.0
+   (vs T)                                                 6    100    101    101    104    104    104    102   0.0
+c4|other|bookTicker|USDCUSDT                              5    100    100    100    100    100    100    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|USELESSUSDT                           5    100    100    101    102    103    103    101   0.0
+   (vs T)                                                 5    100    100    101    103    104    104    101   0.0
+c4|other|bookTicker|USUSDT                                6    100    101    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    101    101    101    101    101    101   0.0
+c4|other|bookTicker|VELODROMEUSDT                         5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|VELVETUSDT                            6    100    100    100    101    102    102    100   0.0
+   (vs T)                                                 6    100    100    100    101    102    102    100   0.0
+c4|other|bookTicker|VETUSDT                               5    100    100    101    107    108    108    103   0.0
+   (vs T)                                                 5    100    100    101    108    109    109    103   0.0
+c4|other|bookTicker|VIRTUALUSDT                           6    100    100    101    102    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    102    103    103    101   0.0
+c4|other|bookTicker|VTHOUSDT                              5    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|VVVUSDT                               6    100    100    100    102    103    103    101   0.0
+   (vs T)                                                 6    100    100    100    102    103    103    101   0.0
+c4|other|bookTicker|WALUSDT                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|WAXPUSDT                              5    100    100    101    103    103    103    101   0.0
+   (vs T)                                                 5    100    100    101    103    103    103    101   0.0
+c4|other|bookTicker|WIFUSDC                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|WIFUSDT                               5    100    100    100    105    105    105    102   0.0
+   (vs T)                                                 5    100    100    100    105    105    105    102   0.0
+c4|other|bookTicker|WLDUSDC                               6    100    100    101    103    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    103    103    103    101   0.0
+c4|other|bookTicker|WLDUSDT                               6    100    100    101    101    102    102    101   0.0
+   (vs T)                                                 6    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|WLFIUSDT                              6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|WOOUSDT                               6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|WUSDT                                 5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    100   0.0
+c4|other|bookTicker|XAGUSDT                               6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|XAIUSDT                               5    100    100    101    112    115    115    103   0.0
+   (vs T)                                                 5    100    100    101    113    116    116    104   0.0
+c4|other|bookTicker|XAUTUSDT                              6    100    100    101    106    108    108    102   0.0
+   (vs T)                                                 6    100    100    101    107    109    109    102   0.0
+c4|other|bookTicker|XLMUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|XMRUSDT                               6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|XPINUSDT                              6    101    101    101    105    105    106    102   0.0
+   (vs T)                                                 6    101    101    101    105    105    106    102   0.0
+c4|other|bookTicker|XPLUSDT                               6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|XRPUSDC                               5    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|XRPUSDT                               6    100    100    101    104    105    105    101   0.0
+   (vs T)                                                 6    100    100    101    104    105    105    102   0.0
+c4|other|bookTicker|XRPUSD_PERP                           5    100    100    100    102    103    103    101   0.0
+   (vs T)                                                 5    100    100    101    103    104    104    101   0.0
+c4|other|bookTicker|XTZUSDT                               6    100    100    100    102    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    102    103    103    101   0.0
+c4|other|bookTicker|YGGUSDT                               5    100    100    100    101    101    101    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|ZAMAUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|ZECUSDC                               6    100    100    101    109    111    111    103   0.0
+   (vs T)                                                 6    100    100    101    109    111    111    103   0.0
+c4|other|bookTicker|ZECUSDT                               6    100    100    101    101    101    101    101   0.0
+   (vs T)                                                 6    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|ZENUSDT                               5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    102    102    101   0.0
+c4|other|bookTicker|ZKUSDT                                6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    101    107    109    110    102   0.0
+c4|other|bookTicker|ZORAUSDT                              5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    101    101    101    101    101   0.0
+c4|other|bookTicker|ZROUSDT                               6    100    100    101    142    150    153    111   0.0
+   (vs T)                                                 6    100    100    101    142    150    153    111   0.0
+c4|other|bookTicker|ZRXUSDT                               5    100    100    100    109    111    112    103   0.0
+   (vs T)                                                 5    100    100    101    109    111    112    103   0.0
+c4|other|bookTicker|哈基米USDT                               5    100    100    101    101    101    102    101   0.0
+   (vs T)                                                 5    100    100    101    101    101    102    101   0.0
+c4|other|bookTicker|币安人生USDT                              6    100    100    100    104    104    104    101   0.0
+   (vs T)                                                 6    100    100    102    109    110    111    103   0.0
+c4|other|bookTicker|我踏马来了USDT                             5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    101   0.0
+c4|other|bookTicker|牛来USDT                                5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|other|bookTicker|龙虾USDT                                6    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 6    100    100    100    101    101    101    100   0.0
+c4|usdm-perp|bookTicker|BTCUSDT                        4377     99    100    105    309    310    311    143   0.0
+   (vs T)                                              4377     99    100    105    309    311    311    144   0.0
+c4|usdm-quarterly|bookTicker|BTCUSDT_261225               5    100    100    101    105    105    105    102   0.0
+   (vs T)                                                 5    100    100    102    106    106    106    102   0.0
+c4|usdm-tradfi|bookTicker|NVDAUSDT                        5    100    100    100    101    101    101    100   0.0
+   (vs T)                                                 5    100    100    100    101    101    101    100   0.0
+c4|usdm-tradfi|bookTicker|XAUUSDT                         6    100    100    101    103    103    103    101   0.0
+   (vs T)                                                 6    100    100    101    103    103    103    101   0.0
+c5|all|!markPrice@arr                                    20    149    152    179    215    364    401    190   0.0
+c5|all|!markPrice@arr@1s                                 61    151    154    175    200    204    208    177   0.0

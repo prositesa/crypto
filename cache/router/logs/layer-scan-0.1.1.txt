@@ -1,0 +1,12 @@
+index.json manifests: [('application/vnd.oci.image.manifest.v1+json', None)]
+manifest.json RepoTags: ['trader-vps:0.1.1'] layers: 8
+config: linux arm64 None entrypoint: ['/usr/bin/tini', '--', '/usr/local/sbin/trader-vps-entrypoint']
+layer 78d5b5fa21ba gzip 30200282 bytes, 3266 entries
+layer b14dcd7d8e0c gzip 1275202 bytes, 553 entries
+layer b9b4161c6ae2 gzip 12290806 bytes, 1938 entries
+layer 4cae91bd7225 gzip 249 bytes, 8 entries
+layer b33b54cbdcbe gzip 109193279 bytes, 34257 entries
+layer a703b04adf9a gzip 1241 bytes, 3 entries
+layer 9f3601134778 gzip 471 bytes, 3 entries
+layer cf914c200c02 gzip 5566 bytes, 4 entries
+suspicious non-directory names: none

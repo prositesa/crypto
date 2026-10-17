@@ -1,0 +1,124 @@
+{
+ "label": "P4-R4-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-55000-exact0-0.01818181]",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-45500-exact1-0.01978021]",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-55000-exact2--0.01818182]",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-45500-exact3--0.01978022]",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry",
+  "failed: tests/unit/risk/test_risk_math_properties.py::test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account"
+ ],
+ "started_utc": "2026-10-15T23:05:35.956620+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 92672,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": "{\"files\": 688, \"directories\": 91, \"skipped\": 0}",
+   "files": 688,
+   "directories": 91,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 177
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-55000-exact0-0.01818181]",
+      "kind": "failed",
+      "fingerprint": "b9d79f43bd5f492d55500677c73af8150c9d2362598068ab8dbc212e69a14d04",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.01818182') == Decimal('0.01818181')",
+       "E        +  where Decimal('0.01818181') = Decimal('0.01818181')"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-45500-exact1-0.01978021]",
+      "kind": "failed",
+      "fingerprint": "b109a6294ce514443b34fb7b605381069348a6d79552f50295597f01ecde3a2e",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.01978022') == Decimal('0.01978021')",
+       "E        +  where Decimal('0.01978021') = Decimal('0.01978021')"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-55000-exact2--0.01818182]",
+      "kind": "failed",
+      "fingerprint": "e1ae15abd5695c92ac032754dff0d901ddb32c4d0f31869c1ca4d6645c123708",
+      "lines": [
+       "E       AssertionError: assert Decimal('-0.01818181') == Decimal('-0.01818182')",
+       "E        +  where Decimal('-0.01818182') = Decimal('-0.01818182')"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-45500-exact3--0.01978022]",
+      "kind": "failed",
+      "fingerprint": "1f5b4fc349e1b7cb2c46227bf44fea48e6e13523d7cb28d63da90d86d13a4009",
+      "lines": [
+       "E       AssertionError: assert Decimal('-0.01978021') == Decimal('-0.01978022')",
+       "E        +  where Decimal('-0.01978022') = Decimal('-0.01978022')"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values",
+      "kind": "failed",
+      "fingerprint": "9f4805caf0c193264fdead5dd9565ef1af88f0c1a381dc09fdbab703fa04200e",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.00042103') == Decimal('0.00042102')",
+       "E        +  where Decimal('0.00042103') = inverse_pnl(<PositionDirection.SHORT: 'SHORT'>, Decimal('10'), Decimal('100'), Decimal('102000'), Decimal('97800'))",
+       "E        +    where Decimal('10') = Decimal(10)",
+       "E        +    and   Decimal('102000') = Decimal(102000)",
+       "E        +    and   Decimal('97800') = Decimal(97800)",
+       "E        +  and   Decimal('0.00042102') = Decimal('0.00042102')"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry",
+      "kind": "failed",
+      "fingerprint": "866e79ca6033446e00c9d705c9c91149cf05a950950218de2138336486e018cf",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.00011784') == Decimal('0.00011785')",
+       "E        +  where Decimal('0.00011785') = Decimal('0.00011785')"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_risk_math_properties.py::test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account",
+      "kind": "failed",
+      "fingerprint": "b6c9da45a15d483f315a996f663aa7d1742a163c262b73031cb54e25234a4829",
+      "lines": [
+       "E       AssertionError: assert Fraction(-1978021, 100000000) == Fraction(-989011, 50000000)",
+       "E        +  where Fraction(-1978021, 100000000) = Fraction(Decimal('-0.01978021'))",
+       "E        +  and   Fraction(-989011, 50000000) = floor_to(Fraction(-9, 455), Fraction(1, 100000000))",
+       "E       Failing explicit example: test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account(",
+       "E           contracts=100,",
+       "E           contract_size=Decimal('100'),",
+       "E           entry_ticks=5000000,",
+       "E           exit_ticks=4550000,",
+       "E       )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

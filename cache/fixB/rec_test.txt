@@ -1,0 +1,114 @@
+def test_the_waits_and_bounds_of_the_reconciler_are_the_planned_numbers() -> None:
+    """Review B-13 (T13-19 to T13-24): the tests above build their expectations from the constants."""
+    assert FAILURE_RETRY_NS == 10 * S
+    assert THROTTLE_DEFAULT_WAIT_NS == 30 * S
+    assert BAN_DEFAULT_WAIT_NS == 120 * S
+    assert reconcile_module.MAX_PENDING == 4096
+    assert RECOVERY_WINDOW_NS == 3600 * S
+    assert FOLLOW_UP_SLACK_NS == 1 * S
+
+
+@pytest.mark.parametrize(
+    ("fault", "retry_after_s", "wait_s"),
+    [
+        (MarketRestFault.THROTTLED, None, 30),
+        (MarketRestFault.BUDGET_REFUSED, None, 30),
+        (MarketRestFault.BANNED, None, 120),
+        (MarketRestFault.SERVER_ERROR, None, 10),
+        (MarketRestFault.TIMEOUT, 99, 10),  # a plain failure ignores a wait it was not owed
+        (MarketRestFault.THROTTLED, 7, 7),
+    ],
+)
+def test_the_wait_after_a_failed_read_in_seconds(
+    fault: MarketRestFault, retry_after_s: float | None, wait_s: int
+) -> None:
+    rig = make_rig()
+    rig.world.rest.failures["book_tickers"] = [error(fault, retry_after_s)]
+
+    async def main() -> None:
+        assert not await rig.read(USD)
+
+    run_async(main())
+    assert rig.reconciler.next_pass_mono_ns(USD) == rig.answered_at + wait_s * S
+
+
+def test_ten_rows_that_are_behind_are_all_followed_up() -> None:
+    """Review B-13 (T13-23): the follow-up list is not a handful; none loses its treatment."""
+    rig = make_rig()
+    symbols = [record.symbol for record in rig.world.rest.records(USD) if record.is_trading][:10]
+    assert len(symbols) == 10
+
+    async def main() -> None:
+        for symbol in symbols:
+            rig.put_top(symbol, 100)
+            rig.world.rest.set_top(symbol, 900)
+        await rig.read(USD)
+
+    run_async(main())
+    assert rig.reconciler.pending == 10
+    assert rig.reconciler.counters.pending_overflow == 0
+    rig.at(3)
+    assert rig.reconciler.follow_up(rig.now) == 10
+    counters = rig.reconciler.counters
+    assert (counters.followed_up, counters.gaps, counters.reseeds) == (10, 10, 10)
+    assert all(rig.top_id(symbol) == 900 for symbol in symbols)
+
+
+def test_the_recovery_allowance_is_per_hour_and_not_per_six_minutes() -> None:
+    """Review B-13 (T13-24): a recovery 361 s after the second is still refused, 3600 s later not."""
+    rig = make_rig(max_recoveries=2)
+
+    async def one_gap(rest_id: int) -> None:
+        rig.world.rest.set_top(SYMBOL, rest_id)
+        await rig.read(USD)
+        rig.advance(4)
+        rig.reconciler.follow_up(rig.now)
+
+    async def main() -> None:
+        rig.put_top(SYMBOL, 100)
+        await one_gap(1_000)
+        await one_gap(2_000)
+        rig.advance(361)  # the first recovery is 365 s old, the second 361 s
+        await one_gap(3_000)
+        assert rig.reconciler.counters.gaps == 2
+        assert rig.reconciler.counters.recoveries_limited == 1
+        rig.advance(3600 - 361 - 8)  # now the first one is 3600 s and some old
+        await one_gap(4_000)
+        assert rig.reconciler.counters.gaps == 3
+
+    run_async(main())
+
+
+def test_two_tops_that_differ_only_in_one_quantity_are_not_the_same() -> None:
+    """Review B-14 (T13-29): all four numbers count, the ask quantity too."""
+    first = row("X", 1)
+    assert same_top(first, replace(first, ask_qty=first.ask_qty + 1))is False
+    assert not same_top(first, replace(first, bid_qty=first.bid_qty + 1))
+    assert not same_top(first, replace(first, ask=first.ask + 1))
+    assert not same_top(first, replace(first, bid=first.bid - 1))
+    assert same_top(first, replace(first, update_id=2, event_ms=9, tx_ms=9))
+
+
+def test_the_same_id_with_another_ask_quantity_is_a_mismatch() -> None:
+    rig = make_rig()
+    snapshot = snapshot_with(rig, SYMBOL, 500)
+    other = replace(rest_row(rig, SYMBOL, 500), ask_qty=ASK_QTY + 1)
+    assert standing_of(snapshot, None, other).mismatch
+
+
+def test_a_row_with_the_id_of_the_book_verifies_the_book_of_a_quiet_symbol() -> None:
+    """Review B-14 (T13-30): LIVE showed the REST id equal to the stream id for quiet symbols."""
+    rig = make_rig()
+    rig.put_book(SYMBOL, 2_000)
+
+    async def main() -> None:
+        rig.put_top(SYMBOL, 2_000)
+        rig.world.rest.set_top(SYMBOL, 2_000)  # the very same id and the very same top
+        await rig.read(USD)
+
+    run_async(main())
+    assert rig.books.verified == [SYMBOL]
+    assert rig.reconciler.pending == 0
+    assert rig.reconciler.counters.current >= 1
+
+

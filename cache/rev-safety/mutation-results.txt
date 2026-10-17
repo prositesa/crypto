@@ -1,0 +1,17 @@
+F2 | KILLED | live lock can be lowered below 19 | FAILED tests/unit/config/test_loader_fail_closed.py::test_the_software_live_lock_cannot_be_lowered_or_replaced[18] [11s]
+F3 | KILLED | off-by-one: phase 19 not required | FAILED tests/unit/config/test_posture_and_phase_gate.py::test_one_missing_phase_keeps_the_lock_closed[19] [10s]
+F4 | KILLED | AI may write restrictable C / H rows | FAILED tests/unit/config/test_loader_fail_closed.py::test_an_ai_actor_on_a_class_h_key_gives_class_violation [9s]
+F5 | KILLED | row accepts unknown fields | FAILED tests/unit/config/test_export_and_scan.py::test_a_malformed_record_is_refused_as_malformed_row[change17] [8s]
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\rev-safety\mutate.py", line 89, in <module>
+    r = run(mid)
+  File "C:\Users\NSDAA\CRYPTO\.cache\rev-safety\mutate.py", line 81, in run
+    target.write_text(original, encoding="utf-8", newline="\n")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\pathlib\__init__.py", line 809, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\rev-safety\\mutcopy\\src\\trader\\config\\bootstrap.py'

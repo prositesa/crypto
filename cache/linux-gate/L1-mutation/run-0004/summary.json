@@ -1,0 +1,59 @@
+{
+ "label": "L1-mutation",
+ "head": "f3d76a2109983317de69818dc778b354ef5ddebb",
+ "started_utc": "2026-10-15T06:06:43.227257+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67412,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 4.4,
+   "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}",
+   "files": 656,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 232
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_a_manifest_that_disagrees_with_its_lock_file_is_refused[one arch only-changes9]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_an_architecture_without_its_wheel_is_refused[x86_64 only-row0]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_an_architecture_without_its_wheel_is_refused[aarch64 only-row1]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_an_architecture_without_its_wheel_is_refused[binary on one arch, pure on the other-row2]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_an_architecture_without_its_wheel_is_refused[two x86_64 wheels-row3]",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

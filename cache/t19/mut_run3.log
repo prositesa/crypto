@@ -1,0 +1,31 @@
+baseline green: 22 targets
+S01    KILLED    scope: selectors dropped from the network modules -> FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[selectors]
+S02    KILLED    scope: match-class keyword attributes ignored -> FAILED tests/unit/boundary/test_scope_rule.py::test_violating_snippet_is_flagged[class pattern keyword]
+P01    KILLED    policy: a subclass of StreamTarget passes the type check -> FAILED tests/unit/transport/test_stream_policy.py::test_a_subclass_of_stream_target_is_refused_even_when_everything_else_is_right
+P02    KILLED    policy: any route object passes -> FAILED tests/unit/transport/test_stream_policy.py::test_a_route_forged_into_a_string_is_refused_whatever_it_says[/private/ws]
+W01    KILLED    ws: settings are not re-validated -> FAILED tests/contract/stream/test_ws_transport.py::test_settings_that_skipped_their_validators_are_refused_when_the_transport_is_made[sessions 100]
+W02    KILLED    ws: the library logger is not pinned -> FAILED tests/contract/stream/test_ws_transport_live.py::test_a_debug_root_logger_makes_the_library_log_no_frame_and_no_request_line
+W05    KILLED    ws logger: the level is not pinned -> FAILED tests/contract/stream/test_ws_transport_live.py::test_the_library_logger_is_left_alone_and_our_code_logs_nothing_at_debug
+W03    KILLED    ws: a second receive is not refused -> FAILED tests/contract/stream/test_ws_transport.py::TestWebSocketTransport::test_a_second_receive_while_one_waits_is_refused_and_the_first_is_undisturbed
+W04    KILLED    ws: aclose does not cancel a connect in flight -> FAILED tests/contract/stream/test_ws_transport.py::TestWebSocketTransport::test_aclose_ends_a_connect_that_is_still_under_way_with_stream_closed
+C01    KILLED    client: no refund when the transport is closed -> FAILED tests/unit/binance_market/test_market_client_failures.py::test_a_closed_transport_is_not_charged_because_nothing_left_the_machine
+C02    KILLED    market client: an endpoint outside the table is served -> FAILED tests/unit/binance_market/test_market_client_failures.py::test_a_row_that_is_not_in_the_table_is_refused_before_the_budget_is_touched[/fapi/v1/historicalTrades0]
+C03    KILLED    market client: budgets of another client are accepted -> FAILED tests/unit/binance_market/test_market_client_failures.py::test_a_market_client_with_other_budget_objects_than_its_read_client_is_refused
+K01    KILLED    config: equal book lifetime and cadence accepted -> FAILED tests/unit/config/test_hub_keys.py::test_a_book_lifetime_not_longer_than_the_proof_cadence_is_a_contradiction
+K02    KILLED    config: the verdict period is left out of the book lifetime rule -> FAILED tests/unit/config/test_hub_keys.py::test_a_book_lifetime_not_longer_than_the_proof_cadence_is_a_contradiction
+K03    KILLED    config: the round trip limit is left out of the book lifetime rule -> FAILED tests/unit/config/test_hub_keys.py::test_a_book_lifetime_not_longer_than_the_proof_cadence_is_a_contradiction
+Q01    KILLED    quality: the throttled grace is left out of the proof cadence rule -> FAILED tests/unit/domain/test_market_quality.py::test_the_throttled_grace_must_fit_inside_the_proof_lifetime_with_the_cadence
+Q02    KILLED    quality: equal cadence and max age accepted -> FAILED tests/unit/domain/test_market_quality.py::test_the_throttled_grace_must_fit_inside_the_proof_lifetime_with_the_cadence
+Q03    KILLED    quality: a proof older than the silence start covers it -> FAILED tests/unit/domain/test_market_quality_rules.py::test_a_proof_taken_before_the_silence_began_proves_nothing_about_it
+Q04    KILLED    quality: a proof exactly at max age no longer covers -> FAILED tests/unit/domain/test_market_quality_rules.py::test_a_proof_keeps_a_silent_symbol_quiet_for_180_seconds_only[180000000000-QUIET]
+Q05    KILLED    quality: one measured reason is enough for STALE_MARKET_DATA -> FAILED tests/unit/domain/test_market_quality.py::test_a_measured_latency_fault_keeps_its_code_beside_a_missing_measurement[MD-05.CLOCK_UNUSABLE-MD-05.LAG_ABOVE_MAX-LATENCY]
+Q06    KILLED    quality: every verdict claims a judged book -> FAILED tests/unit/domain/test_market_quality_hardening.py::test_a_symbol_without_a_required_book_says_that_depth_was_not_judged
+B01    KILLED    book: an event is not asked for its own fault -> FAILED tests/unit/domain/test_order_book_hardening.py::test_a_forged_event_is_refused_by_a_synced_book_and_changes_nothing[first id above last id]
+B02    KILLED    book: a snapshot is not asked for its own fault -> FAILED tests/unit/domain/test_order_book_hardening.py::test_a_forged_snapshot_is_refused_and_the_book_goes_to_desync[id beyond the bound]
+M01    KILLED    model: the default frame cap is 4 MiB -> FAILED tests/unit/transport/test_stream_policy.py::test_the_defaults_refuse_everything_and_use_the_engineering_bounds
+M02    KILLED    model: the frame cap ceiling is 64 MiB -> FAILED tests/unit/transport/test_stream_policy.py::test_the_defaults_refuse_everything_and_use_the_engineering_bounds
+D01    KILLED    family: the exponent bound is not checked -> FAILED tests/unit/domain/test_contract_family.py::test_a_number_outside_the_supported_range_is_a_value_error_never_an_arithmetic_error[price0-qty0]
+R01    KILLED    reconcile: a batch read across an invalidation is kept -> FAILED tests/unit/marketdata/test_reconcile.py::test_a_batch_that_arrives_after_an_invalidation_is_dropped_and_counted
+H01    KILLED    supervisor: the hand-over does not wake the serving loop -> FAILED tests/unit/marketdata/test_supervisor_rotation.py::test_a_failure_of_the_new_connection_during_the_old_close_is_noticed_at_once
+U01    KILLED    key audit: a docstring counts as a reader -> FAILED tests/unit/config/test_phase3_keys_used.py::test_a_name_in_a_function_docstring_is_not_read_but_the_same_name_in_code_is
+U02    KILLED    key audit: the configuration package counts as a reader -> FAILED tests/unit/config/test_phase3_keys_used.py::test_the_configuration_package_does_not_count_as_a_reader

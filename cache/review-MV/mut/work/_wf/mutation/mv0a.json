@@ -1,0 +1,475 @@
+{
+ "timeout_s": 1800,
+ "mutants": [
+  {
+   "id": "A01",
+   "what": "venue_of(BYBIT_LINEAR) = OKX",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "        ContractVenue.BYBIT_LINEAR: VenueId.BYBIT,\n",
+     "new": "        ContractVenue.BYBIT_LINEAR: VenueId.OKX,\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "A02",
+   "what": "BINANCE_SEGMENTS gains BYBIT_LINEAR (the guard lets Bybit through)",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "BINANCE_SEGMENTS: Final[tuple[ContractVenue, ...]] = (ContractVenue.USD_M, ContractVenue.COIN_M)\n",
+     "new": "BINANCE_SEGMENTS: Final[tuple[ContractVenue, ...]] = (ContractVenue.USD_M, ContractVenue.COIN_M, ContractVenue.BYBIT_LINEAR)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "A03",
+   "what": "require_binance_segment refuses OKX only",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "    if checked not in BINANCE_SEGMENTS:\n",
+     "new": "    if checked is ContractVenue.OKX_SWAP:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "A04",
+   "what": "_segment no longer type-checks (a str passes)",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "    if not isinstance(value, ContractVenue):\n        raise TypeError(\"not a listing segment\")\n    return value\n",
+     "new": "    return value  # type: ignore[return-value]\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "A05",
+   "what": "InstrumentKey no longer validates its symbol",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "        try:\n            _SYMBOL.validate_python(self.symbol, strict=True)\n        except ValidationError:\n            raise ValueError(\"not a valid exchange symbol\") from None\n",
+     "new": "        pass\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "A06",
+   "what": "CoinKey length bound 20 -> 21",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "COIN_KEY_PATTERN: Final = r\"^[A-Z0-9\\u3400-\\u4DBF\\u4E00-\\u9FFF]{1,20}$\"",
+     "new": "COIN_KEY_PATTERN: Final = r\"^[A-Z0-9\\u3400-\\u4DBF\\u4E00-\\u9FFF]{1,21}$\"",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "A07",
+   "what": "CoinKey drops the CJK Extension A range U+3400-U+4DBF",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "COIN_KEY_PATTERN: Final = r\"^[A-Z0-9\\u3400-\\u4DBF\\u4E00-\\u9FFF]{1,20}$\"",
+     "new": "COIN_KEY_PATTERN: Final = r\"^[A-Z0-9\\u4E00-\\u9FFF]{1,20}$\"",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "A08",
+   "what": "CoinKey fullmatch -> match (a trailing newline passes $)",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "    if _COIN_KEY.fullmatch(value) is None:\n",
+     "new": "    if _COIN_KEY.match(value) is None:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "A09",
+   "what": "margin_model_of(OKX_SWAP) = BYBIT_LINEAR",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "        ContractVenue.OKX_SWAP: MarginModel.OKX_SWAP,\n",
+     "new": "        ContractVenue.OKX_SWAP: MarginModel.BYBIT_LINEAR,\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "A10",
+   "what": "VenueDescriptor no longer checks its segments",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "        if self.segments != SEGMENTS_OF[self.venue]:\n",
+     "new": "        if False:\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "A11",
+   "what": "OKX descriptor credential kind HMAC instead of HMAC_PASSPHRASE",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "            credential_kinds=(CredentialKind.HMAC_PASSPHRASE,),\n",
+     "new": "            credential_kinds=(CredentialKind.HMAC,),\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "A12",
+   "what": "InstrumentKey.parse splits at the LAST separator",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "        name, separator, symbol = value.partition(INSTRUMENT_KEY_SEPARATOR)\n",
+     "new": "        name, separator, symbol = value.rpartition(INSTRUMENT_KEY_SEPARATOR)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "A13",
+   "what": "require_binance_segment returns USD_M for every Binance segment",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "            \"not to Binance: this path serves the Binance segments only\"\n        )\n    return checked\n",
+     "new": "            \"not to Binance: this path serves the Binance segments only\"\n        )\n    return ContractVenue.USD_M\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/binance_market",
+    "tests/unit/marketdata",
+    "tests/unit/marketcheck",
+    "tests/unit/ctl",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "A14",
+   "what": "VenueDescriptor accepts repeated credential kinds",
+   "edits": [
+    {
+     "file": "src/trader_domain/venues.py",
+     "old": "            or len(set(kinds)) != len(kinds)\n",
+     "new": "            or False\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "B01",
+   "what": "quantity_unit_of(OKX_SWAP) = BASE",
+   "edits": [
+    {
+     "file": "src/trader_domain/contract_family.py",
+     "old": "        ContractVenue.OKX_SWAP: QuantityUnit.CONTRACT_LINEAR,\n",
+     "new": "        ContractVenue.OKX_SWAP: QuantityUnit.BASE,\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/risk/test_venue_inputs.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_intent_schema.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/risk/test_limit_set.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/adapters"
+   ]
+  },
+  {
+   "id": "B02",
+   "what": "a Bybit linear record requires a contract value",
+   "edits": [
+    {
+     "file": "src/trader_domain/contract_family.py",
+     "old": "            \"a Bybit linear\", contract_size=False, contract_value=False\n",
+     "new": "            \"a Bybit linear\", contract_size=False, contract_value=True\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "B03",
+   "what": "a required size field may be missing (COIN-M without contract_size)",
+   "edits": [
+    {
+     "file": "src/trader_domain/contract_family.py",
+     "old": "        if required and value is None:\n            return f\"{sizes.label} contract needs its {name}\"\n",
+     "new": "        if False:\n            return f\"{sizes.label} contract needs its {name}\"\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "B04",
+   "what": "the OKX perpetual row accepts an INDEX underlying",
+   "edits": [
+    {
+     "file": "src/trader_domain/contract_family.py",
+     "old": "        (ContractVenue.OKX_SWAP, ContractType.PERPETUAL): (\n            ContractFamily.CRYPTO_PERPETUAL,\n            _COIN_ONLY,\n",
+     "new": "        (ContractVenue.OKX_SWAP, ContractType.PERPETUAL): (\n            ContractFamily.CRYPTO_PERPETUAL,\n            _CRYPTO_UNDERLYINGS,\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "B05",
+   "what": "OKX notional product in the 2-number context (rounds 3x40 digits)",
+   "edits": [
+    {
+     "file": "src/trader_domain/contract_family.py",
+     "old": "            return _TRIPLE_ARITHMETIC.multiply(coins, price)\n",
+     "new": "            return _ARITHMETIC.multiply(coins, price)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "B06",
+   "what": "OKX coin_value ignores the contract value",
+   "edits": [
+    {
+     "file": "src/trader_domain/contract_family.py",
+     "old": "            return _ARITHMETIC.multiply(qty, self.contract_value)\n",
+     "new": "            return qty\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "B07",
+   "what": "is_inverse true for every contract-sized segment (OKX inverse)",
+   "edits": [
+    {
+     "file": "src/trader_domain/contract_family.py",
+     "old": "        return self.quantity_unit is QuantityUnit.CONTRACT_INVERSE\n",
+     "new": "        return self.quantity_unit is not QuantityUnit.BASE\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "B08",
+   "what": "the flat record drops contract_value",
+   "edits": [
+    {
+     "file": "src/trader_domain/contract_family.py",
+     "old": "            \"contract_value\": self.contract_value,\n",
+     "new": "",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  },
+  {
+   "id": "B09",
+   "what": "the OKX notional divides instead of multiplying by the price",
+   "edits": [
+    {
+     "file": "src/trader_domain/contract_family.py",
+     "old": "            return _TRIPLE_ARITHMETIC.multiply(coins, price)\n",
+     "new": "            return _TRIPLE_ARITHMETIC.divide(coins, price)\n",
+     "count": 1
+    }
+   ],
+   "tests": [
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/domain/test_contract_segments.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/venues",
+    "tests/architecture/test_venue_static.py"
+   ]
+  }
+ ]
+}

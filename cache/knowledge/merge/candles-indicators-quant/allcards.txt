@@ -1,0 +1,480 @@
+=== batch 2
+VSA-P0 | indicator | ADOPT | feature | moderate | VSA bar primitives: relative volume, relative spread, close location
+VSA-G01 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Trend state, timeframe alignment and trade grade
+VSA-G02 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Right place against wrong place: background and bar-direction filter
+VSA-G03 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Wyckoff trend channel, quadrants and location zones
+VSA-M01 | method-lesson | ADOPT | execution | strong | Arm on the signal, enter beyond the bar, stamp events at the confirming close
+VSA-M02 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Countermand, expiry, tested weakness and re-entry
+VSA-W01 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Up-thrust in the right place (short)
+VSA-W02 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Hidden up-thrust and Manby's second lower high (short)
+VSA-W03 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Buying climax: arms a short, confirmed by a break of its low
+VSA-W04 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | End of a Rising Market: ultra-high-volume narrow up bar in fresh high ground
+VSA-W05 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | No Demand and its three contexts (short)
+VSA-W06 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Supply Coming In / supply overcoming demand (short in downtrends)
+VSA-W07 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Top two-bar reversal and Top Reversal at resistance (short)
+VSA-W08 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Gotcha bar: the breakdown that activates a climax short
+VSA-W09 | strategy | ALREADY PLANNED | lab-candidate | weak | Effort versus result: early warning and No Result From Effort (T058)
+VSA-Z01 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Accumulation and distribution zones and the phase label
+VSA-S01 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Shakeout, with the book's conservative entry (long)
+VSA-S02 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | No Supply with the author's long checklist
+VSA-S03 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Test: in a rising market, into an accumulation zone, after a shakeout
+VSA-S04 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Stopping volume in three contexts
+VSA-S05 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Selling climax / climactic action: arms a long
+VSA-S06 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | High-volume test, W bottom and the longer-term test of supply
+VSA-S07 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Bag holding: narrow ultra-high-volume down bar after a dramatic fall
+VSA-S08 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Bottom reversal: two-bar shakeout and reversal bars (long)
+VSA-S09 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Absorption volume: pushing through old supply (long)
+VSA-S10 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Higher low after a shakeout, selling climax or spring (Manby)
+VSA-L01 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Level approach: break, hold or absorb at old tops, bottoms and trend lines
+VSA-L02 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Trigger numbers, round numbers and the counter-trend gate
+VSA-T01 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Multi-step plan templates: three-part long, climax-up-thrust-No Demand, topping process
+VSA-K01 | risk-lesson | ALREADY PLANNED | risk | moderate | Structural stops, size from the stop, reward-to-risk floor, bounded partials and adds
+VSA-N01 | rule | ALREADY PLANNED | risk | moderate | News: never a trigger; stand aside around events; seasonal spikes are not climaxes
+VSA-X01 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | VSA disagreement as a downward-only size modifier for other strategies
+VSA-X02 | rule | ALREADY PLANNED | feature | weak | Relative strength against BTC and the 'cause' filter
+VSA-X03 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Point and Figure congestion count as a target
+VSA-X04 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Crowding proxy for reversal plans
+VSA-D01 | data-lesson | ADOPT | risk | moderate | Universe, timeframe and data-quality gate for VSA rules
+HS1-C01 | claim | REJECT | knowledge | weak | 'Holy Grail' and universality claims: no evidence
+HS1-P16 | claim | REJECT | knowledge | weak | 'No parameters, no optimisation' is false
+HS1-C03 | claim | REJECT | knowledge | weak | '80% of volume is professional' is unsupported
+H3-C01 | claim | REJECT | knowledge | weak | '90% accurate' signals and other unsourced statistics
+HS1-C05 | claim | REJECT | knowledge | weak | The book's success stories are hand-picked, and several numbers are wrong
+H3-C07 | claim | KNOWLEDGE ONLY | knowledge | strong | Vendor conflict of interest throughout the book
+HS1-C11 | claim | REJECT | knowledge | weak | 'Markets are manipulated and never change': defensive use only
+HS1-C12 | method-lesson | KNOWLEDGE ONLY | knowledge | weak | Silver 2010-11: confirmation kept the author out of a bad short
+H3-R03 | risk-lesson | KNOWLEDGE ONLY | risk | moderate | Friston would not trade this way on a future
+H3-P11 | method-lesson | KNOWLEDGE ONLY | knowledge | moderate | A perpetual has no float: the syndicate story does not transfer directly
+H2-P15 | method-lesson | KNOWLEDGE ONLY | knowledge | moderate | The book's closing checklist as a discussion prompt
+H3-P09 | method-lesson | KNOWLEDGE ONLY | execution | weak | Stop hunts and hidden orders: defensive lessons only
+H2-K01 | risk-lesson | ALREADY PLANNED | risk | strong | The book's 2.5% and 3% are not our risk numbers
+HS1-R06 | data-lesson | ALREADY PLANNED | risk | moderate | Flash Crash: prints and fills can be wrong or reversed
+=== batch 3
+NIS-C00 | method-lesson | ADOPT | feature | strong | Candle measurements and size classes from closed klines only
+NIS-C01 | rule | ADOPT | feature | moderate | Trend, extension and range context computed before the pattern
+NIS-C02 | risk-lesson | ADOPT | risk | moderate | A candle reversal against the major trend may only reduce, exit or tighten
+NIS-C03 | rule | ALREADY PLANNED | execution | strong | A candle signal exists only at the close; three entry modes; stops and costs
+NIS-C04 | method-lesson | ADOPT | knowledge | strong | Test protocol for every candle rule on Binance futures
+NIS-C05 | rule | ALREADY PLANNED | risk | moderate | Candle-derived levels change state only on closes
+NIS-C06 | data-lesson | ADOPT | knowledge | strong | On 24/7 klines gaps almost never occur: measure, translate or refuse gap patterns
+NIS-C07 | risk-lesson | ADOPT | risk | moderate | Veto entries with poor reward-to-risk, late completion or a nearby opposing level
+NIS-C08 | indicator | ADOPT | feature | weak | Level memory and a convergence count as features
+NIS-C09 | risk-lesson | ADOPT | risk | weak | Detect pushes in a kline's last seconds that paint a candle
+NIS-S01 | indicator | ADOPT | feature | weak | Spinning tops: a tentative loss-of-momentum clue
+NIS-S02 | indicator | ADOPT | feature | weak | Doji: relative definition, rarity filter, tops versus bottoms
+NIS-S03 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Doji after a tall white candle, confirmed by a lower close
+NIS-S04 | indicator | ADOPT | feature | weak | High-wave candles and long-legged doji: the market has lost direction
+NIS-S05 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Gravestone doji, tested only as a zero-body shooting star
+NIS-S06 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Dragonfly doji, tested only as a hammer at known support
+NIS-S07 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Hammer: long lower shadow after a decline
+NIS-S08 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Hanging man: hammer shape after an extended rally, confirmed and unconfirmed arms
+NIS-S09 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Shooting star: long upper shadow after an advance
+NIS-S10 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Inverted hammer: needs a higher close next bar
+NIS-S11 | method-lesson | KNOWLEDGE ONLY | knowledge | moderate | Belt-hold lines say little on 24/7 bars
+NIS-S12 | indicator | ADOPT | feature | weak | Body size, close location and extension as momentum features
+NIS-D01 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Bullish engulfing, with a three-outside-up arm
+NIS-D02 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Bearish engulfing, tested first as an exit for longs
+NIS-D03 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Dark-cloud cover, 24/7 translation (our hypothesis)
+NIS-D04 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Piercing pattern, 24/7 translation (our hypothesis)
+NIS-D05 | method-lesson | KNOWLEDGE ONLY | knowledge | strong | On-neck, in-neck and thrusting lines: the book contradicts itself
+NIS-D06 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Harami and harami cross, with a three-inside arm
+NIS-D07 | indicator | ADOPT | feature | strong | Inside bar (range-based), kept separate from the body-based harami
+NIS-D08 | rule | ALREADY PLANNED | feature | weak | Tweezers: equal highs or lows, used only as a booster
+NIS-D09 | rule | REJECT | knowledge | strong | Counterattack lines cannot occur on continuous bars; the substitute is rejected
+NIS-D10 | rule | REJECT | knowledge | strong | Separating lines cannot occur on continuous bars; the substitute is rejected
+NIS-D11 | indicator | ADOPT | feature | strong | Outside reversal and reversal session as overlap flags
+NIS-D12 | indicator | ADOPT | feature | weak | Failed follow-through: a long body followed by a small one
+NIS-T01 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Morning star and morning doji star, 24/7 translation
+NIS-T02 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Evening star and evening doji star, 24/7 translation
+NIS-T03 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Three black crows: a late top signal
+NIS-T04 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Three white soldiers, entered on the pullback
+NIS-T05 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Advance block and stalled pattern: protect longs, never short
+NIS-T06 | claim | KNOWLEDGE ONLY | knowledge | weak | Tri-star: extraordinarily rare and single-source
+NIS-T07 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Three mountain top, three Buddha (head and shoulders) and double top
+NIS-T08 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Three river bottom, inverted three Buddha and double bottom
+NIS-T09 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Tower top and tower bottom
+NIS-T10 | rule | REJECT | knowledge | moderate | Dumpling top and frypan bottom: substitute rejected
+NIS-T11 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Rising and falling three methods
+NIS-T12 | rule | ALREADY PLANNED | knowledge | moderate | Gapping plays become consolidation breakouts on 24/7 bars
+NIS-W01 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Literal windows: tested only where enough real ones exist
+NIS-W02 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Impulse-zone proxies for windows (our hypothesis)
+NIS-NA01 | data-lesson | ADOPT | risk | strong | Count-only registry of patterns that need a true gap
+NIS-F01 | indicator | ADOPT | feature | weak | Shadow clusters: rejection overhead, support below
+NIS-F02 | indicator | ADOPT | feature | weak | Rally-exhaustion and first-break flags
+NIS-X01 | rule | ALREADY PLANNED | knowledge | weak | Change of polarity: broken support becomes resistance
+NIS-X02 | rule | ALREADY PLANNED | risk | weak | Springs, upthrusts and failed new extremes
+NIS-X03 | rule | ALREADY PLANNED | knowledge | weak | Breakouts count only when held; a failed bearish pattern is a bullish breakout
+NIS-X04 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Trend lines through shadow extremes: tested before any use
+NIS-X05 | indicator | KNOWLEDGE ONLY | knowledge | weak | Fibonacci retracements: one slot in the convergence ablation at most
+NIS-X06 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Candle signals at moving averages
+NIS-X07 | indicator | ALREADY PLANNED | feature | weak | Oscillators arm a setup; a confirmed candle triggers it
+NIS-X08 | claim | KNOWLEDGE ONLY | knowledge | strong | Candles before MACD crossovers is not evidence for candles
+NIS-X09 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Exit longs on overbought plus a confirmed bearish candle
+NIS-X10 | indicator | ADOPT | feature | moderate | Distance to the nearest round number
+NIS-X11 | method-lesson | ALREADY PLANNED | knowledge | weak | A lower-timeframe pattern can confirm a higher-timeframe signal
+NIS-X12 | claim | KNOWLEDGE ONLY | knowledge | weak | Small bodies can relieve an overbought market without a price fall
+NIS-V01 | indicator | ALREADY PLANNED | feature | weak | Relative volume and candle volume profiles
+NIS-V02 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Entry choice for a high-volume hammer
+NIS-V03 | indicator | ALREADY PLANNED | feature | weak | High-volume doji or spinning top: supply met, or absorption
+NIS-V04 | indicator | ALREADY PLANNED | feature | weak | Volume on breakouts and windows
+NIS-M01 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Box breakout with a measured target
+NIS-M02 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Swing target: the next leg at least equals the first
+NIS-M03 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Flags and pennants with Nison's conservative target
+NIS-M04 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Ascending and descending triangles
+NIS-M05 | risk-lesson | ADOPT | risk | moderate | Targets are exit-only zones
+NIS-EVID-01 | result | KNOWLEDGE ONLY | knowledge | strong | The book's evidence is hand-picked charts, with no statistics
+NIS-LIT-01 | result | KNOWLEDGE ONLY | knowledge | moderate | Stock-market tests of candle patterns disagree, mostly negative after costs
+NIS-LIT-02 | result | KNOWLEDGE ONLY | knowledge | moderate | Intraday and futures tests of candle patterns are negative
+NIS-LIT-03 | result | KNOWLEDGE ONLY | knowledge | weak | Crypto tests of candle patterns are thin and mixed
+NIS-CAUT-01 | risk-lesson | ADOPT | risk | moderate | Nison's own cautions, built into our rules
+NIS-BRAIN-01 | risk-lesson | ADOPT | risk | strong | Named candle patterns are hypotheses until our Lab validates them
+NIS1-002 | claim | REJECT | knowledge | weak | 'Candles signal turns earlier' is not evidence
+NIS1-021 | claim | REJECT | knowledge | weak | Homma's 100 consecutive winning trades is a legend
+NIS1-057 | claim | REJECT | knowledge | weak | 'Ageless, for all markets and time frames' is an authority claim
+B3P2-14 | claim | REJECT | knowledge | weak | Nison's ranking of pattern strength has no counts behind it
+B3P2-43 | method-lesson | KNOWLEDGE ONLY | knowledge | moderate | Pattern counts like three may be cultural, not empirical
+=== batch 4
+B4-R00 | method-lesson | ALREADY PLANNED | knowledge | strong | One cost, fill and validation protocol for every batch-4 rule
+B4-R01 | infrastructure | ADOPT | feature | strong | Causal swing-pivot engine (merges with BATCH-7 WYK-F01)
+B4-R02 | infrastructure | ADOPT | feature | moderate | Breakout-filter grammar: close beyond the level by max(p%, k·ATR)
+B4-R03 | indicator | ALREADY PLANNED | feature | moderate | Relative volume, taker share and leg volume; breakout volume gate as an ablation
+B4-R04 | data-lesson | ADOPT | feature | strong | Open-interest units, aggregation, as-of joins and exclusions
+B4-R05 | indicator | ADOPT | feature | moderate | Trend state per degree, alignment score, two-series confirmation
+B4-R06 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Two-degree pullback: trade the intermediate trend, enter on the minor swing
+B4-R07 | pattern-reversal | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Dow failure swings and double tops/bottoms, traded only on completion
+B4-R08 | risk-rule | ALREADY PLANNED | risk | moderate | False-breakout and stop-run flags, used only to avoid traps
+B4-R09 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Support/resistance registry and the role-reversal retest entry
+B4-R10 | execution-rule | ALREADY PLANNED | execution | moderate | Round-number grid: keep stops and limits off obvious levels
+B4-R11 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Causal trendlines: bounce entry, break exit, fan principle
+B4-R12 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Trend channels: take-profit line, acceleration, shortfall warning
+B4-R13 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Retracement-zone pullback entry with confluence
+B4-R14 | indicator | REJECT | knowledge | weak | Speed lines, Fibonacci fans and Gann angles: rejected
+B4-R15 | indicator | ALREADY PLANNED | feature | weak | Reversal, outside and climax bars, restated for 24/7 klines
+B4-R16 | data-lesson | KNOWLEDGE ONLY | knowledge | moderate | Gaps and island reversals barely exist on 24/7 perpetuals
+B4-R17 | pattern-reversal | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Head and shoulders: neckline break, return move, failure exit
+B4-R18 | pattern-continuation | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Rectangle and triple top/bottom: breakout branch and range-fade branch
+B4-R19 | pattern-continuation | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Triangles, wedges and the broadening top with a time window
+B4-R20 | pattern-continuation | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Flags and pennants after a sharp pole, with the half-mast target
+B4-R21 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Measured move: the second leg roughly equals the first
+B4-R22 | indicator | ALREADY PLANNED | feature | weak | Volume confirmation, volume divergence and CVD instead of OBV
+B4-R23 | indicator | ALREADY PLANNED | feature | weak | Price/open-interest quadrants (Murphy's OI rules 1-4)
+B4-R24 | risk-rule | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Open-interest and basis crowding gate (defensive)
+B4-R25 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | OI built up during a consolidation grades the breakout
+B4-R26 | risk-rule | ALREADY PLANNED | risk | weak | Blowoff top and selling-climax flag
+B4-R27 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Positioning contrarian with Murphy's open-interest filter
+B4-R28 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Moving-average crossovers as the baseline trend family
+B4-R29 | strategy | ALREADY PLANNED | lab-candidate | moderate | Donchian 4-week rule: new variants for the T162 ledger
+B4-R30 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Volatility bands: Keltner breakout and pullback, Bollinger squeeze, STARC no-chase
+B4-R31 | indicator | ADOPT | feature | strong | Kaufman efficiency ratio as a cheap regime input
+B4-R32 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Time-series momentum: the best-supported idea in the book
+B4-R33 | signal | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Oscillator divergence, built causally
+B4-R34 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | RSI rules: regime thresholds, re-cross, failure swing, midline
+B4-R35 | plan-rule | ADOPT | risk | moderate | Oscillators come second to the trend: a plan validator
+B4-R36 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Stochastics and CCI (Williams %R removed as a duplicate)
+B4-R37 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | MACD and its histogram, only as an ablation and an exit variant
+B4-R38 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Point and figure with percentage boxes
+B4-R39 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Morris: candle reversal patterns filtered by an oscillator
+B4-R40 | claim | REJECT | knowledge | weak | Elliott waves and Fibonacci ratio targets: no input to trading or sizing
+B4-R41 | indicator | ADOPT | feature | moderate | ADX and DMI as regime inputs; Parabolic only as a trailing exit
+B4-R42 | risk-rule | ALREADY PLANNED | risk | strong | Money management mapped onto the Risk Engine
+B4-R43 | execution-rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Breakout entry tranches: anticipate, break, retest
+B4-R44 | trading-rule | KNOWLEDGE ONLY | knowledge | weak | Murphy's intraday pivot timing needs a session close
+B4-R45 | indicator | ALREADY PLANNED | feature | moderate | Relative-strength ratio lines, sector rotation and lead-lag
+B4-R46 | indicator | ADOPT | feature | weak | Universe breadth across the crypto perpetuals
+B4-R47 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Demand Index and Herrick Payoff Index: blocked until the formulas are verified
+B4-R48 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Cycle-tuned indicator lengths and crest translation (causal only)
+B4-R49 | indicator | ALREADY PLANNED | feature | weak | Market Profile features on a UTC-day session
+B4-R50 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Zweig/Davis percent-reversal trend model
+B4-R51 | data-lesson | ADOPT | risk | strong | Liquidity gate, rolled series, roll masking and basis features
+B4-R52 | method-lesson | ADOPT | knowledge | strong | Robustness report rows from Appendix C
+B4-R53 | indicator | ALREADY PLANNED | feature | weak | Intermarket context from TradFi perpetuals and rates
+MUR1-00 | method-lesson | KNOWLEDGE ONLY | knowledge | strong | Source identity, page mapping and an altered introduction page
+MUR1-07 | principle | KNOWLEDGE ONLY | knowledge | weak | Price leads the known news; news is context, not a trigger
+MUR1-20 | claim | KNOWLEDGE ONLY | knowledge | moderate | Charts that show trends do not prove trends are predictable
+MUR1-36 | claim | REJECT | knowledge | weak | Dow theory 'caught 68% of moves': not a performance prior
+MUR1-53 | plan-rule | ADOPT | execution | strong | Every plan names the trend degree and timeframe it means
+M2-17 | claim | REJECT | knowledge | strong | 45-degree lines, the number three and internal trendlines: rejected
+M2-36 | method-lesson | ADOPT | feature | strong | What every pattern detector must output
+M2-50 | claim | REJECT | knowledge | moderate | Head and shoulders is not 'the most reliable' pattern
+M2-55 | plan-rule | ADOPT | execution | moderate | No trigger on a 'potential' pattern
+M2-75 | plan-rule | ADOPT | execution | moderate | A trendline break means exit, not reverse
+M2-77 | claim | KNOWLEDGE ONLY | knowledge | moderate | The book has no statistics; what systematic tests say instead
+MUR3-036 | claim | REJECT | knowledge | moderate | 'Side with the commercials' has no Binance equivalent
+MUR3-048 | method-lesson | ADOPT | feature | strong | Use log price for long-span trendlines, channels and targets
+MUR3-061 | method-lesson | ADOPT | knowledge | strong | Centred averages and two-sided filters leak the future
+MUR3-081 | method-lesson | ADOPT | knowledge | strong | Indicator thresholds come from past windows only
+M4-054 | claim | REJECT | knowledge | weak | Six point-and-figure chart wins are not evidence
+M4-064 | method-lesson | ADOPT | feature | strong | Detect patterns from numbers, never from chart images
+M4-066 | claim | REJECT | knowledge | weak | 'Filtered candles almost always signal first' is unsupported
+B4P5-10 | claim | REJECT | knowledge | strong | Fibonacci time counts fit almost anything
+B4P5-16 | plan-rule | ADOPT | execution | moderate | Elliott may never be the sole basis of a plan
+B4P5-33 | claim | REJECT | knowledge | moderate | Cycles, seasonals and calendar lore are rejected
+B4P5-39 | psychology | KNOWLEDGE ONLY | knowledge | weak | Impressive output is not competence
+B4P5-48 | plan-rule | ADOPT | risk | moderate | A deterministic trend state vetoes counter-trend plans
+B4P5-53 | risk-lesson | ALREADY PLANNED | risk | strong | Murphy's money-management structure is right; his numbers are not
+B4P5-59 | risk-lesson | REJECT | risk | strong | Never add size after an equity dip
+M6-38 | method-lesson | ADOPT | knowledge | moderate | Murphy's checklist as the brains' analysis template
+M6-43 | claim | KNOWLEDGE ONLY | knowledge | moderate | The Federal Reserve research cited is narrow and dated
+M6-74 | plan-rule | ADOPT | execution | moderate | No single-order stop-and-reverse
+M6-77 | method-lesson | REJECT | knowledge | strong | Full-sample testing with costs added last is rejected
+M6-83 | claim | REJECT | knowledge | weak | The 4% model's 36-year record is not a prior
+M7-32 | method-lesson | ADOPT | feature | strong | Errors in the book that code must not copy
+MUR1-08 | risk-lesson | ALREADY PLANNED | risk | strong | Under leverage you can be right on direction and still lose
+=== batch 5
+W5-P01 | indicator | ADOPT | feature | strong | Weis wave builder: zig-zag on closes with held volume, confirmed only at the reversal
+W5-P02 | indicator | ADOPT | feature | moderate | Normalise wave and bar volume by hour of week, duration and reversal size
+W5-P03 | indicator | ADOPT | feature | moderate | Frozen, versioned trading range built from confirmed pivots
+W5-P04 | indicator | ADOPT | feature | strong | Bar primitives shared with the batch-2 VSA rules
+W5-R01 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Spring: a failed washout of frozen range support (long)
+W5-R02 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Upthrust: a failed breakout above frozen range resistance (short), only outside uptrends
+W5-R03 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Secondary test: a lower-volume retest that holds near the spring or climax low
+W5-R04 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Breakout test: buy the narrowing, low-volume pullback into the high-volume breakout zone
+W5-R05 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Shortening of the thrust: each new push extends less than the one before
+W5-R06 | indicator | ALREADY PLANNED | feature | weak | Effort versus result per wave and per bar, read by location
+W5-R07 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Change of behaviour: the first counter-wave larger than any since the leg began
+W5-R08 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Post-CoB entry: low-volume retest or direct break, at a scale that clears costs
+W5-R09 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Trend-wave shrinkage exit: Wyckoff's wave rule
+W5-R10 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Climax and exhaustion exits that only reduce exposure
+W5-R11 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Absorption under resistance: a state with a discriminator, a timeout and a failure flip
+W5-R12 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Failed springs and hugging the low: follow the real break of support (short)
+W5-R13 | pattern | KNOWLEDGE ONLY | knowledge | weak | The two-bar grammar: ten daily bar pairs as reading practice, not templates
+W5-R14 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Narrow-range compression: NR4, NR7, inside bars and two- and three-bar narrow ranges
+W5-R15 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Climax chain: selling or buying climax, automatic reaction, secondary test, broken backbone
+W5-R16 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Point-in-time trend lines and channels (Tier 3 feature screen)
+W5-R17 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Horizontal level store: axis lines, crisscross levels, ice lines and vertical zones
+W5-R18 | indicator | ALREADY PLANNED | feature | moderate | Leader wave context: BTC, ETH and a leader index as a downward-only veto
+W5-R19 | indicator | ALREADY PLANNED | feature | weak | Net taker flow per wave: buyers paying up, or sellers hitting, without progress
+W5-R20 | indicator | KNOWLEDGE ONLY | knowledge | weak | Point-and-figure and renko counts are unmeasured targets
+W5-R21 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Trend health from failed threats, and an add-on only to winning positions
+W5-R22 | data-lesson | ADOPT | risk | strong | Venue-independent proxies and a volume integrity gate
+W5P1-04 | method-lesson | ALREADY PLANNED | knowledge | strong | The Wyckoff method is discretionary: no schematic phase labels as triggers
+W5P1-05 | method-lesson | KNOWLEDGE ONLY | knowledge | moderate | The seven things a Wyckoff chart reader watches, and where each lives in our code
+W5P1-07 | method-lesson | KNOWLEDGE ONLY | knowledge | weak | Trades cluster at range edges; a breach is judged by follow-through
+W5P1-09 | method-lesson | ADOPT | knowledge | strong | The book's lines were drawn in hindsight: our structure objects must be point-in-time
+W5P1-13 | method-lesson | KNOWLEDGE ONLY | knowledge | weak | Three ways a trading range ends
+W5P1-14 | risk-lesson | ALREADY PLANNED | knowledge | moderate | Never trade a bare line or level break; require follow-through
+W5P1-25 | method-lesson | KNOWLEDGE ONLY | knowledge | weak | Reading example: eight clues of an ending uptrend (soybean oil 2002)
+W5P1-26 | method-lesson | ALREADY PLANNED | knowledge | moderate | The higher timeframe sets the bias; the lower timeframe times the entry
+W5P1-32 | method-lesson | KNOWLEDGE ONLY | knowledge | weak | An apex shows balance, not direction
+W5P1-36 | strategy | KNOWLEDGE ONLY | knowledge | weak | The SLB apex long: one clean example, not a rule
+W5P1-50 | method-lesson | KNOWLEDGE ONLY | knowledge | moderate | Reading volume: effort against reward, not the textbook formulas
+W5P1-68 | claim | REJECT | knowledge | strong | No result in this book is evidence of profit
+W5P1-69 | data-lesson | ADOPT | knowledge | strong | Bar rules from session markets must be re-expressed for 24/7 perpetuals
+W5P2-36 | method-lesson | KNOWLEDGE ONLY | knowledge | moderate | Lack of follow-through is the common core of springs, upthrusts and SOT
+W5P2-44 | risk-lesson | KNOWLEDGE ONLY | knowledge | moderate | Not every turn is signalled
+W5P2-62 | result | KNOWLEDGE ONLY | knowledge | weak | The book's only count: upthrusts in an uptrend paid little
+W5P2-106 | risk-lesson | ALREADY PLANNED | risk | moderate | Stops go behind the structure that invalidates the setup
+W5P2-107 | method-lesson | ALREADY PLANNED | execution | moderate | Entries come after evidence, as code-checkable triggers
+W5P3-11 | method-lesson | ALREADY PLANNED | execution | moderate | Orders cluster at the prior close, round numbers and session extremes
+W5P3-12 | risk-lesson | ALREADY PLANNED | risk | weak | When in doubt, tighten the stop rather than exit on noise
+W5P3-59 | method-lesson | KNOWLEDGE ONLY | knowledge | weak | The 'composite operator' and stop-run stories are for spotting traps only
+W5P3-75 | data-lesson | KNOWLEDGE ONLY | knowledge | strong | The book's wave sizes are far below Binance's cost floor
+=== batch 6
+W6-F01 | indicator | ADOPT | feature | moderate | Bar anatomy for VSA (merged into VSA-P0)
+W6-F02 | indicator | ADOPT | feature | moderate | Relative volume and the 'below the previous two bars' test (merged into VSA-P0)
+W6-F03 | indicator | ADOPT | feature | moderate | Spread classes, with Williams' VeryWide (merged into VSA-P0)
+W6-F04 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Trend state, move size and new ground (into VSA-G01 and P0 helpers)
+W6-F05 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Trend channels from confirmed pivots (Tier 3 screen, into VSA-G03)
+W6-F06 | indicator | KNOWLEDGE ONLY | knowledge | weak | Trend clusters: parked until simple channels pass
+W6-F07 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | High-volume zones, old ranges and volume-at-price (T083 level ledger)
+W6-F08 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Background ledger and Distribution/Accumulation scores (into VSA-G02, M02)
+W6-F09 | data-lesson | ALREADY PLANNED | feature | moderate | Splitting perpetual volume: new positions, forced closing, related contracts (Tier 2)
+W6-F10 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Bullish and bearish volume, and the healthy-trend volume band
+W6-F11 | indicator | ADOPT | feature | moderate | Support runs and reaction-low structure
+W6-F12 | method-lesson | ALREADY PLANNED | feature | moderate | Strength against the parent index: BTC for perpetuals
+W6-S01 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | No Demand: Williams settings of VSA-W05
+W6-S02 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | No Supply: Williams settings of VSA-S02
+W6-S03 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Test: Williams' probe that closes on the high (VSA-S03)
+W6-S04 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Failed test and 'negative action' as forward invalidation rules
+W6-S05 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Up-thrust: Williams settings of VSA-W01, including a down-closing bar
+W6-S06 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | End of a rising market: narrow spread, high volume, new highs (VSA-W04)
+W6-S07 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Buying climax: Williams' shapes of VSA-W03
+W6-S08 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Selling climax: Williams' shapes of VSA-S05, and a short veto
+W6-S09 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Shake-out and reverse up-thrust: Williams' high-volume settings of VSA-S01
+W6-S10 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Two-bar top reversal, the fifth sign of supply (VSA-W07)
+W6-S11 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Two-bar bottom forms and professional support (VSA-S08, S04 two-bar form)
+W6-S12 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Stopping and absorption volume: does context change the sign? (VSA-S04)
+W6-S13 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Bag holding: narrow, high-volume down bar after a big fall (VSA-S07)
+W6-S14 | strategy | ALREADY PLANNED | lab-candidate | weak | Effort versus result: Williams' settings inside T058
+W6-S15 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Low-volume down bars: falling pressure and fewer sellers
+W6-S16 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Low-volume return into an earlier high-volume zone (VSA-S06)
+W6-S17 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Pushing through supply, then buying the test (VSA-S09, W5-R04)
+W6-S18 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Several high-volume bars with no progress; the mushroom top
+W6-S19 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Volume at a trend line: hold, punch through, fail, role reversal (VSA-L01)
+W6-K01 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Long-entry checklist as a code gate (VSA-family plans only)
+W6-K02 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Short-entry checklist and 'short only on up bars' (VSA-family plans only)
+W6-K03 | rule | ADOPT | risk | weak | Supply-present and demand-present flags (shadow-first veto)
+W6-K04 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Campaign state: accumulation, markup, distribution, markdown (VSA-Z01)
+W6-K05 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Agreement across timeframes as a downward-only size grade (VSA-G01)
+W6-X01 | risk-lesson | ALREADY PLANNED | risk | moderate | Stops under the last reaction low, clear of round-number clusters
+W6-X02 | method-lesson | ALREADY PLANNED | execution | moderate | Entries at pre-set levels, no chasing, time stops and exits
+W6-X03 | risk-lesson | ALREADY PLANNED | risk | moderate | Trap-risk context: thin hours, funding times, bursts into new highs
+W6-X04 | data-lesson | ALREADY PLANNED | risk | strong | Bad bars give NO_TRADE and leave the baselines
+W6-X05 | risk-lesson | ALREADY PLANNED | risk | moderate | Adds only as plan steps; scale out at supply; never average down
+W6P2-00 | data-lesson | KNOWLEDGE ONLY | knowledge | strong | What counts as evidence in this book: one hand-picked chart per sign
+W6A-070 | claim | REJECT | knowledge | weak | Vendor certainty and performance claims: never cite
+W6A-019 | claim | REJECT | knowledge | weak | 'Climaxes always occur at major trend changes': contradicted by the book
+W6A-046 | claim | REJECT | knowledge | weak | Unsupported general market claims
+W6P2-40 | claim | REJECT | knowledge | weak | 'Late-Friday moves reverse on Monday': no evidence
+W6A-055 | data-lesson | ADOPT | risk | moderate | Binance volume is not 'professional activity': label it and split it
+W6P2-53 | method-lesson | ADOPT | risk | strong | The book's contradictions become counted variants
+W6P2-48 | method-lesson | ADOPT | risk | moderate | Brains state triggers and invalidations, not price targets
+W6A-012 | method-lesson | KNOWLEDGE ONLY | knowledge | weak | Path of least resistance: who is absent on low volume
+W6A-029 | method-lesson | KNOWLEDGE ONLY | knowledge | weak | The market-maker narrative belongs to 1990s dealer markets
+W6A-034 | claim | KNOWLEDGE ONLY | knowledge | weak | 'Markets fall faster than they rise': measure, do not assume
+W6A-045 | claim | KNOWLEDGE ONLY | knowledge | strong | The author admits trend lines have no research behind them
+W6A-032 | method-lesson | KNOWLEDGE ONLY | knowledge | weak | Transfers between weak and strong holders, and cause and effect
+W6A-060 | method-lesson | KNOWLEDGE ONLY | knowledge | weak | Herd panic and euphoria as turning conditions
+W6P2-34 | claim | KNOWLEDGE ONLY | knowledge | weak | Rotation, and tops forming more slowly than bottoms
+W6P2-43 | claim | KNOWLEDGE ONLY | knowledge | weak | 'Bull markets run longer than you think'
+W6A-073 | data-lesson | KNOWLEDGE ONLY | knowledge | moderate | TradeGuider labels and signal numbers: names only
+=== batch 7
+WYK-F01 | indicator | ADOPT | feature | moderate | Swing segmentation: ATR zigzag with confirmation timestamps
+WYK-F02 | indicator | ALREADY PLANNED | feature | moderate | Effort versus result per bar (T058 module)
+WYK-F03 | indicator | ADOPT | feature | weak | Wave volume (Weis waves), absorption and dominance flip
+WYK-F04 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Significant bar (SOS bar / SOW bar)
+WYK-F05 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Reversal of movement: a close beyond the last significant bar
+WYK-F06 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Test bar: No Supply / No Demand
+WYK-F07 | indicator | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Lines, channels, wedges and polarity levels
+WYK-F08 | indicator | ALREADY PLANNED | feature | weak | Volume profile and VWAP levels (T083)
+WYK-S01 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Trading range: event-anchored bounds, Creek and ICE
+WYK-S02 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Preliminary stop candidates (PS / PSY)
+WYK-S03 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Climax candidate (selling or buying climax, or exhaustion)
+WYK-S04 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Automatic rally or reaction (AR): the first change of character
+WYK-S05 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Secondary test (ST): end of Phase A
+WYK-S06 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Phase B events, maturity and the Phase C prior
+WYK-S07 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Range character score: accumulation, distribution or undetermined
+WYK-S08 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Spring or UTAD candidate (the Phase C shake)
+WYK-S09 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Test of the spring or UTAD (Phase C to Phase D)
+WYK-S10 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Sign of strength (SOS/JAC) and major sign of weakness: breakout acceptance
+WYK-S11 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Confirmation event: back-up to the creek (BUEC/LPS) or LPSY under the ice
+WYK-S12 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Wyckoff phase state machine A to E (no look-ahead)
+WYK-S13 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Re-accumulation, redistribution and nested structures across timeframes
+WYK-E01 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Entry 1: buy a type-3 spring directly, or sell an upthrust without volume
+WYK-E02 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Entry 2: buy the spring test (types 1-2), or sell the UTAD test
+WYK-E03 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Entry 3: Phase D continuation inside the range
+WYK-E04 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Entry 4: the break test (BUEC/LPS long, LPSY under the ice short)
+WYK-E05 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Entry 5: Phase E trend continuation
+WYK-E06 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Entry 6 (off by default): fading the range edges in Phase B
+WYK-E07 | strategy | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Entry 7 (off by default): climax scalp and AR-to-ST trade
+WYK-X01 | rule | ALREADY PLANNED | execution | strong | Stops where the scenario fails; protective orders sent on fill
+WYK-X02 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Exits: Creek first, range projection, liquidity zones, climactic and structural exits
+WYK-X03 | method-lesson | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Point-and-figure cause-count targets (test only)
+WYK-X04 | method-lesson | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Cause and effect: does a bigger cause give a bigger move?
+WYK-G01 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Context gate: trade with the higher-timeframe structure, and latch the bias
+WYK-G02 | risk-lesson | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Warning gate after a preliminary stop or climax
+WYK-G03 | data-lesson | ADOPT | risk | strong | Volume-data gate: NO_TRADE for volume rules on bad or unrepresentative data
+WYK-G04 | rule | ALREADY PLANNED | risk | strong | Position handling for Wyckoff plans
+WMD1-META-01 | data-lesson | KNOWLEDGE ONLY | knowledge | strong | The source: Villahermosa 2019, an English translation with misleading terms
+WMD1-CLAIM-01 | claim | REJECT | knowledge | weak | Rejected: 'a century of use proves the method'
+WMD1-PRIN-02 | method-lesson | KNOWLEDGE ONLY | knowledge | weak | The price cycle and its range types
+WMD1-SD-01 | method-lesson | KNOWLEDGE ONLY | knowledge | moderate | Supply and demand as resting orders; price moves need initiative
+WMD1-SD-02 | data-lesson | ALREADY PLANNED | feature | moderate | Initiative and forced flow: taker-buy volume and liquidation prints
+WMD1-ACC-02 | risk-lesson | KNOWLEDGE ONLY | risk | weak | Trap anatomy in accumulation and distribution: detect, never imitate
+WMD1-ER-02 | claim | KNOWLEDGE ONLY | knowledge | weak | Do not assume 'harmony continues, divergence reverses'
+WMD1-PF-03 | claim | REJECT | knowledge | weak | Rejected: 'targets are met because algorithms use the same premises'
+W7P2-04 | claim | KNOWLEDGE ONLY | knowledge | weak | A wide bar on peak volume after a long move: a reading, not evidence
+W7P2-05 | risk-lesson | ALREADY PLANNED | risk | moderate | Our own breakout entries and obvious stops are the liquidity others take
+W7P2-40 | claim | REJECT | knowledge | weak | Rejected: 'every significant trend is preceded by a shake'
+W7P2-73 | claim | KNOWLEDGE ONLY | knowledge | weak | Phases A to E give structure, not higher odds
+B7P3-09 | method-lesson | STRATEGY-LAB CANDIDATE | lab-candidate | strong | Wyckoff labels are retroactive: trade only on candidates
+B7P3-10 | method-lesson | KNOWLEDGE ONLY | knowledge | weak | Plan template: context, then structure, then trading area
+B7P3-12 | claim | REJECT | knowledge | weak | Rejected: 'structures are still valid; V-turns are not the norm'
+B7P3-17 | method-lesson | REJECT | knowledge | strong | Rejected: entering at a Phase C 'last point of support' with no shake
+B7P3-36 | result | KNOWLEDGE ONLY | knowledge | weak | The seven case studies are illustrations, not evidence
+B7P3-40 | result | KNOWLEDGE ONLY | knowledge | weak | The BTCUSDT case: a single venue, with labels decided by what came next
+B7P3-49 | result | KNOWLEDGE ONLY | knowledge | strong | Evidence grade: the book has no quantitative evidence
+=== batch 8
+B8-R00 | method-lesson | ADOPT | knowledge | moderate | Retest harness for Bulkowski's patterns on Binance futures
+B8-R01 | method-lesson | ADOPT | feature | moderate | Look-ahead-free pivots replace Bulkowski's eye-picked minor highs and lows
+B8-R02 | method-lesson | ADOPT | feature | moderate | Explicit tolerances for touches, 'equal' prices, flat, parallel and converging lines
+B8-R03 | rule | ADOPT | feature | strong | Breakout = first closed bar beyond the boundary; premature breakouts count; log every candidate
+B8-R04 | method-lesson | ADOPT | knowledge | strong | Bulkowski's outcome labels are offline replication targets, never features
+B8-R05 | method-lesson | ADOPT | feature | moderate | Pattern context features: yearly position, size, volume shape, regime, nearby opposing level
+B8-R06 | rule | ADOPT | risk | moderate | Exit and risk template; target-feasibility gate; skip a trade whose stop is too wide
+B8-R07 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Busted pattern: follow the second, opposite breakout
+B8-R08 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Throwbacks hurt: test distance to the nearest opposing level and a resumption re-entry
+B8-R09 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Partial rise or decline: early direction hint inside broadening patterns and rectangles
+B8-R10 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Broadening bottom (megaphone after a decline)
+B8-R11 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Broadening top: no bearish bias in the data
+B8-R12 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Right-angled ascending broadening: never pre-short the flat base
+B8-R13 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Right-angled descending broadening
+B8-R14 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Ascending broadening wedge
+B8-R15 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Descending broadening wedge
+B8-R16 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Bump-and-run reversal bottom
+B8-R17 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Bump-and-run reversal top and parallel sell lines
+B8-R18 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Cup with handle: log every exit direction
+B8-R19 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Inverted cup with handle (bear regime only)
+B8-R20 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Diamond bottoms and tops
+B8-R21 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Double bottoms (Adam and Eve variants)
+B8-R22 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Double tops (Adam and Eve variants)
+B8-R23 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Triple bottom
+B8-R24 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Triple top
+B8-R25 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Head-and-shoulders bottom (simple and complex)
+B8-R26 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Head-and-shoulders top (simple and complex)
+B8-R27 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Flags (half-staff continuation)
+B8-R28 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Pennants
+B8-R29 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | High and tight flag (trap-prone)
+B8-R30 | pattern | KNOWLEDGE ONLY | knowledge | weak | Horn bottoms and tops (weekly): descriptive only
+B8-R31 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Pipe bottoms and tops (weekly twin spikes)
+B8-R32 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Rectangles: does the flat range add anything over Donchian?
+B8-R33 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Ascending triangle: 30% break down
+B8-R34 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Descending triangle: best cell is the up breakout
+B8-R35 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Symmetrical triangle
+B8-R36 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Falling wedge
+B8-R37 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Rising wedge
+B8-R38 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Rounding bottom (saucer)
+B8-R39 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Rounding top (rounding turn)
+B8-R40 | pattern | KNOWLEDGE ONLY | knowledge | weak | Ascending scallop: context only
+B8-R41 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Ascending-and-inverted scallop
+B8-R42 | pattern | KNOWLEDGE ONLY | knowledge | weak | Descending scallop: context only
+B8-R43 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Descending-and-inverted scallop (bear regime)
+B8-R44 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Three falling peaks
+B8-R45 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Three rising valleys
+B8-R46 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Measured move up: a fresh hypothesis
+B8-R47 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Measured move down and a counter-trend block
+B8-R48 | rule | REJECT | risk | strong | Gaps and islands do not port to 24/7 perpetuals
+B8-R49 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Shock-bar proxy for event patterns; event risk window already planned
+B8-R50 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Impulse flag (proxy for the earnings flag)
+B8-R51 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Dead-cat bounce after an idiosyncratic crash
+B8-R52 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | moderate | Large one-day jump: replicate the profile, test a day-2 take-profit
+B8-R53 | pattern | KNOWLEDGE ONLY | knowledge | weak | Bar reversals from the pattern index: features only
+B8-R54 | method-lesson | ADOPT | feature | weak | Structure context: extended lines, shortening series, accelerating trendlines, 1-2-3 change
+B8-R55 | method-lesson | ADOPT | knowledge | moderate | Evidence-weighted testing order for the pattern family
+B8-R56 | method-lesson | ADOPT | knowledge | strong | Acceptance checklist before any Bulkowski pattern can leave the Lab
+B8-R57 | rule | ADOPT | risk | moderate | When patterns overlap or conflict
+B8-P12-01 | data | KNOWLEDGE ONLY | knowledge | strong | The 12 part files are the complete book
+B8-P12-15 | claim | ADOPT | knowledge | strong | Every Bulkowski average is a perfect trade
+B8-P01-007 | method-lesson | KNOWLEDGE ONLY | knowledge | strong | The book's sample trades are fictional
+B8P02-37 | risk-lesson | ADOPT | risk | moderate | Lock the holding horizon at entry
+B8-P03-74 | risk-lesson | ADOPT | risk | moderate | Check wick-defined pivots against a second price source
+B8-P01-012 | risk-lesson | REJECT | risk | strong | Adding to a falling position is rejected
+B8-P01-023 | risk-lesson | REJECT | risk | strong | Doubling before confirmation is rejected
+B8-P07-037 | risk-lesson | REJECT | risk | strong | Doubling at a retest of the low is rejected
+B8-P01-058 | claim | REJECT | knowledge | strong | 'Change after trend ends' cannot be traded
+B8P06-47 | claim | REJECT | knowledge | strong | Measured-move statistics are selected on success
+B8P05-017 | claim | REJECT | knowledge | strong | High-and-tight-flag statistics are not a prior
+B8-P07-062 | claim | REJECT | knowledge | moderate | Pre-formation rise and drop splits are data mining
+B8P04-017 | risk-lesson | ADOPT | risk | moderate | Never enter a double top or bottom before confirmation
+B8-P09-76 | claim | KNOWLEDGE ONLY | knowledge | moderate | Bulkowski's counts correct several textbook biases
+B8-P03-83 | claim | KNOWLEDGE ONLY | knowledge | moderate | Heavy breakout volume is not a universal confirmation
+B8-P11-75 | principle | KNOWLEDGE ONLY | knowledge | weak | What recurs across Bulkowski's chapters
+B8-P03-88 | claim | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Trend turns cluster 4-7 weeks after the breakout
+B8P02-29 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Stop floor of 1.5 times the average daily range
+B8-P01-014 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Confirm on other timeframes and in sector peers
+B8P04-086 | execution | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Resting entry just beyond the level
+B8P10-62 | rule | STRATEGY-LAB CANDIDATE | lab-candidate | weak | Exit a long that fails to join a strong market
+B8P08-53 | claim | KNOWLEDGE ONLY | knowledge | moderate | Bear-market declines are faster than bull-market rises
+B8-P07-108 | risk-lesson | ALREADY PLANNED | risk | moderate | Large give-backs after a move ends
+B8-P11-04 | claim | KNOWLEDGE ONLY | knowledge | moderate | The author's own filter contradicts his tables
+B8-P11-64 | claim | KNOWLEDGE ONLY | knowledge | weak | Analyst upgrades and downgrades arrive late
+B8P10-64 | risk-lesson | ALREADY PLANNED | risk | moderate | No new entry whose hold spans a scheduled event
+B8-P07-107 | psychology | ALREADY PLANNED | risk | moderate | Do not hope after a failed breakout
+B8-P11-41 | psychology | ALREADY PLANNED | execution | moderate | Pre-committed target orders beat greed
+B8-P11-59 | psychology | ALREADY PLANNED | risk | moderate | Boredom and counter-trend shorts
+B8-P01-008 | principle | ALREADY PLANNED | knowledge | moderate | Paper first, stops always, and sometimes no trade
+B8P08-32 | execution | ALREADY PLANNED | execution | moderate | Round numbers: targets in front, stops away from clusters
+B8P02-22 | method-lesson | KNOWLEDGE ONLY | knowledge | strong | Pattern statistics change with definitions and editions
+B8-P09-68 | claim | KNOWLEDGE ONLY | knowledge | moderate | Patterns work only if the crowd sees them
+B8-P12-13 | principle | ALREADY PLANNED | knowledge | moderate | Down breakouts do better in bear markets, up breakouts in bull markets
+B8-LIT-01 | claim | KNOWLEDGE ONLY | knowledge | moderate | What rigorous tests of chart patterns found

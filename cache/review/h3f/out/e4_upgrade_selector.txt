@@ -1,0 +1,8 @@
+﻿[4a slow loris on the 101 answer, 1 byte/100 ms, connect_ms=2000] StreamFault CONNECT/TIMEOUT/OPEN_TIMEOUT close=None http=None retry_after=None after 2.00s stall=21ms server_saw_end=0/1
+[4b upgrade never answered, connect_ms=2000] StreamFault CONNECT/TIMEOUT/OPEN_TIMEOUT close=None http=None retry_after=None after 2.01s stall=24ms server_saw_end=1/1
+[4c endless response headers] StreamFault CONNECT/TIMEOUT/OPEN_TIMEOUT close=None http=None retry_after=None after 2.01s stall=22ms server_saw_end=1/1
+[4d 429 Retry-After 120 with a 2 MB body] StreamFault HANDSHAKE/PROTOCOL/PROTOCOL_ERROR close=None http=None retry_after=None after 0.00s stall=0ms server_saw_end=1/1
+[4d' 418 Retry-After 120 with a 1.1 MB body] StreamFault HANDSHAKE/PROTOCOL/PROTOCOL_ERROR close=None http=None retry_after=None after 0.00s stall=0ms server_saw_end=1/1
+[4d'' 429 Retry-After 120 with a 900 KB body] StreamFault HANDSHAKE/REFUSED/HTTP_STATUS close=None http=429 retry_after=120 after 0.00s stall=0ms server_saw_end=1/1
+[4e 429 without Content-Length, body never ends] StreamFault CONNECT/TIMEOUT/OPEN_TIMEOUT close=None http=None retry_after=None after 2.01s stall=19ms server_saw_end=1/1
+warnings: []

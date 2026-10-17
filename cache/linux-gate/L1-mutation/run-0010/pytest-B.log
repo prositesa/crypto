@@ -1,0 +1,32 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+..................................................................F..... [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_a_skip_above_its_ceiling_or_without_an_entry_is_red ___________
+
+    def test_a_skip_above_its_ceiling_or_without_an_entry_is_red() -> None:
+        ledger = Ledger(skips=(SkipEntry("needs Windows", 2, "L7", "windows_only"),))
+        observed = _green_observed()
+        observed.skips = {"A": Counter({"needs Windows": 2}), "B": Counter({"needs Windows": 2})}
+        assert compare(ledger, observed, "L1") == ([], [])
+        observed.skips["B"]["needs Windows"] = 3
+        observed.skips["A"]["silently skipped"] = 1
+        findings, _ = compare(ledger, observed, "L1")
+>       assert sorted(findings) == [
+            "skip 'needs Windows' in leg B: 3 above the ceiling 2",
+            "skip 'silently skipped' in leg A: 1 above the ceiling 0",
+        ]
+E       assert [] == ["skip 'needs...he ceiling 0"]
+E         
+E         Right contains 2 more items, first extra item: "skip 'needs Windows' in leg B: 3 above the ceiling 2"
+E         Use -v to get more diff
+
+tests/unit/scaffold/test_linux_gate.py:454: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate.py::test_a_skip_above_its_ceiling_or_without_an_entry_is_red
+1 failed, 236 passed in 1.10s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:07:50.586727+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67648, "steps": {"snapshot": {"exit": 0, "seconds": 3.9, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 236}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_a_skip_above_its_ceiling_or_without_an_entry_is_red", "kind": "failed"}], "skips": {}}}}}

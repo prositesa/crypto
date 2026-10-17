@@ -1,0 +1,7 @@
+gate L1: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/L1/run-0004
+started tools
+started pytest-A
+started pytest-B
+  - new pytest failed in leg A: tests/unit/store/test_ar_vp01.py::test_ar_vp01_the_store_reader_refuses_before_the_engine_acts
+RED L1: 1 finding(s) against the ledger; pytest-B {'collect': 8, 'error': 1, 'failed': 10, 'passed': 15351, 'skipped': 302}; pytest-A {'collect': 8, 'error': 1, 'failed': 10, 'passed': 15351, 'skipped': 302}; .cache/linux-gate/L1/run-0004
+exit 1

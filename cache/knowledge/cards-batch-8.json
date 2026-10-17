@@ -1,0 +1,1614 @@
+[
+ {
+  "id": "B8-R00",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.3-8, 982-992"
+  },
+  "kind": "method-lesson",
+  "title": "Retest harness for Bulkowski's patterns on Binance futures",
+  "summary_en": "Every pattern from this book is retested in one harness: point-in-time Binance universe, closed-bar triggers, next-open fills, taker fees, slippage and funding, sizing in R. Each percentage threshold runs twice, as printed (RAW) and scaled by volatility (VOL). Dollar offsets become ATR buffers. A pattern counts only if it beats a plain Donchian breakout, a time-series momentum rule and a price-to-moving-average rule with identical exits, plus matched random entries.",
+  "use": "knowledge",
+  "verdict": "ADOPT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "ref_sig = 0.02 for the book's stocks is our assumption",
+   "RAW plus VOL doubles trials; all go into deflated Sharpe and PBO",
+   "Test calendar-day and 5/7 bar-count variants of the book's day counts"
+  ]
+ },
+ {
+  "id": "B8-R01",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "p.989 (minor high/low, Figure 1)"
+  },
+  "kind": "method-lesson",
+  "title": "Look-ahead-free pivots replace Bulkowski's eye-picked minor highs and lows",
+  "summary_en": "The book defines a minor high or low as a clear peak or valley about a week from its neighbours and picks them by eye, with no lag. We use confirmed fractal pivots (usable only k bars later, k = 3 on daily bars) with an ATR zigzag as a cross-check, and a minimum prominence of about 1 ATR. A pivot is never revised after confirmation. Every result reports the confirmation lag.",
+  "use": "feature",
+  "verdict": "ADOPT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Merges with B4-R01, WYK-F01 and W5-P01: one swing engine",
+   "Lag means later entries than the book shows; do not shorten k after seeing results",
+   "Flag PIVOT_FRAGILE when results flip between pivot methods"
+  ]
+ },
+ {
+  "id": "B8-R02",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.715, 751, 765-769, 989, 991"
+  },
+  "kind": "method-lesson",
+  "title": "Explicit tolerances for touches, 'equal' prices, flat, parallel and converging lines",
+  "summary_en": "Bulkowski leaves 'touch', 'nearly horizontal', 'about the same price' and 'white space' to the eye. We set: touch within 0.25 ATR; horizontal if drift is at most 0.2 of the pattern height; equal prices within the book's own medians (about 1-2%) or stated limits; at least four alternating touches; no gap between touches longer than 0.4 of the width; prior trend over 20 or 60 bars with a 5-bar skip.",
+  "use": "feature",
+  "verdict": "ADOPT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Every tolerance is ours and counts as a trial",
+   "Flag TOLERANCE_FRAGILE if results move more than 50% between neighbours",
+   "Book tolerances are stock-volatility numbers; VOL variant is primary on altcoins"
+  ]
+ },
+ {
+  "id": "B8-R03",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.185, 712, 749, 985-990"
+  },
+  "kind": "rule",
+  "title": "Breakout = first closed bar beyond the boundary; premature breakouts count; log every candidate",
+  "summary_en": "A pattern triggers only on the first bar that closes beyond its boundary; an intrabar pierce never counts. As in the book's second edition, a breakout that later returns inside still counts and is labelled premature or busted. Every candidate is logged, including those that expire, break the other way or never confirm. This removes the book's selection on outcome, such as counting only confirmed double bottoms.",
+  "use": "feature",
+  "verdict": "ADOPT",
+  "evidence_quality": "strong",
+  "warnings": [
+   "The UTC 00:00 daily close is arbitrary on 24/7 markets: test a shifted day boundary",
+   "The resting stop-entry variant is a separate trial with stressed slippage"
+  ]
+ },
+ {
+  "id": "B8-R04",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.982-992, 965-981"
+  },
+  "kind": "method-lesson",
+  "title": "Bulkowski's outcome labels are offline replication targets, never features",
+  "summary_en": "Ultimate high or low (the extreme before a 20% reversal), average rise from a favourable base price, the 5% break-even failure, the failure ladder, busted patterns, throwbacks within 30 days and days to the ultimate extreme are rebuilt cell by cell on Binance. Each cell shows N and an under-30 flag beside the book's printed number, plus a capture ratio: realised R under real exits divided by the book's perfect-trade average.",
+  "use": "knowledge",
+  "verdict": "ADOPT",
+  "evidence_quality": "strong",
+  "warnings": [
+   "These labels need future bars: any use in a feature or trigger fails the leakage gate",
+   "'Change after trend ends' is at least 20% by construction",
+   "A descriptive match does not show tradability"
+  ]
+ },
+ {
+  "id": "B8-R05",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.983-984, 986, 988, 991-992"
+  },
+  "kind": "method-lesson",
+  "title": "Pattern context features: yearly position, size, volume shape, regime, nearby opposing level",
+  "summary_en": "Computed from past data at the breakout bar: position in the 365-day range by thirds; height in % and in ATR; width; volume trend by regression slope; U, dome or neither volume shape; breakout volume against the prior 30 bars; nearest opposing pivot distance; causal regime from T016 (BTC SMA200 only for replication). Context for the brains; a filter only after an out-of-sample test with the same sign in both regimes.",
+  "use": "feature",
+  "verdict": "ADOPT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Tall/short is largely a volatility effect: use height in ATR",
+   "Yearly position overlaps 52-week-high momentum; add a momentum control",
+   "Binance volume is one venue; medians from training folds only"
+  ]
+ },
+ {
+  "id": "B8-R06",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.20, 24, 112, 222, 268, 305, 448, 917"
+  },
+  "kind": "rule",
+  "title": "Exit and risk template; target-feasibility gate; skip a trade whose stop is too wide",
+  "summary_en": "Every pattern plan has an exchange-side stop beyond its structural level plus an ATR buffer, never widened. If the structural stop needs more risk than the user's limit, the trade is skipped, never resized up. A plan is rejected when the training-fold probability of reaching the target before the stop and time exit is below 0.5, or expected R after fees, slippage and funding is not positive. Trailing only tightens.",
+  "use": "risk",
+  "verdict": "ADOPT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Compute P_hit from paths, not from the book's failure ladder (it measures peaks found in hindsight)",
+   "1.5x range stop floor and 35-bar time exit are grid points, not facts",
+   "Adding to a loser stays forbidden (M§26)"
+  ]
+ },
+ {
+  "id": "B8-R07",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.18, 89, 753, 761-762, 786, 914, 940, 982"
+  },
+  "kind": "rule",
+  "title": "Busted pattern: follow the second, opposite breakout",
+  "summary_en": "When a pattern breaks out, moves less than 5% (or 2 ATR) and then closes beyond its opposite boundary, Bulkowski trades the new direction. Osler's finding that stop orders bunch beyond levels makes the follow-through plausible. The book's busted figures are large but rest on tiny samples (for example triple tops +63% with 18 cases) measured to a hindsight extreme.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Never use the book's busted percentages as priors",
+   "Busts cluster on market-wide reversal days: date-clustered inference",
+   "No long bust inside a dead-cat cooling-off period"
+  ],
+  "test_rule": "Tier B, pooled across all B8 patterns. Setup: breakout in direction d at t_bo; within 30 bars MFE in d < 5% RAW or 2 ATR VOL; then a close beyond the opposite boundary. Enter -d at next open; stop beyond the failed move's extreme + 0.5 ATR; target the pattern's measure rule from the opposite boundary; time exit 35 bars. Compare with plain reversal at the opposite boundary without the MFE condition, T029, and matched random. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R08",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.20-21, 344, 356, 383, 413, 576, 740, 776, 991"
+  },
+  "kind": "rule",
+  "title": "Throwbacks hurt: test distance to the nearest opposing level and a resumption re-entry",
+  "summary_en": "In almost every chapter, breakouts that later return to the breakout price (31-75% of them) earn less. Whether a throwback will happen is unknowable at entry, so only two things are testable: the distance from the breakout to the nearest opposing pivot (in % and ATR) as a predictor, and a re-entry after the retest once price resumes. The book contradicts itself on whether nearby levels are pierced or stall the move.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Splitting trades by 'had a throwback' conditions on the future",
+   "Measured order-book depth (T005, T066) is a better level source than chart pivots"
+  ],
+  "test_rule": "Tier B. (a) Feature test: NearOpp (pct and ATR) predicting throwback and lower MFE, OOS. (b) Re-entry: price first moves >= 0.5 ATR from bo, returns within 0.1 ATR of bo within 30 bars, then closes beyond the high (long) of the bar that made the retest extreme; enter next open; stop beyond the retest extreme + 0.5 ATR; target the original measure rule; cancel on a close back inside the pattern. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R09",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.20-21, 37-38, 41, 55-56, 87, 90, 101-102, 574, 590, 988-990"
+  },
+  "kind": "rule",
+  "title": "Partial rise or decline: early direction hint inside broadening patterns and rectangles",
+  "summary_en": "A move from one boundary that turns well before the far boundary often precedes a breakout the other way; Bulkowski reports 54-89% accuracy, best for ascending broadening wedge partial rises, descending broadening wedge partial declines and rectangle partials. The glossary defines a partial as a move usually followed by a breakout, while the same shape with no breakout is renamed 'internal', so the published accuracy leaves out the misses.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Expect live precision well below the book's figures",
+   "The 'did not come close' threshold is ours",
+   "A partial is known only after its pivot is confirmed"
+  ],
+  "test_rule": "Tier B. Valid pattern with >= 2 touches per line. Partial decline: after an upper-line touch, a confirmed pivot low at least 0.25 x height above the lower line; long when the close passes the midpoint between that low and the upper line; stop below the low - 0.5 ATR; exit if price touches the far line and reverses. Mirror for partial rises. Only pairs with book accuracy >= 74%. Denominator = every armed shape. Compare with waiting for the breakout close. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R10",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.11-27"
+  },
+  "kind": "rule",
+  "title": "Broadening bottom (megaphone after a decline)",
+  "summary_en": "Higher highs and lower lows between a rising upper line and a falling lower line, with at least two pivots per line, after a short-term decline. Breakout is a close beyond the pattern's highest high or lowest low; target is the height projected from that extreme. Book results are middling: ranks 12-18, average +27% up and -15% down in bull markets, and 16% of bull-market down breakouts fail to move 5%.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Text and table disagree on width",
+   "The prior-trend label is the author's arbitrary choice",
+   "Perfect-trade averages"
+  ],
+  "test_rule": "Tier C. Detector per section 6.3 (R10). Stage 1 replication RAW and VOL. Stage 2 only bull-up and bear-down cells that beat T162 in Stage 1; grid k {2,3,5}, tau {0.1,0.25,0.5} ATR, target {full, recent pivot, half, MFE}, time exit {21,35,49}. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R11",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.63-80"
+  },
+  "kind": "rule",
+  "title": "Broadening top: no bearish bias in the data",
+  "summary_en": "The same megaphone after an uptrend. Bulkowski counted 245 up and 248 down breakouts, and five-point reversals split 16 up and 14 down, against Murphy's 'usually bearish'. After a pierce, price often drifts sideways for months, so a time exit is mandatory. The only promising cell is bear-market down breakouts (3% break-even failure on 66 cases).",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Ranks 11-19",
+   "Bear cell from one 2000-02 episode",
+   "Treat as a correction to the textbook, not a signal"
+  ],
+  "test_rule": "Tier C. Detector section 6.3 (R11): intermediate uptrend into the pattern; breakout = close beyond the highest peak or lowest low; target height from the extreme; stop beyond the last opposite pivot + 0.5 ATR; time exit 35 bars. Stage 2 only bear-down and bull-up. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R12",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.28-44"
+  },
+  "kind": "rule",
+  "title": "Right-angled ascending broadening: never pre-short the flat base",
+  "summary_en": "A flat base with a rising upper line. Most break down (251 of 380), but anticipating the break lost money for months to years in the book's own charts. Act only on a close below the base. Bull-market down breakouts fail 20% of the time, at the author's own limit; bear-market down breakouts look better (8%).",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "'Nearly horizontal' has no tolerance in the book",
+   "Ranks 14-19"
+  ],
+  "test_rule": "Tier C. Detector section 6.3 (R12). Down = close < base; up = close > max high; targets full and half height; short stop above the nearest pivot high + 0.5 ATR. Stage 2 only bear-down and bull-up. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R13",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.45-62"
+  },
+  "kind": "rule",
+  "title": "Right-angled descending broadening",
+  "summary_en": "A flat top with a falling lower line. Breakouts split about evenly. Bull-market up breakouts rank last of 23 bullish cells; only the bear cells (ranks 4 and 7) merit a look. A one-day push above the top that closes back inside is not a breakout.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Bear cells have 36-47 cases",
+   "Partial-rise accuracy is outcome-defined (R09)"
+  ],
+  "test_rule": "Tier C. Detector section 6.3 (R13). Close beyond the flat top or the lower line; target height; reward/risk to target >= 2. Stage 1; Stage 2 bear cells only. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R14",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.81-97"
+  },
+  "kind": "rule",
+  "title": "Ascending broadening wedge",
+  "summary_en": "Both lines rise and widen, with at least three touches per side. 73% break down. Its distinctive idea is a pre-breakout short after a partial rise that starts at the lower line (book 74-78%). Down target is the pattern's lowest low.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Fig 5.3 redraws a line after a false break: forbidden here",
+   "Bear cells have 10 and 21 cases"
+  ],
+  "test_rule": "Tier C. Detector section 6.3 (R14). Trials: (a) bull-down breakout short, close < lower line, target min low, stop above last pivot high + 0.5 ATR; (b) partial-rise short per R09. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R15",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.98-114"
+  },
+  "kind": "rule",
+  "title": "Descending broadening wedge",
+  "summary_en": "Both lines fall and widen. 79% break up, and a partial decline before an up breakout was reported 87% of the time in bull markets. Up target is the pattern's highest high. The author admits the statistics changed completely from the first edition, so the results depend on the definition.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Definition-fragile: freeze ours before viewing results",
+   "Partial accuracy is outcome-defined"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R15). Trials: bull-up breakout long (close > upper line, target max high, stop below last pivot low - 0.5 ATR); partial-decline early long per R09. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R16",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.115-131"
+  },
+  "kind": "rule",
+  "title": "Bump-and-run reversal bottom",
+  "summary_en": "A falling lead-in line, then a steeper, deeper 'bump' at least twice the lead-in height, a rounded turn and a close above the lead-in line. Book: 1-2% break-even failure, +38%/+31%, ranks 8 and 3, but it is the author's own pattern with no outside test, and only up breakouts were counted. Wait through dual bumps and require the close above the most restrictive line.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Angle rules depend on chart scale; replaced by slope ratios",
+   "Patterns last 110-143 days: few samples per symbol"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R16): lead-in slope <= -0.03 ATR/bar over >= 30 bars; bump depth >= 2 x lead-in height; bump slope >= 2 x lead-in slope; rounded turn; close > lead-in line. Target the old high (half there); stop below latest pivot low - 0.5 ATR. Grid ratio {1.5,2,2.5}, slope {0.02,0.03,0.05}. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R17",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.132-148"
+  },
+  "kind": "rule",
+  "title": "Bump-and-run reversal top and parallel sell lines",
+  "summary_en": "A rising lead-in line, a steep news-driven bump at least twice the lead-in height, then a close below the line. Book ranks 3 and 4, but it is the author's own pattern. Parallel 'sell lines' one lead-in height apart give a structural trailing exit for blow-off moves: exit a long on a close below the next lower line.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Small lead-in targets inflate the 78-90% hit rate: judge on MFE",
+   "Squeezes and funding spikes can extend bumps: stop inside the liquidation buffer"
+  ],
+  "test_rule": "Tier B. (a) Short on close < lead-in line; target bo - lead-in height; stop above latest pivot high + 0.5 ATR. (b) Exit policy for longs: sell-line exit vs T006 trailing on the same entries. Lead-in height >= 1 ATR replaces the book's $1. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R18",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.149-163"
+  },
+  "kind": "rule",
+  "title": "Cup with handle: log every exit direction",
+  "summary_en": "A 30% prior rise, a U-shaped cup of 7-65 weeks with lips at about the same price, a handle of at least 5 bars that stays in the cup's upper half, and a close above the right lip. Bulkowski removed cups that exited down or sideways, so his failure rates are conditional. The full-height target hit only 50% (bull) and 27% (bear); half height hit 76% and 55%.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Selection on outcome in the book's sample",
+   "Few long cups per crypto symbol",
+   "Left-lip finding reversed between editions"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R18); prior rise from the backward 20% trend start; lip tolerance {3,5,8}%; U-share {0.10,0.15,0.25}; handle low >= cup midpoint. Entry close > right lip; target half height default; stop handle low - 0.5 ATR. Book and O'Neil variants are separate trials. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R19",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.164-178"
+  },
+  "kind": "rule",
+  "title": "Inverted cup with handle (bear regime only)",
+  "summary_en": "Two rims at about the same price under a rounded cup, a handle that bounces, then a close below the right rim. Book rank 1 of 21 in the bear market with 2% break-even failure, but 66% of bull-market cases failed to fall 20%. The author built the pattern from one picture and picked the handle-height target after the cup-height target hit only 12-15%.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Data-snooped measure rule: all targets are trials",
+   "Volume showed no effect",
+   "Check weekly support before shorting"
+  ],
+  "test_rule": "Tier B, bear regime only. Detector section 6.3 (R19): rim tolerance {3,5,6}%; handle high between rim and cup top; short on close < right rim; stop above handle high + 0.5 ATR; targets {handle height, half cup, MFE}. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R20",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.179-212"
+  },
+  "kind": "rule",
+  "title": "Diamond bottoms and tops",
+  "summary_en": "A widening phase (higher highs, lower lows) followed by a narrowing phase (lower highs, higher lows); breakout is a close beyond a right-side boundary. Book cells look good, but diamonds had no outside test, detection is sparse and pivot-sensitive, the bear-market down-breakout bottom cell has only 20 cases, and the snapshot contradicts the text on gaps and targets.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Never cite the -44% bear-down figure",
+   "Reward/risk >= 2 to target",
+   "If the swings also form an H&S, the smaller target applies"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R20): window 15-90 bars; pattern high and low in the middle 20-80%; right-side lines through later pivots; close beyond a line within 15 bars; target height or the start of the run into the diamond; stop beyond the last opposite right-side pivot + 0.5 ATR. Cells with N >= 30 only. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R21",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.213-274"
+  },
+  "kind": "rule",
+  "title": "Double bottoms (Adam and Eve variants)",
+  "summary_en": "Two confirmed lows within about 4%, separated by 10-120 bars, with at least a 10% rise between them; entry only on a close above the highest high between the lows. 64% of the book's unconfirmed candidates kept falling. Outside studies found double bottoms carry some information in US stocks but no proven net profit. Adam (narrow spike) and Eve (wide) are a feature, not four strategies.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Adam/Eve is an eye judgement; our classifier is a proxy",
+   "10% rise and 4% tolerance are noise on many altcoins: VOL primary",
+   "Sub-findings flip between variants"
+  ],
+  "test_rule": "Tier A. Detector section 6.3 (R21). Pooled first, variants only if pooled passes. Grid tolerance {2,4,6}%, rise RAW/VOL, separation cap {60,90,120}, target {full height, MFE}. Stop below the lower bottom - 0.5 ATR. Must beat T162, momentum, MA-ratio and T029. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R22",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.275-334"
+  },
+  "kind": "rule",
+  "title": "Double tops (Adam and Eve variants)",
+  "summary_en": "Two confirmed highs within about 3%, a valley of at least 10%, and a short only on a close below the valley low; 65% of unconfirmed candidates kept rising. The half-height target hit 68-79%, far more often than the full height. Best cell: Eve-and-Eve tops in the bear market (2% break-even failure, one episode). Bull-market shorts did worst.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Funding on crowded shorts and squeezes add cost",
+   "Selling before confirmation was usually wrong in the author's own record"
+  ],
+  "test_rule": "Tier A. Detector section 6.3 (R22). Bear-regime shorts pooled first: close < valley low; target valley - half height; stop above the higher top + 0.5 ATR. Holder exits before confirmation (sell trendline, upper-spike bar closing in its lowest 25%) as exit-policy trials. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R23",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.765-778"
+  },
+  "kind": "rule",
+  "title": "Triple bottom",
+  "summary_en": "Three separated lows within about 3%, middle not clearly lower, confirmed by a close above the highest high in the pattern. Book: 4% break-even failure and +37% in bull markets, but the author admits deleting wide weekly patterns that did not fit his screen and adding short bear-market ones. Throwbacks came almost two times in three.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Selection bias stated by the author",
+   "'Short beats tall' here is likely an artefact"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R23); pooled with double bottoms as 'multiple bottoms'. Trials: band {2,3,5}%; early down-trendline trigger vs standard; throwback re-entry (R08) vs breakout entry. Stop below the lowest low - 0.5 ATR. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R24",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.779-794"
+  },
+  "kind": "rule",
+  "title": "Triple top",
+  "summary_en": "Three separated highs within about 3%, confirmed by a close below the lowest low. Book bear cell: 5% break-even failure, -24%. The measure rule hit only 40-51%, and fewer than 18% fell more than 30%, so the feasibility gate matters. A confirmed triple top is also an exit for longs.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Bull-market bust (+63%) rests on 18 cases",
+   "Bull and bear samples were selected differently"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R24). Bear shorts: close < lowest low; target lowest low - height, gated by R06; stop above the highest peak + 0.5 ATR. Bull bust via R07. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R25",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.374-404"
+  },
+  "kind": "rule",
+  "title": "Head-and-shoulders bottom (simple and complex)",
+  "summary_en": "Three confirmed lows with the middle clearly lower, shoulders symmetric in price and time, and a close above the neckline (or above the high between head and right shoulder when the neckline slopes up). Book: 3-4% break-even failure, +38%. Outside tests are mixed: some find information, others no profit after costs, and H&S rules were dominated by simpler rules in FX.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Neckline-slope and shoulder splits are small, likely data mining",
+   "Merge with B4-R17 (Murphy) and NIS-T07/T08"
+  ],
+  "test_rule": "Tier A. Detector section 6.3 (R25): shoulder depth 0.3-0.9 of head depth; symmetry 0.4-2.5; width 20-150 bars; trigger variants {neckline, head-to-RS high, highest high}; target bo + head depth; stop below the lower shoulder - 0.5 ATR; exit on a close below the head. Prior-trend filter as a variant. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R26",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.405-437"
+  },
+  "kind": "rule",
+  "title": "Head-and-shoulders top (simple and complex)",
+  "summary_en": "Mirror of the bottom; short on a close below the neckline, or below the low between head and right shoulder when the neckline slopes down. Book bull rank 1 of 21. Savin, Weller and Zvingelis found H&S tops predict underperformance, partly as momentum, but a standalone short was not profitable. So it is tested as a short trigger and as a 'block new longs' context flag.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Control for prior momentum",
+   "Two alternative-target anchors are a book inconsistency: test both",
+   "Never short against a strongly rising regime"
+  ],
+  "test_rule": "Tier A. Detector section 6.3 (R26). Short on the trigger; stop above the right-shoulder high + 0.5 ATR (book tight stop as a variant); targets {conventional, alternative low anchor, alternative high anchor, MFE}. Separately: downward-only flag blocking new longs for N bars after a confirmed top, judged on fewer trades with equal or better expectancy. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R27",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.335-349"
+  },
+  "kind": "rule",
+  "title": "Flags (half-staff continuation)",
+  "summary_en": "A steep pole of at least 3 ATR within 10 bars, then 3-21 bars between parallel lines sloping against the pole, retracing at most half the pole, then a close beyond the flag in the pole direction. Flags have the best outside support of any pattern here, though each study tests one index. In the book the move after the flag was usually shorter than the pole.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Book flag numbers are measured to the trend end: not comparable with other chapters",
+   "Costs decide results on 4h and 1h",
+   "Volume gate is an arm, not mandatory (light breakout volume did better in the book)"
+  ],
+  "test_rule": "Tier A. Detector section 6.3 (R27). Grid pole {2,3,4,5} ATR, retrace cap {38,50,62}%, flag length cap {14,21}, target {book formula, half pole, MFE}, time exit {7,14,21}. Stop beyond the flag's far extreme + 0.5 ATR. Comparator T162 with a 20-bar channel and the same exits; merge with B4-R20 and NIS-M03. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R28",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.522-535"
+  },
+  "kind": "rule",
+  "title": "Pennants",
+  "summary_en": "The same pole as a flag, then 2-21 bars between converging lines, then a close beyond in the pole direction. Book break-even failure 0-4% to the trend end, but pennants that broke against the pole were excluded, so the sample is selected. Exit on the target, the first lower close with a lower high, or a 14-bar time stop.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Reversal pennants excluded by the book: log them",
+   "Pooled with flags in one ledger"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R28), sharing the R27 pole; stop beyond the pennant's far extreme + 0.5 ATR; exits target, lower-close-and-lower-high, or 14 bars. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R29",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.350-361"
+  },
+  "kind": "rule",
+  "title": "High and tight flag (trap-prone)",
+  "summary_en": "A rise of at least 90% in under two months, a pause near the top, then a breakout. Book rank 1 in both regimes with 0% failure, but the sample was powered by the 1990s internet boom, the pause was picked by eye, and changing the breakout definition moved one example from +4% to +21%. On Binance such runs are often pumps and thin new listings.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Expect heavy decay from +69%",
+   "Also used as a pump-trap context flag; the bot never helps a pump"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R29). Exclude first 60 days after listing; median 30-day quote volume above the universe 20th percentile; log funding and OI growth. Trigger variants {trendline, consolidation high}, entry {next open, stop}. Exit on a close below the consolidation low. 2x slippage stress; crash replay mandatory. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R30",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.438-463"
+  },
+  "kind": "pattern",
+  "title": "Horn bottoms and tops (weekly): descriptive only",
+  "summary_en": "Two long weekly spikes one week apart with a shallower middle week, confirmed by a weekly close beyond the three-week range. The author invented the pattern, his inside-week result flipped between editions, Binance weekly history is short, and altcoin weekly spikes cluster in the same crash weeks. Too few independent samples for the gate, so it stays a descriptive detector.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Reopen as a Lab candidate only if pooled, date-clustered N >= 200",
+   "Do not let the brains cite horn statistics"
+  ]
+ },
+ {
+  "id": "B8-R31",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.536-562"
+  },
+  "kind": "rule",
+  "title": "Pipe bottoms and tops (weekly twin spikes)",
+  "summary_en": "Two adjacent long weekly spikes at about the same price that stand out from the surrounding weeks, confirmed by a weekly close beyond the pair. Strong book ranks (2-4), but the author dropped daily pipes after poor results, and weekly samples on Binance are few and crash-clustered.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Researcher degree of freedom: 1d and 3d are counted trials",
+   "Treat one market-wide week as one observation"
+  ],
+  "test_rule": "Tier C. Detector section 6.3 (R31): spike depth in the top 20% of 52 weeks; overlap >= 0.6; lows within 1.3%; week after must rise; confirmation within 6 weeks. Pooled, date-clustered; Stage 2 only if pooled N >= 200. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R32",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.563-594"
+  },
+  "kind": "rule",
+  "title": "Rectangles: does the flat range add anything over Donchian?",
+  "summary_en": "Two flat lines through at least two distinct highs and two distinct lows, at least about two weeks long, labelled by the trend into the range; breakout on a close beyond either line, target one height. Bulkowski found best results with the market trend. The honest test is a paired comparison with a plain Donchian breakout on the same bars and exits.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "The length-projection target depends on chart units: rejected",
+   "The in-range scalp fails in trends and cascades (T069 caveats)",
+   "No adding at the range edge"
+  ],
+  "test_rule": "Tier A. Detector section 6.3 (R32). (a) With-regime breakouts vs T162 paired; (b) partial early entries per R09; (c) in-range scalp only if height >= 4 x round-trip cost + 2 ATR. Grid flatness {0.1,0.2,0.3}, touch {0.1,0.25,0.5} ATR, min width {10,14,21}. Merge with B4-R18. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R33",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.711-729"
+  },
+  "kind": "rule",
+  "title": "Ascending triangle: 30% break down",
+  "summary_en": "Flat top through at least two highs, rising lower line through at least two lows, and a close beyond either line before the apex. The book measured breakouts about 62% of the way to the apex and 30% downward breaks, which corrects the textbook bullish bias and Murphy's long-only rule. Throwbacks always cut performance in this chapter.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Table 47.8's 43% down share is stale",
+   "Murphy's 0.67-0.75 break window would discard many breakouts: count it as an arm"
+  ],
+  "test_rule": "Tier A. Detector section 6.3 (R33). Bull up and bear down cells; both directions logged; Apex% feature; target base height; stop beyond last opposite pivot + 0.5 ATR. Merge with B4-R19 and NIS-M04. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R34",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.730-747"
+  },
+  "kind": "rule",
+  "title": "Descending triangle: best cell is the up breakout",
+  "summary_en": "Flat base, falling upper line, close beyond either line before the apex. Across 1,166 cases, reversals and continuations were about equal, and the best cell was the bull-market up breakout (+47%, 7% break-even failure), against the textbook bearish bias. In bear markets, short after the pullback to the base and never chase a breakdown that did not pull back.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "A down breakout while BTC rises is a red flag",
+   "'Heavy breakout volume helped' rests on 2-5 point gaps"
+  ],
+  "test_rule": "Tier A. Detector section 6.3 (R34). Priority: bull-regime up breakout, target pierce price + height, stop below last pivot low - 0.5 ATR. Separate trial: bear-regime short after a pullback to the base and a resumed close lower. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R35",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.748-764"
+  },
+  "kind": "rule",
+  "title": "Symmetrical triangle",
+  "summary_en": "Falling upper and rising lower lines with at least four reversals, breakout about 73% of the way to the apex. Mediocre book ranks, and the author says his search was not exhaustive. Before naming one, check for an H&S, diamond or right-angled triangle; those labels win. A daily signal that conflicts with the weekly chart means no trade.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Snapshot and table disagree on throwbacks (37% vs 54%)"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R35). Stage 1; Stage 2 only bear-up and busts via R07. Target height; stop beyond last opposite pivot + 0.5 ATR. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R36",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.795-810"
+  },
+  "kind": "rule",
+  "title": "Falling wedge",
+  "summary_en": "Both lines fall and converge, upper steeper, at least five alternating touches. 68% break up, but ranks are poor. In 27% of cases price first closes below the lower line and then loops up, so a short on the first close below should exit if price closes back inside within five bars.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Five touches make detections rare: pool across symbols",
+   "Author admits wedges are hard to see"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R36). Bull up: close > upper line, target max high, stop below last pivot low - 0.5 ATR. Dip-reversal variant as a separate trial. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R37",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.811-826"
+  },
+  "kind": "rule",
+  "title": "Rising wedge",
+  "summary_en": "Both lines rise and converge, lower steeper. 69% break down, but this has the worst ranks in the book (17-21), and bull-market down breakouts fail to move 5% in 24% of cases, above the author's own ceiling.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "The 56/44 'opposite to the trend in' prior never justifies a pre-entry"
+  ],
+  "test_rule": "Tier C. Detector section 6.3 (R37). Stage 1 only; Stage 2 bear-down and busts via R07. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R38",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.595-607"
+  },
+  "kind": "rule",
+  "title": "Rounding bottom (saucer)",
+  "summary_en": "A bowl fitted by a quadratic over 60-250 daily bars, usually inside an uptrend, with a close above the right lip. Book ranks 5 and 6, 5% break-even failure. The only outside test found that plain resistance levels beat saucers on seven stocks. A stop just below the lip was hit by a normal retest in the book's own sample.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "The fit must use only bars up to t",
+   "Few long-window samples on Binance"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R38): quadratic on lows, curvature > 0, R^2 {0.5,0.6,0.75}, vertex in middle 25-75%; close > right lip; stop handle low or last pivot low - 0.5 ATR; target lip + depth. Compare with a plain resistance-break rule. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R39",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.608-623"
+  },
+  "kind": "rule",
+  "title": "Rounding top (rounding turn)",
+  "summary_en": "A dome fitted by a quadratic, with ends within about 5%; 53% break up. Down targets hit only 15-24%. A bear-market short before the breakout, after the bounce off the right rim, is the author's untested tactic.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Up breakouts can come 2-4 months after the pattern: time exits dominate"
+  ],
+  "test_rule": "Tier C. Detector section 6.3 (R39). Stage 1; the bear pre-breakout short as one trial. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R40",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.624-638"
+  },
+  "kind": "pattern",
+  "title": "Ascending scallop: context only",
+  "summary_en": "A J-shaped bowl with the right peak higher than the left. It is the author's own pattern, among the poorest in the book (ranks 16-20, bull-market down breakouts fail 27%). No trades; the shortening of scallop series is kept as a context feature.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Do not let the brains propose ascending-scallop trades"
+  ]
+ },
+ {
+  "id": "B8-R41",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.639-653"
+  },
+  "kind": "rule",
+  "title": "Ascending-and-inverted scallop",
+  "summary_en": "A straight rise rounding over into a smooth top, a retrace of 20-80% that stays above the start, then a close above the top. Book ranks 3 and 7, but the pattern is the author's own and the bull sample coincided with an 18% S&P rise, so market beta inflates the result.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Report BTC-beta-adjusted returns",
+   "Smoothness thresholds are ours"
+  ],
+  "test_rule": "Tier B, bull regime. Detector section 6.3 (R41). Entry close > top before any low < start; stop below the end low - 0.5 ATR; target top + rise. Grid retrace band, rise R^2 {0.6,0.7,0.8}. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R42",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.654-669"
+  },
+  "kind": "pattern",
+  "title": "Descending scallop: context only",
+  "summary_en": "A reversed-J bowl with a lower right lip. Poor ranks and noisy oddities (throwbacks helped up breakouts here only). No trades; its bowl low is kept as a resistance level in the context registry.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "weak",
+  "warnings": [
+   "No trades"
+  ]
+ },
+ {
+  "id": "B8-R43",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.670-683"
+  },
+  "kind": "rule",
+  "title": "Descending-and-inverted scallop (bear regime)",
+  "summary_en": "In a downtrend, a smooth rounded bump whose rise is about half the following sharp decline, ending lower than it started; short on a close below the end low before price trades above the top. Book ranks 6 and 5. The end point is known only after the decline, so the detector works forward from the confirmation close.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Author chose ambiguous end points with hindsight",
+   "Target hit only 27-38%: feasibility gate"
+  ],
+  "test_rule": "Tier B, bear regime. Detector section 6.3 (R43); stop above the top + 0.5 ATR; cover at the start level or exit at the top. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R44",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.684-697"
+  },
+  "kind": "rule",
+  "title": "Three falling peaks",
+  "summary_en": "Three confirmed peaks, each strictly lower and of similar size, starting at a 60-bar high; short on a close below the lowest low. Simple to code. Much of the decline happens before entry, so it may only repackage momentum and must beat a momentum rule. A confirmed pattern is also an exit for longs.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Strict no-tie peaks make detection pivot-sensitive",
+   "Sample: about 200 stocks, 1995-2003"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R44). Trigger variants {lowest low, higher second valley, rising valley line}; stop above the third peak + 0.5 ATR. Must beat T162 short and B4-R32. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R45",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.698-710"
+  },
+  "kind": "rule",
+  "title": "Three rising valleys",
+  "summary_en": "Three confirmed lows, each strictly higher, with a close above the highest high in the pattern. Light breakout volume beat heavy in the book (53% vs 38%), against the classic volume rule. The sample is under 100 stocks over 1999-2003.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Do not adopt the light-volume filter"
+  ],
+  "test_rule": "Tier B, bull regime. Detector section 6.3 (R45) with early-entry variants; stop below the third valley - 0.5 ATR; skip when a congestion block sits just above. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R46",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.510-521"
+  },
+  "kind": "rule",
+  "title": "Measured move up: a fresh hypothesis",
+  "summary_en": "A straight first leg, a 30-70% correction, then a close above the correction's down trendline. The book's leg ratios and 85-99.6% half-leg hit rates come from moves identified after both legs existed, so they are conditional on success. The live trigger has no published unconditional statistic.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Never cite the half-leg hit rates",
+   "Count leg-1-plus-correction setups that never made a second leg"
+  ],
+  "test_rule": "Tier B. Detector section 6.3 (R46); stop below the correction low - 0.5 ATR; targets {half leg, full leg, MFE}. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R47",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.496-509"
+  },
+  "kind": "rule",
+  "title": "Measured move down and a counter-trend block",
+  "summary_en": "A straight first leg down from a new high, a 30-70% corrective rally, then a close below the rally's rising trendline. Same completed-pattern selection as the measured move up. The 'decline is only half over' block on new longs is tested as a downward-only filter on other long rules.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Do not adopt the block before it passes",
+   "Targets at or below zero are refused"
+  ],
+  "test_rule": "Tier B, bear regime. Detector section 6.3 (R47); stop above the rally high + 0.5 ATR; targets {half leg, full leg, MFE}. Block test: fewer long trades with equal or better expectancy. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R48",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.362-373, 464-495, 983, 987"
+  },
+  "kind": "rule",
+  "title": "Gaps and islands do not port to 24/7 perpetuals",
+  "summary_en": "Gap types, island reversals, long islands and every 'with or without breakout gap' split rely on overnight stock sessions. On continuous Binance klines a bar opens at about the previous close, so a true gap is a feed or exchange event and means NO_TRADE. The island study also used the next day's best intraday price as the breakout price, and islands ranked near last even in stocks.",
+  "use": "risk",
+  "verdict": "REJECT",
+  "evidence_quality": "strong",
+  "warnings": [
+   "A kline gap raises a data alarm, never feeds a pattern",
+   "TradFi perpetual session gaps: INSUFFICIENT DATA"
+  ]
+ },
+ {
+  "id": "B8-R49",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.855-964, 969"
+  },
+  "kind": "rule",
+  "title": "Shock-bar proxy for event patterns; event risk window already planned",
+  "summary_en": "Bulkowski's event patterns (earnings, FDA, same-store sales, analyst ratings) start with an unusually wide day and trade a later close beyond it. They mostly fail his own 20% break-even limit, and crypto has no such events. The price-only version is a shock bar of at least m times the 30-bar mean range followed by a close beyond it; reducing size after shock bars is already T008.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Baseline must be random shock bars, not random bars",
+   "Fade variants rest on hindsight labels",
+   "Event-anchored variants need a feed we lack"
+  ],
+  "test_rule": "Tier C. Shock bar S: range >= m x mean range of prior 30 bars, m {1,1.5,2,3}. Breakout: close beyond S within 21 bars; target one S range; stop opposite side of S + 0.5 ATR; time exit 14. Veto longs in a 60-bar downtrend. Continuation and fade variants separate. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R50",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.893-907"
+  },
+  "kind": "rule",
+  "title": "Impulse flag (proxy for the earnings flag)",
+  "summary_en": "Bulkowski's best event pattern: a news-driven pole starting within two days, a 3-21 bar consolidation, and a close above the pole high, with a target hit 84-86% of the time. The crypto proxy uses an up shock bar. It must show that the shock adds anything over a plain flag; earnings-surprise drift has no crypto analogue.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "The author's 'near new highs' preference contradicts his own table",
+   "Text and table disagree on timing"
+  ],
+  "test_rule": "Tier B. Day 0 = up shock bar (R49, m >= 2) or a 1-3 bar move >= 3 ATR; pole top H within 10 bars; flag 3-21 bars with low above day-0 low; entry close > H; target flag low + (H - day-0 low); stop flag low - 0.5 ATR. Comparator: R27 flags without the shock. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R51",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.827-843"
+  },
+  "kind": "rule",
+  "title": "Dead-cat bounce after an idiosyncratic crash",
+  "summary_en": "In the book, 67-75% of crash victims fell below the event low after the bounce, and a further 15% drop followed within six months in 38-61%. Those were company-specific shocks. Many crypto crashes are market-wide cascades that recovered, so the cooling-off block on new longs applies only to symbol-specific crashes, and the bounce long inherits T056's limits.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Cluster crash days (2021-05-19, 2025-10-10)",
+   "A 15% drop is routine for altcoins: VOL variant",
+   "Buyback or backstop invalidation needs news we lack"
+  ],
+  "test_rule": "Tier B filter / Tier C trades. Idiosyncratic crash: drop >= 15% RAW or 4 sigma VOL within 8 bars net of beta x BTC move. (a) Block bullish B8 entries for {30,90,180} bars; must not lower expectancy. (b) Post-bounce short on close below the bounce trendline, target event low, stop bounce high + 0.5 ATR. (c) Bounce long: single entry, hard stop, no adds. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R52",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.844-854"
+  },
+  "kind": "rule",
+  "title": "Large one-day jump: replicate the profile, test a day-2 take-profit",
+  "summary_en": "Scanning tens of thousands of stock jumps of 5-20%, Bulkowski found that day 2 often makes only a slightly higher high and prices then sag; fewer than half exceed the day-1 high on day 2. This is the most replicable chapter. Its useful output is an exit rule for existing longs: take profit on day 2 after a big jump.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Profiles are means that hide dispersion",
+   "5% daily jumps are routine in crypto: VOL variant matters most",
+   "No fade short in the book"
+  ],
+  "test_rule": "Tier B. Rebuild mean and median day 1-20 profiles for jumps >= {5,10,15,20}% RAW and VOL on 1d and 4h. Exit trial on all B8 and T162 longs: limit at the day-1 high on day 2, sell at the day-2 close if lower high and close below day-1 close, vs the existing trailing exit. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-R53",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.993-999"
+  },
+  "kind": "pattern",
+  "title": "Bar reversals from the pattern index: features only",
+  "summary_en": "Key, pivot-point, closing-price, open-close and hook reversals, inside and outside bars, Shark-32, spikes and wide-ranging days appear only as drawings, without statistics. Candlestick and bar-reversal tests on US stocks found no reliable value after costs. They are descriptive bar features and exit-confirmation inputs, merged with the batch-3 candle definitions.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Never an entry trigger on its own",
+   "'Near the extreme' threshold must match BATCH-3"
+  ]
+ },
+ {
+  "id": "B8-R54",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.32-33, 490-494, 508-509, 625-627, 844-846, 910-913"
+  },
+  "kind": "method-lesson",
+  "title": "Structure context: extended lines, shortening series, accelerating trendlines, 1-2-3 change",
+  "summary_en": "Logged as context for the brains: a registry of broken pattern lines, apexes and bowl lows as possible later levels; scallop and consolidation series that keep shortening; trendlines that keep steepening; the 1-2-3 trend change (trendline break, higher low, close above the prior high); and the 4-7 week window after a breakout. None is an entry signal; exit or gating use is a Lab trial.",
+  "use": "feature",
+  "verdict": "ADOPT",
+  "evidence_quality": "weak",
+  "warnings": [
+   "No book statistics; anecdotes only",
+   "Measured depth (T005, T066, T083) beats chart-inferred levels",
+   "Never raises size"
+  ]
+ },
+ {
+  "id": "B8-R55",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.965-981, 990"
+  },
+  "kind": "method-lesson",
+  "title": "Evidence-weighted testing order for the pattern family",
+  "summary_en": "Book ranks order the work but are not evidence. Patterns with outside published tests go first: head and shoulders, double tops and bottoms, rectangles, ascending and descending triangles, flags. Then the author's own or untested patterns (bump-and-run, pipes, scallops, three peaks and valleys, inverted cup, high and tight flag, cup, diamonds, wedges, rounding bottoms). Last the poorly ranked broadening family and rising wedges.",
+  "use": "knowledge",
+  "verdict": "ADOPT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Report the rank correlation between book and Binance results",
+   "Stage 2 budget about 20 trials per Tier A family"
+  ]
+ },
+ {
+  "id": "B8-R56",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.3-5, 8, 99, 150, 165, 341, 355, 537, 774, 982-992"
+  },
+  "kind": "method-lesson",
+  "title": "Acceptance checklist before any Bulkowski pattern can leave the Lab",
+  "summary_en": "Controls required: causal pivots and leakage test; closed-bar breakouts; executable exits; real costs and funding; causal regime and beta-adjusted returns; training-fold medians; every candidate logged; momentum, moving-average and Donchian comparators; date-clustered inference (crypto pairs move together); one trial ledger with deflated Sharpe and PBO; at least 30 per cell and 200 per gate; crash replays; delisted symbols; RAW and VOL thresholds; candle-alignment checks.",
+  "use": "knowledge",
+  "verdict": "ADOPT",
+  "evidence_quality": "strong",
+  "warnings": [
+   "A pattern that passes only without one control stays in the Lab"
+  ]
+ },
+ {
+  "id": "B8-R57",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed., batch-8 rule set",
+   "pages": "pp.136, 199, 272, 401, 750-755"
+  },
+  "kind": "rule",
+  "title": "When patterns overlap or conflict",
+  "summary_en": "If one set of swings fits several templates, the more specific reversal label wins, the smaller target and the wider structural stop apply (a wider stop means a smaller size at fixed risk), and conflicting directions or a daily signal against a confirmed weekly pattern give NO_TRADE. Confluence of several patterns is a logged feature, never a size multiplier until validated.",
+  "use": "risk",
+  "verdict": "ADOPT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Keep the losing labels in the log",
+   "Which label 'wins' is a convention, not evidence"
+  ]
+ },
+ {
+  "id": "B8-P12-01",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "iii-iv, xv-xvii, 993-1012"
+  },
+  "kind": "data",
+  "title": "The 12 part files are the complete book",
+  "summary_en": "This is the 2nd edition (Wiley 2005, ISBN 978-0-471-66826-8), with 53 chart-pattern and 10 event-pattern chapters, a Statistics Summary, a Glossary and Methodology chapter and two indexes. The 12 parts run continuously from the cover to the last Index page (p.1012): 11 x 90 + 45 = 1,035 PDF pages = 1,012 printed pages plus 23 front-matter pages. The user's '13 parts' was a miscount.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "strong",
+  "warnings": [
+   "Every page carries a reposting-site banner; the text is intact"
+  ]
+ },
+ {
+  "id": "B8-P12-15",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.8, 982"
+  },
+  "kind": "claim",
+  "title": "Every Bulkowski average is a perfect trade",
+  "summary_en": "The author warns that each average rise or decline assumes buying exactly at the breakout and selling exactly at the ultimate high, the highest point before a later 20% drop, with no costs. He says the chance of matching it is zero and that the numbers are only for comparing patterns. A real trader earns far less; our Lab reports the capture ratio against these figures.",
+  "use": "knowledge",
+  "verdict": "ADOPT",
+  "evidence_quality": "strong",
+  "warnings": [
+   "Never present a book average as an expected return"
+  ]
+ },
+ {
+  "id": "B8-P01-007",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "p.8"
+  },
+  "kind": "method-lesson",
+  "title": "The book's sample trades are fictional",
+  "summary_en": "Most sample trades describe invented traders and are written to show techniques. They illustrate order handling (structural stops, trailing, targets set before entry) but prove nothing. Several also show behaviour we forbid: adding before confirmation, doubling at a retest, mental stops and changing the horizon mid-trade.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "strong",
+  "warnings": [
+   "Never count a sample trade as evidence"
+  ]
+ },
+ {
+  "id": "B8P02-37",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.128-130, 800"
+  },
+  "kind": "risk-lesson",
+  "title": "Lock the holding horizon at entry",
+  "summary_en": "In the bump-and-run sample a novice turned a losing short-term trade into a 'long-term holding' to avoid the stop and lost 35%; the author repeats that deciding the horizon before entry matters more than the entry. For the bot, a plan's horizon, time stop and invalidation are fixed at entry; any later amendment on an open position may only tighten them.",
+  "use": "risk",
+  "verdict": "ADOPT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Complements the existing ban on widening stops",
+   "Add a negative test for horizon-extending amendments"
+  ]
+ },
+ {
+  "id": "B8-P03-74",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "p.231"
+  },
+  "kind": "risk-lesson",
+  "title": "Check wick-defined pivots against a second price source",
+  "summary_en": "Bulkowski checked a huge one-day spike against two data sources before trusting a pattern. Adam bottoms, pipes, horns and spike reversals rest on single wicks that a bad print can create. A wick pivot is accepted only if mark-price klines (later the recorded aggTrade tape) confirm it within a calibrated tolerance; otherwise the pattern is UNVERIFIED and the result is NO_TRADE.",
+  "use": "risk",
+  "verdict": "ADOPT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Liquidation wicks are real trades: confirmation does not make them meaningful levels",
+   "Mark price smooths wicks: calibrate the tolerance"
+  ]
+ },
+ {
+  "id": "B8-P01-012",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.7-8"
+  },
+  "kind": "risk-lesson",
+  "title": "Adding to a falling position is rejected",
+  "summary_en": "In a long-term example the author kept buying as the stock fell and left a standing buy order lower. That is averaging down, forbidden by M§26. It becomes a negative test: the Risk Engine refuses any add while a position is under water. The rest of the item, preferring setups that reach their target quickly, survives as a time-exit trial.",
+  "use": "risk",
+  "verdict": "REJECT",
+  "evidence_quality": "strong",
+  "warnings": [
+   "A profitable anecdote does not justify an add"
+  ]
+ },
+ {
+  "id": "B8-P01-023",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.25-26"
+  },
+  "kind": "risk-lesson",
+  "title": "Doubling before confirmation is rejected",
+  "summary_en": "In a broadening-bottom sample trade the trader doubles her short at 12.75, before any confirmation, under a single stop, and the author says it was too early. Adding risk on an unconfirmed signal is a negative test case for the Risk Engine; the breakeven-stop and round-number-target ideas from the same trade are covered elsewhere.",
+  "use": "risk",
+  "verdict": "REJECT",
+  "evidence_quality": "strong",
+  "warnings": [
+   "Same verdict for doubling at a pipe retest (B8-P07-037)"
+  ]
+ },
+ {
+  "id": "B8-P07-037",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.547-549"
+  },
+  "kind": "risk-lesson",
+  "title": "Doubling at a retest of the low is rejected",
+  "summary_en": "In the pipe sample trade the trader doubled his position at a retest of the pipe low while under water, and the trade later worked. It is still averaging down (M§26). Only the idea of keeping stops away from round numbers survives, as part of the already planned round-number grid (T031, B4-R10).",
+  "use": "risk",
+  "verdict": "REJECT",
+  "evidence_quality": "strong",
+  "warnings": [
+   "Outcome bias: a winning anecdote is not a rule"
+  ]
+ },
+ {
+  "id": "B8-P01-058",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.18, 36, 54, 982"
+  },
+  "kind": "claim",
+  "title": "'Change after trend ends' cannot be traded",
+  "summary_en": "The large rebounds after a pattern's move ends (26-63%) are measured from an ultimate high or low that is defined by a later 20% reversal. They are known only afterwards and are at least about 20% by construction. Buying at the 'ultimate low' (Table 58.7) is the same hindsight. Only a causal trend-change detector measured from its own signal bar can be tested.",
+  "use": "knowledge",
+  "verdict": "REJECT",
+  "evidence_quality": "strong",
+  "warnings": [
+   "Same verdict for B8-P11-16"
+  ]
+ },
+ {
+  "id": "B8P06-47",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.497, 503-506, 510-517"
+  },
+  "kind": "claim",
+  "title": "Measured-move statistics are selected on success",
+  "summary_en": "The measured-move down and up statistics (half-leg target hit 83-99.6%, leg ratios, where price stops afterwards) come from moves identified after both legs existed. A live trigger cannot know whether a second leg will come, so these numbers are close to true by definition and must not be used as priors. The patterns stay as fresh hypotheses (B8-R46, R47).",
+  "use": "knowledge",
+  "verdict": "REJECT",
+  "evidence_quality": "strong",
+  "warnings": [
+   "Covers B8P06-55 and the hit-rate part of B8-P07-003"
+  ]
+ },
+ {
+  "id": "B8P05-017",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.350-356"
+  },
+  "kind": "claim",
+  "title": "High-and-tight-flag statistics are not a prior",
+  "summary_en": "Rank 1 in both regimes, +69% and +42% average rises and 0% break-even failure come from a 1990s internet-boom sample, consolidations picked by eye and a breakout redefinition that moved one example from +4% to +21%. The pattern almost vanished in the 2000-02 bear market. Expect heavy decay on Binance.",
+  "use": "knowledge",
+  "verdict": "REJECT",
+  "evidence_quality": "strong",
+  "warnings": [
+   "Use the pattern only as a fresh hypothesis (B8-R29)"
+  ]
+ },
+ {
+  "id": "B8-P07-062",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.574-575, 590-591"
+  },
+  "kind": "claim",
+  "title": "Pre-formation rise and drop splits are data mining",
+  "summary_en": "Rectangles with or without a quick spike before they start showed different results, but the samples are small, the effect changes across slices, and the author says he cannot see a causal link. These splits are not used as filters.",
+  "use": "knowledge",
+  "verdict": "REJECT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Re-proposing needs a mechanism and counts as a trial"
+  ]
+ },
+ {
+  "id": "B8P04-017",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.256, 263, 277, 280, 295"
+  },
+  "kind": "risk-lesson",
+  "title": "Never enter a double top or bottom before confirmation",
+  "summary_en": "In one study 980 double-bottom look-alikes fell below the second bottom and only 525 confirmed; for tops, 65% of twin peaks kept rising. Buying right after the second touch therefore succeeds about one time in three. Every published double-pattern statistic is conditional on confirmation, which is why the bot's trigger is the close beyond the middle extreme.",
+  "use": "risk",
+  "verdict": "ADOPT",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Recompute the share on our detector's own candidates; the book's were hand-picked"
+  ]
+ },
+ {
+  "id": "B8-P09-76",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.69, 711-747, 768, 781"
+  },
+  "kind": "claim",
+  "title": "Bulkowski's counts correct several textbook biases",
+  "summary_en": "Broadening tops broke up and down about equally. About 30% of ascending triangles broke down. The best descending-triangle cell was the up breakout in bull markets, and reversals and continuations were about equal. Measured breakouts came about 62% of the way to the apex for ascending triangles and about 73% for symmetrical ones, earlier than Murphy's two-thirds to three-quarters window for some types.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Shape alone does not set direction: the breakout does",
+   "Use as arms in B4-R19, not as rules"
+  ]
+ },
+ {
+  "id": "B8-P03-83",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.160, 208, 239-240, 358, 707, 903"
+  },
+  "kind": "claim",
+  "title": "Heavy breakout volume is not a universal confirmation",
+  "summary_en": "Across chapters, light breakout volume often did as well as or better than heavy: three rising valleys 53% vs 38%, high and tight flags 79% vs 63%, earnings flags, bull-market cups, Adam-and-Eve double bottoms. The classic rule that a breakout needs volume is therefore a hypothesis to test, and Binance volume is only one venue's share of crypto trading.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Differences are often a few points with small samples",
+   "Murphy's mandatory volume gates (B4-R17, R20) become counted arms"
+  ]
+ },
+ {
+  "id": "B8-P11-75",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.879-964, 965-981"
+  },
+  "kind": "principle",
+  "title": "What recurs across Bulkowski's chapters",
+  "summary_en": "Consistent findings: trading with the market regime does better; tall patterns beat short ones; throwbacks usually cut the move; most moves end within weeks; after a move ends, the reversal is often large; event-day patterns fail far more than good chart patterns. Inconsistent: the effect of volume and the best part of the yearly range. All are descriptive, perfect-trade, hand-picked US-stock results.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Consistent signs make better Lab hypotheses; flipping ones need multiple-testing correction"
+  ]
+ },
+ {
+  "id": "B8-P03-88",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.21, 173, 269, 430, 788"
+  },
+  "kind": "claim",
+  "title": "Trend turns cluster 4-7 weeks after the breakout",
+  "summary_en": "Many days-to-extreme histograms show a small bump of tops or bottoms about a month to seven weeks after the breakout, especially in bear markets, and the author advises tightening or exiting then. It is a time-stop hypothesis, not a rule.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Stock weeks have 5 sessions, crypto weeks 7: test both counts"
+  ],
+  "test_rule": "Phase 15 exit-policy trial inside B8-R06: time exits {14,21,35,49,70} bars, shorter grids for shorts, against trailing exits on the same entries, worst order inside each bar. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8P02-29",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.112-113, 305-306"
+  },
+  "kind": "rule",
+  "title": "Stop floor of 1.5 times the average daily range",
+  "summary_en": "Bulkowski sets a stop no closer than 1.5 times the prior month's average daily high-low range below the current low, and trails it below each new minor low. It is a portable volatility floor, but its support is two sample trades.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Trailing only tightens the fixed exchange stop (T006)"
+  ],
+  "test_rule": "Exit trial: stop distance >= 1.5 x mean(H-L) of the prior 30 bars, trailed below each new confirmed pivot low, vs plain structural stop and ATR trail on identical entries. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8-P01-014",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.5, 226, 241, 255"
+  },
+  "kind": "rule",
+  "title": "Confirm on other timeframes and in sector peers",
+  "summary_en": "Before trading a pattern, the author looks for the same pattern on other timeframes and in other stocks of the industry. For us that means multi-timeframe features and sector baskets from exchangeInfo. In crypto, peer agreement is mostly BTC beta, so it must be separated from idiosyncratic agreement.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Every added confirmation shrinks N"
+  ],
+  "test_rule": "Filter trials: (a) same pattern type confirmed on the next higher timeframe; (b) peer breakout rate in the same underlyingSubType basket over 20 bars, net of BTC. Each a counted trial on Tier A patterns. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8P04-086",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.253, 269, 300, 329"
+  },
+  "kind": "execution",
+  "title": "Resting entry just beyond the level",
+  "summary_en": "To get in before breakout gaps, the author rests an order just inside the confirmation level. Perpetuals trading 24/7 have no session gaps, but fast breakouts and slippage play a similar role. A resting stop-entry trades close confirmation for a better fill and enters on intrabar pierces, which the book never measured.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "Fill at the worse of trigger and next price with depth slippage (T018)"
+  ],
+  "test_rule": "Trial against next-open entry on Tier A patterns: conditional order at the boundary, re-placed every bar for sloped lines, cancelled on pattern invalidation. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8P10-62",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.844-846"
+  },
+  "kind": "rule",
+  "title": "Exit a long that fails to join a strong market",
+  "summary_en": "The author sold a position when the Dow rallied strongly but his stock lagged and broke down from a small pennant, saving about 16 points. Expressed as relative strength against BTC, this is a code-evaluable invalidation condition, but it rests on a single anecdote.",
+  "use": "lab-candidate",
+  "verdict": "STRATEGY-LAB CANDIDATE",
+  "evidence_quality": "weak",
+  "warnings": [
+   "No statistics in the book"
+  ],
+  "test_rule": "Exit-policy trial: invalidate a long when its return relative to BTC over N bars falls below a threshold while BTC rises; grid N {5,10,20}; compare with the base exits on identical entries. Section 6.0 frame: closed-bar trigger, next-open fill, BATCH-1 7.0 costs and funding, causal regime split, comparators T162 + B4-R32 momentum + price/MA ratio with identical exits, matched random, date-clustered inference, LR 8.3 gate, crash replays, PAPER."
+ },
+ {
+  "id": "B8P08-53",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.615, 661, 675, 690"
+  },
+  "kind": "claim",
+  "title": "Bear-market declines are faster than bull-market rises",
+  "summary_en": "Across chapters, down moves in bear markets reach their extreme in about 25-45 days, while bull-market up moves take 100-190 days for larger gains. Shorts therefore need faster profit-taking and shorter time exits. On Binance, liquidation cascades make the asymmetry sharper still.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Supports shorter time-exit grids for shorts (B8-R06)"
+  ]
+ },
+ {
+  "id": "B8-P07-108",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.518, 569, 585, 600"
+  },
+  "kind": "risk-lesson",
+  "title": "Large give-backs after a move ends",
+  "summary_en": "After the ultimate high, bullish patterns gave back 26-37% on average, and after the ultimate low bearish patterns rebounded 35-63%. Buy-and-hold gives back most of the gain, so every open position needs a trailing stop or profit lock and a time limit.",
+  "use": "risk",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Already planned: M§24 stops, T006 trailing, time exits"
+  ]
+ },
+ {
+  "id": "B8-P11-04",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.878-879, 901"
+  },
+  "kind": "claim",
+  "title": "The author's own filter contradicts his tables",
+  "summary_en": "Bulkowski says he trades event patterns only near new highs, yet his tables show the best earnings-flag and good-earnings results near the yearly low. A practitioner's preference is not evidence: the Lab tests both conditions.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Test both yearly-position conditions in B8-R50"
+  ]
+ },
+ {
+  "id": "B8-P11-64",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.935, 950-956"
+  },
+  "kind": "claim",
+  "title": "Analyst upgrades and downgrades arrive late",
+  "summary_en": "In the book, prices had already covered about 67-71% of the decline to the low before downgrades were issued, and many upgrades came near tops before large declines. A positive sentiment shock near an extreme does not protect a position.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "weak",
+  "warnings": [
+   "US stocks 1995-2004; no crypto analogue"
+  ]
+ },
+ {
+  "id": "B8P10-64",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.853, 876"
+  },
+  "kind": "risk-lesson",
+  "title": "No new entry whose hold spans a scheduled event",
+  "summary_en": "The author keeps a trading journal and avoids trades within three weeks of an earnings date. For us, journaling every plan is M§47, and avoiding holds across FOMC, CPI or quarterly delivery windows is the downward-only event multiplier T008.",
+  "use": "risk",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Validate the window length with the T008 event study, not stock numbers"
+  ]
+ },
+ {
+  "id": "B8-P07-107",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.593, 289, 800"
+  },
+  "kind": "psychology",
+  "title": "Do not hope after a failed breakout",
+  "summary_en": "When a breakout fails and price closes back inside the pattern, the author takes the retest as a second chance to exit and says hoped-for recoveries do not come. Exits are code conditions: after a close back inside, the plan exits on the retest or on a close beyond the opposite side, and the stop is never widened.",
+  "use": "risk",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Already planned: M§24, T006, plan invalidation"
+  ]
+ },
+ {
+  "id": "B8-P11-41",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.918-920"
+  },
+  "kind": "psychology",
+  "title": "Pre-committed target orders beat greed",
+  "summary_en": "A sample trader held past her flag target out of greed and kept 13% instead of 31%. Resting target and stop orders placed by the fast layer, not AI hope, handle this; exit changes on open positions may only tighten.",
+  "use": "execution",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Already planned: Phase 5 resting exchange orders"
+  ]
+ },
+ {
+  "id": "B8-P11-59",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.945-947"
+  },
+  "kind": "psychology",
+  "title": "Boredom and counter-trend shorts",
+  "summary_en": "A profitable long-only trader got bored in a bear market, shorted a rising stock after a downgrade without a stop, and lost 44% and 29%. Trade frequency is never a goal, stops are mandatory, and event shorts against a rising trend are not allowed without a validated rule.",
+  "use": "risk",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Already planned: Phase 4 invariants, M§24"
+  ]
+ },
+ {
+  "id": "B8-P01-008",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.ix-xi"
+  },
+  "kind": "principle",
+  "title": "Paper first, stops always, and sometimes no trade",
+  "summary_en": "The author's preface: paper-trade a method before using money, learn why stops matter, cut losses and let profits run, and accept that the best trade is sometimes none. These match PAPER before promotion, exchange-side stops and NO_TRADE on doubt.",
+  "use": "knowledge",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Already planned: M§37, M§24, M§55"
+  ]
+ },
+ {
+  "id": "B8P08-32",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.667, 319, 547"
+  },
+  "kind": "execution",
+  "title": "Round numbers: targets in front, stops away from clusters",
+  "summary_en": "The author sets targets just ahead of round numbers and stops a few cents below them, while admitting that stop-running cascades exist. Osler found stops bunch just beyond round numbers, so a stop there sits inside the cluster. The planned round-number grid (T031, B4-R10) keeps stops out of that band and puts take-profits just in front; we do not copy the book's stop habit.",
+  "use": "execution",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Trap avoidance only; never push price into clusters"
+  ]
+ },
+ {
+  "id": "B8P02-22",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.99, 150, 447"
+  },
+  "kind": "method-lesson",
+  "title": "Pattern statistics change with definitions and editions",
+  "summary_en": "Between editions, the descending broadening wedge statistics reversed after the sample tripled and the measurement changed, the cup-with-handle lip finding flipped, and the horn inside-week effect changed sign. Published pattern statistics depend on the definition used, so definitions are frozen before results are viewed and every variant counts as a trial.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "strong",
+  "warnings": [
+   "Treat sub-split findings as fragile"
+  ]
+ },
+ {
+  "id": "B8-P09-68",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.714, 769, 782"
+  },
+  "kind": "claim",
+  "title": "Patterns work only if the crowd sees them",
+  "summary_en": "Bulkowski argues patterns are self-fulfilling and advises trading only obvious ones. Outside work supports part of this for levels: orders cluster at round numbers and at depth peaks. It does not support whole shapes as profitable; head-and-shoulders patterns mostly raise volume without predicting direction profitably.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Crowd attention is not edge; strict detectors and NO_TRADE on ambiguous shapes"
+  ]
+ },
+ {
+  "id": "B8-P12-13",
+  "source": {
+   "document": "Bulkowski 2005, Encyclopedia of Chart Patterns, 2nd ed. (John Wiley & Sons)",
+   "pages": "pp.968, 973-976"
+  },
+  "kind": "principle",
+  "title": "Down breakouts do better in bear markets, up breakouts in bull markets",
+  "summary_en": "Comparing the 18 pattern rows present in both summary tables, every down-breakout row fell further and failed less in the bear market, and every up-breakout row rose further in the bull market. The book's regimes are hindsight S&P dates and include market drift, so our tests split every result by a causal BTC regime and report beta-adjusted returns.",
+  "use": "knowledge",
+  "verdict": "ALREADY PLANNED",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Already planned: T016, T007; regime split mandatory in every B8 test"
+  ]
+ },
+ {
+  "id": "B8-LIT-01",
+  "source": {
+   "document": "Outside literature found by the batch-8 skeptic (not in the book)",
+   "pages": "n/a (skeptic search)"
+  },
+  "kind": "claim",
+  "title": "What rigorous tests of chart patterns found",
+  "summary_en": "Kernel-based detection on US stocks found several patterns change return distributions, but without profit claims. Head-and-shoulders trading was unprofitable or dominated by simpler momentum rules in stocks and FX. Bull-flag studies on single indexes were positive. After data-snooping control and costs, technical rules show no persistent edge, and a large crypto rule test found no Bitcoin predictability out of sample. No test of Bulkowski's numbers on crypto futures was found.",
+  "use": "knowledge",
+  "verdict": "KNOWLEDGE ONLY",
+  "evidence_quality": "moderate",
+  "warnings": [
+   "Lo-Mamaysky-Wang 2000; Chang-Osler 1999; Bender-Osler-Simon 2013; Savin et al. 2007; Sullivan et al. 1999; Hudson-Urquhart 2021",
+   "Several retrievals unverified; see BATCH-8 section 4.4"
+  ]
+ }
+]

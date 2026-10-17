@@ -1,0 +1,49 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_risk_keys.py
+........................................................................ [ 11%]
+........................................................................ [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 66%]
+........................................................................ [ 78%]
+................................................FF...................... [ 89%]
+.....................................................................    [100%]
+=================================== FAILURES ===================================
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_families] _
+
+name = 'risk.limits.allowed_families'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_margin_types] _
+
+name = 'risk.limits.allowed_margin_types'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:506: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_families]
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_margin_types]
+2 failed, 643 passed in 1.10s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:46:40.953467+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78712, "steps": {"snapshot": {"exit": 0, "seconds": 6.3, "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}", "files": 660, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 643}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_families]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_margin_types]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_families]
+  - failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_margin_types]
+RED P4-R1-mutation: pytest-B: 3 finding(s)

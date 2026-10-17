@@ -1,0 +1,63 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+.................................................F...................... [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_ test_a_malformed_or_unowned_ledger_entry_is_a_problem[unowned-document0-owner] _
+
+label = 'unowned'
+document = {'format': 1, 'pytest': [{'id': 'tests/t.py::test_a', 'kind': 'failed', 'leg': 'A', 'owner': 'UNOWNED', ...}], 'mypy': [], 'skips': []}
+needle = 'owner'
+
+    @pytest.mark.parametrize(
+        ("label", "document", "needle"),
+        [
+            ("unowned", _document(pytest=[_entry(owner="UNOWNED")]), "owner"),
+            ("owned by L1", _document(pytest=[_entry(owner="L1")]), "owner"),
+            ("owned by L8", _document(pytest=[_entry(owner="L8")]), "owner"),
+            ("no reason", _document(pytest=[_entry(reason="  ")]), "reason"),
+            ("bad kind", _document(pytest=[_entry(kind="flaky")]), "kind"),
+            ("bad leg", _document(pytest=[_entry(leg="C")]), "leg"),
+            ("twice", _document(pytest=[_entry(), _entry()]), "twice"),
+            ("format", {**_document(), "format": 2}, "format"),
+            ("not a list", _document(pytest={"a": 1}), "list"),
+            (
+                "zero count",
+                _document(
+                    mypy=[
+                        {
+                            "file": "f",
+                            "code": "c",
+                            "message": "m",
+                            "count": 0,
+                            "owner": "L7",
+                            "reason": "r",
+                        }
+                    ]
+                ),
+                "count",
+            ),
+            (
+                "no why",
+                _document(skips=[{"reason": "r", "ceiling": 1, "owner": "L7", "why": ""}]),
+                "why",
+            ),
+        ],
+    )
+    def test_a_malformed_or_unowned_ledger_entry_is_a_problem(
+        label: str, document: dict[str, object], needle: str
+    ) -> None:
+        _, problems = parse_ledger(document)
+>       assert any(needle in problem for problem in problems), (label, problems)
+E       AssertionError: ('unowned', [])
+E       assert False
+E        +  where False = any(<generator object test_a_malformed_or_unowned_ledger_entry_is_a_problem.<locals>.<genexpr> at 0x70cfc27e5b60>)
+
+tests/unit/scaffold/test_linux_gate.py:391: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate.py::test_a_malformed_or_unowned_ledger_entry_is_a_problem[unowned-document0-owner]
+1 failed, 236 passed in 1.08s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:09:04.562917+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67376, "steps": {"snapshot": {"exit": 0, "seconds": 3.6, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 236}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_a_malformed_or_unowned_ledger_entry_is_a_problem[unowned-document0-owner]", "kind": "failed"}], "skips": {}}}}}

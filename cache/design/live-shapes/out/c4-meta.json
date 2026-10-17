@@ -1,0 +1,137 @@
+{
+ "name": "c4",
+ "url": "wss://fstream.binance.com/public/ws",
+ "compression_offered": "deflate",
+ "marks": [],
+ "connect_ms": 762.052399921231,
+ "connect_wall_start_ns": 1791619866255915300,
+ "response_status": 101,
+ "response_headers": {
+  "Date": "Sat, 10 Oct 2026 08:11:06 GMT",
+  "Connection": "upgrade",
+  "Upgrade": "websocket",
+  "Sec-WebSocket-Accept": "SOm2RfQfxndPX/dzpaalnFCfl9I=",
+  "Sec-WebSocket-Extensions": "permessage-deflate; server_no_context_takeover; client_max_window_bits=15"
+ },
+ "remote": "('13.112.56.207', 443)",
+ "extensions_negotiated": [
+  "PerMessageDeflate(remote_no_context_takeover=True, local_no_context_takeover=False, remote_max_window_bits=15, local_max_window_bits=15)"
+ ],
+ "first_data_after_open_ms": 217.34430000651628,
+ "results": {
+  "sub_bookTicker": [
+   {
+    "result": null,
+    "id": 1
+   },
+   217.28410001378506
+  ],
+  "unsub": [
+   {
+    "result": null,
+    "id": 2
+   },
+   234.9711999995634
+  ],
+  "e3_SUBSCRIBE_btcusdt@bookTicker": [
+   {
+    "result": null,
+    "id": 3
+   },
+   196.82210008613765
+  ],
+  "e4_SUBSCRIBE_btcusdt@bookTicker": [
+   {
+    "result": null,
+    "id": 4
+   },
+   195.34149998798966
+  ],
+  "e5_SUBSCRIBE_btcusdt@bogus": [
+   {
+    "result": null,
+    "id": 5
+   },
+   203.31399992574006
+  ],
+  "e6_SUBSCRIBE_BTCUSDT@bookTicker": [
+   {
+    "result": null,
+    "id": 6
+   },
+   188.29839990939945
+  ],
+  "e7_SUBSCRIBE_btcusdt@aggTrade": [
+   {
+    "result": null,
+    "id": 7
+   },
+   199.4393999921158
+  ],
+  "e8_LIST_SUBSCRIPTIONS_": [
+   {
+    "result": [
+     "btcusdt@bookTicker",
+     "btcusdt@bogus",
+     "BTCUSDT@bookTicker",
+     "btcusdt@aggTrade"
+    ],
+    "id": 8
+   },
+   309.7834000363946
+  ],
+  "e9_SUBSCRIBE_btcusd_perp@bookTicker": [
+   {
+    "result": null,
+    "id": 9
+   },
+   295.00419995747507
+  ],
+  "e10_SUBSCRIBE_btcusd_perp@depth@100ms": [
+   {
+    "result": null,
+    "id": 10
+   },
+   186.9418000569567
+  ],
+  "e11_LIST_SUBSCRIPTIONS_": [
+   {
+    "result": [
+     "btcusdt@bookTicker",
+     "btcusdt@bogus",
+     "BTCUSDT@bookTicker",
+     "btcusdt@aggTrade",
+     "btcusd_perp@bookTicker",
+     "btcusd_perp@depth@100ms"
+    ],
+    "id": 11
+   },
+   201.2528000632301
+  ]
+ },
+ "close_handshake_ms": 2002.5904000503942,
+ "n_msgs": 7784,
+ "n_bytes": 1292932,
+ "n_data_msgs": 7773,
+ "duration_s": 62.00805310008582,
+ "close_info": {
+  "code": 1000,
+  "reason": "",
+  "exc": "normal-iteration-end",
+  "at_s": 62.00793940003496
+ },
+ "pings_ms": [],
+ "sent_methods": [
+  "SUBSCRIBE",
+  "UNSUBSCRIBE",
+  "SUBSCRIBE",
+  "SUBSCRIBE",
+  "SUBSCRIBE",
+  "SUBSCRIBE",
+  "SUBSCRIBE",
+  "LIST_SUBSCRIPTIONS",
+  "SUBSCRIBE",
+  "SUBSCRIBE",
+  "LIST_SUBSCRIPTIONS"
+ ]
+}

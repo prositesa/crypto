@@ -1,0 +1,6 @@
+gate L3: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/L3/run-0002
+started tools
+started pytest-A
+started pytest-B
+all slots are busy (other gates are running); waiting
+GREEN L3: ledger-exact (22 pytest, 5 mypy, 3 skip entries); pytest-A {'collect': 3, 'error': 1, 'failed': 7, 'passed': 15730, 'skipped': 127}; pytest-B {'collect': 3, 'error': 1, 'failed': 7, 'passed': 15730, 'skipped': 127}; .cache/linux-gate/L3/run-0002

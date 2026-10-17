@@ -1,0 +1,52 @@
+{
+ "label": "MV-MV0-work",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "collect: tests/unit/ctl/test_entry.py"
+ ],
+ "started_utc": "2026-10-16T01:15:45.039760+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 134940,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.3,
+   "tail": "{\"files\": 702, \"directories\": 94, \"skipped\": 0}",
+   "files": 702,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_entry.py",
+      "kind": "collect",
+      "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+      "lines": [
+       "E   ModuleNotFoundError: No module named 'pywintypes'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

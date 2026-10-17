@@ -1,0 +1,1049 @@
+[
+  {
+    "id": "W6-F01",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.8, 18, 26-27, 31; status bars pp.26-90, 97-98, 144-178"
+    },
+    "kind": "indicator",
+    "title": "Bar anatomy for VSA (merged into VSA-P0)",
+    "summary_en": "Williams reads each closed bar by its spread (high minus low), where it closes within that spread, and whether it closed above or below the previous close; the open is not used. These are measurements, merged into BATCH-2's VSA-P0 as one implementation. Batch 6 adds a VeryWide spread class, a net-change class, and wick fractions computed from closes on 24/7 perpetuals. Gap variants run only on TradFi perpetuals.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "The book gives no numbers; every class cut is ours",
+      "Direction is close-to-close; candle colour is a separate feature and never substituted",
+      "Base-volume and median-baseline versions are robustness variants only; reject a rule whose OOS sign flips across them"
+    ]
+  },
+  {
+    "id": "W6-F02",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.16, 18-19, 26-27, 103"
+    },
+    "kind": "indicator",
+    "title": "Relative volume and the 'below the previous two bars' test (merged into VSA-P0)",
+    "summary_en": "Volume only means something relative to recent bars: Williams compares each bar with the previous thirty and warns that smoothing hides the bar-to-bar relation. P0 already computes this, divided by a 12-week hour-of-week factor. Batch 6 adds a variant of LV2 (volume below each of the two previous bars) on seasonally adjusted volume. Binance volume is one venue's share and includes liquidations, so readings are relative and within-symbol only.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "LV2 holds on about one bar in three by chance; every LV2 rule needs its price-only twin",
+      "Funding timestamps and thin hours distort raw volume",
+      "New listings: rV is null until enough clean history exists"
+    ]
+  },
+  {
+    "id": "W6-F03",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.18, 27; status bars pp.26-90, 144-178"
+    },
+    "kind": "indicator",
+    "title": "Spread classes, with Williams' VeryWide (merged into VSA-P0)",
+    "summary_en": "Spread is classed against recent bars: narrow, average, wide, plus Williams' very wide and ultra wide. P0 uses the range over its 30-bar mean; this batch adds a VeryWide class at 1.6 times the mean, which several Williams climax shapes need. Median and ATR normalisers are counted robustness variants. Bars in thin hours are narrow by construction, so the hour-of-week adjustment is mandatory.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Cut-offs fitted only inside walk-forward training windows",
+      "'High volume with a narrow spread' is a rare tail cell because volume and range co-move (Clark 1973; Karpoff 1987): run the residual twin RES_t",
+      "Never compute on volume or dollar bars (T141)"
+    ]
+  },
+  {
+    "id": "W6-F04",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.52-53, 75-77, 112, 114-115, 143, 149"
+    },
+    "kind": "rule",
+    "title": "Trend state, move size and new ground (into VSA-G01 and P0 helpers)",
+    "summary_en": "Williams' signs depend on context: after substantial rises, with a bull market behind, into new high ground with nothing to the left. The measurements join P0: move size in ATR (BigAdvUp/Dn, 10 ATR over 100 bars), new-ground flags with a 100-bar variant of P0's 500, and a first-lower-top alert. Which trend definition gates trades stays BATCH-2's G01 question; Williams' swing definition is a counted variant.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "New ground is FALSE when the history is shorter than the window; otherwise every new listing makes trivial highs",
+      "A VSA edge seen only inside an uptrend may be plain trend following (T162 baseline)",
+      "One trend definition: extend MI TfState, never a second trend_state"
+    ],
+    "test_rule": "Freeze G01's EMA trend definition; run the swing-structure definition (last two confirmed pivot lows and highs both rising) and new-ground windows N_f in {100, 500} as counted variants inside the W05, S02 and S03 event studies; choose by OOS separation only. Leakage test with the pivot confirmation delay. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-F05",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.50-57, 87, 113-114, 129, 172-173, 176"
+    },
+    "kind": "indicator",
+    "title": "Trend channels from confirmed pivots (Tier 3 screen, into VSA-G03)",
+    "summary_en": "Williams draws an up-channel through two rising lows with a parallel through the high between them, and the mirror for downtrends. He treats the outer quarters as where signs matter, price above the upper line as overbought, and broken lines as resisting from the other side. Built only from confirmed pivots, this is a third construction beside G03's anchored and regression channels. The author admits trend lines lack research.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Pivots exist only k bars later: the largest leakage risk in this batch",
+      "'Far more reliable' than other overbought measures (p.56) is never cited",
+      "Price often accelerates through levels where stops cluster (Osler 2003, 2005)"
+    ],
+    "test_rule": "Channel from the two most recent rising confirmed pivot lows (k = 3 [2-5]) and the highest high between them, valid from the second pivot's confirmation bar, rebuilt only on a new confirmed pivot; zones p < 0, 0-0.25, 0.25-0.75, 0.75-1, > 1. Placebo: channels from random pivot pairs of equal spacing. Hypotheses: first closes beyond a line return inside more often than placebo; zone filters improve W05/S02/S03 OOS. Report the rebuild rate. Tier 3. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-F06",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.51, 53, 59-62, 130, 177"
+    },
+    "kind": "indicator",
+    "title": "Trend clusters: parked until simple channels pass",
+    "summary_en": "TradeGuider projects many old trend lines to the current bar and calls the places where they converge clusters of support or resistance; closes are said to avoid them and breaks to run to the next cluster. The only evidence is vendor screenshots and adjectives. It rests on trend lines that are themselves unproven and adds several free parameters, so nothing is built until the plain channel feature beats its placebo.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "One pre-registered test only (do closes avoid cluster bands, against lines shifted in time), and only after W6-F05 passes",
+      "Plans must never treat clusters as support or resistance",
+      "Heavy compute and spurious density across hundreds of symbols"
+    ]
+  },
+  {
+    "id": "W6-F07",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.23, 29, 36-37, 58, 70, 72, 107, 164"
+    },
+    "kind": "indicator",
+    "title": "High-volume zones, old ranges and volume-at-price (T083 level ledger)",
+    "summary_en": "Williams treats old trading ranges and earlier high-volume areas as places where trapped traders sell, so rallies into them need effort and quiet returns to them are buy signals. The level store uses frozen ranges (W5-P03), approximate volume-at-price (MI-F02) and high-volume bar zones tagged DEMAND or SUPPLY by forward-safe rules. It is tested inside the existing T083 level ledger, not as a new family.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Zone tags defined by later price moves must be stamped at first passage, never at the bar",
+      "Outcome-tagged zones are 'zones that worked': compare with untagged high-volume zones",
+      "Past traded volume is not current resting liquidity"
+    ],
+    "test_rule": "Zones from bars up to t-1 only: frozen ranges (at least 15 bars within 4 ATR), high-volume bars (rV >= 1.8) tagged DEMAND if no lower close in the next 3 bars (visible from z+3), approximate volume-at-price nodes. Event study of first touches against random levels at matched distance and volatility; strength weights (duration, touches, volume share) as counted variants. Inside the T083/T029 ledger. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-F08",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.19, 33-34, 66, 93, 95-96, 98, 109-110, 134"
+    },
+    "kind": "rule",
+    "title": "Background ledger and Distribution/Accumulation scores (into VSA-G02, M02)",
+    "summary_en": "Williams' central claim is that today's bar means little without its background: the same test is a strong buy after a selling climax and meaningless after distribution. BATCH-2's background flags and countermand rules carry this; batch 6 adds a 10-bar near-background variant (the vendor's window) and two scores counting recent weakness or strength signs. Whether gating by background actually helps is what the Lab tests.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The book applies background after the fact to explain failures (Chart 32's four earlier up-thrusts)",
+      "Events count from their confirmation bar; countermands are new forward events and never edit history",
+      "If vetoed signals do no worse than kept ones, drop the gate"
+    ],
+    "test_rule": "SOW_bg and SOS_bg with N_bg in {10, 30, 50, 100} and recency tau = N_bg/2; DistributionScore over 30 bars = up-thrusts + high-volume up bars without progress + narrow high-volume up bars + mushroom flag; AccumulationScore mirrors it. In every W and S study compare gated with ungated signals, logging the counterfactual P&L of vetoed ones; keep the gate only if the OOS lower bound improves after costs. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-F09",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.16-18, 27, 30, 43, 45, 47-48, 113, 158"
+    },
+    "kind": "data-lesson",
+    "title": "Splitting perpetual volume: new positions, forced closing, related contracts (Tier 2)",
+    "summary_en": "Williams treats volume as professional activity and watches volume surges in related markets. On Binance perpetuals a high-volume bar may be new positions, forced liquidations or voluntary closing. Each bar is split by open-interest change, liquidation notional and taker-buy share, and compared across the same base's USD-M, COIN-M and quarterly contracts; a spike on one thin contract counts half. This is already planned (T011, T058, T068).",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "forceOrder is a size-biased, lower-bound sample (T011)",
+      "REST open-interest history is about 30 days: record it ourselves now",
+      "Until recorded, climax-type events carry FORCED_UNKNOWN; fields are null, never imputed"
+    ]
+  },
+  {
+    "id": "W6-F10",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.19, 29, 31, 39-43, 66, 93-94, 153, 161"
+    },
+    "kind": "indicator",
+    "title": "Bullish and bearish volume, and the healthy-trend volume band",
+    "summary_en": "Williams defines bullish volume as rising volume on up bars and falling volume on down bars, and says a sound move needs more volume in its direction but not an excess; low volume against the move points the other way. These become a path-of-least-resistance score, a participation slope per swing, a healthy band and a false-rally flag. He himself says they help little alone, so they are only tested as filters.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The sign is not known: low-activity equity returns tend to continue (Conrad et al. 1994)",
+      "Band edges are free parameters and count as trials",
+      "Never a trigger"
+    ],
+    "test_rule": "PLR = (sum of rV on up bars - sum on down bars)/K over K = 10 [5-30]. Healthy band: median rV of the last 5 with-trend bars in [0.8, 1.8), none >= 2.5, counter-trend median <= 1.0. FALSE_RALLY: last 3 up bars with rV <= 0.8 and a frozen range at the same level. Test as a filter on trend-continuation pullback entries (with against without), and PLR against the next K-bar return sign versus a matched control; both signs allowed. Low priority. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-F11",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.52-53, 96, 112, 114, 160"
+    },
+    "kind": "indicator",
+    "title": "Support runs and reaction-low structure",
+    "summary_en": "Williams reads each bar's low holding above the previous low as professional support, lows falling bar after bar as no support, and a first lower top in an uptrend as an early warning. These are simple counts on closed bars and confirmed pivots: support_run, weakness_run, early up or downtrend, and a trend alert. They are measurements only, used as confirmers, never as triggers.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "As a confirmer it must beat a plain momentum confirmer with the same firing rate; otherwise momentum gets the credit",
+      "Pivots are usable only k bars after the pivot bar"
+    ]
+  },
+  {
+    "id": "W6-F12",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.20, 70-73, 108, 113, 116-118, 151-152, 156, 169, 179"
+    },
+    "kind": "method-lesson",
+    "title": "Strength against the parent index: BTC for perpetuals",
+    "summary_en": "Williams buys only stocks that resist the index's falls, times entries on the index's own buy signal, and watches for a stock that lags while the index makes new highs. For Binance perpetuals the parent is BTC or a top-20 composite. This is planned relative strength (T007, T032, VSA-X02); batch 6 adds down-swing resistance and a change-of-character flag as counted variants.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Survivorship: equal-weighted crypto results are inflated by about 62% a year without delisted coins (Ammann et al. 2022)",
+      "Resisting index falls is close to a low-beta tilt: control for beta and size",
+      "Altcoin betas are unstable (T078)"
+    ]
+  },
+  {
+    "id": "W6-S01",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.19, 31-33, 47, 66, 88-89, 111, 114, 153"
+    },
+    "kind": "strategy",
+    "title": "No Demand: Williams settings of VSA-W05",
+    "summary_en": "An up bar on a narrow spread with volume below each of the two previous bars shows professionals are not buying, and is weakness when weakness lies behind it. Williams sets no close rule in his footnote, and the vendor definition wants a middle or low close; Holmes scores a high close. These become close settings of BATCH-2's W05. Confirmation is a lower next close; a No Supply bar soon after cancels.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Fires often, especially in quiet hours: seasonal factor and an hour-of-week split",
+      "Confirmation needs the next close: under a resting sell stop it becomes an exit rule, never an entry filter",
+      "In an uptrend it is a feature only (both authors)"
+    ],
+    "test_rule": "Up bar; rS <= 0.7 (variant: narrow only scored); LV2; nd_close in {any, CL <= 0.6, CL >= 0.67}; range-to-the-left scored. Contexts ND_UP/ND_TOP/ND_DOWN as in W05. Confirm C_{t+1} < C_t; sell stop at L_t - delta; cancel on a No Supply bar or test within 5 bars. Compare with the price-only twin (same bars without LV2) and the shuffled-volume placebo. Wave A. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S02",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.19, 30, 37, 40, 42, 66-67, 89, 156"
+    },
+    "kind": "strategy",
+    "title": "No Supply: Williams settings of VSA-S02",
+    "summary_en": "A down bar on volume below the two previous bars shows professionals are not selling. Williams wants a middle or high close; Holmes accepts a close on the low and adds a strict three-timeframe checklist. The Williams setting keeps the quiet down bar with a middle-or-high close, in an uptrend, after a breakout above an old range, or low in an up-channel, with no distribution behind it.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Much of the power may come from the trend preconditions; compare with plain trend pullbacks",
+      "A No Supply bar that probes below recent lows and closes high is a Williams test: count it once",
+      "Run a high-volume variant too: the book says high-volume tests show strength in futures (p.158)"
+    ],
+    "test_rule": "Down bar; LV2; CL >= 0.4; rS <= 0.7 scored. Context: MT_TF1 = +1 with SOS_bg, or within 20 bars after a W6-S17 breakout with L_t >= range top - 0.5 ATR, or channel p <= 0.25; DistributionScore = 0. Confirmation: next up bar with more volume and rV < 2.5 (an exit rule under a resting buy stop at H_t + delta). Stop below the last point of demand. Ablation ladder and price-only twin. Wave A. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S03",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.34-35, 39, 42-43, 47, 89, 91, 109-110, 112-113, 158-159"
+    },
+    "kind": "strategy",
+    "title": "Test: Williams' probe that closes on the high (VSA-S03)",
+    "summary_en": "Williams calls the test his most important low-volume buy signal: price is pushed down inside the bar, into recent lows or an earlier high-volume area, then closes on or near the high on low volume, showing little supply left. It counts only with strength behind it and no distribution, and must get an up response within about two bars. The book itself says high-volume tests can show strength in futures.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Overlaps MI's planned sweep_rev setup: count in one family ledger",
+      "The book's two charts are its only evidence",
+      "Conditions on later bars are exits after a fill, never entry filters"
+    ],
+    "test_rule": "L_t below the lowest low of the prior 5 bars [3-20] or inside a forward-safe DEMAND zone; CL >= 0.67; LV2 and rV <= 0.8 (strict 0.6); SOS_bg or MT_TF1 = +1; DistributionScore = 0. Buy stop at H_t + delta live 2 bars; stop L_t - 0.1 ATR. In MARKDOWN the confirming bar needs rV above rV_t, else exit. Separate trial: 1.3 <= rV < 2.5 in an uptrend on TF1 and TF2 (p.158). Price-only twin. Wave A. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S04",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.34-35, 77, 89, 95, 110, 150, 152, 155, 158"
+    },
+    "kind": "rule",
+    "title": "Failed test and 'negative action' as forward invalidation rules",
+    "summary_en": "A test-shaped bar on high volume shows supply still present (Williams' second sign of supply); long plans in that zone wait for a later, quieter test. A strength sign that gets no up-move within two or three bars is negative action, itself a weakness sign. Both become forward events stamped when they are known, cancelling long plans; in a bear regime the next quiet up bars become short candidates.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Report how many armed strength signals end as negative action; if most do, the strength signal has no edge",
+      "N_na must be fixed before testing, or it becomes an escape hatch",
+      "The futures exception (p.158) weakens the failed-test veto: test both"
+    ],
+    "test_rule": "(a) Test geometry with rV >= 1.3, or V at or above the last good test's V in the zone: supply_present; block VSA-family longs in the zone until a test with V below both. (b) Any armed SOS with no close above its signal-bar high within N_na = 3 bars [2-5]: cancel and write a SOW event of weight 1 at bar t + N_na. Test (a) by the counterfactual P&L of blocked plans; (b) by responding against non-responding SOS events. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S05",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.19, 46, 66, 77-80, 84, 88, 108-109, 111, 115, 127, 151, 178"
+    },
+    "kind": "strategy",
+    "title": "Up-thrust: Williams settings of VSA-W01, including a down-closing bar",
+    "summary_en": "Price is marked up during the bar, often above a recent high where stops sit, then closes on or near the low: a trap for breakout buyers and for short sellers' stops, usually after a rise with weakness behind. Williams allows high or low volume, and his showcase example is a down bar closing below the previous close. The Williams setting drops W01's close-up condition; a low-volume form after a decline only vetoes long breakouts.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Price often runs through stop clusters (Osler 2003, 2005), so fading pokes is not a default",
+      "On perpetuals many up-thrust wicks are short squeezes or liquidations",
+      "'Trade only up-thrusts and you must make money' (p.79) is untested"
+    ],
+    "test_rule": "H_t above the highest high of the prior 10 bars [5-30], or at the upper channel line or a range top; rS >= 1.3; CL <= 0.25 (weak grade <= 0.5); no close-to-close condition; volume grades rV >= 1.3 / 0.8-1.3 / <= 0.8. Context: AdvUp or SOW_bg or DistributionScore >= 1, not an uptrend with a recent SOS. Confirm C_{t+1} < C_t; sell stop L_t - delta; stop H_t + 0.1 ATR. Compare the close-up condition on and off; price-only twin; BREAKOUT_TRAP veto against a random veto. Wave A. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S06",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.22, 28, 33, 75-77, 110-111, 115, 149"
+    },
+    "kind": "strategy",
+    "title": "End of a rising market: narrow spread, high volume, new highs (VSA-W04)",
+    "summary_en": "After a substantial rise, an up bar into new high ground on high volume but a narrow spread suggests sellers are meeting the buying and capping the bar. Williams calls each element essential and says a close on the high is even weaker; Holmes wants a middle close. It is used first as a long veto and stop-tightening flag; shorts come only through a later No Demand or up-thrust.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Rare: below about 200 OOS events it stays a veto or feature",
+      "In Holmes's examples price traded above the signal highs before falling: record the excursion above H_t",
+      "The book also sees this bar mid-trend, where strong markets simply resume"
+    ],
+    "test_rule": "Up bar; rS <= 0.7; rV >= 1.8 [1.3-2.5]; FNG_up (N_f 500; variant 100); AdvUp; close bands {0.35-0.65 Holmes, >= 0.67 Williams, any}. Ablate narrow spread, volume and new ground one at a time. Confirmation: no close above H_t in the next 2 bars with one down close (Williams), or a Gotcha bar within 25 bars (Holmes). Shorts only via W05/W01. Wave B. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S07",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.22, 77, 82-85, 88, 111, 117, 143, 145"
+    },
+    "kind": "strategy",
+    "title": "Buying climax: Williams' shapes of VSA-W03",
+    "summary_en": "A buying climax ends a long bull market: the public buys in a frenzy on good news and professionals sell into it. Williams gives three different shapes: narrow spreads, a very wide bar closing well off the high, or a very wide bar closing above earlier bars. All need extremely high volume. Each becomes a named trial; its main use is a long veto, with shorts only through later No Demand or up-thrust bars.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "'Certain top' and 'a bear market is guaranteed' (pp.77, 83) carry no weight",
+      "On perpetuals an ultra-volume up bar into new highs is often a short squeeze, and there is no float to distribute",
+      "A long veto in strong trends has a cost: measure it"
+    ],
+    "test_rule": "BC-77: up, rS >= 1.6, CL <= 0.5, UltraHigh, BigAdvUp. BC-143: up, rS >= 1.6, close above the prior 3 closes, UltraHigh, BigAdvUp. The narrow form is routed to W6-S06. Arms W03's short plan (entries only via W05/W01); long-veto candidate, shadow-first. Report the break rate, the never-confirmed share, the excursion above H_t and the veto's opportunity cost; crash replay 2021-05-19; Tier 2 liquidation split. Wave B. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S08",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.22, 70, 74, 81, 87, 96, 110, 112, 114, 165"
+    },
+    "kind": "strategy",
+    "title": "Selling climax: Williams' shapes of VSA-S05, and a short veto",
+    "summary_en": "After a bear market, panic selling on very high volume and wide spreads is absorbed by professional buyers; Williams says the next bar is usually up and the close is often near the high. A bear market behind it is what separates it from a shake-out. The bot never acts inside the panic bar: it decides at the next close, blocks new shorts for a while, and buys only on later low-volume tests.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Survivorship is acute: coins that capitulated and died are missing from current-symbol samples",
+      "Climax bars on perpetuals are often forced liquidations (2025-10-10): FORCED_UNKNOWN until recorded",
+      "'A bull move is now guaranteed' (p.87) carries no weight"
+    ],
+    "test_rule": "SC-81: down, rS >= 2.0, UltraHigh, CL >= 0.5 (variant 0.67), BigAdvDn. SC-165: down, rS >= 1.6, rV >= 1.8, BigAdvDn, then C_{t+1} > C_t. Decide at the close of t+1. Short veto for 20 bars [10-50], shadow-first. Longs via S05's triggers; Williams variant: the first LV2 down bar with rV <= 0.8 after the climax. Check that no variant buys before the final low on 2020-03-12, 2021-05-19 and 2025-10-10. Wave B. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S09",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.34, 71, 73, 81, 95-96, 103, 110, 167"
+    },
+    "kind": "strategy",
+    "title": "Shake-out and reverse up-thrust: Williams' high-volume settings of VSA-S01",
+    "summary_en": "A sudden wide drop, often on bad news, runs stops and scares holders out, then closes near its high on high volume, or is followed by an up bar. Williams places it in a market with no distribution behind it; the same bar after a bear market is a selling climax. The bar only arms a long window: entry waits for a later quiet test or a low-volume down bar closing high.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The book contradicts itself on context: 'end of a bear move' (p.95) against 'after a bull move' (pp.96, 167)",
+      "Williams gives no support to low-volume springs; those stay a Weis/Wyckoff variant",
+      "Mid-crash bounces look identical: liquidation split needed"
+    ],
+    "test_rule": "SO-167: L_t below the 10-bar low [5-30] or range support; rS >= 1.3; CL >= 0.67; rV >= 1.3. SO-96: rS >= 1.3, rV >= 1.3, any CL, then C_{t+1} > C_t and L_{t+1} >= L_t. Context: DistributionScore = 0, no W03/W04 within 100 bars, not BigAdvDn. Entry via S01's conservative default; Williams variants: a later LV2 down bar with rV <= 0.8 and CL >= 0.67, or a quieter retest. Stop L_t - 0.1 ATR. Price-only twin. Wave B. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S10",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.26, 77, 109, 144-145"
+    },
+    "kind": "strategy",
+    "title": "Two-bar top reversal, the fifth sign of supply (VSA-W07)",
+    "summary_en": "A high-volume up bar followed by a wide down bar that closes below the first bar's low shows that selling overwhelmed the buying. Williams puts the high volume on the up bar, and notes that if the second bar comes on low volume the selling may already have stopped. It is fully codeable at the second bar's close; entries wait for a No Demand bar on the bounce.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Without the volume condition it is an ordinary bearish engulfing bar (candle patterns failed in Marshall, Young and Rose 2006)",
+      "The 20-bar wipe-out grade comes from one Holmes example"
+    ],
+    "test_rule": "Bar A: up, rV >= 1.3. Bar B: down, rS >= 1.3, C_B < L_A, rV_B >= 0.8 (rV_B <= 0.8 downgrades to neutral); CL_B <= 0.33 scored. Location AtRes, FNG_up or p >= 0.75. Event at B's close; SOW weight 2; entry via W07's retest or a W05 within 15 bars; stop above max(H_A, H_B). Price-only twin with rV_A <= 1.0. Wave B. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S11",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.42, 68, 94, 97, 146-147, 166, 168, 170"
+    },
+    "kind": "strategy",
+    "title": "Two-bar bottom forms and professional support (VSA-S08, S04 two-bar form)",
+    "summary_en": "A heavy-volume down bar that fails to produce a lower close shows buying inside the selling. Williams gives five forms: a down bar closing off its low then an up bar; a low close with a level or up next bar; a wide bar then an up bar closing high; a run of wide down bars then an up bar; a high-volume touch of the lower trend line. All are weaker than Holmes' strict reversal.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "In a bear market it flags only deceleration: a whole accumulation phase is needed (p.146)",
+      "Liquidation bounces look the same: split by open-interest change in Tier 2",
+      "Five forms are five trials"
+    ],
+    "test_rule": "SUP-94: MT_TF1 = -1; A down, CL >= 0.4, 1.8 <= rV <= 4; B up. SV-97: A down, rV >= 1.8, CL <= 0.33; B close >= A close. SV-168: A down, rS >= 1.3, rV >= 1.3; B up with CL >= 0.67. FDM-147: up to 3 wide high-volume down bars, then an up bar. TL-68: A within 0.25 ATR of the lower channel line with rV >= 1.3; B up. Bear regime: flag only. Entry via a later S02/S03/W6-S16 with low >= L_A. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S12",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.42, 90-91, 94, 97, 110, 112, 114, 168"
+    },
+    "kind": "strategy",
+    "title": "Stopping and absorption volume: does context change the sign? (VSA-S04)",
+    "summary_en": "A down bar on very high volume that closes on or near its high shows buying absorbing the selling; Williams expects the fall to slow or turn sideways, and any later low-volume test to be strength. He reads it as strength in any down-move, while Holmes calls it bullish only in an uptrend. The bar is never bought itself; it sets a deceleration flag, a short-veto candidate and a demand zone.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "His own example is a narrow bar labelled only High volume, while the text says very high",
+      "On perpetuals this bar is often short covering after a liquidation flush",
+      "Crypto reversal returns concentrate in low-activity pairs (Bianchi et al. 2022)"
+    ],
+    "test_rule": "SV-Wil: down, rV >= 1.8 (variant 1.3), CL >= 0.6, any spread. ABS-91: rS >= 1.3, UltraHigh, CL >= 0.67, MT_TF1 = -1. Optional cap rV <= 4 [3-6]. Effects: deceleration flag, short-veto candidate for 10 bars (shadow), demand zone; longs only via a later test. Key test: forward returns by SV_UP, SV_DOWN and SV_RANGE context; price-only twin (same volume, close in the bottom third). Wave C. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S13",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.43, 112, 142"
+    },
+    "kind": "strategy",
+    "title": "Bag holding: narrow, high-volume down bar after a big fall (VSA-S07)",
+    "summary_en": "After a large decline, panic sellers meet professional buyers who take everything offered, so the bar ends with a narrow spread despite heavy volume; an up close on the next bar confirms it. Williams' own pages disagree on the close: his checklist demands a close on the lows, his glossary sets none, and Holmes wants middle or high. All three become trials; the rule is pooled because it is rare.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "No chart in the book: text only",
+      "Rare: INSUFFICIENT_DATA below 200 OOS events",
+      "Survivorship applies to long-after-capitulation rules"
+    ],
+    "test_rule": "Down; rS <= 0.7; rV >= 1.8 [1.3-2.5]; AdvDn; close settings CL <= 0.33 (BH-112), any (BH-142), >= 0.45 (Holmes). Confirm C_{t+1} > C_t; otherwise a pending SOS needing another within 10 bars. Entries: Holmes default (trend turns up, then S02/S03) or Williams' immediate entry at the next open. Mild BH-43 (0.8 < rV < 1.8) pooled as a weak grade. Wave B, low priority. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S14",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.38-39, 64, 66, 88, 108-109, 111, 144-145, 148, 154, 171"
+    },
+    "kind": "strategy",
+    "title": "Effort versus result: Williams' settings inside T058",
+    "summary_en": "Effort is a wide bar on more volume, and it should give a result. A high-volume up bar followed by no higher close, or by a narrow up bar closing weakly, shows selling inside the effort; a low-volume follow-through bar may instead mean the selling stopped, and a later quiet test can turn it into absorption. These are settings of the already planned T058 experiment.",
+    "use": "lab-candidate",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The literature finds high-volume moves continue in some markets and reverse in others: estimate the sign per liquidity tier",
+      "The absorption reinterpretation needs a fixed 10-bar window, stored as a forward event",
+      "Heavy supply inside an uptrend means a range, not a short"
+    ],
+    "test_rule": "EffortUp: up, rS >= 1.3, CL >= 0.67, 1.3 <= rV < 2.5. FAIL_up at t+1: C_{t+1} <= C_t, or an up bar with rS <= 0.7 and CL <= 0.5. HV-then-stall: up, rV >= 1.3, then C_{t+1} <= C_t or H_{t+1} <= H_t. PROFIT_TAKING: down, rS >= 1.6, rV >= 1.3, CL <= 0.33 in an uptrend. Absorption if a valid test holds above L_t within 10 bars. Events at t+1. Inside the T058 experiment with VSA-W06/W09, W5-R06 and WYK-F02/F03. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S15",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.31, 41, 98, 156, 163"
+    },
+    "kind": "indicator",
+    "title": "Low-volume down bars: falling pressure and fewer sellers",
+    "summary_en": "Down bars on volume below the two previous bars show few sellers. Williams names three forms: a wide drop closing on the low on low volume (falling pressure, not a buy alone), a wide drop on thin volume closing mid-bar, and any quiet down bar. They are counted as a feature; during an open short, two or more of them tighten the stop. The mirror, a wide up bar on thin volume, is a trap not to chase.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Low down-bar volume also appears at the start of bear markets (p.98)",
+      "Quiet hours produce these bars by themselves: hour-of-week split",
+      "Stop changes are tighten-only"
+    ],
+    "test_rule": "Family: down bar, rV <= 0.8, LV2. (a) rS >= 1.3, CL <= 0.33; (b) rS >= 1.3, middle close, no SOW_bg; (c) any. SPF = count in the last 5 bars. Feature test: forward returns per sub-type against matched average-volume down bars. Management variant: open shorts with and without tightening to the last confirmed pivot high + 0.1 ATR when SPF >= 2 (net P&L, MAE). Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S16",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.34, 37, 91-93, 95, 110, 150"
+    },
+    "kind": "strategy",
+    "title": "Low-volume return into an earlier high-volume zone (VSA-S06)",
+    "summary_en": "When a high-volume selling area has been absorbed and price later comes back into it on clearly lower volume, Williams reads the old supply as gone and calls it an excellent buy; successive returns should show falling volume. Zones are created only when they can be known: a high-volume down bar becomes a demand zone after three bars with no lower close.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Zones tagged by later rallies leak unless stamped at first passage",
+      "A retest on higher volume than the previous one cancels",
+      "One chart per form in the book"
+    ],
+    "test_rule": "Zone [L_z, H_z]: a down bar with rV >= 1.8 and no lower close in the next 3 bars (visible from z+3), or a confirmed S05/S01/W6-S11/W6-S12 bar. Trigger after the tag time: L_t <= H_z, C_t >= L_z, V_t <= 0.5 V_z [0.3-0.7], LV2, CL >= 0.5; each retest on lower volume. Buy stop above H_t live 2 bars; stop L_z - 0.1 ATR. Ablate retests with rV of Avg or more. Wave B. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S17",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.23, 29-31, 36-37, 41, 64, 70, 72, 162, 174"
+    },
+    "kind": "strategy",
+    "title": "Pushing through supply, then buying the test (VSA-S09, W5-R04)",
+    "summary_en": "Old ranges hold traders waiting to sell at break-even. A strong player pushes through quickly on a wide bar with healthy, not extreme, volume, and later quiet tests or low-volume down bars above the old range are strong buys. A breakout on low volume or a narrow spread is not genuine. This joins BATCH-2's absorption rule and Weis' breakout test, with the Donchian breakout as the baseline.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Breakout rules lost their edge after data-snooping control and costs (Sullivan et al. 1999; Hudson and Urquhart 2021)",
+      "Count trials together with MI brk_vol and T162",
+      "The gap-through form exists only on TradFi perpetuals"
+    ],
+    "test_rule": "R: a frozen range top or old SUPPLY zone at least 10 bars old. Push: C_t > R_top + 0.1 ATR, rS >= 1.3, CL >= 0.67, 1.3 <= rV < 2.5 (>= 2.5: DELAY). Within 10 bars a W6-S03/S02 bar with L >= R_top - 0.5 ATR, then a buy stop above it. Failure: a W05 bar and a close below R_top - 0.25 ATR. LOWVOL_BREAK tested both ways. Baselines: T162 with identical stops, and the same breakout without volume. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S18",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.20, 33, 81, 83-84, 88, 110"
+    },
+    "kind": "indicator",
+    "title": "Several high-volume bars with no progress; the mushroom top",
+    "summary_en": "On Williams' Nikkei chart, runs of two or three high-volume up weeks with little price progress marked selling, and high-volume down weeks that failed to fall marked buying. Tops can also roll over slowly as rallies lose volume, the mushroom shape. These become window counts and a roll-over flag that feed the distribution and accumulation scores, stamped at the window's end. They are context, never triggers.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "One weekly chart is the evidence",
+      "The rounded top is a shape recognised after the fact: confirmed pivots only",
+      "Window length and thresholds are free parameters"
+    ],
+    "test_rule": "Window W_m = 3 [2-6] (up to 6 for the top-10 liquidity tier): sum of rV >= 1.6 W_m, at least two-thirds up bars, net progress <= 0.5 ATR, after AdvUp or at p >= 0.75; mirror for accumulation. Mushroom: a lower confirmed pivot high within 20 bars, flat lows within 0.5 ATR, falling up-bar volume. Event study against matched windows with the same summed volume and more than 1 ATR of progress. Wave C. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-S19",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.51, 53, 55, 57, 63-68"
+    },
+    "kind": "strategy",
+    "title": "Volume at a trend line: hold, punch through, fail, role reversal (VSA-L01)",
+    "summary_en": "Williams reads the approach to a trend line: quiet volume and narrowing spreads into support mean it should hold, while wide bars on rising volume mean a break. A wide high-volume bar that closes through the line and holds next bar confirms the break; one that reaches but fails is weakness; a broken line later resists from the other side, tested on low volume. These add sub-rules to BATCH-2's level-approach classifier.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Runs only after the channel feature (W6-F05) beats its placebo",
+      "Pivot leakage is the main risk",
+      "Price often runs through levels because of stop cascades (Osler)"
+    ],
+    "test_rule": "Punch-through: a close beyond the line by >= 0.25 ATR with rS >= 1.3 and rV >= 1.3, then C_{t+1} >= C_t. Approach-and-fail: an up bar with rS >= 1.3 and rV >= 1.3 reaching the line but closing below, then C_{t+1} < C_t. Role reversal: a pullback within 0.5 ATR of a broken line on rV <= 0.8, entry in the break direction. Each its own trial against placebo channels. Tier 3. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-K01",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.22, 83, 108-110, 112-113, 175"
+    },
+    "kind": "rule",
+    "title": "Long-entry checklist as a code gate (VSA-family plans only)",
+    "summary_en": "Williams' long checklist asks: is there strength behind, an early uptrend with rising lows, a quiet reaction or test to buy rather than a chase, no weakness overhead, not the middle of a range, not above the channel, a stop in place, and harmony with the parent index? Each becomes a code item on VSA-family long plans; an item stays only if removing it hurts out-of-sample results.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Family-scoped: 'enter on a down or test bar' would wrongly block breakout strategies such as T162",
+      "Thirteen items mean small samples and many trials",
+      "Items overlap the background gate: do not count evidence twice"
+    ],
+    "test_rule": "Gate on VSA-family long plans at the decision close: L1 trigger on a down or test bar; L2 SOS_bg; L3 uptrend, or accumulation with a higher low; L4 support_run >= 2; L5 weakness above requires a test and half size; L6 mid-range needs a strong background; L7 veto above the upper line; L8 during a selling climax only quiet down-bar entries; L10 stop set; L11 BTC not in supply; L12 related contracts (Tier 2); L13 DistributionScore = 0. No gate, full gate and leave-one-out. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-K02",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.83, 108, 111, 114-115"
+    },
+    "kind": "rule",
+    "title": "Short-entry checklist and 'short only on up bars' (VSA-family plans only)",
+    "summary_en": "Williams' short checklist: short only on an up bar (No Demand, an up-thrust, or a high-volume up bar that stalls), with weakness behind, falling lows and an early downtrend. Never short when oversold, in an uptrend, or soon after a successful test, stopping volume or a selling climax. Here 'up bar' means the bar was marked up above the previous high, so a down-closing up-thrust qualifies.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Family-scoped: it contradicts breakdown shorts such as T162, which decide on down closes",
+      "The hard vetoes may run in PAPER as downward-only entry blocks, with counterfactual logging",
+      "Unvalidated: every item must earn its place"
+    ],
+    "test_rule": "Gate on VSA-family short plans: S1 trigger W05, W01/UT-Wil or HV-then-stall with H_t > H_{t-1}; S2 SOW_bg plus lower tops, MT_TF1 = -1 or a high-volume up bar without progress; S3 a lower correction low; S4 weakness_run >= 2. Hard vetoes: below the lower channel line; uptrend on TF1 and TF2; a confirmed test within N_bg; stopping volume within 10 bars; a selling climax within 20; answered strength within 10. Leave-one-out; short-on-up-bars against down-bar breakdown shorts. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-K03",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.34, 39, 77, 114"
+    },
+    "kind": "rule",
+    "title": "Supply-present and demand-present flags (shadow-first veto)",
+    "summary_en": "Williams lists five signs of supply a long holder must fear: a buying climax, a failed test, a narrow high-volume up bar into new highs, an up-thrust, and a high-volume up bar followed by a wide down bar below its low. These set a supply_present flag, and the mirror strength signs set demand_present. The flags are logged from Phase 10 and act only after the trades they would block prove worse than a random veto.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Its inputs are unvalidated detectors: an always-on veto would silently cut trades",
+      "Exits, partial exits and target caps change P&L and stay Lab variants",
+      "May cut winners in strong trends; the book itself says bull markets run longer than you think (p.109)"
+    ]
+  },
+  {
+    "id": "W6-K04",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.20-21, 27, 70-74, 87, 101, 109, 113, 142-143, 157, 161, 175, 179"
+    },
+    "kind": "rule",
+    "title": "Campaign state: accumulation, markup, distribution, markdown (VSA-Z01)",
+    "summary_en": "Williams sees markets move in campaigns: professionals accumulate after a fall, mark prices up, distribute into good news, then let prices fall. A state machine labels each bar from confirmed events, with three Williams rules: a transfer-seen flag after a climax and quiet test or a long absorption range; flips only on extreme events; rallies from unprepared bases treated as suspect. It must beat a plain trend filter.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Transfers of stock cannot be observed on perpetuals, which have no float",
+      "Many hand-set transitions: heavy overfitting risk",
+      "State labels must never be revised after the fact"
+    ],
+    "test_rule": "States ACCUM, MARKUP, DISTRIB, MARKDOWN and RANGE, plus ACCUM_WATCH and DIST_WATCH. transfer_seen after an S05 followed by a quieter test that holds for 10 bars, or after a range of at least 40 bars with AccumulationScore >= 2. MARKUP moves to DIST_WATCH only on climax-class events or DistributionScore >= 2. RANGE after 100 bars without a transition. Report the flip rate and forward 50-200 bar returns per state against a plain trend filter; vetoes against random vetoes. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-K05",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.44, 53, 113"
+    },
+    "kind": "rule",
+    "title": "Agreement across timeframes as a downward-only size grade (VSA-G01)",
+    "summary_en": "Williams reads a hard-to-judge daily bar on the intraday chart, checks the weekly for background, and compares trend lines across timeframes. BATCH-2's grade already maps the agreement of the plan timeframe and two higher timeframes to a size factor that can only reduce size: full size when all agree, half when two do, paper only when the highest disagrees.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "An edge seen only at grade 1 may be plain trend following: T162 baseline",
+      "Any factor other than 0 or 1 waits for M§72 calibration",
+      "The counter-trend exception is a Lab-only variant"
+    ],
+    "test_rule": "Grade per signal from MT on the plan timeframe, x4 and x16: g1 when all agree (1.0), g2 when two agree (0.5), g3 against the highest (0, paper only). Compare grade-1-only, grade-weighted and ungraded versions of every W and S rule; accept only if the OOS lower bound improves after costs. Protocol LP and costs CM-1 (BATCH-2 6.7): price-only twin, shuffled-volume placebo, T162 and matched random baselines; walk-forward 12m/3m, deflated Sharpe and PBO over the T164 ledger; at least 200 OOS trades or INSUFFICIENT_DATA; crash replays; then PAPER."
+  },
+  {
+    "id": "W6-X01",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.25, 30, 46, 78-79, 107, 112, 118"
+    },
+    "kind": "risk-lesson",
+    "title": "Stops under the last reaction low, clear of round-number clusters",
+    "summary_en": "Williams puts the first stop under the last reaction low, where price dipped and then continued, and warns that professionals hunt stops placed at even numbers, especially in thin trading. This is BATCH-2's structural stop with an ATR buffer. One correction: stop orders cluster just beyond round numbers, so a small nudge can land inside the cluster; the offset must clear the measured cluster or not be used.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Never loosen a stop; the fixed exchange-side stop always stays (M§24, T006)",
+      "Round-number clustering is shown in FX orders (Osler 2003) and Bitcoin prices (Urquhart 2017), not yet for stop clusters on Binance",
+      "Measure the stop-hunt signature: stop-outs that recover past entry within 5 bars"
+    ]
+  },
+  {
+    "id": "W6-X02",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.40-41, 72-73, 106, 108, 112, 114, 175"
+    },
+    "kind": "method-lesson",
+    "title": "Entries at pre-set levels, no chasing, time stops and exits",
+    "summary_en": "Moves between levels often happen in one or two bars and then rest, so entries come from levels set in advance, never from chasing a burst. Stop-style entries are trigger-engine level crossings sent as price-capped IOC orders, and the engine refuses a fill far beyond its trigger. Time stops and exit styles are counted variants of each rule; long and short parameters are fitted separately.",
+    "use": "execution",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "A resting fill may never be kept or discarded using a later close: that is one bar of look-ahead",
+      "No fixed price targets by default",
+      "'Markets fall faster' is not established for crypto: volatility rises more after positive shocks (Baur and Dimpfl 2018)"
+    ]
+  },
+  {
+    "id": "W6-X03",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.15, 23, 28-29, 39, 47-48, 76, 86, 88, 102-104, 106, 112-113, 161"
+    },
+    "kind": "risk-lesson",
+    "title": "Trap-risk context: thin hours, funding times, bursts into new highs",
+    "summary_en": "Williams warns that professionals use thin trading, news, holidays and the edges of the session to mark prices and catch stops. In 24/7 crypto this maps to the planned downward-only event and thin-hours reducer (T008): weekends, low-liquidity hours, funding timestamps, event windows and sudden bursts into new highs at the start of a bar. Such bars need an extra confirming bar or half size; news never sets direction.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "'Thin hours are easy to manipulate' is UNVERIFIED: gate on measured spread and depth, not the clock alone",
+      "The late-Friday reversal claim is at most a hypothesis, never a rule",
+      "The bot never runs stops or marks prices; this is detection only"
+    ]
+  },
+  {
+    "id": "W6-X04",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.27, 48, 103"
+    },
+    "kind": "data-lesson",
+    "title": "Bad bars give NO_TRADE and leave the baselines",
+    "summary_en": "Williams notes that late-reported trades corrupt two bars, so his software ignores them, and that open interest must not be used as volume. Our version: gaps, duplicates, partial bars, and maintenance and settlement windows are flagged and kept out of the volume and spread baselines, and any VSA rule whose window touches a flagged bar returns NO_TRADE. The last closed bar is re-fetched before each decision.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Until delisted history is loaded, every result carries SURVIVORSHIP_RISK",
+      "The aggTrade-sum glitch check needs the D19 tape; use the REST cross-check until then"
+    ]
+  },
+  {
+    "id": "W6-X05",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.21, 40, 105, 109, 113, 152"
+    },
+    "kind": "risk-lesson",
+    "title": "Adds only as plan steps; scale out at supply; never average down",
+    "summary_en": "Williams defines money management as adding to a winning position and fading out at old resistance or on weakness, and stresses small, fast losses. Our version is BATCH-2's bounded adds: only to winners at 1R or more, only after the parent rule passes Lab and paper, on a new confirmed strength sign, with the combined stop risk inside the original budget and Risk Engine approval. Never add to a loser.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Adds raise open risk: compare drawdown and CVaR against the no-add parent",
+      "No size increase after a winning streak except through the T081 step-up rule",
+      "Nothing here weakens a user-owned limit"
+    ]
+  },
+  {
+    "id": "W6P2-00",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.4-185 (whole book)"
+    },
+    "kind": "data-lesson",
+    "title": "What counts as evidence in this book: one hand-picked chart per sign",
+    "summary_en": "The book contains no samples, hit rates, costs or out-of-sample tests. Each sign is defined in words and illustrated by one chart chosen afterwards, from 1987-2004 stocks, indices and grain futures, many of them vendor screenshots with the signals already drawn, including signals that need the next bar. The glossary is the most rule-like part. Every card from this batch is therefore graded weak as trading evidence.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Any hit rate read off the charts carries one bar of look-ahead",
+      "Failures are explained away afterwards (Chart 32)"
+    ]
+  },
+  {
+    "id": "W6A-070",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.9, 56, 59, 77, 79, 83, 87, 119, 121-123, 152"
+    },
+    "kind": "claim",
+    "title": "Vendor certainty and performance claims: never cite",
+    "summary_en": "The book promises a certain top, guaranteed bull and bear moves, profits for anyone trading only up-thrusts, astonishing trend clusters, a place in the top 5% of traders, and success from 1% a day, which compounds to about 12 to 38 times a year. It offers the software's accuracy as proof of the method and claims no parameters while the next page lists adjustable settings. None of this has statistics behind it.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Also covers W6P2-52",
+      "The publisher sells the software (Section 5)",
+      "1% a day conflicts with our rule that profit figures are benchmarks, not targets (M§27)"
+    ]
+  },
+  {
+    "id": "W6A-019",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.22, 74, 88"
+    },
+    "kind": "claim",
+    "title": "'Climaxes always occur at major trend changes': contradicted by the book",
+    "summary_en": "Williams states that buying and selling climaxes always appear when markets change from one major trend to another. His own later pages describe a four-month absorption of selling that did the same job as a climax, and slow, rounding mushroom tops. The bot never requires a climax bar before it accepts a regime change; the campaign state machine keeps a slow-transfer path.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A climax-only regime rule would miss slow turns"
+    ]
+  },
+  {
+    "id": "W6A-046",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.12, 51, 81-82, 86"
+    },
+    "kind": "claim",
+    "title": "Unsupported general market claims",
+    "summary_en": "Three general claims have no source or evidence: markets trend about 30% of the time; markets only look random but are chaotic and so can be predicted; and no government can control a stock market or its currency. The first is replaced by measuring the trending share per symbol and timeframe. The second is philosophy. The third is an overclaim: interventions do move prices for a time, so policy events stay in the event-risk reducer.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Also covers W6A-071 and W6A-072"
+    ]
+  },
+  {
+    "id": "W6P2-40",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "p.104"
+    },
+    "kind": "claim",
+    "title": "'Late-Friday moves reverse on Monday': no evidence",
+    "summary_en": "Williams claims professionals mark prices late on Friday or before holidays, the press invents a reason, and traders react on Monday, so late-Friday moves often reverse. He gives no data. In crypto a Bitcoin Monday effect has been reported, but trading simulations were mostly not significantly different from random. At most, an optional event study of moves into the weekly CME close may run; it becomes no rule unless significant out of sample after costs.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Slicing the calendar many ways invites data mining"
+    ]
+  },
+  {
+    "id": "W6A-055",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.17-18, 30, 43, 47"
+    },
+    "kind": "data-lesson",
+    "title": "Binance volume is not 'professional activity': label it and split it",
+    "summary_en": "Williams assumes volume shows professional activity and little else. On perpetuals, volume also contains forced liquidations, market making, arbitrage and retail leverage, and Binance is one venue among many. Adopted: every VSA volume reading is labelled Binance-only and liquidation-inclusive, and every climax, shake-out and stopping-volume study is reported split by open-interest change and liquidation share once those are recorded.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "The assumption itself is rejected and listed under 'what must not be trusted'",
+      "Also covers the rejected claim in W6A-049 that option volume always means professionals",
+      "Wash trading exceeds 70% on unregulated venues (Cong et al. 2023)"
+    ]
+  },
+  {
+    "id": "W6P2-53",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.22, 77, 81, 95-97, 110-112, 127, 142-143, 149, 151, 158, 167-168, 178"
+    },
+    "kind": "method-lesson",
+    "title": "The book's contradictions become counted variants",
+    "summary_en": "Williams defines several signs inconsistently: three buying climaxes, two selling climaxes, three shake-outs with conflicting contexts, two stopping-volume forms, test volume with a futures exception, up-thrust volume, and the bag-holding close. Each is kept as a named, pre-registered setting under one canonical rule, counted as a trial in that rule's ledger and in the deflated Sharpe. None is chosen afterwards by fit.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Picking the best-looking variant after the fact is overfitting"
+    ]
+  },
+  {
+    "id": "W6P2-48",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.106, 108, 119"
+    },
+    "kind": "method-lesson",
+    "title": "Brains state triggers and invalidations, not price targets",
+    "summary_en": "Williams warns that fixed price targets and outside forecasts blind a trader to contrary signs. Adopted as a prompt rule for the AI brains: plans are written as code-evaluable triggers and invalidations; targets stay soft plan fields; a confirmed contrary signal can cancel a plan without having to disprove a target. It can only reduce risk; it is a framing, not evidence of edge.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Not evidence that any VSA signal works"
+    ]
+  },
+  {
+    "id": "W6A-012",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.40-41, 43, 93-94, 153, 161"
+    },
+    "kind": "method-lesson",
+    "title": "Path of least resistance: who is absent on low volume",
+    "summary_en": "If selling dries up on a fall, the market tends to rise; if buying dries up on a rally, it tends to fall, because it takes volume to push price in a direction. Low volume on an up move means professionals are not buying; on a down move, not selling. This principle sits behind No Demand, No Supply and tests; it restates their assumption rather than adding evidence.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Also covers W6P2-06",
+      "In crypto low volume often just means thin hours",
+      "Low-activity equity returns tend to continue, not reverse (Conrad et al. 1994)"
+    ]
+  },
+  {
+    "id": "W6A-029",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.13, 15, 28, 30, 41, 46, 58"
+    },
+    "kind": "method-lesson",
+    "title": "The market-maker narrative belongs to 1990s dealer markets",
+    "summary_en": "Williams explains VSA through market makers and specialists who see both sides of the book, cap rallies by filling buyers when bearish, and use news and thin trading to catch stops, though they cannot control a market for long. Binance is a central limit order book with no specialists. The narrative explains the rules; its mechanism can only be checked through proxies such as taker-buy share.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Also covers W6A-057 and W6A-058",
+      "Rule 1: the bot never imitates these moves; they are used only to detect traps"
+    ]
+  },
+  {
+    "id": "W6A-034",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.40, 72-73"
+    },
+    "kind": "claim",
+    "title": "'Markets fall faster than they rise': measure, do not assume",
+    "summary_en": "Williams argues markets rise slowly because profit-taking resists them and fall fast because no one supports them. Crash days in crypto are indeed fast, but a study of the largest coins found volatility rising more after positive shocks than negative ones. Any asymmetry is measured per symbol and regime, and long and short trade parameters are fitted separately.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Violent short squeezes are common in crypto"
+    ]
+  },
+  {
+    "id": "W6A-045",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.50-51, 53, 55, 58"
+    },
+    "kind": "claim",
+    "title": "The author admits trend lines have no research behind them",
+    "summary_en": "Williams writes that no documented research on trend lines existed and that his explanation, based on traders' perceived value and a pull back to the mean, is not mathematically proven. He also says a strong channel break may precede either a reversal or an acceleration, which cannot fail as stated. Every line, channel and cluster rule from this book is therefore a hypothesis behind a leakage and placebo test.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Also covers W6A-037",
+      "Cite on the W6-F05, F06 and S19 cards"
+    ]
+  },
+  {
+    "id": "W6A-032",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.20-21, 27, 70, 74, 87, 142-143, 157"
+    },
+    "kind": "method-lesson",
+    "title": "Transfers between weak and strong holders, and cause and effect",
+    "summary_en": "Williams says a bull market needs a large transfer of stock from weak to strong holders at the lows, a bear market the reverse, and that longer bases build larger moves. On perpetuals there is no float, so the transfer cannot be seen directly; only proxies such as a climax followed by a quiet test, or a long absorption range, are tested inside the campaign state machine.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Also covers W6A-048, W6A-076 and W6P2-44",
+      "Point-and-figure counts are not explained in this book"
+    ]
+  },
+  {
+    "id": "W6A-060",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.23, 88"
+    },
+    "kind": "method-lesson",
+    "title": "Herd panic and euphoria as turning conditions",
+    "summary_en": "After big falls on bad news the crowd panics; if professionals absorb that selling, it is strength. After big rises on good news the crowd buys; if professionals sell into it, it is weakness. The bar-level parts are the selling and buying climaxes, stopping volume and the end of a rising market. News and sentiment are context labels for event studies only, never triggers.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Hindsight narrative with hand-picked headlines",
+      "News never sets direction (M§74)"
+    ]
+  },
+  {
+    "id": "W6P2-34",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.118, 151-152"
+    },
+    "kind": "claim",
+    "title": "Rotation, and tops forming more slowly than bottoms",
+    "summary_en": "Williams says not every stock turns on the same day at index lows, which explains churning, and that tops take longer to form than bottoms because large holdings are easier to buy from frightened sellers than to sell after a rise. For the bot this would suggest more confirmation for short reversals than for long ones, but the claim is untested and must first be measured on Binance.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Untested; crypto evidence on up and down asymmetry is mixed"
+    ]
+  },
+  {
+    "id": "W6P2-43",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.109, 114, 152"
+    },
+    "kind": "claim",
+    "title": "'Bull markets run longer than you think'",
+    "summary_en": "Williams advises staying optimistic in bull markets and pessimistic in bear markets, and re-assessing only when extreme volume and price action appear. The testable part is already a campaign-state rule: markup flips to distribution watch only on climax-class events. The claim itself is untested, and it sits in tension with the supply-present flag, whose opportunity cost in strong trends must be measured.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Delays exits in real reversals: check drawdowns"
+    ]
+  },
+  {
+    "id": "W6A-073",
+    "source": {
+      "document": "Williams 2009, Master the Markets, 4th ed. (TradeGuider Systems; from the 1993 manuscript 'The Undeclared Secrets That Drive the Stock Market')",
+      "pages": "pp.8, 10, 16, 26-27, 76, 80, 123, 131-135"
+    },
+    "kind": "data-lesson",
+    "title": "TradeGuider labels and signal numbers: names only",
+    "summary_en": "The book's charts carry the vendor's status bar (bar type, close position, volume and spread classes) and numbered strength and weakness signals, plus rectangles, triangles, trend diamonds and a stop-and-reverse system. The scoring behind them is undisclosed. Only the class vocabulary is reused, as names for our own measured classes; the signals, the numbers and the ADX confirmation shown on one screenshot are not adopted.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Also covers W6P2-50",
+      "Never claim equivalence between our classes and the vendor's"
+    ]
+  }
+]

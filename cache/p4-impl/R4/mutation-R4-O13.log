@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py
+........................................................................ [ 28%]
+......................................F................................. [ 56%]
+........................................................................ [ 85%]
+.....................................                                    [100%]
+=================================== FAILURES ===================================
+________ test_the_coin_m_cross_rests_are_the_engines_own_rounded_values ________
+
+    def test_the_coin_m_cross_rests_are_the_engines_own_rounded_values() -> None:
+        # X2: each leg's MM is rounded UP and its uPnL DOWN to 1E-8 BTC (the safe side of the pool)
+        cs = Decimal(100)
+>       assert maintenance_margin(
+            COIN_M_ONE_TIER, quantity=Decimal(10), price=Decimal(97_800), contract_size=cs
+        ) == Decimal("0.00004090")  # exact 0.0000408997955...
+E       AssertionError: assert Decimal('0.00004089') == Decimal('0.00004090')
+E        +  where Decimal('0.00004089') = maintenance_margin(BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.QUANTITY: 'QUANTITY'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000000000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000), quantity=Decimal('10'), price=Decimal('97800'), contract_size=Decimal('100'))
+E        +    where Decimal('10') = Decimal(10)
+E        +    and   Decimal('97800') = Decimal(97800)
+E        +  and   Decimal('0.00004090') = Decimal('0.00004090')
+
+tests/unit/risk/test_risk_math_golden.py:749: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values
+1 failed, 252 passed in 1.62s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T23:56:09.736537+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 93512, "steps": {"snapshot": {"exit": 0, "seconds": 4.7, "tail": "{\"files\": 690, \"directories\": 91, \"skipped\": 0}", "files": 690, "directories": 91, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 252}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values", "kind": "failed", "fingerprint": "c8d017bc849f432f9ff7d663637a4a52be15f891409b065c38140eefe79d8f89", "lines": ["E       AssertionError: assert Decimal('0.00004089') == Decimal('0.00004090')", "E        +  where Decimal('0.00004089') = maintenance_margin(BracketTable(symbol='BTCUSDT', source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.QUANTITY: 'QUANTITY'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000000000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000), quantity=Decimal('10'), price=Decimal", "E        +    where Decimal('10') = Decimal(10)", "E        +    and   Decimal('97800') = Decimal(97800)", "E        +  and   Decimal('0.00004090') = Decimal('0.00004090')"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values
+RED P4-R4-mutation: pytest-B: 2 finding(s)

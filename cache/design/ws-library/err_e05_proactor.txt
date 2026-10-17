@@ -1,0 +1,17 @@
+connection handler failed
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\websockets\asyncio\server.py", line 762, in protocol_handler
+    await handler(connection)
+  File "C:\Users\NSDAA\CRYPTO\.cache\design\ws-library\e05_faults.py", line 81, in h
+    await action(ws)
+  File "C:\Users\NSDAA\CRYPTO\.cache\design\ws-library\e05_faults.py", line 218, in a
+    await ws.send(f"data {i}")
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\websockets\asyncio\connection.py", line 473, in send
+    async with self.send_context():
+               ~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\websockets\asyncio\connection.py", line 960, in send_context
+    raise self.protocol.close_exc from original_exc
+websockets.exceptions.ConnectionClosedError: received 1011 (internal error) keepalive ping timeout; then sent 1011 (internal error) keepalive ping timeout

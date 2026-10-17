@@ -1,0 +1,14 @@
+    @property
+    def min_levels(self) -> int:
+        """The fewest levels a side may hold before the book is THIN."""
+        return self._min_levels
+-----
+    @property
+    def min_levels(self) -> int:
+        """The fewest levels a side may hold before the book is THIN."""
+        return self._min_levels
+
+    @property
+    def max_buffer_events(self) -> int:
+        """The most events the buffer holds before it is discarded and the book desyncs."""
+        return self._max_buffer_events

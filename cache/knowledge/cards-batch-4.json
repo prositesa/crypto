@@ -1,0 +1,1268 @@
+[
+  {
+    "id": "B4-R00",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.6-7, 30, 44, 71-72, 159, 498"},
+    "kind": "method-lesson",
+    "title": "One cost, fill and validation protocol for every batch-4 rule",
+    "summary_en": "Every rule from this book is tested the same way: closed klines only, fill at the next open plus latency, taker fees, book-walk or bucketed slippage, funding at each timestamp, MARK-triggered stops filled at last-price market with cascade slippage, sizing via lab.ref_risk_fraction, walk-forward with CPCV, PBO and deflated Sharpe, crash replay, and comparison with cash, holding, matched random entries, Donchian and volatility-scaled TSMOM. Murphy's trading-day counts become calendar bars (×1.4 on daily).",
+    "use": "knowledge",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Already BATCH-1 §7.0, BATCH-7 CM-1/VP-1 and LR 8.3; new rows only: crash days 2022-06 and 2022-11, TSMOM comparator, cost share of gross profit, long and short reported apart, pre/post-2021 split",
+      "Never a fixed 0.5% risk; the paper minimum does not replace the LR 8.3 LAB_to_PAPER keys or M§77",
+      "Both day-count translations count as trials; results carry SURVIVORSHIP_RISK until delisted symbols are covered"
+    ]
+  },
+  {
+    "id": "B4-R01",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.25, 29-31, 49-58, 65-67, 499"},
+    "kind": "infrastructure",
+    "title": "Causal swing-pivot engine (merges with BATCH-7 WYK-F01)",
+    "summary_en": "Murphy's trends, supports, trendlines, doubles, H&S and divergences all rest on peaks and troughs he never defines. One shared engine finds them without look-ahead: an ATR zigzag (default), an N-bar fractal confirmed N bars later, or a percent reversal. Every pivot stores its pivot time and confirm time, and any consumer may use it only from the confirm time. A degree ladder (k = 1.5, 3, 6 ATR) gives minor, intermediate and major swings.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Same primitive as WYK-F01; confirm on the bar extreme (default) or the close, declared",
+      "Published kernel-extrema pattern studies use later prices; never copy them as they stand",
+      "Unit test: moving confirm_time one bar earlier must change results, or look-ahead is hiding",
+      "k is frozen per timeframe before any entry rule is fitted"
+    ]
+  },
+  {
+    "id": "B4-R02",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.30, 63-64, 70-72, 121-123"},
+    "kind": "infrastructure",
+    "title": "Breakout-filter grammar: close beyond the level by max(p%, k·ATR)",
+    "summary_en": "A break counts only when a closed bar ends beyond the level by a filter, max of p% of the level and k·ATR (defaults 1% short-term, 3% major, k = 0.25), replacing Murphy's fixed 3%, which is noise on altcoins and huge for BTC on short bars. A two-close variant and an intrabar stop-entry variant are declared. A pierce that closes back is no break. A close back through the level within 3 bars is FAILED_BREAK: exit.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Adding BREAK_UP/DOWN and FAILED_BREAK to the LR 6.1 grammar is a human-approved release",
+      "The filter grid (about 50 settings) counts as trials for every consumer rule",
+      "Weekly signals only on the closed Binance 1w kline; intrabar order from 1m data, never from bar high and low"
+    ]
+  },
+  {
+    "id": "B4-R03",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.27, 41-42, 103, 107-112, 134-135, 157-165, 447-448"},
+    "kind": "indicator",
+    "title": "Relative volume, taker share and leg volume; breakout volume gate as an ablation",
+    "summary_en": "Volume is measured relative to the same symbol: quote volume over the median at the same hour-of-week across 8 weeks (1h and below) or over the prior 50 bars. Taker-buy share gives the aggressor side Murphy lacked. Leg volume follows WYK-F03. Murphy says volume is essential on upside breakouts and bottoms; whether a gate of vr ≥ 1.5 and taker share ≥ 0.55 actually helps is decided by an ablation, not assumed.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Definitions already in T058/T068 and BATCH-7 WYK-F02/F03; use the 8-week median, not 4",
+      "Binance volume is one venue's share; never compare raw volume across symbols",
+      "Lo, Mamaysky & Wang 2000 found volume conditioning added little to patterns"
+    ]
+  },
+  {
+    "id": "B4-R04",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.42-44, 157-161, 167-168, 517"},
+    "kind": "data-lesson",
+    "title": "Open-interest units, aggregation, as-of joins and exclusions",
+    "summary_en": "OI flow rules use base-asset units, since notional rises with price while positions stay the same; notional is for liquidity only; COIN-M contracts are converted. Murphy's total OI becomes a fixed choice: perpetual plus quarterlies, or perpetual alone. A sample joins a bar only if received by its close. Delivery-month drain, new listings and liquidation bars are flagged. Changes are ranked against trailing percentiles and smoothed, never read from one snapshot.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "REST keeps about 30 days: start our own 5m tape now (Q7); no OI rule gets a verdict before 6-12 months",
+      "Check whether openInterestHist stamps mark bucket start or end before any backtest uses them",
+      "A tape gap means NO_TRADE for every OI rule; forceOrder is a size-biased sample (T011)"
+    ]
+  },
+  {
+    "id": "B4-R05",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.25-29, 49-54"},
+    "kind": "indicator",
+    "title": "Trend state per degree, alignment score, two-series confirmation",
+    "summary_en": "From the last two confirmed swing highs and lows at each degree: UP (higher highs and lows), DOWN, RANGE (both flat within 0.25 ATR) or MIXED. Summing states over three degrees gives an alignment score. Dow's confirmation rule becomes: a trend change counts only when BTC and ETH (or a coin and its basket) both break their last intermediate swing within W bars. Every plan must name the degree and timeframe it means.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Shown as DATA; as a direction gate it must first beat TSMOM sign and the SMA200 side out of sample",
+      "BTC and ETH co-move, so two-series confirmation adds little independent information",
+      "Dow theory support (Brown, Goetzmann & Kumar 1998) is old data without realistic costs"
+    ]
+  },
+  {
+    "id": "B4-R06",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.32, 54, 361, 408-409"},
+    "kind": "strategy",
+    "title": "Two-degree pullback: trade the intermediate trend, enter on the minor swing",
+    "summary_en": "Murphy's core tactic: the intermediate trend sets the side and minor swings time the entry. Long when the intermediate state is UP, a minor pullback makes a confirmed low above the last intermediate low, and price then breaks the last minor high. Stop under the minor low; trail under later minor lows; exit if the intermediate low breaks. It belongs to the best-supported family, trend following, but the timing layer itself is untested.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Misses one-way crypto trends that never pull back; report the cost of missed trends",
+      "Longs pay funding most of the time; 15m is cost-dominated",
+      "An entry overlay inside the trend ledgers, not a new family"
+    ],
+    "test_rule": "4h and 1d. LONG at the close of t when: intermediate-degree B4-R05 state (k_int 3 ATR) is UP from closed higher bars; a confirmed minor swing low Lm (k_minor 1.5) lies above the last intermediate swing low Li; close_t breaks the last minor swing high by the B4-R02 filter. Fill next open. Stop Lm - 0.25 ATR on MARK. Target 1 = last intermediate high, then trail under each new confirmed minor low. Exit on a close below Li or an intermediate state change. SHORT mirrors. Search k_minor {1, 1.5, 2}, k_int {3, 4, 6}. Compare against entering at the TSMOM/Donchian signal with identical exits, under B4-R00 and LR 8.3."
+  },
+  {
+    "id": "B4-R07",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.29-31, 57-58, 117-125"},
+    "kind": "pattern-reversal",
+    "title": "Dow failure swings and double tops/bottoms, traded only on completion",
+    "summary_en": "A top forms when a rally fails below or near the prior peak and price then closes below the low between them; that close is the only trigger. Double tops need peaks within 1.5% or 1 ATR, at least 20 daily bars apart, a height of 2 ATR and a prior uptrend. The target is the pattern height projected from the break, trimmed to nearby levels. Bottoms mirror it, with a volume gate.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Lo, Mamaysky & Wang 2000: double tops carry some information but no net profit was shown",
+      "At least four free parameters and few events per symbol: pool with a date-block bootstrap",
+      "Bulkowski statistics (batch 8) may set tolerance priors only"
+    ],
+    "test_rule": "1h, 4h, 1d on B4-R01 pivots. Top: A (high), B (low), C (high). Failure swing C < A - 0.25 ATR: SELL on BREAK_DOWN(B). Nonfailure C >= A: S1 = BREAK_DOWN(B); S2 = after a lower high E < C and a low D, BREAK_DOWN(D). Double top adds |A-C| <= max(1.5% of mean, 1 ATR), tC - tA >= 20 daily bars (search 10-60 bars), A - B >= 2 ATR, prior rise into A >= 3 ATR. Stop C + 0.25 ATR. Target B - (max(A,C) - B), trimmed to the nearest registry level, capped at a 100% retracement. FAILED_BREAK within 3 bars exits. Bottom mirrors with vr >= 1.5 required (variant A). Must beat B4-R32 and B4-R28 on the same dates."
+  },
+  {
+    "id": "B4-R08",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.15-18, 64-65, 121-123"},
+    "kind": "risk-rule",
+    "title": "False-breakout and stop-run flags, used only to avoid traps",
+    "summary_en": "A false breakout is a low-volume close above a peak that is followed within a few bars by a high-volume close back below it; Murphy's bull trap. A stop run is a quick pierce of clustered equal highs or a round number that closes back inside on heavy volume. The flags exit open breakout trades at once and, after validation, block new breakout entries at that level for some bars.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Already T029 features and T031 policy; the entry block must beat a random veto with the same block rate first",
+      "Detect and avoid only; the bot never pushes price into stops",
+      "Fading the trap is T029's own separate test; Osler 2003 shows price often accelerates through stop clusters"
+    ]
+  },
+  {
+    "id": "B4-R09",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.55-64, 72-73, 151, 401"},
+    "kind": "strategy",
+    "title": "Support/resistance registry and the role-reversal retest entry",
+    "summary_en": "Levels are clustered confirmed pivots. Their strength follows Murphy's four factors: time spent near the level, volume traded there, recency and how far price later moved away. Once a level breaks it changes role. The retest entry buys a pullback that touches broken resistance and closes back above it within 20 bars, with a stop under the level. Osler found published FX levels interrupt trends better than chance.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Placebo levels with the same distance distribution are mandatory",
+      "Strength weights are fitted and count as trials; volume-at-price from klines is approximate",
+      "Price often accelerates through stop clusters instead of bouncing (Osler 2003)"
+    ],
+    "test_rule": "15m-1d. Registry = intermediate-or-higher confirmed pivots clustered within 0.5 ATR. Flip on BREAK_UP(R) or BREAK_DOWN(S). RETEST LONG within 20 bars of the flip: low_t <= R + 0.25 ATR and close_t > R (vr_t < 1 preferred), buy next open, stop R - max(0.5 ATR, 1% of R), target the next stronger level. Invalidate on a close back through R by the B4-R02 filter. SHORT mirrors. Compare with immediate breakout entry and with placebo levels; report touch count and level age as covariates."
+  },
+  {
+    "id": "B4-R10",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.64-65"},
+    "kind": "execution-rule",
+    "title": "Round-number grid: keep stops and limits off obvious levels",
+    "summary_en": "Murphy advises taking profit as price nears a round number, placing buy limits just above and sell limits just below such levels, and never parking stops exactly on them. Our grid uses powers of ten with halves and quarters per price magnitude. Stops move beyond each level by a small buffer, with size cut so risk stays the same. Clustering of orders at round numbers is documented in FX and Bitcoin prices.",
+    "use": "execution",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "This is T031's concrete grid; an offset must never widen risk",
+      "Never an entry signal: Urquhart 2017 found no return pattern after round numbers",
+      "Grid levels feed the B4-R08 stop-run flag"
+    ]
+  },
+  {
+    "id": "B4-R11",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.39-40, 65-80, 102, 106, 193-194, 401-402"},
+    "kind": "strategy",
+    "title": "Causal trendlines: bounce entry, break exit, fan principle",
+    "summary_en": "An up line joins the two latest confirmed rising lows and becomes valid on a third touch; long spans use log price. In an uptrend, a touch that closes back above the line is a bounce entry. A valid break means exit and block new longs, never an automatic short. The fan principle re-anchors after each break, and the third line's break is the reversal signal. Murphy's 45 degrees is replaced by slope per bar over ATR.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "No rigorous published test of trendline rules was found",
+      "Re-anchoring after the fact is the main overfitting risk: fix the rule in advance, count it as a trial",
+      "A break is an exit, never a short on its own"
+    ],
+    "test_rule": "1h-1d. Up line through the two latest confirmed rising swing lows (bar lows), no close below it between anchors; log price if the span exceeds 50 bars or 30%. Valid after a third touch (a later confirmed low within 0.25 ATR, then a close back above). BOUNCE LONG in higher-degree UP: low_t <= line + 0.25 ATR and close_t > line; stop on BREAK_DOWN(line) or line - 1 ATR. Exit study: trendline break, third fan-line break, and one optional speedline break, each against an ATR trail on identical entries. Report touch-count and span effects."
+  },
+  {
+    "id": "B4-R12",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.80-85, 332-334"},
+    "kind": "strategy",
+    "title": "Trend channels: take-profit line, acceleration, shortfall warning",
+    "summary_en": "A channel line runs parallel to a valid trendline through the highest high between its anchors. It serves as a partial take-profit level for short-term units. A close beyond it signals acceleration and allows adding only to winning positions. A rally that falls well short of the channel line warns that the base line may break, so stops tighten. After a channel breakout, price often travels about one channel width.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Untested assertions; run only if the B4-R11 line construction survives",
+      "No counter-trend shorts at the channel line (Murphy calls them costly)",
+      "Adds only on winners, inside the Risk Engine caps"
+    ],
+    "test_rule": "Tier 3, 1h-1d. Channel line = parallel to a valid B4-R11 up line through the highest high between anchors; confirmed when a later confirmed peak within 0.25 ATR turns down and price returns to the base line. Variants: partial TP of the trading units at channel - 0.1 ATR versus fixed 2R versus trailing on identical entries; shortfall s = (channel - peak)/width >= 0.25 scored by AUC for a base-line break within 20 bars; a channel break targets one width."
+  },
+  {
+    "id": "B4-R13",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.26, 85-87, 336-338, 402"},
+    "kind": "strategy",
+    "title": "Retracement-zone pullback entry with confluence",
+    "summary_en": "Corrections often retrace a third to two thirds of the prior move. In an uptrend, a pullback into that zone (tactically 40-60%) near another level, trendline or EMA20 becomes a candidate; the trigger is a break of a tight down-line over the pullback's highs. Stop below the zone. A close beyond about two thirds signals a likely full retracement. Fibonacci levels are not treated as special; they are tested against nearby levels.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "A 2022 study on equity markets found Fibonacci and non-Fibonacci zones behave alike",
+      "The zone covers most pullbacks by construction, so touch rates look high whatever the truth",
+      "Treat the five classic levels as one zone, not five signals"
+    ],
+    "test_rule": "1h-1d. Leg from confirmed intermediate low L to H. r = (H - close)/(H - L). LONG in higher-degree UP when r enters [0.33, 0.667]; confluence C = count of registry level, up trendline, real gap edge, EMA20 within 0.5 ATR; trigger = close above a tight down-line through the pullback's confirmed minor highs (or close above the prior high). Stop min(0.667 level, confluence level) - 0.25 ATR; target H. Exit if r > 0.687. Null: the same trigger at random depths in [0.2, 0.8]; also exact Fibonacci levels versus +-5% neighbours, and C >= 1 versus C = 0."
+  },
+  {
+    "id": "B4-R14",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.87-90"},
+    "kind": "indicator",
+    "title": "Speed lines, Fibonacci fans and Gann angles: rejected",
+    "summary_en": "Speed lines split a trend's height into thirds and draw lines from its start; fans use 38% and 62%; Gann draws up to nine fixed-angle lines from a top or bottom. When one breaks, price supposedly heads to the next. Angles depend on how the chart is scaled, and with many lines one always fits afterwards; Murphy himself calls Gann lines controversial. None has been tested.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "No rule; the brains must not cite Gann or fan lines as a reason for a plan",
+      "At most one speedline-break exit variant may run inside the B4-R11 exit study"
+    ]
+  },
+  {
+    "id": "B4-R15",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.90-93, 175, 185"},
+    "kind": "indicator",
+    "title": "Reversal, outside and climax bars, restated for 24/7 klines",
+    "summary_en": "Murphy's key reversal opens at a new high and closes below the prior close; on 24/7 klines the open equals the prior close, so it becomes a new 10-bar high with a close below the prior close. Wide range and heavy volume strengthen it; weekly and monthly versions outrank daily ones. These bars duplicate the Nison and VSA material and serve only as exit or context signals.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Merge into the Nison/VSA candle-volume module (T036/T058)",
+      "Never a standalone entry; Marshall, Young & Rose 2006 found candlesticks of no value",
+      "forceOrder used for climaxes is a size-biased sample"
+    ]
+  },
+  {
+    "id": "B4-R16",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.94-97, 402, 512, 515, 519"},
+    "kind": "data-lesson",
+    "title": "Gaps and island reversals barely exist on 24/7 perpetuals",
+    "summary_en": "Murphy classifies gaps as breakaway, runaway or exhaustion and reads islands as reversals. Binance perpetuals trade around the clock, so true gaps between bars are rare; most kline gaps come from maintenance, outages, contract rolls or zero-trade bars. Those are data faults that mean NO_TRADE and a resync. An exhaustion gap can only be labelled after it fails, so it is never a live signal.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Classify the cause first; roll, outage and maintenance gaps must never signal (M§55)",
+      "Promote breakaway or island rules to the Lab only with 30+ real events per timeframe",
+      "Duplicates Nison's windows"
+    ]
+  },
+  {
+    "id": "B4-R17",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.103-115, 153-155, 514-515"},
+    "kind": "pattern-reversal",
+    "title": "Head and shoulders: neckline break, return move, failure exit",
+    "summary_en": "Three peaks after an uptrend, the middle one highest, shoulders roughly equal, and a neckline through the two troughs. Only a decisive close through the neckline completes it; a later return to the neckline gives a second entry. A close back through the neckline means failure: exit at once. The target is the head's height below the neckline. At bottoms, volume on the break is required. Systematic tests show information, little stand-alone profit.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Chang & Osler 1999: profitable only for DM and yen and beaten by simple rules; Savin et al. 2007: partly a momentum proxy",
+      "Detection must be one-sided (B4-R01); kernel extrema leak the future",
+      "Symmetry, tolerance and retracement bands are free parameters; never add to a losing probe"
+    ],
+    "test_rule": "1h, 4h, 1d. Pivots A, B, C, D, E: prior rise >= 3 ATR; C > max(A,E) + 0.5 ATR; |A-E| <= max(1.5% of mean, 1 ATR); D < A; E retraces 0.33-1.0 of C-D; (tE-tC)/(tC-tA) in [0.5, 2]. Neckline N(t) through B and D. V1: SHORT on BREAK_DOWN(N) within 1.5(tE-tA) bars, stop E + 0.25 ATR. V2: after the break, a rally into N +- 0.25 ATR with vr < 1, then a bearish close, stop N + 1 ATR. V3 (bottoms): 0.33-size probe on a break of a tight line over the D-E leg, add on the neckline break only if in profit. Target nearer of N - (C - N(tC)) and C - 2(C - D). Inverse form needs vr >= 1.5 on the break. Exit on a close back through N. Must beat B4-R32 and B4-R28."
+  },
+  {
+    "id": "B4-R18",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.31, 115-117, 147-151"},
+    "kind": "pattern-continuation",
+    "title": "Rectangle and triple top/bottom: breakout branch and range-fade branch",
+    "summary_en": "A rectangle is a sideways range with two or more matching highs and lows; it usually breaks in the prior trend's direction but can become a triple top. The breakout branch enters on a close beyond either bound and targets the range height. The fade branch trades the edges only in a confirmed range regime with a hard stop. Range breakouts are the best-tested idea here, and their edge has faded.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Brock et al. 1992 positive before costs; not significant after 1986 (Sullivan et al. 1999); Hudson & Urquhart 2021: no BTC predictability out of sample",
+      "Report pre-2021 and post-2021 separately; crypto evidence is concentrated early",
+      "The fade must never average down and exits at its stop on a breakout"
+    ],
+    "test_rule": "15m-1d. Range: >= 2 confirmed highs and >= 2 confirmed lows each within 0.5 ATR, width >= 2 ATR, 20-65 daily bars (bars per timeframe searched). BREAKOUT (T162 ledger): OCO BREAK_UP(U) with the vr gate or BREAK_DOWN(L); stop back inside by the filter or mid-range; target U + (U - L). Triple top completes only on BREAK_DOWN of the lowest trough (aggressive variant: nearest trough). FADE (T069/T029 ledger) only if ADX < 20 and falling and ER <= 0.15: buy within 0.15 x width of L on a bottom-reversal bar, stop L - 0.5 ATR, target mid. Feature: up-leg / down-leg volume ratio."
+  },
+  {
+    "id": "B4-R19",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.130-141, 146-148, 329-331, 512-520"},
+    "kind": "pattern-continuation",
+    "title": "Triangles, wedges and the broadening top with a time window",
+    "summary_en": "Lines fitted through two or more confirmed highs and lows define symmetrical, ascending and descending triangles, rising and falling wedges, and the broadening top. Ascending is long only, descending short only, rising wedges bearish, falling wedges bullish, symmetrical follows the prior trend. Murphy expects the break between two thirds and three quarters of the way to the apex; later, the pattern goes stale. The target is the base height.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Lo et al. 2000 tested triangles and broadening patterns: some information, no net profit",
+      "Six types times slopes times windows is a large trial count with small samples per type",
+      "The 2/3-3/4 window rests on one chart"
+    ],
+    "test_rule": "1h-1d. >= 4 alternating confirmed pivots, residuals <= 0.3 ATR; detection at the 4th pivot's confirm time. Slopes per bar over ATR, flat if |s| <= 0.02. Classify symmetrical, ascending, descending, rising wedge, falling wedge, broadening. Valid window [base + 0.67W, base + 0.75W] (variant [0.5W, 0.75W]); STALE after 0.75W, plan expires. Trigger B4-R02 break; upside needs vr >= 1.5. Stop back inside by the filter or beyond the last opposite pivot; target = base height from the break. Ablate the volume-contraction feature and the time window, per type; compare with Donchian."
+  },
+  {
+    "id": "B4-R20",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.141-145, 514, 517"},
+    "kind": "pattern-continuation",
+    "title": "Flags and pennants after a sharp pole, with the half-mast target",
+    "summary_en": "A flag or pennant is a short, quiet pause after an almost straight, high-volume move. Volume dries up during the pause and should expand on the break in the pole's direction. Murphy says they form near the middle of a move, so the move after the break tends to repeat the pole. Mechanically this is momentum plus volatility compression, which the Donchian family already captures.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The pole, pause and depth thresholds are our defaults; the book gives none for depth",
+      "Must add value beyond plain Donchian breakouts",
+      "The half-mast target is untested; Leigh et al. 2002 bull-flag result UNVERIFIED"
+    ],
+    "test_rule": "15m-1d, T162 ledger variant. Pole: net move >= 4 ATR in <= 10 bars, efficiency |net|/sum|dC| >= 0.6, mean vr >= 1.5. Pause: 5-15 bars (5-10 after a down pole), mean vr <= 0.7 x pole, retracement <= 0.5 pole; flag = parallel channel against the pole, pennant = converging near-flat lines. Trigger: B4-R02 break on the pole side with vr >= 1.3 (mandatory upward). Stop = far pause extreme - 0.25 ATR. Target = breakout + (flag start - original breakout). Void after 15 bars without a break. Must beat Donchian with the same stops."
+  },
+  {
+    "id": "B4-R21",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.151-153"},
+    "kind": "strategy",
+    "title": "Measured move: the second leg roughly equals the first",
+    "summary_en": "After a leg up and a correction of a third to a half, Murphy expects a second leg about equal to the first, measured from the correction low. It is the same idea traders call AB=CD. The setup exists only once the correction low is confirmed, and a close below that low cancels it. The only support offered is one stock chart, so it is tested as target placement, not as a signal.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "No systematic support",
+      "Point and log targets are two trials"
+    ],
+    "test_rule": "Tier 3, 1h-1d. Confirmed A (low), B (high), C (low) with (B - C)/(B - A) in [0.33, 0.50] (search [0.25, 0.62]); valid from confirm_time(C). Entry next open or BREAK_UP of the first minor high after C. Target D = C + (B - A) or C x (B/A); stop C - 0.25 ATR; TP at D - 0.1 ATR. Report the rate D is hit before the stop against random targets with the same distance distribution."
+  },
+  {
+    "id": "B4-R22",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.27, 155-169, 517"},
+    "kind": "indicator",
+    "title": "Volume confirmation, volume divergence and CVD instead of OBV",
+    "summary_en": "Volume should be heavier on moves with the trend than against it. A new high made on lighter volume than the previous up-leg, or down-legs outweighing up-legs, warns that the trend is tiring. OBV adds volume on up closes and subtracts it on down closes; on Binance, cumulative taker volume (CVD) measures the aggressor side directly and is preferred. These signals tighten stops or cut size; they never open trades.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Already T058/T068 and VSA (batch 2)",
+      "Never an entry; use OBV/CVD slope or divergence, not the level",
+      "One venue's volume"
+    ]
+  },
+  {
+    "id": "B4-R23",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.159-174"},
+    "kind": "indicator",
+    "title": "Price/open-interest quadrants (Murphy's OI rules 1-4)",
+    "summary_en": "Rising price with rising OI shows new buying: the trend is confirmed. Rising price with falling OI is short covering: do not chase. Falling price with rising OI shows new shorts, but on Binance require taker selling or falling funding, since OI counts both sides. Falling price with falling OI is long liquidation, which turns bullish only once liquidation looks complete. Liquidations cut OI mechanically, so those bars are tagged.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "These are exactly T068's Phase 15 hypotheses; no crypto study of the quadrants was found",
+      "Context and downward-only size multiplier until tested on 6-12 months of our own tape",
+      "COT-style positioning tends to follow returns rather than lead them (Sanders et al. 2004)"
+    ]
+  },
+  {
+    "id": "B4-R24",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.125-127, 172-175"},
+    "kind": "risk-rule",
+    "title": "Open-interest and basis crowding gate (defensive)",
+    "summary_en": "Murphy warns that unusually high OI at a top, followed by a sudden drop below the month's low, forces late longs out and feeds the decline. Our gate flags crowded longs when OI, funding and basis are all at high percentiles and price closes below its 30-day low; once validated it blocks new longs for 72 hours and tightens stops. OI flattening late in a trend only tightens trails. Basis-based crash prediction has outside support.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "The flags are computed and shown as DATA now; the veto acts only after crash-replay validation",
+      "Cutting open exposure stays a dashboard flag until validated; it can only lower risk",
+      "Needs our own OI tape; a short entry from the flag is a separate hypothesis"
+    ],
+    "test_rule": "1h-1d. (a) Flattening: leg OI rise >= q80 and OI slope <= 0 over 12 bars (1h) or 5 (1d) while price makes a new high: tighten the trail to the last minor low, no adds. (b) Crowded long: OI_base >= 90-day q90 and 8h-normalised funding >= q80 and annualised basis >= q80 and close < lowest low of the last 30 days: block new longs 72 h, tighten stops. Mirror for crowded shorts. Validate in crash replay (2020-03-12, 2021-05-19, 2022-06, 2022-11, 2025-10-10) and against a random veto with the same block rate; adopt only if drawdown and CVaR fall without lowering net expectancy."
+  },
+  {
+    "id": "B4-R25",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.173-175"},
+    "kind": "indicator",
+    "title": "OI built up during a consolidation grades the breakout",
+    "summary_en": "If many positions open while price moves sideways, the side caught wrong by the breakout must cover, which can power the move. The build-up from pattern start to breakout is ranked against history. Rising OI over the breakout bar and the next few bars confirms, but OI may dip at the very start as the wrong side exits, so the breakout bar itself is not required to show it. Size may only be reduced.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Murphy offers one worked example only",
+      "Never scale targets or size up before validation; needs the OI tape"
+    ],
+    "test_rule": "After 6-12 months of OI tape. For each B4-R18/R19/R20 pattern: B = OI_base(break bar)/OI_base(pattern start) - 1, ranked q_B. Confirmation: OI change over the break bar plus 3 bars > 0. Report breakout MFE/MAE and target hit rate by q_B tercile and by confirmation; candidate use: target x (1 + 0.5 if q_B >= 0.8), size reduced when q_B <= 0.2."
+  },
+  {
+    "id": "B4-R26",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.125-127, 175-176"},
+    "kind": "risk-rule",
+    "title": "Blowoff top and selling-climax flag",
+    "summary_en": "After a long advance, a sudden steep rally on very heavy volume that ends abruptly often marks a top; in futures the last leg frequently comes with falling OI, meaning shorts covering. A selling climax is the mirror at bottoms. The flag stops new entries in the climax direction and tightens stops. Reversal trades on the other side are only Lab hypotheses, after a confirmed swing and a close past the climax bar's midpoint.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Duplicates the VSA climax and T011, T056, T058",
+      "q99 return thresholds are unstable on short crypto histories",
+      "Fills are worst exactly at climaxes"
+    ]
+  },
+  {
+    "id": "B4-R27",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.175-179, 257-263, 517-519"},
+    "kind": "strategy",
+    "title": "Positioning contrarian with Murphy's open-interest filter",
+    "summary_en": "Contrary opinion says a crowd that is all-in has no buyers left. Binance's account and top-trader long/short ratios plus funding stand in for Murphy's advisory polls and COT report. A contrarian trade needs an extreme, a turn in sentiment, high OI that has stopped rising, and price confirmation; never the level alone. Futures evidence cuts against simply fading the crowd, so this is a late, low-priority test.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Binance has no hedger class: the 'hedgers below 50% of OI' rule gets no substitute",
+      "Sanders et al. 2004 and Wang 2003: positions follow returns; small traders hardly forecast",
+      "Conflicts with trend rules; needs 12+ months of recorded ratios"
+    ],
+    "test_rule": "4h-1d after >= 12 months of recorded ratios. S = 100 r/(1+r) with r = globalLongShortAccountRatio. SHORT only if all: S >= 90-day q95, funding >= q90, topLongShortPositionRatio < r; S has fallen >= 1 sd from its peak; OI percentile >= 0.8 and 24 h OI change <= +0.5%; BREAK_DOWN of the last minor swing low or a confirmed bearish divergence. Stop above the trigger swing; exit if OI resumes rising. Mirror for longs. Must beat B4-R32 on the same dates under B4-R00."
+  },
+  {
+    "id": "B4-R28",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.14-15, 195-207, 213, 220-222, 514-521"},
+    "kind": "strategy",
+    "title": "Moving-average crossovers as the baseline trend family",
+    "summary_en": "Price crossing one average, a short average crossing a long one, or the 4/9/18 triple alignment give mechanical trend signals that need no judgement. They are the most tested rules in the book's family: informative on the DJIA for a century before costs, then not significant out of sample after the late 1980s; in crypto, profitable mainly in early and bubble-period data. They serve as the comparator every pattern rule must beat.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Sullivan, Timmermann & White 1999 and Bajgrowicz & Scaillet 2012: the edge did not survive snooping control and costs",
+      "Short lengths on intraday bars are dominated by costs",
+      "One shared parameter set across symbols; never reverse in one order"
+    ],
+    "test_rule": "1h-1d. EMA alpha 2/(n+1), warm-up >= 3n. SINGLE: long when close crosses above MA_n at bar close (variant: MA_n rising). DOUBLE: sign change of MA_s - MA_l with a 0.1 ATR neutral band. TRIPLE 4/9/18: entry on the 9/18 cross; the 4 crossing both only cuts opposite exposure. Grid on 1d: (5,20), (10,40), (10,50), (20,50), (50,200), (7,28), (14,56), (70,280); weekly filter variant long only above SMA40w. Exit on the opposite cross or a 2 ATR structure stop; flatten before any reversal. With and without the ADX/ER gate; report post-2021 separately."
+  },
+  {
+    "id": "B4-R29",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.215-220, 362"},
+    "kind": "strategy",
+    "title": "Donchian 4-week rule: new variants for the T162 ledger",
+    "summary_en": "Buy when price exceeds the highs of the previous four full weeks; sell on the mirror. Murphy cites old futures studies that ranked channel breakouts among the best systems. A non-continuous version enters on the 4-week break and exits on a 1- or 2-week break the other way, the Turtle structure. On crypto, four calendar weeks is 28 daily bars, not 20.",
+    "use": "lab-candidate",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Same family as BATCH-1 T162: one ledger, no new family",
+      "Cited evidence is pre-1990; Park & Irwin 2007 found later decay",
+      "Longs pay funding; crash replay must cover gaps through the stop"
+    ],
+    "test_rule": "Add to the T162 ledger: N = 28 daily bars (search 14, 20, 28, 55), channel from prior completed bars only; continuous mode (close above upper = long, opposite break = exit then a separate entry) and non-continuous mode (exit on the opposite 7- or 14-bar break, then flat); initial stop 14-bar low - 0.25 ATR, trail to the 7-bar low after +3 ATR; a RANGE-regime variant with N = 56; an ensemble over lookbacks."
+  },
+  {
+    "id": "B4-R30",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.207-211, 469-472, 512-513"},
+    "kind": "strategy",
+    "title": "Volatility bands: Keltner breakout and pullback, Bollinger squeeze, STARC no-chase",
+    "summary_en": "The same band idea is read two ways. Keltner (EMA20 plus or minus 2 ATR10) treats a close outside as a trend breakout and buys the later pullback to the EMA. Bollinger and STARC treat touches as overextension to fade or avoid chasing. Bollinger fades lost after costs in published tests, while following the breakout did better. Fixed-percent envelopes are rejected because symbols differ so much in volatility.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Lento, Gradojevic & Wright 2007: Bollinger rules did not beat buy-and-hold after costs (T110)",
+      "Keltner belongs to the T162 trend family and must beat Donchian",
+      "Sigma bands assume thin tails; crypto returns have fat ones"
+    ],
+    "test_rule": "15m-1d. KELTNER: long state from a close above EMA20 + 2 ATR10 until a close below EMA20 - 2 ATR10 (short mirrors); pullback entry in the long state when low <= EMA20 and close > EMA20, stop EMA20 - 1 ATR. BOLLINGER (T110 ledger): squeeze = BW <= q10 of 180 bars, trigger = first close outside a band, direction from the break; fade only in RANGE. STARC (SMA6 +- 2 ATR15) as an ablation on all breakout rules: no new long at or above STARC+. Run fade and follow readings on the same data."
+  },
+  {
+    "id": "B4-R31",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "p.222"},
+    "kind": "indicator",
+    "title": "Kaufman efficiency ratio as a cheap regime input",
+    "summary_en": "The efficiency ratio divides the net price change over ten bars by the sum of the bar-to-bar moves. Near 1 the market trends cleanly; near 0 it chops. It feeds the regime engine as one input, with trend and range thresholds fitted on training data. Kaufman's adaptive moving average uses it to speed up in trends and slow down in noise, and must beat a plain causal EMA before use.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "A measurement only; no trading edge is claimed",
+      "KAMA stays under T114 and must beat the causal EMA out of sample"
+    ]
+  },
+  {
+    "id": "B4-R32",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.228-237, 516, 518"},
+    "kind": "strategy",
+    "title": "Time-series momentum: the best-supported idea in the book",
+    "summary_en": "Momentum compares today's price with the price n bars ago; a positive value means the n-bar average is rising. Going long when past returns are positive and short when negative, scaled by volatility, is the most robust trend evidence across futures for a century and is reported for crypto. Murphy's own form crosses the zero line only in the trend's direction. Limits must come from rolling percentiles, never drawn by eye.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Momentum crashes at sharp reversals",
+      "Longs pay funding most of the time; report long and short apart",
+      "Check the exact horizon in Liu & Tsyvinski 2021 before quoting it"
+    ],
+    "test_rule": "Tier 1, 4h to 1w. Core: position = volatility-scaled sign(ln(C_t/C_{t-n})), ensemble over n in {14, 28, 56, 112} daily bars (equivalents on 4h), rebalanced at bar close, fill next open. Murphy variant: long when ROC_40 crosses above 0 while close > SMA80 and SMA80 rises; short mirrors. MA-difference pullback: D = (MA10 - MA50)/MA50 nears 0 without crossing, then rises: long, stop MA50 - 0.5 ATR. With and without the ADX/ER gate. Report long and short separately, pre/post-2021, cost share."
+  },
+  {
+    "id": "B4-R33",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.155-156, 244-245, 247-248, 254, 464-468"},
+    "kind": "signal",
+    "title": "Oscillator divergence, built causally",
+    "summary_en": "Price makes a higher confirmed high while an oscillator in its overbought zone makes a lower one: a warning that momentum is fading (mirror at lows). The divergence exists only from the moment the second pivot is confirmed, never at the pivot bar. It is a setup; a trigger such as the oscillator breaking its middle trough must follow. Murphy warns that trading divergences against the main trend is costly.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "No systematic test of divergence was found",
+      "About seven oscillators times lookbacks times pivot modes: log every combination as a trial",
+      "Counter-trend entries only through B4-R35; test as an exit first"
+    ],
+    "test_rule": "1h-1d, T069 ledger. X in {RSI14, slow D14, PPO, CCI20, CVD}. Bearish: confirmed price highs P1 < P2 (5-60 bars apart) with X(P2) < X(P1) - delta and X(P1) in its extreme zone; signal time = confirm_time(P2); trigger within 10 bars when X breaks its middle trough or a with-direction cross occurs. First test as an exit or stop-tightener on existing trend trades against baseline exits; entries only if the exit use shows value."
+  },
+  {
+    "id": "B4-R34",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.239-246, 518"},
+    "kind": "indicator",
+    "title": "RSI rules: regime thresholds, re-cross, failure swing, midline",
+    "summary_en": "RSI uses 70/30, shifted to 80 in bull markets and 20 in bear markets. Murphy's signals are a re-cross back inside the zone, Wilder's failure swing (a lower second RSI peak above 70, then RSI breaking its middle trough), and crosses of 50 with the trend. An extreme reading alone never justifies an exit or a short. Every plan names Wilder or simple averaging, which give different values.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "BATCH-1: RSI 30/70 rules lost money (weak theses); mean reversion fails in trends",
+      "Chong & Ng 2008 (RSI-50 on FT30) is one market and UNVERIFIED",
+      "Never average down; entries pass B4-R35"
+    ],
+    "test_rule": "15m-1d, T069 ledger, named RSI_WILDER (warm-up 150) or RSI_SMA. Regime from the 1d close versus SMA200/280: bull overbought 80, bear oversold 20, else 70/30. (a) Re-cross: buy when RSI rises back through OS, sell when it falls back through OB; RANGE regime only. (b) Failure swing: RSI swing high > 70, middle low L1, lower next peak, sell when RSI < L1 (mirror below 30). (c) Midline cross of 50 in the trend direction. Stop at structure + 0.25 ATR; one entry, no adds."
+  },
+  {
+    "id": "B4-R35",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.223-227, 247, 251-257, 389, 455-456"},
+    "kind": "plan-rule",
+    "title": "Oscillators come second to the trend: a plan validator",
+    "summary_en": "Murphy's firmest advice: trade in the direction of the main trend and use oscillators to time entries, not to fight it. Plans whose entry is an overbought or oversold reading, a divergence or a histogram turn against the higher-timeframe trend are rejected unless that exact rule passed the Lab. In ranges, oscillator signals may run both ways. The higher-timeframe state always comes from its last closed bar.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Clause 2 (overbought must not block an early-trend breakout) loosens rather than tightens, so it is a Lab ablation, not adopted",
+      "Protective exits are never blocked",
+      "A forming higher-timeframe bar is look-ahead"
+    ]
+  },
+  {
+    "id": "B4-R36",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.237-239, 246-250, 406-407, 519"},
+    "kind": "indicator",
+    "title": "Stochastics and CCI (Williams %R removed as a duplicate)",
+    "summary_en": "Stochastics place the close inside the recent high-low range; slow %K and %D crossing below 20 or above 80 give buy and sell signals, stronger after a divergence. CCI measures how far the typical price sits from its average in units of mean deviation. Lambert bought strength above +100 while most traders fade it; each reading is a separate pre-declared test. Inverted Williams %R equals fast %K.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "CCI is unbounded; the book's constant-range claim is wrong",
+      "RSI and stochastics are highly correlated; agreement is weak extra evidence",
+      "Never switch CCI readings after seeing results"
+    ],
+    "test_rule": "15m-1d, T069 ledger, under B4-R35. Slow stochastic 14/3/3: buy when slow K crosses above slow D with both < 20, sell with both > 80; divergence on slow D with a K/D trigger, setup expires after 10 bars; HH = LL gives NO_SIGNAL. CCI20 = (TP - SMA20 TP)/(0.015 MD20): variant A short on the first close back below +100 (mirror), RANGE only; variant B long on a cross above +100, exit on a cross below 0. One variant per test."
+  },
+  {
+    "id": "B4-R37",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.252-257, 515-516"},
+    "kind": "indicator",
+    "title": "MACD and its histogram, only as an ablation and an exit variant",
+    "summary_en": "MACD is the 12 minus 26 EMA difference with a 9-period signal line; signals are their crossings, zero-line crosses and divergences. The histogram turns before the crossover, which Murphy recommends for early exits, not for entering against the trend. Because MACD is an EMA crossover, it is added only if it beats the existing EMA stack. The glossary prints the histogram's sign the wrong way round.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "BATCH-1 ratia-04: add MACD only if an ablation beats the MI-F01 EMA stack",
+      "HIST = MACD - signal; warm-up at least 90 bars",
+      "Shares the MA-crossover evidence and its decay"
+    ],
+    "test_rule": "1h-1w. MACD = EMA12 - EMA26, SIG = EMA9, HIST = MACD - SIG, PPO = 100 MACD/EMA26 with rolling q10/q90 extremes. Ablation: HIST sign-change entries versus the MI-F01 EMA-stack baseline with identical exits. Exit variant: after a confirmed HIST peak, two falling HIST bars with HIST > 0 tighten or take partial profit on longs (mirror); compare with the plain opposite-crossover exit."
+  },
+  {
+    "id": "B4-R38",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.265-296"},
+    "kind": "strategy",
+    "title": "Point and figure with percentage boxes",
+    "summary_en": "Point and figure plots only price changes of at least one box, starting a new column after a reversal of several boxes. A buy signal is an X column rising one box above the previous X column; its price is known in advance, so it suits a resting stop-entry. Murphy prefers simple signals in fast markets, trailing stops under the last O column, and a pole rule after long one-way runs. With log boxes it resembles a percent-reversal breakout.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Results are sensitive to box and reversal size (Anderson & Faff 2008, UNVERIFIED); every pair is a trial",
+      "Box size from training-window volatility only, frozen per fold",
+      "The six chart wins in the book are hand-picked"
+    ],
+    "test_rule": "Tier 3, built from 1m klines. Box ln(1 + p), p = c x trailing 365-day daily sigma (search 1-4% on majors), reversal 3 (also 1, 2), extension checked before reversal. Simple signals only: B-1 (X column >= prior X top + 1 box) and S-1, plus B-2/S-2. Long only above the 45-degree support line in box units. Stop below the last O column - 1 box, trailing; pole rule after >= 10 boxes. Flatten before reversing. Must beat Donchian (T162) with the same risk."
+  },
+  {
+    "id": "B4-R39",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.297-317"},
+    "kind": "indicator",
+    "title": "Morris: candle reversal patterns filtered by an oscillator",
+    "summary_en": "Greg Morris's chapter repeats standard candle patterns; what is new is his filter. A reversal pattern counts only after a prior trend, judged by a 10-period average, and only while a stochastic is already in its extreme zone (below 20 for bullish, above 80 for bearish). Continuation patterns are not filtered. Gap-based patterns almost never form on 24/7 klines, and detection must use numbers, not chart images.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Marshall, Young & Rose 2006: candlestick signals of no value",
+      "Definitions follow BATCH-3 (Nison) where Morris differs; BATCH-3 cites Tharavanij et al. 2017: indicator filters did not improve candle patterns",
+      "His claim that filtered patterns signal first has no evidence"
+    ],
+    "test_rule": "1h-1d inside the Nison module. Trend precondition on the bars before the pattern: C > SMA10 and SMA10 rising over 3 bars (mirror). Bullish reversal valid only if slow D14 < 20 on its last bar (alternatives RSI < 30, CCI < -100); bearish only if D > 80. Compare filtered versus unfiltered patterns on forward returns and as triggers with identical exits; measure lead time against an MA-cross baseline. Relaxed gapless versions carry separate IDs."
+  },
+  {
+    "id": "B4-R40",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.319-342"},
+    "kind": "claim",
+    "title": "Elliott waves and Fibonacci ratio targets: no input to trading or sizing",
+    "summary_en": "Elliott theory counts five waves with the trend and three against it, nested at every degree, with Fibonacci ratios between waves. Counts are subjective and are often revised after misses, so the method cannot be tested honestly, and no peer-reviewed out-of-sample support exists. The bot does not use counts or ratio targets. One rule is testable with a fixed zigzag: whether five-swing counter-moves continue more than three-swing ones.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Brains must not justify plans with wave counts; an ambiguous count means ELLIOTT = NONE",
+      "The 5-versus-3 swing test (M4-070) stays at the bottom of the Lab queue",
+      "With eight ratio rules some target always looks hit in hindsight"
+    ]
+  },
+  {
+    "id": "B4-R41",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.51-52, 214, 381-390"},
+    "kind": "indicator",
+    "title": "ADX and DMI as regime inputs; Parabolic only as a trailing exit",
+    "summary_en": "Wilder's ADX rates trend strength: rising above 20 suggests a trend suited to moving averages, falling below suggests a range suited to oscillators, and a turn down from above 40 warns the trend is tiring. The DI lines show direction and can filter faster signals. The Parabolic stop speeds up as a trend runs; as an always-in system it whipsaws in ranges, so it is used only as an extra trailing exit.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Inputs for the T016 regime engine; its own ablation decides which classifier wins",
+      "20/40 thresholds are fitted per timeframe; Wilder's 30%-trending figure was never measured",
+      "A Parabolic exit is added to the fixed stop, never replaces it (T006)"
+    ]
+  },
+  {
+    "id": "B4-R42",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.6-7, 393-399, 403, 408-409, 455"},
+    "kind": "risk-rule",
+    "title": "Money management mapped onto the Risk Engine",
+    "summary_en": "Size comes from the stop: risk budget divided by the distance to a structural stop, never the reverse. A plan states horizon, side, size, risk, target, entry, order type and stop. Trades need a reward-to-risk floor using measured targets and costs. Short-term units take early profit; trend units trail wide. Adds go only to winners and get smaller each time. Never add collateral to save a losing position; cut losers first.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Murphy's 5% risk per market is far too loose: a 10-loss run has about a 20% chance in 100 trades at a 40% hit rate, costing about 40%",
+      "His 'add size after an equity dip' is rejected (martingale-like)",
+      "All limits stay user-owned; nominal R:R means little without a calibrated hit rate"
+    ]
+  },
+  {
+    "id": "B4-R43",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.17, 113-114, 400-401"},
+    "kind": "execution-rule",
+    "title": "Breakout entry tranches: anticipate, break, retest",
+    "summary_en": "Murphy weighs buying before a breakout (better price, lower odds), on the breakout (higher odds, worse price) or on the pullback (a compromise that dynamic markets often skip). With several units, he splits the entry across all three. The test compares a quarter-size anticipation, a half-size breakout and a quarter-size retest limit against going all in at the breakout, keeping total risk within the cap.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "No evidence; by Murphy's own reasoning the anticipation tranche has the worst odds",
+      "Total risk of filled tranches stays within the per-trade cap"
+    ],
+    "test_rule": "Tier 3, 15m-1d, for any validated breakout rule at level L. Tranche A (0.25) inside the pattern once compression shows (falling volume slope, BW <= q20), invalid at the far side; tranche B (0.5) on BREAK_UP(L) with the B4-R02/R03 filters; tranche C (0.25) limit at L + 0.1 ATR on a retest within 10 bars, then cancelled. Report fill rate, expectancy and missed-move cost per tranche against all-in at B."
+  },
+  {
+    "id": "B4-R44",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.407-408"},
+    "kind": "trading-rule",
+    "title": "Murphy's intraday pivot timing needs a session close",
+    "summary_en": "Murphy times entries inside a trading day using the previous day's high, low and close and today's open, adding stop orders at fixed checkpoints and requiring the close to finish above both the prior close and the open. It presumes a session with a real close and a trader who already expects a turn. That has no meaning on 24/7 crypto and too little history on Binance TradFi perpetuals for now.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Revisit only after a year of TradFi-perpetual history",
+      "Untested even in its original market"
+    ]
+  },
+  {
+    "id": "B4-R45",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.7-8, 21-22, 413-431, 450-451"},
+    "kind": "indicator",
+    "title": "Relative-strength ratio lines, sector rotation and lead-lag",
+    "summary_en": "Dividing one price by another shows which is leading. Murphy rotates into sectors whose ratio against the index has just turned up, then picks the strongest members within them, using trendlines and averages on the ratio itself. For the bot: coin against BTC or a sector basket, sectors taken from Binance metadata. Cross-sectional crypto momentum has outside support; scanning hundreds of pairs creates false discoveries.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Already T032; use FDR and PBO control over pairs",
+      "Ratio trades need two-leg execution and pay funding on both legs",
+      "Momentum strategies can crash at reversals"
+    ]
+  },
+  {
+    "id": "B4-R46",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.14-15, 262-263, 433-452, 511-516"},
+    "kind": "indicator",
+    "title": "Universe breadth across the crypto perpetuals",
+    "summary_en": "Stock breadth tools can be rebuilt across every listed perpetual: a normalised advance-decline line, the McClellan oscillator and summation index, new highs against new lows, the share of symbols above their 70- and 210-day averages, and the Arms index. A headline coin rising while most others fall marks a narrow, fragile advance. Crypto names move largely together, so breadth must prove value beyond BTC's own trend.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Shown to the brains only after an information test against the BTC trend state",
+      "Point-in-time universe including later-delisted symbols; TradFi perpetuals excluded",
+      "NYSE thresholds do not transfer; Brown & Cliff 2004 found sentiment gauges barely predictive (UNVERIFIED)"
+    ]
+  },
+  {
+    "id": "B4-R47",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.463-468, 473"},
+    "kind": "indicator",
+    "title": "Demand Index and Herrick Payoff Index: blocked until the formulas are verified",
+    "summary_en": "Appendix A describes two money-flow indicators: the Demand Index (buying against selling pressure from price and volume) and the Herrick Payoff Index, which adds open interest and so suits Binance futures. Both are read through zero-line crosses on weekly data and divergences. As printed, the Demand Index formula cannot go negative, and the book never gives the HPI formula, so neither can be built yet.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Blocked: obtain a verified reference implementation first",
+      "Needs our own OI tape; weekly bars give few events",
+      "No published test found"
+    ],
+    "test_rule": "Lowest priority, BTC and ETH, 1d and 1w, only after formulas are verified and the OI tape exists. Signal on a zero-line cross held for >= 2 closes; divergences through B4-R33; OI in base units per B4-R04. Compare with the B4-R32 baseline under B4-R00."
+  },
+  {
+    "id": "B4-R48",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.250, 338-375"},
+    "kind": "indicator",
+    "title": "Cycle-tuned indicator lengths and crest translation (causal only)",
+    "summary_en": "Murphy's cycle chapter suggests setting oscillator lengths to half the dominant cycle and reading the trend from where a cycle peaks: late in the cycle is bullish, early is bearish. Only causal versions survive here: the dominant period estimated on a trailing window each bar, compared with fixed default lengths. Fibonacci time counts, lunar rules, seasonals, Kondratieff and cycle arcs fitted by eye are rejected.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Price spectra show no stable dominant cycle (Granger 1966); smoothing noise makes pseudo-cycles (Slutsky 1937)",
+      "Under the T046/T064 leakage gate; full-window FFT uses future data",
+      "Halving-cycle and seasonal narratives never enter plans"
+    ],
+    "test_rule": "Tier 3, 1h-1d. P_dom from an autocorrelation periodogram on a trailing window of 3x the maximum period, re-estimated each bar (Hilbert/MESA variant). Oscillator length round(P_dom/2); MA pair (P_dom, P_dom/2). Compare with fixed defaults (RSI14, 20/40 MAs) out of sample, identical exits. Translation r = (t_crest - t_trough1)/(t_trough2 - t_trough1) from confirmed troughs as a trend-health feature, scored by AUC."
+  },
+  {
+    "id": "B4-R49",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.411, 475-491"},
+    "kind": "indicator",
+    "title": "Market Profile features on a UTC-day session",
+    "summary_en": "Market Profile sorts a session's trading into a price histogram. The point of control is the busiest price, the value area holds 70% of activity, and the initial balance is the first hour's range. Days are typed by how far they extend beyond it. A value area higher than yesterday's suggests an uptrend. Crypto has no session, so a UTC day is declared, and day types are labelled only after the session ends.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Already T083; academic support UNVERIFIED",
+      "The book's TPO-imbalance rule contradicts its own examples and is excluded",
+      "Levels as magnets are untested"
+    ]
+  },
+  {
+    "id": "B4-R50",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.499-503"},
+    "kind": "strategy",
+    "title": "Zweig/Davis percent-reversal trend model",
+    "summary_en": "An always-in trend system: buy when the weekly close rises a set percentage from its lowest close since the last sell, sell when it falls that percentage from its highest close since the last buy. The book prints the exact code. It is a filter rule, a family whose profits decayed in other markets. Crypto needs larger percentages or a volatility-scaled threshold and a daily variant across the universe for enough trades.",
+    "use": "lab-candidate",
+    "verdict": "STRATEGY-LAB CANDIDATE",
+    "evidence_quality": "weak",
+    "warnings": [
+      "The book's PF 2.79 is in-sample, without costs, on a non-investable geometric index",
+      "Weekly bars on BTC and ETH alone give too few trades",
+      "Belongs in the T162 trend ledger"
+    ],
+    "test_rule": "T162 ledger. State LC, HC, trend. Trend +1 and (HC - C)/HC >= p: sell, trend -1, LC = C; trend -1 and (C - LC)/LC >= p: buy, trend +1, HC = C; each bar LC = min(LC, C), HC = max(HC, C); no pyramiding. Weekly p in {8, 12, 16, 20}% or c x weekly sigma; daily variant across the universe; long/flat variant. Signals at the close fill at the next open. Compare with Donchian and TSMOM under B4-R00."
+  },
+  {
+    "id": "B4-R51",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.12-13, 43-44, 182-184, 415-416, 498, 505-510"},
+    "kind": "data-lesson",
+    "title": "Liquidity gate, rolled series, roll masking and basis features",
+    "summary_en": "Murphy trades only the contract with the highest open interest and avoids expiring months. For the bot: per underlying, trade the most liquid instrument above user-set OI and volume minimums, else NO_TRADE. Quarterlies near delivery are avoided, and their OI drain is not read as direction. Continuous series are ratio back-adjusted with roll bars masked; constant-maturity prices are features only. Annualised basis serves as a crowding gauge.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "OI_min and V_min are new user-owned limits; the bot proposes, the user sets",
+      "Never fill on synthetic prices; continuousKlines splices need roll masking",
+      "Perpetual backtests must include funding cash flows"
+    ]
+  },
+  {
+    "id": "B4-R52",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.220-221, 493-503"},
+    "kind": "method-lesson",
+    "title": "Robustness report rows from Appendix C",
+    "summary_en": "Schutzman's tests for a sound system: neighbouring parameter values should also work (5/20 should not stand alone if 6/18 fails), results should hold in other periods and related markets, two people coding the rules should get identical signals, and plotted signals should match intent. Profit factor, average trade against costs and maximum drawdown complete the report. His own habits of skipping holdouts and adding costs last are rejected.",
+    "use": "knowledge",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Report rows only; making them promotion gates is a GOVERN change (LR 9)",
+      "Profit factor never replaces deflated Sharpe or PBO",
+      "Correlated symbols weaken the cross-symbol check; report the effective N"
+    ]
+  },
+  {
+    "id": "B4-R53",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF), batch-4 rule set", "pages": "pp.10, 32, 413-431"},
+    "kind": "indicator",
+    "title": "Intermarket context from TradFi perpetuals and rates",
+    "summary_en": "Murphy's chain runs from the dollar to commodities to bonds to stocks: bonds tend to lead stocks, commodities move against bonds, and gold moves against the dollar. For the bot these become context features from Binance gold, oil and equity-index perpetuals and daily rates, weighted only when their correlation with BTC is stable. Murphy's own 1997-98 example shows these links can flip sign.",
+    "use": "feature",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Already T040; never a trigger and never counted as a hedge (Q10)",
+      "Switch a relation off when its correlation sign flips",
+      "TradFi-perpetual histories are short"
+    ]
+  },
+  {
+    "id": "MUR1-00",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.i-iv, vii-xxii, xxvii (PDF 1-27)"},
+    "kind": "method-lesson",
+    "title": "Source identity, page mapping and an altered introduction page",
+    "summary_en": "The file is John J. Murphy's 1999 New York Institute of Finance edition, ISBN 0-7352-0066-1, the revised version of his 1985/86 futures book. Printed page equals whole-book PDF page minus 32. Introduction page xxvii uses a different typeface and carries inserted links, one labelled Copy Trading, which could not exist in 1999: whoever distributed the file altered it. The page holds nothing operative.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Treat page xxvii as untrusted; never follow its links",
+      "Cite printed page numbers"
+    ]
+  },
+  {
+    "id": "MUR1-07",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.2-6, 260-261"},
+    "kind": "principle",
+    "title": "Price leads the known news; news is context, not a trigger",
+    "summary_en": "Murphy argues that known fundamentals are already in the price and that big moves often start before anyone can explain them. He watches how price reacts to news: failing to rise on good news at a sentiment extreme is a warning. For the bot, news and narratives are risk context, such as event windows, and never override a price-based trigger. A validated plan is not dropped just because consensus disagrees.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Argument and anecdote only",
+      "Rumours never trigger trades (T013); a single venue does not absorb news instantly"
+    ]
+  },
+  {
+    "id": "MUR1-20",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.19-21, 184-185"},
+    "kind": "claim",
+    "title": "Charts that show trends do not prove trends are predictable",
+    "summary_en": "Murphy rebuts the random-walk view by pointing at long trends on charts and at profitable trend systems. That is anecdote: simulated random walks also draw convincing trends and patterns, and published track records are survivor-biased. The fair evidence that trends persist is the time-series momentum literature across futures and crypto, which the brains should cite instead of chart examples.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Roberts 1959 (UNVERIFIED here) showed random walks produce chart-like patterns",
+      "Cite Moskowitz, Ooi & Pedersen 2012 and Liu & Tsyvinski 2021, not charts"
+    ]
+  },
+  {
+    "id": "MUR1-36",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.31-32"},
+    "kind": "claim",
+    "title": "Dow theory 'caught 68% of moves': not a performance prior",
+    "summary_en": "Quoting Barron's, Murphy says Dow theory signals captured about two thirds of the major moves from 1920 to 1975 while missing the first 20-25%. The figure is gross, with no costs, trade count, drawdown or method. A rigorous retest of Hamilton's calls found positive risk-adjusted results, mostly from lower volatility, on 1902-1929 data. The usable lesson is only that trend signals come late.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never cite as evidence of profit",
+      "On fast crypto reversals the entry lag can eat more of a move than in Dow's era"
+    ]
+  },
+  {
+    "id": "MUR1-53",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "p.54"},
+    "kind": "plan-rule",
+    "title": "Every plan names the trend degree and timeframe it means",
+    "summary_en": "Murphy notes that traders argue past each other because one means a minutes-long trend and another a months-long one. Every conditional plan and every brain claim about a trend must therefore state its degree and timeframe, for example the intermediate degree on 4h with a 3-ATR zigzag. A plan whose trend trigger lacks them is rejected, so the fast layer always evaluates the series the brains intended.",
+    "use": "execution",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Plan-schema rule; it cannot raise risk"
+    ]
+  },
+  {
+    "id": "M2-17",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.76-77, 90-91"},
+    "kind": "claim",
+    "title": "45-degree lines, the number three and internal trendlines: rejected",
+    "summary_en": "Murphy says the most reliable up trendlines rise at about 45 degrees and lists many uses of the number three. A chart angle depends entirely on how the axes are scaled, so it carries no information; a scale-free slope (rise per bar over ATR) can be a feature instead. Internal trendlines drawn through the body of price action are, by his own account, very subjective and invite hindsight fitting.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "No angle-based or numerology rule",
+      "Use slope per bar over ATR if a slope feature is needed"
+    ]
+  },
+  {
+    "id": "M2-36",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.99-103"},
+    "kind": "method-lesson",
+    "title": "What every pattern detector must output",
+    "summary_en": "A pattern is useful only with exact levels. Each detector returns the type, degree and state (forming, complete, failed or stale), its pivots with confirm times, the breakout and invalidation levels, a minimum target, a maximum target equal to a full retracement of the prior trend, and volume flags. A look-alike pattern with no prior trend has nothing to reverse and is ignored. The Risk Engine can then check reward against risk.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Separate parameters for tops and bottoms",
+      "Measured targets are untested; use them in the R:R check with costs, not as promises"
+    ]
+  },
+  {
+    "id": "M2-50",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.103, 115"},
+    "kind": "claim",
+    "title": "Head and shoulders is not 'the most reliable' pattern",
+    "summary_en": "Murphy calls head and shoulders probably the best-known and most reliable reversal pattern, with charts as his only support. Systematic studies disagree: in currencies it paid for only two of six rates and simpler moving-average rules beat it; in US stocks it carried some information but earned little alone, partly as a momentum effect. The brains must not describe it as reliable; it is tested like any other rule.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Chang & Osler 1999; Savin, Weller & Zvingelis 2007; Lo, Mamaysky & Wang 2000",
+      "Testing goes through B4-R17 against momentum baselines"
+    ]
+  },
+  {
+    "id": "M2-55",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.122-124"},
+    "kind": "plan-rule",
+    "title": "No trigger on a 'potential' pattern",
+    "summary_en": "Murphy warns that 'double top' is badly overused: prices naturally back off from an old peak, and most potential doubles become something else. A pattern exists only after its completion level breaks, and until then the existing trend is the better bet. So no plan may fire on a pattern that is only forming; its trigger must reference the completion level. AI brains tend to name patterns early, which this rule blocks.",
+    "use": "execution",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Plan-validator rule; it only blocks entries"
+    ]
+  },
+  {
+    "id": "M2-75",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.102, 106"},
+    "kind": "plan-rule",
+    "title": "A trendline break means exit, not reverse",
+    "summary_en": "Breaking a major trendline shows the trend has changed, possibly only to sideways, not that it has reversed. Positions in the old direction are closed or reduced and new ones blocked, but an entry the other way needs a completed reversal pattern, such as a neckline or middle-trough break. This keeps the fast layer from flipping positions on every line break.",
+    "use": "execution",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Two distinct plan actions: TRENDLINE_BREAK (exit, block) and a separate reversal entry"
+    ]
+  },
+  {
+    "id": "M2-77",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.xxiii-xxxi, 58-148, 459-460, 523-526"},
+    "kind": "claim",
+    "title": "The book has no statistics; what systematic tests say instead",
+    "summary_en": "Murphy's text offers no hit rates, samples, costs or out-of-sample tests; its examples are hand-picked 1990s charts and its authority is reputation. Systematic studies give the real picture: trend following and time-series momentum hold up best; moving-average and breakout rules decayed after the 1980s and 1990s; patterns carry information without proven net profit; candlesticks and Bollinger fades fail after costs; crypto predictability is concentrated in early data.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Hudson & Urquhart 2021: no out-of-sample BTC predictability across about 15,000 rules",
+      "Verify every citation marked UNVERIFIED before quoting",
+      "Reputation (the 'Bible', CMT use, a Fed citation) is not evidence"
+    ]
+  },
+  {
+    "id": "MUR3-036",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.175-179, 260"},
+    "kind": "claim",
+    "title": "'Side with the commercials' has no Binance equivalent",
+    "summary_en": "Murphy's COT rule takes the side of large hedgers when speculators crowd the other way, and avoids fading markets where hedgers hold much of the open interest. Binance publishes no hedger and speculator split; its top-trader ratios measure account size, not business purpose. Futures studies also found positions tend to follow returns. The testable crowd-positioning idea lives in the positioning-contrarian rule instead.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Do not map top-trader ratios onto 'commercials'; invent no substitute data",
+      "Sanders, Boris & Manfredo 2004; Wang 2003"
+    ]
+  },
+  {
+    "id": "MUR3-048",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.39-41, 193-194"},
+    "kind": "method-lesson",
+    "title": "Use log price for long-span trendlines, channels and targets",
+    "summary_en": "On a log scale equal distances mean equal percentage moves, so a move from 5 to 10 looks like one from 50 to 100. Murphy shows the same long trendline breaks years earlier on a log chart than on a linear one. Crypto prices move many-fold, so long-span geometry and measured targets default to log price, with linear as a declared variant, since the choice changes signal timing.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Pre-register log or linear per rule; both runs count as trials"
+    ]
+  },
+  {
+    "id": "MUR3-061",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "p.211"},
+    "kind": "method-lesson",
+    "title": "Centred averages and two-sided filters leak the future",
+    "summary_en": "A centred moving average is plotted half its length back, so its value at any bar uses later prices; Murphy notes this delays signals, but in a backtest it is look-ahead. The same holds for any two-sided filter, such as two-sided Hodrick-Prescott or wavelet smoothing. Such filters may label data offline for research with strict train-test separation, never feed features or triggers.",
+    "use": "knowledge",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Add centred and two-sided filters to the leakage-gate fixtures (T064)"
+    ]
+  },
+  {
+    "id": "MUR3-081",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.232-233"},
+    "kind": "method-lesson",
+    "title": "Indicator thresholds come from past windows only",
+    "summary_en": "Murphy sets overbought and oversold limits for unbounded oscillators by eyeballing the whole chart's extremes and redrawing them now and then. Done that way, a backtest uses future data. Every indicator threshold must instead come from rolling past windows (for example the 5th and 95th percentiles of the last 250 bars) or from training folds, re-estimated on a schedule fixed in advance.",
+    "use": "knowledge",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Applies to every oscillator, breadth and sentiment threshold in this batch"
+    ]
+  },
+  {
+    "id": "M4-054",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.288-291"},
+    "kind": "claim",
+    "title": "Six point-and-figure chart wins are not evidence",
+    "summary_en": "Murphy illustrates point and figure with six annotated charts (Treasury bonds, the dollar index, gold, crude oil, a chip index) where signals caught big trends and bad signals were corrected quickly. The charts are chosen after the fact, count no losing streaks, and ignore costs and slippage. They show how the method is read, not that it pays; point and figure is tested only through its Lab rule.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never cite as support; see B4-R38"
+    ]
+  },
+  {
+    "id": "M4-064",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "p.306"},
+    "kind": "method-lesson",
+    "title": "Detect patterns from numbers, never from chart images",
+    "summary_en": "Morris notes that on a screen one pixel spans a band of prices, so many candles look like doji when open and close actually differ. Pattern detection must therefore run on numeric open, high, low and close with explicit tolerances. AI brains shown chart images must not infer candle or chart patterns from the pixels; they receive detector outputs instead.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Applies to every pattern in this batch and the Nison module"
+    ]
+  },
+  {
+    "id": "M4-066",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "p.308"},
+    "kind": "claim",
+    "title": "'Filtered candles almost always signal first' is unsupported",
+    "summary_en": "Morris concludes that candle patterns filtered by an oscillator will nearly always give a signal before other price-based indicators. He offers no test. Earlier signals also tend to bring more false ones, so being first says nothing about profit. If the filtered-candle rule is tested, lead time and hit rate are measured against a moving-average baseline.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never cite as evidence; see B4-R39"
+    ]
+  },
+  {
+    "id": "B4P5-10",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.338-340"},
+    "kind": "claim",
+    "title": "Fibonacci time counts fit almost anything",
+    "summary_en": "Elliott followers count 13, 21, 34, 55 and 89 bars from past tops and bottoms to forecast turns. With windows of one bar either side, those counts cover about 17% of the first 89 bars from one anchor; with eight anchor pairs a random turn falls in some window about 77% of the time. Murphy admits such relations can always be found afterwards. One of his captions even miscounts the years.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Never a trigger or a reason in a plan",
+      "Any time-based feature needs fixed anchors and a random-anchor null (B4P5-11)"
+    ]
+  },
+  {
+    "id": "B4P5-16",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.340-342"},
+    "kind": "plan-rule",
+    "title": "Elliott may never be the sole basis of a plan",
+    "summary_en": "Murphy himself warns against forcing unclear price action into an Elliott count and says the theory works best with other tools on widely followed markets. For the bot: when the wave labeller finds no valid count or several, Elliott input is NONE, and no plan may cite a wave count as its only reason. At most, a clear count agreeing with independent tools may justify tightening a stop.",
+    "use": "execution",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Elliott counts are never a trigger, stop or size input (B4-R40)"
+    ]
+  },
+  {
+    "id": "B4P5-33",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.344-373"},
+    "kind": "claim",
+    "title": "Cycles, seasonals and calendar lore are rejected",
+    "summary_en": "The cycle chapter offers Dewey's cycles across unrelated series, a nominal cycle model, the Kondratieff wave, commodity seasonals, stock-market almanac months, the January barometer, the four-year presidential cycle and cycle arcs fitted by eye. Each rests on in-sample averages, very few observations or free fitting; smoothing random noise alone produces convincing cycles. The crypto halving cycle has three or four observations. Only the hour-of-week liquidity profile survives.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Never a trigger or size input; halving and seasonal narratives stay out of plans",
+      "Slutsky 1937 and Granger 1966; TRIAGE T046 rejects FFT timing",
+      "The hour-of-week profile (T008) is a size reducer only"
+    ]
+  },
+  {
+    "id": "B4P5-39",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.377-378, 390-391"},
+    "kind": "psychology",
+    "title": "Impressive output is not competence",
+    "summary_en": "Murphy warns that a screen full of indicators can give users a false sense of security and competence; the computer makes a good analyst better but not a poor one good. The same applies to fluent AI analysis: a confident, detailed plan is not evidence. What counts is a rule validated out of sample, after costs, and the Risk Engine's limits.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Keep the feature set small; every extra indicator raises the data-snooping burden"
+    ]
+  },
+  {
+    "id": "B4P5-48",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.361, 389, 455-456"},
+    "kind": "plan-rule",
+    "title": "A deterministic trend state vetoes counter-trend plans",
+    "summary_en": "Murphy recommends using a mechanical trend signal as a discipline filter even when trading by judgement: no shorts while the computed trend is up, no longs while it is down, and the next longer cycle sets each shorter cycle's bias. For the bot, a plan against the higher-timeframe trend state is rejected unless a separately validated counter-trend rule applies, and then it gets a smaller risk budget.",
+    "use": "risk",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "The gate only blocks entries; it never blocks protective exits",
+      "A thesis against the trend needs explicit criteria (M6-41)"
+    ]
+  },
+  {
+    "id": "B4P5-53",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.395-397"},
+    "kind": "risk-lesson",
+    "title": "Murphy's money-management structure is right; his numbers are not",
+    "summary_en": "Murphy's futures guidelines keep half the capital in reserve, cap margin per market at 10-15% and per correlated group at 20-25%, and cap the loss per market at 5% of equity. The structure matches our Risk Engine. The numbers do not fit leveraged crypto: margin caps mean little when leverage is free to choose, and at a 40% hit rate ten straight 5% losses, about 40% of equity, are quite likely over a hundred trades.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Cap risk to the stop and notional, not margin; limits stay user-owned",
+      "Run of >= 10 losses at a 60% loss rate: probability 0.205 in 100 trades, 0.380 in 200"
+    ]
+  },
+  {
+    "id": "B4P5-59",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "p.399"},
+    "kind": "risk-lesson",
+    "title": "Never add size after an equity dip",
+    "summary_en": "Murphy suggests treating the equity curve like a price chart and committing more after a drawdown rather than after a winning streak. Raising size into losses escalates like a martingale and conflicts with our rules: size steps up only at a new equity high and falls as drawdown deepens. The only valid part kept is not to scale up straight after a hot streak, since recent wins may be luck.",
+    "use": "risk",
+    "verdict": "REJECT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Add to the Risk Engine's negative tests (M§26, T081, T139)"
+    ]
+  },
+  {
+    "id": "M6-38",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.454-455"},
+    "kind": "method-lesson",
+    "title": "Murphy's checklist as the brains' analysis template",
+    "summary_en": "Murphy's 23-point checklist runs from market and sector direction through weekly and monthly charts, trend degrees, levels, trendlines, volume and open interest, retracements, patterns, moving averages, oscillators and divergences, sentiment, waves, cycles and the computed trend. The brains may use it as a template, but each item must map to a computed feature, and items with no validated edge stay context only.",
+    "use": "knowledge",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Wave, Fibonacci-time and cycle items carry no weight (B4-R40, B4-R48)",
+      "More factors raise the false-discovery risk"
+    ]
+  },
+  {
+    "id": "M6-43",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.459-460"},
+    "kind": "claim",
+    "title": "The Federal Reserve research cited is narrow and dated",
+    "summary_en": "Murphy cites a New York Fed study on head and shoulders in currencies and a St. Louis Fed overview as validating technical analysis. The study found the pattern profitable for only two of six currencies, and simple rules did better; later work found currency trading-rule profits had largely vanished by the early 1990s. It is background on why old FX evidence does not transfer, not general validation.",
+    "use": "knowledge",
+    "verdict": "KNOWLEDGE ONLY",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Chang & Osler 1999; Neely, Weller & Ulrich 2009"
+    ]
+  },
+  {
+    "id": "M6-74",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "p.496"},
+    "kind": "plan-rule",
+    "title": "No single-order stop-and-reverse",
+    "summary_en": "Schutzman prefers systems that exit first and enter the opposite trade separately, and stresses that exits matter more than entries. For the bot, no order both closes a position and opens the opposite one. The position is flattened and confirmed, and any opposite entry is evaluated as a new plan with its own Risk Engine check. Parameters stay few and shared across markets.",
+    "use": "execution",
+    "verdict": "ADOPT",
+    "evidence_quality": "moderate",
+    "warnings": [
+      "Applies to Donchian, P&F, Keltner and Parabolic variants alike"
+    ]
+  },
+  {
+    "id": "M6-77",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "p.498"},
+    "kind": "method-lesson",
+    "title": "Full-sample testing with costs added last is rejected",
+    "summary_en": "Schutzman builds systems on the whole data series with no held-out data, relying on sound concepts and little optimisation, and adds commissions and slippage only at the end. Both habits are rejected: our Lab requires walk-forward and out-of-sample tests, and costs, funding and slippage belong in every backtest from the first run, because on short horizons they can flip a result's sign.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Keep his robustness checks (B4-R52) only"
+    ]
+  },
+  {
+    "id": "M6-83",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.502-503"},
+    "kind": "claim",
+    "title": "The 4% model's 36-year record is not a prior",
+    "summary_en": "The book reports the Zweig/Davis 4% model on weekly Value Line Geometric closes from 1961 to 1998: 137 trades, 49% winners, a profit factor of 2.79. The run is in-sample, without costs, on an index that cannot be bought and whose geometric construction drifts downward, which flatters short trades. It is a description of history, not evidence of an edge; the rule itself is tested under B4-R50.",
+    "use": "knowledge",
+    "verdict": "REJECT",
+    "evidence_quality": "weak",
+    "warnings": [
+      "Never cite as expected performance"
+    ]
+  },
+  {
+    "id": "M7-32",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.237-238, 249-250, 473, 488-489, 514-519"},
+    "kind": "method-lesson",
+    "title": "Errors in the book that code must not copy",
+    "summary_en": "Use these corrections, not the glossary: the MACD histogram is MACD minus its signal line; the Fibonacci ratios are 1.618 and 0.382 (one minus 0.618), and the sequence starts 1, 1, 2; RSI levels refer to RSI values; the downtrend key reversal needs a new low; CCI is unbounded; inverted Williams %R equals fast %K; the printed Demand Index cannot go negative; the Market Profile imbalance rule contradicts its examples.",
+    "use": "feature",
+    "verdict": "ADOPT",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Pin the corrected formulas in each Fact's method_id"
+    ]
+  },
+  {
+    "id": "MUR1-08",
+    "source": {"document": "Murphy 1999, Technical Analysis of the Financial Markets (NYIF)", "pages": "pp.6-7, 13-14"},
+    "kind": "risk-lesson",
+    "title": "Under leverage you can be right on direction and still lose",
+    "summary_en": "Murphy separates forecasting from timing. With margin around 10% of contract value, a 10% adverse move wipes out the stake even if the trend later goes your way, so an entry a little early can turn a correct view into a loss. For the bot, position size follows from the stop distance, never from conviction, and the liquidation price must lie well beyond the exchange-side stop.",
+    "use": "risk",
+    "verdict": "ALREADY PLANNED",
+    "evidence_quality": "strong",
+    "warnings": [
+      "Already Phase 4 (ISOLATED margin, liquidation buffer, sizing from the stop)",
+      "Maintenance margin moves liquidation closer than the simple arithmetic suggests"
+    ]
+  }
+]

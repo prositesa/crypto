@@ -1,0 +1,171 @@
+This command makes about 46 REST requests (weight 132) and opens 2 to 4 read-only public WebSocket
+connections for 30 seconds. No key. No order.
+MARKET CHECK 2026-10-14 22:55:04 UTC  window 30 s  public data, no key, read only
+CLOCK   offset -468 ms +/-175 ms  NO_TRADE   REST rtt dapi 672 ms  fapi 350 ms
+LATENCY lag p50 155 ms  p95 456 ms  (n 11309)   loop lag p99 249 ms
+GLOBAL  OK  entry gate OPEN
+WATCH   2 symbols: BTCUSDT, BTCUSD_PERP
+FEEDS   link             phase          msgs/s     KB/s  last frame canary
+        fstream/public   LIVE            353.4     88.3  0.01 s     !bookTicker
+        fstream/market   LIVE              9.4    164.9  0.14 s     !markPrice@arr@1s
+        dstream/public   LIVE             39.2     11.8  0.04 s     btcusd_perp@depth@100ms
+        dstream/market   LIVE              1.1      0.3  0.74 s     btcusd_perp@markPrice@1s
+REST    reconcile passes 2 (failed 0)   gaps 0  mismatches 0   weight 132 of 2400 per minute (5.5%)
+STATES  FRESH 820  QUIET 0  LAGGING 3  STALE 0  GAP 0  DESYNC 0  CROSSED 0  INVALID 0  DISCONNECTED
+        0  UNKNOWN 0 | EXCLUDED 134
+FAMILY               scored  FRESH  QUIET  other
+  USDT/USDC perpetual    568    568      0      0
+  quarterly               4      4      0      0
+  TradFi                221    218      0      3
+  COIN-M                 30     30      0      0
+  SYMBOL             FAM  STATE          SILENT MARK-AGE DEV bps BOOK           CANDLE   NOTE
+  BTCUSDT            PERP FRESH          0.01 s   0.80 s     0.2 synced         ok reference
+  BTCUSD_PERP        CM   FRESH          0.07 s   0.78 s     0.0 synced         ok reference
+  AGPUUSDT           TFI  LAGGING        2.39 s   0.18 s    86.0 -              -
+      MD-24.DEVIATION_MID_OUTLIER
+  SHAZUSDT           TFI  LAGGING        5.48 s   0.18 s    51.2 -              -
+      MD-24.DEVIATION_MID_OUTLIER
+  ZCSHUSDT           TFI  LAGGING        2.46 s   0.18 s    51.1 -              -
+      MD-24.DEVIATION_MID_OUTLIER
+
+CHECKS
+  [PASS]    MD.hub.ready  The hub came up
+             observed: ready
+  [PASS]    MD.watch  The watch set is what was asked for
+             observed: 2 symbols watched (requested): BTCUSDT, BTCUSD_PERP
+  [UNKNOWN] MD.clock  Clock offset against the exchange
+             observed: offset -468 ms (exchange minus this PC), uncertainty +/-175 ms, state
+             NO_TRADE
+             required: state OK (state NO_TRADE blocks new entries; a signed read needs a usable
+             offset)
+             why/fix:  OFFSET_UNRESOLVED: the true offset may be as large as 644 ms (offset plus
+             uncertainty), which cannot be told apart from the alarm, so entries stay blocked. The
+             PC clock is at least 293 ms off the exchange clock. Fix: start the Windows Time service
+             and sync (BX-TIME-04), then repeat. The round trip to the exchange (343 ms at its
+             shortest) leaves the offset open to +/-175 ms: the exchange read its clock somewhere
+             inside it. That part is the distance to the exchange.
+  [PASS]    MD.listing.parse  Every listed symbol is read and classified
+             observed: USD_M: 927 symbols read, 0 unknown; COIN_M: 30 symbols read, 0 unknown
+  [PASS]    MD.listing.families  The four contract families exist in the listing
+             observed: USDT/USDC perpetual 702 listed / 568 TRADING; quarterly 4 listed / 4 TRADING;
+             TradFi 221 listed / 221 TRADING; COIN-M 30 listed / 30 TRADING
+  [PASS]    MD.listing.cross  USD_M listing matches the live order books
+             observed: 927 symbols, 793 in status TRADING; every TRADING symbol has a live book row;
+             795 live book rows, 2 of them expired delivery contracts
+             note:     2 expired delivery contracts still in the book: BTCUSDT_260925,
+             ETHUSDT_260925. 0 of 793 TRADING symbols have a book time older than 10 minutes
+             (information only: a TradFi perpetual is quiet outside its market hours).
+  [PASS]    MD.listing.cross.coinm  COIN_M listing matches the live order books
+             observed: 30 symbols, 30 in status TRADING; every TRADING symbol has a live book row;
+             35 live book rows, 5 of them expired delivery contracts
+             note:     5 expired delivery contracts still in the book: BNBUSD_260925, BTCUSD_260925,
+             ETHUSD_260925, SOLUSD_260925, XRPUSD_260925. 0 of 30 TRADING symbols have a book time
+             older than 10 minutes (information only: a TradFi perpetual is quiet outside its market
+             hours).
+  [PASS]    MD.route.fstream.public.book_top  First frame on fstream/public: book_top (dense, the
+             canary of the link)
+             observed: 10311 frames in 30 s (343.7/s), 10311 since the hub started
+  [PASS]    MD.route.fstream.public.depth  First frame on fstream/public: depth (sparse)
+             observed: 289 frames in 30 s (9.6/s), 289 since the hub started
+  [PASS]    MD.route.fstream.market.mark  First frame on fstream/market: mark (dense, the canary of
+             the link)
+             observed: 60 frames in 30 s (2.0/s), 61 since the hub started
+  [PASS]    MD.route.fstream.market.session  First frame on fstream/market: session (dense)
+             observed: 180 frames in 30 s (6.0/s), 186 since the hub started
+  [PASS]    MD.route.fstream.market.kline  First frame on fstream/market: kline (sparse)
+             observed: 41 frames in 30 s (1.4/s), 42 since the hub started
+  [PASS]    MD.route.dstream.public.depth  First frame on dstream/public: depth (dense, the canary
+             of the link)
+             observed: 264 frames in 30 s (8.8/s), 264 since the hub started
+  [PASS]    MD.route.dstream.public.book_top  First frame on dstream/public: book_top (sparse)
+             observed: 910 frames in 30 s (30.3/s), 910 since the hub started
+  [PASS]    MD.route.dstream.market.mark  First frame on dstream/market: mark (dense, the canary of
+             the link)
+             observed: 30 frames in 30 s (1.0/s), 30 since the hub started
+  [PASS]    MD.route.dstream.market.kline  First frame on dstream/market: kline (sparse)
+             observed: 3 frames in 30 s (0.1/s), 3 since the hub started
+  [PASS]    MD.stream.control  The subscription echo equals the subscription asked for
+             observed: fstream/public LIVE; fstream/market LIVE; dstream/public LIVE; dstream/market
+             LIVE
+  [PASS]    MD.feed.fstream-public  Feed fstream/public is alive and loses nothing
+             observed: LIVE; 10602 frames in 30 s (353.4/s); last frame 0.0 s ago; canary
+             !bookTicker last seen 0.0 s ago; 0 frame gaps; 0 reconnects; deflate on
+  [PASS]    MD.feed.fstream-market  Feed fstream/market is alive and loses nothing
+             observed: LIVE; 281 frames in 30 s (9.4/s); last frame 0.1 s ago; canary
+             !markPrice@arr@1s last seen 0.1 s ago; 0 frame gaps; 0 reconnects; deflate on
+  [PASS]    MD.feed.dstream-public  Feed dstream/public is alive and loses nothing
+             observed: LIVE; 1176 frames in 30 s (39.2/s); last frame 0.0 s ago; canary
+             btcusd_perp@depth@100ms last seen 0.0 s ago; 0 frame gaps; 0 reconnects; deflate on
+  [PASS]    MD.feed.dstream-market  Feed dstream/market is alive and loses nothing
+             observed: LIVE; 33 frames in 30 s (1.1/s); last frame 0.7 s ago; canary
+             btcusd_perp@markPrice@1s last seen 0.7 s ago; 0 frame gaps; 0 reconnects; deflate on
+  [PASS]    MI-Q01.mark  Mark price rows are fresh
+             observed: 823 scored symbols: FRESH 823; EXCLUDED 134 (not scored)
+  [PASS]    MI-Q01.book-top  Book tops are fresh or proven quiet
+             observed: 823 scored symbols: FRESH 823; EXCLUDED 134 (not scored)
+  [WARN]    MI-Q02.price  Prices are sane
+             observed: 823 scored symbols: FRESH 820, LAGGING 3; EXCLUDED 134 (not scored)
+             required: each TRADING symbol: positive finite prices, bid below ask, on the tick,
+             inside the percent band, within data.max_dev_bps of the mark
+             why/fix:  price: 3 symbols LAGGING (AGPUUSDT, SHAZUSDT, ZCSHUSDT); rules
+             MD-24.DEVIATION_MID_OUTLIER.
+  [PASS]    MI-Q03.book.0  Local order book is synchronised and verified
+             observed: BTCUSDT: SYNCED, verified 0.0 s ago, 0 resyncs in the last hour, 0 buffered
+             events, top check 272 matched and 0 mismatched
+  [PASS]    MI-Q03.book.1  Local order book is synchronised and verified
+             observed: BTCUSD_PERP: SYNCED, verified 1.0 s ago, 0 resyncs in the last hour, 0
+             buffered events, top check 220 matched and 0 mismatched
+  [PASS]    MI-Q03.pu-chain  Depth events chain without a break
+             observed: 2 books, 519 depth events applied, 0 ignored as old, 0 chain breaks, 0
+             resyncs scheduled
+  [PASS]    MI-Q03.top-crosscheck  Book tops equal the bookTicker stream
+             observed: 492 comparisons matched, 0 mismatched, 0 books withdrawn for two mismatches
+             in a row
+  [PASS]    MI-Q05.candles  Closed bars of the decision frames are complete
+             observed: 2 scored symbols: FRESH 2; EXCLUDED 134 (not scored)
+  [PASS]    MI-Q06.latency  Stream lag is normal
+             observed: lag p50 155 ms, p95 456 ms over 11309 frames; excess over the baseline
+             minimum 20 ms; clock uncertainty +/-175 ms
+  [PASS]    MI-Q06.rest-rtt  REST round trip is normal
+             observed: dapi 672 ms, fapi 350 ms
+  [PASS]    MD.loop-lag  The event loop is not blocked
+             observed: p99 249 ms over 232 ticks
+  [PASS]    MD.reconnects  No reconnect storm
+             observed: reconnects 0, storm_n 5
+  [PASS]    MD.resume  No clock step or resume is pending
+             observed: FRESH
+  [PASS]    MD.rest.reconcile  REST proves the streams
+             observed: 2 passes (0 failed); 823 rows compared, 7 unlisted, 0 not TRADING, 0
+             unreadable; 0 current, 0 behind, 0 mismatches; weight used about 132 of 2400 a minute
+  [WARN]    MD.hub.counters  The hub loses nothing it cannot account for
+             observed: 12032 tops and 28961 marks applied; ghost 240; st mismatches 0; parse errors
+             0; dropped 0; conflated 0; overflow resyncs 0; unread kinds 0
+             required: every drop, filter and parse failure is counted; none of them is a flood
+             why/fix:  240 rows of symbols that are not in the listing were dropped (first:
+             BDXNUSDT, AERGOUSDT, EOSUSDT, SXPUSDT, MATICUSDT, BTCSTUSDT, BNBBTC, FRONTUSDT); the
+             mark array carries such ghost symbols all day.
+  [PASS]    MD.breadth  Few symbols are stale at once
+             observed: scored 823, counted 823, bad 0; states: FRESH 820, LAGGING 3
+
+NOT VERIFIED BY THIS RUN (UNPROVEN; none of these is judged above)
+  - MD.window: The feed stays healthy for longer than this run lasted.
+      why not:  Only 30 s were observed. The 23 h rotation of a connection and the server's 24 h
+      connection cut are not exercised by a short run (UNVERIFIED live, plan decision D6), and slow
+      degradations do not show.
+      to close: Run the hub for a day under the application supervisor and read its health.
+  - MD.deep-book: A deep level of a local order book is right.
+      why not:  The update id chain and the top cross-check guard the touch. A wrong deep level with
+      an intact chain is found only by a periodic re-snapshot compare, which Phase 3 does not make.
+      to close: Phase 4 may add the compare for the books that size orders.
+
+RESULT
+  NOT VERIFIED: nothing failed, but 1 of 37 checks could not be verified (34 PASS, 2 WARN, 1
+  UNKNOWN). UNKNOWN is never a pass.
+  WARN (it passes; read its reason under CHECKS): MI-Q02.price, MD.hub.counters.
+  exit code 3
+  This says only that the listed checks gave this result in this run, over this window. It is not a
+  statement about any other moment.
+  2 items are listed under NOT VERIFIED: this run did not establish them and they are not part of
+  the result.
+  This command only reads public data. It used no key, placed no order and changed nothing on the
+  exchange or in your account.

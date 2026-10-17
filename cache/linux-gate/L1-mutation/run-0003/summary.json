@@ -1,0 +1,51 @@
+{
+ "label": "L1-mutation",
+ "head": "f3d76a2109983317de69818dc778b354ef5ddebb",
+ "started_utc": "2026-10-15T06:06:32.945577+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67572,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 4.2,
+   "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}",
+   "files": 656,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 234
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_resolve_is_refused_off_its_target[Windows-AMD64-libc0-x86_64-Linux only]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_resolve_is_refused_off_its_target[Darwin-arm64-libc1-aarch64-Linux only]",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_resolve_refuses_to_run_on_windows_before_pip",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

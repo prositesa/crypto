@@ -1,0 +1,7 @@
+scanner pass, 823 symbols: 1.05 ms per 1 s pass (laptop)
+property stop/liq/trail, 100 examples                     0.19 s  pass
+property no-martingale, 100 examples                      0.59 s  pass
+stateful lifecycle, 100 x 25 steps                        0.49 s  pass
+  planted until_inclusive                                 2.53 s  FAIL (caught)
+  planted skip_recheck_when_cached                        0.53 s  pass
+  planted refire_after_restart                            1.21 s  FAIL (caught)

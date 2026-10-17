@@ -1,0 +1,364 @@
+{
+ "sqlite_version": "3.50.4",
+ "ro_matrix_sequential": [
+  {
+   "handle": "mode=ro + query_only",
+   "mode": "PASSIVE",
+   "outcome": "OperationalError SQLITE_IOERR_WRITE (disk I/O error)",
+   "seconds": 1.48,
+   "main_changed": false,
+   "wal_changed": false,
+   "reader_still_reads": 200,
+   "writer_passive_checkpoint_after": [
+    0,
+    11,
+    11
+   ],
+   "before": {
+    "main_sha256": "5c9dec1886cc01f5",
+    "main_size": 4096,
+    "wal_sha256": "55a7ef4c10336edc",
+    "wal_size": 41232
+   }
+  },
+  {
+   "handle": "mode=ro + query_only",
+   "mode": "FULL",
+   "outcome": "OperationalError SQLITE_IOERR_WRITE (disk I/O error)",
+   "seconds": 1.45,
+   "main_changed": false,
+   "wal_changed": false,
+   "reader_still_reads": 200,
+   "writer_passive_checkpoint_after": [
+    0,
+    11,
+    11
+   ],
+   "before": {
+    "main_sha256": "5c9dec1886cc01f5",
+    "main_size": 4096,
+    "wal_sha256": "d6007fa584adb162",
+    "wal_size": 41232
+   }
+  },
+  {
+   "handle": "mode=ro + query_only",
+   "mode": "RESTART",
+   "outcome": "OperationalError SQLITE_IOERR_WRITE (disk I/O error)",
+   "seconds": 1.51,
+   "main_changed": false,
+   "wal_changed": false,
+   "reader_still_reads": 200,
+   "writer_passive_checkpoint_after": [
+    0,
+    11,
+    11
+   ],
+   "before": {
+    "main_sha256": "5c9dec1886cc01f5",
+    "main_size": 4096,
+    "wal_sha256": "06843753477d761c",
+    "wal_size": 41232
+   }
+  },
+  {
+   "handle": "mode=ro + query_only",
+   "mode": "TRUNCATE",
+   "outcome": "OperationalError SQLITE_IOERR_WRITE (disk I/O error)",
+   "seconds": 1.47,
+   "main_changed": false,
+   "wal_changed": false,
+   "reader_still_reads": 200,
+   "writer_passive_checkpoint_after": [
+    0,
+    11,
+    11
+   ],
+   "before": {
+    "main_sha256": "5c9dec1886cc01f5",
+    "main_size": 4096,
+    "wal_sha256": "ec32b36c8f0feefa",
+    "wal_size": 41232
+   }
+  },
+  {
+   "handle": "mode=ro",
+   "mode": "PASSIVE",
+   "outcome": "OperationalError SQLITE_IOERR_WRITE (disk I/O error)",
+   "seconds": 1.48,
+   "main_changed": false,
+   "wal_changed": false,
+   "reader_still_reads": 200,
+   "writer_passive_checkpoint_after": [
+    0,
+    11,
+    11
+   ],
+   "before": {
+    "main_sha256": "5c9dec1886cc01f5",
+    "main_size": 4096,
+    "wal_sha256": "e29f09ad0cae0f5f",
+    "wal_size": 41232
+   }
+  },
+  {
+   "handle": "mode=ro",
+   "mode": "FULL",
+   "outcome": "OperationalError SQLITE_IOERR_WRITE (disk I/O error)",
+   "seconds": 1.45,
+   "main_changed": false,
+   "wal_changed": false,
+   "reader_still_reads": 200,
+   "writer_passive_checkpoint_after": [
+    0,
+    11,
+    11
+   ],
+   "before": {
+    "main_sha256": "5c9dec1886cc01f5",
+    "main_size": 4096,
+    "wal_sha256": "529e59db03dc187e",
+    "wal_size": 41232
+   }
+  },
+  {
+   "handle": "mode=ro",
+   "mode": "RESTART",
+   "outcome": "OperationalError SQLITE_IOERR_WRITE (disk I/O error)",
+   "seconds": 1.48,
+   "main_changed": false,
+   "wal_changed": false,
+   "reader_still_reads": 200,
+   "writer_passive_checkpoint_after": [
+    0,
+    11,
+    11
+   ],
+   "before": {
+    "main_sha256": "5c9dec1886cc01f5",
+    "main_size": 4096,
+    "wal_sha256": "ce7c605d6495c974",
+    "wal_size": 41232
+   }
+  },
+  {
+   "handle": "mode=ro",
+   "mode": "TRUNCATE",
+   "outcome": "OperationalError SQLITE_IOERR_WRITE (disk I/O error)",
+   "seconds": 1.47,
+   "main_changed": false,
+   "wal_changed": false,
+   "reader_still_reads": 200,
+   "writer_passive_checkpoint_after": [
+    0,
+    11,
+    11
+   ],
+   "before": {
+    "main_sha256": "5c9dec1886cc01f5",
+    "main_size": 4096,
+    "wal_sha256": "bc44e04b9483431a",
+    "wal_size": 41232
+   }
+  }
+ ],
+ "rw_query_only_contrast": [
+  {
+   "mode": "PASSIVE",
+   "outcome": "rows=[(0, 10, 10)]",
+   "seconds": 0.034,
+   "main_changed": true,
+   "wal_changed": false,
+   "before": {
+    "main_sha256": "5c9dec1886cc01f5",
+    "main_size": 4096,
+    "wal_sha256": "f7c0dfa5e48663ce",
+    "wal_size": 41232
+   },
+   "after": {
+    "main_sha256": "c5695804dda4d7d4",
+    "main_size": 32768,
+    "wal_sha256": "f7c0dfa5e48663ce",
+    "wal_size": 41232
+   }
+  },
+  {
+   "mode": "FULL",
+   "outcome": "rows=[(0, 10, 10)]",
+   "seconds": 0.032,
+   "main_changed": true,
+   "wal_changed": false,
+   "before": {
+    "main_sha256": "5c9dec1886cc01f5",
+    "main_size": 4096,
+    "wal_sha256": "e44e4c71ccbf2a41",
+    "wal_size": 41232
+   },
+   "after": {
+    "main_sha256": "c5695804dda4d7d4",
+    "main_size": 32768,
+    "wal_sha256": "e44e4c71ccbf2a41",
+    "wal_size": 41232
+   }
+  },
+  {
+   "mode": "RESTART",
+   "outcome": "rows=[(0, 10, 10)]",
+   "seconds": 0.026,
+   "main_changed": true,
+   "wal_changed": false,
+   "before": {
+    "main_sha256": "5c9dec1886cc01f5",
+    "main_size": 4096,
+    "wal_sha256": "50d5f12438d9a2d4",
+    "wal_size": 41232
+   },
+   "after": {
+    "main_sha256": "c5695804dda4d7d4",
+    "main_size": 32768,
+    "wal_sha256": "50d5f12438d9a2d4",
+    "wal_size": 41232
+   }
+  },
+  {
+   "mode": "TRUNCATE",
+   "outcome": "rows=[(0, 0, 0)]",
+   "seconds": 0.032,
+   "main_changed": true,
+   "wal_changed": true,
+   "before": {
+    "main_sha256": "5c9dec1886cc01f5",
+    "main_size": 4096,
+    "wal_sha256": "00c1ba2145c35c30",
+    "wal_size": 41232
+   },
+   "after": {
+    "main_sha256": "c5695804dda4d7d4",
+    "main_size": 32768,
+    "wal_sha256": "e3b0c44298fc1c14",
+    "wal_size": 0
+   }
+  }
+ ],
+ "ro_parallel_8": {
+  "files_unchanged": true,
+  "results": [
+   [
+    [
+     "FULL",
+     false
+    ],
+    "rows=[(1, -1, -1)]",
+    0.01
+   ],
+   [
+    [
+     "FULL",
+     true
+    ],
+    "rows=[(1, -1, -1)]",
+    0.01
+   ],
+   [
+    [
+     "PASSIVE",
+     false
+    ],
+    "rows=[(1, -1, -1)]",
+    0.01
+   ],
+   [
+    [
+     "PASSIVE",
+     true
+    ],
+    "OperationalError SQLITE_IOERR_WRITE (disk I/O error)",
+    1.45
+   ],
+   [
+    [
+     "RESTART",
+     false
+    ],
+    "rows=[(1, -1, -1)]",
+    0.01
+   ],
+   [
+    [
+     "RESTART",
+     true
+    ],
+    "rows=[(1, -1, -1)]",
+    0.01
+   ],
+   [
+    [
+     "TRUNCATE",
+     false
+    ],
+    "rows=[(1, -1, -1)]",
+    0.01
+   ],
+   [
+    [
+     "TRUNCATE",
+     true
+    ],
+    "rows=[(1, -1, -1)]",
+    0.01
+   ]
+  ]
+ },
+ "concurrent_failed_ro_checkpoint": {
+  "attempt_outcome": "OperationalError SQLITE_IOERR_WRITE (disk I/O error)",
+  "attempt_seconds": 1.71,
+  "writer_commits_total": 94,
+  "writer_commits_inside_window": 93,
+  "writer_errors": 0,
+  "slowest_commit_ms": 1499.0
+ },
+ "reads_while_writer_commits": {
+  "counts_after_each_commit": [
+   201,
+   202,
+   203,
+   204,
+   205
+  ],
+  "snapshot_before": 205,
+  "snapshot_during_3_commits": 205,
+  "writer_passive_checkpoint_with_snapshot_open(busy,log,checkpointed)": [
+   0,
+   18,
+   15
+  ],
+  "after_snapshot_commit": 208
+ },
+ "last_read_only_handle_keeps_wal": {
+  "rows_read": 200,
+  "before": {
+   "main_sha256": "5c9dec1886cc01f5",
+   "main_size": 4096,
+   "wal_sha256": "6f9fbe7fca2a40cc",
+   "wal_size": 41232
+  },
+  "after": {
+   "main_sha256": "5c9dec1886cc01f5",
+   "main_size": 4096,
+   "wal_sha256": "6f9fbe7fca2a40cc",
+   "wal_size": 41232
+  },
+  "identical": true,
+  "shm_exists_after": true
+ },
+ "sw3_backup_sources": {
+  "mode=ro": {
+   "VACUUM INTO": "ok",
+   "Connection.backup()": "ok, rows=200"
+  },
+  "mode=ro + query_only": {
+   "VACUUM INTO": "SQLITE_READONLY: attempt to write a readonly database",
+   "Connection.backup()": "ok, rows=200"
+  }
+ }
+}

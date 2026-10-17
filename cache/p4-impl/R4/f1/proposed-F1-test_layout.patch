@@ -1,0 +1,30 @@
+--- a/tests/unit/scaffold/test_layout.py
++++ b/tests/unit/scaffold/test_layout.py
+@@ -167,7 +167,7 @@
+     "core.db.writer-lock", "data/core.db.writer-lock", ".env", ".env.local", "prod.env",
+     "id_rsa", "server.pem", "exchange.key", "bootstrap.toml", "config/settings/local.toml",
+     "config/settings/binance.local.toml", "secrets/anything.json", "core.db", "core.db-wal",
+-    "_wf/step-1b.js",
++    "_wf/step-1b.js", ".claude/settings.local.json",
+ )  # fmt: skip
+ # Names that look sensitive but are source or documents: ignoring them would lose work silently.
+ MUST_NOT_BE_IGNORED = (
+@@ -192,6 +192,10 @@
+         "_wf",
+     }
+ )
++# Local state of a development tool that .gitignore ignores on purpose ("Claude Code local
++# state"): Claude Code writes this file when the user allows a command for this project. It is the
++# user's own permission file, neither product nor source; MUST_BE_IGNORED keeps it ignored.
++LOCAL_TOOL_STATE = frozenset({".claude/settings.local.json"})
+ 
+ 
+ def _ignored_by_git(tmp_path: "Path", names: "Sequence[str]") -> set[str]:
+@@ -247,6 +251,7 @@
+             for name in files
+             if (directory / name).suffix in SOURCE_SUFFIXES
+         ]
++    present = [name for name in present if name not in LOCAL_TOOL_STATE]
+     assert present, "the walk found no source file"
+     assert sorted(_ignored_by_git(tmp_path, present)) == []
+ 

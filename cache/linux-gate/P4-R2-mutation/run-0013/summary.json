@@ -1,0 +1,67 @@
+{
+ "label": "P4-R2-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values",
+  "failed: tests/unit/risk/test_limit_set.py::test_the_hash_names_the_numbers_not_their_spelling_or_the_status"
+ ],
+ "started_utc": "2026-10-15T20:48:28.079196+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 76568,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.1,
+   "tail": "{\"files\": 671, \"directories\": 87, \"skipped\": 0}",
+   "files": 671,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 170
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_the_hash_is_the_sha256_of_the_sorted_canonical_values",
+      "kind": "failed",
+      "fingerprint": "5a671337767b6f0b6bcf8d4ad89310822b8d7c7d6bdb528bf8ce70fec03dbfcc",
+      "lines": [
+       "E       AssertionError: assert '0178a633ff839149e1895ecc227d5d7244d61fe452794dc78de7a164d704d332' == '43dd76907dbbe349aff915e810e82c3503147600aea02fe2230c00fc0c671d86'",
+       "E",
+       "E         - 43dd76907dbbe349aff915e810e82c3503147600aea02fe2230c00fc0c671d86",
+       "E         + 0178a633ff839149e1895ecc227d5d7244d61fe452794dc78de7a164d704d332"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_the_hash_names_the_numbers_not_their_spelling_or_the_status",
+      "kind": "failed",
+      "fingerprint": "4b984684cb38ecd33f644471dd15046774f6e472b4e5a3c67d6a2775b5b40618",
+      "lines": [
+       "E       AssertionError: assert '05fe32e463b3ced5d090e5e35dba62e8f859647ea7d26adb703e76c377a8b588' == '0178a633ff839149e1895ecc227d5d7244d61fe452794dc78de7a164d704d332'",
+       "E",
+       "E         - 0178a633ff839149e1895ecc227d5d7244d61fe452794dc78de7a164d704d332",
+       "E         + 05fe32e463b3ced5d090e5e35dba62e8f859647ea7d26adb703e76c377a8b588"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

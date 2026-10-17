@@ -1,0 +1,5 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== lock-verify: python -I scripts/lock.py verify
+lock files: OK
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:10:49.364062+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55844, "steps": {"snapshot": {"exit": 0, "seconds": 4.4, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "lock-verify": {"exit": 0, "seconds": 0.3, "tail": "lock files: OK"}}}

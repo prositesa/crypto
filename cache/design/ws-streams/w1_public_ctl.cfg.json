@@ -1,0 +1,337 @@
+{
+ "url": "wss://fstream.binance.com/public/stream",
+ "duration": 90,
+ "actions": [
+  {
+   "at": 0.5,
+   "send": {
+    "method": "LIST_SUBSCRIPTIONS",
+    "id": 1
+   }
+  },
+  {
+   "at": 1.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@bookTicker",
+     "ethusdt@bookTicker",
+     "atomusdt@bookTicker",
+     "ongusdt@bookTicker",
+     "xauusdt@bookTicker",
+     "tslausdt@bookTicker",
+     "spyusdt@bookTicker",
+     "btcusdt_261225@bookTicker",
+     "ethusdt_261225@bookTicker"
+    ],
+    "id": 2
+   }
+  },
+  {
+   "at": 1.5,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@depth",
+     "btcusdt@depth@100ms",
+     "btcusdt@depth@500ms",
+     "btcusdt@depth5",
+     "btcusdt@depth5@100ms",
+     "btcusdt@depth5@500ms",
+     "btcusdt@depth10@100ms",
+     "btcusdt@depth20",
+     "btcusdt@depth20@100ms",
+     "btcusdt@depth20@500ms"
+    ],
+    "id": 3
+   }
+  },
+  {
+   "at": 2.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "ethusdt@depth@100ms",
+     "atomusdt@depth@100ms",
+     "ongusdt@depth@100ms",
+     "xauusdt@depth@100ms",
+     "tslausdt@depth@100ms",
+     "spyusdt@depth@100ms",
+     "btcusdt_261225@depth@100ms",
+     "ethusdt_261225@depth@100ms",
+     "atomusdt@depth@500ms",
+     "atomusdt@depth20@500ms"
+    ],
+    "id": 4
+   }
+  },
+  {
+   "at": 3.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusd_perp@bookTicker"
+    ],
+    "id": 6
+   }
+  },
+  {
+   "at": 3.5,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusd_perp@depth@100ms"
+    ],
+    "id": 7
+   }
+  },
+  {
+   "at": 4.0,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusd_perp@depth5@100ms"
+    ],
+    "id": 8
+   }
+  },
+  {
+   "at": 4.5,
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "!bookTicker"
+    ],
+    "id": 9
+   }
+  },
+  {
+   "at": 6.0,
+   "send": {
+    "method": "LIST_SUBSCRIPTIONS",
+    "id": 5
+   }
+  },
+  {
+   "at": 20,
+   "ping": true
+  },
+  {
+   "at": 50,
+   "ping": true
+  },
+  {
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "foobar"
+    ],
+    "id": 100
+   },
+   "at": 62
+  },
+  {
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "xxxyyyzzzusdt@bookTicker"
+    ],
+    "id": 101
+   },
+   "at": 63
+  },
+  {
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "BTCUSDT@bookTicker"
+    ],
+    "id": 102
+   },
+   "at": 64
+  },
+  {
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@markPrice"
+    ],
+    "id": 103
+   },
+   "at": 65
+  },
+  {
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@depth@250ms"
+    ],
+    "id": 104
+   },
+   "at": 66
+  },
+  {
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@bookTicker"
+    ],
+    "id": 105
+   },
+   "at": 67
+  },
+  {
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "adausdt@bookTicker",
+     "foobar2"
+    ],
+    "id": 118
+   },
+   "at": 68
+  },
+  {
+   "send": {
+    "method": "UNSUBSCRIBE",
+    "params": [
+     "ethusdt@depth@500ms"
+    ],
+    "id": 106
+   },
+   "at": 69
+  },
+  {
+   "send": {
+    "method": "UNSUBSCRIBE",
+    "params": [
+     "btcusdt@depth10@100ms"
+    ],
+    "id": 107
+   },
+   "at": 70
+  },
+  {
+   "send": {
+    "method": "LIST_SUBSCRIPTIONS",
+    "id": 108
+   },
+   "at": 71
+  },
+  {
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@depth5@500ms"
+    ],
+    "id": "e9d6b4349871b40611412680b3445fac"
+   },
+   "at": 72
+  },
+  {
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [
+     "btcusdt@aggTrade"
+    ]
+   },
+   "at": 73
+  },
+  {
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": [],
+    "id": 109
+   },
+   "at": 74
+  },
+  {
+   "send": {
+    "method": "SUBSCRIBE",
+    "params": "btcusdt@depth",
+    "id": 110
+   },
+   "at": 75
+  },
+  {
+   "raw": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@aggTrade\"],\"id\":-1}",
+   "at": 76
+  },
+  {
+   "raw": "{\"method\":\"SUBSCRIBE\",\"params\":[\"btcusdt@aggTrade\"],\"id\":null}",
+   "at": 77
+  },
+  {
+   "send": {
+    "method": "FOO",
+    "id": 111
+   },
+   "at": 78
+  },
+  {
+   "send": {
+    "id": 112
+   },
+   "at": 79
+  },
+  {
+   "send": {
+    "method": "GET_PROPERTY",
+    "params": [
+     "combined"
+    ],
+    "id": 113
+   },
+   "at": 80
+  },
+  {
+   "send": {
+    "method": "SET_PROPERTY",
+    "params": [
+     "combined",
+     false
+    ],
+    "id": 114
+   },
+   "at": 81
+  },
+  {
+   "send": {
+    "method": "SET_PROPERTY",
+    "params": [
+     "combined",
+     true
+    ],
+    "id": 115
+   },
+   "at": 82
+  },
+  {
+   "send": {
+    "method": "SET_PROPERTY",
+    "params": [
+     "foo",
+     true
+    ],
+    "id": 116
+   },
+   "at": 83
+  },
+  {
+   "send": {
+    "method": "SET_PROPERTY",
+    "params": [
+     "combined",
+     "x"
+    ],
+    "id": 117
+   },
+   "at": 84
+  },
+  {
+   "raw": "{bad json",
+   "at": 85
+  }
+ ],
+ "name": "w1_public_ctl"
+}

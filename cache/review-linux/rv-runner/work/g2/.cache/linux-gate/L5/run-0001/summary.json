@@ -1,0 +1,77 @@
+{
+ "label": "L5",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "743b0515086bb88cee91c42d3de5fc127435880fcfe0bd6a3716a277f15936c3",
+ "containers": {
+  "pytest-A": {
+   "started_utc": "2026-10-15T11:15:42.511077+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 548968,
+   "durations": {
+    "snapshot": 6.5,
+    "install": 3.4,
+    "pytest-A": 970.6
+   }
+  },
+  "tools": {
+   "started_utc": "2026-10-15T11:32:05.990069+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 154412,
+   "durations": {
+    "snapshot": 14.9,
+    "install": 3.7,
+    "ruff-check": 0.0,
+    "ruff-format": 0.0,
+    "mypy": 1.8,
+    "lint-imports": 0.6,
+    "lock-verify": 0.4
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-15T11:33:01.192191+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 549432,
+   "durations": {
+    "snapshot": 6.5,
+    "install": 3.1,
+    "pytest-B": 1019.9
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "collect": 3,
+   "failed": 10,
+   "passed": 15755,
+   "skipped": 115,
+   "xfailed": 12
+  },
+  "pytest-B": {
+   "collect": 3,
+   "failed": 10,
+   "passed": 15755,
+   "skipped": 115,
+   "xfailed": 12
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+  "new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+  "new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+  "new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]"
+ ],
+ "notes": []
+}

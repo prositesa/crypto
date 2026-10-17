@@ -1,0 +1,81 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 37%]
+........................................................................ [ 43%]
+........................................................................ [ 50%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 68%]
+........................................................................ [ 75%]
+........................................................................ [ 81%]
+........................................................................ [ 87%]
+...........................................................F............ [ 93%]
+......................................................................   [100%]
+================================== FAILURES ===================================
+_________________ test_a_proxy_in_the_environment_is_ignored __________________
+tests\contract\stream\test_ws_transport.py:513: in test_a_proxy_in_the_environment_is_ignored
+    run(scenario())
+tests\contract\stream\loopback_kit.py:87: in run
+    result = asyncio.run(wrapper())
+             ^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests\contract\stream\loopback_kit.py:85: in wrapper
+    return await coroutine
+           ^^^^^^^^^^^^^^^
+tests\contract\stream\test_ws_transport.py:509: in scenario
+    session = await kit.connect()
+              ^^^^^^^^^^^^^^^^^^^
+tests\contract\stream\loopback_kit.py:123: in connect
+    return await self.transport.connect(target, deadlines)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\adapters\base\transport\ws_transport.py:531: in connect
+    connection = await self._open_tracked(checked, deadlines, tls)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\adapters\base\transport\ws_transport.py:574: in _open_tracked
+    return await task
+           ^^^^^^^^^^
+src\trader\adapters\base\transport\ws_transport.py:618: in _open
+    raise self._open_fault(exc) from None
+E   trader_domain.stream_seam.StreamFault: CONNECT/RESET/TCP_REFUSED: connection refused
+=========================== short test summary info ===========================
+FAILED tests/contract/stream/test_ws_transport.py::test_a_proxy_in_the_environment_is_ignored
+1 failed, 1149 passed in 34.23s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+All checks passed!

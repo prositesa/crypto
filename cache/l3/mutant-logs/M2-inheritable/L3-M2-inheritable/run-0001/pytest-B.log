@@ -1,0 +1,86 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/store/test_writer_lock.py tests/unit/store/test_faults_inprocess.py tests/unit/store/test_fail_closed_paths.py tests/unit/store/test_single_writer.py -q -p no:cacheprovider
+...................F.................................................... [ 77%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+______ test_a_program_started_by_the_holder_inherits_nothing_of_the_lock _______
+
+self = <trader.store.writer_lock.WriterLock object at 0x7648322b0150>, fd = 11
+path = PosixPath('/scratch/basetemp/test_a_program_started_by_the_0/core.db.writer-lock')
+attempts = 1
+
+    def _lock(self, fd: int, path: Path, *, attempts: int) -> None:
+        """``flock`` the sidecar: ``attempts`` tries at most, the injected pause between two."""
+        contention: OSError | None = None
+        for attempt in range(attempts):
+            if attempt:
+                self._waiter.wait_ns(WRITER_LOCK_RETRY_INTERVAL_NS)
+            try:
+>               fcntl.flock(fd, _EXCLUSIVE)
+E               BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+src/trader/store/writer_lock.py:291: BlockingIOError
+
+The above exception was the direct cause of the following exception:
+
+db_path = PosixPath('/scratch/basetemp/test_a_program_started_by_the_0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x7648324d9440>
+children = [<tests.unit.store.support.Child object at 0x7648325a1090>]
+
+    def test_a_program_started_by_the_holder_inherits_nothing_of_the_lock(
+        db_path: Path, clock: ManualClock, children: list[Child]
+    ) -> None:
+        """``O_CLOEXEC``: a child started with every inheritable descriptor must not keep the lock
+        once the holder's descriptor is gone (closed without an unlock, as the holder's death does)."""
+        lock = WriterLock(db_path, clock)
+        lock.acquire()
+        held_fd = lock._fd
+        assert held_fd is not None
+        inheritable = os.get_inheritable(held_fd)
+        child = spawn([sys.executable, "-I", "-c", WAITS_FOR_STDIN], close_fds=False)
+        children.append(child)
+        child.read_ready()  # the child has run its exec: it holds whatever it inherited
+        lock._fd = None
+        os.close(held_fd)  # the holder "dies": its descriptor is closed and nothing unlocks
+>       with WriterLock(db_path, clock) as again:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_writer_lock.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/writer_lock.py:392: in __enter__
+    self.acquire()
+src/trader/store/writer_lock.py:268: in acquire
+    self._lock(fd, path, attempts=WRITER_LOCK_ATTEMPTS if wait_for_dead_holder else 1)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.writer_lock.WriterLock object at 0x7648322b0150>, fd = 11
+path = PosixPath('/scratch/basetemp/test_a_program_started_by_the_0/core.db.writer-lock')
+attempts = 1
+
+    def _lock(self, fd: int, path: Path, *, attempts: int) -> None:
+        """``flock`` the sidecar: ``attempts`` tries at most, the injected pause between two."""
+        contention: OSError | None = None
+        for attempt in range(attempts):
+            if attempt:
+                self._waiter.wait_ns(WRITER_LOCK_RETRY_INTERVAL_NS)
+            try:
+                fcntl.flock(fd, _EXCLUSIVE)
+            except OSError as exc:
+                if exc.errno not in _CONTENTION_ERRNOS:
+                    raise StoreError(
+                        StoreRefusal.OPEN_FAILED, f"cannot lock {path}: {exc}"
+                    ) from exc
+                contention = exc
+            else:
+                return
+        holder = _read_holder(path)
+>       raise WriterLockHeldError(
+            f"{path} is locked by another handle (holder record: {holder})", holder
+        ) from contention
+E       trader.store.errors.WriterLockHeldError: WRITER_LOCK_HELD: /scratch/basetemp/test_a_program_started_by_the_0/core.db.writer-lock is locked by another handle (holder record: pid=14 acquired_ts_utc_ns=1791504000000000000)
+
+src/trader/store/writer_lock.py:301: WriterLockHeldError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_writer_lock.py::test_a_program_started_by_the_holder_inherits_nothing_of_the_lock
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T08:08:15.573553+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79112, "steps": {"snapshot": {"exit": 0, "seconds": 23.5, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 92}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_writer_lock.py::test_a_program_started_by_the_holder_inherits_nothing_of_the_lock", "kind": "failed"}], "skips": {}}}}}

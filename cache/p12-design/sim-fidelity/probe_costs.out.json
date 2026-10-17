@@ -1,0 +1,850 @@
+{
+ "probe_time_utc_ms": 1792090479218,
+ "exchange_info": {
+  "symbols": 927,
+  "by_status": {
+   "TRADING": 793,
+   "SETTLING": 133,
+   "PENDING_TRADING": 1
+  },
+  "by_contract_and_underlying": {
+   "PERPETUAL/COIN": 699,
+   "PERPETUAL/INDEX": 3,
+   "TRADIFI_PERPETUAL/COMMODITY": 8,
+   "TRADIFI_PERPETUAL/EQUITY": 183,
+   "TRADIFI_PERPETUAL/PREMARKET": 4,
+   "TRADIFI_PERPETUAL/KR_EQUITY": 8,
+   "CURRENT_QUARTER/COIN": 2,
+   "TRADIFI_PERPETUAL/HK_EQUITY": 15,
+   "TRADIFI_PERPETUAL/CN_EQUITY": 2,
+   "TRADIFI_PERPETUAL/FX": 1,
+   "NEXT_QUARTER/COIN": 2
+  },
+  "liquidation_fee_counts": {
+   "0.012500": 28,
+   "0.020000": 230,
+   "0.015000": 613,
+   "0.025000": 48,
+   "0.010000": 8
+  },
+  "market_take_bound_counts": {
+   "0.05": 38,
+   "0.10": 113,
+   "0.15": 527,
+   "0.25": 9,
+   "0.20": 10,
+   "0.50": 1,
+   "0.30": 6,
+   "0.40": 2,
+   "0.02": 1,
+   "0.03": 218,
+   "0.08": 1,
+   "0.01": 1
+  },
+  "trigger_protect_counts": {
+   "0.0500": 39,
+   "0.1000": 112,
+   "0.1500": 527,
+   "0.25": 9,
+   "0.2000": 10,
+   "0.5": 1,
+   "0.3000": 6,
+   "0.4000": 2,
+   "0.0200": 1,
+   "0.0300": 218,
+   "0.0800": 1,
+   "0.0100": 1
+  },
+  "not_trading_perpetuals_sample": [
+   [
+    "OMGUSDT",
+    "SETTLING",
+    1738314000000,
+    1593680400000
+   ],
+   [
+    "WAVESUSDT",
+    "SETTLING",
+    1718096400000,
+    1597215600000
+   ],
+   [
+    "MKRUSDT",
+    "SETTLING",
+    1757322000000,
+    1597302000000
+   ],
+   [
+    "DEFIUSDT",
+    "SETTLING",
+    1754902800000,
+    1598598000000
+   ],
+   [
+    "BALUSDT",
+    "SETTLING",
+    1744621200000,
+    1598943600000
+   ],
+   [
+    "ICXUSDT",
+    "SETTLING",
+    1787734800000,
+    1600153200000
+   ],
+   [
+    "STORJUSDT",
+    "SETTLING",
+    1787734800000,
+    1600239600000
+   ],
+   [
+    "BLZUSDT",
+    "SETTLING",
+    1734944400000,
+    1600326000000
+   ],
+   [
+    "FTMUSDT",
+    "SETTLING",
+    1736154000000,
+    1600930800000
+   ],
+   [
+    "FLMUSDT",
+    "SETTLING",
+    1763715600000,
+    1601362800000
+   ],
+   [
+    "RENUSDT",
+    "SETTLING",
+    1733216400000,
+    1602572400000
+   ],
+   [
+    "LRCUSDT",
+    "SETTLING",
+    1774342800000,
+    1603091100000
+   ],
+   [
+    "OCEANUSDT",
+    "SETTLING",
+    1719306000000,
+    1604386800000
+   ],
+   [
+    "ALPHAUSDT",
+    "SETTLING",
+    1758618000000,
+    1606114800000
+   ],
+   [
+    "UNFIUSDT",
+    "SETTLING",
+    1730278800000,
+    1612854000000
+   ]
+  ],
+  "not_trading_perpetuals_count": 134
+ },
+ "spread_snapshot": {
+  "n_perpetuals_with_volume": 568,
+  "low": {
+   "n": 189,
+   "quote_vol_24h_range": [
+    286,
+    2559095
+   ],
+   "spread_bps_p10_p50_p90_max": [
+    1.68,
+    4.27,
+    8.31,
+    25.51
+   ],
+   "tick_bps_p50": 2.527,
+   "share_at_one_tick": 0.55,
+   "top_of_book_usd_p10_p50_p90": [
+    11,
+    55,
+    296
+   ]
+  },
+  "mid": {
+   "n": 189,
+   "quote_vol_24h_range": [
+    2573262,
+    8138618
+   ],
+   "spread_bps_p10_p50_p90_max": [
+    1.12,
+    3.39,
+    7.76,
+    14.56
+   ],
+   "tick_bps_p50": 2.128,
+   "share_at_one_tick": 0.683,
+   "top_of_book_usd_p10_p50_p90": [
+    10,
+    80,
+    433
+   ]
+  },
+  "high": {
+   "n": 190,
+   "quote_vol_24h_range": [
+    8237563,
+    17373095147
+   ],
+   "spread_bps_p10_p50_p90_max": [
+    0.39,
+    1.8,
+    5.76,
+    13.45
+   ],
+   "tick_bps_p50": 1.375,
+   "share_at_one_tick": 0.816,
+   "top_of_book_usd_p10_p50_p90": [
+    9,
+    170,
+    5467
+   ]
+  },
+  "all_spread_bps_p50": 3.3,
+  "below_5m_quote_volume": 292
+ },
+ "funding_info": {
+  "rows": 809,
+  "interval_hours_counts": {
+   "4": 470,
+   "8": 339
+  }
+ },
+ "funding_history_2020_03_12": [
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1583884800001,
+   "fundingRate": "0.00010000",
+   "markPrice": "",
+   "rateType": "Regular"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1583913600000,
+   "fundingRate": "0.00010000",
+   "markPrice": "",
+   "rateType": "Regular"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1583942400000,
+   "fundingRate": "0.00022898",
+   "markPrice": "",
+   "rateType": "Regular"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1583971200001,
+   "fundingRate": "0.00010572",
+   "markPrice": "",
+   "rateType": "Regular"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1584000000001,
+   "fundingRate": "0.00010000",
+   "markPrice": "",
+   "rateType": "Regular"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1584028800000,
+   "fundingRate": "-0.00015149",
+   "markPrice": "",
+   "rateType": "Regular"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1584057600000,
+   "fundingRate": "-0.00016073",
+   "markPrice": "",
+   "rateType": "Regular"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1584086400000,
+   "fundingRate": "-0.00300000",
+   "markPrice": "",
+   "rateType": "Regular"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1584115200002,
+   "fundingRate": "-0.00065378",
+   "markPrice": "",
+   "rateType": "Regular"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1584144000000,
+   "fundingRate": "-0.00076421",
+   "markPrice": "",
+   "rateType": "Regular"
+  }
+ ],
+ "funding_history_latest": [
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1791993600002,
+   "fundingRate": "-0.00001788",
+   "markPrice": "81603.10144203",
+   "rateType": "Regular"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1792022400000,
+   "fundingRate": "-0.00004135",
+   "markPrice": "81641.50000000",
+   "rateType": "Regular"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1792051200000,
+   "fundingRate": "0.00006617",
+   "markPrice": "81492.97086957",
+   "rateType": "Regular"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "fundingTime": 1792080000000,
+   "fundingRate": "0.00001828",
+   "markPrice": "82381.67929710",
+   "rateType": "Regular"
+  }
+ ],
+ "mark_klines_2020_03_12_1200": [
+  [
+   1584014400000,
+   "6048.04784182",
+   "6059.32413872",
+   "6019.62827476",
+   "6032.32154468",
+   "0",
+   1584014459999,
+   "0",
+   60,
+   "0",
+   "0",
+   "0"
+  ],
+  [
+   1584014460000,
+   "6024.52158993",
+   "6052.63786438",
+   "6024.52158993",
+   "6052.03190423",
+   "0",
+   1584014519999,
+   "0",
+   60,
+   "0",
+   "0",
+   "0"
+  ],
+  [
+   1584014520000,
+   "6051.87869380",
+   "6133.56234848",
+   "6051.87869380",
+   "6125.85896327",
+   "0",
+   1584014579999,
+   "0",
+   60,
+   "0",
+   "0",
+   "0"
+  ]
+ ],
+ "trade_klines_2020_03_12_1200": [
+  [
+   1584014400000,
+   "6046.39",
+   "6050.00",
+   "6000.00",
+   "6006.37",
+   "653.078",
+   1584014459999,
+   "3931578.02895",
+   1714,
+   "278.391",
+   "1676293.46880",
+   "0"
+  ],
+  [
+   1584014460000,
+   "6009.67",
+   "6046.76",
+   "6003.83",
+   "6046.40",
+   "520.053",
+   1584014519999,
+   "3133809.89453",
+   1730,
+   "360.566",
+   "2173229.21341",
+   "0"
+  ],
+  [
+   1584014520000,
+   "6040.88",
+   "6167.69",
+   "6036.02",
+   "6126.18",
+   "1767.471",
+   1584014579999,
+   "10796308.74089",
+   3003,
+   "1136.194",
+   "6939579.69768",
+   "0"
+  ]
+ ],
+ "aggtrades_latest_fields": [
+  {
+   "a": 3486907035,
+   "p": "82327.30",
+   "q": "1.167",
+   "nq": "1.167",
+   "f": 8177284649,
+   "l": 8177284654,
+   "T": 1792090504570,
+   "m": true
+  },
+  {
+   "a": 3486907036,
+   "p": "82327.30",
+   "q": "0.003",
+   "nq": "0.003",
+   "f": 8177284655,
+   "l": 8177284655,
+   "T": 1792090504819,
+   "m": true
+  },
+  {
+   "a": 3486907037,
+   "p": "82327.40",
+   "q": "0.001",
+   "nq": "0.001",
+   "f": 8177284656,
+   "l": 8177284656,
+   "T": 1792090504916,
+   "m": false
+  }
+ ],
+ "aggtrades_3_days_ago": {
+  "_error": 400,
+  "_body": "{\"code\":-4166,\"msg\":\"Search window is restricted to recent 2 days only.\"}"
+ },
+ "depth_walks": {
+  "AGLDUSDT": {
+   "tercile": "low",
+   "quote_vol_24h": 1271406,
+   "spread_bps": 5.51,
+   "buy_1k_bps_vs_mid": 7.04,
+   "buy_1k_within_50_levels": true,
+   "buy_10k_bps_vs_mid": 16.74,
+   "buy_10k_within_50_levels": true,
+   "buy_50k_bps_vs_mid": 62.99,
+   "buy_50k_within_50_levels": true,
+   "ask_usd_within_10bps": 2471,
+   "ask_usd_within_50bps": 20795
+  },
+  "BANDUSDT": {
+   "tercile": "low",
+   "quote_vol_24h": 1704391,
+   "spread_bps": 12.37,
+   "buy_1k_bps_vs_mid": 11.88,
+   "buy_1k_within_50_levels": true,
+   "buy_10k_bps_vs_mid": 31.2,
+   "buy_10k_within_50_levels": true,
+   "buy_50k_bps_vs_mid": 111.11,
+   "buy_50k_within_50_levels": false,
+   "ask_usd_within_10bps": 175,
+   "ask_usd_within_50bps": 10908
+  },
+  "TLMUSDT": {
+   "tercile": "low",
+   "quote_vol_24h": 2172042,
+   "spread_bps": 7.78,
+   "buy_1k_bps_vs_mid": 9.83,
+   "buy_1k_within_50_levels": true,
+   "buy_10k_bps_vs_mid": 22.89,
+   "buy_10k_within_50_levels": true,
+   "buy_50k_bps_vs_mid": 96.93,
+   "buy_50k_within_50_levels": true,
+   "ask_usd_within_10bps": 236,
+   "ask_usd_within_50bps": 14726
+  },
+  "TRIAUSDT": {
+   "tercile": "mid",
+   "quote_vol_24h": 3664346,
+   "spread_bps": 3.55,
+   "buy_1k_bps_vs_mid": 7.33,
+   "buy_1k_within_50_levels": true,
+   "buy_10k_bps_vs_mid": 28.18,
+   "buy_10k_within_50_levels": true,
+   "buy_50k_bps_vs_mid": 85.64,
+   "buy_50k_within_50_levels": false,
+   "ask_usd_within_10bps": 1211,
+   "ask_usd_within_50bps": 9253
+  },
+  "AIOUSDT": {
+   "tercile": "mid",
+   "quote_vol_24h": 4810734,
+   "spread_bps": 9.96,
+   "buy_1k_bps_vs_mid": 13.42,
+   "buy_1k_within_50_levels": true,
+   "buy_10k_bps_vs_mid": 42.53,
+   "buy_10k_within_50_levels": true,
+   "buy_50k_bps_vs_mid": 97.46,
+   "buy_50k_within_50_levels": false,
+   "ask_usd_within_10bps": 319,
+   "ask_usd_within_50bps": 6129
+  },
+  "DODOXUSDT": {
+   "tercile": "mid",
+   "quote_vol_24h": 6454254,
+   "spread_bps": 1.88,
+   "buy_1k_bps_vs_mid": 6.69,
+   "buy_1k_within_50_levels": true,
+   "buy_10k_bps_vs_mid": 19.87,
+   "buy_10k_within_50_levels": false,
+   "buy_50k_bps_vs_mid": 19.87,
+   "buy_50k_within_50_levels": false,
+   "ask_usd_within_10bps": 827,
+   "ask_usd_within_50bps": 8128
+  },
+  "KAIAUSDT": {
+   "tercile": "high",
+   "quote_vol_24h": 13752066,
+   "spread_bps": 4.6,
+   "buy_1k_bps_vs_mid": 4.77,
+   "buy_1k_within_50_levels": true,
+   "buy_10k_bps_vs_mid": 10.14,
+   "buy_10k_within_50_levels": true,
+   "buy_50k_bps_vs_mid": 30.39,
+   "buy_50k_within_50_levels": true,
+   "ask_usd_within_10bps": 4724,
+   "ask_usd_within_50bps": 40349
+  },
+  "GRASSUSDT": {
+   "tercile": "high",
+   "quote_vol_24h": 31828530,
+   "spread_bps": 3.01,
+   "buy_1k_bps_vs_mid": 3.27,
+   "buy_1k_within_50_levels": true,
+   "buy_10k_bps_vs_mid": 13.2,
+   "buy_10k_within_50_levels": true,
+   "buy_50k_bps_vs_mid": 23.74,
+   "buy_50k_within_50_levels": true,
+   "ask_usd_within_10bps": 2418,
+   "ask_usd_within_50bps": 142264
+  },
+  "TIAUSDT": {
+   "tercile": "high",
+   "quote_vol_24h": 91248899,
+   "spread_bps": 1.71,
+   "buy_1k_bps_vs_mid": 1.08,
+   "buy_1k_within_50_levels": true,
+   "buy_10k_bps_vs_mid": 4.63,
+   "buy_10k_within_50_levels": true,
+   "buy_50k_bps_vs_mid": 11.26,
+   "buy_50k_within_50_levels": true,
+   "ask_usd_within_10bps": 20182,
+   "ask_usd_within_50bps": 175662
+  }
+ },
+ "klines_of_not_trading_symbol": {
+  "symbol": "OMGUSDT",
+  "answer": [
+   [
+    1791849600000,
+    "0.2910",
+    "0.2910",
+    "0.2910",
+    "0.2910",
+    "0",
+    1791935999999,
+    "0",
+    0,
+    "0",
+    "0",
+    "0"
+   ],
+   [
+    1791936000000,
+    "0.2910",
+    "0.2910",
+    "0.2910",
+    "0.2910",
+    "0",
+    1792022399999,
+    "0",
+    0,
+    "0",
+    "0",
+    "0"
+   ],
+   [
+    1792022400000,
+    "0.2910",
+    "0.2910",
+    "0.2910",
+    "0.2910",
+    "0",
+    1792108799999,
+    "0",
+    0,
+    "0",
+    "0",
+    "0"
+   ]
+  ]
+ },
+ "klines_of_old_delisted_LUNAUSDT": [
+  [
+   1651363200000,
+   "78.0230",
+   "82.5980",
+   "76.7380",
+   "82.1300",
+   "12908858",
+   1651449599999,
+   "1034905558.4470",
+   1163071,
+   "6498821",
+   "521091181.5140",
+   "0"
+  ],
+  [
+   1651449600000,
+   "82.1310",
+   "85.2800",
+   "80.3940",
+   "84.2180",
+   "15827921",
+   1651535999999,
+   "1316433339.9500",
+   1299419,
+   "8076155",
+   "671881931.7590",
+   "0"
+  ],
+  [
+   1651536000000,
+   "84.2160",
+   "85.8800",
+   "81.1220",
+   "82.4660",
+   "9910157",
+   1651622399999,
+   "829809025.6500",
+   871534,
+   "5034038",
+   "421556976.0230",
+   "0"
+  ]
+ ],
+ "request_log": [
+  {
+   "path": "/fapi/v1/exchangeInfo",
+   "params": null,
+   "status": 200,
+   "used_weight_1m": "538"
+  },
+  {
+   "path": "/fapi/v1/ticker/bookTicker",
+   "params": null,
+   "status": 200,
+   "used_weight_1m": "5"
+  },
+  {
+   "path": "/fapi/v1/ticker/24hr",
+   "params": null,
+   "status": 200,
+   "used_weight_1m": "659"
+  },
+  {
+   "path": "/fapi/v1/fundingInfo",
+   "params": null,
+   "status": 200,
+   "used_weight_1m": null
+  },
+  {
+   "path": "/fapi/v1/fundingRate",
+   "params": {
+    "symbol": "BTCUSDT",
+    "startTime": 1583884800000,
+    "endTime": 1584144000000,
+    "limit": 20
+   },
+   "status": 200,
+   "used_weight_1m": null
+  },
+  {
+   "path": "/fapi/v1/fundingRate",
+   "params": {
+    "symbol": "BTCUSDT",
+    "limit": 4
+   },
+   "status": 200,
+   "used_weight_1m": null
+  },
+  {
+   "path": "/fapi/v1/markPriceKlines",
+   "params": {
+    "symbol": "BTCUSDT",
+    "interval": "1m",
+    "startTime": 1584014400000,
+    "limit": 3
+   },
+   "status": 200,
+   "used_weight_1m": "810"
+  },
+  {
+   "path": "/fapi/v1/klines",
+   "params": {
+    "symbol": "BTCUSDT",
+    "interval": "1m",
+    "startTime": 1584014400000,
+    "limit": 3
+   },
+   "status": 200,
+   "used_weight_1m": "0"
+  },
+  {
+   "path": "/fapi/v1/aggTrades",
+   "params": {
+    "symbol": "BTCUSDT",
+    "limit": 3
+   },
+   "status": 200,
+   "used_weight_1m": "106"
+  },
+  {
+   "path": "/fapi/v1/aggTrades",
+   "params": {
+    "symbol": "BTCUSDT",
+    "startTime": 1791831306435,
+    "endTime": 1791831366435,
+    "limit": 3
+   },
+   "status": 400,
+   "body": "{\"code\":-4166,\"msg\":\"Search window is restricted to recent 2 days only.\"}"
+  },
+  {
+   "path": "/fapi/v1/depth",
+   "params": {
+    "symbol": "AGLDUSDT",
+    "limit": 50
+   },
+   "status": 200,
+   "used_weight_1m": "174"
+  },
+  {
+   "path": "/fapi/v1/depth",
+   "params": {
+    "symbol": "BANDUSDT",
+    "limit": 50
+   },
+   "status": 200,
+   "used_weight_1m": "216"
+  },
+  {
+   "path": "/fapi/v1/depth",
+   "params": {
+    "symbol": "TLMUSDT",
+    "limit": 50
+   },
+   "status": 200,
+   "used_weight_1m": "293"
+  },
+  {
+   "path": "/fapi/v1/depth",
+   "params": {
+    "symbol": "TRIAUSDT",
+    "limit": 50
+   },
+   "status": 200,
+   "used_weight_1m": "326"
+  },
+  {
+   "path": "/fapi/v1/depth",
+   "params": {
+    "symbol": "AIOUSDT",
+    "limit": 50
+   },
+   "status": 200,
+   "used_weight_1m": "354"
+  },
+  {
+   "path": "/fapi/v1/depth",
+   "params": {
+    "symbol": "DODOXUSDT",
+    "limit": 50
+   },
+   "status": 200,
+   "used_weight_1m": "397"
+  },
+  {
+   "path": "/fapi/v1/depth",
+   "params": {
+    "symbol": "KAIAUSDT",
+    "limit": 50
+   },
+   "status": 200,
+   "used_weight_1m": "434"
+  },
+  {
+   "path": "/fapi/v1/depth",
+   "params": {
+    "symbol": "GRASSUSDT",
+    "limit": 50
+   },
+   "status": 200,
+   "used_weight_1m": "462"
+  },
+  {
+   "path": "/fapi/v1/depth",
+   "params": {
+    "symbol": "TIAUSDT",
+    "limit": 50
+   },
+   "status": 200,
+   "used_weight_1m": "495"
+  },
+  {
+   "path": "/fapi/v1/klines",
+   "params": {
+    "symbol": "OMGUSDT",
+    "interval": "1d",
+    "limit": 3
+   },
+   "status": 200,
+   "used_weight_1m": "531"
+  },
+  {
+   "path": "/fapi/v1/klines",
+   "params": {
+    "symbol": "LUNAUSDT",
+    "interval": "1d",
+    "startTime": 1651363200000,
+    "limit": 3
+   },
+   "status": 200,
+   "used_weight_1m": "557"
+  }
+ ]
+}

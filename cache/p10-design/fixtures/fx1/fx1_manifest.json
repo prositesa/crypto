@@ -1,0 +1,442 @@
+{
+ "fixture": "FX-1",
+ "label": "CAPTURED",
+ "built_by": "build_fx1.py (lane P0-5)",
+ "source_dir": ".cache/p10-design/marketdata-feasibility/",
+ "capture": "2026-10-15, user's PC (laptop), public Binance USD-M/COIN-M endpoints, no key, nothing signed",
+ "files": {},
+ "u20": {
+  "window_rt_ms": [
+   1792090427000,
+   1792090447000
+  ],
+  "window_utc": [
+   "2026-10-15T18:53:47.000+00:00",
+   "2026-10-15T18:54:07.000+00:00"
+  ],
+  "end": "exclusive",
+  "connections": {
+   "fx1_u20_f_market.jsonl.gz": {
+    "source": "f_market.jsonl",
+    "control_lines_before_window": [
+     {
+      "rt": 1792090381213.1567,
+      "event": "open"
+     },
+     {
+      "rt": 1792090381213.2598,
+      "event": "subscribe_sent"
+     }
+    ],
+    "capture_first_frame_utc": "2026-10-15T18:53:01.450+00:00",
+    "frames": 282,
+    "first_rt_utc": "2026-10-15T18:53:47.247+00:00",
+    "last_rt_utc": "2026-10-15T18:54:06.980+00:00",
+    "streams": {
+     "!forceOrder@arr": {
+      "frames": 6,
+      "rows": 6,
+      "symbols": 4,
+      "st": {
+       "1": 6
+      },
+      "line_bytes": 2105
+     },
+     "!markPrice@arr@1s": {
+      "frames": 40,
+      "rows": 19300,
+      "symbols": 965,
+      "st": {
+       "1": 18700,
+       "2": 600
+      },
+      "line_bytes": 3931593
+     },
+     "!miniTicker@arr": {
+      "frames": 20,
+      "rows": 3100,
+      "symbols": 639,
+      "st": {
+       "1": 3070,
+       "2": 30
+      },
+      "line_bytes": 680365
+     },
+     "!ticker@arr": {
+      "frames": 20,
+      "rows": 3100,
+      "symbols": 639,
+      "st": {
+       "1": 3070,
+       "2": 30
+      },
+      "line_bytes": 1145803
+     },
+     "btcusdt@aggTrade": {
+      "frames": 112,
+      "rows": 112,
+      "symbols": 1,
+      "st": {
+       "1": 112
+      },
+      "line_bytes": 32630
+     },
+     "btcusdt@kline_1m": {
+      "frames": 29,
+      "rows": 29,
+      "symbols": 1,
+      "st": {
+       "None": 29
+      },
+      "line_bytes": 13402
+     },
+     "dogeusdt@aggTrade": {
+      "frames": 17,
+      "rows": 17,
+      "symbols": 1,
+      "st": {
+       "1": 17
+      },
+      "line_bytes": 4927
+     },
+     "solusdt@aggTrade": {
+      "frames": 38,
+      "rows": 38,
+      "symbols": 1,
+      "st": {
+       "1": 38
+      },
+      "line_bytes": 11012
+     }
+    },
+    "file": "fx1_u20_f_market.jsonl.gz",
+    "tier": "CORE",
+    "raw_bytes": 5821837,
+    "gz_bytes": 984642,
+    "sha256_raw": "9c68d984084924ce01f84012fc8cc970a46bfe4b8ddc83a3d60984291a5548b1",
+    "sha256_gz": "ef63ba216776872e4452481fb88160587bc20400b9f2d370e589aabb7c7dc467"
+   },
+   "fx1_u20_f_public.jsonl.gz": {
+    "source": "f_public.jsonl",
+    "control_lines_before_window": [
+     {
+      "rt": 1792090381212.9146,
+      "event": "open"
+     },
+     {
+      "rt": 1792090381213.1055,
+      "event": "subscribe_sent"
+     }
+    ],
+    "capture_first_frame_utc": "2026-10-15T18:53:01.486+00:00",
+    "frames": 10205,
+    "first_rt_utc": "2026-10-15T18:53:47.000+00:00",
+    "last_rt_utc": "2026-10-15T18:54:06.997+00:00",
+    "streams": {
+     "!bookTicker": {
+      "frames": 2271,
+      "rows": 2271,
+      "symbols": 790,
+      "st": {
+       "1": 2195,
+       "2": 76
+      },
+      "line_bytes": 648536
+     },
+     "btcusdt@bookTicker": {
+      "frames": 4900,
+      "rows": 4900,
+      "symbols": 1,
+      "st": {
+       "1": 4900
+      },
+      "line_bytes": 1428143
+     },
+     "btcusdt@depth20@100ms": {
+      "frames": 186,
+      "rows": 186,
+      "symbols": 1,
+      "st": {
+       "1": 186
+      },
+      "line_bytes": 239099
+     },
+     "dogeusdt@bookTicker": {
+      "frames": 869,
+      "rows": 869,
+      "symbols": 1,
+      "st": {
+       "1": 869
+      },
+      "line_bytes": 256620
+     },
+     "dogeusdt@depth20@100ms": {
+      "frames": 163,
+      "rows": 163,
+      "symbols": 1,
+      "st": {
+       "1": 163
+      },
+      "line_bytes": 217819
+     },
+     "solusdt@bookTicker": {
+      "frames": 1816,
+      "rows": 1816,
+      "symbols": 1,
+      "st": {
+       "1": 1816
+      },
+      "line_bytes": 533559
+     }
+    },
+    "file": "fx1_u20_f_public.jsonl.gz",
+    "tier": "CORE",
+    "raw_bytes": 3323776,
+    "gz_bytes": 258635,
+    "sha256_raw": "8a57b47820b1012d59359ced1e67bc5e952c639f9ccde256ea1bc8e7c519d7de",
+    "sha256_gz": "be320c10e254b73048be7e0a3dc6f3864392a9f499b2517d4cd568b7631ba15d"
+   },
+   "fx1_u20_d_market.jsonl.gz": {
+    "source": "d_market.jsonl",
+    "control_lines_before_window": [
+     {
+      "rt": 1792090381173.6096,
+      "event": "open"
+     },
+     {
+      "rt": 1792090381173.8367,
+      "event": "subscribe_sent"
+     }
+    ],
+    "capture_first_frame_utc": "2026-10-15T18:53:01.394+00:00",
+    "frames": 240,
+    "first_rt_utc": "2026-10-15T18:53:47.012+00:00",
+    "last_rt_utc": "2026-10-15T18:54:06.221+00:00",
+    "streams": {
+     "!bookTicker": {
+      "frames": 232,
+      "rows": 232,
+      "symbols": 232,
+      "st": {
+       "1": 221,
+       "2": 11
+      },
+      "line_bytes": 66231
+     },
+     "!forceOrder@arr": {
+      "frames": 6,
+      "rows": 6,
+      "symbols": 4,
+      "st": {
+       "1": 6
+      },
+      "line_bytes": 2105
+     },
+     "!miniTicker@arr": {
+      "frames": 2,
+      "rows": 290,
+      "symbols": 220,
+      "st": {
+       "1": 287,
+       "2": 3
+      },
+      "line_bytes": 63635
+     }
+    },
+    "file": "fx1_u20_d_market.jsonl.gz",
+    "tier": "CORE",
+    "raw_bytes": 131971,
+    "gz_bytes": 25477,
+    "sha256_raw": "26025f13a51affe587173a53e95a493816f7912f0232f662fc80fbf1bf3cae6a",
+    "sha256_gz": "b53dcd70a10186539d4567a3f4e5f95379a086f729610320ed334768c0de4cec"
+   },
+   "fx1_u20_opt_f_public_diffdepth.jsonl.gz": {
+    "source": "f_public.jsonl",
+    "control_lines_before_window": [
+     {
+      "rt": 1792090381212.9146,
+      "event": "open"
+     },
+     {
+      "rt": 1792090381213.1055,
+      "event": "subscribe_sent"
+     }
+    ],
+    "capture_first_frame_utc": "2026-10-15T18:53:01.486+00:00",
+    "frames": 196,
+    "first_rt_utc": "2026-10-15T18:53:47.048+00:00",
+    "last_rt_utc": "2026-10-15T18:54:06.937+00:00",
+    "streams": {
+     "btcusdt@depth@100ms": {
+      "frames": 196,
+      "rows": 196,
+      "symbols": 1,
+      "st": {
+       "1": 196
+      },
+      "line_bytes": 487850
+     }
+    },
+    "file": "fx1_u20_opt_f_public_diffdepth.jsonl.gz",
+    "tier": "OPTIONAL",
+    "raw_bytes": 487850,
+    "gz_bytes": 75267,
+    "sha256_raw": "c0b9b79a7fc10a358f69fbf7d0b39472b922888c9de66c2b27f95ab7a9851749",
+    "sha256_gz": "9f92dd7c6a66b5f7c237ac820f2b700c2f083679cdbc0f96dd4179fa60676e62"
+   },
+   "fx1_u20_opt_d_market_dup.jsonl.gz": {
+    "source": "d_market.jsonl",
+    "control_lines_before_window": [
+     {
+      "rt": 1792090381173.6096,
+      "event": "open"
+     },
+     {
+      "rt": 1792090381173.8367,
+      "event": "subscribe_sent"
+     }
+    ],
+    "capture_first_frame_utc": "2026-10-15T18:53:01.394+00:00",
+    "frames": 2057,
+    "first_rt_utc": "2026-10-15T18:53:49.002+00:00",
+    "last_rt_utc": "2026-10-15T18:54:06.962+00:00",
+    "streams": {
+     "!bookTicker": {
+      "frames": 2039,
+      "rows": 2039,
+      "symbols": 786,
+      "st": {
+       "1": 1974,
+       "2": 65
+      },
+      "line_bytes": 582337
+     },
+     "!miniTicker@arr": {
+      "frames": 18,
+      "rows": 2810,
+      "symbols": 634,
+      "st": {
+       "1": 2783,
+       "2": 27
+      },
+      "line_bytes": 616735
+     }
+    },
+    "file": "fx1_u20_opt_d_market_dup.jsonl.gz",
+    "tier": "OPTIONAL",
+    "raw_bytes": 1199072,
+    "gz_bytes": 229649,
+    "sha256_raw": "7776d9fe1901e412ccaa4cdc45557f2307288595bade3a6eb86add2f975270e4",
+    "sha256_gz": "14016efcb869bbc1a148edfe608f44a5addbc4b0981ca3079594bcf1b94793bc"
+   }
+  }
+ },
+ "k40": {
+  "file": "fx1_k40.json.gz",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "AGTUSDT",
+   "NXPCUSDT",
+   "GOATUSDT",
+   "SIRENUSDT",
+   "ZEREBROUSDT",
+   "AKEUSDT",
+   "XAUUSDT",
+   "NVDAUSDT",
+   "SKHYNIXUSDT",
+   "ZHIPUUSDT",
+   "OPENAIUSDT",
+   "BTCUSDC",
+   "BTCUSD1",
+   "BTCUSDT_261225",
+   "BTCUSDT_270326",
+   "BTCDOMUSDT",
+   "CLUSDT",
+   "SAMSUNGUSDT",
+   "GOOGLUSDT",
+   "INJUSDT",
+   "BLURUSDT",
+   "CRVUSDT",
+   "HBARUSDT",
+   "BMNRUSDT",
+   "STXUSDT",
+   "UNIUSDC",
+   "RIVERUSDT",
+   "UNITREEUSDT",
+   "FFUSDT",
+   "ZENUSDT",
+   "BRUSDT",
+   "USARUSDT",
+   "ERAUSDT",
+   "ONGUSDT",
+   "ALLOUSDT",
+   "LTCUSDC",
+   "CSOPSAMSUNG2LUSDT",
+   "AIGENSYNUSDT"
+  ],
+  "raw_bytes": 785255,
+  "gz_bytes": 227184,
+  "sha256_raw": "acbd8d7c2d30e275c93a71e0e4db14b7bbad9464658aa8d4a08a459924c5b37d",
+  "sha256_gz": "54e23f23ffacb6c747b555b1a5b8d33a8c2ee4f033d858ac394fdfc9ee414ce3",
+  "problems": {},
+  "windows": {
+   "W1": {
+    "lookback_first_open_ms": 1792086000000,
+    "window_first_open_ms": 1792089600000,
+    "window_last_open_ms": 1792090440000,
+    "window_utc": [
+     "2026-10-15T18:40:00.000+00:00",
+     "2026-10-15T18:55:00.000+00:00"
+    ]
+   },
+   "W2": {
+    "lookback_first_open_ms": 1792079100000,
+    "window_first_open_ms": 1792082700000,
+    "window_last_open_ms": 1792083540000,
+    "window_utc": [
+     "2026-10-15T16:45:00.000+00:00",
+     "2026-10-15T17:00:00.000+00:00"
+    ]
+   }
+  },
+  "tier": "CORE"
+ },
+ "pump_agg": {
+  "file": "fx1_pump_agg.json.gz",
+  "raw_bytes": 1290284,
+  "gz_bytes": 199461,
+  "sha256_raw": "e6ca348a5843254cf596baea09e368b7825505c4009d02f19a58e4b94164d1e7",
+  "sha256_gz": "994ddbd23e5ccc6755347564885fc6ddecc30f4f8ae5dd312cc89e4a90e6b7ce",
+  "windows": {
+   "NXPCUSDT_1792082700000": {
+    "t0_ms": 1792082700000,
+    "t0_utc": "2026-10-15T16:45:00.000+00:00",
+    "trades": 4000,
+    "first_T_utc": "2026-10-15T16:44:40.025+00:00",
+    "last_T_utc": "2026-10-15T16:45:23.013+00:00",
+    "cut_at_4000": true
+   },
+   "AGTUSDT_1792083000000": {
+    "t0_ms": 1792083000000,
+    "t0_utc": "2026-10-15T16:50:00.000+00:00",
+    "trades": 4000,
+    "first_T_utc": "2026-10-15T16:49:40.136+00:00",
+    "last_T_utc": "2026-10-15T16:50:05.882+00:00",
+    "cut_at_4000": true
+   },
+   "NXPCUSDT_1792083540000": {
+    "t0_ms": 1792083540000,
+    "t0_utc": "2026-10-15T16:59:00.000+00:00",
+    "trades": 4000,
+    "first_T_utc": "2026-10-15T16:58:40.042+00:00",
+    "last_T_utc": "2026-10-15T16:59:22.382+00:00",
+    "cut_at_4000": true
+   }
+  },
+  "tier": "OPTIONAL"
+ },
+ "core_gz_bytes": 1495938,
+ "optional_gz_bytes": 504377,
+ "total_gz_bytes": 2000315
+}

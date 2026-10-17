@@ -1,0 +1,28 @@
+﻿python.exe : Exception in callback _ProactorBasePipeTransport._call_connection_lost()
+At line:1 char:383
++ ... PATH=$null; & C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -X utf8  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Exception in ca...nnection_lost():String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+handle: <Handle _ProactorBasePipeTransport._call_connection_lost()>
+Traceback (most recent call last):
+  File "C:\Python314\Lib\asyncio\events.py", line 94, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\asyncio\proactor_events.py", line 158, in _call_connection_lost
+    self._protocol.connection_lost(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\websockets\asyncio\client.py", line 770, in connection_lost
+    self.reader.feed_eof()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\websockets\streams.py", line 159, in feed_eof
+    raise EOFError("stream ended")
+EOFError: stream ended
+product transport: connected, compression=False, proxy saw 0 connection(s) | library default: InvalidProxyMessage, proxy saw 1 connection(s) [b'CONNECT 127.0.0.1:57838 HTTP/1.1\r\nHost: 127.0.0.1:57838\r\nUser-Agent: Pyth
+redirect 301: StreamFault REDIRECT_REFUSED http=301 detail='upgrade answered with HTTP 301'; requests at the redirect target: 0
+redirect 302: StreamFault REDIRECT_REFUSED http=302 detail='upgrade answered with HTTP 302'; requests at the redirect target: 0
+redirect 303: StreamFault REDIRECT_REFUSED http=303 detail='upgrade answered with HTTP 303'; requests at the redirect target: 0
+redirect 307: StreamFault REDIRECT_REFUSED http=307 detail='upgrade answered with HTTP 307'; requests at the redirect target: 0
+redirect 308: StreamFault REDIRECT_REFUSED http=308 detail='upgrade answered with HTTP 308'; requests at the redirect target: 0
+warnings: []

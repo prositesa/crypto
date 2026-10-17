@@ -1,0 +1,45 @@
+The cases in tests/unit/domain/data are real public captures of 2026-10-10 (see its README): a REST
+snapshot, the depth events around it, and where in the arrival order the snapshot response came. They
+prove what the plan's decision D2 says: the Spot form of the first-event rule is wrong for Futures,
+-----
+The cases in tests/unit/domain/data are real public captures of 2026-10-10 (see its README): a REST
+snapshot, the depth events around it, and where in the arrival order the snapshot response came.
+They prove what the plan's decision D2 says: the Spot form of the first-event rule is wrong for
+Futures,
+=====
+    """``pu`` equals the previous ``u`` for every event; ``U`` equals previous ``u`` + 1 for none."""
+    events = case_of(name).raw_events
+    assert all(
+        later["pu"] == earlier["u"] for earlier, later in zip(events, events[1:], strict=False)
+    )
+    assert all(event["U"] <= event["u"] for event in events)
+    consecutive = sum(
+        1
+        for earlier, later in zip(events, events[1:], strict=False)
+        if later["U"] == earlier["u"] + 1
+    )
+-----
+    """``pu`` equals the previous ``u`` for every event; ``U`` is previous ``u`` + 1 for none."""
+    events = case_of(name).raw_events
+    assert all(later["pu"] == earlier["u"] for earlier, later in pairwise(events))
+    assert all(event["U"] <= event["u"] for event in events)
+    consecutive = sum(1 for earlier, later in pairwise(events) if later["U"] == earlier["u"] + 1)
+=====
+    """Snapshot a with only the late events buffered is stale; snapshot b then joins the last one."""
+-----
+    """Snapshot a with only late events buffered is stale; snapshot b then joins the last one."""
+=====
+# --- quiet books, the frontier and the known depth ---------------------------------------------------
+-----
+# --- quiet books, the frontier and the known depth --------------------------------------------
+=====
+# --- faults injected into a captured chain -----------------------------------------------------------
+-----
+# --- faults injected into a captured chain -----------------------------------------------------
+=====
+from decimal import Decimal
+from typing import Final
+-----
+from decimal import Decimal
+from itertools import pairwise
+from typing import Final

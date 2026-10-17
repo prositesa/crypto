@@ -1,0 +1,22 @@
+[
+ {"id":"M41","file":"checks_streams.py","desc":"a link that is not live is probed anyway","old":"    if link.phase is not LinkPhase.LIVE:\n        return unknown(","new":"    if False:\n        return unknown("},
+ {"id":"M42","file":"checks_streams.py","desc":"compression warned about on a link that is not live","old":"    if link.phase is LinkPhase.LIVE and not link.compression:","new":"    if not link.compression:"},
+ {"id":"M43","file":"checks_listing.py","desc":"a family with no TRADING contract passes","old":"        return warn(f\"the {group} family has {listed} contracts and none is TRADING.\")","new":"        return passed()"},
+ {"id":"M44","file":"checks_data.py","desc":"a top mismatch that left a book broken is only a warning","old":"    elif desyncs and broken_now:","new":"    elif False:"},
+ {"id":"M45","file":"checks_data.py","desc":"a window without depth events passes the pu chain","old":"    elif sync.events_applied == 0:","new":"    elif False:"},
+ {"id":"M46","file":"runner.py","desc":"the family limit is ignored","old":"symbol for symbol in reference.symbols if _family_of(hub, symbol) in plan.families","new":"symbol for symbol in reference.symbols"},
+ {"id":"M47","file":"runner.py","desc":"the reference symbols are not unwatched when symbols are named","old":"    hub.unwatch([symbol for symbol in hub.watched if symbol not in wanted])\n","new":""},
+ {"id":"M48","file":"runner.py","desc":"the watch set is not taken over before the listings","old":"            hub.watch(())  # the owner takes over the watch set before the reference set is applied","new":"            pass"},
+ {"id":"M49","file":"runner.py","desc":"no wait for the listings","old":"        await _wait_for_listings(runtime)\n","new":""},
+ {"id":"M50","file":"runner.py","desc":"exchange time of the run dropped","old":"        exchange_ms=server_time.value,","new":"        exchange_ms=None,"},
+ {"id":"M51","file":"gather.py","desc":"link window frames are all frames","old":"        window_frames=max(0, status.frames - before.frames),","new":"        window_frames=status.frames,"},
+ {"id":"M52","file":"gather.py","desc":"an age can be negative","old":"    return max(0, now_mono_ns - stamp_mono_ns) // NS_PER_MS","new":"    return (now_mono_ns - stamp_mono_ns) // NS_PER_MS"},
+ {"id":"M53","file":"checks_hub.py","desc":"a row with the same id and another top only warns","old":"            fail(f\"{rec.mismatches} rows had the same update id as the stream and a different top.\")","new":"            warn(f\"{rec.mismatches} rows had the same update id as the stream and a different top.\")"},
+ {"id":"M54","file":"checks_hub.py","desc":"a crashed hub task only warns","old":"        findings.append(\n            fail(\n                f\"{diagnostics.crash_count} hub tasks crashed","new":"        findings.append(\n            warn(\n                f\"{diagnostics.crash_count} hub tasks crashed"},
+ {"id":"M55","file":"checks_data.py","desc":"symbols without candles count as unknown candles","old":"            every_symbol=False,","new":"            every_symbol=True,"},
+ {"id":"M56","file":"checks_data.py","desc":"QUIET book tops are not mentioned","old":"            quiet_warns=True,","new":"            quiet_warns=False,"},
+ {"id":"M57","file":"report.py","desc":"an unknown day is assumed to be a weekday","old":"    if weekday is not None and weekday not in WEEKEND_DAYS:","new":"    if weekday is None or weekday not in WEEKEND_DAYS:"},
+ {"id":"M58","file":"checks_listing.py","desc":"a skipped status UNKNOWN record is not counted","old":"        if record.family is ContractFamily.UNKNOWN or record.status is SymbolStatus.UNKNOWN","new":"        if record.family is ContractFamily.UNKNOWN"},
+ {"id":"M59","file":"checks_hub.py","desc":"banned pool is not a failure","old":"    if pool is not None and pool.banned:\n        findings.append(fail(","new":"    if False:\n        findings.append(fail("},
+ {"id":"M60","file":"checks_streams.py","desc":"blocking flags ignored","old":"    blocking = sorted(flag.value for flag in link.flags if flag in BLOCKING_FLAGS)","new":"    blocking = []"}
+]

@@ -1,0 +1,16 @@
+up detector k=0.075: ARL0(mu=0) 2000 -> h_up 22.9; Siegmund ARL1 mu=+0.15 267, mu=+0.10 429
+up detector k=0.075: ARL0(mu=0) 20000 -> h_up 40.2; Siegmund ARL1 mu=+0.15 544, mu=+0.10 1049
+up detector k=0.075: ARL0(mu=0) 100000 -> h_up 53.1; Siegmund ARL1 mu=+0.15 756, mu=+0.10 1594
+  check sim ARL0_up at design 2000 (mu=0): mean 1995 median 1462 censored 0
+  sim ARL_up at mu=-0.05 with that h: mean 5312 censored 0; Siegmund 6154
+seconds 0.4
+
+recovery with h_up 40.2 (ARL0_up 20000): (94, 193, 1001, 1667)
+known-edge world, Two adapter, h_up for ARL0 20000:
+  after   250: [0.64, 0.55, 0.49, 0.36, 0.4, 0.37, 0.37, 0.23, 0.13, 0.06] alloc-weighted mu +0.0570
+  after   500: [0.86, 0.73, 0.53, 0.24, 0.25, 0.26, 0.21, 0.04, 0.02, 0.0] alloc-weighted mu +0.1049
+  after  1000: [0.97, 0.81, 0.61, 0.1, 0.1, 0.08, 0.1, 0.01, 0.0, 0.0] alloc-weighted mu +0.1361
+  after  2000: [0.97, 0.89, 0.62, 0.03, 0.01, 0.02, 0.01, 0.0, 0.0, 0.0] alloc-weighted mu +0.1531
+  after  3000: [0.96, 0.93, 0.6, 0.01, 0.01, 0.01, 0.01, 0.0, 0.0, 0.0] alloc-weighted mu +0.1553
+  up-steps on rules with mu<=0, per 1000 trades: 0.0305
+seconds 1.6

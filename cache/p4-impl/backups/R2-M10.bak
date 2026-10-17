@@ -1,0 +1,441 @@
+"""The answer of the risk engine: the verdict, the approved order intent and the AI's view (L0).
+
+Owner document: RISK_PORTFOLIO.md section 2 (``RiskVerdict`` fields and their meaning, RK-10 to
+    RK-14), RK-64 (feasibility); TOOLS.md TL-24 (``calculate_risk``: APPROVED, APPROVED_CLIPPED,
+    REJECTED); GLOSSARY.md 2.12; the Phase 4 plan of 2026-10-15 (task R2, decisions D-02 and D-03,
+    hand-off H5-01 and H5-05).
+Filled in: Phase 4 (AR-P-04), task R2.
+
+A ``RiskVerdict`` is APPROVED, APPROVED_CLIPPED (smaller than asked, ``RISK.SIZE_CLIPPED`` plus the
+binding code) or REJECTED (D-03: the GLOSSARY and TOOLS names; REDUCED is not a verdict). Its
+fields are checked against each other on construction, so a verdict cannot contradict itself: a
+rejection names a code that rejects in its book and carries no size; an approval of a
+risk-increasing intent carries a size, a leverage, a margin type and a lifetime; an approval of a
+risk-reducing intent carries no sizing field (RISK_PORTFOLIO section 2).
+
+An ``ApprovedOrderIntent`` is what Phase 5 receives for an approved entry: the step-aligned
+quantity, the tick-aligned prices, the stop plan, the target leverage and margin type, and the
+preconditions of changing them. It is sealed with the hash of its content; ``verify`` refuses one
+built by hand whose hash does not match.
+
+``AiRiskView`` is all the AI ever sees of a verdict (D-02): the decision, the codes, the binding
+constraint, fractions of equity and R. It has no balance, no amount in a currency and no key
+name. No I/O, no clock.
+"""
+
+from collections.abc import Mapping
+from decimal import Context, Decimal
+from enum import StrEnum
+from typing import Annotated, Final, Literal, Self
+
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    model_validator,
+)
+
+from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, Asset, Side, Symbol
+from trader_domain.risk_codes import CodeKind, RiskCode, code_kind
+from trader_domain.risk_intent import (
+    MAX_TAKE_PROFITS,
+    IntentEffect,
+    MarginPreference,
+    OrderKind,
+    RiskBook,
+    TimeInForce,
+    TradeIntent,
+    WorkingType,
+)
+from trader_domain.risk_limits import LeverageCap, LimitSetStatus
+from trader_domain.risk_records import (
+    UNSEALED,
+    ExactDecimal,
+    JsonObject,
+    ReasonCodes,
+    RecordIntegrityError,
+    RecordKind,
+    RiskCheckRecord,
+    Sha256Hex,
+    content_hash,
+    plain_object,
+)
+
+_ALIGNMENT: Final = Context(prec=4 * DECIMAL_MAX_DIGITS)
+"""Engineering bound, no document id: room for the integer quotient of a quantity and its step."""
+
+
+class VerdictDecision(StrEnum):
+    """The three verdicts (plan decision D-03)."""
+
+    APPROVED = "APPROVED"
+    APPROVED_CLIPPED = "APPROVED_CLIPPED"
+    REJECTED = "REJECTED"
+
+
+class SettingPrecondition(StrEnum):
+    """What must hold before Phase 5 changes an account setting for an approved entry."""
+
+    FLAT_FOR_MARGIN_TYPE_CHANGE = "FLAT_FOR_MARGIN_TYPE_CHANGE"
+    """The margin type of a symbol changes only while it is flat (-4047, -4048)."""
+    NO_ISOLATED_LEVERAGE_DECREASE_WITH_POSITION = "NO_ISOLATED_LEVERAGE_DECREASE_WITH_POSITION"
+    """Isolated leverage is not lowered while a position is open (-4161)."""
+
+
+def _positive(value: Decimal) -> Decimal:
+    if value <= 0:
+        raise ValueError("must be greater than zero")
+    return value
+
+
+def _not_negative(value: Decimal) -> Decimal:
+    if value < 0:
+        raise ValueError("must not be negative")
+    return value
+
+
+Positive = Annotated[ExactDecimal, AfterValidator(_positive)]
+NotNegative = Annotated[ExactDecimal, AfterValidator(_not_negative)]
+_IntentId = Annotated[StrictStr, Field(pattern=r"^ti_[0-9A-HJKMNP-TV-Z]{26}$")]
+_Reference = Annotated[StrictStr, Field(pattern=r"^[!-~]{1,128}$")]
+_EngineVersion = Annotated[StrictStr, Field(pattern=r"^[0-9A-Za-z][0-9A-Za-z.+_-]{0,31}$")]
+_Time = Annotated[StrictInt, Field(ge=0)]
+
+
+class _Answer(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
+
+
+class LimitUse(_Answer):
+    """How much of one limit is used after the intent, in the limit's own unit (a fraction of
+    equity for the money limits, a count for ``LIMIT_OPEN_POSITIONS``)."""
+
+    code: RiskCode
+    used: NotNegative
+    limit: NotNegative
+    headroom_after: ExactDecimal
+
+
+_SIZE_FIELDS: Final = (
+    "approved_quantity",
+    "approved_notional_usd",
+    "approved_notional_fraction",
+    "effective_leverage",
+    "margin_type",
+    "margin_asset",
+    "valid_until_utc_ns",
+)
+"""The fields an approval of a risk-increasing intent carries and every other verdict leaves null
+(the reservation follows the same rule, but a dry run never has one)."""
+
+
+class RiskVerdict(_Answer):
+    """The engine's verdict on one intent (RISK_PORTFOLIO section 2; plan task R2).
+
+    Fractions are of the base equity; ``worst_case_loss_r`` is in R; ``approved_notional_usd`` and
+    ``liq_price_estimate`` are amounts and never reach the AI (``AiRiskView``).
+    """
+
+    intent_id: _IntentId
+    book: RiskBook
+    effect: IntentEffect
+    decision: VerdictDecision
+    reason_codes: ReasonCodes
+    binding_constraint: RiskCode | None
+    approved_quantity: Positive | None
+    approved_notional_usd: Positive | None
+    approved_notional_fraction: Positive | None
+    effective_leverage: LeverageCap | None
+    margin_type: MarginPreference | None
+    margin_asset: Asset | None
+    max_loss_fraction: NotNegative | None
+    worst_case_loss_r: NotNegative | None
+    risk_reward_net: ExactDecimal | None
+    liq_price_estimate: Positive | None
+    liq_distance_fraction: ExactDecimal | None
+    liq_required_fraction: ExactDecimal | None
+    cvar_contribution_fraction: ExactDecimal | None
+    utilization: tuple[LimitUse, ...]
+    limit_set_hash: Sha256Hex
+    limit_set_status: LimitSetStatus
+    valid_until_utc_ns: _Time | None
+    inputs_hash: Sha256Hex
+    derived_hash: Sha256Hex | None
+    engine_version: _EngineVersion
+    dry_run: StrictBool
+    reservation_id: _Reference | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        problems = [*self._code_problems(), *self._size_problems()]
+        if problems:
+            raise ValueError("; ".join(problems))
+        return self
+
+    def _kinds(self, code: RiskCode) -> frozenset[CodeKind]:
+        return code_kind(code, live=self.book is RiskBook.LIVE)
+
+    def _code_problems(self) -> list[str]:
+        decision = self.decision
+        kinds = [self._kinds(code) for code in self.reason_codes]
+        if decision is VerdictDecision.REJECTED:
+            if not any(CodeKind.R in kind for kind in kinds):
+                return ["a rejection names a code that rejects in its book"]
+            return []
+        allowed = {CodeKind.I} if decision is VerdictDecision.APPROVED else {CodeKind.I, CodeKind.C}
+        problems = []
+        if any(not kind & allowed for kind in kinds):
+            problems.append(f"{decision.value} carries a code that only rejects")
+        if decision is VerdictDecision.APPROVED_CLIPPED:
+            binding = self.binding_constraint
+            if RiskCode.SIZE_CLIPPED not in self.reason_codes:
+                problems.append("a clipped approval carries RISK.SIZE_CLIPPED")
+            if (
+                binding is None
+                or binding not in self.reason_codes
+                or CodeKind.C not in (self._kinds(binding))
+            ):
+                problems.append("a clipped approval names its binding clip code")
+            if self.effect is not IntentEffect.RISK_INCREASING:
+                problems.append("only a risk-increasing intent is clipped")
+        return problems
+
+    def _size_problems(self) -> list[str]:
+        sized = (
+            self.decision is not VerdictDecision.REJECTED
+            and self.effect is IntentEffect.RISK_INCREASING
+        )
+        problems = [
+            f"{name} is {'required' if sized else 'null'} for this verdict"
+            for name in _SIZE_FIELDS
+            if (getattr(self, name) is None) == sized
+        ]
+        if self.reservation_id is not None and (self.dry_run or not sized):
+            problems.append("only an approved entry that is not a dry run holds a reservation")
+        return problems
+
+    @property
+    def verdict_hash(self) -> str:
+        """The SHA-256 of the canonical verdict: the verdict's id in records and approvals."""
+        return content_hash(self)
+
+    def to_record(self) -> JsonObject:
+        """The canonical JSON object of the verdict."""
+        return plain_object(self)
+
+    @classmethod
+    def from_record(cls, record: Mapping[str, object]) -> Self:
+        """Read a verdict back from ``to_record`` (every check runs again)."""
+        return cls.model_validate(record)
+
+
+class StopPlan(_Answer):
+    """The protective stop of an approved entry: a STOP_MARKET whose trigger lies on the tick,
+    rounded toward the entry; it closes the position, or a given quantity."""
+
+    order_type: Literal["STOP_MARKET"]
+    trigger_price: Positive
+    working_type: WorkingType
+    close_position: StrictBool
+    quantity: Positive | None
+
+    @model_validator(mode="after")
+    def _closes_something(self) -> Self:
+        if self.close_position == (self.quantity is not None):
+            raise ValueError("a stop closes the position or a quantity, not both")
+        return self
+
+
+class TakeProfitPlan(_Answer):
+    """One take-profit level of an approved entry: a TAKE_PROFIT_MARKET of a quantity."""
+
+    order_type: Literal["TAKE_PROFIT_MARKET"]
+    trigger_price: Positive
+    quantity: Positive
+
+
+def _aligned(value: Decimal, step: Decimal) -> bool:
+    """True when ``value`` is a whole number of ``step`` (exact, explicit context)."""
+    try:
+        return _ALIGNMENT.remainder(value, step) == 0
+    except ArithmeticError:
+        return False
+
+
+_ORDER_SIDES: Final = frozenset({Side.BUY, Side.SELL})
+
+
+class ApprovedOrderIntent(_Answer):
+    """An approved entry, ready for Phase 5 (plan task R2, hand-off H5-01): frozen and sealed.
+
+    ``quantity_step`` and ``price_tick`` are the filters it was rounded to, so the alignment is
+    checked here. ``reduce_only`` is false: an entry never reduces.
+    """
+
+    intent_id: _IntentId
+    verdict_hash: Sha256Hex
+    book: RiskBook
+    symbol: Symbol
+    venue: ContractVenue
+    family: ContractFamily
+    side: Side
+    quantity: Positive
+    quantity_step: Positive
+    order_kind: OrderKind
+    entry_price: Positive | None
+    price_tick: Positive
+    time_in_force: TimeInForce | None
+    stop: StopPlan
+    take_profits: Annotated[tuple[TakeProfitPlan, ...], Field(max_length=MAX_TAKE_PROFITS)]
+    reduce_only: Literal[False]
+    target_leverage: LeverageCap
+    target_margin_type: MarginPreference
+    margin_asset: Asset
+    preconditions: tuple[SettingPrecondition, ...]
+    limit_set_hash: Sha256Hex
+    inputs_hash: Sha256Hex
+    reservation_id: _Reference | None
+    valid_until_utc_ns: _Time
+    approval_hash: Annotated[StrictStr, Field(pattern=r"^(?:[0-9a-f]{64})?$")] = UNSEALED
+
+    @model_validator(mode="after")
+    def _well_formed(self) -> Self:
+        problems = [*self._identity_problems(), *self._alignment_problems()]
+        if problems:
+            raise ValueError("; ".join(problems))
+        return self
+
+    def _identity_problems(self) -> list[str]:
+        problems: list[str] = []
+        if not self.family.is_known:
+            problems.append("an approved entry has a known family")
+        if self.side not in _ORDER_SIDES:
+            problems.append("an approved entry buys or sells")
+        limit = self.order_kind is OrderKind.LIMIT
+        if (self.entry_price is not None) != limit or (self.time_in_force is not None) != limit:
+            problems.append("a LIMIT entry has a price and a time in force, a MARKET one neither")
+        if len(set(self.preconditions)) != len(self.preconditions):
+            problems.append("a precondition is listed once")
+        return problems
+
+    def _alignment_problems(self) -> list[str]:
+        prices = [self.stop.trigger_price, *(level.trigger_price for level in self.take_profits)]
+        if self.entry_price is not None:
+            prices.append(self.entry_price)
+        quantities = [self.quantity, *(level.quantity for level in self.take_profits)]
+        if self.stop.quantity is not None:
+            quantities.append(self.stop.quantity)
+        problems: list[str] = []
+        if not all(_aligned(price, self.price_tick) for price in prices):
+            problems.append("a price is not on the tick")
+        if not all(_aligned(amount, self.quantity_step) for amount in quantities):
+            problems.append("a quantity is not on the step")
+        if sum((level.quantity for level in self.take_profits), Decimal(0)) > self.quantity:
+            problems.append("the take-profit levels close more than the entry")
+        return problems
+
+    def computed_hash(self) -> str:
+        """The hash of every field but ``approval_hash``."""
+        return content_hash(plain_object(self.model_dump(exclude={"approval_hash"})))
+
+    def sealed(self) -> Self:
+        """This approval with ``approval_hash`` set to the hash of its content."""
+        return self.model_copy(update={"approval_hash": self.computed_hash()})
+
+    def verify(self) -> None:
+        """Refuse an approval that is unsealed, built by hand with a hash that does not match its
+        content, or changed after sealing (also past the field checks).
+
+        Raises:
+            RecordIntegrityError: the approval does not match its hash or its own rules.
+        """
+        if self.approval_hash == UNSEALED or self.approval_hash != self.computed_hash():
+            raise RecordIntegrityError("the approved order intent does not match its hash")
+        try:
+            type(self).model_validate(self.model_dump())
+        except ValueError:
+            raise RecordIntegrityError("the approved order intent breaks its own rules") from None
+
+
+class LimitHeadroom(_Answer):
+    """The room one limit leaves after the intent, in the limit's own unit (a fraction of equity
+    for the money limits)."""
+
+    code: RiskCode
+    headroom: ExactDecimal
+
+
+class AiRiskView(_Answer):
+    """All the AI sees of a verdict (plan decision D-02): fractions of equity and R, never a
+    balance, an amount in a currency or a key name."""
+
+    decision: VerdictDecision
+    reason_codes: ReasonCodes
+    binding_constraint: RiskCode | None
+    approved_risk_fraction: NotNegative | None
+    approved_notional_fraction: Positive | None
+    worst_case_loss_r: NotNegative | None
+    effective_leverage: LeverageCap | None
+    liq_distance_fraction: ExactDecimal | None
+    headroom: tuple[LimitHeadroom, ...]
+
+    @classmethod
+    def of(cls, verdict: RiskVerdict) -> Self:
+        """The view of ``verdict``: the planned loss fraction is the approved risk fraction."""
+        return cls(
+            decision=verdict.decision,
+            reason_codes=verdict.reason_codes,
+            binding_constraint=verdict.binding_constraint,
+            approved_risk_fraction=verdict.max_loss_fraction,
+            approved_notional_fraction=verdict.approved_notional_fraction,
+            worst_case_loss_r=verdict.worst_case_loss_r,
+            effective_leverage=verdict.effective_leverage,
+            liq_distance_fraction=verdict.liq_distance_fraction,
+            headroom=tuple(
+                LimitHeadroom(code=use.code, headroom=use.headroom_after)
+                for use in verdict.utilization
+            ),
+        )
+
+
+class FeasibilityAnswer(_Answer):
+    """Whether an opportunity is feasible at the minimum size (RK-64), and why not."""
+
+    feasible: StrictBool
+    reason_codes: ReasonCodes
+    binding_constraint: RiskCode | None
+
+    @classmethod
+    def of(cls, verdict: RiskVerdict) -> Self:
+        """The answer of a dry run at the minimum size."""
+        return cls(
+            feasible=verdict.decision is not VerdictDecision.REJECTED,
+            reason_codes=verdict.reason_codes,
+            binding_constraint=verdict.binding_constraint,
+        )
+
+
+def check_record(
+    intent: TradeIntent, verdict: RiskVerdict, *, prev_hash: str, at_utc_ns: int
+) -> RiskCheckRecord:
+    """The sealed chain record of one evaluation (RK-10: the verdict replays from it).
+
+    Raises:
+        ValueError: the verdict is not about this intent or this book.
+    """
+    if verdict.intent_id != intent.intent_id or verdict.book is not intent.book:
+        raise ValueError("the verdict is not about this intent")
+    return RiskCheckRecord(
+        record_kind=RecordKind.RISK_CHECK,
+        prev_hash=prev_hash,
+        at_utc_ns=at_utc_ns,
+        book=intent.book,
+        intent_id=intent.intent_id,
+        intent=plain_object(intent),
+        verdict=verdict.to_record(),
+    ).sealed()

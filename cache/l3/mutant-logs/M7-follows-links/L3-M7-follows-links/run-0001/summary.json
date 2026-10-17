@@ -1,0 +1,47 @@
+{
+ "label": "L3-M7-follows-links",
+ "head": "unknown",
+ "started_utc": "2026-10-15T08:09:54.329254+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78992,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.1,
+   "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}",
+   "files": 657,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 91
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_writer_lock.py::test_the_sidecar_is_opened_close_on_exec_without_following_links_and_owner_only",
+      "kind": "failed"
+     },
+     {
+      "id": "tests/unit/store/test_writer_lock.py::test_a_symbolic_link_on_the_sidecar_name_is_refused_and_its_target_left_alone",
+      "kind": "failed"
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

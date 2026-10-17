@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_venue_static.py
+...................................F.................                    [100%]
+=================================== FAILURES ===================================
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+
+    def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:
+>       assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader/marketdata/scratch_mv0.py:8 [VEN-1] unlisted branch in host'] == []
+E         
+E         Left contains one more item: 'src/trader/marketdata/scratch_mv0.py:8 [VEN-1] unlisted branch in host'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/marketdata/scratch_mv0.py:8 [VEN-1] unlisted branch in host',
+E         + ]
+
+tests/architecture/test_venue_static.py:539: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+1 failed, 52 passed in 3.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T01:26:11.541285+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 95996, "steps": {"snapshot": {"exit": 0, "seconds": 7.1, "tail": "{\"files\": 703, \"directories\": 94, \"skipped\": 0}", "files": 703, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 52}, "deselected": 0, "failures": [{"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "c070f835599db30639cee3b5fee1753012cd15d822e9a911e22d467629c7491b", "lines": ["E       AssertionError: assert ['src/trader/marketdata/scratch_mv0.py:N [VEN-1] unlisted branch in host'] == []", "E", "E         Left contains one more item: 'src/trader/marketdata/scratch_mv0.py:N [VEN-1] unlisted branch in host'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/marketdata/scratch_mv0.py:N [VEN-1] unlisted branch in host',", "E         + ]"]}], "skips": {}}}}}

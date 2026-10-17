@@ -1,0 +1,40 @@
+def test_the_spot_rule_fails_at_least_four_captures() -> None:
+    assert sum(1 for finds in SPOT_FINDS_START.values() if not finds) == 4
+
+-----
+def test_the_spot_rule_fails_at_least_four_captures() -> None:
+    assert sum(1 for finds in SPOT_FINDS_START.values() if not finds) == 4
+
+
+def spot_rule_replay(case: Case) -> tuple[str, int]:
+    """The documented Spot procedure over a capture: where it first fails, as (reason, event index).
+
+    Drop events with ``u <= L``; the first processed event needs ``U <= L + 1 <= u``; then every
+    event needs ``U == previous u + 1``. Index 0 is the first event kept after the drop.
+    """
+    snapshot_id = case.snapshot_id
+    kept = [event for event in case.raw_events if event["u"] > snapshot_id]
+    first = kept[0]
+    if not first["U"] <= snapshot_id + 1 <= first["u"]:
+        return "no starting event", 0
+    previous_last = first["u"]
+    for index, event in enumerate(kept[1:], start=1):
+        if event["U"] != previous_last + 1:
+            return "broken chain", index
+        previous_last = event["u"]
+    return "synced", -1
+
+
+@pytest.mark.parametrize("name", CASE_NAMES)
+def test_a_full_spot_procedure_fails_every_capture_where_ours_syncs(name: str) -> None:
+    """Even where the Spot start rule happens to hold, ``U == previous u + 1`` breaks at once."""
+    reason, index = spot_rule_replay(case_of(name))
+    assert reason in {"no starting event", "broken chain"}
+    assert (reason, index) == (
+        ("broken chain", 1) if SPOT_FINDS_START[name] else ("no starting event", 0)
+    )
+    case = case_of(name)
+    _, sync, outcomes = replay(case, case.deltas, case.snapshot_after)
+    assert sync in {SyncOutcome.SYNCED, SyncOutcome.SEEDED}
+    assert ApplyOutcome.GAP not in outcomes
+

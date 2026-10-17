@@ -1,0 +1,216 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py
+......................FFFF.............................................. [ 39%]
+......................................F................................F [ 78%]
+..................................F.....                                 [100%]
+=================================== FAILURES ===================================
+_ test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-55000-exact0-0.01818181] _
+
+side = <PositionDirection.LONG: 'LONG'>, exit_price = '55000'
+exact = Fraction(1, 55), expected = '0.01818181'
+
+    @pytest.mark.parametrize(
+        ("side", "exit_price", "exact", "expected"),
+        [
+            # G9 (DOC FAQ 3a55a237): long 100 x 100 USD, 50,000 -> 55,000 is 1/55 BTC, cut 0.01818181
+            (LONG, "55000", Fraction(1, 55), "0.01818181"),
+            # G10 (DOC FAQ 3a55a237): short 100 x 100 USD, 50,000 -> 45,500 is 9/455 BTC
+            (SHORT, "45500", Fraction(9, 455), "0.01978021"),
+            # the same moves against the position: a loss is rounded AWAY from zero
+            (SHORT, "55000", -Fraction(1, 55), "-0.01818182"),
+            (LONG, "45500", -Fraction(9, 455), "-0.01978022"),
+        ],
+    )
+    def test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account(
+        side: PositionDirection, exit_price: str, exact: Fraction, expected: str
+    ) -> None:
+        result = inverse_pnl(side, Decimal(100), Decimal(100), Decimal(50_000), Decimal(exit_price))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('0.01818182') == Decimal('0.01818181')
+E        +  where Decimal('0.01818181') = Decimal('0.01818181')
+
+tests/unit/risk/test_risk_math_golden.py:228: AssertionError
+_ test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-45500-exact1-0.01978021] _
+
+side = <PositionDirection.SHORT: 'SHORT'>, exit_price = '45500'
+exact = Fraction(9, 455), expected = '0.01978021'
+
+    @pytest.mark.parametrize(
+        ("side", "exit_price", "exact", "expected"),
+        [
+            # G9 (DOC FAQ 3a55a237): long 100 x 100 USD, 50,000 -> 55,000 is 1/55 BTC, cut 0.01818181
+            (LONG, "55000", Fraction(1, 55), "0.01818181"),
+            # G10 (DOC FAQ 3a55a237): short 100 x 100 USD, 50,000 -> 45,500 is 9/455 BTC
+            (SHORT, "45500", Fraction(9, 455), "0.01978021"),
+            # the same moves against the position: a loss is rounded AWAY from zero
+            (SHORT, "55000", -Fraction(1, 55), "-0.01818182"),
+            (LONG, "45500", -Fraction(9, 455), "-0.01978022"),
+        ],
+    )
+    def test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account(
+        side: PositionDirection, exit_price: str, exact: Fraction, expected: str
+    ) -> None:
+        result = inverse_pnl(side, Decimal(100), Decimal(100), Decimal(50_000), Decimal(exit_price))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('0.01978022') == Decimal('0.01978021')
+E        +  where Decimal('0.01978021') = Decimal('0.01978021')
+
+tests/unit/risk/test_risk_math_golden.py:228: AssertionError
+_ test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-55000-exact2--0.01818182] _
+
+side = <PositionDirection.SHORT: 'SHORT'>, exit_price = '55000'
+exact = Fraction(-1, 55), expected = '-0.01818182'
+
+    @pytest.mark.parametrize(
+        ("side", "exit_price", "exact", "expected"),
+        [
+            # G9 (DOC FAQ 3a55a237): long 100 x 100 USD, 50,000 -> 55,000 is 1/55 BTC, cut 0.01818181
+            (LONG, "55000", Fraction(1, 55), "0.01818181"),
+            # G10 (DOC FAQ 3a55a237): short 100 x 100 USD, 50,000 -> 45,500 is 9/455 BTC
+            (SHORT, "45500", Fraction(9, 455), "0.01978021"),
+            # the same moves against the position: a loss is rounded AWAY from zero
+            (SHORT, "55000", -Fraction(1, 55), "-0.01818182"),
+            (LONG, "45500", -Fraction(9, 455), "-0.01978022"),
+        ],
+    )
+    def test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account(
+        side: PositionDirection, exit_price: str, exact: Fraction, expected: str
+    ) -> None:
+        result = inverse_pnl(side, Decimal(100), Decimal(100), Decimal(50_000), Decimal(exit_price))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('-0.01818181') == Decimal('-0.01818182')
+E        +  where Decimal('-0.01818182') = Decimal('-0.01818182')
+
+tests/unit/risk/test_risk_math_golden.py:228: AssertionError
+_ test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-45500-exact3--0.01978022] _
+
+side = <PositionDirection.LONG: 'LONG'>, exit_price = '45500'
+exact = Fraction(-9, 455), expected = '-0.01978022'
+
+    @pytest.mark.parametrize(
+        ("side", "exit_price", "exact", "expected"),
+        [
+            # G9 (DOC FAQ 3a55a237): long 100 x 100 USD, 50,000 -> 55,000 is 1/55 BTC, cut 0.01818181
+            (LONG, "55000", Fraction(1, 55), "0.01818181"),
+            # G10 (DOC FAQ 3a55a237): short 100 x 100 USD, 50,000 -> 45,500 is 9/455 BTC
+            (SHORT, "45500", Fraction(9, 455), "0.01978021"),
+            # the same moves against the position: a loss is rounded AWAY from zero
+            (SHORT, "55000", -Fraction(1, 55), "-0.01818182"),
+            (LONG, "45500", -Fraction(9, 455), "-0.01978022"),
+        ],
+    )
+    def test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account(
+        side: PositionDirection, exit_price: str, exact: Fraction, expected: str
+    ) -> None:
+        result = inverse_pnl(side, Decimal(100), Decimal(100), Decimal(50_000), Decimal(exit_price))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('-0.01978021') == Decimal('-0.01978022')
+E        +  where Decimal('-0.01978022') = Decimal('-0.01978022')
+
+tests/unit/risk/test_risk_math_golden.py:228: AssertionError
+________ test_the_coin_m_cross_rests_are_the_engines_own_rounded_values ________
+
+    def test_the_coin_m_cross_rests_are_the_engines_own_rounded_values() -> None:
+        # X2: each leg's MM is rounded UP and its uPnL DOWN to 1E-8 BTC (the safe side of the pool)
+        cs = Decimal(100)
+        assert maintenance_margin(
+            COIN_M_ONE_TIER, quantity=Decimal(10), price=Decimal(97_800), contract_size=cs
+        ) == Decimal("0.00004090")  # exact 0.0000408997955...
+>       assert inverse_pnl(SHORT, Decimal(10), cs, Decimal(102_000), Decimal(97_800)) == Decimal(
+            "0.00042102"
+        )
+E       AssertionError: assert Decimal('0.00042103') == Decimal('0.00042102')
+E        +  where Decimal('0.00042103') = inverse_pnl(<PositionDirection.SHORT: 'SHORT'>, Decimal('10'), Decimal('100'), Decimal('102000'), Decimal('97800'))
+E        +    where Decimal('10') = Decimal(10)
+E        +    and   Decimal('102000') = Decimal(102000)
+E        +    and   Decimal('97800') = Decimal(97800)
+E        +  and   Decimal('0.00042102') = Decimal('0.00042102')
+
+tests/unit/risk/test_risk_math_golden.py:705: AssertionError
+_ test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry _
+
+    def test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry() -> None:
+        # techniques (LIVE check): 7 x 100 USD contracts, 110,000 -> 108,000 lose 0.00011784 BTC, which
+        # is 12.7273 USD at the exit; per contract 100 x 2,000 / 110,000 = 1.8181818... rounded up
+        per_contract = loss_per_unit(
+            side=LONG,
+            entry_price=Decimal(110_000),
+            stop_price=Decimal(108_000),
+            stop_slippage=Decimal(0),
+            costs=costs(),
+            contract_size=Decimal(100),
+        )
+        assert per_contract == Decimal("1.81818182")
+        coin_loss = -inverse_pnl(LONG, Decimal(7), Decimal(100), Decimal(110_000), Decimal(108_000))
+>       assert coin_loss == Decimal("0.00011785")  # 0.000117845... rounded away from zero
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert Decimal('0.00011784') == Decimal('0.00011785')
+E        +  where Decimal('0.00011785') = Decimal('0.00011785')
+
+tests/unit/risk/test_risk_math_golden.py:1131: AssertionError
+_ test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account __
+
+    @given(
+>       contracts=CONTRACTS,
+                   ^^^
+        contract_size=st.sampled_from(CONTRACT_SIZES),
+        entry_ticks=PRICE_TICKS,
+        exit_ticks=PRICE_TICKS,
+    )
+
+tests/unit/risk/test_risk_math_properties.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+contracts = 100, contract_size = Decimal('100'), entry_ticks = 5000000
+exit_ticks = 4550000
+
+    @given(
+        contracts=CONTRACTS,
+        contract_size=st.sampled_from(CONTRACT_SIZES),
+        entry_ticks=PRICE_TICKS,
+        exit_ticks=PRICE_TICKS,
+    )
+    @example(contracts=257, contract_size=Decimal(100), entry_ticks=8_271_440, exit_ticks=8_271_440)
+    @example(contracts=100, contract_size=Decimal(100), entry_ticks=5_000_000, exit_ticks=4_550_000)
+    @example(contracts=1, contract_size=Decimal(10), entry_ticks=1, exit_ticks=10**8)
+    def test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account(
+        contracts: int, contract_size: Decimal, entry_ticks: int, exit_ticks: int
+    ) -> None:
+        count = Decimal(contracts)
+        entry = _price(entry_ticks, Decimal("0.01"))
+        exit_price = _price(exit_ticks, Decimal("0.01"))
+        usd = Fraction(contracts) * Fraction(contract_size)
+        assert Fraction(inverse_notional_usd(count, contract_size)) == usd
+        assert Fraction(coin_value(count, contract_size, entry)) == floor_to(
+            usd / Fraction(entry), QUANTUM
+        )
+        exact = usd * (1 / Fraction(entry) - 1 / Fraction(exit_price))
+        gain_long = inverse_pnl(LONG, count, contract_size, entry, exit_price)
+        gain_short = inverse_pnl(SHORT, count, contract_size, entry, exit_price)
+>       assert Fraction(gain_long) == floor_to(exact, QUANTUM)
+E       AssertionError: assert Fraction(-1978021, 100000000) == Fraction(-989011, 50000000)
+E        +  where Fraction(-1978021, 100000000) = Fraction(Decimal('-0.01978021'))
+E        +  and   Fraction(-989011, 50000000) = floor_to(Fraction(-9, 455), Fraction(1, 100000000))
+E       Failing explicit example: test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account(
+E           contracts=100,
+E           contract_size=Decimal('100'),
+E           entry_ticks=5000000,
+E           exit_ticks=4550000,
+E       )
+
+tests/unit/risk/test_risk_math_properties.py:111: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-55000-exact0-0.01818181]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-45500-exact1-0.01978021]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-55000-exact2--0.01818182]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-45500-exact3--0.01978022]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account
+7 failed, 177 passed in 1.69s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T23:05:35.956620+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 92672, "steps": {"snapshot": {"exit": 0, "seconds": 3.5, "tail": "{\"files\": 688, \"directories\": 91, \"skipped\": 0}", "files": 688, "directories": 91, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 177}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-55000-exact0-0.01818181]", "kind": "failed", "fingerprint": "b9d79f43bd5f492d55500677c73af8150c9d2362598068ab8dbc212e69a14d04", "lines": ["E       AssertionError: assert Decimal('0.01818182') == Decimal('0.01818181')", "E        +  where Decimal('0.01818181') = Decimal('0.01818181')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-45500-exact1-0.01978021]", "kind": "failed", "fingerprint": "b109a6294ce514443b34fb7b605381069348a6d79552f50295597f01ecde3a2e", "lines": ["E       AssertionError: assert Decimal('0.01978022') == Decimal('0.01978021')", "E        +  where Decimal('0.01978021') = Decimal('0.01978021')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-55000-exact2--0.01818182]", "kind": "failed", "fingerprint": "e1ae15abd5695c92ac032754dff0d901ddb32c4d0f31869c1ca4d6645c123708", "lines": ["E       AssertionError: assert Decimal('-0.01818181') == Decimal('-0.01818182')", "E        +  where Decimal('-0.01818182') = Decimal('-0.01818182')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-45500-exact3--0.01978022]", "kind": "failed", "fingerprint": "1f5b4fc349e1b7cb2c46227bf44fea48e6e13523d7cb28d63da90d86d13a4009", "lines": ["E       AssertionError: assert Decimal('-0.01978021') == Decimal('-0.01978022')", "E        +  where Decimal('-0.01978022') = Decimal('-0.01978022')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values", "kind": "failed", "fingerprint": "9f4805caf0c193264fdead5dd9565ef1af88f0c1a381dc09fdbab703fa04200e", "lines": ["E       AssertionError: assert Decimal('0.00042103') == Decimal('0.00042102')", "E        +  where Decimal('0.00042103') = inverse_pnl(<PositionDirection.SHORT: 'SHORT'>, Decimal('10'), Decimal('100'), Decimal('102000'), Decimal('97800'))", "E        +    where Decimal('10') = Decimal(10)", "E        +    and   Decimal('102000') = Decimal(102000)", "E        +    and   Decimal('97800') = Decimal(97800)", "E        +  and   Decimal('0.00042102') = Decimal('0.00042102')"]}, {"id": "tests/unit/risk/test_risk_math_golden.py::test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entry", "kind": "failed", "fingerprint": "866e79ca6033446e00c9d705c9c91149cf05a950950218de2138336486e018cf", "lines": ["E       AssertionError: assert Decimal('0.00011784') == Decimal('0.00011785')", "E        +  where Decimal('0.00011785') = Decimal('0.00011785')"]}, {"id": "tests/unit/risk/test_risk_math_properties.py::test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account", "kind": "failed", "fingerprint": "b6c9da45a15d483f315a996f663aa7d1742a163c262b73031cb54e25234a4829", "lines": ["E       AssertionError: assert Fraction(-1978021, 100000000) == Fraction(-989011, 50000000)", "E        +  where Fraction(-1978021, 100000000) = Fraction(Decimal('-0.01978021'))", "E        +  and   Fraction(-989011, 50000000) = floor_to(Fraction(-9, 455), Fraction(1, 100000000))", "E       Failing explicit example: test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account(", "E           contracts=100,", "E           contract_size=Decimal('100'),", "E           entry_ticks=5000000,", "E           exit_ticks=4550000,", "E       )"]}], "skips": {}}}}}

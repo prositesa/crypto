@@ -1,0 +1,153 @@
+{
+ "label": "P4-R1-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_risk_keys.py::test_every_phase_4_default_equals_section_5_of_the_plan[risk.limits.family.crypto_perpetual.max_spread_bps]",
+  "failed: tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+  "failed: tests/unit/config/test_export_and_scan.py::test_the_example_values_equal_the_settings_defaults"
+ ],
+ "started_utc": "2026-10-15T19:46:53.897624+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80852,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.9,
+   "tail": "{\"files\": 660, \"directories\": 86, \"skipped\": 0}",
+   "files": 660,
+   "directories": 86,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 723
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_every_phase_4_default_equals_section_5_of_the_plan[risk.limits.family.crypto_perpetual.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "62701de9eebb79ac3b7f39123bc2d483af9d439c937303b99d5a4025fdc3927c",
+      "lines": [
+       "E       AssertionError: assert Decimal('50') == Decimal('15')"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+      "kind": "failed",
+      "fingerprint": "f18557e3d2352450b6fead6359116a11d5b8fe62901363a9575879e39bf8adfb",
+      "lines": [
+       "E       assert '# Defaults of the Step 1b configuration registry (generated; do not edit by hand).\\n#\\n# This is the shape of `ctl config export` (DEPLOYMENT_DESKTOP.md section 6).\\n# The application does NOT read this file. Mutable configuration lives in core.db as\\n# versioned, class-tagged rows, and the only file it reads is bootstrap.toml (DP-05).\\n# There is no settings.yaml. No secret value ",
+       "E",
+       "E           # Defaults of the Step 1b configuration registry (generated; do not edit by hand).",
+       "E           #",
+       "E           # This is the shape of `ctl config export` (DEPLOYMENT_DESKTOP.md section 6).",
+       "E           # The application does NOT read this file. Mutable configuration lives in core.db as",
+       "E           # versioned, class-tagged rows, and the only file it reads is bootstrap.toml (DP-05).",
+       "E           # There is no settings.yaml. No secret value exists here or anywhere in the",
+       "E           # configuration; `sec.target.*` hold target names only.",
+       "E           #",
+       "E           # Nothing here states that a phase gate passed. Gate results are not configuration:",
+       "E           # they are `phase_gate` rows (ARCHITECTURE.md AR-P-00) and a fresh start has none.",
+       "E           # `phase.live_requires` is a required phase count, not a result.",
+       "E           # Regenerate: python -m trader.config.export (Linux; see config/README.md)",
+       "E",
+       "E           [config]",
+       "E",
+       "E           # phase.live_requires: class H, AI reach NEVER; AR-D-04, RD-Q-03 (software live lock confirmed by the user; no departure touches it)",
+       "E           \"phase.live_requires\" = 19",
+       "E",
+       "E           # sec.isolation.level: class H, AI reach NEVER; SC-14.2, GL D-27: GO LIVE at the lowest level L1 (RD-Q-17/18/19 resolution)",
+       "E           \"sec.isolation.level\" = \"L1\"",
+       "E           # sec.keycheck.interval_min: class H, AI reach NEVER; SC-14.2, SC-D03 (6)",
+       "E           \"sec.keycheck.interval_min\" = 60",
+       "E           # sec.gov.loosen_min_interval_s: class H, AI reach NEVER; SC-14.2, SC-D04 rule 6",
+       "E           \"sec.gov.loosen_min_interval_s\" = 3600",
+       "E           # sec.gov.loosen_effect_delay_s: class H, AI reach NEVER; SC-14.2, SC-D04 rule 3 (must exceed episode.decision_ttl_s once episode.* exists)",
+       "E           \"sec.gov.loosen_effect_delay_s\" = 1800",
+       "E           # sec.gov.confirm_policy: class H, AI reach NEVER; SC-14.2, SC-D04 rule 5",
+       "E           \"sec.gov.confirm_policy\" = \"WHEN_AVAILABLE\"",
+       "E           # sec.gov.max_loosen_step_fraction: class H, AI reach NEVER; SC-14.2, SC-D04 rule 7: OFF (RD-Q-06, RD-Q-10: no numeric cap on the AI's authority)",
+       "E           \"sec.gov.max_loosen_step_fraction\" = \"OFF\"",
+       "E           # sec.authority.recheck_interval_s: class H, AI reach NEVER; SC-14.2, SC 6.4",
+       "E           \"sec.authority.recheck_interval_s\" = 60",
+       "E           # sec.episode.max_denied_calls: class H, AI reach NEVER; SC-14.2",
+       "E           \"sec.episode.max_denied_calls\" = 3",
+       "E           # sec.lockdown.max_violations: class H, AI reach NEVER; SC-14.2, SC 13",
+       "E           \"sec.lockdown.max_violations\" = 2",
+       "E           # sec.lockdown.window_h: class H, AI reach NEVER; SC-14.2, SC 13",
+       "E           \"sec.lockdown.window_h\" = 24",
+       "E           # sec.audit.full_verify_interval_h: class H, AI reach NEVER; SC-14.2, SC 9.1",
+       "E           \"sec.audit.full_verify_interval_h\" = 24",
+       "E           # sec.log.failed_episode_retention_h: class H, AI reach NEVER; SC-14.2, SC 12 (5)",
+       "E           \"sec.log.failed_episode_retention_h\" = 72",
+       "E",
+       "E           # privacy.external_absolute_values: class H, AI reach NEVER; SC-14.2, SC 12, GL D-28; RD-Q-21: Claude and ChatGPT see fractions and R only",
+       "E           \"privacy.external_absolute_values\" = false",
+       "E",
+       "E           # provider.claude_cli.enabled: class H, AI reach NEVER; AI_PROVIDERS.md section 13, GL 2.5: DISABLED until the user enables it",
+       "E           \"provider.claude_cli.enabled\" = false",
+       "E           # provider.codex_cli.enabled: class H, AI reach NEVER; AI_PROVIDERS.md section 13, GL 2.5: DISABLED until the user enables it",
+       "E           \"provider.codex_cli.enabled\" = false",
+       "E           # provider.agy_cli.enabled: class H, AI reach NEVER; AI_PROVIDERS.md section 13, GL 2.5: DISABLED until the user enables it",
+       "E           \"provider.agy_cli.enabled\" = false",
+       "E           # provider.ollama.enabled: class H, AI reach NEVER; AI_PROVIDERS.md section 13, GL 2.5: DISABLED until the user enables it",
+       "E           \"provider.ollama.enabled\" = false",
+       "E           # provider.anthropic_api.enabled: class H, AI reach NEVER; AI_PROVIDERS.md section 13, GL 2.5: DISABLED until the user enables it",
+       "E           \"provider.anthropic_api.enabled\" = false",
+       "E           # provider.openai_api.enabled: class H, AI reach NEVER; AI_PROVIDERS.md section 13, GL 2.5: DISABLED until the user enables it",
+       "E           \"provider.openai_api.enabled\" = false",
+       "E           # provider.gemini_api.enabled: class H, AI reach NEVER; AI_PROVIDERS.md section 13, GL 2.5: DISABLED until the user enables it",
+       "E           \"provider.gemini_api.enabled\" = false",
+       "E",
+       "E           # ai.plan_class.claude_cli: class H, AI reach NEVER; AI_AGENT.md AG-15, CB-5; RD-Q-25 (Claude Max, ChatGPT Plus)",
+       "E           \"ai.plan_class.claude_cli\" = \"HIGH\"",
+       "E           # ai.plan_class.codex_cli: class H, AI reach NEVER; AI_AGENT.md AG-15, CB-5; RD-Q-25 (Claude Max, ChatGPT Plus)",
+       "E           \"ai.plan_class.codex_cli\" = \"ENTRY\"",
+       "E           # ai.plan_class.agy_cli: class H, AI reach NEVER; AI_AGENT.md AG-15, CB-5; RD-Q-25 (Claude Max, ChatGPT Plus)",
+       "E           \"ai.plan_class.agy_cli\" = \"UNKNOWN\"",
+       "E",
+       "E           # ai_outage.position_policy: class H, AI reach NEVER; GL D-13, AI_AGENT.md, ARCHITECTURE.md AR-M-05; RD-Q-14",
+       "E           \"ai_outage.position_policy\" = \"HOLD_PROTECTED\"",
+       "E           # ai_outage.flatten_after_s: class H, AI reach NEVER; AI_AGENT.md: used only when position_policy is FLATTEN_AFTER",
+       "E           \"ai_outage.flatten_after_s\" = 14400",
+       "E",
+       "E           # notify.toast.enabled: class H, AI reach NEVER; DP section 6, GL D-38",
+       "E           \"notify.toast.enabled\" = true",
+       "E           # notify.telegram.enabled: class H, AI reach NEVER; DP section 6; RD-Q-44: no off-PC alerts",
+       "E           \"notify.telegram.enabled\" = false",
+       "E           # notify.email.enabled: class H, AI reach NEVER; DP section 6; RD-Q-44: no off-PC alerts"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_export_and_scan.py::test_the_example_values_equal_the_settings_defaults",
+      "kind": "failed",
+      "fingerprint": "540e03c3de7ae8b2e606517dab492537ee87332790c301c2077b6abca6100646",
+      "lines": [
+       "E               AssertionError: risk.limits.family.crypto_perpetual.max_spread_bps",
+       "E               assert '15' == '50'",
+       "E",
+       "E                 - 50",
+       "E                 + 15"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

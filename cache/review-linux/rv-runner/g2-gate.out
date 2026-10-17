@@ -1,0 +1,13 @@
+gate L5: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/L5/run-0001
+started tools
+started pytest-A
+started pytest-B
+all slots are busy (other gates are running); waiting
+all slots are busy (other gates are running); waiting
+all slots are busy (other gates are running); waiting
+  - new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]
+  - new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]
+  - new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]
+  - new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]
+RED L5: 4 finding(s) against the ledger; pytest-A {'collect': 3, 'failed': 10, 'passed': 15755, 'skipped': 115, 'xfailed': 12}; pytest-B {'collect': 3, 'failed': 10, 'passed': 15755, 'skipped': 115, 'xfailed': 12}; .cache/linux-gate/L5/run-0001
+exit 1

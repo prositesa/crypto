@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+................................................F....................... [ 60%]
+........................................................................ [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_ test_a_wheel_this_project_cannot_run_on_linux_is_refused[x-1.0-cp314-cp314-manylinux_2_42_x86_64.whl] _
+
+wheel = 'x-1.0-cp314-cp314-manylinux_2_42_x86_64.whl'
+
+    @pytest.mark.parametrize(
+        "wheel",
+        [
+            "x-1.0-cp314-cp314-win_amd64.whl",
+            "x-1.0-cp314-cp314-win32.whl",
+            "x-1.0-cp314-cp314-win_arm64.whl",
+            "x-1.0-cp314-cp314-macosx_11_0_arm64.whl",
+            "x-1.0-cp314-cp314-musllinux_1_2_x86_64.whl",
+            "x-1.0-cp314-cp314-musllinux_1_2_aarch64.whl",
+            "x-1.0-cp314-cp314-linux_x86_64.whl",
+            "x-1.0-cp314-cp314-manylinux_2_17_armv7l.whl",
+            "x-1.0-cp314-cp314-manylinux_2_17_i686.whl",
+            "x-1.0-cp314-cp314-manylinux_2_42_x86_64.whl",
+            "x-1.0-cp314-cp314t-manylinux_2_17_x86_64.whl",
+            "x-1.0-cp313-cp313-manylinux_2_17_x86_64.whl",
+            "x-1.0-cp315-abi3-manylinux_2_17_x86_64.whl",
+            "x-1.0-py2-none-any.whl",
+            "x-1.0-cp314-cp314-manylinux_2_17_x86_64.manylinux_2_17_aarch64.whl",
+            "x-1.0-py3-none-any.manylinux_2_17_x86_64.whl",
+            "x-1.0.tar.gz",
+            "x-1.0-py3-any.whl",
+        ],
+    )
+    def test_a_wheel_this_project_cannot_run_on_linux_is_refused(wheel: str) -> None:
+>       assert wheel_problems(wheel)
+E       AssertionError: assert []
+E        +  where [] = wheel_problems('x-1.0-cp314-cp314-manylinux_2_42_x86_64.whl')
+
+tests/unit/scaffold/test_lock.py:650: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_lock.py::test_a_wheel_this_project_cannot_run_on_linux_is_refused[x-1.0-cp314-cp314-manylinux_2_42_x86_64.whl]
+1 failed, 236 passed in 1.06s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:06:12.873410+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67580, "steps": {"snapshot": {"exit": 0, "seconds": 3.7, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 236}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_lock.py::test_a_wheel_this_project_cannot_run_on_linux_is_refused[x-1.0-cp314-cp314-manylinux_2_42_x86_64.whl]", "kind": "failed"}], "skips": {}}}}}

@@ -1,0 +1,27 @@
+﻿ready: Readiness(ready=True, missing=())
+t=     0s ws=   80.4MiB priv=   61.1MiB handles=292 gcobj=96942 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=4 threads=5 crashes=0/0
+    dstream/market=LIVE/r0/g1 dstream/public=SUBSCRIBING/r0/g1 fstream/market=LIVE/r0/g1 fstream/public=SUBSCRIBING/r0/g1
+    loop lag: WindowStats(n=12, p50=10.3447, p95=11.9148, p99=11.9148)
+t=    30s ws=   81.7MiB priv=   62.4MiB handles=292 gcobj=100352 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=5 threads=5 crashes=0/0
+    dstream/market=LIVE/r0/g1 dstream/public=LIVE/r0/g1 fstream/market=LIVE/r1/g2 fstream/public=LIVE/r0/g1
+    loop lag: WindowStats(n=273, p50=10.4998, p95=13.1595, p99=26.1254)
+t=    60s ws=   82.8MiB priv=   63.2MiB handles=290 gcobj=100972 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=7 threads=5 crashes=0/0
+    dstream/market=LIVE/r1/g2 dstream/public=LIVE/r0/g1 fstream/market=LIVE/r2/g3 fstream/public=LIVE/r0/g1
+    loop lag: WindowStats(n=275, p50=10.1001, p95=14.1458, p99=21.9214)
+t=    91s ws=   82.8MiB priv=   63.0MiB handles=290 gcobj=100326 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=8 threads=5 crashes=0/0
+    dstream/market=LIVE/r2/g3 dstream/public=LIVE/r0/g1 fstream/market=LIVE/r2/g3 fstream/public=LIVE/r0/g1
+    loop lag: WindowStats(n=276, p50=10.1864, p95=13.6004, p99=17.2182)
+t=   121s ws=   83.2MiB priv=   63.3MiB handles=290 gcobj=100629 aio_tasks=39 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=9 threads=5 crashes=0/0
+    dstream/market=LIVE/r2/g3 dstream/public=LIVE/r0/g1 fstream/market=LIVE/r2/g3 fstream/public=LIVE/r1/g2
+    loop lag: WindowStats(n=272, p50=10.8378, p95=14.9889, p99=20.5235)
+t=   150s ws=   84.2MiB priv=   64.9MiB handles=282 gcobj=100924 aio_tasks=37 hub_tasks=36 leaked=0 sessions=4 tracked=4 srv_open=4 srv_peers=9 threads=5 crashes=0/0
+    dstream/market=LIVE/r2/g3 dstream/public=LIVE/r0/g1 fstream/market=LIVE/r2/g3 fstream/public=LIVE/r1/g2
+    loop lag: WindowStats(n=274, p50=10.3793, p95=14.9321, p99=24.2131)
+stop took 0.01s hub_tasks=0 leaked=0 sessions=0 aio_tasks=1
+supervisor crashes: 0 <trader.marketdata.health.SampleTally object at 0x000001ECE0C67820>
+session crashes: 0 <trader.marketdata.health.SampleTally object at 0x000001ECE0DAF2F0>
+after runtime exit: srv_open=0 aio_tasks=1
+faults: ['abort:/market/stream', 'close1001:/market/stream', 'close1008:/market/stream', 'error_reply:/market/stream', 'silence:/public/stream', 'pings:/public/stream']
+server open after: 0
+threads after: 1 (baseline 1)
+exit 0

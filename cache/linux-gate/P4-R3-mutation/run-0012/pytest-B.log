@@ -1,0 +1,566 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_inputs.py
+........................................................................ [ 46%]
+...................................FFFFF............F.F..FF.F........... [ 93%]
+F.........                                                               [100%]
+=================================== FAILURES ===================================
+_ test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusdt_l100.json-BTCUSDT-None-False] _
+
+name = 'depth_btcusdt_l100.json', symbol = 'BTCUSDT', size = None, whole = False
+
+    @pytest.mark.parametrize(
+        ("name", "symbol", "size", "whole"),
+        [
+            ("depth_btcusdt_l100.json", "BTCUSDT", None, False),
+            ("depth_naverusdt_thin_l1000.json", "NAVERUSDT", None, True),
+            ("depth_btcusd_perp_l5.json", "BTCUSD_PERP", Decimal(100), False),
+        ],
+    )
+    def test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle(
+        name: str, symbol: str, size: Decimal | None, *, whole: bool
+    ) -> None:
+        body = decoded(name)
+        bids, asks = levels(body["bids"]), levels(body["asks"])
+        with localcontext(HOSTILE):
+>           sample = depth_sample(
+                symbol,
+                NOW_UTC_NS,
+                bids,
+                asks,
+                bids_whole=whole,
+                asks_whole=whole,
+                band_fraction=DEPTH_BAND_FRACTION,
+                contract_size=size,
+            )
+
+tests/unit/risk/test_inputs.py:649: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_inputs.py:1010: in depth_sample
+    bid_quantity, bid_notional, bid_edge = _band_sum(bids, lambda p: p >= lower, contract_size)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+levels = [(Decimal('82763.80'), Decimal('14.439')), (Decimal('82763.70'), Decimal('0.058')), (Decimal('82763.60'), Decimal('0.0...('82763.30'), Decimal('0.002')), (Decimal('82763.20'), Decimal('0.083')), (Decimal('82763.10'), Decimal('0.057')), ...]
+inside = <function depth_sample.<locals>.<lambda> at 0x76f4b0346140>
+contract_size = None
+
+    def _band_sum(
+        levels: Sequence[DepthLevel], inside: _Edge, contract_size: Decimal | None
+    ) -> tuple[Decimal, Decimal, bool]:
+        quantity = _ZERO
+        notional = _ZERO
+        reached_edge = False
+        for price, level_quantity in levels:
+            if not inside(price):
+                reached_edge = True
+                break
+            quantity = _ARITHMETIC.add(quantity, level_quantity)
+            value = (
+>               _ARITHMETIC.multiply(level_quantity, contract_size)
+                if contract_size is None
+                else _ARITHMETIC.multiply(price, level_quantity)
+            )
+E           TypeError: conversion from NoneType to Decimal is not supported
+
+src/trader_domain/risk_inputs.py:964: TypeError
+_ test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_naverusdt_thin_l1000.json-NAVERUSDT-None-True] _
+
+name = 'depth_naverusdt_thin_l1000.json', symbol = 'NAVERUSDT', size = None
+whole = True
+
+    @pytest.mark.parametrize(
+        ("name", "symbol", "size", "whole"),
+        [
+            ("depth_btcusdt_l100.json", "BTCUSDT", None, False),
+            ("depth_naverusdt_thin_l1000.json", "NAVERUSDT", None, True),
+            ("depth_btcusd_perp_l5.json", "BTCUSD_PERP", Decimal(100), False),
+        ],
+    )
+    def test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle(
+        name: str, symbol: str, size: Decimal | None, *, whole: bool
+    ) -> None:
+        body = decoded(name)
+        bids, asks = levels(body["bids"]), levels(body["asks"])
+        with localcontext(HOSTILE):
+>           sample = depth_sample(
+                symbol,
+                NOW_UTC_NS,
+                bids,
+                asks,
+                bids_whole=whole,
+                asks_whole=whole,
+                band_fraction=DEPTH_BAND_FRACTION,
+                contract_size=size,
+            )
+
+tests/unit/risk/test_inputs.py:649: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_inputs.py:1010: in depth_sample
+    bid_quantity, bid_notional, bid_edge = _band_sum(bids, lambda p: p >= lower, contract_size)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+levels = [(Decimal('135.75000'), Decimal('0.08')), (Decimal('135.74000'), Decimal('0.28')), (Decimal('135.73000'), Decimal('0.1...('135.71000'), Decimal('0.04')), (Decimal('135.69000'), Decimal('1.00')), (Decimal('135.68000'), Decimal('0.04')), ...]
+inside = <function depth_sample.<locals>.<lambda> at 0x76f4b0244ca0>
+contract_size = None
+
+    def _band_sum(
+        levels: Sequence[DepthLevel], inside: _Edge, contract_size: Decimal | None
+    ) -> tuple[Decimal, Decimal, bool]:
+        quantity = _ZERO
+        notional = _ZERO
+        reached_edge = False
+        for price, level_quantity in levels:
+            if not inside(price):
+                reached_edge = True
+                break
+            quantity = _ARITHMETIC.add(quantity, level_quantity)
+            value = (
+>               _ARITHMETIC.multiply(level_quantity, contract_size)
+                if contract_size is None
+                else _ARITHMETIC.multiply(price, level_quantity)
+            )
+E           TypeError: conversion from NoneType to Decimal is not supported
+
+src/trader_domain/risk_inputs.py:964: TypeError
+_ test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusd_perp_l5.json-BTCUSD_PERP-size2-False] _
+
+name = 'depth_btcusd_perp_l5.json', symbol = 'BTCUSD_PERP'
+size = Decimal('100'), whole = False
+
+    @pytest.mark.parametrize(
+        ("name", "symbol", "size", "whole"),
+        [
+            ("depth_btcusdt_l100.json", "BTCUSDT", None, False),
+            ("depth_naverusdt_thin_l1000.json", "NAVERUSDT", None, True),
+            ("depth_btcusd_perp_l5.json", "BTCUSD_PERP", Decimal(100), False),
+        ],
+    )
+    def test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle(
+        name: str, symbol: str, size: Decimal | None, *, whole: bool
+    ) -> None:
+        body = decoded(name)
+        bids, asks = levels(body["bids"]), levels(body["asks"])
+        with localcontext(HOSTILE):
+            sample = depth_sample(
+                symbol,
+                NOW_UTC_NS,
+                bids,
+                asks,
+                bids_whole=whole,
+                asks_whole=whole,
+                band_fraction=DEPTH_BAND_FRACTION,
+                contract_size=size,
+            )
+        assert sample is not None
+        bid_qty, ask_qty, bid_notional, ask_notional = _band_oracle(
+            bids, asks, DEPTH_BAND_FRACTION, size
+        )
+        assert (Fraction(sample.bid_quantity), Fraction(sample.ask_quantity)) == (bid_qty, ask_qty)
+>       assert (Fraction(sample.bid_notional), Fraction(sample.ask_notional)) == (
+            bid_notional,
+            ask_notional,
+        )
+E       assert (Fraction(1545929944, 5), Fraction(170391697, 5)) == (Fraction(373800, 1), Fraction(41200, 1))
+E         
+E         At index 0 diff: Fraction(1545929944, 5) != Fraction(373800, 1)
+E         
+E         Full diff:
+E           (
+E         -     Fraction(373800, 1),
+E         +     Fraction(1545929944, 5),
+E         -     Fraction(41200, 1),
+E         ?              - ^ ^  ^
+E         +     Fraction(170391697, 5),
+E         ?               ^ ^^^^^^  ^
+E           )
+
+tests/unit/risk/test_inputs.py:664: AssertionError
+_____ test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band _____
+
+    def test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band() -> None:
+        body = decoded("depth_btcusdt_l100.json")
+>       sample = depth_sample(
+            "BTCUSDT",
+            NOW_UTC_NS,
+            levels(body["bids"]),
+            levels(body["asks"]),
+            bids_whole=False,
+            asks_whole=False,
+            band_fraction=DEPTH_BAND_FRACTION,
+            contract_size=None,
+        )
+
+tests/unit/risk/test_inputs.py:678: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_inputs.py:1010: in depth_sample
+    bid_quantity, bid_notional, bid_edge = _band_sum(bids, lambda p: p >= lower, contract_size)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+levels = [(Decimal('82763.80'), Decimal('14.439')), (Decimal('82763.70'), Decimal('0.058')), (Decimal('82763.60'), Decimal('0.0...('82763.30'), Decimal('0.002')), (Decimal('82763.20'), Decimal('0.083')), (Decimal('82763.10'), Decimal('0.057')), ...]
+inside = <function depth_sample.<locals>.<lambda> at 0x76f4b02450c0>
+contract_size = None
+
+    def _band_sum(
+        levels: Sequence[DepthLevel], inside: _Edge, contract_size: Decimal | None
+    ) -> tuple[Decimal, Decimal, bool]:
+        quantity = _ZERO
+        notional = _ZERO
+        reached_edge = False
+        for price, level_quantity in levels:
+            if not inside(price):
+                reached_edge = True
+                break
+            quantity = _ARITHMETIC.add(quantity, level_quantity)
+            value = (
+>               _ARITHMETIC.multiply(level_quantity, contract_size)
+                if contract_size is None
+                else _ARITHMETIC.multiply(price, level_quantity)
+            )
+E           TypeError: conversion from NoneType to Decimal is not supported
+
+src/trader_domain/risk_inputs.py:964: TypeError
+______ test_a_side_reaching_past_the_band_is_complete_without_being_whole ______
+
+    def test_a_side_reaching_past_the_band_is_complete_without_being_whole() -> None:
+>       sample = depth_sample(
+            "BTCUSDT",
+            NOW_UTC_NS,
+            [(Decimal(100), Decimal(1)), (Decimal("99.4"), Decimal(2))],
+            [(Decimal(101), Decimal(1)), (Decimal("101.6"), Decimal(3))],
+            bids_whole=False,
+            asks_whole=False,
+            band_fraction=DEPTH_BAND_FRACTION,
+            contract_size=None,
+        )
+
+tests/unit/risk/test_inputs.py:695: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_inputs.py:1010: in depth_sample
+    bid_quantity, bid_notional, bid_edge = _band_sum(bids, lambda p: p >= lower, contract_size)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+levels = [(Decimal('100'), Decimal('1')), (Decimal('99.4'), Decimal('2'))]
+inside = <function depth_sample.<locals>.<lambda> at 0x76f4b0245bc0>
+contract_size = None
+
+    def _band_sum(
+        levels: Sequence[DepthLevel], inside: _Edge, contract_size: Decimal | None
+    ) -> tuple[Decimal, Decimal, bool]:
+        quantity = _ZERO
+        notional = _ZERO
+        reached_edge = False
+        for price, level_quantity in levels:
+            if not inside(price):
+                reached_edge = True
+                break
+            quantity = _ARITHMETIC.add(quantity, level_quantity)
+            value = (
+>               _ARITHMETIC.multiply(level_quantity, contract_size)
+                if contract_size is None
+                else _ARITHMETIC.multiply(price, level_quantity)
+            )
+E           TypeError: conversion from NoneType to Decimal is not supported
+
+src/trader_domain/risk_inputs.py:964: TypeError
+___________ test_liquidity_facts_hold_the_depth_of_their_own_symbol ____________
+
+    def test_liquidity_facts_hold_the_depth_of_their_own_symbol() -> None:
+>       assert make_liquidity().depth == make_depth()
+               ^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_inputs.py:769: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/input_support.py:291: in make_liquidity
+    "depth": make_depth(symbol),
+             ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/input_support.py:270: in make_depth
+    sample = depth_sample(
+src/trader_domain/risk_inputs.py:1010: in depth_sample
+    bid_quantity, bid_notional, bid_edge = _band_sum(bids, lambda p: p >= lower, contract_size)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+levels = [(Decimal('82784.30'), Decimal('6.401')), (Decimal('81784.30'), Decimal('3'))]
+inside = <function depth_sample.<locals>.<lambda> at 0x76f4b02473d0>
+contract_size = None
+
+    def _band_sum(
+        levels: Sequence[DepthLevel], inside: _Edge, contract_size: Decimal | None
+    ) -> tuple[Decimal, Decimal, bool]:
+        quantity = _ZERO
+        notional = _ZERO
+        reached_edge = False
+        for price, level_quantity in levels:
+            if not inside(price):
+                reached_edge = True
+                break
+            quantity = _ARITHMETIC.add(quantity, level_quantity)
+            value = (
+>               _ARITHMETIC.multiply(level_quantity, contract_size)
+                if contract_size is None
+                else _ARITHMETIC.multiply(price, level_quantity)
+            )
+E           TypeError: conversion from NoneType to Decimal is not supported
+
+src/trader_domain/risk_inputs.py:964: TypeError
+_ test_market_facts_belong_to_one_symbol_with_paired_moments_and_ordered_sessions _
+
+    def test_market_facts_belong_to_one_symbol_with_paired_moments_and_ordered_sessions() -> None:
+>       facts = make_market(sessions=(_segment(0, 100), _segment(100, 200)), sessions_as_of_utc_ns=1)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_inputs.py:801: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/input_support.py:336: in make_market
+    "liquidity": make_liquidity(symbol),
+                 ^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/input_support.py:291: in make_liquidity
+    "depth": make_depth(symbol),
+             ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/input_support.py:270: in make_depth
+    sample = depth_sample(
+src/trader_domain/risk_inputs.py:1010: in depth_sample
+    bid_quantity, bid_notional, bid_edge = _band_sum(bids, lambda p: p >= lower, contract_size)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+levels = [(Decimal('82784.30'), Decimal('6.401')), (Decimal('81784.30'), Decimal('3'))]
+inside = <function depth_sample.<locals>.<lambda> at 0x76f4b0247ab0>
+contract_size = None
+
+    def _band_sum(
+        levels: Sequence[DepthLevel], inside: _Edge, contract_size: Decimal | None
+    ) -> tuple[Decimal, Decimal, bool]:
+        quantity = _ZERO
+        notional = _ZERO
+        reached_edge = False
+        for price, level_quantity in levels:
+            if not inside(price):
+                reached_edge = True
+                break
+            quantity = _ARITHMETIC.add(quantity, level_quantity)
+            value = (
+>               _ARITHMETIC.multiply(level_quantity, contract_size)
+                if contract_size is None
+                else _ARITHMETIC.multiply(price, level_quantity)
+            )
+E           TypeError: conversion from NoneType to Decimal is not supported
+
+src/trader_domain/risk_inputs.py:964: TypeError
+___________ test_the_inputs_find_each_symbol_and_hash_as_plain_data ____________
+
+    def test_the_inputs_find_each_symbol_and_hash_as_plain_data() -> None:
+>       inputs = make_inputs()
+                 ^^^^^^^^^^^^^
+
+tests/unit/risk/test_inputs.py:861: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/input_support.py:396: in make_inputs
+    return RiskInputs(**input_fields(**overrides))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/input_support.py:385: in input_fields
+    "markets": (make_market(),),
+                ^^^^^^^^^^^^^
+tests/unit/risk/input_support.py:336: in make_market
+    "liquidity": make_liquidity(symbol),
+                 ^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/input_support.py:291: in make_liquidity
+    "depth": make_depth(symbol),
+             ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/input_support.py:270: in make_depth
+    sample = depth_sample(
+src/trader_domain/risk_inputs.py:1010: in depth_sample
+    bid_quantity, bid_notional, bid_edge = _band_sum(bids, lambda p: p >= lower, contract_size)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+levels = [(Decimal('82784.30'), Decimal('6.401')), (Decimal('81784.30'), Decimal('3'))]
+inside = <function depth_sample.<locals>.<lambda> at 0x76f4b02b0300>
+contract_size = None
+
+    def _band_sum(
+        levels: Sequence[DepthLevel], inside: _Edge, contract_size: Decimal | None
+    ) -> tuple[Decimal, Decimal, bool]:
+        quantity = _ZERO
+        notional = _ZERO
+        reached_edge = False
+        for price, level_quantity in levels:
+            if not inside(price):
+                reached_edge = True
+                break
+            quantity = _ARITHMETIC.add(quantity, level_quantity)
+            value = (
+>               _ARITHMETIC.multiply(level_quantity, contract_size)
+                if contract_size is None
+                else _ARITHMETIC.multiply(price, level_quantity)
+            )
+E           TypeError: conversion from NoneType to Decimal is not supported
+
+src/trader_domain/risk_inputs.py:964: TypeError
+______ test_the_inputs_hold_one_entry_per_symbol_and_only_their_own_book _______
+
+    def test_the_inputs_hold_one_entry_per_symbol_and_only_their_own_book() -> None:
+        table = synthetic_paper_table("BTCUSDT", ContractFamily.CRYPTO_PERPETUAL)
+        for change in (
+            {"instruments": (make_spec(), make_spec())},
+>           {"markets": (make_market(), make_market())},
+                         ^^^^^^^^^^^^^
+            {"fees": (make_fees(), make_fees())},
+            {"brackets": (table, table)},
+            {"reservations": (make_reservation(), make_reservation())},
+            {"reservations": (make_reservation(book=RiskBook.LIVE),)},
+            {"outcomes": (make_outcome(), make_outcome())},
+            {"outcomes": (make_outcome(book=RiskBook.SIMULATION),)},
+            {"now_utc_ns": 1.0},
+            {"account": "flat"},
+        ):
+
+tests/unit/risk/test_inputs.py:882: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/input_support.py:336: in make_market
+    "liquidity": make_liquidity(symbol),
+                 ^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/input_support.py:291: in make_liquidity
+    "depth": make_depth(symbol),
+             ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/input_support.py:270: in make_depth
+    sample = depth_sample(
+src/trader_domain/risk_inputs.py:1010: in depth_sample
+    bid_quantity, bid_notional, bid_edge = _band_sum(bids, lambda p: p >= lower, contract_size)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+levels = [(Decimal('82784.30'), Decimal('6.401')), (Decimal('81784.30'), Decimal('3'))]
+inside = <function depth_sample.<locals>.<lambda> at 0x76f4b02b0720>
+contract_size = None
+
+    def _band_sum(
+        levels: Sequence[DepthLevel], inside: _Edge, contract_size: Decimal | None
+    ) -> tuple[Decimal, Decimal, bool]:
+        quantity = _ZERO
+        notional = _ZERO
+        reached_edge = False
+        for price, level_quantity in levels:
+            if not inside(price):
+                reached_edge = True
+                break
+            quantity = _ARITHMETIC.add(quantity, level_quantity)
+            value = (
+>               _ARITHMETIC.multiply(level_quantity, contract_size)
+                if contract_size is None
+                else _ARITHMETIC.multiply(price, level_quantity)
+            )
+E           TypeError: conversion from NoneType to Decimal is not supported
+
+src/trader_domain/risk_inputs.py:964: TypeError
+_____ test_the_input_fields_of_the_example_cover_every_field_of_the_inputs _____
+
+    def test_the_input_fields_of_the_example_cover_every_field_of_the_inputs() -> None:
+>       assert set(input_fields()) == set(risk_inputs.RiskInputs.model_fields)
+                   ^^^^^^^^^^^^^^
+
+tests/unit/risk/test_inputs.py:918: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/input_support.py:385: in input_fields
+    "markets": (make_market(),),
+                ^^^^^^^^^^^^^
+tests/unit/risk/input_support.py:336: in make_market
+    "liquidity": make_liquidity(symbol),
+                 ^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/input_support.py:291: in make_liquidity
+    "depth": make_depth(symbol),
+             ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/input_support.py:270: in make_depth
+    sample = depth_sample(
+src/trader_domain/risk_inputs.py:1010: in depth_sample
+    bid_quantity, bid_notional, bid_edge = _band_sum(bids, lambda p: p >= lower, contract_size)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+levels = [(Decimal('82784.30'), Decimal('6.401')), (Decimal('81784.30'), Decimal('3'))]
+inside = <function depth_sample.<locals>.<lambda> at 0x76f4b02b07d0>
+contract_size = None
+
+    def _band_sum(
+        levels: Sequence[DepthLevel], inside: _Edge, contract_size: Decimal | None
+    ) -> tuple[Decimal, Decimal, bool]:
+        quantity = _ZERO
+        notional = _ZERO
+        reached_edge = False
+        for price, level_quantity in levels:
+            if not inside(price):
+                reached_edge = True
+                break
+            quantity = _ARITHMETIC.add(quantity, level_quantity)
+            value = (
+>               _ARITHMETIC.multiply(level_quantity, contract_size)
+                if contract_size is None
+                else _ARITHMETIC.multiply(price, level_quantity)
+            )
+E           TypeError: conversion from NoneType to Decimal is not supported
+
+src/trader_domain/risk_inputs.py:964: TypeError
+___ test_the_fakes_satisfy_the_protocols_for_mypy_and_answer_what_they_hold ____
+
+    def test_the_fakes_satisfy_the_protocols_for_mypy_and_answer_what_they_hold() -> None:
+        account: AccountReader = FakeAccountReader({RiskBook.PAPER: make_account()})
+        instruments: InstrumentSource = FakeInstrumentSource([make_spec()])
+        table = synthetic_paper_table("BTCUSDT", ContractFamily.CRYPTO_PERPETUAL)
+        assert table is not None
+        brackets: BracketReader = FakeBracketReader([table])
+        fees: FeeSource = FakeFeeSource([make_fees()])
+        candles: CandleReader = FakeCandleReader(series={("BTCUSDT", Timeframe.H1): make_series()})
+>       depth = FakeDepthSource([make_depth()])
+                                 ^^^^^^^^^^^^
+
+tests/unit/risk/test_inputs.py:969: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/input_support.py:270: in make_depth
+    sample = depth_sample(
+src/trader_domain/risk_inputs.py:1010: in depth_sample
+    bid_quantity, bid_notional, bid_edge = _band_sum(bids, lambda p: p >= lower, contract_size)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+levels = [(Decimal('82784.30'), Decimal('6.401')), (Decimal('81784.30'), Decimal('3'))]
+inside = <function depth_sample.<locals>.<lambda> at 0x76f4b02b2400>
+contract_size = None
+
+    def _band_sum(
+        levels: Sequence[DepthLevel], inside: _Edge, contract_size: Decimal | None
+    ) -> tuple[Decimal, Decimal, bool]:
+        quantity = _ZERO
+        notional = _ZERO
+        reached_edge = False
+        for price, level_quantity in levels:
+            if not inside(price):
+                reached_edge = True
+                break
+            quantity = _ARITHMETIC.add(quantity, level_quantity)
+            value = (
+>               _ARITHMETIC.multiply(level_quantity, contract_size)
+                if contract_size is None
+                else _ARITHMETIC.multiply(price, level_quantity)
+            )
+E           TypeError: conversion from NoneType to Decimal is not supported
+
+src/trader_domain/risk_inputs.py:964: TypeError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusdt_l100.json-BTCUSDT-None-False]
+FAILED tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_naverusdt_thin_l1000.json-NAVERUSDT-None-True]
+FAILED tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusd_perp_l5.json-BTCUSD_PERP-size2-False]
+FAILED tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band
+FAILED tests/unit/risk/test_inputs.py::test_a_side_reaching_past_the_band_is_complete_without_being_whole
+FAILED tests/unit/risk/test_inputs.py::test_liquidity_facts_hold_the_depth_of_their_own_symbol
+FAILED tests/unit/risk/test_inputs.py::test_market_facts_belong_to_one_symbol_with_paired_moments_and_ordered_sessions
+FAILED tests/unit/risk/test_inputs.py::test_the_inputs_find_each_symbol_and_hash_as_plain_data
+FAILED tests/unit/risk/test_inputs.py::test_the_inputs_hold_one_entry_per_symbol_and_only_their_own_book
+FAILED tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs
+FAILED tests/unit/risk/test_inputs.py::test_the_fakes_satisfy_the_protocols_for_mypy_and_answer_what_they_hold
+11 failed, 143 passed in 1.05s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T21:53:37.139167+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 94724, "steps": {"snapshot": {"exit": 0, "seconds": 6.5, "tail": "{\"files\": 683, \"directories\": 90, \"skipped\": 0}", "files": 683, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 11, "passed": 143}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusdt_l100.json-BTCUSDT-None-False]", "kind": "failed", "fingerprint": "00fe95e12faf576236ca0baf787838f9a38b3efbf45fba9f14f13457f3b20ac6", "lines": ["E           TypeError: conversion from NoneType to Decimal is not supported"]}, {"id": "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_naverusdt_thin_l1000.json-NAVERUSDT-None-True]", "kind": "failed", "fingerprint": "00fe95e12faf576236ca0baf787838f9a38b3efbf45fba9f14f13457f3b20ac6", "lines": ["E           TypeError: conversion from NoneType to Decimal is not supported"]}, {"id": "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle[depth_btcusd_perp_l5.json-BTCUSD_PERP-size2-False]", "kind": "failed", "fingerprint": "1ea2ed2caeae1b7987b0ae4c7579b32ab79fa1d91ff60da38ee4c529644d41ba", "lines": ["E       assert (Fraction(1545929944, 5), Fraction(170391697, 5)) == (Fraction(373800, 1), Fraction(41200, 1))", "E", "E         At index 0 diff: Fraction(1545929944, 5) != Fraction(373800, 1)", "E", "E         Full diff:", "E           (", "E         -     Fraction(373800, 1),", "E         +     Fraction(1545929944, 5),", "E         -     Fraction(41200, 1),", "E         ?              - ^ ^  ^", "E         +     Fraction(170391697, 5),", "E         ?               ^ ^^^^^^  ^", "E           )"]}, {"id": "tests/unit/risk/test_inputs.py::test_the_captured_btcusdt_book_of_100_levels_does_not_reach_the_band", "kind": "failed", "fingerprint": "00fe95e12faf576236ca0baf787838f9a38b3efbf45fba9f14f13457f3b20ac6", "lines": ["E           TypeError: conversion from NoneType to Decimal is not supported"]}, {"id": "tests/unit/risk/test_inputs.py::test_a_side_reaching_past_the_band_is_complete_without_being_whole", "kind": "failed", "fingerprint": "00fe95e12faf576236ca0baf787838f9a38b3efbf45fba9f14f13457f3b20ac6", "lines": ["E           TypeError: conversion from NoneType to Decimal is not supported"]}, {"id": "tests/unit/risk/test_inputs.py::test_liquidity_facts_hold_the_depth_of_their_own_symbol", "kind": "failed", "fingerprint": "00fe95e12faf576236ca0baf787838f9a38b3efbf45fba9f14f13457f3b20ac6", "lines": ["E           TypeError: conversion from NoneType to Decimal is not supported"]}, {"id": "tests/unit/risk/test_inputs.py::test_market_facts_belong_to_one_symbol_with_paired_moments_and_ordered_sessions", "kind": "failed", "fingerprint": "00fe95e12faf576236ca0baf787838f9a38b3efbf45fba9f14f13457f3b20ac6", "lines": ["E           TypeError: conversion from NoneType to Decimal is not supported"]}, {"id": "tests/unit/risk/test_inputs.py::test_the_inputs_find_each_symbol_and_hash_as_plain_data", "kind": "failed", "fingerprint": "00fe95e12faf576236ca0baf787838f9a38b3efbf45fba9f14f13457f3b20ac6", "lines": ["E           TypeError: conversion from NoneType to Decimal is not supported"]}, {"id": "tests/unit/risk/test_inputs.py::test_the_inputs_hold_one_entry_per_symbol_and_only_their_own_book", "kind": "failed", "fingerprint": "00fe95e12faf576236ca0baf787838f9a38b3efbf45fba9f14f13457f3b20ac6", "lines": ["E           TypeError: conversion from NoneType to Decimal is not supported"]}, {"id": "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs", "kind": "failed", "fingerprint": "00fe95e12faf576236ca0baf787838f9a38b3efbf45fba9f14f13457f3b20ac6", "lines": ["E           TypeError: conversion from NoneType to Decimal is not supported"]}, {"id": "tests/unit/risk/test_inputs.py::test_the_fakes_satisfy_the_protocols_for_mypy_and_answer_what_they_hold", "kind": "failed", "fingerprint": "00fe95e12faf576236ca0baf787838f9a38b3efbf45fba9f14f13457f3b20ac6", "lines": ["E           TypeError: conversion from NoneType to Decimal is not supported"]}], "skips": {}}}}}

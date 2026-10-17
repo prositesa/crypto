@@ -1,0 +1,114 @@
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 13%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+........................................................................ [ 27%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 86%]
+........................................................................ [ 91%]
+........................................................................ [ 95%]
+..................................................................FFF.   [100%]
+================================== FAILURES ===================================
+E   assert True is False
+     +  where True = library_debug_logging(<trader.adapters.base.transport.ws_transport.WebSocketStreamSession object at 0x0000028174A7FA10>)
+------------------------------ Captured log call ------------------------------
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:178 = connection is CONNECTING
+DEBUG    trader.adapters.base.transport.ws_library:client.py:295 > GET /public/stream HTTP/1.1
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Host: 127.0.0.1:55767
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Upgrade: websocket
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Connection: Upgrade
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Sec-WebSocket-Key: 0YmgxToOVNrv+Tl7BAXwRw==
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Sec-WebSocket-Version: 13
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > User-Agent: trader-desktop
+DEBUG    trader.adapters.base.transport.ws_library:client.py:327 < HTTP/1.1 101 Switching Protocols
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Date: Wed, 14 Oct 2026 23:06:00 GMT
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Upgrade: websocket
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Connection: Upgrade
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Sec-WebSocket-Accept: UJT0J0kDv4W3xL1L+8Wg/RiPDII=
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Server: Python/3.14 websockets/17.2
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:178 = connection is OPEN
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:755 > TEXT '{"method":"SUBSCRIBE","params":["btcusdt@bookTicker"],"id":1}' [61 bytes]
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:609 < TEXT 'frame' [5 bytes]
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:577 < EOF
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:767 > EOF
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:178 = connection is CLOSED
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\contract\stream\test_ws_transport_live.py:504: assert True is False
+E   assert True is False
+     +  where True = library_debug_logging(<trader.adapters.base.transport.ws_transport.WebSocketStreamSession object at 0x0000028174A7C050>)
+------------------------------ Captured log call ------------------------------
+DEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor
+INFO     websockets.server:server.py:454 server listening on 127.0.0.1:55771
+DEBUG    websockets.server:protocol.py:178 = connection is CONNECTING
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:178 = connection is CONNECTING
+DEBUG    trader.adapters.base.transport.ws_library:client.py:295 > GET /public/stream HTTP/1.1
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Host: 127.0.0.1:55771
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Upgrade: websocket
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Connection: Upgrade
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Sec-WebSocket-Key: 8Az/zkDpR9qVSvZWUmnfVw==
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Sec-WebSocket-Version: 13
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
+DEBUG    trader.adapters.base.transport.ws_library:client.py:297 > User-Agent: trader-desktop
+DEBUG    websockets.server:server.py:627 < GET /public/stream HTTP/1.1
+DEBUG    websockets.server:server.py:631 < Host: 127.0.0.1:55771
+DEBUG    websockets.server:server.py:631 < Upgrade: websocket
+DEBUG    websockets.server:server.py:631 < Connection: Upgrade
+DEBUG    websockets.server:server.py:631 < Sec-WebSocket-Key: 8Az/zkDpR9qVSvZWUmnfVw==
+DEBUG    websockets.server:server.py:631 < Sec-WebSocket-Version: 13
+DEBUG    websockets.server:server.py:631 < Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
+DEBUG    websockets.server:server.py:631 < User-Agent: trader-desktop
+DEBUG    websockets.server:server.py:559 > HTTP/1.1 101 Switching Protocols
+DEBUG    websockets.server:server.py:561 > Date: Wed, 14 Oct 2026 23:06:00 GMT
+DEBUG    websockets.server:server.py:561 > Upgrade: websocket
+DEBUG    websockets.server:server.py:561 > Connection: Upgrade
+DEBUG    websockets.server:server.py:561 > Sec-WebSocket-Accept: Bk9j4c2h9jNfUR7EDrokbQvlOVA=
+DEBUG    websockets.server:server.py:561 > Server: Python/3.14 websockets/17.2
+DEBUG    websockets.server:protocol.py:178 = connection is OPEN
+INFO     websockets.server:server.py:570 connection open
+DEBUG    trader.adapters.base.transport.ws_library:client.py:327 < HTTP/1.1 101 Switching Protocols
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Date: Wed, 14 Oct 2026 23:06:00 GMT
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Upgrade: websocket
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Connection: Upgrade
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Sec-WebSocket-Accept: Bk9j4c2h9jNfUR7EDrokbQvlOVA=
+DEBUG    trader.adapters.base.transport.ws_library:client.py:329 < Server: Python/3.14 websockets/17.2
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:178 = connection is OPEN
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:755 > TEXT '{"method":"SUBSCRIBE","params":["btcusdt@bookTicker"],"id":1}' [61 bytes]
+DEBUG    websockets.server:protocol.py:755 > TEXT 'a frame body' [12 bytes]
+DEBUG    websockets.server:protocol.py:609 < TEXT '{"method":"SUBSCRIBE","params":["btcusdt@bookTicker"],"id":1}' [61 bytes]
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:609 < TEXT 'a frame body' [12 bytes]
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:577 < EOF
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:767 > EOF
+DEBUG    trader.adapters.base.transport.ws_library:protocol.py:178 = connection is CLOSED
+DEBUG    websockets.server:protocol.py:577 < EOF
+DEBUG    websockets.server:protocol.py:767 > EOF
+DEBUG    websockets.server:protocol.py:178 = connection is CLOSED
+INFO     websockets.server:protocol.py:664 connection closed
+DEBUG    websockets.server:connection.py:974 x half-closing TCP connection
+INFO     websockets.server:server.py:334 server closing
+INFO     websockets.server:server.py:362 server closed
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\contract\stream\test_ws_transport_live.py:526: assert True is False
+E   assert 10 == 30
+     +  where 30 = logging.WARNING
+C:\Users\NSDAA\CRYPTO\.cache\review\H5-r2\work2\tests\contract\stream\test_ws_transport_live.py:544: assert 10 == 30
+=========================== short test summary info ===========================
+FAILED tests/contract/stream/test_ws_transport_live.py::test_the_library_logger_is_left_alone_and_our_code_logs_nothing_at_debug
+FAILED tests/contract/stream/test_ws_transport_live.py::test_a_debug_root_logger_makes_the_library_log_no_frame_and_no_request_line
+FAILED tests/contract/stream/test_ws_transport_live.py::test_the_pinned_library_logger_keeps_its_own_level_whatever_the_program_configures
+3 failed, 1579 passed in 86.79s (0:01:26)
+
+==== LINT
+(lint skipped)
+==== RUFF
+All checks passed!

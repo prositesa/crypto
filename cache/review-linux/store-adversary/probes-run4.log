@@ -1,0 +1,13 @@
+uid 1000 sqlite 3.46.1
+PROBE p11 CRASHED OperationalError unable to open database file
+Traceback (most recent call last):
+  File "/review/probes3.py", line 94, in <module>
+    PROBES[name]()
+    ~~~~~~~~~~~~^^
+  File "/review/probes3.py", line 42, in p11
+    writer.execute("CREATE TABLE t (id INTEGER PRIMARY KEY, v TEXT NOT NULL) STRICT")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/src/src/trader/store/connection.py", line 371, in execute
+    cursor = self._connection().execute(sql, params)
+sqlite3.OperationalError: unable to open database file
+PROBE P12-shared-wal-hard-link {"close": ["OK", null], "core_open": "OK", "handles": ["VERIFIED", "VERIFIED", "BUILD_VERIFIED", "BUILD_VERIFIED", "VERIFIED"], "market_open": "OK", "schema_after": {"core": ["OK", [["core_t"]]], "market": ["OK", [["core_t"], ["market_t"]]]}, "wal_nlink": 1, "write_errors": []}

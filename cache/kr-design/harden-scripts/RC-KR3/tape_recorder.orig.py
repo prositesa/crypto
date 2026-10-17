@@ -1,0 +1,993 @@
+"""Temporary market-tape recorder for trader-vps (the user's approval of 2026-10-15).
+
+Binance keeps no history of liquidations and only about 30 days of the futures statistics, so this
+records them from today until the program's own Phase 3 hub runs on the router and takes over:
+
+* liquidations: USD-M from the all-market stream ``!forceOrder@arr`` on fstream's routed ``/market/ws``
+  path (the legacy ``/ws`` path went silent when Binance decommissioned it on 2026-04-23); COIN-M from
+  the per-symbol ``<symbol>@forceOrder`` streams of every TRADING COIN-M contract, combined on one
+  dstream connection (measured on 2026-10-15: dstream's all-market ``!`` streams now carry USD-M data,
+  so they cannot be used for COIN-M). Binance pushes at most one liquidation per symbol per second,
+  so counts are lower bounds.
+  One JSON line per message: {"rt": local receive time in ms, "m": the raw message}.
+* futures statistics for every TRADING USD-M perpetual: openInterestHist, takerlongshortRatio and
+  basis at period 5m. The first pass backfills the 30 days Binance still has; afterwards each
+  symbol is refreshed every hour. Rows are appended once each (deduplicated by timestamp).
+
+* spreads: the best bid and ask of every USD-M and COIN-M contract every 5 minutes (books/um, books/cm);
+* depth: a 20-level book snapshot of every TRADING USD-M contract once per 30 minutes, evenly spaced
+  (depth/um), added on 2026-10-15 under the Phase 12 default Q11 (lost book history cannot be recovered).
+
+Kraken Derivatives, the fourth exchange (added 2026-10-16; RC-KR3 of .cache/kr-design/PLAN.md 6.4), keyless on
+futures.kraken.com:
+
+* trades: one WebSocket to wss://futures.kraken.com/ws/v1 with the trade feed of every live PF_ perpetual (the
+  list read from /instruments every hour; a new listing is subscribed on the open connection), a protocol
+  ping every 30 s, and on every (re)connect the whole list subscribed again and a gap row written
+  (kraken/trades and kraken/trades-gaps: the same {"rt", "m"} rows and gap rows as the liquidation streams).
+  Every trade type is kept. The types other than fill (liquidation, partialLiquidation, "partial
+  liquidation", assignment, termination, block) are Kraken's counterpart of !forceOrder@arr, with the taker
+  side and every print. Each trade type is logged the first time it is seen, with an hourly count of
+  messages and bytes.
+* tickers: /derivatives/api/v3/tickers every 60 s (kraken/tickers: every ticker as Kraken sends it, plus
+  "usdt", the PF_USDTUSD index, the USDT/USD history);
+* status: /derivatives/api/v3/instruments/status every 5 minutes, changes only (kraken/status; the first
+  row of each day file and of each run is the full list);
+* depth: /derivatives/api/v3/orderbook of the 13 Kraken-floor coins (full depth, trimmed to 20 levels a
+  side, best first) once per 30 minutes, evenly spaced (kraken/depth).
+Kraken's public REST requests are at least 0.5 s apart (its public budget is 2 a second); a 429, 403 or
+Cloudflare 1015 answer, or apiLimitExceeded, stops them all for 600 s.
+
+* funding: every 5 minutes, one snapshot of every contract's funding on the other venues, for the SL-C8 and
+  SL-C11 evidence: funding/bn (Binance /fapi/v1/premiumIndex, weight 10), funding/by (Bybit
+  /v5/market/tickers?category=linear) and funding/ok (OKX /api/v5/public/funding-rate?instId=ANY).
+
+The folders added on 2026-10-16 gzip their finished days in a worker thread (BackgroundDayFiles, the same
+gzip_day steps), so a day file of about 200 MB does not stall the streams; the Binance folders are unchanged.
+
+Public data only, no key. Requests to /futures/data/* are paced to at most 300 per 5 minutes (the
+documented IP limit is 1000 per 5 minutes); a 418 or 429 stops all polling for the time Binance
+asks. Files live under /data/tape (the persistent NVMe); finished days are gzipped. One instance
+only (flock on /data/tape/.lock). Stdlib plus websockets 17.2 (the project's own pin).
+
+Crash safety (LA-2 of .cache/p17-design/PLAN.md): a day is gzipped to .jsonl.gz.tmp, fsynced, read back
+and compared, renamed, and only then is the .jsonl deleted; a torn last line (bytes after the last
+newline) is cut when a day file is opened; writes are flushed at once and fsynced at most once a second;
+each liquidation stream starts with a gap row from the last record of the previous run to its first
+new message.
+"""
+
+import asyncio
+import contextlib
+import datetime as dt
+import fcntl
+import gzip
+import hashlib
+import http.client
+import json
+import logging
+import logging.handlers
+import os
+import re
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zlib
+from collections import Counter, deque
+from pathlib import Path
+
+import websockets
+
+ROOT = Path(os.environ.get("TAPE_ROOT", "/data/tape"))
+UM_LIQUIDATIONS = "wss://fstream.binance.com/market/ws/!forceOrder@arr"
+CM_COMBINED = "wss://dstream.binance.com/stream?streams="
+FAPI = "https://fapi.binance.com"
+DAPI = "https://dapi.binance.com"
+METRICS = {
+    # name: (path, symbol parameter name, extra parameters)
+    "open_interest": ("/futures/data/openInterestHist", "symbol", {}),
+    "taker_ratio": ("/futures/data/takerlongshortRatio", "symbol", {}),
+    "basis": ("/futures/data/basis", "pair", {"contractType": "PERPETUAL"}),
+}
+PERIOD = "5m"
+PERIOD_MS = 5 * 60 * 1000
+BACKFILL_DAYS = 29
+PAGE = 500
+PACE_REQUESTS = 300
+PACE_WINDOW_S = 300.0
+REFRESH_S = 3600.0
+HTTP_TIMEOUT_S = 15.0
+USER_AGENT = "trader-vps-tape-recorder/1"
+
+log = logging.getLogger("tape")
+
+
+def utc_day(ms: int) -> str:
+    return dt.datetime.fromtimestamp(ms / 1000, dt.UTC).strftime("%Y-%m-%d")
+
+
+def now_ms() -> int:
+    return time.time_ns() // 1_000_000
+
+
+def fsync_dir(folder: Path) -> None:
+    fd = os.open(folder, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def trim_torn_tail(path: Path) -> int:
+    """Cut the bytes after the last newline of a day file (a line torn by a crash or a power cut);
+    returns how many bytes were cut."""
+    try:
+        size = path.stat().st_size
+    except FileNotFoundError:
+        return 0
+    keep = 0
+    with open(path, "r+b") as handle:
+        end = size
+        while end > 0:
+            start = max(0, end - 65536)
+            handle.seek(start)
+            newline = handle.read(end - start).rfind(b"\n")
+            if newline >= 0:
+                keep = start + newline + 1
+                break
+            end = start
+        if keep < size:
+            handle.truncate(keep)
+            handle.flush()
+            os.fsync(handle.fileno())
+    if keep < size:
+        log.warning("%s: cut a torn last line (%d bytes)", path, size - keep)
+    return size - keep
+
+
+def gzip_day(path: Path) -> bool:
+    """X.jsonl -> X.jsonl.gz with no window of loss: write X.jsonl.gz.tmp, fsync, read it back and compare,
+    rename, fsync the folder, and only then delete X.jsonl. False (X.jsonl kept) when the read-back differs."""
+    trim_torn_tail(path)
+    target = path.with_name(path.name + ".gz")
+    tmp = path.with_name(path.name + ".gz.tmp")
+    plain, packed = hashlib.sha256(), hashlib.sha256()
+    with open(path, "rb") as src, open(tmp, "wb") as raw:
+        with gzip.GzipFile(filename=path.name, mode="wb", fileobj=raw) as dst:
+            while chunk := src.read(1 << 20):
+                plain.update(chunk)
+                dst.write(chunk)
+        raw.flush()
+        os.fsync(raw.fileno())
+    try:
+        with gzip.open(tmp, "rb") as back:
+            while chunk := back.read(1 << 20):
+                packed.update(chunk)
+    except (OSError, EOFError, zlib.error) as exc:
+        log.error("gzip of %s does not read back (%s: %s); the plain file is kept", path, type(exc).__name__, exc)
+        tmp.unlink(missing_ok=True)
+        return False
+    if packed.digest() != plain.digest():
+        log.error("gzip of %s reads back different; the plain file is kept", path)
+        tmp.unlink(missing_ok=True)
+        return False
+    os.replace(tmp, target)
+    fsync_dir(path.parent)
+    path.unlink()
+    return True
+
+
+def last_record_ms(folder: Path) -> int | None:
+    """The "rt" of the last complete record in the newest day file (.jsonl or .jsonl.gz) of a folder;
+    an older file is read when the newest has none. None when there is no record at all."""
+    for path in sorted(folder.glob("*.jsonl*"), reverse=True):
+        if not path.name.endswith((".jsonl", ".jsonl.gz")):
+            continue
+        try:
+            with (gzip.open(path, "rb") if path.name.endswith(".gz") else open(path, "rb")) as handle:
+                if not path.name.endswith(".gz"):
+                    with contextlib.suppress(OSError):
+                        handle.seek(-(1 << 20), os.SEEK_END)
+                tail = deque(handle, maxlen=64)
+        except (OSError, EOFError, zlib.error) as exc:
+            log.warning("%s unreadable: %s: %s", path, type(exc).__name__, exc)
+            continue
+        for raw in reversed(tail):
+            with contextlib.suppress(ValueError, TypeError, KeyError):
+                return int(json.loads(raw)["rt"])
+    return None
+
+
+class DayFiles:
+    """Append-only JSONL files per UTC day; earlier days are gzipped once a newer day starts.
+    Every write is flushed; the file is fsynced at most once a second (and on close)."""
+
+    def __init__(self, folder: Path) -> None:
+        self.folder = folder
+        folder.mkdir(parents=True, exist_ok=True)
+        self.day = ""
+        self.handle = None
+        self.synced = 0.0
+
+    def write(self, line: str, at_ms: int) -> None:
+        day = utc_day(at_ms)
+        if day != self.day:
+            self.close()
+            self.day = day
+            path = self.folder / f"{day}.jsonl"
+            trim_torn_tail(path)
+            self.handle = open(path, "a", encoding="utf-8")  # noqa: SIM115
+            self.compress_old()
+        assert self.handle is not None
+        self.handle.write(line + "\n")
+        self.handle.flush()
+        now = time.monotonic()
+        if now - self.synced >= 1.0:
+            os.fsync(self.handle.fileno())
+            self.synced = now
+
+    def compress_old(self) -> None:
+        for path in sorted(self.folder.glob("*.jsonl")):
+            if path.stem < self.day:
+                try:
+                    gzip_day(path)
+                except OSError as exc:
+                    log.error("gzip of %s failed (%s: %s); the plain file is kept", path, type(exc).__name__, exc)
+                    path.with_name(path.name + ".gz.tmp").unlink(missing_ok=True)
+
+    def close(self) -> None:
+        if self.handle is not None:
+            self.handle.flush()
+            os.fsync(self.handle.fileno())
+            self.handle.close()
+            self.handle = None
+
+
+GZIP_WORKERS: list[threading.Thread] = []
+
+
+class BackgroundDayFiles(DayFiles):
+    """DayFiles whose finished days are gzipped by a worker thread with the same gzip_day steps, so a large day
+    file (Kraken tickers, Bybit tickers: about 200 MB plain a day) does not stall the event loop, and every
+    stream on it, for the many seconds a gzip takes on the router. Used by the folders added on 2026-10-16; the
+    Binance folders keep DayFiles. One worker at a time per folder (a lock); a crash mid-gzip leaves the plain
+    file, which gzip_day handles on the next start."""
+
+    def __init__(self, folder: Path) -> None:
+        super().__init__(folder)
+        self.gzip_lock = threading.Lock()
+
+    def compress_old(self) -> None:
+        worker = threading.Thread(target=self.compress_before, args=(self.day,), name=f"gzip {self.folder}")
+        GZIP_WORKERS[:] = [w for w in GZIP_WORKERS if w.is_alive()]
+        GZIP_WORKERS.append(worker)
+        worker.start()
+
+    def compress_before(self, day: str) -> None:
+        with self.gzip_lock:
+            for path in sorted(self.folder.glob("*.jsonl")):
+                if path.stem < day:
+                    try:
+                        gzip_day(path)
+                    except (OSError, EOFError, ValueError, zlib.error) as exc:
+                        log.error("gzip of %s failed (%s: %s); the plain file is kept", path, type(exc).__name__, exc)
+                        path.with_name(path.name + ".gz.tmp").unlink(missing_ok=True)
+
+
+def join_gzip_workers(timeout: float | None = None) -> None:
+    """Wait for the gzip workers started so far (main before it returns and lets go of the lock; tests)."""
+    for worker in list(GZIP_WORKERS):
+        worker.join(timeout)
+
+
+def coinm_url() -> str:
+    """One combined dstream URL with <symbol>@forceOrder for every TRADING COIN-M contract."""
+    request = urllib.request.Request(f"{DAPI}/dapi/v1/exchangeInfo", headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_S) as response:  # noqa: S310 - fixed https host
+        body = json.loads(response.read())
+    symbols = sorted(s["symbol"].lower() for s in body.get("symbols", []) if s.get("contractStatus") == "TRADING")
+    if not symbols:
+        raise OSError("no TRADING COIN-M symbols")
+    return CM_COMBINED + "/".join(f"{s}@forceOrder" for s in symbols[:200])
+
+
+async def record_stream(name: str, url_of, stop: asyncio.Event, subscribe=None, *, base: str = "liquidations",
+                        options: dict[str, object] | None = None, observe=None, files_class=DayFiles,
+                        stable_s: float | None = None) -> None:
+    """One WebSocket recorded as {"rt", "m"} rows in ROOT/<base>/<name>/ with its gap rows in ROOT/<base>/<name>-gaps/.
+
+    subscribe (added for Kraken on 2026-10-16): a coroutine function given each new connection; it sends the
+    subscribe messages and runs beside the reader until that connection ends, so every reconnect subscribes
+    again. options go to websockets.connect (Kraken: its ping interval); observe(message, size) sees every
+    parsed message after its row is written; files_class makes the day files. stable_s: the reconnect backoff
+    starts again at 1 s only after a connection that lasted at least this long, so a server that accepts and
+    then drops each connection is not reconnected to (and resubscribed, with its trade snapshots) every second;
+    None resets the backoff on every connect. Without them (the Binance streams) the connection, the backoff,
+    the files, the rows and the log lines are exactly as before."""
+    label = name if base == "liquidations" else f"{base}/{name}"
+    files = files_class(ROOT / base / name)
+    gaps = files_class(ROOT / base / f"{name}-gaps")
+    backoff = 1.0
+    # The first gap runs from the last record of the previous run (or from this start, when there is
+    # none) to the first new message; reconnects before that message lie inside it.
+    start_gap: int | None = await asyncio.to_thread(last_record_ms, files.folder) or now_ms()
+    down_since: int | None = None
+    try:
+        while not stop.is_set():
+            opened: int | None = None
+            try:
+                url = await asyncio.to_thread(url_of)
+                async with websockets.connect(url, open_timeout=20, close_timeout=5, max_size=2**22, **(options or {})) as ws:
+                    opened = now_ms()
+                    if subscribe is None:
+                        log.info("%s: connected (%d streams)", label, url.count("@"))
+                    else:
+                        log.info("%s: connected", label)
+                    if down_since is not None:
+                        up = now_ms()
+                        gaps.write(json.dumps({"from": down_since, "to": up}), up)
+                        down_since = None
+                    if stable_s is None:
+                        backoff = 1.0
+                    feeder = None if subscribe is None else asyncio.create_task(subscribe(ws))
+                    try:
+                        async for message in ws:
+                            received = now_ms()
+                            parsed = json.loads(message)
+                            row = json.dumps({"rt": received, "m": parsed}, separators=(",", ":"))
+                            if start_gap is not None:
+                                gaps.write(json.dumps({"from": start_gap, "to": received}), received)
+                                start_gap = None
+                            files.write(row, received)
+                            if observe is not None:
+                                observe(parsed, len(message))
+                            if stop.is_set():
+                                break
+                    finally:
+                        if feeder is not None:
+                            feeder.cancel()
+            except (OSError, ValueError, websockets.WebSocketException, asyncio.TimeoutError, json.JSONDecodeError) as exc:
+                log.warning("%s: %s: %s", label, type(exc).__name__, exc)
+            if stable_s is not None and opened is not None and now_ms() - opened >= stable_s * 1000:
+                backoff = 1.0
+            if down_since is None and start_gap is None:
+                down_since = now_ms()
+            if stop.is_set():
+                break
+            await asyncio.sleep(backoff)
+            backoff = min(backoff * 2, 60.0)
+    finally:
+        files.close()
+        gaps.close()
+
+
+class Pacer:
+    """At most PACE_REQUESTS requests per PACE_WINDOW_S, and a global pause after 418 or 429."""
+
+    def __init__(self) -> None:
+        self.sent: deque[float] = deque()
+        self.paused_until = 0.0
+
+    async def wait(self) -> None:
+        while True:
+            now = time.monotonic()
+            if now < self.paused_until:
+                await asyncio.sleep(self.paused_until - now)
+                continue
+            while self.sent and now - self.sent[0] > PACE_WINDOW_S:
+                self.sent.popleft()
+            if len(self.sent) < PACE_REQUESTS:
+                self.sent.append(now)
+                return
+            await asyncio.sleep(PACE_WINDOW_S - (now - self.sent[0]) + 0.1)
+
+    def pause(self, seconds: float) -> None:
+        self.paused_until = max(self.paused_until, time.monotonic() + seconds)
+
+
+def http_get(path: str, params: dict[str, str]) -> tuple[int, object, dict[str, str]]:
+    url = f"{FAPI}{path}?{urllib.parse.urlencode(params)}"
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_S) as response:  # noqa: S310 - fixed https host
+            return response.status, json.loads(response.read()), dict(response.headers)
+    except urllib.error.HTTPError as exc:
+        return exc.code, None, dict(exc.headers or {})
+
+
+async def fetch(pacer: Pacer, path: str, params: dict[str, str]) -> object | None:
+    await pacer.wait()
+    status, body, headers = await asyncio.to_thread(http_get, path, params)
+    if status in (418, 429):
+        retry = float(headers.get("Retry-After") or 120)
+        log.warning("rate limited (%s) on %s; pausing %.0f s", status, path, retry)
+        pacer.pause(retry)
+        return None
+    if status != 200:
+        log.warning("HTTP %s on %s %s", status, path, params)
+        return None
+    return body
+
+
+async def perpetual_symbols(pacer: Pacer) -> list[str]:
+    body = await fetch(pacer, "/fapi/v1/exchangeInfo", {})
+    if not isinstance(body, dict):
+        return []
+    return sorted(
+        s["symbol"]
+        for s in body.get("symbols", [])
+        if s.get("status") == "TRADING" and s.get("contractType") == "PERPETUAL"
+    )
+
+
+class MetricFile:
+    """One JSONL file per metric and symbol; remembers the last timestamp written."""
+
+    def __init__(self, metric: str, symbol: str) -> None:
+        folder = ROOT / "futures_data" / metric
+        folder.mkdir(parents=True, exist_ok=True)
+        self.path = folder / f"{symbol}.jsonl"
+        self.last = 0
+        if self.path.exists():
+            with open(self.path, "rb") as handle:
+                with contextlib.suppress(OSError):
+                    handle.seek(-4096, os.SEEK_END)
+                for raw in handle.read().splitlines()[-5:]:
+                    with contextlib.suppress(ValueError, KeyError, TypeError):
+                        self.last = max(self.last, int(json.loads(raw)["timestamp"]))
+
+    def append(self, rows: list[dict[str, object]]) -> int:
+        fresh = sorted((r for r in rows if int(r.get("timestamp", 0)) > self.last), key=lambda r: int(r["timestamp"]))
+        if fresh:
+            with open(self.path, "a", encoding="utf-8") as handle:
+                for row in fresh:
+                    handle.write(json.dumps(row, separators=(",", ":")) + "\n")
+            self.last = int(fresh[-1]["timestamp"])
+        return len(fresh)
+
+
+async def poll_symbol(pacer: Pacer, symbol: str, files: dict[tuple[str, str], MetricFile]) -> int:
+    added = 0
+    for metric, (path, key, extra) in METRICS.items():
+        mf = files.setdefault((metric, symbol), MetricFile(metric, symbol))
+        start = mf.last + 1 if mf.last else now_ms() - BACKFILL_DAYS * 86_400_000
+        end_all = now_ms() - PERIOD_MS
+        while start < end_all:
+            # basis refuses startTime without endTime (-1102); a window of PAGE periods is one page.
+            end = min(start + PAGE * PERIOD_MS - 1, end_all)
+            params = {key: symbol, "period": PERIOD, "limit": str(PAGE), "startTime": str(start), "endTime": str(end)} | extra
+            body = await fetch(pacer, path, params)
+            if not isinstance(body, list):
+                break  # an error or a rate-limit pause: the next pass retries from mf.last
+            added += mf.append([r for r in body if isinstance(r, dict)])
+            start = end + 1  # an empty window (no data yet, for example before a listing) is skipped
+    return added
+
+
+async def poll_statistics(stop: asyncio.Event) -> None:
+    pacer = Pacer()
+    files: dict[tuple[str, str], MetricFile] = {}
+    while not stop.is_set():
+        began = time.monotonic()
+        symbols = await perpetual_symbols(pacer)
+        added = 0
+        for symbol in symbols:
+            if stop.is_set():
+                break
+            try:
+                added += await poll_symbol(pacer, symbol, files)
+            except (OSError, ValueError, TypeError) as exc:
+                log.warning("statistics %s: %s: %s", symbol, type(exc).__name__, exc)
+        log.info("statistics pass: %d symbols, %d new rows, %.0f s", len(symbols), added, time.monotonic() - began)
+        with contextlib.suppress(asyncio.TimeoutError):
+            await asyncio.wait_for(stop.wait(), timeout=max(60.0, REFRESH_S - (time.monotonic() - began)))
+
+
+BOOK_EVERY_S = 300.0
+DEPTH_EVERY_S = 1800.0
+DEPTH_LIMIT = 20
+
+
+async def get_json(url: str) -> object | None:
+    """One public GET on fapi or dapi (request weight, not the /futures/data limit), or the Bybit and OKX funding
+    snapshots; None on any error."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+
+    def call() -> tuple[int, object, dict[str, str]]:
+        try:
+            with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_S) as response:  # noqa: S310 - fixed https hosts
+                return response.status, json.loads(response.read()), dict(response.headers)
+        except urllib.error.HTTPError as exc:
+            return exc.code, None, dict(exc.headers or {})
+
+    status, body, headers = await asyncio.to_thread(call)
+    if status in (418, 429):
+        retry = float(headers.get("Retry-After") or 120)
+        log.warning("rate limited (%s) on %s; pausing %.0f s", status, url.split("?")[0], retry)
+        await asyncio.sleep(retry)
+        return None
+    if status != 200:
+        log.warning("HTTP %s on %s", status, url)
+        return None
+    return body
+
+
+async def wait_until(stop: asyncio.Event, deadline: float) -> None:
+    with contextlib.suppress(asyncio.TimeoutError):
+        await asyncio.wait_for(stop.wait(), timeout=max(0.0, deadline - time.monotonic()))
+
+
+async def poll_books(stop: asyncio.Event) -> None:
+    """Best bid and ask of EVERY contract, USD-M and COIN-M, every 5 minutes (spreads; weight 5 + 2)."""
+    files = {"um": DayFiles(ROOT / "books" / "um"), "cm": DayFiles(ROOT / "books" / "cm")}
+    urls = {"um": f"{FAPI}/fapi/v1/ticker/bookTicker", "cm": f"{DAPI}/dapi/v1/ticker/bookTicker"}
+    while not stop.is_set():
+        began = time.monotonic()
+        for venue, url in urls.items():
+            try:
+                body = await get_json(url)
+            except (OSError, ValueError) as exc:
+                log.warning("books %s: %s: %s", venue, type(exc).__name__, exc)
+                continue
+            if isinstance(body, list):
+                received = now_ms()
+                files[venue].write(json.dumps({"rt": received, "rows": body}, separators=(",", ":")), received)
+        await wait_until(stop, began + BOOK_EVERY_S)
+
+
+async def poll_depth(stop: asyncio.Event) -> None:
+    """A 20-level book snapshot of every TRADING USD-M contract once per 30 minutes, evenly spaced
+    (weight 2 each: about 53 weight a minute for about 800 contracts, about 2% of the IP limit)."""
+    files = DayFiles(ROOT / "depth" / "um")
+    while not stop.is_set():
+        began = time.monotonic()
+        info = await get_json(f"{FAPI}/fapi/v1/exchangeInfo")
+        symbols = sorted(s["symbol"] for s in info.get("symbols", []) if s.get("status") == "TRADING") if isinstance(info, dict) else []
+        gap = DEPTH_EVERY_S / max(len(symbols), 1)
+        taken = 0
+        for i, symbol in enumerate(symbols):
+            if stop.is_set():
+                break
+            try:
+                body = await get_json(f"{FAPI}/fapi/v1/depth?symbol={symbol}&limit={DEPTH_LIMIT}")
+            except (OSError, ValueError) as exc:
+                log.warning("depth %s: %s: %s", symbol, type(exc).__name__, exc)
+                body = None
+            if isinstance(body, dict):
+                received = now_ms()
+                row = {"rt": received, "s": symbol, "E": body.get("E"), "T": body.get("T"), "b": body.get("bids"), "a": body.get("asks")}
+                files.write(json.dumps(row, separators=(",", ":")), received)
+                taken += 1
+            await wait_until(stop, began + (i + 1) * gap)
+        log.info("depth pass: %d of %d symbols, %.0f s", taken, len(symbols), time.monotonic() - began)
+        if not symbols:
+            await wait_until(stop, began + 300.0)
+
+
+IP_WATCH_EVERY_S = 300.0
+
+
+async def watch_public_ip(stop: asyncio.Event) -> None:
+    """How often the home public IP changes (the user's ISP gives no static IP; 2026-10-16). Every 5 minutes
+    it reads Cloudflare's trace page and writes a row ONLY when the address changes, keeping a short hash of
+    it, never the address itself (ipwatch/<day>.jsonl: rt and h)."""
+    files = DayFiles(ROOT / "ipwatch")
+    last = ""
+    while not stop.is_set():
+        began = time.monotonic()
+        try:
+            def read() -> str:
+                req = urllib.request.Request("https://1.1.1.1/cdn-cgi/trace", headers={"User-Agent": USER_AGENT})
+                with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_S) as r:  # noqa: S310 - fixed https host
+                    text = r.read().decode("ascii", "replace")
+                return next((line[3:].strip() for line in text.splitlines() if line.startswith("ip=")), "")
+
+            ip = await asyncio.to_thread(read)
+            if ip:
+                digest = hashlib.sha256(ip.encode()).hexdigest()[:12]
+                if digest != last:
+                    received = now_ms()
+                    files.write(json.dumps({"rt": received, "h": digest}, separators=(",", ":")), received)
+                    if last:
+                        log.info("public IP changed (hash %s)", digest)
+                    last = digest
+        except (OSError, ValueError) as exc:
+            log.warning("ip watch: %s: %s", type(exc).__name__, exc)
+        await wait_until(stop, began + IP_WATCH_EVERY_S)
+
+
+# Kraken Derivatives (RC-KR3 of .cache/kr-design/PLAN.md 6.4, 2026-10-16); keyless, home line.
+KRAKEN_WS = "wss://futures.kraken.com/ws/v1"
+KRAKEN_API = "https://futures.kraken.com/derivatives/api/v3"
+KRAKEN_SYMBOL_RE = re.compile(r"PF_[A-Z0-9]{1,30}USD")
+KRAKEN_FLOOR = (  # the 13 Kraken-floor coins (PLAN 4.12 K5; BTC is XBT on Kraken)
+    "PF_XBTUSD", "PF_ETHUSD", "PF_ZECUSD", "PF_SOLUSD", "PF_XRPUSD", "PF_NEARUSD", "PF_HYPEUSD",
+    "PF_DOGEUSD", "PF_STRKUSD", "PF_LINKUSD", "PF_BNBUSD", "PF_TAOUSD", "PF_ADAUSD",
+)
+KRAKEN_PING_S = 30.0  # a WebSocket protocol ping (Kraken wants one at least every 60 s)
+KRAKEN_STABLE_S = 30.0  # the reconnect backoff restarts at 1 s only after a connection that lasted this long
+KRAKEN_SUBSCRIBE_CHUNK = 200  # product ids per subscribe message (207 in one message measured on 2026-10-16)
+KRAKEN_INSTRUMENTS_EVERY_S = 3600.0
+KRAKEN_RETRY_S = 60.0
+KRAKEN_TICKERS_EVERY_S = 60.0
+KRAKEN_STATUS_EVERY_S = 300.0
+KRAKEN_DEPTH_EVERY_S = 1800.0
+KRAKEN_DEPTH_LEVELS = 20
+KRAKEN_MIN_GAP_S = 0.5  # the public REST budget is 2 requests a second (PLAN 4.8)
+KRAKEN_PAUSE_S = 600.0  # after a Cloudflare 429, 403 or 1015, or apiLimitExceeded (PLAN 4.8)
+KRAKEN_RETRY_AFTER_MAX_S = 3600.0  # a longer Retry-After is honoured up to an hour (never an endless pause)
+KRAKEN_STATS_EVERY_S = 3600.0
+CLOUDFLARE_1015_RE = re.compile(r"(?<![0-9A-Za-z])1015(?![0-9A-Za-z])")  # "error code: 1015", not a Ray ID
+
+
+def read_body(response) -> bytes:
+    raw = response.read()
+    if ((response.headers or {}).get("Content-Encoding") or "").lower() == "gzip":
+        raw = gzip.decompress(raw)
+    return raw
+
+
+def http_get_json(url: str) -> tuple[int, object, dict[str, str]]:
+    """One public GET that accepts gzip: (status, parsed JSON, headers). An error status gives its body parsed
+    when it is JSON, else as at most 2,000 characters of text (Cloudflare's 1015 page is text)."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"})
+    try:
+        with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_S) as response:  # noqa: S310 - fixed https host
+            return response.status, json.loads(read_body(response)), dict(response.headers)
+    except urllib.error.HTTPError as exc:
+        headers = dict(exc.headers or {})
+        try:
+            text = read_body(exc).decode("utf-8", "replace")
+        except (OSError, EOFError, zlib.error):
+            text = ""
+        finally:
+            exc.close()
+        with contextlib.suppress(ValueError):
+            return exc.code, json.loads(text), headers
+        return exc.code, text[:2000], headers
+
+
+def retry_after_s(headers: dict[str, str]) -> float:
+    value = next((v for k, v in headers.items() if k.lower() == "retry-after"), None)
+    try:
+        return min(max(0.0, float(value)), KRAKEN_RETRY_AFTER_MAX_S) if value else 0.0  # nan gives 0, inf the cap
+    except ValueError:
+        return 0.0  # an HTTP date: the fixed pause applies
+
+
+class KrakenRest:
+    """Kraken's public REST, shared by the Kraken polls: requests at least KRAKEN_MIN_GAP_S apart, and a 429, 403
+    or Cloudflare 1015 answer, or apiLimitExceeded, stops all of them for KRAKEN_PAUSE_S (a longer Retry-After
+    wins, up to an hour); while stopped, get() returns None at once. get() returns the answer only when its result is
+    "success"; every other answer (the four Kraken error shapes, a timeout) is logged and gives None."""
+
+    def __init__(self) -> None:
+        self.paused_until = 0.0
+        self.next_at = 0.0
+
+    async def get(self, path: str) -> dict | None:
+        now = time.monotonic()
+        if now < self.paused_until:
+            return None
+        slot = max(now, self.next_at)
+        self.next_at = slot + KRAKEN_MIN_GAP_S
+        if slot > now:
+            await asyncio.sleep(slot - now)
+            if time.monotonic() < self.paused_until:
+                return None  # another poll's answer stopped Kraken REST while this one waited for its slot
+        try:
+            status, body, headers = await asyncio.to_thread(http_get_json, KRAKEN_API + path)
+        except (OSError, ValueError, EOFError, zlib.error, http.client.HTTPException) as exc:
+            log.warning("kraken %s: %s: %s", path, type(exc).__name__, exc)
+            return None
+        error = body.get("error") if isinstance(body, dict) else None
+        cloudflare_1015 = isinstance(body, str) and CLOUDFLARE_1015_RE.search(body) is not None
+        if status in (403, 429) or cloudflare_1015 or error == "apiLimitExceeded":
+            pause = max(KRAKEN_PAUSE_S, retry_after_s(headers))
+            self.paused_until = time.monotonic() + pause
+            log.warning("kraken: HTTP %s on %s (%s); all Kraken REST paused %.0f s", status, path, str(body)[:200], pause)
+            return None
+        if status != 200 or not isinstance(body, dict) or body.get("result") != "success":
+            log.warning("kraken: HTTP %s on %s: %s", status, path, str(body)[:200])
+            return None
+        return body
+
+
+def live_perpetuals(instruments: object) -> set[str]:
+    """Every live PF_ perpetual of an /instruments answer: a PF_<X>USD name, tradeable, not expired."""
+    if not isinstance(instruments, list):
+        return set()
+    return {
+        i["symbol"]
+        for i in instruments
+        if isinstance(i, dict)
+        and isinstance(i.get("symbol"), str)
+        and KRAKEN_SYMBOL_RE.fullmatch(i["symbol"])
+        and i.get("tradeable") is not False
+        and not i.get("isExpired")
+    }
+
+
+class KrakenTrades:
+    """The trade feed of every live PF_ perpetual on one Kraken WebSocket. The product list comes from
+    /instruments (poll_kraken_instruments, hourly); subscribe() sends the whole list on each new connection and
+    then every product that appears while it is open. observe() logs every alert, each trade type the first
+    time it is seen (U-KR-17) and, hourly, the count of messages, bytes and trade types (section 8 traffic)."""
+
+    def __init__(self) -> None:
+        self.symbols: frozenset[str] = frozenset()
+        self.changed = asyncio.Event()
+        self.seen_types: set[str] = set()
+        self.counts: Counter[str] = Counter()
+        self.messages = 0
+        self.size = 0
+        self.window = time.monotonic()
+
+    def update(self, symbols: set[str]) -> None:
+        fresh = frozenset(symbols)
+        added, gone = fresh - self.symbols, self.symbols - fresh
+        if added or gone:
+            log.info("kraken: %d live PF_ perpetuals (%d new, %d gone)", len(fresh), len(added), len(gone))
+        self.symbols = fresh
+        if added:
+            self.changed.set()  # wakes the open connection's subscribe()
+            self.changed = asyncio.Event()
+
+    async def subscribe(self, ws) -> None:
+        sent: set[str] = set()
+        with contextlib.suppress(AttributeError, TypeError):
+            log.info("kraken/trades: extensions %s", ws.response.headers.get("Sec-WebSocket-Extensions"))
+        try:
+            while True:
+                changed = self.changed  # taken before the sends, so an update during them is not missed
+                fresh = sorted(self.symbols - sent)
+                for i in range(0, len(fresh), KRAKEN_SUBSCRIBE_CHUNK):
+                    chunk = fresh[i:i + KRAKEN_SUBSCRIBE_CHUNK]
+                    await ws.send(json.dumps({"event": "subscribe", "feed": "trade", "product_ids": chunk}))
+                    sent.update(chunk)
+                if fresh:
+                    log.info("kraken/trades: subscribed %d products (%d on this connection)", len(fresh), len(sent))
+                await changed.wait()
+        except (OSError, websockets.WebSocketException) as exc:
+            log.warning("kraken/trades: subscribe failed: %s: %s", type(exc).__name__, exc)
+
+    def observe(self, message: object, size: int) -> None:
+        self.messages += 1
+        self.size += size
+        if isinstance(message, dict):
+            if message.get("event") == "alert":
+                log.warning("kraken/trades: alert: %s", str(message.get("message"))[:300])
+            elif "event" not in message and message.get("feed") == "trade":
+                self.count(message, "")
+            elif "event" not in message and message.get("feed") == "trade_snapshot" and isinstance(message.get("trades"), list):
+                for trade in message["trades"]:
+                    self.count(trade, "snapshot:")
+        now = time.monotonic()
+        if now - self.window >= KRAKEN_STATS_EVERY_S:
+            log.info("kraken/trades: last %.0f min: %d messages, %.1f MB, trade types %s",
+                     (now - self.window) / 60, self.messages, self.size / 1e6, dict(sorted(self.counts.items())))
+            self.window, self.messages, self.size = now, 0, 0
+            self.counts.clear()
+
+    def count(self, trade: object, where: str) -> None:
+        if not isinstance(trade, dict):
+            return
+        kind = str(trade.get("type"))
+        self.counts[where + kind] += 1
+        if kind not in self.seen_types:
+            self.seen_types.add(kind)
+            log.info("kraken/trades: trade type %r first seen (%s%s)", kind, where, trade.get("product_id"))
+
+
+async def poll_kraken_instruments(stop: asyncio.Event, rest: KrakenRest, trades: KrakenTrades) -> None:
+    """The live PF_ list for the trade feed, from /instruments every hour (every minute until one read works)."""
+    while not stop.is_set():
+        began = time.monotonic()
+        body = await rest.get("/instruments")
+        symbols = live_perpetuals(body.get("instruments")) if body is not None else set()
+        if symbols:
+            trades.update(symbols)
+        elif body is not None:
+            log.warning("kraken /instruments: no live PF_ perpetual in the answer")
+        await wait_until(stop, began + (KRAKEN_INSTRUMENTS_EVERY_S if symbols else KRAKEN_RETRY_S))
+
+
+async def poll_kraken_tickers(stop: asyncio.Event, rest: KrakenRest) -> None:
+    """Every Kraken ticker every 60 s (mark, index, bid and ask, absolute, relative and predicted funding, OI,
+    24 h volume ...), with "usdt" = the PF_USDTUSD index (the USDT/USD history)."""
+    files = BackgroundDayFiles(ROOT / "kraken" / "tickers")
+    try:
+        while not stop.is_set():
+            began = time.monotonic()
+            body = await rest.get("/tickers")
+            rows = body.get("tickers") if body is not None else None
+            if isinstance(rows, list):
+                usdt = next((t.get("indexPrice") for t in rows if isinstance(t, dict) and t.get("symbol") == "PF_USDTUSD"), None)
+                received = now_ms()
+                row = {"rt": received, "st": body.get("serverTime"), "usdt": usdt, "rows": rows}
+                files.write(json.dumps(row, separators=(",", ":")), received)
+            await wait_until(stop, began + KRAKEN_TICKERS_EVERY_S)
+    finally:
+        files.close()
+
+
+async def poll_kraken_status(stop: asyncio.Event, rest: KrakenRest) -> None:
+    """/instruments/status every 5 minutes, written only when something changed: {"rt", "st", "full": false,
+    "rows": the entries that changed or are new, "gone": the names no longer listed (when any)}. The first row
+    of a run and of each UTC day is the full list ("full": true), so each day file stands alone."""
+    files = BackgroundDayFiles(ROOT / "kraken" / "status")
+    last: dict[str, dict] = {}
+    full_day = ""
+    try:
+        while not stop.is_set():
+            began = time.monotonic()
+            body = await rest.get("/instruments/status")
+            entries = body.get("instrumentStatus") if body is not None else None
+            if isinstance(entries, list):
+                state = {e["tradeable"]: e for e in entries if isinstance(e, dict) and isinstance(e.get("tradeable"), str)}
+                received = now_ms()
+                row: dict[str, object] = {"rt": received, "st": body.get("serverTime")}
+                if utc_day(received) != full_day:
+                    row |= {"full": True, "rows": [state[k] for k in sorted(state)]}
+                    full_day = utc_day(received)
+                else:
+                    changed = [state[k] for k in sorted(state) if last.get(k) != state[k]]
+                    gone = sorted(set(last) - set(state))
+                    row |= {"full": False, "rows": changed} | ({"gone": gone} if gone else {})
+                    if not changed and not gone:
+                        row = {}
+                if row:
+                    files.write(json.dumps(row, separators=(",", ":")), received)
+                last = state
+            await wait_until(stop, began + KRAKEN_STATUS_EVERY_S)
+    finally:
+        files.close()
+
+
+def top_levels(levels: object, best_is_highest: bool, depth: int = KRAKEN_DEPTH_LEVELS) -> list[list[float]]:
+    """The best `depth` [price, size] levels, best first. Kraken's REST book lists both sides in rising price
+    (bids worst first), so the order is never trusted."""
+    if not isinstance(levels, list):
+        return []
+    valid = [
+        [lv[0], lv[1]]
+        for lv in levels
+        if isinstance(lv, list) and len(lv) >= 2 and isinstance(lv[0], (int, float)) and not isinstance(lv[0], bool)
+    ]
+    return sorted(valid, key=lambda lv: lv[0], reverse=best_is_highest)[:depth]
+
+
+async def poll_kraken_depth(stop: asyncio.Event, rest: KrakenRest) -> None:
+    """A 20-level book (trimmed from Kraken's full depth) of each Kraken-floor coin once per 30 minutes, evenly
+    spaced: {"rt", "s", "st": Kraken's serverTime, "b": bids best first, "a": asks best first}."""
+    files = BackgroundDayFiles(ROOT / "kraken" / "depth")
+    gap = KRAKEN_DEPTH_EVERY_S / len(KRAKEN_FLOOR)
+    try:
+        while not stop.is_set():
+            began = time.monotonic()
+            taken = 0
+            for i, symbol in enumerate(KRAKEN_FLOOR):
+                if stop.is_set():
+                    break
+                body = await rest.get(f"/orderbook?symbol={symbol}")
+                book = body.get("orderBook") if body is not None else None
+                if isinstance(book, dict):
+                    received = now_ms()
+                    row = {"rt": received, "s": symbol, "st": body.get("serverTime"),
+                           "b": top_levels(book.get("bids"), True), "a": top_levels(book.get("asks"), False)}
+                    files.write(json.dumps(row, separators=(",", ":")), received)
+                    taken += 1
+                await wait_until(stop, began + (i + 1) * gap)
+            log.info("kraken depth pass: %d of %d symbols, %.0f s", taken, len(KRAKEN_FLOOR), time.monotonic() - began)
+    finally:
+        files.close()
+
+
+# Funding snapshots of the other venues (RC-KR3), for the SL-C8 and SL-C11 evidence.
+FUNDING_EVERY_S = 300.0
+FUNDING_URLS = {
+    "bn": f"{FAPI}/fapi/v1/premiumIndex",  # weight 10, every USD-M contract
+    "by": "https://api.bybit.com/v5/market/tickers?category=linear",  # every linear contract, one page
+    "ok": "https://www.okx.com/api/v5/public/funding-rate?instId=ANY",  # every SWAP
+}
+
+
+def funding_row(venue: str, body: object, received: int) -> dict | None:
+    """The day-file row of a good answer ({"rt", "rows"}, Bybit adds its server "t"); None otherwise."""
+    if venue == "bn":
+        return {"rt": received, "rows": body} if isinstance(body, list) else None
+    if venue == "by":
+        result = body.get("result") if isinstance(body, dict) and body.get("retCode") == 0 else None
+        rows = result.get("list") if isinstance(result, dict) else None
+        return {"rt": received, "t": body.get("time"), "rows": rows} if isinstance(rows, list) else None
+    data = body.get("data") if isinstance(body, dict) and body.get("code") == "0" else None
+    return {"rt": received, "rows": data} if isinstance(data, list) else None
+
+
+async def poll_funding(stop: asyncio.Event, venue: str) -> None:
+    """One venue's funding snapshot every 5 minutes to funding/<venue> (one task per venue, so a rate-limit
+    pause of one never delays the others)."""
+    files = BackgroundDayFiles(ROOT / "funding" / venue)
+    url = FUNDING_URLS[venue]
+    try:
+        while not stop.is_set():
+            began = time.monotonic()
+            try:
+                body = await get_json(url)
+            except (OSError, ValueError, http.client.HTTPException) as exc:
+                log.warning("funding %s: %s: %s", venue, type(exc).__name__, exc)
+                body = None
+            received = now_ms()
+            row = funding_row(venue, body, received) if body is not None else None
+            if row is not None:
+                files.write(json.dumps(row, separators=(",", ":")), received)
+            elif body is not None:
+                log.warning("funding %s: unexpected answer %s", venue, str(body)[:200])
+            await wait_until(stop, began + FUNDING_EVERY_S)
+    finally:
+        files.close()
+
+
+def setup_logging() -> None:
+    ROOT.mkdir(parents=True, exist_ok=True)
+    handler = logging.handlers.RotatingFileHandler(ROOT / "recorder.log", maxBytes=5_000_000, backupCount=3)
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+    logging.basicConfig(level=logging.INFO, handlers=[handler])
+
+
+async def main() -> None:
+    setup_logging()
+    lock = open(ROOT / ".lock", "w")  # noqa: SIM115 - held for the life of the process
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        log.error("another recorder holds %s; exiting", ROOT / ".lock")
+        return
+    lock.write(str(os.getpid()))
+    lock.flush()
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    import signal
+
+    tasks = [
+        asyncio.create_task(record_stream("um", lambda: UM_LIQUIDATIONS, stop)),
+        asyncio.create_task(record_stream("cm", coinm_url, stop)),
+    ]
+    tasks.append(asyncio.create_task(poll_statistics(stop)))
+    tasks.append(asyncio.create_task(poll_books(stop)))
+    tasks.append(asyncio.create_task(poll_depth(stop)))
+    tasks.append(asyncio.create_task(watch_public_ip(stop)))
+    kraken_rest = KrakenRest()
+    kraken = KrakenTrades()
+    tasks.append(asyncio.create_task(poll_kraken_instruments(stop, kraken_rest, kraken)))
+    tasks.append(asyncio.create_task(record_stream(
+        "trades", lambda: KRAKEN_WS, stop, kraken.subscribe, base="kraken",
+        options={"ping_interval": KRAKEN_PING_S}, observe=kraken.observe, files_class=BackgroundDayFiles,
+        stable_s=KRAKEN_STABLE_S,
+    )))
+    tasks.append(asyncio.create_task(poll_kraken_tickers(stop, kraken_rest)))
+    tasks.append(asyncio.create_task(poll_kraken_status(stop, kraken_rest)))
+    tasks.append(asyncio.create_task(poll_kraken_depth(stop, kraken_rest)))
+    for venue in FUNDING_URLS:
+        tasks.append(asyncio.create_task(poll_funding(stop, venue)))
+
+    def shutdown() -> None:
+        # A quiet stream would wait for its next message before seeing ``stop``: cancel instead.
+        stop.set()
+        for task in tasks:
+            task.cancel()
+
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        loop.add_signal_handler(sig, shutdown)
+    log.info("recorder started (pid %d)", os.getpid())
+    await asyncio.gather(*tasks, return_exceptions=True)
+    # A day gzip still running in a worker finishes while this process holds the lock (the lock file closes when
+    # main returns), so a recorder started meanwhile can never gzip the same day file at the same time.
+    join_gzip_workers()
+    log.info("recorder stopped")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

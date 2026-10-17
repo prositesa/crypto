@@ -1,0 +1,10 @@
+AR-VP-03 follow-up, 2026-10-09, inside .cache/apsw-throwaway/venv (python -I), apsw 3.53.4.0, SQLAlchemy 2.1.4.
+(The first attempt in measure_apsw.py used apsw.dbapi, which does not exist in this release: AttributeError
+"'APSWModule' object has no attribute 'dbapi'" - see apsw_result.json, step sqlalchemy_core_through_apsw_dbapi.)
+
+1. Package tree: no dbapi.py; __init__.pyi contains no "dbapi", "paramstyle" or "apilevel".
+2. dir(apsw) has none of: apilevel, paramstyle, threadsafety, connect (hasattr checks: False, False, False, False).
+3. sqlalchemy.dialects.registry.impls contains no key with "apsw"; importlib.util.find_spec("sqlalchemy.dialects.sqlite.apsw") is None.
+4. create_engine("sqlite:///.../sa.db", module=apsw) -> builtins.AttributeError: 'APSWModule' object has no attribute 'paramstyle'
+5. Wheel contents: apsw/sqlite_extra_binaries/ = 55 files: 38 .dll (loadable extensions, sqlite3_tool.dll among them), 16 .exe (sqlite3_*.exe tools), 1 README.md; 2,509,993 bytes. None executed or loaded.
+The venv was deleted afterwards (rm -rf .cache/apsw-throwaway/venv).

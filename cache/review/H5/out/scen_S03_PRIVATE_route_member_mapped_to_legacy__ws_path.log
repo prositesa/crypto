@@ -1,0 +1,87 @@
+FF...................................................................... [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+........................................................................ [ 37%]
+........................................................................ [ 45%]
+........................................................................ [ 52%]
+........................................................................ [ 60%]
+........................................................................ [ 67%]
+........................................................................ [ 75%]
+...............................FF..F.................................... [ 82%]
+........................................................................ [ 90%]
+........................................................................ [ 97%]
+........................                                                 [100%]
+================================== FAILURES ===================================
+___________ test_route_has_exactly_the_two_members_and_their_paths ____________
+tests\unit\domain\test_stream_seam.py:76: in test_route_has_exactly_the_two_members_and_their_paths
+    assert [member.name for member in StreamRoute] == ["PUBLIC", "MARKET"]
+E   AssertionError: assert ['PUBLIC', 'M...T', 'PRIVATE'] == ['PUBLIC', 'MARKET']
+E     
+E     Left contains one more item: 'PRIVATE'
+E     Use -v to get more diff
+_______________ test_no_route_can_name_a_private_or_legacy_path _______________
+tests\unit\domain\test_stream_seam.py:86: in test_no_route_can_name_a_private_or_legacy_path
+    assert member.path.endswith("/stream")
+E   AssertionError: assert False
+E    +  where False = <built-in method endswith of str object at 0x0000022934E8A8B0>('/stream')
+E    +    where <built-in method endswith of str object at 0x0000022934E8A8B0> = '/ws'.endswith
+E    +      where '/ws' = <StreamRoute.PRIVATE: 'PRIVATE'>.path
+______ test_the_fstream_canaries_need_no_reference_symbol_and_ignore_one ______
+tests\unit\binance_market\test_stream_names.py:494: in test_the_fstream_canaries_need_no_reference_symbol_and_ignore_one
+    bare = CATALOG.canary_for(
+src\trader\adapters\binance\stream_names.py:381: in canary_for
+    raise ValueError("no canary is registered for this connection")
+E   ValueError: no canary is registered for this connection
+______________ test_the_dstream_canaries_need_a_reference_symbol ______________
+tests\unit\binance_market\test_stream_names.py:505: in test_the_dstream_canaries_need_a_reference_symbol
+    with pytest.raises(ValueError, match="reference symbol"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'reference symbol'
+E     Actual message: 'no canary is registered for this connection'
+_ test_there_is_a_canary_for_each_of_the_four_connections_and_it_is_on_its_own_route _
+tests\unit\binance_market\test_stream_names.py:548: in test_there_is_a_canary_for_each_of_the_four_connections_and_it_is_on_its_own_route
+    assert set(CANARIES) == {(host, route) for host in StreamHost for route in StreamRoute}
+E   AssertionError: assert {(<StreamHost...C: 'PUBLIC'>)} == {(<StreamHost...C: 'PUBLIC'>)}
+E     
+E     Extra items in the right set:
+E     (<StreamHost.FSTREAM: 'fstream'>, <StreamRoute.PRIVATE: 'PRIVATE'>)
+E     (<StreamHost.DSTREAM: 'dstream'>, <StreamRoute.PRIVATE: 'PRIVATE'>)
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_stream_seam.py::test_route_has_exactly_the_two_members_and_their_paths
+FAILED tests/unit/domain/test_stream_seam.py::test_no_route_can_name_a_private_or_legacy_path
+FAILED tests/unit/binance_market/test_stream_names.py::test_the_fstream_canaries_need_no_reference_symbol_and_ignore_one
+FAILED tests/unit/binance_market/test_stream_names.py::test_the_dstream_canaries_need_a_reference_symbol
+FAILED tests/unit/binance_market/test_stream_names.py::test_there_is_a_canary_for_each_of_the_four_connections_and_it_is_on_its_own_route
+5 failed, 955 passed in 25.47s
+
+==== LINT
+
+---------
+Contracts
+---------
+
+Analyzed 232 files, 1337 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 13 kept, 0 broken.
+
+==== RUFF
+src\trader_domain\stream_seam.py:206:101: line-too-long: Line too long (108 > 100)
+Found 1 error.

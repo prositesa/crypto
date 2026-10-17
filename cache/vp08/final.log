@@ -1,0 +1,51 @@
+## lock verify
+lock files: OK
+exit=0
+## pip check
+No broken requirements found.
+exit=0
+## ruff check
+All checks passed!
+exit=0
+## ruff format --check
+124 files already formatted
+exit=0
+## mypy --strict
+Success: no issues found in 123 source files
+exit=0
+## lint-imports
+------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+
+Contracts: 10 kept, 0 broken.
+exit=0
+## pytest PYTHONUTF8 unset
+.........................................................                [100%]
+1569 passed in 33.17s
+## pytest PYTHONUTF8=1
+.........................................................                [100%]
+1569 passed in 33.00s
+## pytest -X dev
+.........................................................                [100%]
+1569 passed in 33.74s
+## pytest HYPOTHESIS_PROFILE=ci
+.........................................................                [100%]
+1569 passed in 39.39s
+## CLEAN dev venv (hash-pinned requirements-dev.lock only) full toolchain
+61
+All checks passed!
+124 files already formatted
+Success: no issues found in 123 source files
+Contracts: 10 kept, 0 broken.
+1569 passed in 32.33s
+1569 passed in 31.89s

@@ -1,0 +1,37 @@
+{
+ "name": "w3_allbook",
+ "url": "wss://fstream.binance.com/public/stream?streams=!bookTicker",
+ "start_utc": "2026-10-10T08:07:34.436728+00:00",
+ "duration_cfg": 90.0,
+ "sent": [],
+ "pings": [
+  {
+   "at": 30.00805720000062,
+   "rtt_ms": 249.66029997449368
+  },
+  {
+   "at": 60.0019393999828,
+   "rtt_ms": 188.83190001361072
+  }
+ ],
+ "error": null,
+ "connect_ms": 1048.284100019373,
+ "resp_status": 101,
+ "resp_headers": {
+  "Date": "Sat, 10 Oct 2026 08:07:35 GMT",
+  "Connection": "upgrade",
+  "Upgrade": "websocket",
+  "Sec-WebSocket-Accept": "/B2rQJkubYAeX1ldwMfEsxOW4ZQ=",
+  "Sec-WebSocket-Extensions": "permessage-deflate; server_no_context_takeover; client_max_window_bits=15"
+ },
+ "extensions": [
+  "PerMessageDeflate(remote_no_context_takeover=True, local_no_context_takeover=False, remote_max_window_bits=15, local_max_window_bits=15)"
+ ],
+ "t0_wall_ns": 1791619655485676300,
+ "elapsed": 90.00131800002418,
+ "frames": 9253,
+ "close_code_before_close": null,
+ "close_reason_before_close": null,
+ "close_code": 1006,
+ "close_reason": ""
+}

@@ -1,0 +1,177 @@
+ob: 462 sites
+0 83 binop add<->sub killed
+1 87 int 5000->5001 killed
+2 87 int 5000->4999 killed
+3 91 int 40->41 survived
+4 91 int 40->39 survived
+5 99 int 2->3 killed
+6 99 int 2->1 killed
+7 100 int 120->121 killed
+8 100 int 120->119 killed
+9 83 int 1->2 killed
+10 83 int 1->0 killed
+Exception in thread Thread-27 (_readerthread):
+Traceback (most recent call last):
+  File "C:\Python314\Lib\threading.py", line 1082, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 1024, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1614, in _readerthread
+    buffer.append(fh.read())
+                  ~~~~~~~^^
+  File "<frozen codecs>", line 325, in decode
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb1 in position 954: invalid start byte
+11 95 int 10000->10001 killed
+Exception in thread Thread-29 (_readerthread):
+Traceback (most recent call last):
+  File "C:\Python314\Lib\threading.py", line 1082, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 1024, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1614, in _readerthread
+    buffer.append(fh.read())
+                  ~~~~~~~^^
+  File "<frozen codecs>", line 325, in decode
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb1 in position 953: invalid start byte
+12 95 int 10000->9999 killed
+13 96 int 10000->10001 killed
+14 96 int 10000->9999 killed
+15 98 int 0->1 killed
+16 98 int 0->-1 killed
+17 182 bool And->swap killed
+18 187 bool Or->swap killed
+19 190 not-removed killed
+20 197 cmp LtE->Lt killed
+21 197 cmp LtE->Gt killed
+22 199 bool Or->swap killed
+23 201 bool Or->swap killed
+24 210 cmp IsNot->Is killed
+25 212 cmp Gt->GtE killed
+26 212 cmp Gt->LtE killed
+27 232 cmp IsNot->Is killed
+28 234 cmp Gt->GtE killed
+29 234 cmp Gt->LtE killed
+30 265 bool True->False killed
+31 485 int 0->1 killed
+32 485 int 0->-1 killed
+33 486 int 0->1 killed
+34 486 int 0->-1 killed
+35 487 int 0->1 killed
+36 487 int 0->-1 killed
+37 488 int 0->1 killed
+38 488 int 0->-1 killed
+39 489 int 0->1 killed
+40 489 int 0->-1 killed
+41 490 int 0->1 killed
+42 490 int 0->-1 killed
+43 491 int 0->1 killed
+44 491 int 0->-1 killed
+45 492 int 0->1 killed
+46 492 int 0->-1 killed
+47 493 int 0->1 killed
+48 493 int 0->-1 killed
+49 494 int 0->1 killed
+50 494 int 0->-1 killed
+51 495 int 0->1 killed
+52 495 int 0->-1 killed
+53 496 int 0->1 survived
+54 496 int 0->-1 survived
+55 497 int 0->1 killed
+56 497 int 0->-1 killed
+57 498 int 0->1 killed
+58 498 int 0->-1 killed
+59 499 int 0->1 killed
+60 499 int 0->-1 killed
+61 500 int 0->1 killed
+62 500 int 0->-1 killed
+63 501 int 0->1 killed
+64 501 int 0->-1 killed
+65 502 int 0->1 killed
+66 502 int 0->-1 killed
+67 503 int 0->1 survived
+68 503 int 0->-1 survived
+69 504 int 0->1 survived
+70 504 int 0->-1 survived
+71 585 not-removed killed
+72 587 bool And->swap killed
+73 599 cmp LtE->Lt killed
+74 599 cmp LtE->Gt killed
+75 599 cmp LtE->Lt killed
+76 599 cmp LtE->Gt killed
+77 601 cmp Eq->NotEq killed
+78 608 cmp IsNot->Is survived
+79 808 aug-deleted killed
+80 819 aug-deleted killed
+81 854 aug-deleted killed
+82 877 aug-deleted killed
+83 911 aug-deleted killed
+84 923 aug-deleted killed
+85 929 aug-deleted killed
+86 952 aug-deleted killed
+87 953 aug-deleted killed
+88 976 aug-deleted killed
+89 977 aug-deleted killed
+90 1066 not-removed killed
+91 1069 cmp IsNot->Is killed
+92 1071 not-removed killed
+93 1078 bool And->swap killed
+94 1085 cmp Is->IsNot killed
+95 1099 bool Or->swap killed
+96 1102 bool Or->swap killed
+97 1120 cmp Is->IsNot killed
+98 1123 not-removed killed
+99 1137 bool And->swap killed
+100 1150 bool Or->swap killed
+101 1152 cmp Is->IsNot killed
+102 1170 cmp Eq->NotEq killed
+103 83 int 2->3 killed
+104 83 int 2->1 killed
+105 83 int 63->64 killed
+106 83 int 63->62 killed
+107 182 cmp Is->IsNot killed
+108 182 cmp LtE->Lt killed
+109 182 cmp LtE->Gt killed
+110 182 cmp LtE->Lt killed
+111 182 cmp LtE->Gt killed
+112 187 cmp IsNot->Is killed
+113 187 cmp NotEq->Eq killed
+114 191 bool And->swap killed
+115 199 cmp Lt->LtE killed
+116 199 cmp Lt->GtE killed
+117 199 bool And->swap killed
+118 201 cmp Gt->GtE survived
+119 201 cmp Gt->LtE killed
+120 201 cmp Gt->GtE survived
+121 201 cmp Gt->LtE killed
+122 217 cmp IsNot->Is killed
+123 220 cmp In->NotIn killed
+124 239 cmp IsNot->Is killed
+125 242 bool And->swap killed
+126 253 bool Or->swap survived
+127 257 bool Or->swap survived
+128 293 cmp IsNot->Is killed
+129 300 bool Or->swap killed
+130 313 cmp Gt->GtE killed
+131 313 cmp Gt->LtE killed
+132 315 cmp GtE->Gt killed
+133 315 cmp GtE->Lt killed
+134 320 bool Or->swap killed
+135 268 bool True->False killed
+136 268 bool True->False survived
+137 347 cmp IsNot->Is killed
+138 357 not-removed killed
+139 363 bool And->swap killed
+140 365 bool Or->swap killed
+141 368 cmp IsNot->Is killed
+142 370 bool And->swap killed
+143 323 bool True->False survived
+144 323 bool True->False error1073807364
+145 382 bool True->False error3221226091
+146 382 bool True->False error3221226091
+147 398 bool True->False error3221226091
+148 398 bool True->False error3221226091
+149 424 bool True->False error3221226091

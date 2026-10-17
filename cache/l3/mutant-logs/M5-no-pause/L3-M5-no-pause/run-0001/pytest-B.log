@@ -1,0 +1,162 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/store/test_writer_lock.py tests/unit/store/test_faults_inprocess.py tests/unit/store/test_fail_closed_paths.py tests/unit/store/test_single_writer.py -q -p no:cacheprovider
+......................................FF.F.............F................ [ 77%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+___ test_a_waiting_acquire_tries_ten_times_one_second_apart_and_then_refuses ___
+
+db_path = PosixPath('/scratch/basetemp/test_a_waiting_acquire_tries_t0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x7fcb534f84d0>
+
+    def test_a_waiting_acquire_tries_ten_times_one_second_apart_and_then_refuses(
+        db_path: Path, clock: ManualClock
+    ) -> None:
+        """Bounded: a live holder ends the wait in ``WriterLockHeldError``, never in a hang."""
+        holder = WriterLock(db_path, clock)
+        holder.acquire()
+        waiter = RecordingWaiter()
+        try:
+            with pytest.raises(WriterLockHeldError) as refused:
+                WriterLock(db_path, clock, waiter).acquire(wait_for_dead_holder=True)
+            assert refused.value.holder is not None
+        finally:
+            holder.release()
+        assert WRITER_LOCK_ATTEMPTS == 10
+        assert WRITER_LOCK_RETRY_INTERVAL_NS == NS_PER_S
+>       assert waiter.waits == [WRITER_LOCK_RETRY_INTERVAL_NS] * (WRITER_LOCK_ATTEMPTS - 1)
+E       assert [] == [1000000000, ...00000000, ...]
+E         
+E         Right contains 9 more items, first extra item: 1000000000
+E         Use -v to get more diff
+
+tests/unit/store/test_writer_lock.py:536: AssertionError
+_________ test_a_holder_that_ends_during_the_wait_hands_the_lock_over __________
+
+self = <trader.store.writer_lock.WriterLock object at 0x7fcb53347850>, fd = 12
+path = PosixPath('/scratch/basetemp/test_a_holder_that_ends_during0/core.db.writer-lock')
+attempts = 10
+
+    def _lock(self, fd: int, path: Path, *, attempts: int) -> None:
+        """``flock`` the sidecar: ``attempts`` tries at most, the injected pause between two."""
+        contention: OSError | None = None
+        for attempt in range(attempts):
+            try:
+>               fcntl.flock(fd, _EXCLUSIVE)
+E               BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+src/trader/store/writer_lock.py:288: BlockingIOError
+
+The above exception was the direct cause of the following exception:
+
+db_path = PosixPath('/scratch/basetemp/test_a_holder_that_ends_during0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x7fcb5345ab70>
+
+    def test_a_holder_that_ends_during_the_wait_hands_the_lock_over(
+        db_path: Path, clock: ManualClock
+    ) -> None:
+        holder = WriterLock(db_path, clock)
+        holder.acquire()
+        pauses_before_the_holder_ends = 3
+    
+        def end_the_holder(pauses: int) -> None:
+            if pauses == pauses_before_the_holder_ends:
+                holder.release()
+    
+        waiter = RecordingWaiter(end_the_holder)
+        lock = WriterLock(db_path, clock, waiter)
+>       result = lock.acquire(wait_for_dead_holder=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_writer_lock.py:552: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/writer_lock.py:267: in acquire
+    self._lock(fd, path, attempts=WRITER_LOCK_ATTEMPTS if wait_for_dead_holder else 1)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.writer_lock.WriterLock object at 0x7fcb53347850>, fd = 12
+path = PosixPath('/scratch/basetemp/test_a_holder_that_ends_during0/core.db.writer-lock')
+attempts = 10
+
+    def _lock(self, fd: int, path: Path, *, attempts: int) -> None:
+        """``flock`` the sidecar: ``attempts`` tries at most, the injected pause between two."""
+        contention: OSError | None = None
+        for attempt in range(attempts):
+            try:
+                fcntl.flock(fd, _EXCLUSIVE)
+            except OSError as exc:
+                if exc.errno not in _CONTENTION_ERRNOS:
+                    raise StoreError(
+                        StoreRefusal.OPEN_FAILED, f"cannot lock {path}: {exc}"
+                    ) from exc
+                contention = exc
+            else:
+                return
+        holder = _read_holder(path)
+>       raise WriterLockHeldError(
+            f"{path} is locked by another handle (holder record: {holder})", holder
+        ) from contention
+E       trader.store.errors.WriterLockHeldError: WRITER_LOCK_HELD: /scratch/basetemp/test_a_holder_that_ends_during0/core.db.writer-lock is locked by another handle (holder record: pid=14 acquired_ts_utc_ns=1791504000000000000)
+
+src/trader/store/writer_lock.py:298: WriterLockHeldError
+______________ test_a_restart_path_asks_for_the_waiting_lock_mode ______________
+
+clock = <trader_domain.clock.ManualClock object at 0x7fcb534f32f0>
+core_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_a_restart_path_asks_for_t0/data/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+
+    def test_a_restart_path_asks_for_the_waiting_lock_mode(
+        clock: ManualClock, core_settings: DatabaseSettings
+    ) -> None:
+        """``open_writer(wait_for_dead_holder=True)`` waits on the Store's waiter; the default never
+        waits."""
+        waiter = RecordingWaiter()
+        holder = WriterLock(core_settings.path, clock)
+        holder.acquire()
+        try:
+            with Store(clock, lock_waiter=waiter) as store:
+                with pytest.raises(WriterLockHeldError):
+                    store.open_writer(core_settings, wait_for_dead_holder=True)
+>               assert len(waiter.waits) == WRITER_LOCK_ATTEMPTS - 1
+E               assert 0 == (10 - 1)
+E                +  where 0 = len([])
+E                +    where [] = <tests.unit.store.support.RecordingWaiter object at 0x7fcb53472ea0>.waits
+
+tests/unit/store/test_writer_lock.py:587: AssertionError
+_ test_waiting_is_a_bounded_number_of_attempts_and_giving_up_is_a_held_refusal _
+
+db_path_in = PosixPath('/scratch/basetemp/test_waiting_is_a_bounded_numb0/core.db')
+clock = <trader_domain.clock.ManualClock object at 0x7fcb533a1a30>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fcb533fc130>
+
+    def test_waiting_is_a_bounded_number_of_attempts_and_giving_up_is_a_held_refusal(
+        db_path_in: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Waiting tries ``WRITER_LOCK_ATTEMPTS`` times with a pause on the injected waiter between
+        two tries; when the holder never goes away the lock is refused. Without waiting: one try."""
+        operations: list[int] = []
+    
+        def always_held(_fd: int, operation: int) -> None:
+            operations.append(operation)
+            raise OSError(errno.EWOULDBLOCK, "simulated: another description holds it")
+    
+        waiter = RecordingWaiter()
+        with monkeypatch.context() as patch:
+            patch.setattr(FLOCK, always_held)
+            with pytest.raises(WriterLockHeldError):
+                WriterLock(db_path_in, clock, waiter).acquire(wait_for_dead_holder=True)
+            tries_waiting, pauses_waiting = len(operations), len(waiter.waits)
+            with pytest.raises(WriterLockHeldError):
+                WriterLock(db_path_in, clock, waiter).acquire()
+>       assert (tries_waiting, pauses_waiting) == (WRITER_LOCK_ATTEMPTS, WRITER_LOCK_ATTEMPTS - 1)
+E       assert (10, 0) == (10, 9)
+E         
+E         At index 1 diff: 0 != 9
+E         Use -v to get more diff
+
+tests/unit/store/test_faults_inprocess.py:208: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_writer_lock.py::test_a_waiting_acquire_tries_ten_times_one_second_apart_and_then_refuses
+FAILED tests/unit/store/test_writer_lock.py::test_a_holder_that_ends_during_the_wait_hands_the_lock_over
+FAILED tests/unit/store/test_writer_lock.py::test_a_restart_path_asks_for_the_waiting_lock_mode
+FAILED tests/unit/store/test_faults_inprocess.py::test_waiting_is_a_bounded_number_of_attempts_and_giving_up_is_a_held_refusal
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T08:09:21.035429+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79128, "steps": {"snapshot": {"exit": 0, "seconds": 21.9, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 89}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_writer_lock.py::test_a_waiting_acquire_tries_ten_times_one_second_apart_and_then_refuses", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_a_holder_that_ends_during_the_wait_hands_the_lock_over", "kind": "failed"}, {"id": "tests/unit/store/test_writer_lock.py::test_a_restart_path_asks_for_the_waiting_lock_mode", "kind": "failed"}, {"id": "tests/unit/store/test_faults_inprocess.py::test_waiting_is_a_bounded_number_of_attempts_and_giving_up_is_a_held_refusal", "kind": "failed"}], "skips": {}}}}}

@@ -1,0 +1,332 @@
+{
+ "label": "P4-R3-mutation",
+ "head": "6ef8fe140880a5911b55746ca7369c279f539fe3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_btcusdt_golden",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_tradfi_filters_of_tslausdt_xauusdt_and_usdbrlusdt",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_fapi.json-BTCUSDT]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_fapi.json-BTCUSDT]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[x-exchange_info_risk_fapi.json-BTCUSDT]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[x-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[-1-exchange_info_risk_fapi.json-BTCUSDT]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[-1-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[99.0000-exchange_info_risk_fapi.json-BTCUSDT]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[99.0000-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[7-exchange_info_risk_fapi.json-BTCUSDT]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_fapi.json-BTCUSDT]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_fapi.json-BTCUSDT]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_parser_names_no_ignored_field_and_the_model_has_none",
+  "failed: tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[liquidation fee not a number]"
+ ],
+ "started_utc": "2026-10-15T21:51:18.338383+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 88392,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.2,
+   "tail": "{\"files\": 683, \"directories\": 90, \"skipped\": 0}",
+   "files": 683,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 21,
+     "passed": 67
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_btcusdt_golden",
+      "kind": "failed",
+      "fingerprint": "837c5bdf125490e0ed0bdd065a2de7190d5939ce7c7fc8eba5e9f3cca8e89f13",
+      "lines": [
+       "E       AssertionError: assert Decimal('2.5000') == Decimal('0.0125')",
+       "E        +  where Decimal('2.5000') = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decim",
+       "E        +  and   Decimal('0.0125') = Decimal('0.0125')"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+      "kind": "failed",
+      "fingerprint": "c65ef9dd896db6a2ba441e5c62812171f76f4691f0c6c5f9fe7be150c2e5f5bb",
+      "lines": [
+       "E       AssertionError: assert (Decimal('1000'), Decimal('2.5000')) == (Decimal('1000'), Decimal('0.01'))",
+       "E",
+       "E         At index 1 diff: Decimal('2.5000') != Decimal('0.01')",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               Decimal('1000'),",
+       "E         -     Decimal('0.01'),",
+       "E         ?               - ^",
+       "E         +     Decimal('2.5000'),",
+       "E         ?              +++  ^",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_tradfi_filters_of_tslausdt_xauusdt_and_usdbrlusdt",
+      "kind": "failed",
+      "fingerprint": "1cf230da30ad846809d5cf86a99bcd9434638604b3e144ea28df4286bfbb982d",
+      "lines": [
+       "E           AssertionError: assert Decimal('2.5000') == Decimal('0.015')",
+       "E            +  where Decimal('2.5000') = InstrumentRiskSpec(symbol='TSLAUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>, base_asset='TSLA', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.01000'), step=Decimal('0.01'), min_qty=Decimal('0.01'), max_qty=Decimal('20000'), market_step=Decimal('0.01'), market_min_",
+       "E            +  and   Decimal('0.015') = Decimal('0.015')"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_fapi.json-BTCUSDT]",
+      "kind": "failed",
+      "fingerprint": "620c57b11bebfb4c54beb23af5c1aa2676f6cf68c8bab272f962cb40ffc4d4b6",
+      "lines": [
+       "E       AssertionError: assert Parsed(value=InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), ma",
+       "E",
+       "E         Matching attributes:",
+       "E         ['rejected', 'samples']",
+       "E         Differing attributes:",
+       "E         ['value']",
+       "E",
+       "E         Drill down into differing attribute value:",
+       "E           value: InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), ma",
+       "E",
+       "E           Full diff:",
+       "E           - InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_",
+       "E           ?                                                                                                                                                                                                                                                                                                                                                                                                   ",
+       "E           + InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_",
+       "E           ?                                                                                                                                                                                                                                                                                                                                                                                                   "
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "3a19c78a9cec6013f1773e5303bb0d5b2a19c9b304fe45c82af253baa278be81",
+      "lines": [
+       "E       AssertionError: assert Parsed(value=InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'), tick=Decimal('0.1'), step=Decimal('1'), min_qty=Decimal('",
+       "E",
+       "E         Matching attributes:",
+       "E         ['rejected', 'samples']",
+       "E         Differing attributes:",
+       "E         ['value']",
+       "E",
+       "E         Drill down into differing attribute value:",
+       "E           value: InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'), tick=Decimal('0.1'), step=Decimal('1'), min_qty=Decimal('1'), max_qty=Decimal('100",
+       "E",
+       "E           Full diff:",
+       "E           - InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'), tick=Decimal('0.1'), step=Decimal('1'), min_qty=Decimal('1'), max_qty=Decimal('1000000'",
+       "E           ?                                                                                                                                                                                                                                                                                                                                                                                                   ",
+       "E           + InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'), tick=Decimal('0.1'), step=Decimal('1'), min_qty=Decimal('1'), max_qty=Decimal('1000000'",
+       "E           ?                                                                                                                                                                                                                                                                                                                                                                                                   "
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_fapi.json-BTCUSDT]",
+      "kind": "failed",
+      "fingerprint": "620c57b11bebfb4c54beb23af5c1aa2676f6cf68c8bab272f962cb40ffc4d4b6",
+      "lines": [
+       "E       AssertionError: assert Parsed(value=InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), ma",
+       "E",
+       "E         Matching attributes:",
+       "E         ['rejected', 'samples']",
+       "E         Differing attributes:",
+       "E         ['value']",
+       "E",
+       "E         Drill down into differing attribute value:",
+       "E           value: InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), ma",
+       "E",
+       "E           Full diff:",
+       "E           - InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_",
+       "E           ?                                                                                                                                                                                                                                                                                                                                                                                                   ",
+       "E           + InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_",
+       "E           ?                                                                                                                                                                                                                                                                                                                                                                                                   "
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "3a19c78a9cec6013f1773e5303bb0d5b2a19c9b304fe45c82af253baa278be81",
+      "lines": [
+       "E       AssertionError: assert Parsed(value=InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'), tick=Decimal('0.1'), step=Decimal('1'), min_qty=Decimal('",
+       "E",
+       "E         Matching attributes:",
+       "E         ['rejected', 'samples']",
+       "E         Differing attributes:",
+       "E         ['value']",
+       "E",
+       "E         Drill down into differing attribute value:",
+       "E           value: InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'), tick=Decimal('0.1'), step=Decimal('1'), min_qty=Decimal('1'), max_qty=Decimal('100",
+       "E",
+       "E           Full diff:",
+       "E           - InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'), tick=Decimal('0.1'), step=Decimal('1'), min_qty=Decimal('1'), max_qty=Decimal('1000000'",
+       "E           ?                                                                                                                                                                                                                                                                                                                                                                                                   ",
+       "E           + InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'), tick=Decimal('0.1'), step=Decimal('1'), min_qty=Decimal('1'), max_qty=Decimal('1000000'",
+       "E           ?                                                                                                                                                                                                                                                                                                                                                                                                   "
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[x-exchange_info_risk_fapi.json-BTCUSDT]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[x-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[-1-exchange_info_risk_fapi.json-BTCUSDT]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[-1-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[99.0000-exchange_info_risk_fapi.json-BTCUSDT]",
+      "kind": "failed",
+      "fingerprint": "eb30183651e09a3389eb982a09879c2f948bae67bc2c94731d47f1525e922fff",
+      "lines": [
+       "E       AssertionError: assert Parsed(value=InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), ma",
+       "E",
+       "E         Matching attributes:",
+       "E         ['rejected', 'samples']",
+       "E         Differing attributes:",
+       "E         ['value']",
+       "E",
+       "E         Drill down into differing attribute value:",
+       "E           value: InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), ma",
+       "E",
+       "E           Full diff:",
+       "E           - InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_",
+       "E           ?                                                                                                                                                                                                                                                                                                                                                                                                   ",
+       "E           + InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_",
+       "E           ?                                                                                                                                                                                                                                                                                                                                                                                                   "
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[99.0000-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "d180a195071b1fa1b46669d132d454c74b846a385c32fc5f54d3a559f678810c",
+      "lines": [
+       "E       AssertionError: assert Parsed(value=InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'), tick=Decimal('0.1'), step=Decimal('1'), min_qty=Decimal('",
+       "E",
+       "E         Matching attributes:",
+       "E         ['rejected', 'samples']",
+       "E         Differing attributes:",
+       "E         ['value']",
+       "E",
+       "E         Drill down into differing attribute value:",
+       "E           value: InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'), tick=Decimal('0.1'), step=Decimal('1'), min_qty=Decimal('1'), max_qty=Decimal('100",
+       "E",
+       "E           Full diff:",
+       "E           - InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'), tick=Decimal('0.1'), step=Decimal('1'), min_qty=Decimal('1'), max_qty=Decimal('1000000'",
+       "E           ?                                                                                                                                                                                                                                                                                                                                                                                                   ",
+       "E           + InstrumentRiskListing(venue=<ContractVenue.COIN_M: 'COIN_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, base_asset='BTC', quote_asset='USD', margin_asset='BTC', contract_size=Decimal('100'), tick=Decimal('0.1'), step=Decimal('1'), min_qty=Decimal('1'), max_qty=Decimal('1000000'",
+       "E           ?                                                                                                                                                                                                                                                                                                                                                                                                   "
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[7-exchange_info_risk_fapi.json-BTCUSDT]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_fapi.json-BTCUSDT]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_fapi.json-BTCUSDT]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+      "kind": "failed",
+      "fingerprint": "46192d4927ea0147ed05a15f2f27dc747f9dc98df9c099f07994ddd4d27c570e",
+      "lines": [
+       "E           trader.adapters.binance.parsing.ParseFailure: symbols:none_parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_parser_names_no_ignored_field_and_the_model_has_none",
+      "kind": "failed",
+      "fingerprint": "c9eb29dc230b041b45b8b58ef7cfd77e39d4d54fe060b5e1d7e1c7235d458ea9",
+      "lines": [
+       "E       AssertionError: assert not ['maintMarginPercent']"
+      ]
+     },
+     {
+      "id": "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[liquidation fee not a number]",
+      "kind": "failed",
+      "fingerprint": "38a8138ae0949edceca2daf4587737aa39693e3daa81d29baa2211fbce54240f",
+      "lines": [
+       "E       AssertionError: assert 0 == 1",
+       "E        +  where 0 = Parsed(value=InstrumentRiskListing(venue=<ContractVenue.USD_M: 'USD_M'>, specs=(InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Dec"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,58 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_intent_schema.py
+................................F....................................... [ 56%]
+........................................................                 [100%]
+=================================== FAILURES ===================================
+____________ test_a_json_number_in_a_recorded_field_is_read_exactly ____________
+
+    def test_a_json_number_in_a_recorded_field_is_read_exactly() -> None:
+        """``parse_float=Decimal``: 0.1 is one tenth, never the nearest binary float."""
+        text = (
+            intent_json()
+            .replace('"risk_reward": "2.0"', '"risk_reward": 2.5')
+            .replace('"raw_confidence": "0.6"', '"raw_confidence": 0.1')
+            .replace('"expected_value_r": "0.3"', '"expected_value_r": -0.30000000000000004')
+        )
+>       intent = parse_intent_json(text)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_intent_schema.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '{"book": "PAPER", "origin": "AI", "strategy_version_id": "brk_vol@v1.2#9f3a1c22", "decision_id": "dec_01JA00000000000..."], "clusters": [], "families": [], "excluded_symbols": [], "sides": ["LONG"]}, "created_utc_ns": 1791619200000000000}'
+
+    def parse_intent_json(text: str | bytes) -> TradeIntent:
+        """Parse an intent document with ``parse_float=Decimal`` and validate it strictly.
+    
+        NaN and the infinities are refused, a repeated key is refused, and a float never exists (a
+        JSON number becomes an exact ``Decimal``, which a money field still refuses: plan D-26).
+    
+        Raises:
+            IntentSchemaError: the document is too long, not JSON, or not a valid ``TradeIntent``.
+        """
+        if len(text) > MAX_INTENT_JSON_CHARS:
+            raise IntentSchemaError("the intent document is too long")
+        try:
+            document = json.loads(
+                text,
+                parse_constant=_refuse_constant,
+                object_pairs_hook=_unique_keys,
+            )
+        except (ValueError, UnicodeDecodeError) as error:
+            raise IntentSchemaError("the intent document is not valid JSON") from error
+        try:
+            return TradeIntent.model_validate(document)
+        except ValidationError as error:
+>           raise IntentSchemaError(_summary(error)) from None
+E           trader_domain.risk_intent.IntentSchemaError: raw_confidence: float_refused; risk_reward: float_refused; expected_value_r: float_refused
+
+src/trader_domain/risk_intent.py:829: IntentSchemaError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_recorded_field_is_read_exactly
+1 failed, 127 passed in 0.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T20:47:25.408195+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77612, "steps": {"snapshot": {"exit": 0, "seconds": 5.5, "tail": "{\"files\": 671, \"directories\": 87, \"skipped\": 0}", "files": 671, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 127}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_recorded_field_is_read_exactly", "kind": "failed", "fingerprint": "742a1991497baf68b079feb5a34a36e07564ee8da5de06227e549351bf94d92e", "lines": ["E           trader_domain.risk_intent.IntentSchemaError: raw_confidence: float_refused; risk_reward: float_refused; expected_value_r: float_refused"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_intent_schema.py::test_a_json_number_in_a_recorded_field_is_read_exactly
+RED P4-R2-mutation: pytest-B: 2 finding(s)

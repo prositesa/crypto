@@ -1,0 +1,57 @@
+This command makes about 28 REST requests (weight 73) and opens 2 read-only public WebSocket
+connections for 20 seconds. No key. No order.
+MARKET BOOK 2026-10-14 23:06:43 UTC  public data, no key, read only
+
+BOOK    BTCUSD_PERP  COIN_M COIN-M  window 20 s  streams on fstream/public  snapshot from dapi limit
+        1000
+        state SYNCED  last update id 11819651106363  generation 1  resyncs in the last hour 0
+        verified 0.45 s ago
+
+SYNC     how the book was joined to its REST snapshot (decision D2, Futures rule)
+  1  events buffered when the snapshot was loaded ... 15
+  2  snapshot lastUpdateId L ....................... 11819649007671
+  3  events dropped, because u < L ................. 12
+  4  first event kept .............................. U 11819649001887  u 11819649007671  pu
+                                                     11819648999523
+  5  rule that matched ............................. STRADDLE  U <= L <= u (the snapshot lies inside
+                                                     the event)
+  6  events applied after it (pu == last u) ........ 2
+  7  result of the join ............................ SYNCED
+
+TOP     bid 81529.0 x 14701   ask 81529.1 x 780   spread 0.1 (0.01 bps)
+LEVELS   top 5 per side, best first: quantity and price of the bids | asks
+  14701 81529.0  |  81529.1   780
+   3254 81528.0  |  81529.7     1
+   5762 81527.9  |  81530.2     1
+     60 81527.8  |  81531.0     1
+    129 81527.7  |  81532.0     1
+DEPTH   within the bands of the touch, contracts quantity / price x quantity ("at least": the band
+        reaches beyond what the snapshot knows)
+  BID  5 bps 117200 / 9553190719   10 bps 223461 / 18210408066   25 bps 306937 / 25005621232
+  [known to 78.5 bps]
+  ASK  5 bps 62736 / 5116686002   10 bps 188472 / 15375266597   25 bps 284268 / 23197217742   [known
+  to 92.2 bps]
+CHAIN   depth events applied 162  ignored as old 0  pu chain breaks 0  resyncs scheduled 0
+        snapshots loaded 1 (stale 0)
+TOPCHK  top cross-check against bookTicker: matched 147  mismatched 0  streak 0
+
+CHECKS
+  [PASS]    MD.watch  The watch set is what was asked for
+             observed: 1 symbol watched (requested): BTCUSD_PERP
+  [PASS]    MI-Q03.book.0  Local order book is synchronised and verified
+             observed: BTCUSD_PERP: SYNCED, verified 0.4 s ago, 0 resyncs in the last hour, 0
+             buffered events, top check 147 matched and 0 mismatched
+  [PASS]    MI-Q03.pu-chain  Depth events chain without a break
+             observed: 1 book, 162 depth events applied, 0 ignored as old, 0 chain breaks, 0 resyncs
+             scheduled
+  [PASS]    MI-Q03.top-crosscheck  Book tops equal the bookTicker stream
+             observed: 147 comparisons matched, 0 mismatched, 0 books withdrawn for two mismatches
+             in a row
+
+RESULT
+  PASSED: 4 of 4 checks passed (4 PASS).
+  exit code 0
+  This says only that the listed checks gave this result in this run, over this window. It is not a
+  statement about any other moment.
+  This command only reads public data. It used no key, placed no order and changed nothing on the
+  exchange or in your account.

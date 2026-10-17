@@ -1,0 +1,54 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/boundary/test_scope_mv_rule.py
+F.F..................................................................... [ 86%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+____________ test_every_venue_host_is_a_url_finding[api.bybit.com] _____________
+
+host = 'api.bybit.com'
+
+    @pytest.mark.parametrize("host", HOSTS)
+    def test_every_venue_host_is_a_url_finding(host: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"HOST = {host!r}\n")) == {"SCOPE-URL"}
+E       AssertionError: assert set() == {'SCOPE-URL'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-URL'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-URL',
+E         - }
+
+tests/unit/boundary/test_scope_mv_rule.py:108: AssertionError
+___________ test_every_venue_host_is_a_url_finding[stream.bybit.com] ___________
+
+host = 'stream.bybit.com'
+
+    @pytest.mark.parametrize("host", HOSTS)
+    def test_every_venue_host_is_a_url_finding(host: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"HOST = {host!r}\n")) == {"SCOPE-URL"}
+E       AssertionError: assert set() == {'SCOPE-URL'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-URL'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'SCOPE-URL',
+E         - }
+
+tests/unit/boundary/test_scope_mv_rule.py:108: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[api.bybit.com]
+FAILED tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[stream.bybit.com]
+2 failed, 81 passed in 0.13s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T01:25:35.171212+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62736, "steps": {"snapshot": {"exit": 0, "seconds": 8.0, "tail": "{\"files\": 702, \"directories\": 94, \"skipped\": 0}", "files": 702, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 81}, "deselected": 0, "failures": [{"id": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[api.bybit.com]", "kind": "failed", "fingerprint": "4c2c45642c7af743b05dd3a9411b565e7bcade8938e16b28d5cec366f3ea8558", "lines": ["E       AssertionError: assert set() == {'SCOPE-URL'}", "E", "E         Extra items in the right set:", "E         'SCOPE-URL'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'SCOPE-URL',", "E         - }"]}, {"id": "tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[stream.bybit.com]", "kind": "failed", "fingerprint": "4c2c45642c7af743b05dd3a9411b565e7bcade8938e16b28d5cec366f3ea8558", "lines": ["E       AssertionError: assert set() == {'SCOPE-URL'}", "E", "E         Extra items in the right set:", "E         'SCOPE-URL'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'SCOPE-URL',", "E         - }"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[api.bybit.com]
+  - failed: tests/unit/boundary/test_scope_mv_rule.py::test_every_venue_host_is_a_url_finding[stream.bybit.com]
+RED MV-MV0-mutation: pytest-B: 3 finding(s)

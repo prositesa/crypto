@@ -1,0 +1,74 @@
+T01 PASS image platform is linux/arm64 (got linux/arm64)
+   base digest label: sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604
+   config: ["/usr/local/sbin/trader-vps-entrypoint"] user= vols={"/data":{},"/etc/ssh/keys":{},"/home/trader":{}}
+T02 PASS container starts and sshd listens (empty volumes)
+T03 PASS log names the host key fingerprint on start
+T04 PASS log says the key was accepted (fingerprint, no raw key)
+T05 PASS throwaway ed25519 key logs in as trader: uid=1000(trader) gid=1000(trader) groups=1000(trader)
+T06 PASS python3 --version is 3.14.x (Python 3.14.8)
+T07 PASS node and npm run (v20.19.2 42 9.2.0 )
+T08 PASS no sudo, only group trader, no set-uid/set-gid file (NO_SUDO trader 0 )
+T09 PASS timezone is UTC (UTC Etc/UTC /usr/share/zoneinfo/Etc/UTC UTC UTC )
+T10 PASS login shell: PYTHONUTF8=1, npm prefix in the home, python3 is 3.14 (1 /home/trader/.local /usr/local/bin/python3 )
+T11 PASS root password locked (!), trader has no password (*) (!* * )
+T12 PASS PID 1 is the entrypoint itself, no tini (trader-vps-entr; /usr/bin/qemu-aarch64 /bin/sh /bin/sh /usr/local/sbin/trader-vps-entrypoint )
+T13 PASS Windows OpenSSH 9.5 client also logs in (trader)
+T14 PASS sftp works for trader into /data (sftp> put ../test-keys/good_ed25519.pub /data/sftp-test.pub sftp> ls /data /data/sftp-test.pub        )
+T15 PASS no zombie after an orphaned child exits (0)
+T16 PASS TCP forwarding (ssh -W) refused (stdio forwarding failed )
+T17 PASS password and keyboard-interactive login refused; server offers publickey only (Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts. trader@127.0.0.1: Permission denied (publickey). )
+T18 PASS root login refused even with the authorized key (root@127.0.0.1: Permission denied (publickey). )
+T19 PASS a wrong ed25519 key is refused (trader@127.0.0.1: Permission denied (publickey). )
+T20 PASS sshd logged the root refusal (User root not allowed)
+T20b PASS sshd logged the refused forwarding request
+T21 PASS sshd logged the accepted trader login with the key fingerprint
+   host key fingerprint seen by a client, first container: SHA256:9YOXaiZi9srTpRT9Ijgh7rTHOZStTB9tLlzoXvY82x0
+T22 PASS docker stop returns within 10 s with an SSH session open (0.8 s, exit code 0)
+T23 PASS sshd logged the SIGTERM
+T24 PASS host key fingerprint unchanged after rm + run on the same volumes (SHA256:9YOXaiZi9srTpRT9Ijgh7rTHOZStTB9tLlzoXvY82x0 = SHA256:9YOXaiZi9srTpRT9Ijgh7rTHOZStTB9tLlzoXvY82x0)
+T25 PASS no new host key created on the second start
+T26 PASS an ecdsa key given by AUTHORIZED_KEY logs in (trader)
+T27 PASS the previous ed25519 key no longer works after the key changed (trader@127.0.0.1: Permission denied (publickey). )
+T28 PASS files in /data and the home survived the new container (sftp-test.pub .bash_logout .bashrc .npm .profile )
+T29 PASS no AUTHORIZED_KEY: container still starts and sshd listens
+T30 PASS no AUTHORIZED_KEY: log says plainly that nobody can log in
+T31 PASS no AUTHORIZED_KEY: the earlier good key is refused (trader@127.0.0.1: Permission denied (publickey). )
+T32a PASS a stale key file was planted in the container file system
+T32 PASS the stale key file is deleted on restart (env is the only source)
+T32b PASS after the restart the planted key is refused (trader@127.0.0.1: Permission denied (publickey). )
+B01 PASS two keys on two lines
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: it contains a line break (exactly one key line is allowed).
+B02 PASS two keys on one line
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: it has 6 words; expected the key type, the key data and an optional comment (one key only).
+B03 PASS option with quotes: command="..." before the key
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: it contains a character other than letters, digits, space and + / = @ . _ : - (quotes, commas, tabs and shell metacharacters are not allowed).
+B04 PASS options with a comma: restrict,pty before the key
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: it contains a character other than letters, digits, space and + / = @ . _ : - (quotes, commas, tabs and shell metacharacters are not allowed).
+B05 PASS option without punctuation: no-pty before the key
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: the first word is not ssh-ed25519 or ecdsa-sha2-nistp256/384/521 (options before the key are not allowed).
+B06 PASS a newline at the end
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: it contains a line break (exactly one key line is allowed).
+B07 PASS shell metacharacters: $(touch /tmp/pwned)
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: it contains a character other than letters, digits, space and + / = @ . _ : - (quotes, commas, tabs and shell metacharacters are not allowed).
+B08 PASS shell metacharacters: backticks
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: it contains a character other than letters, digits, space and + / = @ . _ : - (quotes, commas, tabs and shell metacharacters are not allowed).
+B09 PASS shell metacharacters: ; && |
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: it contains a character other than letters, digits, space and + / = @ . _ : - (quotes, commas, tabs and shell metacharacters are not allowed).
+B10 PASS an rsa key
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: RSA and DSA keys are not accepted (use ssh-ed25519 or ecdsa).
+B11 PASS ssh-ed25519 label on ecdsa key data (type mismatch)
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: ssh-keygen cannot read it as a ssh-ed25519 public key (damaged data or a type mismatch).
+B12 PASS damaged (truncated) key data
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: ssh-keygen cannot read it as a ssh-ed25519 public key (damaged data or a type mismatch).
+B13 PASS a tab between the fields
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: it contains a character other than letters, digits, space and + / = @ . _ : - (quotes, commas, tabs and shell metacharacters are not allowed).
+B14 PASS a carriage return (Windows line end)
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: it contains a line break (exactly one key line is allowed).
+B15 PASS a security-key type (sk-ssh-ed25519@openssh.com)
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: the first word is not ssh-ed25519 or ecdsa-sha2-nistp256/384/521 (options before the key are not allowed).
+B16 PASS longer than 1024 characters
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: it is longer than 1024 characters.
+B17 PASS key data alone, without the type
+   log: trader-vps: WARNING: AUTHORIZED_KEY refused: the first word is not ssh-ed25519 or ecdsa-sha2-nistp256/384/521 (options before the key are not allowed).
+T33 PASS test containers and volumes removed (no tv container; volume list as before the run)
+TOTAL PASS=53 FAIL=0

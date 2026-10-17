@@ -1,0 +1,65 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -q tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_linux_gate.py
+........................................................................ [ 30%]
+.......................................................................F [ 60%]
+........................................................................ [ 91%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_ test_merge_fails_closed_when_the_architectures_disagree[binary on one arch, pure on the other-x86_pins2-arm_pins2-neither one pure] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_merge_fails_closed_when_t2')
+label = 'binary on one arch, pure on the other'
+x86_pins = {'binpkg': ('1.0', 'binpkg-1.0-cp314-cp314-manylinux_2_17_x86_64.whl', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')}
+arm_pins = {'binpkg': ('1.0', 'binpkg-1.0-py3-none-any.whl', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')}
+needle = 'neither one pure'
+
+    @pytest.mark.parametrize(
+        ("label", "x86_pins", "arm_pins", "needle"),
+        [
+            (
+                "a package on one arch only",
+                {"binpkg": _binary("x86_64", HASH_A), "purepkg": PURE_PIN},
+                {"binpkg": _binary("aarch64", HASH_B)},
+                "only on x86_64",
+            ),
+            (
+                "different versions",
+                {"purepkg": PURE_PIN},
+                {"purepkg": ("2.1", "purepkg-2.1-py3-none-any.whl", "d" * 64)},
+                "different versions",
+            ),
+            (
+                "binary on one arch, pure on the other",
+                {"binpkg": _binary("x86_64", HASH_A)},
+                {"binpkg": ("1.0", "binpkg-1.0-py3-none-any.whl", HASH_B)},
+                "neither one pure",
+            ),
+            (
+                "an x86_64 wheel resolved on aarch64",
+                {"binpkg": _binary("x86_64", HASH_A)},
+                {"binpkg": _binary("x86_64", HASH_A)},
+                "does not install on aarch64",
+            ),
+            (
+                "a Windows wheel",
+                {"binpkg": ("1.0", "binpkg-1.0-cp314-cp314-win_amd64.whl", HASH_A)},
+                {"binpkg": _binary("aarch64", HASH_B)},
+                "win_amd64",
+            ),
+        ],
+    )
+    def test_merge_fails_closed_when_the_architectures_disagree(
+        tmp_path: Path, label: str, x86_pins: dict[str, Any], arm_pins: dict[str, Any], needle: str
+    ) -> None:
+        x86, arm = _resolution("x86_64", x86_pins), _resolution("aarch64", arm_pins)
+        layout, paths = _merge_case(tmp_path, x86, arm)
+>       with pytest.raises(LockError, match=needle):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE LockError
+
+tests/unit/scaffold/test_lock.py:843: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_lock.py::test_merge_fails_closed_when_the_architectures_disagree[binary on one arch, pure on the other-x86_pins2-arm_pins2-neither one pure]
+1 failed, 236 passed in 1.14s
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T06:06:53.849640+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67732, "steps": {"snapshot": {"exit": 0, "seconds": 5.1, "tail": "{\"files\": 656, \"directories\": 86, \"skipped\": 0}", "files": 656, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 236}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_lock.py::test_merge_fails_closed_when_the_architectures_disagree[binary on one arch, pure on the other-x86_pins2-arm_pins2-neither one pure]", "kind": "failed"}], "skips": {}}}}}

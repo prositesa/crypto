@@ -12,8 +12,13 @@ import sys
 
 
 def api_test() -> None:
+    import os
+
     import anthropic
 
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        print("ANTHROPIC_API_KEY is not set in THIS window: set it first (the hidden Read-Host line).")
+        sys.exit(2)
     try:
         reply = anthropic.Anthropic().messages.create(
             model="claude-opus-5-5",
@@ -23,6 +28,9 @@ def api_test() -> None:
         )
     except anthropic.APIStatusError as exc:
         print(f"TEST 1 (plain API): FAILED {exc.status_code}: {exc.message}")
+        return
+    except Exception as exc:  # report one line, not a traceback
+        print(f"TEST 1 (plain API): FAILED {type(exc).__name__}: {exc}")
         return
     text = " ".join(block.text for block in reply.content if block.type == "text")
     print(f"TEST 1 (plain API): OK, answer {text!r}")

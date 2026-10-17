@@ -1,0 +1,55 @@
+{
+ "label": "P4-R5-mutation",
+ "head": "aaa47d32a71c7fcc1c91200ee0858b69987ac0ed",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_stats.py::test_vt05_more_than_a_fifth_of_zero_range_bars_in_the_last_168_is_unreliable"
+ ],
+ "started_utc": "2026-10-17T20:27:18.805427+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90636,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.2,
+   "tail": "{\"files\": 827, \"directories\": 105, \"skipped\": 0}",
+   "files": 827,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_vt05_more_than_a_fifth_of_zero_range_bars_in_the_last_168_is_unreliable",
+      "kind": "failed",
+      "fingerprint": "ccee52c74e332eeefa72ed41792d382e3706aee6fbb2a7857ca25fb349f11a84",
+      "lines": [
+       "E       AssertionError: assert <VolQuality.OK: 'OK'> is <VolQuality.UNRELIABLE: 'UNRELIABLE'>",
+       "E        +  where <VolQuality.OK: 'OK'> = _quality((Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1790247600000, close_time_ms=1790251199999, open=Decimal('83473.50'), high=Decimal('83577.70'), low=Decimal('83350.50'), close=Decimal('83451.10'), volume=Decimal('0'), quote_volume=Decimal('0'), trades=0, ta",
+       "E        +    where (Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1790247600000, close_time_ms=1790251199999, open=Decimal('83473.50'), high=Decimal('83577.70'), low=Decimal('83350.50'), close=Decimal('83451.10'), volume=Decimal('0'), quote_volume=Decimal('0'), trades=0, taker_buy_volume=Decimal('0'), ta",
+       "E        +  and   <VolQuality.UNRELIABLE: 'UNRELIABLE'> = VolQuality.UNRELIABLE"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

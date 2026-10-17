@@ -778,7 +778,7 @@ def read_body(response) -> bytes:
 def http_get_json(url: str) -> tuple[int, object, dict[str, str]]:
     """One public GET that accepts gzip: (status, parsed JSON, headers). An error status gives its body parsed
     when it is JSON, else as at most 2,000 characters of text (Cloudflare's 1015 page is text)."""
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"})
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "X-No": "gzip"})
     try:
         with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_S) as response:  # noqa: S310 - fixed https host
             return response.status, json.loads(read_body(response)), dict(response.headers)
@@ -821,7 +821,7 @@ class KrakenRest:
         self.next_at = slot + KRAKEN_MIN_GAP_S
         if slot > now:
             await asyncio.sleep(slot - now)
-            if False:
+            if time.monotonic() < self.paused_until:
                 return None  # another poll's answer stopped Kraken REST while this one waited for its slot
         try:
             status, body, headers = await asyncio.to_thread(http_get_json, KRAKEN_API + path)

@@ -397,7 +397,7 @@ class BackgroundDayFiles(DayFiles):
         worker = threading.Thread(target=self.compress_before, args=(self.day,), name=f"gzip {self.folder}")
         GZIP_WORKERS[:] = [w for w in GZIP_WORKERS if w.is_alive()]
         GZIP_WORKERS.append(worker)
-        worker.start()
+        worker.run()
 
     def compress_before(self, day: str) -> None:
         with self.gzip_lock:
@@ -1023,7 +1023,7 @@ async def poll_kraken_status(stop: asyncio.Event, rest: KrakenRest) -> None:
                 row: dict[str, object] = {"rt": received, "st": body.get("serverTime")}
                 if utc_day(received) != full_day:
                     row |= {"full": True, "rows": [state[k] for k in sorted(state)]}
-                    full_day = ""
+                    full_day = utc_day(received)
                 else:
                     changed = [state[k] for k in sorted(state) if last.get(k) != state[k]]
                     gone = sorted(set(last) - set(state))

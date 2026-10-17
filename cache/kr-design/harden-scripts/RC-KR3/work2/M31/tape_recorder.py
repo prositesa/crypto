@@ -967,7 +967,7 @@ class KrakenTrades:
         if not isinstance(trade, dict):
             return
         kind = str(trade.get("type"))
-        self.counts[where + kind] += 1
+        self.counts[kind] += 1
         if kind not in self.seen_types:
             self.seen_types.add(kind)
             log.info("kraken/trades: trade type %r first seen (%s%s)", kind, where, trade.get("product_id"))
@@ -1028,7 +1028,7 @@ async def poll_kraken_status(stop: asyncio.Event, rest: KrakenRest) -> None:
                     changed = [state[k] for k in sorted(state) if last.get(k) != state[k]]
                     gone = sorted(set(last) - set(state))
                     row |= {"full": False, "rows": changed} | ({"gone": gone} if gone else {})
-                    if False:
+                    if not changed and not gone:
                         row = {}
                 if row:
                     files.write(json.dumps(row, separators=(",", ":")), received)

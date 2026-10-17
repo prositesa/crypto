@@ -1027,7 +1027,7 @@ async def poll_kraken_status(stop: asyncio.Event, rest: KrakenRest) -> None:
                 else:
                     changed = [state[k] for k in sorted(state) if last.get(k) != state[k]]
                     gone = sorted(set(last) - set(state))
-                    row |= {"full": False, "rows": changed}
+                    row |= {"full": False, "rows": changed} | ({"gone": gone} if gone else {})
                     if not changed and not gone:
                         row = {}
                 if row:
@@ -1071,7 +1071,7 @@ async def poll_kraken_depth(stop: asyncio.Event, rest: KrakenRest) -> None:
                            "b": top_levels(book.get("bids"), True), "a": top_levels(book.get("asks"), False)}
                     files.write(json.dumps(row, separators=(",", ":")), received)
                     taken += 1
-                await wait_until(stop, began + (i + 1) * gap)
+                await wait_until(stop, began + i * gap)
             log.info("kraken depth pass: %d of %d symbols, %.0f s", taken, len(KRAKEN_FLOOR), time.monotonic() - began)
     finally:
         files.close()

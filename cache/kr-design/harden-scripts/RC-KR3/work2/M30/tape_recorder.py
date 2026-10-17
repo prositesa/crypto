@@ -983,7 +983,7 @@ async def poll_kraken_instruments(stop: asyncio.Event, rest: KrakenRest, trades:
             trades.update(symbols)
         elif body is not None:
             log.warning("kraken /instruments: no live PF_ perpetual in the answer")
-        await wait_until(stop, began + (KRAKEN_INSTRUMENTS_EVERY_S if symbols else KRAKEN_RETRY_S))
+        await wait_until(stop, began + KRAKEN_INSTRUMENTS_EVERY_S)
 
 
 async def poll_kraken_tickers(stop: asyncio.Event, rest: KrakenRest) -> None:
@@ -1048,7 +1048,7 @@ def top_levels(levels: object, best_is_highest: bool, depth: int = KRAKEN_DEPTH_
         for lv in levels
         if isinstance(lv, list) and len(lv) >= 2 and isinstance(lv[0], (int, float)) and not isinstance(lv[0], bool)
     ]
-    return sorted(valid, key=lambda lv: lv[0], reverse=not best_is_highest)[:depth]
+    return sorted(valid, key=lambda lv: lv[0], reverse=best_is_highest)[:depth]
 
 
 async def poll_kraken_depth(stop: asyncio.Event, rest: KrakenRest) -> None:

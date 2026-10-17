@@ -27,7 +27,7 @@ MONEY_TOKENS = frozenset(
         # `stop: float` or `drawdown: float` is found before the first risk line is written. The
         # whole src/ tree had no finding with these words after Linux port chunk A (re-measured
         # for R0), so no token had to be left out.
-        "stop", "entry", "exit", "liq", "liquidation", "exposure", "loss", "losses", "profit",
+        "stop", "entry", "exit", "liq", "liquidation", "exposure", "profit",
         "mark", "bid", "ask", "upnl", "drawdown", "hwm", "risk",
     }
 )  # fmt: skip

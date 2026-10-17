@@ -995,7 +995,14 @@ class SelfTest(unittest.TestCase):
         def broken_write(*args, **kwargs):
             raise RuntimeError("disk on fire")
 
+        real_ban = venues.Pacer.ban
+
+        def ban_with_backoff(pacer, seconds):  # a refusal that also backs off before its pause
+            venues.CLOCK.sleep(5.0)
+            real_ban(pacer, seconds)
+
         cases = (
+            (venues.Pacer, "ban", ban_with_backoff, "a 429 with Cloudflare's 1015 page"),
             (venues, "KRAKEN_STOP_AFTER", 3, "a 429 with Cloudflare's 1015 page"),
             (venues, "kraken_error", lambda data: "", "the four error shapes"),
             (venues, "kraken_shape_ok", lambda data, shape: True, "the three Kraken answer shapes"),

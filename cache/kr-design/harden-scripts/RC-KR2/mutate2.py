@@ -74,7 +74,7 @@ MUTANTS = {
     "M32 funding planned from the listing (not 2025-10-15)": (
         V, '"funding_1h": max(first, KRAKEN_FUNDING_FROM),', '"funding_1h": first,'),
     "M33 the first-sync day is not kept": (
-        V, '    write_atomic(path, dump_json({"liq1m_from": today, "at": utc_now()}))\n', ""),
+        V, '    write_atomic(mfile("kraken", "state", ".json"), dump_json(state | {"liq1m_from": today, "at": utc_now()}))\n', ""),
     "M34 the 5xx answers are strikes too": (V, "        if status in (403, 429) or any(", "        if status in (403, 429) or status >= 500 or any("),
     "M35 a gzip-labelled refusal that does not decompress is not a strike": (V, "@@GZIP@@", "@@GZIP@@"),
     "M36 the candle walk does not follow more_candles": (V, '        if not data["more_candles"]:\n            break', "        break"),

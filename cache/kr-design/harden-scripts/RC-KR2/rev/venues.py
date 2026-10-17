@@ -330,11 +330,15 @@ def dump_json(obj) -> bytes:
 def write_pid(lock_file) -> None:
     """After the flock on lock_file is taken: the file holds this process's pid alone ("<pid>\\n"), so a stop
     step can read who holds it (kr-design RC-KR2, LA-KR6). The file is opened for append, so opening it never
-    truncates a lock another process holds; only the holder truncates it, here."""
-    lock_file.flush()
-    os.ftruncate(lock_file.fileno(), 0)
-    lock_file.write(f"{os.getpid()}\n")
-    lock_file.flush()
+    truncates a lock another process holds; only the holder truncates it, here. A failed write is logged and
+    never stops the work (the flock, not the pid line, is what keeps one instance)."""
+    try:
+        lock_file.flush()
+        os.ftruncate(lock_file.fileno(), 0)
+        lock_file.write(f"{os.getpid()}\n")
+        lock_file.flush()
+    except OSError as exc:
+        log.warning("pid not written into %s: %s", getattr(lock_file, "name", "the lock file"), exc)
 
 
 class ReserveGuard:

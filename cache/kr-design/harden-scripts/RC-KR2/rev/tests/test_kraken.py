@@ -803,6 +803,14 @@ class PidLines(KrakenCase):
                 venues.loop(work)
         self.assertEqual(seen, [(self.PID, True)])
 
+    def test_a_pid_that_cannot_be_written_is_logged_and_the_work_goes_on(self):
+        lock = self.root / ".venues.lock"
+        lock.write_text("5\n")
+        with open(lock, "rb") as read_only, self.assertLogs(venues.log, "WARNING") as logs:
+            venues.write_pid(read_only)  # ftruncate on a read-only file fails
+        self.assertTrue(any("pid not written" in line for line in logs.output))
+        self.assertEqual(lock.read_text(), "5\n")
+
     def test_a_refused_second_instance_leaves_the_holders_pid(self):
         lock = self.root / ".venues.lock"
         with open(lock, "a") as holder:

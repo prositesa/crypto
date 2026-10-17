@@ -580,17 +580,18 @@
  {
   "mutant": "N19 the reserve guard is skipped (always ok)",
   "status": "killed",
-  "summary": "FAILED (failures=9)",
+  "summary": "FAILED (failures=10)",
   "failing": [
    "tests.test_kraken.Reserve.test_after_the_pause_the_next_run_completes.test_after_the_pause_the_next_run_completes",
    "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
+   "tests.test_kraken.Reserve.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left",
    "tests.test_kraken.Reserve.test_free_space_is_what_an_unprivileged_writer_may_use.test_free_space_is_what_an_unprivileged_writer_may_use",
    "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
    "tests.test_kraken.Reserve.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb",
    "tests.test_kraken.Reserve.test_okx_files_are_guarded_too.test_okx_files_are_guarded_too",
-   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root",
-   "tests.test_kraken.Reserve.test_the_error_is_logged_once_an_hour_while_paused.test_the_error_is_logged_once_an_hour_while_paused"
-  ]
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N20 the reserve is not asked for REST files",
@@ -601,7 +602,8 @@
    "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
    "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
    "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
-  ]
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N21 the reserve is not asked for OKX archive files",
@@ -609,7 +611,8 @@
   "summary": "FAILED (failures=1)",
   "failing": [
    "tests.test_kraken.Reserve.test_okx_files_are_guarded_too.test_okx_files_are_guarded_too"
-  ]
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N22 the reserve is not asked for instrument snapshots",
@@ -617,32 +620,37 @@
   "summary": "FAILED (failures=1)",
   "failing": [
    "tests.test_kraken.Reserve.test_after_the_pause_the_next_run_completes.test_after_the_pause_the_next_run_completes"
-  ]
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N23 pause threshold 10 % + 10 GB",
   "status": "killed",
-  "summary": "FAILED (failures=4)",
+  "summary": "FAILED (failures=5)",
   "failing": [
    "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
+   "tests.test_kraken.Reserve.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left",
    "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
    "tests.test_kraken.Reserve.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb",
    "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
-  ]
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N24 reserve share 5 %",
   "status": "killed",
-  "summary": "FAILED (failures=7)",
+  "summary": "FAILED (failures=8)",
   "failing": [
    "tests.test_kraken.Reserve.test_after_the_pause_the_next_run_completes.test_after_the_pause_the_next_run_completes",
    "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
+   "tests.test_kraken.Reserve.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left",
    "tests.test_kraken.Reserve.test_free_space_is_what_an_unprivileged_writer_may_use.test_free_space_is_what_an_unprivileged_writer_may_use",
    "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
    "tests.test_kraken.Reserve.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb",
    "tests.test_kraken.Reserve.test_okx_files_are_guarded_too.test_okx_files_are_guarded_too",
    "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
-  ]
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N25 no hysteresis (resumes at the pause threshold)",
@@ -652,7 +660,8 @@
    "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
    "tests.test_kraken.Reserve.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb",
    "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
-  ]
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N26 no gap row",
@@ -664,7 +673,8 @@
    "tests.test_kraken.Reserve.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb",
    "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root",
    "tests.test_kraken.Reserve.test_the_error_is_logged_once_an_hour_while_paused.test_the_error_is_logged_once_an_hour_while_paused"
-  ]
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N27 ERROR on every check (not once an hour)",
@@ -673,7 +683,8 @@
   "failing": [
    "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
    "tests.test_kraken.Reserve.test_the_error_is_logged_once_an_hour_while_paused.test_the_error_is_logged_once_an_hour_while_paused"
-  ]
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N28 free space counts root-reserved blocks (f_bfree)",
@@ -683,7 +694,8 @@
    "tests.test_kraken.Reserve.test_free_space_is_what_an_unprivileged_writer_may_use.test_free_space_is_what_an_unprivileged_writer_may_use",
    "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
    "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
-  ]
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N29 a failing statvfs stops the archive",
@@ -691,7 +703,8 @@
   "summary": "FAILED (failures=1)",
   "failing": [
    "tests.test_kraken.Reserve.test_a_failing_statvfs_does_not_stop_the_archive.test_a_failing_statvfs_does_not_stop_the_archive"
-  ]
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N30 statvfs of / instead of ROOT",
@@ -700,7 +713,8 @@
   "failing": [
    "tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left",
    "tests.test_kraken.Reserve.test_the_real_guard_reads_statvfs.test_the_real_guard_reads_statvfs"
-  ]
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N31 selftest verdict ignores failures",
@@ -725,7 +739,8 @@
   "summary": "FAILED (failures=1)",
   "failing": [
    "tests.test_kraken.SelfTest.test_a_broken_part_fails_its_check_and_the_selftest.test_a_broken_part_fails_its_check_and_the_selftest"
-  ]
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  },
  {
   "mutant": "N34 selftest pid check always passes",
@@ -770,5 +785,54 @@
   "failing": [
    "tests.test_kraken.SelfTest.test_a_broken_part_fails_its_check_and_the_selftest.test_a_broken_part_fails_its_check_and_the_selftest"
   ]
+ },
+ {
+  "mutant": "N40 no daily ERROR below the reserve + 60 GB",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
+ },
+ {
+  "mutant": "N41 the daily ERROR on every check (not once a day)",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left"
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
+ },
+ {
+  "mutant": "N42 the days left are never measured (rate unknown)",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left"
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
+ },
+ {
+  "mutant": "N43 the days left counted to an empty disk, not to the pause level",
+  "status": "killed",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left"
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
+ },
+ {
+  "mutant": "N44 the daily ERROR only below the reserve + 30 GB",
+  "status": "killed",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "tests.test_kraken.Reserve.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left",
+   "tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped.test_in_process_it_takes_no_lock_and_restores_what_it_swapped",
+   "tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root.test_the_command_passes_offline_and_writes_nothing_under_root"
+  ],
+  "run": "2026-10-17 rerun after the daily ERROR below the reserve + 60 GB (venues.py ReserveGuard)"
  }
 ]

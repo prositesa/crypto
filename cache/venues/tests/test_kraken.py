@@ -5,10 +5,12 @@ four REST error shapes, paging (more_candles, 2000 buckets, the empty-window ste
 month seal, strikes (429, 403, 1015, apiLimitExceeded), safe_path, venues.enabled and the start script."""
 
 import contextlib
+import fcntl
 import gzip
 import io
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -21,7 +23,7 @@ from pathlib import Path
 from unittest import mock
 
 import venues
-from tests.fakes import HOUR, MIN, VenuesCase, kr_funding, kr_liq, kr_oi, ms, secs
+from tests.fakes import GB, HOUR, MIN, NOW, FakeClock, FakeDisk, VenuesCase, kr_funding, kr_liq, kr_oi, ms, secs, statvfs_of
 from tests.test_start_venues import FAKE_APP, SCRIPT
 
 HERE = Path(__file__).resolve().parent.parent
@@ -513,18 +515,31 @@ class Strikes(KrakenCase):
         self.assertGreaterEqual(len([s for s in self.clock.slept[began:] if s >= 2]), 4)
         self.assertLess(max(self.clock.slept[began:]), venues.KRAKEN_BAN_S)  # backoff, never the refusal pause
 
-    def test_pace_is_two_requests_a_second(self):
+    def test_pace_is_one_request_a_second(self):
+        """kr-design RC-KR2 and U-KR-12: 1 request/s; the lead raises VENUES_KRAKEN_RPS to 2 after a clean 24 h."""
         ctx = venues.Ctx()
         for _ in range(5):
             self.get(ctx)
-        self.assertAlmostEqual(sum(self.clock.slept), 4 * 0.5, places=5)
+        self.assertAlmostEqual(sum(self.clock.slept), 4 * 1.0, places=5)
+
+    def test_a_429_with_a_1015_page_is_a_strike_with_no_backoff_retry(self):
+        """The plan's case: a fake 429 whose body is Cloudflare's 1015 HTML page. The first pauses Kraken
+        600 s (the only long sleep: no backoff), the second in a row stops Kraken (Blocked)."""
+        page = b"<!DOCTYPE html><html><head><title>Access denied | futures.kraken.com used Cloudflare to restrict access</title></head><body>error code: 1015</body></html>"
+        ctx = venues.Ctx()
+        self.net.force("/tickers", (429, {"content-type": "text/html"}, page), times=2)
+        with self.assertLogs(venues.log, "WARNING"), self.assertRaises(venues.Blocked):
+            self.get(ctx)
+        self.assertEqual(self.net.count("/tickers"), 2)
+        self.assertEqual([s for s in self.clock.slept if s > 1.0], [venues.KRAKEN_BAN_S])
 
 
 class Governance(KrakenCase):
     def test_constants(self):
         self.assertEqual(venues.VENUES, ("bybit", "okx", "kraken"))
         self.assertEqual(venues.KRAKEN_API, "https://futures.kraken.com")
-        self.assertEqual((venues.KRAKEN_RPS, venues.KRAKEN_WORKERS, venues.KRAKEN_STOP_AFTER), (2.0, 1, 2))
+        self.assertEqual((venues.KRAKEN_RPS, venues.KRAKEN_WORKERS, venues.KRAKEN_STOP_AFTER), (1.0, 1, 2))
+        self.assertEqual((venues.KRAKEN_RPS_CAP, venues.SYNC_BUDGET_S), (1, 20 * 3600))
         self.assertEqual(len(venues.KRAKEN_CRYPTO), 13)
         for symbol, ok in (("PF_XBTUSD", True), ("PF_1MBABYDOGEUSD", True), ("PF_TSLAxUSD", False), ("PI_XBTUSD", False),
                            ("PF_XBTUSDT", False), ("FF_XBTUSD_261030", False), ("PF_USD", False), ("PF_" + "A" * 31 + "USD", False)):
@@ -535,9 +550,9 @@ class Governance(KrakenCase):
         code = "import sys; sys.path.insert(0, sys.argv[1]); import venues; print(venues.KRAKEN_RPS, venues.KRAKEN_WORKERS)"
         env = {k: v for k, v in os.environ.items() if not k.startswith("VENUES_")}
         default = subprocess.run([sys.executable, "-I", "-c", code, str(HERE)], capture_output=True, text=True, env=env, check=True)
-        self.assertEqual(default.stdout.split(), ["2.0", "1"])
-        moved = subprocess.run([sys.executable, "-I", "-c", code, str(HERE)], capture_output=True, text=True, env=env | {"VENUES_KRAKEN_RPS": "1"}, check=True)
-        self.assertEqual(moved.stdout.split(), ["1.0", "1"])
+        self.assertEqual(default.stdout.split(), ["1.0", "1"])
+        moved = subprocess.run([sys.executable, "-I", "-c", code, str(HERE)], capture_output=True, text=True, env=env | {"VENUES_KRAKEN_RPS": "2"}, check=True)
+        self.assertEqual(moved.stdout.split(), ["2.0", "1"])
 
     def test_safe_path_takes_kraken_keys_and_refuses_the_rest(self):
         key = "kraken/klines_1m/PF_XBTUSD/PF_XBTUSD-1m-2026-09.csv.gz"

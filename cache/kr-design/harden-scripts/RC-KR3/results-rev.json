@@ -1,0 +1,1134 @@
+[
+ {
+  "mutant": "M01 pacing measured from now, not from the last slot",
+  "status": "KILLED",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "test_a_pause_stops_a_request_already_waiting_for_its_slot",
+   "test_requests_are_at_least_half_a_second_apart"
+  ],
+  "seconds": 39.7
+ },
+ {
+  "mutant": "M02 HTTP 403 no longer pauses",
+  "status": "KILLED",
+  "summary": "FAILED (errors=1)",
+  "failing": [
+   "test_rate_limit_answers_pause_all_kraken_rest_for_600_s"
+  ],
+  "seconds": 34.8
+ },
+ {
+  "mutant": "M03 apiLimitExceeded no longer pauses",
+  "status": "KILLED",
+  "summary": "FAILED (errors=1)",
+  "failing": [
+   "test_rate_limit_answers_pause_all_kraken_rest_for_600_s"
+  ],
+  "seconds": 34.8
+ },
+ {
+  "mutant": "M04 any '1015' in a text body pauses (Ray ID false positive)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_error_shapes_and_failures_give_none_without_a_pause"
+  ],
+  "seconds": 34.8
+ },
+ {
+  "mutant": "M05 a longer Retry-After ignored",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_longer_retry_after_wins"
+  ],
+  "seconds": 34.8
+ },
+ {
+  "mutant": "M06 the pause is not checked before a request",
+  "status": "KILLED",
+  "summary": "FAILED (errors=6)",
+  "failing": [
+   "test_rate_limit_answers_pause_all_kraken_rest_for_600_s"
+  ],
+  "seconds": 37.1
+ },
+ {
+  "mutant": "M07 the pause is not checked again after the slot wait",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_pause_stops_a_request_already_waiting_for_its_slot"
+  ],
+  "seconds": 37.2
+ },
+ {
+  "mutant": "M08 depth sides sorted the wrong way",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_depth_of_the_13_floor_coins_trimmed_to_20_levels_best_first_evenly_spaced"
+  ],
+  "seconds": 37.2
+ },
+ {
+  "mutant": "M09 depth trusts Kraken's order (no sort)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_depth_of_the_13_floor_coins_trimmed_to_20_levels_best_first_evenly_spaced"
+  ],
+  "seconds": 37.2
+ },
+ {
+  "mutant": "M10 status writes every pass (not changes only)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_status_writes_the_full_list_then_changes_only_and_the_full_list_again_each_day"
+  ],
+  "seconds": 37.2
+ },
+ {
+  "mutant": "M11 status writes the full list every pass",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_status_writes_the_full_list_then_changes_only_and_the_full_list_again_each_day"
+  ],
+  "seconds": 37.1
+ },
+ {
+  "mutant": "M12 status drops the gone names",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_status_writes_the_full_list_then_changes_only_and_the_full_list_again_each_day"
+  ],
+  "seconds": 36.2
+ },
+ {
+  "mutant": "M13 subscribe chunk 500",
+  "status": "KILLED",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "test_subscribe_sends_chunks_of_at_most_200",
+   "test_unsubscribe_chunks_of_at_most_200"
+  ],
+  "seconds": 37.4
+ },
+ {
+  "mutant": "M14 subscribe takes the change event after the sends (a listing during them is lost)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_listing_that_arrives_during_the_sends_is_subscribed"
+  ],
+  "seconds": 37.4
+ },
+ {
+  "mutant": "M15 the old connection's subscribe task is not cancelled",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_listing_after_a_reconnect_goes_to_the_new_connection_only"
+  ],
+  "seconds": 37.4
+ },
+ {
+  "mutant": "M16 a delisting wakes subscribe",
+  "status": "RETIRED: the revised plan (PLAT-10) wants it: a delisting is unsubscribed on the open socket; the inverse is N33"
+ },
+ {
+  "mutant": "M17 expired PF_ kept",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "test_live_perpetuals_keeps_live_pf_only",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root"
+  ],
+  "seconds": 37.4
+ },
+ {
+  "mutant": "M18 symbol prefix match instead of full match",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_live_perpetuals_keeps_live_pf_only"
+  ],
+  "seconds": 36.9
+ },
+ {
+  "mutant": "M19 ping every 20 s",
+  "status": "KILLED",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "test_main_starts_every_task_and_joins_the_gzip_workers_last",
+   "test_subscribe_resubscribe_new_listing_gap_rows_and_every_message_kept"
+  ],
+  "seconds": 37.6
+ },
+ {
+  "mutant": "M20 main does not pass stable_s",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_main_starts_every_task_and_joins_the_gzip_workers_last"
+  ],
+  "seconds": 38.4
+ },
+ {
+  "mutant": "M21 a stable connection does not restart the backoff",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_backoff_restarts_only_after_a_connection_that_lasted_30_s"
+  ],
+  "seconds": 38.4
+ },
+ {
+  "mutant": "M22 Binance backoff no longer restarts on connect",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_binance_backoff_restarts_at_1_s_on_every_connect"
+  ],
+  "seconds": 38.4
+ },
+ {
+  "mutant": "M23 usdt taken from the mark, not the index",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_tickers_every_60_s_keep_every_ticker_and_the_usdt_index"
+  ],
+  "seconds": 38.4
+ },
+ {
+  "mutant": "M24 Bybit retCode not checked",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_bybit_linear_tickers"
+  ],
+  "seconds": 36.8
+ },
+ {
+  "mutant": "M25 OKX code not checked",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_okx_funding_rate_of_every_swap"
+  ],
+  "seconds": 37.2
+ },
+ {
+  "mutant": "M26 Kraken REST without Accept-Encoding gzip",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_gzip_and_plain_answers"
+  ],
+  "seconds": 38.9
+ },
+ {
+  "mutant": "M27 the new folders gzip inline (worker.run in the loop thread)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=17, errors=78)",
+  "failing": [
+   "test_a_failed_gzip_in_the_worker_keeps_the_plain_file_and_is_logged",
+   "test_a_failed_write_is_logged_dropped_and_the_file_reopened",
+   "test_a_failing_statvfs_allows_and_warns",
+   "test_a_listing_after_a_reconnect_goes_to_the_new_connection_only",
+   "test_a_per_product_gap_only_when_its_snapshot_does_not_reach_back",
+   "test_a_start_snapshot_then_aligned_slots_with_the_settlement_extras"
+  ],
+  "seconds": 50.3
+ },
+ {
+  "mutant": "M28 main lets go of the lock before the gzip workers end",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_main_starts_every_task_and_joins_the_gzip_workers_last"
+  ],
+  "seconds": 38.9
+ },
+ {
+  "mutant": "M29 Kraken depth not evenly spaced",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_depth_of_the_13_floor_coins_trimmed_to_20_levels_best_first_evenly_spaced"
+  ],
+  "seconds": 38.9
+ },
+ {
+  "mutant": "M30 instruments not retried every minute until a read works",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_instruments_hourly_and_every_minute_until_a_read_works"
+  ],
+  "seconds": 38.9
+ },
+ {
+  "mutant": "M31 snapshot trades counted as live trades",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_hourly_traffic_and_type_counts"
+  ],
+  "seconds": 38.4
+ },
+ {
+  "mutant": "M32 error text not cut to 2,000 characters",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_error_answers_give_json_or_text"
+  ],
+  "seconds": 39.5
+ },
+ {
+  "mutant": "M33 tickers every 120 s",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_tickers_every_60_s_keep_every_ticker_and_the_usdt_index"
+  ],
+  "seconds": 39.5
+ },
+ {
+  "mutant": "M34 funding every 600 s",
+  "status": "KILLED",
+  "summary": "FAILED (failures=9)",
+  "failing": [
+   "test_a_start_snapshot_then_aligned_slots_with_the_settlement_extras",
+   "test_binance_premium_index",
+   "test_bybit_linear_tickers",
+   "test_grid_slots_and_the_four_instants_around_a_settlement",
+   "test_okx_funding_rate_of_every_swap",
+   "test_selftest_as_a_process"
+  ],
+  "seconds": 39.5
+ },
+ {
+  "mutant": "M35 Binance funding for one symbol only",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_binance_premium_index"
+  ],
+  "seconds": 39.5
+ },
+ {
+  "mutant": "M36 observe never called",
+  "status": "KILLED",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "test_a_per_product_gap_only_when_its_snapshot_does_not_reach_back",
+   "test_subscribe_resubscribe_new_listing_gap_rows_and_every_message_kept"
+  ],
+  "seconds": 38.4
+ },
+ {
+  "mutant": "M37 Kraken WebSocket v2 URL",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5)",
+  "failing": [
+   "test_main_starts_every_task_and_joins_the_gzip_workers_last",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_subscribe_resubscribe_new_listing_gap_rows_and_every_message_kept"
+  ],
+  "seconds": 39.1
+ },
+ {
+  "mutant": "M38 gzip worker does not catch OSError",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_failed_gzip_in_the_worker_keeps_the_plain_file_and_is_logged"
+  ],
+  "seconds": 39.8
+ },
+ {
+  "mutant": "M39 a non-success Kraken answer is returned",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_error_shapes_and_failures_give_none_without_a_pause"
+  ],
+  "seconds": 39.7
+ },
+ {
+  "mutant": "M40 status 'changed' compares names only",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_status_writes_the_full_list_then_changes_only_and_the_full_list_again_each_day"
+  ],
+  "seconds": 39.8
+ },
+ {
+  "mutant": "M41 Kraken trade rows written in the liquidations folder",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_main_starts_every_task_and_joins_the_gzip_workers_last"
+  ],
+  "seconds": 39.8
+ },
+ {
+  "mutant": "M42 the subscribe argument passed as a feed name, not the coroutine (no subscribe at all)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "test_a_listing_after_a_reconnect_goes_to_the_new_connection_only",
+   "test_backoff_restarts_only_after_a_connection_that_lasted_30_s",
+   "test_connection_before_the_product_list_subscribes_when_it_arrives",
+   "test_subscribe_resubscribe_new_listing_gap_rows_and_every_message_kept"
+  ],
+  "seconds": 38.5
+ },
+ {
+  "mutant": "M43 gzip answers never decompressed",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, errors=1)",
+  "failing": [
+   "test_error_answers_give_json_or_text",
+   "test_gzip_and_plain_answers"
+  ],
+  "seconds": 35.1
+ },
+ {
+  "mutant": "M44 a JSON error body kept as text",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_error_answers_give_json_or_text"
+  ],
+  "seconds": 33.4
+ },
+ {
+  "mutant": "M45 Retry-After read case-sensitively",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_longer_retry_after_wins"
+  ],
+  "seconds": 33.3
+ },
+ {
+  "mutant": "M46 tickers row without serverTime",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_tickers_every_60_s_keep_every_ticker_and_the_usdt_index"
+  ],
+  "seconds": 33.3
+ },
+ {
+  "mutant": "M47 alerts not logged",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_subscribe_resubscribe_new_listing_gap_rows_and_every_message_kept"
+  ],
+  "seconds": 33.3
+ },
+ {
+  "mutant": "M48 instruments update with an empty list",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_instruments_hourly_and_every_minute_until_a_read_works"
+  ],
+  "seconds": 33.3
+ },
+ {
+  "mutant": "M49 one floor coin swapped (ADA for AVAX)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_the_floor_coins_are_the_13_of_the_plan"
+  ],
+  "seconds": 31.6
+ },
+ {
+  "mutant": "M50 Kraken pause 300 s",
+  "status": "KILLED",
+  "summary": "FAILED (failures=9)",
+  "failing": [
+   "test_rate_limit_answers_pause_all_kraken_rest_for_600_s",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root"
+  ],
+  "seconds": 31.7
+ },
+ {
+  "mutant": "M51 Kraken spacing 0.25 s",
+  "status": "KILLED",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "test_a_pause_stops_a_request_already_waiting_for_its_slot",
+   "test_requests_are_at_least_half_a_second_apart"
+  ],
+  "seconds": 36.1
+ },
+ {
+  "mutant": "M52 depth 25 levels",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_depth_of_the_13_floor_coins_trimmed_to_20_levels_best_first_evenly_spaced"
+  ],
+  "seconds": 31.7
+ },
+ {
+  "mutant": "M53 stable threshold 60 s",
+  "status": "KILLED",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "test_backoff_restarts_only_after_a_connection_that_lasted_30_s",
+   "test_main_starts_every_task_and_joins_the_gzip_workers_last"
+  ],
+  "seconds": 31.7
+ },
+ {
+  "mutant": "M54 status every 600 s",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_status_writes_the_full_list_then_changes_only_and_the_full_list_again_each_day"
+  ],
+  "seconds": 31.7
+ },
+ {
+  "mutant": "M55 depth pass every 3600 s",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_depth_of_the_13_floor_coins_trimmed_to_20_levels_best_first_evenly_spaced"
+  ],
+  "seconds": 31.5
+ },
+ {
+  "mutant": "M56 tradeable false kept",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "test_live_perpetuals_keeps_live_pf_only",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root"
+  ],
+  "seconds": 34.0
+ },
+ {
+  "mutant": "M57 a gzip worker per folder without its lock (two at once)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_two_rollovers_in_a_row_gzip_one_file_at_a_time"
+  ],
+  "seconds": 34.0
+ },
+ {
+  "mutant": "M59 Retry-After without the one-hour cap (inf pauses Kraken REST for ever)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_longer_retry_after_wins"
+  ],
+  "seconds": 34.0
+ },
+ {
+  "mutant": "M58 the gzip worker gzips today's file too",
+  "status": "KILLED",
+  "summary": "FAILED (failures=8)",
+  "failing": [
+   "test_restart_gap_starts_at_the_last_kraken_record",
+   "test_rollover_returns_before_the_gzip_and_the_gzip_keeps_the_bytes",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_status_writes_the_full_list_then_changes_only_and_the_full_list_again_each_day",
+   "test_subscribe_resubscribe_new_listing_gap_rows_and_every_message_kept"
+  ],
+  "seconds": 34.0
+ },
+ {
+  "mutant": "N01 pause below the reserve + 10 GB, not + 20 GB",
+  "status": "KILLED",
+  "summary": "FAILED (failures=7)",
+  "failing": [
+   "test_exact_levels",
+   "test_governor_warning_at_the_reserve_plus_60_gb_once_a_day_with_days_left",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_the_default_guard_reads_the_tape_root"
+  ],
+  "seconds": 33.3
+ },
+ {
+  "mutant": "N02 no hysteresis: resume at the pause level",
+  "status": "KILLED",
+  "summary": "FAILED (failures=6)",
+  "failing": [
+   "test_exact_levels",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_the_default_guard_reads_the_tape_root",
+   "test_thresholds_with_hysteresis_and_one_row_per_pause"
+  ],
+  "seconds": 33.3
+ },
+ {
+  "mutant": "N03 a 5 % reserve",
+  "status": "KILLED",
+  "summary": "FAILED (failures=8)",
+  "failing": [
+   "test_exact_levels",
+   "test_governor_warning_at_the_reserve_plus_60_gb_once_a_day_with_days_left",
+   "test_governor_warning_without_a_measured_decline",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root"
+  ],
+  "seconds": 33.4
+ },
+ {
+  "mutant": "N04 the governor warning at + 40 GB",
+  "status": "KILLED",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "test_governor_warning_at_the_reserve_plus_60_gb_once_a_day_with_days_left",
+   "test_governor_warning_without_a_measured_decline",
+   "test_the_default_guard_reads_the_tape_root"
+  ],
+  "seconds": 33.4
+ },
+ {
+  "mutant": "N05 statvfs only every 10 minutes",
+  "status": "KILLED",
+  "summary": "FAILED (failures=7)",
+  "failing": [
+   "test_day_files_drop_rows_while_paused_and_check_at_each_new_day_file",
+   "test_metric_files_skip_while_paused_and_fetch_again_later",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_statvfs_at_most_once_a_minute_unless_forced"
+  ],
+  "seconds": 33.4
+ },
+ {
+  "mutant": "N06 free read as the whole filesystem",
+  "status": "KILLED",
+  "summary": "FAILED (failures=11)",
+  "failing": [
+   "test_close_while_paused_writes_the_row_with_the_stop_time",
+   "test_day_files_drop_rows_while_paused_and_check_at_each_new_day_file",
+   "test_error_once_an_hour_while_paused",
+   "test_exact_levels",
+   "test_governor_warning_at_the_reserve_plus_60_gb_once_a_day_with_days_left",
+   "test_governor_warning_without_a_measured_decline"
+  ],
+  "seconds": 33.4
+ },
+ {
+  "mutant": "N07 the paused ERROR on every call",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_error_once_an_hour_while_paused"
+  ],
+  "seconds": 33.2
+ },
+ {
+  "mutant": "N08 day files ignore the guard",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "test_day_files_drop_rows_while_paused_and_check_at_each_new_day_file",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root"
+  ],
+  "seconds": 33.1
+ },
+ {
+  "mutant": "N09 no statvfs before a new day file",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_day_files_drop_rows_while_paused_and_check_at_each_new_day_file"
+  ],
+  "seconds": 32.1
+ },
+ {
+  "mutant": "N10 dropped rows not counted",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "test_day_files_drop_rows_while_paused_and_check_at_each_new_day_file",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root"
+  ],
+  "seconds": 32.1
+ },
+ {
+  "mutant": "N11 the resume row has another reason",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5)",
+  "failing": [
+   "test_close_while_paused_writes_the_row_with_the_stop_time",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_thresholds_with_hysteresis_and_one_row_per_pause"
+  ],
+  "seconds": 32.1
+ },
+ {
+  "mutant": "N12 a clean stop while paused writes no row",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_close_while_paused_writes_the_row_with_the_stop_time"
+  ],
+  "seconds": 32.0
+ },
+ {
+  "mutant": "N13 metric files ignore the guard",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_metric_files_skip_while_paused_and_fetch_again_later"
+  ],
+  "seconds": 31.7
+ },
+ {
+  "mutant": "N14 metric files advance while paused (the rows are lost)",
+  "status": "KILLED",
+  "summary": "FAILED (errors=2)",
+  "failing": [
+   "tests.test_tape_recorder",
+   "tests.test_tape_recorder_rev"
+  ],
+  "seconds": 0.3
+ },
+ {
+  "mutant": "N15 a failing statvfs pauses (fail closed)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_failing_statvfs_allows_and_warns"
+  ],
+  "seconds": 31.4
+ },
+ {
+  "mutant": "N16 the days left never estimated",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_governor_warning_at_the_reserve_plus_60_gb_once_a_day_with_days_left"
+  ],
+  "seconds": 31.9
+ },
+ {
+  "mutant": "N17 the governor warning on every reading",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_governor_warning_at_the_reserve_plus_60_gb_once_a_day_with_days_left"
+  ],
+  "seconds": 31.9
+ },
+ {
+  "mutant": "N18 a paused guard is never left",
+  "status": "KILLED",
+  "summary": "FAILED (failures=7)",
+  "failing": [
+   "test_day_files_drop_rows_while_paused_and_check_at_each_new_day_file",
+   "test_exact_levels",
+   "test_metric_files_skip_while_paused_and_fetch_again_later",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root"
+  ],
+  "seconds": 31.8
+ },
+ {
+  "mutant": "N19 a write error ends the caller",
+  "status": "KILLED",
+  "summary": "FAILED (errors=3)",
+  "failing": [
+   "test_a_failed_write_is_logged_dropped_and_the_file_reopened",
+   "test_poll_books_lives_through_a_write_error"
+  ],
+  "seconds": 31.7
+ },
+ {
+  "mutant": "N20 the day file is not opened again after a failed write",
+  "status": "KILLED",
+  "summary": "FAILED (errors=2)",
+  "failing": [
+   "test_a_failed_write_is_logged_dropped_and_the_file_reopened"
+  ],
+  "seconds": 31.8
+ },
+ {
+  "mutant": "N21 any message closes the gap (no ready rule)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_the_start_and_reconnect_gaps_close_at_the_first_trade_or_trade_snapshot"
+  ],
+  "seconds": 31.8
+ },
+ {
+  "mutant": "N22 the reconnect gap closes at connect even with a ready rule",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_the_start_and_reconnect_gaps_close_at_the_first_trade_or_trade_snapshot"
+  ],
+  "seconds": 32.3
+ },
+ {
+  "mutant": "N23 an event frame counts as ready",
+  "status": "KILLED",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "test_kraken_ready",
+   "test_the_start_and_reconnect_gaps_close_at_the_first_trade_or_trade_snapshot"
+  ],
+  "seconds": 32.2
+ },
+ {
+  "mutant": "N24 trade_snapshot does not count as ready",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5)",
+  "failing": [
+   "test_kraken_ready",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_the_start_and_reconnect_gaps_close_at_the_first_trade_or_trade_snapshot"
+  ],
+  "seconds": 32.1
+ },
+ {
+  "mutant": "N25 main passes no ready rule",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1, errors=1)",
+  "failing": [
+   "test_main_starts_every_task_and_joins_the_gzip_workers_last",
+   "test_the_kraken_stream_gets_the_ready_rule_and_main_closes_the_guard"
+  ],
+  "seconds": 32.2
+ },
+ {
+  "mutant": "N26 a gap row for every snapshot of a known product",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5)",
+  "failing": [
+   "test_a_per_product_gap_only_when_its_snapshot_does_not_reach_back",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_snapshot_gap_rows_unit"
+  ],
+  "seconds": 32.4
+ },
+ {
+  "mutant": "N27 a snapshot that reaches exactly back counts as a gap",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5)",
+  "failing": [
+   "test_a_per_product_gap_only_when_its_snapshot_does_not_reach_back",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_snapshot_gap_rows_unit"
+  ],
+  "seconds": 32.4
+ },
+ {
+  "mutant": "N28 the gap ends at the newest snapshot trade",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5)",
+  "failing": [
+   "test_a_per_product_gap_only_when_its_snapshot_does_not_reach_back",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_snapshot_gap_rows_unit"
+  ],
+  "seconds": 34.2
+ },
+ {
+  "mutant": "N29 observer gap rows are not written",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_per_product_gap_only_when_its_snapshot_does_not_reach_back"
+  ],
+  "seconds": 34.2
+ },
+ {
+  "mutant": "N30 live trades do not move the last trade time",
+  "status": "KILLED",
+  "summary": "FAILED (failures=2)",
+  "failing": [
+   "test_a_per_product_gap_only_when_its_snapshot_does_not_reach_back",
+   "test_snapshot_gap_rows_unit"
+  ],
+  "seconds": 34.2
+ },
+ {
+  "mutant": "N31 the last trade time takes the oldest",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5)",
+  "failing": [
+   "test_a_per_product_gap_only_when_its_snapshot_does_not_reach_back",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_snapshot_gap_rows_unit"
+  ],
+  "seconds": 34.1
+ },
+ {
+  "mutant": "N32 a boolean time counts as a trade time",
+  "status": "SURVIVED",
+  "summary": "OK",
+  "failing": [],
+  "seconds": 33.8
+ },
+ {
+  "mutant": "N33 a delisting does not wake subscribe",
+  "status": "KILLED",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "test_new_and_gone_products_on_the_open_socket",
+   "test_unsubscribe_chunks_of_at_most_200",
+   "test_update_logs_only_changes_and_wakes_on_additions_and_delistings"
+  ],
+  "seconds": 33.8
+ },
+ {
+  "mutant": "N34 gone products are never unsubscribed",
+  "status": "KILLED",
+  "summary": "FAILED (failures=5)",
+  "failing": [
+   "test_new_and_gone_products_on_the_open_socket",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_unsubscribe_chunks_of_at_most_200"
+  ],
+  "seconds": 34.6
+ },
+ {
+  "mutant": "N35 an unsubscribed product stays in the sent set",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_new_and_gone_products_on_the_open_socket"
+  ],
+  "seconds": 34.5
+ },
+ {
+  "mutant": "N36 unsubscribe chunks of 500",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_unsubscribe_chunks_of_at_most_200"
+  ],
+  "seconds": 34.6
+ },
+ {
+  "mutant": "N37 no T - 120 s snapshot",
+  "status": "KILLED",
+  "summary": "FAILED (failures=6)",
+  "failing": [
+   "test_a_start_snapshot_then_aligned_slots_with_the_settlement_extras",
+   "test_grid_slots_and_the_four_instants_around_a_settlement",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_the_constants"
+  ],
+  "seconds": 34.6
+ },
+ {
+  "mutant": "N38 T + 60 s instead of T + 30 s",
+  "status": "KILLED",
+  "summary": "FAILED (failures=7)",
+  "failing": [
+   "test_a_start_snapshot_then_aligned_slots_with_the_settlement_extras",
+   "test_grid_slots_and_the_four_instants_around_a_settlement",
+   "test_instants_already_past_are_not_scheduled_and_a_t_seen_twice_counts_once",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root"
+  ],
+  "seconds": 34.2
+ },
+ {
+  "mutant": "N39 a free-running timer, not the UTC grid",
+  "status": "KILLED",
+  "summary": "FAILED (failures=6)",
+  "failing": [
+   "test_a_start_snapshot_then_aligned_slots_with_the_settlement_extras",
+   "test_grid_slots_and_the_four_instants_around_a_settlement",
+   "test_instants_already_past_are_not_scheduled_and_a_t_seen_twice_counts_once",
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root"
+  ],
+  "seconds": 34.2
+ },
+ {
+  "mutant": "N40 OKX settlement from nextFundingTime (the one after)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=4)",
+  "failing": [
+   "test_selftest_as_a_process",
+   "test_selftest_passes_offline_and_prints_the_pass_line",
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root",
+   "test_settlement_times_of_each_venue"
+  ],
+  "seconds": 34.2
+ },
+ {
+  "mutant": "N41 instants already past are scheduled",
+  "status": "SURVIVED",
+  "summary": "OK",
+  "failing": [],
+  "seconds": 34.2
+ },
+ {
+  "mutant": "N42 the settlement times are never learned",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_start_snapshot_then_aligned_slots_with_the_settlement_extras"
+  ],
+  "seconds": 34.2
+ },
+ {
+  "mutant": "N43 no horizon on settlement times",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_settlement_times_of_each_venue"
+  ],
+  "seconds": 34.2
+ },
+ {
+  "mutant": "N44 the settle tags are not written",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_start_snapshot_then_aligned_slots_with_the_settlement_extras"
+  ],
+  "seconds": 33.5
+ },
+ {
+  "mutant": "N45 the start snapshot is labelled as a slot",
+  "status": "KILLED",
+  "summary": "FAILED (failures=3)",
+  "failing": [
+   "test_a_start_snapshot_then_aligned_slots_with_the_settlement_extras",
+   "test_binance_premium_index",
+   "test_bybit_linear_tickers"
+  ],
+  "seconds": 33.5
+ },
+ {
+  "mutant": "N46 stale instants are not forgotten",
+  "status": "SURVIVED",
+  "summary": "OK",
+  "failing": [],
+  "seconds": 33.5
+ },
+ {
+  "mutant": "N47 the wait ignores the slot (fixed 300 s)",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_a_start_snapshot_then_aligned_slots_with_the_settlement_extras"
+  ],
+  "seconds": 33.5
+ },
+ {
+  "mutant": "N48 cli runs the recorder on unknown arguments",
+  "status": "KILLED",
+  "summary": "FAILED (errors=1)",
+  "failing": [
+   "test_cli_arguments"
+  ],
+  "seconds": 33.5
+ },
+ {
+  "mutant": "N49 the selftest accepts any websockets version",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_selftest_fails_on_another_websockets_version"
+  ],
+  "seconds": 33.5
+ },
+ {
+  "mutant": "N50 the selftest does not restore the tape root",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_selftest_uses_no_network_takes_no_lock_and_writes_nothing_under_the_root"
+  ],
+  "seconds": 33.1
+ },
+ {
+  "mutant": "N51 the selftest leaves the network open",
+  "status": "SURVIVED",
+  "summary": "OK",
+  "failing": [],
+  "seconds": 33.1
+ },
+ {
+  "mutant": "N52 the selftest says PASS on a failure",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_selftest_fails_on_another_websockets_version"
+  ],
+  "seconds": 24.5
+ },
+ {
+  "mutant": "N53 main never closes the guard",
+  "status": "KILLED",
+  "summary": "FAILED (failures=1)",
+  "failing": [
+   "test_the_kraken_stream_gets_the_ready_rule_and_main_closes_the_guard"
+  ],
+  "seconds": 24.5
+ }
+]

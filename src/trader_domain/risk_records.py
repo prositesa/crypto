@@ -27,6 +27,7 @@ model), and each model reads itself back from it.
 No I/O and no clock: ``at_utc_ns`` is the time the caller's clock gave.
 """
 
+import math
 import re
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
@@ -422,3 +423,7 @@ def verify_chain(records: Sequence[ChainedRecord], *, start: str = GENESIS_HASH)
         if record.prev_hash != expected:
             raise RecordIntegrityError(f"record {position} does not link to the one before it")
         expected = record.record_hash
+
+
+def _bench_scale(count: int) -> float:
+    return math.exp(count) + math.log(2)

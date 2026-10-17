@@ -1,0 +1,75 @@
+{
+ "label": "P4-R5",
+ "run": "run-0001",
+ "head": "aaa47d32a71c7fcc1c91200ee0858b69987ac0ed",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-17T20:28:48.746561+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 142420,
+   "durations": {
+    "snapshot": 4.8,
+    "install": 2.4,
+    "ruff-check": 0.1,
+    "ruff-format": 0.0,
+    "mypy": 1.6,
+    "lint-imports": 0.5,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-17T20:28:48.583895+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 644568,
+   "durations": {
+    "snapshot": 4.9,
+    "install": 2.4,
+    "pytest-B": 981.4
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-17T20:28:48.801449+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 643724,
+   "durations": {
+    "snapshot": 7.8,
+    "install": 2.9,
+    "pytest-A": 980.8
+   }
+  }
+ },
+ "counts": {
+  "pytest-B": {
+   "collect": 3,
+   "failed": 5,
+   "passed": 20641,
+   "skipped": 115
+  },
+  "pytest-A": {
+   "collect": 3,
+   "failed": 5,
+   "passed": 20641,
+   "skipped": 115
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "step ruff-format failed with exit 1: 1 file would be reformatted, 629 files already formatted"
+ ],
+ "notes": [
+  "owner order not checked: 'P4-R5' is not a task label (L<n>)"
+ ]
+}

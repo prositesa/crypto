@@ -2,3 +2,6 @@ gate P4-R5: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/P4-R5/r
 started tools
 started pytest-A
 started pytest-B
+  note: owner order not checked: 'P4-R5' is not a task label (L<n>)
+  - step ruff-format failed with exit 1: 1 file would be reformatted, 629 files already formatted
+RED P4-R5: 1 finding(s) against the ledger; pytest-B {'collect': 3, 'failed': 5, 'passed': 20641, 'skipped': 115}; pytest-A {'collect': 3, 'failed': 5, 'passed': 20641, 'skipped': 115}; .cache/linux-gate/P4-R5/run-0001

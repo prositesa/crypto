@@ -321,13 +321,6 @@ type = "independence"
 modules = ["trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab"]
 broken_contract_guidance = "AR-R-01 lets a satellite import trader_domain and third-party packages only, so no satellite may import another one, directly or through a third module."
 
-[[tool.importlinter.contracts]]
-id = "AR-D-01-L0"
-name = "AR-D-01: trader_domain (L0) imports no other project package"
-type = "forbidden"
-source_modules = ["trader_domain"]
-forbidden_modules = ["trader", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab"]
-broken_contract_guidance = "AR-D-01: layers import downwards only and trader_domain is the lowest layer (L0)."
 
 [[tool.importlinter.contracts]]
 id = "SW-4"

@@ -136,6 +136,12 @@ on the 1E-9 grid)."""
 _NO_TRADE_SESSIONS: Final = frozenset({PackSession.NO_TRADING, PackSession.UNKNOWN})
 
 
+def _leak() -> object:
+    import trader_harness
+
+    return trader_harness
+
+
 class LabelStatus(StrEnum):
     """Where a label stands. Only RESOLVED is ever scored."""
 

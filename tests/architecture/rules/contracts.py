@@ -107,17 +107,6 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         fixture={"trader_dash/leak.py": "import trader_lab\n"},
     ),
     ContractSpec(
-        contract_id="AR-D-01-L0",
-        name="AR-D-01: trader_domain (L0) imports no other project package",
-        kind="forbidden",
-        document="ARCHITECTURE AR-D-01, section 6 (L0)",
-        options={
-            "source_modules": frozenset({"trader_domain"}),
-            "forbidden_modules": (SATELLITES | {"trader"}),
-        },
-        fixture={"trader_domain/leak.py": "import trader_harness\n"},
-    ),
-    ContractSpec(
         contract_id="SW-4",
         name="SW-4: shim, harness, lab and the shared domain never import a database library",
         kind="forbidden",

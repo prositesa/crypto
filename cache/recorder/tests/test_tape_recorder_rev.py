@@ -284,14 +284,23 @@ class WriteErrorTests(Case):
         async def fake_get(url):
             return [{"symbol": "BTCUSDT"}]
 
+        opened = []
+
+        class Tracked(tr.DayFiles):  # poll_books keeps its day files open for the process's life; the test closes them
+            def __init__(self, folder):
+                super().__init__(folder)
+                opened.append(self)
+
         async def scenario():
             stop = asyncio.Event()
             with mock.patch.object(tr.DayFiles, "_write", failing_once), mock.patch.object(tr, "get_json", fake_get), \
-                    mock.patch.object(tr, "wait_until", fake_wait):
+                    mock.patch.object(tr, "wait_until", fake_wait), mock.patch.object(tr, "DayFiles", Tracked):
                 await asyncio.wait_for(tr.poll_books(stop), 10)
 
         with self.assertLogs("tape", "ERROR"):
             asyncio.run(scenario())
+        for files in opened:
+            files.close()
         self.assertEqual(len(writes), 4)  # two venues, two passes: the error did not end the task
         self.assertEqual(len(day_rows(self.root / "books" / "um")) + len(day_rows(self.root / "books" / "cm")), 3)
 

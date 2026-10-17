@@ -254,6 +254,24 @@ def test_a_tampered_json_text_is_refused_on_reading() -> None:
         RiskEventRecord.from_json(text)
 
 
+def test_a_read_back_record_too_deep_to_hash_is_an_integrity_error() -> None:
+    """Review of the merge 2026-10-16: the one encoder refuses nesting deeper than 32 levels; a
+    stored record that holds such a value (a damaged or foreign store) must fail as an integrity
+    error at its position, not as a bare encoder error a Phase 5 reader would not catch."""
+    record = _chain()[0]
+    document = json.loads(record.to_json())
+    deep: dict[str, Any] = {"leaf": 1}
+    for _ in range(40):
+        deep = {"a": deep}
+    document["intent"] = deep
+    text = json.dumps(document)
+    with pytest.raises(RecordIntegrityError, match="cannot be hashed"):
+        type(record).from_json(text)
+    damaged = type(record).model_validate_json(text)
+    with pytest.raises(RecordIntegrityError, match="record 0 does not match its hash"):
+        verify_chain([damaged])
+
+
 def test_a_scenario_set_is_named_by_its_content() -> None:
     with pytest.raises(ValidationError):
         ScenarioSetRecord(

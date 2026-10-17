@@ -14,7 +14,13 @@ tuple as an array. A float, a NaN or a key that is not a string is refused: GLOS
 floats out of hashed data. ``plain`` turns a model or a value into that JSON data; the bytes are
 written by ``trader_domain.canonical_json``, the one canonical encoder of the program (GL 4.1
 single definition: the early brain's module, imported here since the merge of 2026-10-16), so a
-hash of the risk engine and a hash of the brain are taken over the same byte form.
+hash of the risk engine and a hash of the brain are taken over the same byte form. That encoder
+also refuses two values the Phase 4 encoder of its own still hashed: text holding a lone surrogate
+(not Unicode) and nesting deeper than ``canonical_json.MAX_NESTING`` (32 levels). Both refusals
+fail closed (``CanonicalJsonError``, a ``ValueError``) and no record the engine builds can reach
+them: every string field of a record is a checked pattern or a printable ``Symbol`` and its deepest
+value is a few levels. A record READ BACK with such a value (a damaged or foreign store) is refused
+by ``verify`` as a ``RecordIntegrityError`` like any other record that does not match its hash.
 
 The records are envelopes that Phase 5 stores durably (plan decision D-01: no store in Phase 4;
 the records are ready for one). Each carries ``prev_hash`` (the hash of the record before it in its
@@ -46,7 +52,7 @@ from pydantic import (
 )
 from pydantic_core import PydanticCustomError
 
-from trader_domain.canonical_json import canonical_bytes, canonical_sha256
+from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, canonical_sha256
 from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import Symbol
 from trader_domain.risk_codes import RiskCode, catalogue_order
@@ -128,12 +134,21 @@ def canonical_json(value: object) -> str:
 
     The bytes are ``canonical_json.canonical_bytes`` of the ``plain`` data (ASCII, so the text is
     their decoding); no second encoder exists.
+
+    Raises:
+        CanonicalJsonError: text holding a lone surrogate, or nesting deeper than
+            ``MAX_NESTING`` (refused by the one encoder since the merge of 2026-10-16).
+        ValueError, TypeError: as ``plain``.
     """
     return canonical_bytes(plain(value)).decode("ascii")
 
 
 def content_hash(value: object) -> str:
-    """The SHA-256 (lower-case hex) of ``canonical_json(value)``."""
+    """The SHA-256 (lower-case hex) of ``canonical_json(value)``.
+
+    Raises:
+        CanonicalJsonError, ValueError, TypeError: as ``canonical_json``.
+    """
     return canonical_sha256(plain(value))
 
 
@@ -345,9 +360,17 @@ class ChainedRecord(_Record):
         """Refuse a record that is unsealed or whose content no longer gives its hash.
 
         Raises:
-            RecordIntegrityError: the hash is missing or does not match.
+            RecordIntegrityError: the hash is missing or does not match, or the content cannot be
+                hashed at all (the engine never writes such a record: review of the merge
+                2026-10-16, a read-back nested deeper than the encoder's limit).
         """
-        if self.record_hash == UNSEALED or self.record_hash != self.computed_hash():
+        if self.record_hash == UNSEALED:
+            raise RecordIntegrityError("the record hash does not match its content")
+        try:
+            computed = self.computed_hash()
+        except CanonicalJsonError as exc:
+            raise RecordIntegrityError(f"the record content cannot be hashed: {exc}") from None
+        if self.record_hash != computed:
             raise RecordIntegrityError("the record hash does not match its content")
 
     def to_json(self) -> str:

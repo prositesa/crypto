@@ -64,13 +64,15 @@
   - لا يوجد اختبار يثبت أن كوداً آمن مئة بالمئة. الحماية الحقيقية هي الصندوق الآمن، ولا شيء من هذا يضمن ربحاً.
   - بحساب نحو 200 دولار في المنصة، التحسينات الصغيرة في التنفيذ تحتاج أسابيع حتى تُقاس.
   - كود البرنامج وسجلاته المنقّحة (بلا أي سر) تُرسل لكل شركة ذكاء تربطها، ومنها Kimi (شركة صينية).
+  - في Kraken يحسب الصندوق رسوماً أعلى احتياطاً (0.10% بدل 0.06%)، ويقيس رسوم كل صفقة بنفسه؛ إن ظهر أن حسابك على جدول الرسوم الاستهلاكي (0.25%) يوقف صفقات Kraken الجديدة ويصلك إيميل: التداول يجب أن يكون عبر Kraken Pro.
 - **أسئلة، ونأخذ المقترح ما لم تقل غير ذلك** (ما كُتب عليه "تغيّر" غيّرته جولة المراجعة، والسابق مذكور):
   - حاويتان جديدتان [نعم].
   - (تغيّر) صفحة الصندوق على جوالك لحفظ السقوف وGO LIVE والتشغيل، وربط الجوال بموافقتك من شاشة الراوتر بدل رمز في الإيميل [نعم].
   - قاعدة "مجموع خسائر الأوقاف لا يتجاوز الحد" [نعم].
   - الصندوق يفرض صعود الحجم درجة في الأسبوع لكل منصة [نعم].
+  - (تغيّر في الجولة الثانية) بعد إيقاف تلقائي على منصة خسرت أكثر من حد البداية، يرجع حدّا اليوم والتراجع للبداية تدريجياً مع التعافي بدل الرجوع الفوري الذي كان سيغلق صفقاتها؛ حجم الصفقة يرجع للبداية فوراً كما كان [نعم]. السابق: الرجوع الفوري للبداية في الحدود الثلاثة.
   - (تغيّر) أثناء تجربة تحديث أساسي تستمر كل المنصات بربع الحجم ولا يتوقف الدخول [نعم]. السابق: إيقاف الدخول في المنصات الأخرى من ساعة إلى 24 ساعة.
-  - (تغيّر) الصندوق يضع أمر الوقف بنفسه إذا لم يظهر على المنصة خلال 10 ثوانٍ من التنفيذ (كان 30 ثانية)، ويغلق إذا تجاوز التراجع أو الخسارة الكلية ولم يغلق البرنامج، ويقلّص الصفقات قبل دفعة تمويل كبيرة، ويشدّ الوقف إذا اقترب سعر التصفية [نعم].
+  - (تغيّر) الصندوق يضع أمر الوقف بنفسه إذا لم يظهر على المنصة خلال 10 ثوانٍ من التنفيذ (كان 30 ثانية)، ويغلق إذا تجاوز التراجع أو الخسارة الكلية ولم يغلق البرنامج، ويقلّص الصفقات قبل دفعة تمويل كبيرة (بأقل كمية تكفي، لا الصفقة كلها)، ويشدّ الوقف إذا اقترب سعر التصفية [نعم]. إذا أُعيد الوقف يوضع عند آخر سعر رُفع إليه (نقطة الدخول مثلاً) لا عند الوقف الأول. وإطلاق الحماية بسبب السوق (تمويل ارتفع، فجوة سعر) لا يُرجع التحديث؛ يُرجعه فقط ما سببه البرنامج نفسه.
   - التداول اليدوي يُفتح بجلسة ساعة من صفحة الصندوق، تختار فيها المنصات وحتى 5 عملات [نعم].
   - المكتبات التي يضيفها البوت عمرها 14 يوماً على الأقل، ومشروعها عمره 180 يوماً و5 إصدارات على الأقل، وملفات جاهزة فقط. قاعدتك (3 أيام) تبقى لأقفال المساعد. السبب: أغلب المكتبات الخبيثة تُكتشف خلال أيام [نعم].
   - الحد 10 صفقات مفتوحة للمنصات الأربع معاً [نعم].
@@ -79,9 +81,9 @@
   - (تغيّر) التجميد التلقائي بعد فشل الاختبارات الليلية يُرفع وحده بعد إصلاحه، وإن طال أسبوعاً يصلك إيميل؛ تجميدك أنت لا يُرفع إلا من صفحة الصندوق [نعم].
   - تحديث يبنيه المساعد على اللابتوب يمر بالورشة نفسها؛ وإن لم تكن معه شهادة يحتاج موافقتك [نعم].
   - تحسين يحتاج عنواناً خارجياً جديداً يتوقف ويصلك سطر الراوتر [نعم].
-  - جديد (السؤال 23): أن يصمد حد الخسارة الكلية 40% حتى لو قفز السعر فوق كل الأوقاف معاً. هذا يقلّل الصفقات الكاملة عند الدرجات العليا من نحو 8 إلى نحو 4 [نعم].
-  - جديد (السؤال 24): هل تُحسب حدود محافظ العملة (COIN-M) بالدولار، فيحرّك سعر العملة وحده حدودك؟ [يحتاج جوابك؛ عقود COIN-M تبقى مقفلة حتى تجيب].
-  - جديد (السؤال 25): صفحة الصندوق تبقى على العنوان الرقمي 172.31.2.2، وعبارتك هي العلامة [نعم]. البديل: اسم مختلف للصفحة يحتاج سطراً إضافياً في الراوتر والجوال.
+  - جديد (السؤال 23): أن يصمد حد الخسارة الكلية 40% حتى لو قفز السعر فوق كل الأوقاف معاً. هذا يقلّل الصفقات الكاملة عند الدرجات العليا من نحو 8 إلى نحو 4. بدونه قد تكلّف فجوة واحدة كل رصيد كل منصة [نعم، مفعّل افتراضياً، ويمكنك إيقافه من صفحة الصندوق].
+  - جديد (السؤال 24): هل تُحسب حدود محافظ العملة (COIN-M) بالدولار، فيحرّك سعر العملة وحده حدودك؟ وبالدولار تخسر صفقة شراء COIN-M عند وقفها أكثر قليلاً من حد الصفقة، لأن رصيد العملة نفسه يهبط معها (مثال: 10.9% بدل 10%)، والصندوق يحسب هذا الجزء في حدود اليوم والتراجع [يحتاج جوابك؛ عقود COIN-M تبقى مقفلة حتى تجيب].
+  - جديد (السؤال 25): صفحة الصندوق تبقى على العنوان الرقمي 172.31.2.2، وعبارتك هي العلامة [نعم]. البديل: اسم مختلف للصفحة يحتاج سطراً إضافياً في الراوتر والجوال، ويجب أن تقرره قبل زيارة الراوتر الأولى.
   - باقي الأسئلة (حصة البرمجة، الإيميلات، تشغيل النموذج المحلي، تسجيل القرار، مفاتيح التجربة، فشل فحص الحاويتين) لا تحتاج عملاً منك، وتفاصيلها في القسم 9.
 
 ========================================================================
@@ -119,6 +121,12 @@
 | E27 | Gmail: sending more than about 500 messages a day blocks sending, and "you should be able to send again within 1 to 24 hours". Binance: limits "are based on the IPs, not the API keys", and repeated violations give an "automated IP ban (HTTP status 418)" from 2 minutes to 3 days; -2015 means "Invalid API-key, IP, or permissions"; -4161 refuses leverage reduction in isolated mode with an open position | DOC support.google.com/mail/answer/22839; developers.binance.com futures general-info and error-code pages; docs/research/binance.md BX-RL-01/03 |
 | E28 | WebKit caps script-writable storage (IndexedDB) at 7 days without interaction, so a browser-held key would be wiped between his visits | DOC webkit.org/blog/10218 |
 | E29 | Kraken fixture tier-1 maintenance rates reach 1% (WIF, PEPE), 2.5% and 5% (QNT), far above m = 0.005; Bybit stopLoss "0" cancels the stop and OKX slOrdPx "-1" means market | .cache/kr-design/kraken-api/fixtures/instruments_selected.json; DOC bybit-exchange.github.io v5 trading-stop; .cache/mv-design/okx-v5/okx-docs-v5-en.txt |
+| E30 | Kraken get-wallets: "portfolioValue: Balance value plus unrealised PnL in USD"; "collateralValue: Balance Value * Haircut". kr-design pins E_kr = min(collateralValue, marginEquity) and F_V 0.0010 (round-2 hand-off [J], inserted here as 6.D) | DOC copy .cache/kr-design/account-costs-history/evidence/docs/api-reference_account-information_get-wallets.md:184-191; kr-design KC8, [J] |
+| E31 | cgroup v2 (kernel 5.6): tracked memory includes page cache; for a cgroup "capped by the high limit rather than global memory pressure", memory.events 'high' occurrences "are expected"; memory is charged to the cgroup that instantiated it | DOC (LIVE, round 2) Documentation/admin-guide/cgroup-v2.rst v5.6; mm/memcontrol.c v5.6 |
+| E32 | RLIMIT_DATA counts every writable private mapping, glibc thread stacks included (8 MiB each by default): at 64 MiB the 7th thread fails, at 48 MiB the 5th; with threading.stack_size(1 MiB) 16 idle TLS connections plus a STOP POST pass under both caps | LIVE round-2 scratch .cache/si-design/harden2/platform-consistency/run2/rlimit_data_threads.py; harden2/refute-PC2-05/sbweb_sim.py |
+| E33 | One argv string is limited to MAX_ARG_STRLEN = 32 pages = 131,072 bytes (E2BIG at 131,072) | LIVE round-2 check on a 4 KiB-page host |
+| E34 | json.loads holds the GIL for its whole C call: Kraken instruments (863 kB) 7.2 ms and Binance exchangeInfo (1.15-1.25 MB) 9-19 ms on the laptop, about 2.2-6x that on the router | LIVE round-2 scratch harden2/platform-consistency/run2/ and refute-PC2-12 |
+| E35 | OKX pushes the mark-price channel every 200 ms while the mark changes and "every 10 seconds when the mark price does not change"; funding pushes every 30-90 s | .cache/mv-design/okx-v5/okx-docs-v5-en.txt:42053, :41396 |
 
 ========================================================================
 ## 3. CONFLICTS AND HOW THEY ARE RESOLVED

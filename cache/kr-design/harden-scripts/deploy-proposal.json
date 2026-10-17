@@ -1,11 +1,24 @@
 {
- "note": "PROPOSAL ONLY, not in manifest.json (auto_deploy is on). Written 2026-10-17 by the RC-KR2 review agent. Groups: venues (RC-KR2) then recorder (RC-KR3+RC-KR4), one commit per group, each only after its review passes against the REVISED PLAN (it does not today: see blockers). Order inside a group follows PLAN LA-KR6/7: start script first, then .py files. 'after' is an offline check: a side-effect-free import (no network, no lock, no write; -B so no __pycache__) because none of the scripts has the --selftest the PLAN asks for; 'sh -n' (syntax only) for the .sh files. restart is null: no restart-venues.sh / restart-recorder.sh helper exists yet; a replaced file only takes effect when its running process is restarted.",
+ "notes": [
+  "PROPOSAL ONLY. These entries must NOT be added to .cache/sync-router/manifest.json before the user's explicit yes: auto_deploy is on, so once an entry is listed every save of its src is deployed live to the router within about 2 minutes (LA-KR5..7 rule). One group per commit, each only after its re-review against the revised PLAN 6.4 passes (readme :198).",
+  "Updated 2026-10-17 (RC-KR2 daily reserve ERROR + restart helpers). Order inside a group (PLAN LA-KR6/7): the restart helper first, then the start script, then the data file (venues.enabled), then the .py files.",
+  "after: the offline --selftest of venues.py, tape_recorder.py and xv_tops.py (no network, no lock, nothing under /data; tape_recorder.py and xv_tops.py also check websockets 17.2) run with the router venv; `sh -n <dst>` for every .sh; venues.enabled has after = null.",
+  "restart: set ONLY on the last entry of each group (venues; xv_tops), as instructed for this proposal. PLAN LA-KR6/7 text says every non-helper entry of a group carries the restart; that would restart after start_recorder is installed while tape_recorder.py/xv_tops.py are still the old ones on the first deploy (xv_tops.py absent: the helper then misses its four xv lines and rolls back). Consequence of last-only: a later deploy that changes only an earlier entry (e.g. start-venues.sh or venues.enabled alone) restarts nothing; the lead then runs `sh <helper dst>` by hand (or the lead edits the PLAN text to match).",
+  "The helpers find the running processes by their locks and /proc/<pid>/fd (never pgrep), refuse (exit 2, nothing stopped) when a lock's pid line or holder is not the expected program, SIGTERM and wait (30 s venues, 15 s recorder), run the start script and require the 'started' lines; a failed start puts back the .sync-prev files written by the deploy in the last 30 min, starts the old files again and exits 1 (the deploy prints 'restart failed': an alarm). They delete nothing.",
+  "venues 'started' rule: 'venues: sync loop started' always; a 'venues: fetch ... started' line naming every enabled venue without manifests/<venue>.complete (on the RC-KR2 deploy with venues.enabled = okx,bybit,kraken that is kraken). PLAN LA-KR6 says 'names kraken' unconditionally; once kraken.complete exists start-venues.sh prints no fetch line, so the literal rule would fail every later restart.",
+  "Test leg: `{python} -I ../sync-router/docker_unittest.py` with cwd cache/venues or cache/recorder (sync_state.run_tests: cwd = src_path(repo, spec.cwd) = <repo>/.cache/venues; the relative script path resolves against that cwd to <repo>/.cache/sync-router/docker_unittest.py; verified). docker_unittest.py unsets START_SCRIPT_TEST, so the /data-writing behaviour tests of start-recorder.sh and restart-recorder.sh are SKIPPED in the deploy's test leg (only their text tests run); run them before the deploy with: docker run --rm --network none --pull=never --tmpfs /tmp --tmpfs /data -e START_SCRIPT_TEST=1 -v <repo>/.cache/recorder:/src:ro <pinned image> sh -c 'cp -r /src /tmp/w && cd /tmp/w && python -I -B -m unittest discover -s tests -t .'.",
+  "Not yet listed: the RC-KR4 replay harness of LA-KR7 (a) and its frame file (restart = null, after = its own --selftest); not built.",
+  "Confirm each deploy with `deploy --dry-run` = 'deploy: nothing to deploy' plus the selftest lines; the drift count cannot confirm these (/data/archive and /data/tape are in INVENTORY_PRUNE)."
+ ],
  "src_sha256_at_proposal": {
-  "cache/venues/venues.py": "bce005b3160e118fc56e8e707c17380c57b494de08ac0bcb19a91d7dfa016edb",
+  "cache/venues/restart-venues.sh": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
   "cache/venues/start-venues.sh": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
-  "cache/recorder/start-recorder.sh": "51e216bc9506ce962532bfc4c972aef3b0b383579c4b79ffcf889c8b69f73695",
-  "cache/recorder/tape_recorder.py": "973cbaaa46cd6246e6c657d76ca45256dba085c5edc67ee921b68a44c22d1862",
-  "cache/recorder/xv_tops.py": "84a6bf621ed7b5925df9488cc360781f2cdbbe27c7dd5ad4e2ed6549c7bdb54c"
+  "cache/venues/venues.enabled": "9b7a7bd863194d84a583abb2ceebe5aea9835516e49296dc515b1bf3618f191c",
+  "cache/venues/venues.py": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+  "cache/recorder/restart-recorder.sh": "aae4b17e43ebafed2e0c33ec00daf95f76c690fe80b817f6b1212a93f3518176",
+  "cache/recorder/start-recorder.sh": "50aae88d641e0d3e44ed26f94de07c1bbcc455f70b4b2a65d0eba15660071aad",
+  "cache/recorder/tape_recorder.py": "e754483cdbb771cbf658e46ff436d73d6cf21039cc1d2f4028057519a9688c74",
+  "cache/recorder/xv_tops.py": "46b6253f9fb9d96ce8c0cb5a1af0280675322e27ec53c104973e24ba2f3a3859"
  },
  "router_now": {
   "/data/archive/venues.py": "DEPLOYED and RUNNING (okx,bybit; readme-answers 2026-10-16), hash unknown: /data/archive is pruned from the inventory (INVENTORY_PRUNE)",
@@ -16,6 +29,26 @@
  },
  "groups": {
   "venues_RC-KR2": [
+   {
+    "name": "restart_venues",
+    "src": "cache/venues/restart-venues.sh",
+    "dst": "/data/archive/restart-venues.sh",
+    "mode": "0755",
+    "test": {
+     "argv": [
+      "{python}",
+      "-I",
+      "../sync-router/docker_unittest.py"
+     ],
+     "cwd": "cache/venues"
+    },
+    "after": [
+     "sh",
+     "-n",
+     "/data/archive/restart-venues.sh"
+    ],
+    "restart": null
+   },
    {
     "name": "start_venues",
     "src": "cache/venues/start-venues.sh",
@@ -37,6 +70,22 @@
     "restart": null
    },
    {
+    "name": "venues_enabled",
+    "src": "cache/venues/venues.enabled",
+    "dst": "/data/archive/venues.enabled",
+    "mode": "0644",
+    "test": {
+     "argv": [
+      "{python}",
+      "-I",
+      "../sync-router/docker_unittest.py"
+     ],
+     "cwd": "cache/venues"
+    },
+    "after": null,
+    "restart": null
+   },
+   {
     "name": "venues",
     "src": "cache/venues/venues.py",
     "dst": "/data/archive/venues.py",
@@ -52,14 +101,36 @@
     "after": [
      "/data/recorder/venv/bin/python",
      "-I",
-     "-B",
-     "-c",
-     "import sys; sys.path.insert(0, '/data/archive'); import venues; print('IMPORT OK venues')"
+     "/data/archive/venues.py",
+     "--selftest"
     ],
-    "restart": null
+    "restart": [
+     "sh",
+     "/data/archive/restart-venues.sh"
+    ]
    }
   ],
   "recorder_RC-KR3_RC-KR4": [
+   {
+    "name": "restart_recorder",
+    "src": "cache/recorder/restart-recorder.sh",
+    "dst": "/data/recorder/restart-recorder.sh",
+    "mode": "0755",
+    "test": {
+     "argv": [
+      "{python}",
+      "-I",
+      "../sync-router/docker_unittest.py"
+     ],
+     "cwd": "cache/recorder"
+    },
+    "after": [
+     "sh",
+     "-n",
+     "/data/recorder/restart-recorder.sh"
+    ],
+    "restart": null
+   },
    {
     "name": "start_recorder",
     "src": "cache/recorder/start-recorder.sh",
@@ -96,9 +167,8 @@
     "after": [
      "/data/recorder/venv/bin/python",
      "-I",
-     "-B",
-     "-c",
-     "import sys; sys.path.insert(0, '/data/recorder'); import tape_recorder; print('IMPORT OK tape_recorder')"
+     "/data/recorder/tape_recorder.py",
+     "--selftest"
     ],
     "restart": null
    },
@@ -118,17 +188,15 @@
     "after": [
      "/data/recorder/venv/bin/python",
      "-I",
-     "-B",
-     "-c",
-     "import sys; sys.path.insert(0, '/data/recorder'); import xv_tops; print('IMPORT OK xv_tops')"
+     "/data/recorder/xv_tops.py",
+     "--selftest"
     ],
-    "restart": null
+    "restart": [
+     "sh",
+     "/data/recorder/restart-recorder.sh"
+    ]
    }
   ]
  },
- "test_wrapper": "cache/sync-router/docker_unittest.py (laptop only, NOT a manifest entry): docker run --network none --pull=never with the pinned python:3.14-slim-trixie digest already on the laptop; venues needs it (fcntl: 4 errors on Windows); verified 113 OK venues, 116 OK recorder",
- "restart_procedure_until_helpers_exist": [
-  "venues: the running loop/fetch keep the OLD code in memory; to switch, stop the pids holding /data/archive/.venues-loop.lock and .venues.lock (SIGTERM; find them via /proc/<pid>/fd, never pgrep -f), wait until both locks are free, then sh /data/archive/start-venues.sh. Bybit/OKX fetches resume from their manifests and done-ledgers (verified files are kept). Kraken starts only when /data/archive/venues.enabled names kraken (today okx,bybit), so deploying the files alone starts no Kraken traffic.",
-  "recorder: SIGTERM the pid holding /data/tape/.lock, wait until free, run /data/recorder/start-recorder.sh (it then also starts xv_tops.py because the file now exists). Lost: only the seconds of live WebSocket data between stop and start (liquidations, COIN-M forceOrder), each stream writes a gap row; 5m statistics re-backfill (30-day lookback, dedup by timestamp); finished days are already gzipped (crash-safe). No new data layout is required: Binance folders are unchanged, Kraken/funding/xv folders are new (kraken/, funding/{bn,by,ok}/, xv/), xv uses its own lock /data/tape/.xv.lock."
- ]
+ "test_wrapper": "cache/sync-router/docker_unittest.py (laptop only, NOT a manifest entry): docker run --network none --pull=never with the pinned python:3.14-slim-trixie digest already on the laptop; venues needs it (fcntl: 4 errors on Windows); verified 113 OK venues, 116 OK recorder"
 }

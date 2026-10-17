@@ -6,6 +6,8 @@ Owner document: GLOSSARY.md 2.14 (key classes and AI reach), 2.3 (rungs), 2.5 (p
 Filled in: Phase 1 (AR-P-01, Step 1b); Phase 3 (AR-P-03, task T11) added ``MarkPriceSpeed`` and
     ``DepthSpeed``; task T12 added ``BookSnapshotLimit``. The Linux port (task L5, 2026-10-15)
     removed ``HoldAwake`` with the Windows power keys and replaced the named pipe of ``IpcKind``.
+    The early brain (brain plan task B0, 2026-10-15) moved ``ProviderId`` to
+    ``trader_domain.brain_catalog`` and extended it; it is re-exported here unchanged.
 
 These names are GL-owned vocabulary. L0 (``trader_domain``) is their natural home; they are kept
 here only because Step 1b gives the configuration package its own vocabulary file and no other
@@ -15,6 +17,10 @@ documents; nothing is parsed case-insensitively.
 """
 
 from enum import StrEnum
+
+# The second package that needs the provider ids is the brain's L0 vocabulary, so ``ProviderId``
+# lives there now (GL 4.1); this name IS that class.
+from trader_domain.brain_catalog import ProviderId
 
 
 class KeyClass(StrEnum):
@@ -70,18 +76,6 @@ class PlanClass(StrEnum):
     UNKNOWN = "UNKNOWN"
     ENTRY = "ENTRY"
     HIGH = "HIGH"
-
-
-class ProviderId(StrEnum):
-    """GL 2.5 ``provider_id`` values that exist in v1 (future providers are plugins, M§68)."""
-
-    CLAUDE_CLI = "claude_cli"
-    CODEX_CLI = "codex_cli"
-    AGY_CLI = "agy_cli"
-    OLLAMA = "ollama"
-    ANTHROPIC_API = "anthropic_api"
-    OPENAI_API = "openai_api"
-    GEMINI_API = "gemini_api"
 
 
 class IpcKind(StrEnum):
@@ -156,3 +150,22 @@ class Rung(StrEnum):
 
 # Rungs that touch real money (ARCHITECTURE.md AR-M-01: only these two).
 REAL_MONEY_RUNGS: frozenset[Rung] = frozenset({Rung.CONTROLLED_LIVE, Rung.FULL_LIVE})
+
+
+__all__ = (
+    "REAL_MONEY_RUNGS",
+    "ActorKind",
+    "AiReach",
+    "BookSnapshotLimit",
+    "ConfirmPolicy",
+    "DepthSpeed",
+    "ExchangeEnv",
+    "IpcKind",
+    "IsolationLevel",
+    "KeyClass",
+    "MarkPriceSpeed",
+    "PlanClass",
+    "PositionPolicy",
+    "ProviderId",
+    "Rung",
+)

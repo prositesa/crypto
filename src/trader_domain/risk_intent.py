@@ -42,7 +42,6 @@ id since version 2; the version 1 id of GLOSSARY 2.13 is retired). No I/O, no cl
 ``created_utc_ns`` is given by the caller.
 """
 
-import hashlib
 import json
 import re
 from collections.abc import Mapping
@@ -66,6 +65,7 @@ from pydantic import (
 from pydantic_core import PydanticCustomError
 
 from trader_domain.candles import Timeframe
+from trader_domain.canonical_json import CONTENT_ID_CHARS, content_id
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import (
     DECIMAL_MAX_DIGITS,
@@ -96,7 +96,7 @@ MAX_SCOPE_CLUSTERS: Final = 64
 MAX_INTENT_JSON_CHARS: Final = 65_536
 """Engineering bound, no document id: a longer intent document is refused before it is parsed."""
 INTENT_ID_PREFIX: Final = "ti_"
-INTENT_ID_CHARS: Final = 26
+INTENT_ID_CHARS: Final = CONTENT_ID_CHARS
 """GLOSSARY 2.13: ``ti_`` + the first 26 characters of the Crockford base32 of the SHA-256."""
 INTENT_ID_VERSION: Final = 2
 """The ``v`` member of the canonical id object (GLOSSARY 2.13). Version 2 (multi-venue task MV1)
@@ -109,10 +109,6 @@ NEW_TRADE: Final = "NEW"
 NO_TARGET: Final = "NONE"
 """``target_ref`` of every action that does not name an order (GLOSSARY 2.13)."""
 
-_CROCKFORD: Final = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
-_BITS_PER_CHAR: Final = 5
-_BITS_PER_BYTE: Final = 8
-_CHAR_MASK: Final = (1 << _BITS_PER_CHAR) - 1
 _ULID: Final = "[0-9A-HJKMNP-TV-Z]{26}"
 _STRATEGY_VERSION_RE: Final = re.compile(
     r"^[a-z][a-z0-9_]{2,39}@v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)#[0-9a-f]{8}$"
@@ -600,18 +596,6 @@ _SHAPES: Final = MappingProxyType(
 # ---------------------------------------------------------------------------------------------
 
 
-def crockford_base32(data: bytes) -> str:
-    """The Crockford base32 text of ``data``: five bits per character, most significant first,
-    the last character padded with zero bits (the grouping of RFC 4648, GLOSSARY 2.13)."""
-    bits = len(data) * _BITS_PER_BYTE
-    chars = -(-bits // _BITS_PER_CHAR)
-    value = int.from_bytes(data, "big") << (chars * _BITS_PER_CHAR - bits)
-    return "".join(
-        _CROCKFORD[(value >> (_BITS_PER_CHAR * (chars - 1 - index))) & _CHAR_MASK]
-        for index in range(chars)
-    )
-
-
 class IntentKey(_Spec):
     """The inputs of ``trade_intent_id`` (GLOSSARY 2.13): strings and integers only.
 
@@ -638,7 +622,9 @@ def trade_intent_id(key: IntentKey) -> str:
 
     The canonical text is GLOSSARY 0.5's: the object ``{v, strategy_version_id, book, venue,
     symbol, action, trade_ref, target_ref, trigger_ref, leg}`` (``v`` = 2) with sorted keys, no
-    white space, non-ASCII escaped (the form of ``risk_records.canonical_json``), encoded as ASCII.
+    white space, non-ASCII escaped, encoded as ASCII: ``canonical_json.content_id``, the one
+    encoder and id formula of the program (GL 4.1 single definition; the merge of the early brain
+    and Phase 4, 2026-10-16).
     """
     fields = {
         "v": INTENT_ID_VERSION,
@@ -652,9 +638,7 @@ def trade_intent_id(key: IntentKey) -> str:
         "trigger_ref": key.trigger_ref,
         "leg": key.leg,
     }
-    text = json.dumps(fields, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
-    digest = hashlib.sha256(text.encode("ascii")).digest()
-    return INTENT_ID_PREFIX + crockford_base32(digest)[:INTENT_ID_CHARS]
+    return content_id(INTENT_ID_PREFIX, fields)
 
 
 def authority_ref_valid(ref: str | None, kind: AuthorityKind | None) -> bool:

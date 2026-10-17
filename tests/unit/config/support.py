@@ -1,7 +1,7 @@
 """Builders shared by the configuration tests (no test lives here)."""
 
 from collections.abc import Mapping
-from typing import Annotated, TypedDict, Unpack
+from typing import Annotated, Final, TypedDict, Unpack
 
 from pydantic import Field
 
@@ -47,6 +47,12 @@ def valid_bootstrap() -> BootstrapConfig:
     """The smallest valid bootstrap configuration."""
     return parse_bootstrap(bootstrap_text())
 
+
+# The namespaces whose ``config`` rows only the user writes (an AI or SYSTEM row is
+# SYS.CLASS_VIOLATION), typed in from both plans: the hard limits (Phase 4 plan decision D-23) and
+# the promotion criteria (brain plan B0). Since the merge of 2026-10-16 ONE mechanism carries the
+# rule, the ``human_rows_only`` flag of the GL 2.14 row; this is its one test table.
+HUMAN_ROWS_ONLY_NAMESPACES: Final[tuple[str, ...]] = ("promo.", "risk.limits.")
 
 HUMAN = ActorRef(kind=ActorKind.HUMAN)
 SYSTEM = ActorRef(kind=ActorKind.SYSTEM)

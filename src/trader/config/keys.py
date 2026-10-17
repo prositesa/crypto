@@ -20,7 +20,10 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     constants ``risk.inv.*`` (class C) and the paper, data, reconciliation and execution keys the
     risk engine reads, all with the proposed defaults of section 5 of the Phase 4 plan; it moved
     ``exec.intent.ttl_s`` and ``exec.risk.max_verdict_age_ms`` here from the deferred table with
-    their documented defaults. A later phase adds the keys it owns here
+    their documented defaults. The early brain (brain plan task B0, 2026-10-15) added the
+    ``provider.<id>.enabled`` keys of the five new provider ids, refused as true until their
+    adapter task or the user's opt-in, and let ``agy_cli`` be enabled. A later phase adds the keys
+    it owns here
     and nowhere else (GL 4.1 single-definition rule), and removes their rows from
     ``trader.config.deferred`` in the same change. Keys of a later phase are NOT registered yet, so
     they are refused as unknown until their phase adds them. The documented keys of EXECUTION
@@ -296,8 +299,13 @@ def _never_true(reason: str) -> ValueCheck:
     return check
 
 
-_GEMINI_OFF: Final = "Gemini is DISABLED in v1 (RD-Q-24, DEP-04); the adapter interface is kept"
 _API_RESERVED: Final = "API-key adapters are reserved and not built in v1 (GL 2.5, D-05, UD-02)"
+# The providers added on 2026-10-15 (trader_domain.brain_catalog) cannot be enabled before the task
+# that builds their adapter, which removes its own check (brain plan B13, B14), or before the
+# user's opt-in (B15: Mistral stores a vendor-generated API key, DeepSeek is prepaid).
+_ADAPTER_IN_B13: Final = "the adapter of this provider arrives in task B13 of the brain plan"
+_ADAPTER_IN_B14: Final = "the adapter of this provider arrives in task B14 of the brain plan"
+_USER_DECISION_B15: Final = "user decision pending (B15 of the brain plan): not enabled before it"
 
 # --- phase gate keys ----------------------------------------------------------------------
 PHASE_LIVE_REQUIRES: Final = int_key(
@@ -381,15 +389,23 @@ def target_name_key(name: str) -> AnyKey:
 
 
 # --- providers and AI outage ----------------------------------------------------------------
+# One row per ``ProviderId`` (a missing row fails at import). Gemini (``agy_cli``) may be enabled
+# since the user's amendment of M§4 and M§80 (2026-10-15, spec/RULES-PRECEDENCE.md): RD-Q-24 and
+# DEP-04 are superseded, and its terms status is shown in the portal, not used as a gate.
 _PROVIDER_ENABLE_CHECKS: Final = MappingProxyType(
     {
         ProviderId.CLAUDE_CLI: None,
         ProviderId.CODEX_CLI: None,
         ProviderId.OLLAMA: None,
-        ProviderId.AGY_CLI: _never_true(_GEMINI_OFF),
-        ProviderId.GEMINI_API: _never_true(_GEMINI_OFF),
+        ProviderId.AGY_CLI: None,
+        ProviderId.GEMINI_API: _never_true(_API_RESERVED),
         ProviderId.ANTHROPIC_API: _never_true(_API_RESERVED),
         ProviderId.OPENAI_API: _never_true(_API_RESERVED),
+        ProviderId.GROK_CLI: _never_true(_ADAPTER_IN_B13),
+        ProviderId.COPILOT_CLI: _never_true(_ADAPTER_IN_B13),
+        ProviderId.KIMI_CLI: _never_true(_ADAPTER_IN_B14),
+        ProviderId.VIBE_CLI: _never_true(_USER_DECISION_B15),
+        ProviderId.DSH_CLI: _never_true(_USER_DECISION_B15),
     }
 )
 
@@ -415,6 +431,9 @@ PROVIDER_ENABLED_KEYS: Final[tuple[Key[bool], ...]] = tuple(
 )
 # RD-Q-25: Claude Max is the HIGH class, ChatGPT Plus the ENTRY class. The tier-to-model mapping
 # and the exact Max tier (5x or 20x) are open (Amendments P-1) and NOT decided here.
+# RD-Q-25 superseded for terms by the per-account plan: the vendor plan of each account lives in
+# the brain journal (trader_domain.brain_catalog.VendorPlan, brain plan B0); this table is
+# informational only.
 _PLAN_DEFAULTS: Final = (
     (ProviderId.CLAUDE_CLI, PlanClass.HIGH),
     (ProviderId.CODEX_CLI, PlanClass.ENTRY),

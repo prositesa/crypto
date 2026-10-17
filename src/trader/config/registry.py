@@ -4,7 +4,10 @@ Owner document: GLOSSARY.md 2.14 (namespaces, key classes, AI reach), DEPLOYMENT
     section 6 and DP-05 (``config`` rows, unknown keys rejected), ARCHITECTURE.md AR-P-01.
 Filled in: Phase 1 (AR-P-01, Step 1b) for the mechanism and the Step 1b keys (``keys.py``); every
     later phase adds the keys it owns, through its own entry in ``keys.py``. Phase 4 (AR-P-04,
-    task R1) made the ``risk.limits.*`` row class H with AI reach NEVER and no tool.
+    task R1) made the ``risk.limits.*`` row class H with AI reach NEVER and no tool; the early brain
+    (brain plan task B0) did the same for ``promo.*``. Both rows take HUMAN rows only
+    (``NamespaceRule.human_rows_only``, the one mechanism for that rule since the merge of
+    2026-10-16).
 
 Design rules (all fail closed):
 
@@ -141,7 +144,11 @@ class KeyFamily:
 
 @dataclass(frozen=True, slots=True)
 class NamespaceRule:
-    """One row of GL 2.14. A ``prefix`` ending in a dot covers a namespace, otherwise one key."""
+    """One row of GL 2.14. A ``prefix`` ending in a dot covers a namespace, otherwise one key.
+
+    ``human_rows_only`` marks a class H namespace that only the user may set: a ``config`` row of
+    any other actor, SYSTEM included, is a ``CLASS_VIOLATION`` (the loader, ``settings.py``).
+    """
 
     prefix: str
     cls: KeyClass
@@ -151,6 +158,7 @@ class NamespaceRule:
     write_roles: frozenset[str] = field(default_factory=frozenset)
     read_tools: frozenset[str] = field(default_factory=frozenset)
     note: str = ""
+    human_rows_only: bool = False
 
     def matches(self, name: str) -> bool:
         """True when ``name`` falls under this row."""
@@ -209,25 +217,28 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
     ),
     # Phase 4 (task R1, 2026-10-15): the hard limits are the user's, not the AI's (the AI-owned
     # limits of UD-17, RD-Q-06 and RD-Q-10 are void, RULES-PRECEDENCE). No tool reads or writes
-    # them, and the loader accepts their rows from a HUMAN actor only (``settings.py``).
+    # them, and the loader accepts their rows from a HUMAN actor only (``settings.py``, plan
+    # decision D-23, through ``human_rows_only``).
     NamespaceRule(
         "risk.limits.",
         KeyClass.H,
         AiReach.NEVER,
         "RISK_PORTFOLIO",
         note="user-owned hard limits: M§10, M§25, M§38; RULES-PRECEDENCE resolved 2",
+        human_rows_only=True,
     ),
     NamespaceRule("risk.inv.", KeyClass.C, AiReach.READ, "RISK_PORTFOLIO"),
     NamespaceRule("inv.", KeyClass.C, AiReach.NEVER, "any", note="never writable"),
+    # The AI-approved promotion policy is void (spec/RULES-PRECEDENCE.md, void rows 1 and 4): the
+    # validation criteria of a promotion are the user's (M§53), so no AI path reads or writes them
+    # and no write tool exists (brain plan task B0, 2026-10-15).
     NamespaceRule(
         "promo.",
-        KeyClass.A,
-        AiReach.WRITE,
+        KeyClass.H,
+        AiReach.NEVER,
         "LEARNING_RESEARCH",
-        write_tool="set_promotion_policy",
-        write_roles=_RISK_GOVERNOR,
-        read_tools=frozenset({"get_promotion_policy"}),
-        note="no seed values (GL 0.1 rule 4)",
+        note="user-owned promotion criteria: M§38, M§53; RULES-PRECEDENCE void rows 1 and 4",
+        human_rows_only=True,
     ),
     NamespaceRule(
         "strategy.",

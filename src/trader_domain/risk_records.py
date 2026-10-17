@@ -11,7 +11,10 @@ Filled in: Phase 4 (AR-P-04), task R2.
 space, ASCII (anything else escaped), a ``Decimal`` as its canonical text (``decimal_text``: no
 exponent, no trailing zero, so ``0.10`` and ``0.1`` hash alike), an enumeration as its value, a
 tuple as an array. A float, a NaN or a key that is not a string is refused: GLOSSARY 0.5 keeps
-floats out of hashed data.
+floats out of hashed data. ``plain`` turns a model or a value into that JSON data; the bytes are
+written by ``trader_domain.canonical_json``, the one canonical encoder of the program (GL 4.1
+single definition: the early brain's module, imported here since the merge of 2026-10-16), so a
+hash of the risk engine and a hash of the brain are taken over the same byte form.
 
 The records are envelopes that Phase 5 stores durably (plan decision D-01: no store in Phase 4;
 the records are ready for one). Each carries ``prev_hash`` (the hash of the record before it in its
@@ -24,8 +27,6 @@ model), and each model reads itself back from it.
 No I/O and no clock: ``at_utc_ns`` is the time the caller's clock gave.
 """
 
-import hashlib
-import json
 import re
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
@@ -45,6 +46,7 @@ from pydantic import (
 )
 from pydantic_core import PydanticCustomError
 
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256
 from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import Symbol
 from trader_domain.risk_codes import RiskCode, catalogue_order
@@ -122,15 +124,17 @@ def plain_object(value: object) -> JsonObject:
 
 
 def canonical_json(value: object) -> str:
-    """The canonical text of ``value``: ``plain`` data, sorted keys, no white space, ASCII."""
-    return json.dumps(
-        plain(value), sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
-    )
+    """The canonical text of ``value``: ``plain`` data, sorted keys, no white space, ASCII.
+
+    The bytes are ``canonical_json.canonical_bytes`` of the ``plain`` data (ASCII, so the text is
+    their decoding); no second encoder exists.
+    """
+    return canonical_bytes(plain(value)).decode("ascii")
 
 
 def content_hash(value: object) -> str:
     """The SHA-256 (lower-case hex) of ``canonical_json(value)``."""
-    return hashlib.sha256(canonical_json(value).encode("ascii")).hexdigest()
+    return canonical_sha256(plain(value))
 
 
 def _is_hash(value: str) -> bool:

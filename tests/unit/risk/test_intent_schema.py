@@ -30,6 +30,7 @@ from tests.unit.risk.support import (
     intent_json,
     make_intent,
 )
+from trader_domain.canonical_json import crockford_base32  # the one definition (merge 2026-10-16)
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.risk_intent import (
@@ -43,7 +44,6 @@ from trader_domain.risk_intent import (
     RiskBook,
     TradeIntent,
     authority_ref_valid,
-    crockford_base32,
     parse_intent_json,
     trade_intent_id,
 )

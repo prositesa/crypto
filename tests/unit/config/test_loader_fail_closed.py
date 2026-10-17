@@ -16,6 +16,7 @@ from tests.unit.config.support import (
     ANALYST,
     GOVERNOR,
     HUMAN,
+    HUMAN_ROWS_ONLY_NAMESPACES,
     SYSTEM,
     Justification,
     bootstrap_text,
@@ -565,10 +566,112 @@ def test_a_row_can_neither_pass_nor_fail_a_phase_gate(value: str) -> None:
             assert error.kinds == {IssueKind.UNKNOWN_KEY}, name
 
 
-def test_gemini_and_reserved_adapters_cannot_be_enabled_by_a_row() -> None:
-    for name in ("agy_cli", "gemini_api", "anthropic_api", "openai_api"):
+def test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row() -> None:
+    """The API-key adapters stay reserved; the five providers of 2026-10-15 wait for their task
+    (B13, B14) or the user's opt-in (B15) of the brain plan."""
+    for name in (
+        "gemini_api",
+        "anthropic_api",
+        "openai_api",
+        "grok_cli",
+        "copilot_cli",
+        "kimi_cli",
+        "vibe_cli",
+        "dsh_cli",
+    ):
         key = default_registry().resolve(f"provider.{name}.enabled")
-        assert refused([row(key, "true")]).kinds == {IssueKind.INVALID_VALUE}
+        assert refused([row(key, "true")]).kinds == {IssueKind.INVALID_VALUE}, name
+
+
+def test_a_human_row_enables_gemini() -> None:
+    """The user's amendment of M§4 and M§80 (2026-10-15): Gemini is connected on his choice."""
+    key = default_registry().resolve("provider.agy_cli.enabled")
+    settings = build_settings(valid_bootstrap(), [row(key, "true")])
+    assert settings.values["provider.agy_cli.enabled"] is True
+    assert settings.version_of(key) == 1
+
+
+# --- promo.*: the user's promotion criteria, HUMAN rows only (brain plan B0) -------------------
+def _promotion_key() -> Key[int]:
+    return Key(
+        name="promo.test.min_trades",
+        cls=KeyClass.H,
+        annotation=Annotated[int, Field(strict=True, ge=1)],
+        type_name="int",
+        default=with_default(100),
+        source="test",
+    )
+
+
+@pytest.mark.parametrize(
+    "actor", [GOVERNOR, ANALYST, SYSTEM], ids=["governor", "analyst", "system"]
+)
+def test_only_the_user_may_write_a_promotion_key(actor: ActorRef) -> None:
+    """RULES-PRECEDENCE void rows 1 and 4: no AI approves the promotion policy, and no SYSTEM
+    actor sets the user's criteria either (an AI or SYSTEM row is SYS.CLASS_VIOLATION)."""
+    key = _promotion_key()
+    error = refused([row(key, "50", actor=actor)], Registry([key]))
+    assert error.kinds == {IssueKind.CLASS_VIOLATION}
+    assert error.reason_codes == ("SYS.CLASS_VIOLATION",)
+    assert len(error.issues) == 1
+
+
+def test_a_human_row_sets_a_promotion_key() -> None:
+    key = _promotion_key()
+    settings = build_settings(valid_bootstrap(), [row(key, "50")], registry=Registry([key]))
+    assert settings.get(key) == 50
+    assert settings.version_of(key) == 1
+
+
+def test_a_superseded_system_row_of_a_promotion_key_still_refuses_the_start() -> None:
+    key = _promotion_key()
+    rows = [row(key, "50", actor=SYSTEM), row(key, "60", version=2)]
+    assert refused(rows, Registry([key])).kinds == {IssueKind.CLASS_VIOLATION}
+
+
+# --- the namespaces only the user sets: one mechanism, one table (merge of 2026-10-16) -----------
+def _human_only_key(prefix: str) -> Key[int]:
+    return Key(
+        name=f"{prefix}test.min_trades",
+        cls=KeyClass.H,
+        annotation=Annotated[int, Field(strict=True, ge=1)],
+        type_name="int",
+        default=with_default(100),
+        source="test",
+    )
+
+
+@pytest.mark.parametrize("prefix", HUMAN_ROWS_ONLY_NAMESPACES)
+@pytest.mark.parametrize(
+    "actor", [GOVERNOR, ANALYST, SYSTEM], ids=["governor", "analyst", "system"]
+)
+def test_every_human_only_namespace_refuses_a_row_of_another_actor(
+    prefix: str, actor: ActorRef
+) -> None:
+    """The hard limits (Phase 4 D-23) and the promotion criteria (brain B0) through the one flag
+    ``NamespaceRule.human_rows_only``: an AI or SYSTEM row is SYS.CLASS_VIOLATION, once."""
+    key = _human_only_key(prefix)
+    error = refused([row(key, "50", actor=actor)], Registry([key]))
+    assert error.kinds == {IssueKind.CLASS_VIOLATION}
+    assert error.reason_codes == ("SYS.CLASS_VIOLATION",)
+    assert len(error.issues) == 1
+
+
+@pytest.mark.parametrize("prefix", HUMAN_ROWS_ONLY_NAMESPACES)
+def test_every_human_only_namespace_takes_a_human_row(prefix: str) -> None:
+    key = _human_only_key(prefix)
+    settings = build_settings(valid_bootstrap(), [row(key, "50")], registry=Registry([key]))
+    assert settings.get(key) == 50
+    assert settings.version_of(key) == 1
+
+
+def test_a_class_h_namespace_outside_the_table_still_takes_a_system_row() -> None:
+    """The rule is the table's alone: ``paper.*`` (class H) keeps SYSTEM rows."""
+    key = _human_only_key("paper.")
+    settings = build_settings(
+        valid_bootstrap(), [row(key, "50", actor=SYSTEM)], registry=Registry([key])
+    )
+    assert settings.get(key) == 50
 
 
 # --- immutability -------------------------------------------------------------------------

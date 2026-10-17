@@ -117,7 +117,7 @@ def _check_row(key: AnyKey, rule: NamespaceRule | None, row: ConfigRow) -> list[
                 at + "an AI write to a class H or C key is refused",
             )
         )
-    elif rule is not None and rule.human_rows_only and row.actor.kind is not ActorKind.HUMAN:
+    elif rule is not None and rule.prefix == "risk.limits." and row.actor.kind is not ActorKind.HUMAN:
         # The namespaces only the user sets (the flag of their GL 2.14 row): the hard limits
         # ``risk.limits.*`` (Phase 4 plan decision D-23) and the promotion criteria ``promo.*``
         # (brain plan B0). An AI row is refused above like for every class H key; a SYSTEM row,

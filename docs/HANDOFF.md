@@ -11,20 +11,27 @@ commit. History stays in git; this file says only what is true now.
 - مجلد `.cache` (الخطط وسكربتات الراوتر) يُحفظ في فرع خاص اسمه `sync-state` ولا يدخل الكود.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
-## Now (2026-10-17, cloud session `claude/funny-noether-sk1rnh`)
+## Now (2026-10-17 evening; the cloud session `cloud-funny-noether` is about to run out of credit)
 
-- The laptop session (claude.ai session "UQCO production trading platform") hit the weekly
-  usage limit on 2026-10-16 06:37 UTC; it resets 2026-10-22 07:00 UTC (10:00 Riyadh). On
-  2026-10-17 the user committed the brain stage A merge himself: `697b659` = merge of `7422441`
-  (Phases 1-3 hardened, router image 0.1.2, Linux port chunk A L1-L5, Phase 4 R0-R4 risk L0,
-  multi-venue MV0-MV1) and `9956bf2` (brain stage A B0-B5). No conflict markers remain; 18 files
-  carry changes of both sides.
-- This cloud session built the three-way sync (`scripts/sync_state.py`) so that work continues
-  from any place without loss, and checked the merge (section "Merge check" below).
-- The laptop ran the bootstrap on 2026-10-17 (machine `win-naji`): `.cache` and `_wf` are in
-  `sync-state` (57309 files; 2866 skipped and listed in `machines/win-naji.json`, among them
-  false hits of the secret filter such as `.cache/okx-check/kraken_key_check.py`), `main` carries
-  this work, and the background task `CRYPTO sync` runs on the laptop.
+- Working from the laptop on the Console API credit (the Claude Code APP is not covered by that
+  credit; the Agent SDK and the plain API are, verified 2026-10-17): in PowerShell run
+  `powershell -ExecutionPolicy Bypass -File C:\Users\NSDAA\CRYPTO\.cache\agent-sdk\start.ps1`
+  (asks the key hidden, then a chat with the same engine as Claude Code: AGENTS.md, CLAUDE.md, the
+  hooks). After the weekly reset (2026-10-22 10:00 Riyadh) Claude Code on the subscription again.
+- The laptop's background sync stopped after its 11th round (Windows stops `schtasks /SC ONLOGON`
+  tasks on battery). Fixed in `802214f`: re-run `C:\Python314\python.exe -I scripts\sync_state.py
+  install-task` on the laptop once that commit is in its tree (the task is then defined by XML:
+  battery on, no time limit, restart on failure).
+- MERGE-1 is closed: the reviews of the brain stage A merge ran (both-sides, hazards, mutation),
+  nothing of either parent was lost, four tripwire and contract gaps were closed (`d810992`).
+  Cloud gate on that tree: GREEN except one tripwire (ENC-3) in the sync change, fixed and checked
+  by its tests; a confirming full cloud gate run was started.
+- Automatic takeover (the laptop starts by itself when the cloud stops): DESIGNED, NOT BUILT. Spec
+  `.cache/agent-sdk/TAKEOVER-SPEC.md`; a partial, unreviewed `.cache/agent-sdk/takeover.py` exists
+  from a stopped run: do not install it; build it from the spec, with review, first.
+- Kraken and SAFE BOX design hardening round 2 were running in the cloud; if their revisers
+  finished, `.cache/kr-design/PLAN.md` and `.cache/si-design/PLAN.md` end with a round-2 entry in
+  their DESIGN HARDENING LOG; if not, rerun `_wf/design_harden.js` with the round-2 args.
 
 ## Runs that were cut off by the limit on 2026-10-16 (do NOT resume blindly)
 
@@ -51,12 +58,13 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| three-way sync, handoff docs, merge check | cloud `claude/funny-noether-sk1rnh` | done; waiting for the laptop bootstrap |
-| merge reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | in progress |
-| Phase 4 R5-R7 | cloud `cloud-funny-noether` | claimed; starts after the merge reviews |
-| MV lane (MV2...MV16) | - | next; the partial MV2 of 2026-10-16 is saved as `sync-wip/win-naji/lane-newfiles` (18 files) |
-| RC-KR2 review, router deploy of RC-KR1..4 | - | waiting for `.cache`; deploy from the laptop |
-| Kraken and SAFE BOX hardening round 2 | cloud `cloud-funny-noether` | in progress (`_wf/design_harden.js`, args.root = the cloud clone) |
+| three-way sync, handoff docs, merge check | cloud `cloud-funny-noether` | DONE (laptop enrolled as `win-naji`) |
+| MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
+| Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | - | NEXT, free: `_wf/planimpl.js` with R5 (lines 715-784), R6 (785-848), R7 (849-889) of `.cache/p4-design/PLAN.md`, and the chunk A review briefs of `_wf/p4impl.js` |
+| MV lane (MV2...MV16) | - | NEXT, free: a worktree from `main`, merge `sync-wip/win-naji/lane-newfiles` (the partial MV2 of 2026-10-16; 6 of its 18 files also changed on `main`: config keys, registry, defaults export, GLOSSARY, two config tests), finish MV2, then MV3..MV16 per `.cache/mv-design/PLAN.md` |
+| RC-KR2 review, router deploy of RC-KR2..4 | - | free (RC-KR1 is on the router already: drift 0) |
+| Kraken and SAFE BOX hardening round 2 | cloud `cloud-funny-noether` | running until the cloud credit ends; then check the plans' logs |
+| automatic takeover from `.cache/agent-sdk/TAKEOVER-SPEC.md` | - | free; review before install |
 
 ## Laptop bootstrap (once; Git Bash in `C:\Users\NSDAA\CRYPTO`)
 

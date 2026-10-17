@@ -1,4 +1,4 @@
-"""Does the Console's promotional credit pay for Agent SDK runs? (2026-10-17)
+r"""Does the Console's promotional credit pay for Agent SDK runs? (2026-10-17)
 
 Run on the laptop, in a PowerShell window where ANTHROPIC_API_KEY is set (never paste the key in
 chat):  & "$env:USERPROFILE\agentsdk\Scripts\python.exe" C:\\Users\\NSDAA\\CRYPTO\\.cache\\agent-sdk\\sdk_test.py

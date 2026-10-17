@@ -9,7 +9,7 @@ export const meta = {
   ],
 }
 
-const ROOT = 'C:/Users/NSDAA/CRYPTO'
+const ROOT = (args && args.root) || 'C:/Users/NSDAA/CRYPTO'  // args.root: a cloud clone (/home/user/crypto)
 if (!args || !args.plan || !Array.isArray(args.lenses) || !args.lenses.length) throw new Error('args needs plan, lenses[[label, brief]]')
 const PLAN = args.plan
 const SCRATCH = args.scratch || PLAN.replace(/\/PLAN\.md$/, '') + '/harden'

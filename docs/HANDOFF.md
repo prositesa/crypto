@@ -1,15 +1,15 @@
-# HANDOFF: where the work stands (read after AGENTS.md)
+﻿# HANDOFF: where the work stands (read after AGENTS.md)
 
 Keep this file current: the "Now" section and the work board change with the work, in the same
 commit. History stays in git; this file says only what is true now.
 
-## ملخص للمستخدم (Arabic summary for the user)
+## ظ…ظ„ط®طµ ظ„ظ„ظ…ط³طھط®ط¯ظ… (Arabic summary for the user)
 
-- كل نسخة تُعمل في أي مكان (اللابتوب، جلسة سحابية، أي ذكاء اصطناعي) تُرفع إلى GitHub، وكل تعديل
-  على GitHub ينزل لكل مكان، والراوتر يتحدث من اللابتوب بعد نجاح فحوصات كل ملف. الأداة:
-  `scripts/sync_state.py`، وتعمل في الخلفية على اللابتوب باسم `CRYPTO sync`.
-- مجلد `.cache` (الخطط وسكربتات الراوتر) يُحفظ في فرع خاص اسمه `sync-state` ولا يدخل الكود.
-- سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
+- ظƒظ„ ظ†ط³ط®ط© طھظڈط¹ظ…ظ„ ظپظٹ ط£ظٹ ظ…ظƒط§ظ† (ط§ظ„ظ„ط§ط¨طھظˆط¨طŒ ط¬ظ„ط³ط© ط³ط­ط§ط¨ظٹط©طŒ ط£ظٹ ط°ظƒط§ط، ط§طµط·ظ†ط§ط¹ظٹ) طھظڈط±ظپط¹ ط¥ظ„ظ‰ GitHubطŒ ظˆظƒظ„ طھط¹ط¯ظٹظ„
+  ط¹ظ„ظ‰ GitHub ظٹظ†ط²ظ„ ظ„ظƒظ„ ظ…ظƒط§ظ†طŒ ظˆط§ظ„ط±ط§ظˆطھط± ظٹطھط­ط¯ط« ظ…ظ† ط§ظ„ظ„ط§ط¨طھظˆط¨ ط¨ط¹ط¯ ظ†ط¬ط§ط­ ظپط­ظˆطµط§طھ ظƒظ„ ظ…ظ„ظپ. ط§ظ„ط£ط¯ط§ط©:
+  `scripts/sync_state.py`طŒ ظˆطھط¹ظ…ظ„ ظپظٹ ط§ظ„ط®ظ„ظپظٹط© ط¹ظ„ظ‰ ط§ظ„ظ„ط§ط¨طھظˆط¨ ط¨ط§ط³ظ… `CRYPTO sync`.
+- ظ…ط¬ظ„ط¯ `.cache` (ط§ظ„ط®ط·ط· ظˆط³ظƒط±ط¨طھط§طھ ط§ظ„ط±ط§ظˆطھط±) ظٹظڈط­ظپط¸ ظپظٹ ظپط±ط¹ ط®ط§طµ ط§ط³ظ…ظ‡ `sync-state` ظˆظ„ط§ ظٹط¯ط®ظ„ ط§ظ„ظƒظˆط¯.
+- ط³ط¬ظ„ط§طھ ط§ظ„ظ…ط­ط§ط¯ط«ط§طھ ظ„ط§ طھظڈط±ظپط¹ ظ„ط£ظ†ظ‡ط§ طھط­طھظˆظٹ ظ…ظپط§طھظٹط­ ظ„طµظ‚طھظ‡ط§ ط³ط§ط¨ظ‚ط§ظ‹ ظپظٹ ط§ظ„ظ…ط­ط§ط¯ط«ط©ط› طھط¨ظ‚ظ‰ ط¹ظ„ظ‰ ط¬ظ‡ط§ط²ظƒ ظˆط¹ظ„ظ‰ claude.ai.
 
 ## Now (2026-10-17 evening; the cloud session `cloud-funny-noether` is about to run out of credit)
 
@@ -62,7 +62,7 @@ also answers U-KR-4 and half of U-KR-1).
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | - | NEXT, free: `_wf/planimpl.js` with R5 (lines 715-784), R6 (785-848), R7 (849-889) of `.cache/p4-design/PLAN.md`, and the chunk A review briefs of `_wf/p4impl.js` |
 | MV lane (MV2...MV16) | - | NEXT, free: a worktree from `main`, merge `sync-wip/win-naji/lane-newfiles` (the partial MV2 of 2026-10-16; 6 of its 18 files also changed on `main`: config keys, registry, defaults export, GLOSSARY, two config tests), finish MV2, then MV3..MV16 per `.cache/mv-design/PLAN.md` |
-| RC-KR2 review, router deploy of RC-KR2..4 | - | free (RC-KR1 is on the router already: drift 0) |
+| RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji` | CLAIMED 2026-10-17 evening (RC-KR1 is on the router already: drift 0) |
 | Kraken hardening round 2 | cloud `cloud-funny-noether` | DONE: `.cache/kr-design/PLAN.md` revised, its DESIGN HARDENING LOG (round 2) at the end; journal `.cache/kr-design/harden2/round2-journal.jsonl` |
 | SAFE BOX hardening round 2 | laptop `win-naji` | IN PROGRESS 2026-10-17 evening (Agent SDK session on the laptop): refuters of PC2-12 and PC2-14 running, then the reviser (Agent tool, prompts of `_wf/design_harden.js`). CLAIMED 2026-10-17 (the user asked the laptop to continue the cloud's tasks): the 2 missing verifications are PC2-12 and PC2-14 (PC2-13 finished), then the reviser; split journal in `.cache/si-design/harden2/resume-state.json`. Was: stopped for the credit with 33 of 35 agents done (attacks and nearly all verifications; findings in `.cache/si-design/harden2/round2-journal.jsonl`); left: the last 2 verifications (PC2-13, PC2-14) and the reviser; the Kraken reviser left notes for it at the end of `.cache/kr-design/PLAN.md` ("Notes for the SAFE BOX reviser") |
 | automatic takeover from `.cache/agent-sdk/TAKEOVER-SPEC.md` | - | free; review before install |

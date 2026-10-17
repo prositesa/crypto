@@ -1,0 +1,56 @@
+{
+ "label": "P4-R5-mutation",
+ "head": "aaa47d32a71c7fcc1c91200ee0858b69987ac0ed",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_stats.py::test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one"
+ ],
+ "started_utc": "2026-10-17T20:27:47.482803+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 86668,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.0,
+   "tail": "{\"files\": 827, \"directories\": 105, \"skipped\": 0}",
+   "files": 827,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one",
+      "kind": "failed",
+      "fingerprint": "9239deee5caac89d31f6fe106f7e9c3ffe3fa22f0547fece75a9706c4a364050",
+      "lines": [
+       "E       AssertionError: assert Fraction(3439378339, 100000000) <= (2 * Fraction(1, 100000000))",
+       "E        +  where Fraction(3439378339, 100000000) = abs((Fraction(16843972727, 25000000) - Fraction(70815269247, 100000000)))",
+       "E        +    where Fraction(16843972727, 25000000) = Fraction(Decimal('673.75890908'))",
+       "E        +      where Decimal('673.75890908') = CvarUsed(fhs=CvarResult(cvar=Decimal('557.36755199'), k=8, window=287, tail_days=(1770249600000, 1780358400000, 1769817600000, 1769644800000, 1768867200000, 1780272000000, 1780617600000, 1785456000000), components=mappingproxy({'BTC': Decimal('557.36755198')})), normal_floor=Decimal('591.76133537'), addon=Decimal('116.39135710'), used=Decimal('673.75",
+       "E        +  and   Fraction(1, 100000000) = Fraction(Decimal('1E-8'))"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

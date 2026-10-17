@@ -322,8 +322,9 @@ NOT_YET_ENFORCED: tuple[Deferred, ...] = (
         "Phase 6 (AR-P-06)",
         "Neither the benchmark module nor those components exist. The RiskEngine part is enforced "
         "from Phase 4 (task R0 of its plan): tests/architecture/test_risk_static.py refuses any "
-        "import, name or string with 'bench' in src/trader/risk and src/trader_domain/risk_*.py, "
-        "and the contract AR-P-04-RISK keeps trader.risk on trader_domain alone.",
+        "import, name or string with 'bench' in src/trader/risk, src/trader_domain/risk_*.py "
+        "and the L0 modules of its DOMAIN_RISK_EXTRA, and the contract AR-P-04-RISK keeps "
+        "trader.risk on trader_domain alone.",
     ),
     Deferred(
         "AR-D-01 layers",

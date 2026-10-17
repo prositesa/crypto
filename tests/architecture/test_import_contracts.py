@@ -4,7 +4,8 @@ For the exit key ``boundary_test`` of AR-P-01. Three things are proven, each of 
 if the contracts were weakened:
 
 * the contracts in pyproject.toml are exactly the documented set, with the documented module
-  lists, and none ignores an import;
+  lists, and none ignores an import; the set of their ids is pinned a second time, as a literal
+  here, so removing a contract from pyproject.toml AND from rules/contracts.py fails as well;
 * every one of them is KEPT on the real tree, and the linter really analysed it;
 * every one of them is BROKEN, alone, by its own violating fixture (a mini tree judged by the
   same pyproject.toml).
@@ -34,6 +35,31 @@ from tests.architecture.rules.sources import python_files
 from tests.conftest import PROJECT_ROOT
 from tests.unit.scaffold.test_layout import EXPECTED_PACKAGES
 
+# The ids of the enforced contracts, typed in again (never derived from CONTRACTS): the second,
+# independent pin of the set. A contract is added or removed here, in rules/contracts.py and in
+# pyproject.toml together, by a documented decision.
+ENFORCED_CONTRACT_IDS = frozenset(
+    {
+        "AR-R-01",
+        "AR-R-01-IND",
+        "AR-D-01-L0",
+        "SW-4",
+        "AR-B-01-NOCRED",
+        "AR-R-01-ENG",
+        "AR-R-01-SQL",
+        "AR-B-01-VAULT",
+        "AR-D-01-ACYC",
+        "AR-D-06-SEAM",
+        "AR-D-08-MD",
+        "AR-D-06-WS",
+        "AR-T-NOKEYRING",
+        "AR-P-04-RISK",
+        "AR-D-06-SEAM-MV",
+        "AR-D-06-WS-MV",
+        "AR-MV-INDEP",
+    }
+)
+
 
 def _configuration() -> dict[str, Any]:
     with (PROJECT_ROOT / "pyproject.toml").open("rb") as handle:
@@ -62,6 +88,22 @@ def test_contracts_are_exactly_the_documented_set() -> None:
     for spec in CONTRACTS:
         assert configured[spec.contract_id]["name"] == spec.name
         assert configured[spec.contract_id]["type"] == spec.kind
+
+
+def test_the_contract_ids_are_the_pinned_set() -> None:
+    ids = [spec.contract_id for spec in CONTRACTS]
+    assert len(ids) == len(set(ids)) == len(ENFORCED_CONTRACT_IDS)
+    assert set(ids) == ENFORCED_CONTRACT_IDS
+    assert set(_configured_contracts()) == ENFORCED_CONTRACT_IDS
+
+
+def test_the_l0_contract_keeps_the_domain_off_every_other_project_package() -> None:
+    # AR-D-01 (section 6, L0): pinned by value, not only through the CONTRACTS table.
+    configured = _configured_contracts()["AR-D-01-L0"]
+    assert configured["type"] == "forbidden"
+    assert set(configured["source_modules"]) == {"trader_domain"}
+    assert set(configured["forbidden_modules"]) == set(ROOT_PACKAGES) - {"trader_domain"}
+    assert not configured.get("ignore_imports")
 
 
 @pytest.mark.parametrize("spec", CONTRACTS, ids=lambda spec: spec.contract_id)

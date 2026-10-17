@@ -8,7 +8,9 @@ last bit may differ between platforms (math.exp, math.log*, math.pow) or the sta
 that hide their own arithmetic (statistics.correlation, math.sumprod): its statistics are built
 from + - * /, sqrt and fsum (Phase 4 plan D-21).
 
-The rules cover ``src/trader/risk/**`` and ``src/trader_domain/risk_*.py``. They are proven able
+The rules cover ``src/trader/risk/**``, ``src/trader_domain/risk_*.py`` and the L0 modules of
+``DOMAIN_RISK_EXTRA`` (the liquidation rows, and the one canonical encoder that writes the
+engine's record hashes and its intent id since the merge of 2026-10-16). They are proven able
 to fail first: one fixture break for every name the plan lists and one for every row of the
 tables below, and a clean fixture that looks like real risk code proves that they do not fire on
 what the engine may do. Only then are they applied to the tree, where the package holds its
@@ -58,9 +60,12 @@ RULES = ("RSK-1", "RSK-2", "RSK-3", "RSK-4", "RSK-5", "RSK-6", "RSK-7")
 RISK_PACKAGE_ROOT = "src/trader/risk"
 DOMAIN_ROOT = "src/trader_domain"
 DOMAIN_RISK_PATTERN = "risk_*.py"
-DOMAIN_RISK_EXTRA = ("venue_liquidation.py",)
+DOMAIN_RISK_EXTRA = ("canonical_json.py", "venue_liquidation.py")
 """L0 modules of the risk engine whose name the plans fixed without the ``risk_`` prefix: the Bybit
-and OKX rows of the liquidation estimate (P4 AMENDMENT 5; multi-venue plan 4.2 names the file)."""
+and OKX rows of the liquidation estimate (P4 AMENDMENT 5; multi-venue plan 4.2 names the file),
+and the one canonical encoder (GL 4.1 single definition, merge of 2026-10-16): the Phase 4 encoder
+and Crockford id of ``risk_records`` and ``risk_intent`` moved into it, so the engine's record
+hash and ``trade_intent_id`` keep the RSK bans (float math, bench, chance) where they now live."""
 
 # RSK-1. Module prefixes: `asyncio.subprocess` bans `asyncio.subprocess` and below, not `asyncio`.
 NETWORK_IMPORTS = NETWORK_MODULES | HTTP_LIBRARIES
@@ -538,6 +543,7 @@ def test_the_rules_cover_the_risk_package_and_the_l0_risk_modules(tmp_path: Path
         "src/trader/risk/book/state.py",
         "src/trader/risk/__pycache__/stale.py",
         "src/trader_domain/risk_limits.py",
+        "src/trader_domain/canonical_json.py",
         "src/trader_domain/venue_liquidation.py",
         "src/trader_domain/venues.py",
         "src/trader_domain/clock.py",
@@ -550,12 +556,35 @@ def test_the_rules_cover_the_risk_package_and_the_l0_risk_modules(tmp_path: Path
     assert [label_of(path, tmp_path) for path in risk_files(tmp_path)] == [
         "src/trader/risk/__init__.py",
         "src/trader/risk/book/state.py",
+        "src/trader_domain/canonical_json.py",
         "src/trader_domain/risk_limits.py",
         "src/trader_domain/venue_liquidation.py",
     ]
 
 
 # --- the real tree --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("module", "names"),
+    [
+        ("risk_records.py", {"canonical_bytes", "canonical_sha256"}),
+        ("risk_intent.py", {"content_id"}),
+    ],
+)
+def test_the_encoder_of_the_risk_hashes_and_ids_is_covered(module: str, names: set[str]) -> None:
+    # The record hash and the intent id are risk code wherever they are written: the module the
+    # risk modules import them from is scanned like a risk module.
+    tree = ast.parse((PROJECT_ROOT / DOMAIN_ROOT / module).read_text(encoding="utf-8"))
+    sources = {
+        node.module
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+        and node.module is not None
+        and names & {alias.name for alias in node.names}
+    }
+    assert sources == {"trader_domain.canonical_json"}
+    assert PROJECT_ROOT / DOMAIN_ROOT / "canonical_json.py" in risk_files()
 
 
 def test_the_rules_look_at_the_real_risk_package() -> None:

@@ -1,0 +1,61 @@
+{
+ "label": "P4-R6-mutation",
+ "head": "64dbea08382cb42b16ffb030d2608a793bd9ed27",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_sizing.py::test_kl04_no_edge_is_zero_in_live"
+ ],
+ "started_utc": "2026-10-17T21:51:16.793068+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 81104,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.4,
+   "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}",
+   "files": 829,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_kl04_no_edge_is_zero_in_live",
+      "kind": "failed",
+      "fingerprint": "0901d952e5bb0d1d8d66e80d553887749f936ecd27d62039dba16850a8857b39",
+      "lines": [
+       "E       AssertionError: assert (Decimal('0.001000000000'), <RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'>) == (Decimal('0'), <RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'>)",
+       "E",
+       "E         At index 0 diff: Decimal('0.001000000000') != Decimal('0')",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     Decimal('0'),",
+       "E         +     Decimal('0.001000000000'),",
+       "E               <RiskCode.KELLY_NO_EDGE: 'RISK.KELLY_NO_EDGE'>,",
+       "E           )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

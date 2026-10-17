@@ -1,0 +1,54 @@
+{
+ "label": "P4-R6-mutation",
+ "head": "64dbea08382cb42b16ffb030d2608a793bd9ed27",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_sizing.py::test_the_liquidation_requirement_is_the_largest_of_its_four_terms"
+ ],
+ "started_utc": "2026-10-17T21:51:04.947917+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80624,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.5,
+   "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}",
+   "files": 829,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_the_liquidation_requirement_is_the_largest_of_its_four_terms",
+      "kind": "failed",
+      "fingerprint": "79cca8516b9628774438926ad0f0af75c09708885ca90d031e36a9ccbdf1354b",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.09') == Decimal('0.12')",
+       "E        +  where Decimal('0.09') = <function test_the_liquidation_requirement_is_the_largest_of_its_four_terms.<locals>.required at 0x?>('0.03', '0.01')",
+       "E        +  and   Decimal('0.12') = Decimal('0.12')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

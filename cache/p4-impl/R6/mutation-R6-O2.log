@@ -1,0 +1,24 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down _____
+
+    def test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down() -> None:
+        legs = [(Decimal("0.010"), Decimal(100)), (Decimal("0.010"), Decimal(90))]  # entry 95
+>       assert add_on_loss_side(side=LONG, mark_price=Decimal(90), legs=legs, contract_size=None)
+E       AssertionError: assert False
+E        +  where False = add_on_loss_side(side=<PositionDirection.LONG: 'LONG'>, mark_price=Decimal('90'), legs=[(Decimal('0.010'), Decimal('100')), (Decimal('0.010'), Decimal('90'))], contract_size=None)
+E        +    where Decimal('90') = Decimal(90)
+
+tests/unit/risk/test_sizing.py:825: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down
+1 failed in 0.44s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-17T21:50:39.019027+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80232, "steps": {"snapshot": {"exit": 0, "seconds": 9.4, "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}", "files": 829, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down", "kind": "failed", "fingerprint": "4a670e3833768532c8e820304cfd38cb6e0c32636c72f9729ec67c62b5adb8c3", "lines": ["E       AssertionError: assert False", "E        +  where False = add_on_loss_side(side=<PositionDirection.LONG: 'LONG'>, mark_price=Decimal('90'), legs=[(Decimal('0.010'), Decimal('100')), (Decimal('0.010'), Decimal('90'))], contract_size=None)", "E        +    where Decimal('90') = Decimal(90)"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down
+RED P4-R6-mutation: pytest-B: 3 finding(s)

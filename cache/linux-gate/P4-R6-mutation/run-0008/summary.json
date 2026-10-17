@@ -1,0 +1,53 @@
+{
+ "label": "P4-R6-mutation",
+ "head": "64dbea08382cb42b16ffb030d2608a793bd9ed27",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_sizing.py::test_rk54_a_loss_on_the_instrument_clips_a_reentry_within_the_window"
+ ],
+ "started_utc": "2026-10-17T21:50:17.791947+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80620,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.7,
+   "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}",
+   "files": 829,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_rk54_a_loss_on_the_instrument_clips_a_reentry_within_the_window",
+      "kind": "failed",
+      "fingerprint": "97f4b8585127bd1054e1654a57f8c8b51c5bb76f7f82faefd25365b785d215db",
+      "lines": [
+       "E       AssertionError: assert ReentryCap(quantity=Decimal('0.020'), risk_fraction=Decimal('0.003'), trade_ref='trd_01JA0000000000000000000000') is None",
+       "E        +  where ReentryCap(quantity=Decimal('0.020'), risk_fraction=Decimal('0.003'), trade_ref='trd_01JA0000000000000000000000') = reentry_clip([TradeOutcome(trade_ref='trd_01JA0000000000000000000000', book=<RiskBook.PAPER: 'PAPER'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

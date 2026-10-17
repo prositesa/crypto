@@ -14,6 +14,11 @@ Trust boundaries asserted (ARCHITECTURE section 2 and AR-R-01, SECURITY sections
 * nobody imports a library that is not installed in that process's environment;
 * at run time, importing a satellite loads neither the core nor a database library nor a
   credential library.
+
+The domain and each satellite are also judged on their own (IMP-1, IMP-2 and their IMP-3), so a
+breach there is not hidden behind a known failure of the whole-tree test (the core's Windows-only
+imports, scripts/linux_ledger.json, owner L7): the AR-D-01 boundary of L0 then has a second pin
+that fails by itself, next to the import-linter contract AR-D-01-L0.
 """
 
 import subprocess
@@ -92,6 +97,20 @@ def test_every_import_respects_the_process_boundaries() -> None:
         label = label_of(path)
         tree = parse_source(path.read_bytes(), label)
         findings += scan_process_boundary(tree, label, package, closures[package], distributions)
+    assert [finding.render() for finding in findings] == []
+
+
+@pytest.mark.parametrize("package", [DOMAIN, *SATELLITES])
+def test_the_domain_and_each_satellite_keep_their_boundary_on_their_own(package: str) -> None:
+    distributions = installed_distributions()
+    closure = lock_closure(LOCK_GROUP_OF[package])
+    files = [path for path in SOURCE_FILES if owner_package(path) == package]
+    assert files
+    findings = []
+    for path in files:
+        label = label_of(path)
+        tree = parse_source(path.read_bytes(), label)
+        findings += scan_process_boundary(tree, label, package, closure, distributions)
     assert [finding.render() for finding in findings] == []
 
 

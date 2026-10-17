@@ -11,10 +11,15 @@
  "publish": true,
  "repo": "/home/user/crypto",
  "router": {
-  "detail": "not checked by the hook",
+  "detail": "identity file missing",
   "reachable": false
  },
  "skipped": [
+  {
+   "bytes": 0,
+   "path": "cache/agent-sdk/__pycache__/",
+   "reason": "excluded directory"
+  },
   {
    "bytes": 0,
    "path": "cache/hypothesis/",

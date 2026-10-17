@@ -11,8 +11,9 @@
 #     manifests and ledgers;
 #  3. runs start-venues.sh and requires its "started" lines: "venues: sync loop started" and, when an
 #     enabled venue has no manifests/<venue>.complete, a "venues: fetch ... started" line naming every
-#     such venue (kraken on its first deploy); "already running" or "already runs" is a failure; the loop
-#     must then hold its lock within RESTART_VERIFY_S (default 10 s);
+#     such venue (kraken on its first deploy); "already running" or "already runs" is a failure; within
+#     RESTART_VERIFY_S (default 10 s) the pid on the pid line of .venues-loop.lock must have that file open
+#     (read through /proc, never with held(), whose short flock could make a starting loop exit);
 #  4. if the start failed: stops what it started, puts back each <file>.sync-prev of the group (this
 #     script, start-venues.sh, <ROOT>/venues.enabled, venues.py) that the deploy wrote in the last
 #     RESTART_PREV_MAX_AGE_S (default 1800 s; an older one belongs to an earlier deploy and stays), starts
@@ -123,6 +124,14 @@ stop_all() {  # exit 0 when no lock is held any more; exit 2 refused (nothing st
   done
 }
 
+runs() {  # exit 0 when the pid on the pid line of lock $1 has that file open. Read WITHOUT taking the lock:
+  # held() takes it for an instant, and a loop starting in that instant would find it taken and exit.
+  pid=$(head -n 1 "$1" 2>/dev/null | tr -cd '0-9')
+  [ -n "$pid" ] || return 1
+  case " $(holders "$1") " in *" $pid "*) return 0 ;; esac
+  return 1
+}
+
 missing_venues() {  # the enabled venues without manifests/<venue>.complete, as start-venues.sh reads them
   if [ -f "$ROOT/venues.enabled" ]; then
     enabled=""
@@ -166,7 +175,7 @@ start_checked() {  # run start-venues.sh, print its lines, exit 0 only when ever
   [ "$bad" -eq 0 ] || return 1
   n=0
   loop_lock="$(cd "$ROOT" && pwd -P)/.venues-loop.lock"
-  until held "$loop_lock"; do
+  until runs "$loop_lock"; do
     if [ "$n" -ge "$VERIFY_S" ]; then
       say "the sync loop did not take $loop_lock within ${VERIFY_S} s (see $ROOT/venues.out)"
       return 1

@@ -6,6 +6,7 @@ the old ones. Nothing here touches a router or /data."""
 
 import contextlib
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -82,8 +83,9 @@ class ScriptText(unittest.TestCase):
         self.assertNotIn(b"\r", text)
         commands = [line for line in text.decode().splitlines() if not line.lstrip().startswith("#")]
         body = "\n".join(commands)
-        for word in ("pgrep", "pkill", "killall", "rm ", "rm\t", "rmdir", "unlink", "truncate", "-KILL", " -9", "SIGKILL", "find "):
-            self.assertNotIn(word, body)
+        for word in (r"\bpgrep\b", r"\bpkill\b", r"\bkillall\b", r"\brm\b", r"\brmdir\b", r"\bunlink\b", r"\btruncate\b",
+                     r"-KILL\b", r"\s-9\b", r"SIGKILL", r"\bfind\b"):
+            self.assertIsNone(re.search(word, body), word)
         self.assertIn('kill -TERM "$p"', body)
         self.assertIn("/proc/[0-9]*/fd/*", body)
 

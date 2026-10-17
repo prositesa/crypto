@@ -1,6 +1,16 @@
 {
- "auto_deploy": false,
- "entries": [],
+ "auto_deploy": true,
+ "entries": [
+  {
+   "after": ["/data/recorder/venv/bin/python", "-I", "/home/trader/kraken_key_check.py", "--selftest"],
+   "dst": "/home/trader/kraken_key_check.py",
+   "mode": "0644",
+   "name": "kraken_key_check",
+   "restart": null,
+   "src": "cache/okx-check/kraken_key_check.py",
+   "test": {"argv": ["{python}", "-I", "-B", "-m", "unittest", "discover", "-s", "tests", "-t", "."], "cwd": "cache/okx-check"}
+  }
+ ],
  "format": 1,
  "host": "trader@172.31.0.2",
  "identity": "~/.ssh/trader_vps_ed25519",

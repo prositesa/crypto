@@ -29,9 +29,9 @@ commit. History stays in git; this file says only what is true now.
 - Automatic takeover (the laptop starts by itself when the cloud stops): DESIGNED, NOT BUILT. Spec
   `.cache/agent-sdk/TAKEOVER-SPEC.md`; a partial, unreviewed `.cache/agent-sdk/takeover.py` exists
   from a stopped run: do not install it; build it from the spec, with review, first.
-- Kraken and SAFE BOX design hardening round 2 were running in the cloud; if their revisers
-  finished, `.cache/kr-design/PLAN.md` and `.cache/si-design/PLAN.md` end with a round-2 entry in
-  their DESIGN HARDENING LOG; if not, rerun `_wf/design_harden.js` with the round-2 args.
+- Kraken hardening round 2: DONE (plan revised). SAFE BOX round 2: stopped for the credit before its
+  reviser; see the work board. The cloud session stopped all background work at 17:25 UTC to keep
+  a few dollars for talking.
 
 ## Runs that were cut off by the limit on 2026-10-16 (do NOT resume blindly)
 
@@ -63,7 +63,8 @@ also answers U-KR-4 and half of U-KR-1).
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | - | NEXT, free: `_wf/planimpl.js` with R5 (lines 715-784), R6 (785-848), R7 (849-889) of `.cache/p4-design/PLAN.md`, and the chunk A review briefs of `_wf/p4impl.js` |
 | MV lane (MV2...MV16) | - | NEXT, free: a worktree from `main`, merge `sync-wip/win-naji/lane-newfiles` (the partial MV2 of 2026-10-16; 6 of its 18 files also changed on `main`: config keys, registry, defaults export, GLOSSARY, two config tests), finish MV2, then MV3..MV16 per `.cache/mv-design/PLAN.md` |
 | RC-KR2 review, router deploy of RC-KR2..4 | - | free (RC-KR1 is on the router already: drift 0) |
-| Kraken and SAFE BOX hardening round 2 | cloud `cloud-funny-noether` | running until the cloud credit ends; then check the plans' logs |
+| Kraken hardening round 2 | cloud `cloud-funny-noether` | DONE: `.cache/kr-design/PLAN.md` revised, its DESIGN HARDENING LOG (round 2) at the end; journal `.cache/kr-design/harden2/round2-journal.jsonl` |
+| SAFE BOX hardening round 2 | - | free: stopped for the credit with 33 of 35 agents done (attacks and nearly all verifications; findings in `.cache/si-design/harden2/round2-journal.jsonl`); left: the last 2 verifications (PC2-13, PC2-14) and the reviser; the Kraken reviser left notes for it at the end of `.cache/kr-design/PLAN.md` ("Notes for the SAFE BOX reviser") |
 | automatic takeover from `.cache/agent-sdk/TAKEOVER-SPEC.md` | - | free; review before install |
 
 ## Laptop bootstrap (once; Git Bash in `C:\Users\NSDAA\CRYPTO`)

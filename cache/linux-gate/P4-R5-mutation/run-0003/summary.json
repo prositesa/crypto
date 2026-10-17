@@ -1,0 +1,52 @@
+{
+ "label": "P4-R5-mutation",
+ "head": "aaa47d32a71c7fcc1c91200ee0858b69987ac0ed",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_stats.py::test_vt01_quantize_ratio_refuses_what_has_no_decimal[nan]"
+ ],
+ "started_utc": "2026-10-17T20:22:33.004798+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 85760,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.0,
+   "tail": "{\"files\": 827, \"directories\": 105, \"skipped\": 0}",
+   "files": 827,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 15
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_vt01_quantize_ratio_refuses_what_has_no_decimal[nan]",
+      "kind": "failed",
+      "fingerprint": "4485dbf594e13a821a628dfc8b9519dd260b80bb519f8e7c0feeec0522843b90",
+      "lines": [
+       "E       Failed: DID NOT RAISE StatsError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

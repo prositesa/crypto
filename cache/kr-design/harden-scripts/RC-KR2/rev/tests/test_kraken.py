@@ -901,6 +901,34 @@ class Reserve(KrakenCase):
         self.assertEqual(len([line for line in logs.output if "disk_reserve" in line]), 4)  # at 0, 60, 120 and 180 min
         self.assertEqual(len(self.gaps()), 1)
 
+    def governor_lines(self, logs):
+        return [line for line in logs.output if line.startswith("ERROR") and "the storage governor is not built" in line]
+
+    def test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left(self):
+        # 6.4 head: between the reserve + 30 GB and + 60 GB (here 130-160 GB), with no governor, ERROR once a day with
+        # the days left at the measured fill rate; writing goes on.
+        seen = []
+        with self.assertLogs(venues.log, "ERROR") as logs:
+            for hours, free in ((0, 150), (1, 149), (12, 145), (24, 140), (30, 139), (48, 130.5)):
+                self.clock.set(NOW + hours * 3600)
+                self.disk.free_gb = free
+                seen.append(venues.RESERVE.ok())
+        self.assertEqual(seen, [True] * 6)
+        lines = self.governor_lines(logs)
+        self.assertEqual(len(lines), 3, logs.output)  # at 0 h, 24 h and 48 h only
+        self.assertIn("raw recording pauses in about an unknown number of days", lines[0])  # no rate yet
+        self.assertIn("140.0 GB free", lines[1])
+        self.assertIn("raw recording pauses in about 2.0 days", lines[1])  # 10 GB a day, 20 GB above the pause level
+        self.assertIn("about 1.1 days", lines[2])  # 19.5 GB in 48 h (9.75 GB a day); 10.5 GB left
+        self.assertEqual(self.gaps(), [])
+
+    def test_above_the_reserve_plus_60_gb_there_is_no_daily_error(self):
+        with self.assertNoLogs(venues.log, "ERROR"):
+            for hours, free in ((0, 300), (25, 200), (50, 160.1)):
+                self.clock.set(NOW + hours * 3600)
+                self.disk.free_gb = free
+                self.assertTrue(venues.RESERVE.ok())
+
     def test_free_space_is_what_an_unprivileged_writer_may_use(self):
         guard = venues.ReserveGuard(statvfs=lambda path: statvfs_of(1000 * GB, 100 * GB, bfree=200 * GB))
         with self.assertLogs(venues.log, "ERROR"):
@@ -1023,6 +1051,7 @@ class SelfTest(unittest.TestCase):
             (venues, "write_pid", lambda f: None, "pid line"),
             (venues, "over_budget", lambda ctx, venue: False, "SYNC_BUDGET_S:"),
             (venues.ReserveGuard, "ok", lambda self: True, "reserve guard"),
+            (venues, "RESERVE_WARN_EXTRA", 0, "reserve guard"),
             (venues, "write_unit", broken_write, "a unit file"),
             (venues, "SYNC_BUDGET_S", 24 * 3600, "constants"),
         )

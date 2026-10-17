@@ -118,12 +118,21 @@ MUTANTS = {
     "N24 reserve share 5 %": (V, "RESERVE_SHARE = 0.10 ", "RESERVE_SHARE = 0.05 "),
     "N25 no hysteresis (resumes at the pause threshold)": (V, "elif free > resume_above:", "elif free >= pause_below:"),
     "N26 no gap row": (V, "        if started:\n            row = {", "        if False:\n            row = {"),
-    "N27 ERROR on every check (not once an hour)": (V, "            elif CLOCK.mono() - self.last_note >= RESERVE_ERROR_EVERY_S:", "            elif True:"),
+    "N27 ERROR on every check (not once an hour)": (V, "            elif now - self.last_note >= RESERVE_ERROR_EVERY_S:", "            elif True:"),
     "N28 free space counts root-reserved blocks (f_bfree)": (V, "st.f_bavail * st.f_frsize", "st.f_bfree * st.f_frsize"),
     "N29 a failing statvfs stops the archive": (
         V, '                log.warning("reserve guard: free space of %s unknown (%s); writing goes on", ROOT, exc)\n            return True',
         '                log.warning("reserve guard: free space of %s unknown (%s); writing goes on", ROOT, exc)\n            return False'),
     "N30 statvfs of / instead of ROOT": (V, "(self.statvfs or os.statvfs)(ROOT)", '(self.statvfs or os.statvfs)("/")'),
+    # ---- the daily ERROR between the reserve + 30 GB and + 60 GB (round-2 completion, 6.4 head)
+    "N40 no daily ERROR below the reserve + 60 GB": (V, "RESERVE_WARN_EXTRA = 60 * 10**9 ", "RESERVE_WARN_EXTRA = 0 * 10**9 "),
+    "N41 the daily ERROR on every check (not once a day)": (
+        V, "self.warned is None or now - self.warned >= RESERVE_WARN_EVERY_S", "True"),
+    "N42 the days left are never measured (rate unknown)": (
+        V, "rate = (first_free - free) / (now - first_at) if now - first_at >= RESERVE_RATE_MIN_S else 0.0", "rate = 0.0"),
+    "N43 the days left counted to an empty disk, not to the pause level": (
+        V, 'days = f"{(free - pause_below) / rate / 86_400:.1f}"', 'days = f"{free / rate / 86_400:.1f}"'),
+    "N44 the daily ERROR only below the reserve + 30 GB": (V, "RESERVE_WARN_EXTRA = 60 * 10**9 ", "RESERVE_WARN_EXTRA = 30 * 10**9 "),
     # ---- --selftest (LA-KR6 after-check)
     "N31 selftest verdict ignores failures": (V, "    failed = sum(1 for _, ok, _ in results if not ok)", "    failed = 0"),
     "N32 selftest counts a raising check as passed": (

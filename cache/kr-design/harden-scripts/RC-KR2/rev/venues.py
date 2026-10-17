@@ -65,7 +65,8 @@ Budget and disk: a venue's daily sync takes no new file after SYNC_BUDGET_S (20 
 the rest. The interim reserve guard (kr-design 6.4) reads statvfs of ROOT before each new data file: below
 10 % of the filesystem + 20 GB free no data file is written (one gap row {reason: disk_reserve} in
 <ROOT>/venues-gaps.jsonl, ERROR in the log once an hour) until free space is back above 10 % + 30 GB.
-Nothing is ever deleted by age.
+Below 10 % + 60 GB, with no storage governor, it logs ERROR once a day with the days left at the measured
+fill rate. Nothing is ever deleted by age.
 """
 
 import base64
@@ -108,6 +109,9 @@ RESERVE_SHARE = 0.10  # readme :169: 10 % of the disk stays free
 RESERVE_PAUSE_EXTRA = 20 * 10**9  # kr-design 6.4: below 10 % + 20 GB free no data file is written
 RESERVE_RESUME_EXTRA = 30 * 10**9  # ... until free space is back above 10 % + 30 GB
 RESERVE_ERROR_EVERY_S = 3600.0
+RESERVE_WARN_EXTRA = 60 * 10**9  # below 10 % + 60 GB with no governor: ERROR once a day, with the days left
+RESERVE_WARN_EVERY_S = 86_400.0
+RESERVE_RATE_MIN_S = 3600.0  # the fill rate is measured over at least an hour; before that the days left are unknown
 
 VENUES = ("bybit", "okx", "kraken")
 
@@ -347,13 +351,19 @@ class ReserveGuard:
     of the filesystem holding ROOT (f_blocks x f_frsize). Below RESERVE_SHARE of it + RESERVE_PAUSE_EXTRA,
     ok() is False: no data file is written, one gap row {reason: disk_reserve} goes to <ROOT>/venues-gaps.jsonl
     and an ERROR to the log, again once an hour while it lasts. Above RESERVE_SHARE + RESERVE_RESUME_EXTRA it
-    resumes by itself. It never deletes anything. A statvfs that fails does not stop the archive (WARNING)."""
+    resumes by itself. Between the reserve + 30 GB and + 60 GB (in fact whenever it is not paused and below
+    RESERVE_SHARE + RESERVE_WARN_EXTRA), with no storage governor, it logs ERROR once a day: "the storage governor
+    is not built; raw recording pauses in about N days", N from the fill rate measured since its first reading
+    (unknown before an hour has passed), as tape_recorder.py and xv_tops.py do. It never deletes anything.
+    A statvfs that fails does not stop the archive (WARNING)."""
 
     def __init__(self, statvfs=None) -> None:
         self.statvfs = statvfs  # None: os.statvfs
         self.paused = False
         self.since = 0
         self.last_note: float | None = None
+        self.warned: float | None = None
+        self.first: tuple[float, int] | None = None  # (mono, free) of the first reading: the fill rate's base
         self.lock = threading.Lock()
 
     def ok(self) -> bool:
@@ -371,17 +381,32 @@ class ReserveGuard:
         pause_below = total * RESERVE_SHARE + RESERVE_PAUSE_EXTRA
         resume_above = total * RESERVE_SHARE + RESERVE_RESUME_EXTRA
         started = noted = resumed = False
+        days = None
         with self.lock:
-            if not self.paused:
-                if free >= pause_below:
-                    return True
-                self.paused, self.since, self.last_note = True, now_ms(), CLOCK.mono()
+            now = CLOCK.mono()
+            if self.first is None:
+                self.first = (now, free)
+            fine = not self.paused and free >= pause_below
+            if fine:
+                if free < total * RESERVE_SHARE + RESERVE_WARN_EXTRA and (
+                        self.warned is None or now - self.warned >= RESERVE_WARN_EVERY_S):
+                    self.warned = now
+                    first_at, first_free = self.first
+                    rate = (first_free - free) / (now - first_at) if now - first_at >= RESERVE_RATE_MIN_S else 0.0
+                    days = f"{(free - pause_below) / rate / 86_400:.1f}" if rate > 0 else "an unknown number of"
+            elif not self.paused:
+                self.paused, self.since, self.last_note = True, now_ms(), now
                 started = True
             elif free > resume_above:
                 self.paused, resumed = False, True
-            elif CLOCK.mono() - self.last_note >= RESERVE_ERROR_EVERY_S:
-                self.last_note, noted = CLOCK.mono(), True
+            elif now - self.last_note >= RESERVE_ERROR_EVERY_S:
+                self.last_note, noted = now, True
             since = self.since
+        if days is not None:
+            log.error("disk reserve: %.1f GB free, below the 10 %% reserve + %.0f GB; the storage governor is not built; "
+                      "raw recording pauses in about %s days", free / 1e9, RESERVE_WARN_EXTRA / 1e9, days)
+        if fine:
+            return True
         gb = f"{free / 1e9:.1f} GB free of {total / 1e9:.1f} GB"
         if resumed:
             log.info("reserve guard: %s, above 10 %% + 30 GB again; data files are written again (paused since %s)", gb, ymd(since))
@@ -2399,7 +2424,7 @@ def _st_constants(net: _SelftestNet) -> None:
     _need(VENUES == ("bybit", "okx", "kraken") and KRAKEN_API == "https://futures.kraken.com", "VENUES or KRAKEN_API")
     _need(KRAKEN_WORKERS == 1 and KRAKEN_STOP_AFTER == 2 and KRAKEN_BAN_S == 600.0 and KRAKEN_RPS_CAP == 1, "Kraken pacing constants")
     _need(SYNC_BUDGET_S == 20 * 3600, f"SYNC_BUDGET_S is {SYNC_BUDGET_S}")
-    _need((RESERVE_SHARE, RESERVE_PAUSE_EXTRA, RESERVE_RESUME_EXTRA) == (0.10, 20 * 10**9, 30 * 10**9), "reserve thresholds")
+    _need((RESERVE_SHARE, RESERVE_PAUSE_EXTRA, RESERVE_RESUME_EXTRA, RESERVE_WARN_EXTRA, RESERVE_WARN_EVERY_S) == (0.10, 20 * 10**9, 30 * 10**9, 60 * 10**9, 86_400.0), "reserve thresholds")
     _need(KRAKEN_SYMBOL_RE.fullmatch("PF_XBTUSD") and not KRAKEN_SYMBOL_RE.fullmatch("PF_XBTUSDT") and not KRAKEN_SYMBOL_RE.fullmatch("PF_TSLAxUSD"), "KRAKEN_SYMBOL_RE")
 
 
@@ -2561,6 +2586,10 @@ def _st_reserve(net: _SelftestNet) -> None:
         free[0] = f
         seen.append(guard.ok())
     _need(seen == [True, False, False, True], f"pause and resume {seen}")
+    _need(guard.warned is not None, "no daily ERROR (storage governor not built) below 10 % + 60 GB")
+    above = ReserveGuard(statvfs=disk)
+    free[0] = 161.0
+    _need(above.ok() and above.warned is None, "a daily ERROR above 10 % + 60 GB")
     rows = [json.loads(line) for line in gaps.read_text().splitlines()] if gaps.exists() else []
     _need([r.get("reason") for r in rows] == ["disk_reserve"], f"gap rows {rows}")
     free[0] = 100.0
@@ -2594,7 +2623,7 @@ def _st_unit_file(net: _SelftestNet) -> None:
 
 
 SELFTEST_CHECKS = (
-    ("constants: VENUES, KRAKEN_API, KRAKEN_SYMBOL_RE, one Kraken worker, stop after 2 refusals, SYNC_BUDGET_S 20 h, reserve 10 % + 20/30 GB", _st_constants),
+    ("constants: VENUES, KRAKEN_API, KRAKEN_SYMBOL_RE, one Kraken worker, stop after 2 refusals, SYNC_BUDGET_S 20 h, reserve 10 % + 20/30/60 GB", _st_constants),
     ("safe_path takes kraken keys and refuses keys that leave ROOT", _st_safe_path),
     ("command line: list, fetch, sync and loop take kraken; other words are refused", _st_command_line),
     ("the three Kraken answer shapes and the four error shapes", _st_shapes),
@@ -2605,7 +2634,7 @@ SELFTEST_CHECKS = (
     ("a later run paces Kraken at 1 request/s after a refusal, even with VENUES_KRAKEN_RPS 2", _st_later_run),
     ("pid line: a lock file holds the pid of its holder alone", _st_pid),
     ("SYNC_BUDGET_S: a sync pass takes no new file after its budget; a fetch has none", _st_budget),
-    ("reserve guard: no data file below 10 % + 20 GB free, one disk_reserve gap row, resumes above 10 % + 30 GB", _st_reserve),
+    ("reserve guard: no data file below 10 % + 20 GB free, one disk_reserve gap row, resumes above 10 % + 30 GB, daily ERROR below 10 % + 60 GB", _st_reserve),
     ("a unit file is written whole, read back and recorded in the ledger", _st_unit_file),
 )
 

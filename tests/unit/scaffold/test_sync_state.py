@@ -975,22 +975,25 @@ def test_install_task_quotes_paths_with_spaces(world: World, tmp_path: Path) -> 
     code, _ = machine.run("install-task", system="Windows")
     assert code == EXIT_OK
     create, run = machine.runner.tool_calls("schtasks")
-    assert create[:9] == [
-        "schtasks",
-        "/Create",
-        "/F",
-        "/SC",
-        "ONLOGON",
-        "/RL",
-        "LIMITED",
-        "/TN",
-        "CRYPTO sync",
-    ]
-    command = create[10]
-    assert command.endswith(f'-I "{spaced / "scripts" / "sync_state.py"}" watch --repo "{spaced}"')
-    assert command.startswith('"')
+    assert create[:6] == ["schtasks", "/Create", "/F", "/TN", "CRYPTO sync", "/XML"]
+    definition = Path(create[6]).read_bytes().decode("utf-16")
+    assert definition.startswith('<?xml version="1.0" encoding="UTF-16"?>')
+    script = spaced / "scripts" / "sync_state.py"
+    assert (
+        f"<Arguments>-I &quot;{script}&quot; watch --repo &quot;{spaced}&quot;</Arguments>"
+        in definition
+    )
+    # A laptop leaves the charger: the default schtasks task would stop there (the watch died).
+    for setting in (
+        "<DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>",
+        "<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>",
+        "<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>",
+        "<Interval>PT1M</Interval>",
+        "<LogonTrigger>",
+        "<RunLevel>LeastPrivilege</RunLevel>",
+    ):
+        assert setting in definition, setting
     assert run == ["schtasks", "/Run", "/TN", "CRYPTO sync"]
-    assert subprocess.list2cmdline(create).count('\\"') == 6
     machine.runner.calls.clear()
     assert machine.run("uninstall-task", system="Windows")[0] == EXIT_OK
     assert machine.runner.tool_calls("schtasks")[-1] == [

@@ -56,6 +56,7 @@ import dataclasses
 import errno
 import fnmatch
 import hashlib
+import html
 import json
 import os
 import platform
@@ -191,7 +192,56 @@ ROUTER_NOT_CHECKED: Final = "not checked by the hook"
 TASK_NAME: Final = "CRYPTO sync"
 STARTUP_DIR_PARTS: Final = ("Microsoft", "Windows", "Start Menu", "Programs", "Startup")
 STARTUP_FILE: Final = "CRYPTO sync.cmd"
-TASK_COMMAND_LIMIT: Final = 261
+TASK_XML_FILE: Final = "task.xml"
+TASK_XML: Final = """<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>CRYPTO sync (scripts/sync_state.py watch)</Description>
+  </RegistrationInfo>
+  <Triggers>
+    <LogonTrigger>
+      <Enabled>true</Enabled>
+      <UserId>{account}</UserId>
+    </LogonTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>{account}</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings>
+      <StopOnIdleEnd>false</StopOnIdleEnd>
+      <RestartOnIdle>false</RestartOnIdle>
+    </IdleSettings>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Priority>7</Priority>
+    <RestartOnFailure>
+      <Interval>PT1M</Interval>
+      <Count>999</Count>
+    </RestartOnFailure>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>{command}</Command>
+      <Arguments>{arguments}</Arguments>
+    </Exec>
+  </Actions>
+</Task>
+"""
 
 # --- the selection filter -----------------------------------------------------------------------
 EXCLUDED_DIRS: Final = frozenset(
@@ -3445,16 +3495,32 @@ def windows_quote(value: str) -> str:
     return f'"{value}"'
 
 
-def task_command(ctx: Context, python: Path) -> str:
-    """The scheduled command: pythonw.exe -I "<script in the repo>" watch --repo "<repo>"."""
+def task_parts(ctx: Context, python: Path) -> tuple[str, str]:
+    """The scheduled program (pythonw.exe beside ``python``, else ``python``) and its arguments:
+    ``-I "<script in the repo>" watch --repo "<repo>"``."""
     pythonw = python.with_name("pythonw.exe")
     executable = pythonw if pythonw.exists() else python
     script = ctx.repo / "scripts" / "sync_state.py"
-    quoted = [windows_quote(str(item)) for item in (executable, script, ctx.repo)]
-    command = f"{quoted[0]} -I {quoted[1]} watch --repo {quoted[2]}"
-    if len(command) > TASK_COMMAND_LIMIT:
-        raise UsageError(f"the task command is longer than {TASK_COMMAND_LIMIT} characters")
-    return command
+    arguments = f"-I {windows_quote(str(script))} watch --repo {windows_quote(str(ctx.repo))}"
+    return str(executable), arguments
+
+
+def task_command(ctx: Context, python: Path) -> str:
+    """The whole command line (the Startup folder entry runs it)."""
+    executable, arguments = task_parts(ctx, python)
+    return f"{windows_quote(executable)} {arguments}"
+
+
+def task_xml(ctx: Context, python: Path) -> str:
+    """The Task Scheduler definition. Unlike ``schtasks /Create /SC ONLOGON`` it keeps running on
+    battery (the default stops a task when a laptop leaves the charger), has no time limit, and
+    is restarted a minute after it ends with an error."""
+    executable, arguments = task_parts(ctx, python)
+    domain, user = ctx.env.get("USERDOMAIN", ""), ctx.env.get("USERNAME", "")
+    account = html.escape(f"{domain}\\{user}" if domain else user)
+    return TASK_XML.format(
+        account=account, command=html.escape(executable), arguments=html.escape(arguments)
+    )
 
 
 def startup_file(ctx: Context) -> Path:
@@ -3508,19 +3574,12 @@ def install_task(ctx: Context, *, remove: bool) -> tuple[int, list[str]]:
             "integrated: see the sync report); run sync again once it is, then install-task.",
         ]
     command = task_command(ctx, Path(sys.executable))
-    create = [
-        "schtasks",
-        "/Create",
-        "/F",
-        "/SC",
-        "ONLOGON",
-        "/RL",
-        "LIMITED",
-        "/TN",
-        TASK_NAME,
-        "/TR",
-        command,
-    ]
+    definition = ctx.state_dir / TASK_XML_FILE
+    ctx.state_dir.mkdir(parents=True, exist_ok=True)
+    # Task Scheduler reads the definition as UTF-16 (the encoding its own export writes); the
+    # bytes are encoded here, so no text file is opened in a non-UTF-8 encoding (rule ENC-3).
+    definition.write_bytes(task_xml(ctx, Path(sys.executable)).encode("utf-16"))
+    create = ["schtasks", "/Create", "/F", "/TN", TASK_NAME, "/XML", str(definition)]
     done = ctx.runner(create, env=ctx.env)
     if not done.ok:
         return _install_startup(ctx, command, done.detail())

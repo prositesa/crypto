@@ -765,7 +765,7 @@ KRAKEN_MIN_GAP_S = 0.5  # the public REST budget is 2 requests a second (PLAN 4.
 KRAKEN_PAUSE_S = 600.0  # after a Cloudflare 429, 403 or 1015, or apiLimitExceeded (PLAN 4.8)
 KRAKEN_RETRY_AFTER_MAX_S = 3600.0  # a longer Retry-After is honoured up to an hour (never an endless pause)
 KRAKEN_STATS_EVERY_S = 3600.0
-CLOUDFLARE_1015_RE = re.compile(r"1015")  # "error code: 1015", not a Ray ID
+CLOUDFLARE_1015_RE = re.compile(r"(?<![0-9A-Za-z])1015(?![0-9A-Za-z])")  # "error code: 1015", not a Ray ID
 
 
 def read_body(response) -> bytes:
@@ -1023,7 +1023,7 @@ async def poll_kraken_status(stop: asyncio.Event, rest: KrakenRest) -> None:
                 row: dict[str, object] = {"rt": received, "st": body.get("serverTime")}
                 if utc_day(received) != full_day:
                     row |= {"full": True, "rows": [state[k] for k in sorted(state)]}
-                    full_day = utc_day(received)
+                    full_day = ""
                 else:
                     changed = [state[k] for k in sorted(state) if last.get(k) != state[k]]
                     gone = sorted(set(last) - set(state))

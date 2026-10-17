@@ -818,7 +818,7 @@ class KrakenRest:
         if now < self.paused_until:
             return None
         slot = max(now, self.next_at)
-        self.next_at = now + KRAKEN_MIN_GAP_S
+        self.next_at = slot + KRAKEN_MIN_GAP_S
         if slot > now:
             await asyncio.sleep(slot - now)
             if time.monotonic() < self.paused_until:
@@ -1027,7 +1027,7 @@ async def poll_kraken_status(stop: asyncio.Event, rest: KrakenRest) -> None:
                 else:
                     changed = [state[k] for k in sorted(state) if last.get(k) != state[k]]
                     gone = sorted(set(last) - set(state))
-                    row |= {"full": False, "rows": changed} | ({"gone": gone} if gone else {})
+                    row |= {"full": False, "rows": changed}
                     if not changed and not gone:
                         row = {}
                 if row:

@@ -831,7 +831,7 @@ class KrakenRest:
         error = body.get("error") if isinstance(body, dict) else None
         cloudflare_1015 = isinstance(body, str) and CLOUDFLARE_1015_RE.search(body) is not None
         if status in (403, 429) or cloudflare_1015 or error == "apiLimitExceeded":
-            pause = KRAKEN_PAUSE_S
+            pause = max(KRAKEN_PAUSE_S, retry_after_s(headers))
             self.paused_until = time.monotonic() + pause
             log.warning("kraken: HTTP %s on %s (%s); all Kraken REST paused %.0f s", status, path, str(body)[:200], pause)
             return None
@@ -1028,7 +1028,7 @@ async def poll_kraken_status(stop: asyncio.Event, rest: KrakenRest) -> None:
                     changed = [state[k] for k in sorted(state) if last.get(k) != state[k]]
                     gone = sorted(set(last) - set(state))
                     row |= {"full": False, "rows": changed} | ({"gone": gone} if gone else {})
-                    if not changed and not gone:
+                    if False:
                         row = {}
                 if row:
                     files.write(json.dumps(row, separators=(",", ":")), received)

@@ -830,7 +830,7 @@ class KrakenRest:
             return None
         error = body.get("error") if isinstance(body, dict) else None
         cloudflare_1015 = isinstance(body, str) and CLOUDFLARE_1015_RE.search(body) is not None
-        if status in (403, 429) or cloudflare_1015:
+        if status in (403, 429) or cloudflare_1015 or error == "apiLimitExceeded":
             pause = max(KRAKEN_PAUSE_S, retry_after_s(headers))
             self.paused_until = time.monotonic() + pause
             log.warning("kraken: HTTP %s on %s (%s); all Kraken REST paused %.0f s", status, path, str(body)[:200], pause)
@@ -1048,7 +1048,7 @@ def top_levels(levels: object, best_is_highest: bool, depth: int = KRAKEN_DEPTH_
         for lv in levels
         if isinstance(lv, list) and len(lv) >= 2 and isinstance(lv[0], (int, float)) and not isinstance(lv[0], bool)
     ]
-    return sorted(valid, key=lambda lv: lv[0], reverse=best_is_highest)[:depth]
+    return sorted(valid, key=lambda lv: lv[0], reverse=not best_is_highest)[:depth]
 
 
 async def poll_kraken_depth(stop: asyncio.Event, rest: KrakenRest) -> None:

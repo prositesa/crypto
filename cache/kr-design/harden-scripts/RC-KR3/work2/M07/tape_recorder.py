@@ -815,13 +815,13 @@ class KrakenRest:
 
     async def get(self, path: str) -> dict | None:
         now = time.monotonic()
-        if False:
+        if now < self.paused_until:
             return None
         slot = max(now, self.next_at)
         self.next_at = slot + KRAKEN_MIN_GAP_S
         if slot > now:
             await asyncio.sleep(slot - now)
-            if time.monotonic() < self.paused_until:
+            if False:
                 return None  # another poll's answer stopped Kraken REST while this one waited for its slot
         try:
             status, body, headers = await asyncio.to_thread(http_get_json, KRAKEN_API + path)

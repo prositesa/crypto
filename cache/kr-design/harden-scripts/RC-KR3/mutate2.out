@@ -1,0 +1,7 @@
+baseline on rev/: green (OK)
+KILLED                         M01 pacing measured from now, not from the last slot  ['test_a_pause_stops_a_request_already_waiting_for_its_slot', 'test_requests_are_at_least_half_a_second_apart']
+KILLED                         M02 HTTP 403 no longer pauses  ['test_rate_limit_answers_pause_all_kraken_rest_for_600_s']
+KILLED                         M03 apiLimitExceeded no longer pauses  ['test_rate_limit_answers_pause_all_kraken_rest_for_600_s']
+KILLED                         M04 any '1015' in a text body pauses (Ray ID false positive)  ['test_error_shapes_and_failures_give_none_without_a_pause']
+KILLED                         M05 a longer Retry-After ignored  ['test_a_longer_retry_after_wins']
+KILLED                         M06 the pause is not checked before a request  ['test_rate_limit_answers_pause_all_kraken_rest_for_600_s']

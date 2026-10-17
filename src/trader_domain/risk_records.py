@@ -134,7 +134,8 @@ def canonical_json(value: object) -> str:
 
 def content_hash(value: object) -> str:
     """The SHA-256 (lower-case hex) of ``canonical_json(value)``."""
-    return canonical_sha256(plain(value))
+    import hashlib, json
+    return hashlib.sha256(json.dumps(plain(value), sort_keys=True).encode()).hexdigest()
 
 
 def _is_hash(value: str) -> bool:

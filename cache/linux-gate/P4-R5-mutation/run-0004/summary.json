@@ -1,0 +1,100 @@
+{
+ "label": "P4-R5-mutation",
+ "head": "aaa47d32a71c7fcc1c91200ee0858b69987ac0ed",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_stats.py::test_vt05_m70_a_forming_bar_makes_the_series_incomplete",
+  "failed: tests/unit/risk/test_stats.py::test_vt07_the_forming_bar_never_reaches_a_number",
+  "failed: tests/integration/risk/test_replay_volatility.py::test_rp4_the_forming_bar_changes_the_atr_so_it_is_never_read[klines_btcusdt_1m.json]",
+  "failed: tests/integration/risk/test_replay_volatility.py::test_rp4_the_forming_bar_changes_the_atr_so_it_is_never_read[klines_xauusdt_1h.json]"
+ ],
+ "started_utc": "2026-10-17T20:22:46.829881+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89696,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.7,
+   "tail": "{\"files\": 827, \"directories\": 105, \"skipped\": 0}",
+   "files": 827,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_vt05_m70_a_forming_bar_makes_the_series_incomplete",
+      "kind": "failed",
+      "fingerprint": "bb1a9ce3f00348f4cb842924b56dc3d9782f8a5ca897d6fcdfb3ae137f0b5422",
+      "lines": [
+       "E       AssertionError: assert <VolQuality.STALE: 'STALE'> is <VolQuality.INCOMPLETE: 'INCOMPLETE'>",
+       "E        +  where <VolQuality.STALE: 'STALE'> = _quality((Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1790247600000, close_time_ms=1790251199999, open=Decimal('83473.50'), high=Decimal('83577.70'), low=Decimal('83350.50'), close=Decimal('83451.10'), volume=Decimal('0'), quote_volume=Decimal('0'), trades",
+       "E        +    where SeriesCompleteness(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, bar_count=498, first_open_ms=1790247600000, last_open_ms=1792036800000, gap_count=0, incomplete=False, as_of_utc_ns=1792040430000000000) = completeness_of((Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1790247600000, ",
+       "E        +  and   <VolQuality.INCOMPLETE: 'INCOMPLETE'> = VolQuality.INCOMPLETE"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_stats.py::test_vt07_the_forming_bar_never_reaches_a_number",
+      "kind": "failed",
+      "fingerprint": "aa1fc97e5a69bf052015eec632a1e2516f926b283e065fc36a62c8be35f90419",
+      "lines": [
+       "E       AssertionError: assert {(<VolQuality.STALE: 'STALE'>, None)} == {(<VolQuality.INCOMPLETE: 'INCOMPLETE'>, None)}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         (<VolQuality.STALE: 'STALE'>, None)",
+       "E         Extra items in the right set:",
+       "E         (<VolQuality.INCOMPLETE: 'INCOMPLETE'>, None)",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               (",
+       "E         -         <VolQuality.INCOMPLETE: 'INCOMPLETE'>,",
+       "E         +         <VolQuality.STALE: 'STALE'>,",
+       "E                   None,",
+       "E               ),",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/integration/risk/test_replay_volatility.py::test_rp4_the_forming_bar_changes_the_atr_so_it_is_never_read[klines_btcusdt_1m.json]",
+      "kind": "failed",
+      "fingerprint": "f50d9a2c9334a92706fac42b25013a684fbbe0d164ee35e0a86aa0777531c15d",
+      "lines": [
+       "E       AssertionError: assert <VolQuality.STALE: 'STALE'> is <VolQuality.INCOMPLETE: 'INCOMPLETE'>",
+       "E        +  where <VolQuality.STALE: 'STALE'> = AtrEstimate(quality=<VolQuality.STALE: 'STALE'>, atr=None, bars=499).quality",
+       "E        +  and   <VolQuality.INCOMPLETE: 'INCOMPLETE'> = VolQuality.INCOMPLETE"
+      ]
+     },
+     {
+      "id": "tests/integration/risk/test_replay_volatility.py::test_rp4_the_forming_bar_changes_the_atr_so_it_is_never_read[klines_xauusdt_1h.json]",
+      "kind": "failed",
+      "fingerprint": "d9be8796e04f751d00dbbb9b9603b4f523faa7d58c587914bad8d7ea32e57c85",
+      "lines": [
+       "E       AssertionError: assert <VolQuality.STALE: 'STALE'> is <VolQuality.INCOMPLETE: 'INCOMPLETE'>",
+       "E        +  where <VolQuality.STALE: 'STALE'> = AtrEstimate(quality=<VolQuality.STALE: 'STALE'>, atr=None, bars=99).quality",
+       "E        +  and   <VolQuality.INCOMPLETE: 'INCOMPLETE'> = VolQuality.INCOMPLETE"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

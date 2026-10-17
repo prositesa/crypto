@@ -97,7 +97,8 @@ MUTANTS = {
     "N09 fetch/sync write no pid": (V, "            write_pid(lock)\n", ""),
     "N10 the loop writes no pid into .venues-loop.lock": (V, "                write_pid(single)\n", ""),
     "N11 the loop writes no pid into .venues.lock while it syncs": (V, "            write_pid(work_lock)\n", ""),
-    "N12 the pid is appended (file not truncated)": (V, "    os.ftruncate(lock_file.fileno(), 0)\n", ""),
+    "N12 the pid is appended (file not truncated)": (V, "        os.ftruncate(lock_file.fileno(), 0)\n", ""),
+    "N39 a pid write failure stops the work": (V, '        log.warning("pid not written into %s: %s"', '        raise\n        log.warning("pid not written into %s: %s"'),
     "N13 the pid line holds a fixed text": (V, 'lock_file.write(f"{os.getpid()}\\n")', 'lock_file.write("pid\\n")'),
     # ---- SYNC_BUDGET_S (RC-KR2 Code bullet 10)
     "N14 the budget is ignored": (V, "    if deadline is None or CLOCK.mono() < deadline:\n        return False", "    if True:\n        return False"),

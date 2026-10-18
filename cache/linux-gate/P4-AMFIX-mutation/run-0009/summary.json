@@ -1,0 +1,53 @@
+{
+ "label": "P4-AMFIX-mutation",
+ "head": "c6356bf1b935efe7d747f7ab3a48f1769c615940",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_kl02_the_square_root_is_moved_up_so_an_exact_grid_value_comes_out_below"
+ ],
+ "started_utc": "2026-10-18T04:53:48.441438+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 85232,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.8,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 48
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_kl02_the_square_root_is_moved_up_so_an_exact_grid_value_comes_out_below",
+      "kind": "failed",
+      "fingerprint": "6fc695515550599f1e09c0a1d972dca61de569d263f00a34798181efd144f72a",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.010000000000') == Decimal('0.009999999999')",
+       "E        +  where Decimal('0.009999999999') = Decimal('0.009999999999')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

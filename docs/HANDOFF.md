@@ -32,8 +32,8 @@ commit. History stays in git; this file says only what is true now.
   Chunk A reviews done and fixed (board); P4 chunk B (R8-R14 + H1-H4) is next.
   R7 design point for the planner/user (F-R7-1): followed literally, an unhedged COIN-M coin wallet
   counts as cluster risk and stress at |delta| x s (0.05 BTC = 5,000 USD gives about 2,260 USD
-  stress), which blocks every crypto entry until the wallet is hedged; confirm, or give collateral
-  its own allowance. Also F-R7-2 (ReservationView/WorkingEntry lack margin type and leverage; add
+  stress), which blocks every crypto entry until the wallet is hedged; DECIDED 2026-10-18 by the user:
+  collateral gets its own allowance (readme-answers "COIN-M collateral has its own allowance"); build it in chunk B. Also F-R7-2 (ReservationView/WorkingEntry lack margin type and leverage; add
   in R11) and F-R7-3 (reference capital for CONTROLLED LIVE comes from R8/R11).
 - P4 items left by R6 for a decision (not in R6's files): (AMENDMENT 6 stop placement is now DONE:
   1.5 x ATR and a swing input, 2026-10-18); AMENDMENT 2 m_event has no

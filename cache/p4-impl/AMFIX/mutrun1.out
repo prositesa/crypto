@@ -31,3 +31,4 @@ FX-F2a | RK-55: a losing held position not refused (F2) | SURVIVED | exit 0 |
 FX-F2b | RK-55: an add below the held entry not refused (F2) | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_rk55_a_losing_held_position_or_an_add_below_its_entry_averages_down
 FX-F6a | total stress cap at the caller's leverage again (F6) | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_every_book_cap_against_its_oracle
 FX-F6b | pool cost at leverage 5 instead of 1 (F6) | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_usdc_pool_margins_a_usdc_candidate_with_its_entry_fee
+FX-F5 | pool cost without the entry fee (F5) | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_usdc_pool_margins_a_usdc_candidate_with_its_entry_fee

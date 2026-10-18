@@ -1,0 +1,34 @@
+R2-2 | FALSE_IS_TIGHTER: True vs True called looser | KILLED | exit 1 | failed: tests/unit/risk/test_limit_set.py::test_a_set_is_tighter_or_equal_to_itself
+R5-3 | worst adverse move over the OLDEST window | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_the_worst_adverse_move_keeps_the_newest_window_only
+R5-8 | sigma_ref over the OLDEST reference days | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_sigma_ref_is_the_median_of_the_newest_readings
+R5-13 | FHS window: the OLDEST cvar_max_days days | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_fhs_keeps_the_newest_days_of_its_window
+R5-14 | short history boundary: exactly cvar_min_days is short | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_fhs_a_coin_with_exactly_the_minimum_days_has_full_history
+R5-15 | rho minimum-bars boundary off by one | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_cr_a_window_with_exactly_its_minimum_of_returns_is_measured
+R5-17 | zero-range share boundary | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_vt05_a_zero_range_share_exactly_at_the_limit_is_reliable
+R5-18 | correlation input: a bar not flagged closed accepted | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_cr_a_bar_not_flagged_closed_makes_its_window_missing
+R6-4 | _upper_root rounds below the exact root | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_kl02_the_square_root_is_moved_up_so_an_exact_grid_value_comes_out_below
+R6-19 | clip target tie goes to the margin budget | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_binds_a_tie_with_the_margin_budget
+R6-20 | isolated wallet rounded up | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_the_isolated_wallet_of_the_estimate_is_cut_down
+R6-21 | _meets boundary | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_a_liquidation_exactly_at_the_requirement_meets_it
+R6-23 | _exact_or_up rounds the bracket size down | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_a_bracket_size_off_the_decimal_grid_takes_the_tier_above
+R6-26 | clipped size may exceed the requested quantity | SURVIVED | exit 0 | 
+R6-28 | probe not capped by the per-trade cap | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_kl05_a_working_cap_below_the_probe_bounds_no_edge_too
+R7-1 | _away rounds toward zero | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_amounts_round_away_from_zero_and_a_short_notional_toward_minus_infinity
+R7-2 | _down rounds equity up | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_an_equity_and_an_available_balance_round_down
+R7-11 | candidate CROSSED stress without fees | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_crossed_candidate_pays_its_exit_fee_in_the_stress_loss
+R7-17 | net room: a long candidate against a short net not seen | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_the_net_cap_mirrors_against_a_short_net
+R7-20 | tightest: the last cap wins a tie | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_the_first_cap_in_order_binds_on_a_tie
+R7-26 | a taker rebate lowers risk and stress | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_taker_rebate_never_lowers_risk_or_stress
+R7-27 | matched rows: the SMALLER quantity kept | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_matched_entry_and_reservation_count_the_larger_quantity[2-1]
+R5-12a | FHS z: the crypto floor put back on the denominator (A-MUT-12, F4) | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_fhs_a_jump_after_a_calm_spell_is_scaled_by_the_calm_sigma_not_a_floor
+R5-12b | FHS z: a zero sigma_(t-1) not caught (raw ZeroDivisionError) | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_fhs_a_zero_sigma_known_the_day_before_is_a_calc_failure
+FX-p6 | liquidation: a root beyond the last cap fails without trying the last tier (A-MUT-00) | KILLED | exit 1 | failed: tests/unit/risk/test_risk_math_golden.py::test_a_root_beyond_the_last_cap_sends_the_estimate_to_the_last_tier
+FX-cv02 | max_add_under_cvar: no step up after the bisection (A-MUT-00) | KILLED | exit 1 | failed: tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step
+FX-F3 | inverse loss per unit: the exit fee at the exit price again (F3) | KILLED | exit 1 | failed: tests/unit/risk/test_risk_math_golden.py::test_the_inverse_loss_per_contract_is_the_move_over_the_entry_plus_rates_on_the_face
+FX-F1a | stop sanity: a stop exactly at the swing accepted (F1) | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_the_stop_lies_beyond_the_recent_swing
+FX-F1b | ATR multiple back to 0.5 (F1) | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips
+FX-F2a | RK-55: a losing held position not refused (F2) | SURVIVED | exit 0 | 
+FX-F2b | RK-55: an add below the held entry not refused (F2) | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_rk55_a_losing_held_position_or_an_add_below_its_entry_averages_down
+FX-F6a | total stress cap at the caller's leverage again (F6) | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_every_book_cap_against_its_oracle
+FX-F6b | pool cost at leverage 5 instead of 1 (F6) | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_usdc_pool_margins_a_usdc_candidate_with_its_entry_fee
+FX-F5 | pool cost without the entry fee (F5) | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_usdc_pool_margins_a_usdc_candidate_with_its_entry_fee

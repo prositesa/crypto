@@ -53,6 +53,7 @@ from trader_domain.risk_stats import (
     StatsError,
     StressPosition,
     VolQuality,
+    aligned_returns,
     beta,
     clusters,
     correlation_group,
@@ -333,6 +334,15 @@ def test_vt05_more_than_a_fifth_of_zero_range_bars_in_the_last_168_is_unreliable
     assert _quality(_flatten(BTC_1H, 34)) is VolQuality.UNRELIABLE  # 34 / 168 = 0.202
 
 
+def test_vt05_a_zero_range_share_exactly_at_the_limit_is_reliable() -> None:
+    # 42 / 168 is exactly a quarter: at the limit is allowed, one bar more is not
+    quarter = stats_method({"risk.inv.max_zero_range_share": "0.25"})
+    for count, quality in ((42, VolQuality.OK), (43, VolQuality.UNRELIABLE)):
+        bars = _flatten(BTC_1H, count)
+        got = series_quality(bars, completeness=completeness_of(bars), clock=CLOCK, method=quarter)
+        assert got is quality
+
+
 @pytest.mark.parametrize(
     ("transform", "quality"),
     [
@@ -514,6 +524,35 @@ def test_m71_a_quiet_series_gets_the_family_floor(family: ContractFamily, floor:
     assert estimate.sigma_floor == floor == sigma_floor(family, METHOD)
 
 
+def test_sigma_ref_is_the_median_of_the_newest_readings() -> None:
+    # 700 wild hours, then 800 calm ones: more than 30 daily readings, the wild ones the oldest
+    wild = _wave(700, "1.0")
+    calm = [wild[-1] + (price - 100) for price in _wave(800, "0.02")]
+    hourly = synthetic_bars("XYZUSDT", H1, wild + calm, last_open_ms=LAST_1H_OPEN)
+    daily = synthetic_bars("XYZUSDT", D1, _wave(70, "0.0001"), last_open_ms=LAST_1D_OPEN)
+    series = CoinSeries(
+        coin="XYZ",
+        key=InstrumentKey(ContractVenue.USD_M, "XYZUSDT"),
+        family=ContractFamily.CRYPTO_PERPETUAL,
+        underlying=UnderlyingKind.COIN,
+        bars_1h=hourly,
+        bars_1d=daily,
+        completeness_1h=completeness_of(hourly),
+    )
+    estimate = vol_estimate(series, clock=CLOCK, method=METHOD)
+    oracle = oracle_vol(
+        hourly, daily, lam_h=0.5 ** (1 / 24), lam_d=0.94, floor=0.005, reference_days=30
+    )
+    every = oracle_vol(
+        hourly, daily, lam_h=0.5 ** (1 / 24), lam_d=0.94, floor=0.005, reference_days=10**6
+    )
+    assert every.readings >= 50
+    assert estimate.readings == oracle.readings == 30
+    assert estimate.sigma_ref is not None
+    assert abs(float(estimate.sigma_ref) - oracle.sigma_ref) < 1e-12
+    assert oracle.sigma_ref < every.sigma_ref  # the old wild readings are left out
+
+
 def test_sigma_floor_refuses_the_unknown_family() -> None:
     with pytest.raises(ValueError, match="known family"):
         sigma_floor(ContractFamily.UNKNOWN, METHOD)
@@ -584,6 +623,37 @@ def test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation() -> Non
     assert pair_correlation(xs, ys) < -0.99  # type: ignore[operator]
     value = rho_used(up, down, clock=CLOCK, method=METHOD)
     assert value > Decimal("0.99")  # |rho|, never rho (which would fall to the 0.5 across groups)
+
+
+def test_cr_a_window_with_exactly_its_minimum_of_returns_is_measured() -> None:
+    btc, eth = series_of("BTCUSDT"), series_of("ETHUSDT")
+    hourly = len(aligned_returns(btc.bars_1h, eth.bars_1h, timeframe=H1, window=720)[0])
+    daily = len(aligned_returns(btc.bars_1d, eth.bars_1d, timeframe=D1, window=180)[0])
+
+    def value(extra_1h: int, extra_1d: int) -> Decimal:
+        method = stats_method(
+            {
+                "risk.inv.corr_1h_min_bars": hourly + extra_1h,
+                "risk.inv.corr_1d_min_bars": daily + extra_1d,
+            }
+        )
+        return rho_used(btc, eth, clock=CLOCK, method=method)
+
+    # both windows measured: |rho| of two crypto coins, below the 1 of a missing pair
+    assert value(0, 0) < Decimal(1)
+    # one return short of a minimum: that window is missing, the 1 within the group joins
+    assert value(1, 0) == Decimal(1)
+    assert value(0, 1) == Decimal(1)
+
+
+def test_cr_a_bar_not_flagged_closed_makes_its_window_missing() -> None:
+    btc, eth = series_of("BTCUSDT"), series_of("ETHUSDT")
+    measured = rho_used(btc, eth, clock=CLOCK, method=METHOD)
+    assert measured < Decimal(1)
+    bars = list(btc.bars_1h)
+    bars[-10] = dataclasses.replace(bars[-10], closed=False)  # an old bar, not the newest
+    flagged = series_of("BTCUSDT", bars_1h=tuple(bars))
+    assert rho_used(flagged, eth, clock=CLOCK, method=METHOD) == Decimal(1)
 
 
 def test_cr02_the_same_coin_is_one_bet_with_rho_one() -> None:
@@ -734,7 +804,7 @@ def test_cv01_fhs_golden_on_the_captured_book_uses_k_ceil() -> None:
     assert abs(total - expected) <= len(exposures) * Fraction(MONEY_QUANTUM)
 
 
-def test_fhs_scenario_uses_the_sigma_known_the_day_before_and_the_floor() -> None:
+def test_fhs_scenario_uses_the_sigma_known_the_day_before() -> None:
     closes = [Decimal(100)] * 0 + _wave(40, "0.5")
     closes[-1] = closes[-2] / 2  # a -50 % day
     bars = synthetic_bars("XYZUSDT", D1, closes, last_open_ms=LAST_1D_OPEN)
@@ -754,7 +824,7 @@ def test_fhs_scenario_uses_the_sigma_known_the_day_before_and_the_floor() -> Non
     level = math.fsum(r * r for r in returns[:20]) / 20
     expected = []
     for value in returns[20:]:
-        z = value / max(math.sqrt(level), 0.005)
+        z = value / math.sqrt(level)  # plan R5: sigma_(t-1) as it is, no floor
         expected.append(max(-0.99, z * 0.02))
         level = 0.94 * level + 0.06 * value * value
     got = [float(row[0]) for row in scenarios.moves]
@@ -762,6 +832,72 @@ def test_fhs_scenario_uses_the_sigma_known_the_day_before_and_the_floor() -> Non
     assert all(abs(a - b) < 1e-12 for a, b in zip(got, expected, strict=True))
     large = fhs_scenarios([series], {"XYZ": Decimal(1)}, clock=CLOCK, method=method)
     assert large.moves[-1][0] == Decimal("-0.99")
+
+
+def _daily_series(closes: Sequence[Decimal]) -> CoinSeries:
+    bars = synthetic_bars("XYZUSDT", D1, closes, last_open_ms=LAST_1D_OPEN)
+    hourly = synthetic_bars("XYZUSDT", H1, _wave(500, "0.2"), last_open_ms=LAST_1H_OPEN)
+    return CoinSeries(
+        coin="XYZ",
+        key=InstrumentKey(ContractVenue.USD_M, "XYZUSDT"),
+        family=ContractFamily.CRYPTO_PERPETUAL,
+        underlying=UnderlyingKind.COIN,
+        bars_1h=hourly,
+        bars_1d=bars,
+        completeness_1h=completeness_of(hourly),
+    )
+
+
+def test_fhs_a_jump_after_a_calm_spell_is_scaled_by_the_calm_sigma_not_a_floor() -> None:
+    # review A-math F4: 299 calm days of +-0.05 % then -5 %: sigma_(t-1) is about 0.0005, far below
+    # the 0.005 crypto floor; the plan's z = r / sigma_(t-1) gives the -99 % scenario, a floored
+    # denominator would give about -20 %
+    closes, price = [], Decimal(100)
+    for index in range(299):
+        price = price * (Decimal("1.0005") if index % 2 == 0 else Decimal("0.9995"))
+        closes.append(price.quantize(Decimal("0.00000001")))
+    closes.append((closes[-1] * Decimal("0.95")).quantize(Decimal("0.00000001")))
+    series = _daily_series(closes)
+    method = stats_method({"risk.inv.cvar_min_days": 1})
+    scenarios = fhs_scenarios([series], {"XYZ": Decimal("0.02")}, clock=CLOCK, method=method)
+    returns = [float(b) / float(a) - 1 for a, b in pairwise(closes)]
+    level = math.fsum(r * r for r in returns[:20]) / 20
+    for value in returns[20:-1]:
+        level = 0.94 * level + 0.06 * value * value
+    assert math.sqrt(level) < 0.005
+    oracle = max(-0.99, returns[-1] / math.sqrt(level) * 0.02)
+    assert oracle == -0.99
+    assert scenarios.moves[-1][0] == Decimal("-0.99")
+
+
+def test_fhs_a_zero_sigma_known_the_day_before_is_a_calc_failure() -> None:
+    # 22 flat days seed a zero EWMA variance: the next day has no z (never a ZeroDivisionError)
+    closes = [Decimal(100)] * 22 + _wave(10, "0.5")
+    series = _daily_series(closes)
+    method = stats_method({"risk.inv.cvar_min_days": 1})
+    with pytest.raises(StatsError, match="zero") as caught:
+        fhs_scenarios([series], {"XYZ": Decimal("0.02")}, clock=CLOCK, method=method)
+    assert _code(caught) is RiskCode.CALC_FAILURE
+
+
+def test_fhs_keeps_the_newest_days_of_its_window() -> None:
+    btc = series_of("BTCUSDT")
+    method = stats_method({"risk.inv.cvar_max_days": 300})
+    scenarios = fhs_scenarios([btc], {"BTC": Decimal("0.02")}, clock=CLOCK, method=method)
+    assert len(scenarios.days) == 300
+    assert scenarios.days[-1] == btc.bars_1d[-1].open_time_ms
+    assert list(scenarios.days) == [bar.open_time_ms for bar in btc.bars_1d[-300:]]
+
+
+def test_fhs_a_coin_with_exactly_the_minimum_days_has_full_history() -> None:
+    btc = series_of("BTCUSDT")
+    days = len(btc.bars_1d) - 21  # the 1d EWMA is seeded on 20 returns
+    exact = stats_method({"risk.inv.cvar_min_days": days})
+    scenarios = fhs_scenarios([btc], {"BTC": Decimal("0.02")}, clock=CLOCK, method=exact)
+    assert (scenarios.coins, scenarios.short_history, len(scenarios.days)) == (("BTC",), (), days)
+    one_more = stats_method({"risk.inv.cvar_min_days": days + 1})
+    short = fhs_scenarios([btc], {"BTC": Decimal("0.02")}, clock=CLOCK, method=one_more)
+    assert (short.coins, short.short_history) == ((), ("BTC",))
 
 
 def test_fhs_scenarios_refuse_what_they_cannot_use() -> None:
@@ -1001,6 +1137,13 @@ def test_the_worst_adverse_move_of_the_captured_window(symbol: str, long: str, s
         max(by_hand, Fraction(0)), RATIO_QUANTUM
     )
     assert worst_adverse_move(daily[:1], LONG, window=499) is None
+
+
+def test_the_worst_adverse_move_keeps_the_newest_window_only() -> None:
+    closes = [Decimal(100), Decimal(50)] + [Decimal(50)] * 8  # the crash is the oldest pair
+    daily = synthetic_bars("XYZUSDT", D1, closes, last_open_ms=LAST_1D_OPEN)
+    assert worst_adverse_move(daily, LONG, window=3) == Decimal(0)
+    assert worst_adverse_move(daily, LONG, window=9) == Decimal("0.5")
 
 
 def test_stress_move_takes_the_largest_of_window_crash_and_floor() -> None:

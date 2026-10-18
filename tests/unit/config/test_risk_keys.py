@@ -170,7 +170,7 @@ RISK_INV_DEFAULTS: Final[Mapping[str, object]] = MappingProxyType(
         "risk.inv.stress_floor.premarket": D("0.30"),
         "risk.inv.slippage_k": D("2.0"),
         "risk.inv.funding_intervals": 3,
-        "risk.inv.stop_min_atr_multiple": D("0.5"),
+        "risk.inv.stop_min_atr_multiple": D("1.5"),
         "risk.inv.stop_min_cost_multiple": D("4"),
         "risk.inv.kelly_n_min": 50,
         "risk.inv.kelly_confidence": D("0.90"),

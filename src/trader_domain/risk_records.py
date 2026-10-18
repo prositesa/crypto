@@ -224,6 +224,8 @@ class ReleaseCause(StrEnum):
 
     USER_RESUME = "USER_RESUME"
     DAY_BOUNDARY = "DAY_BOUNDARY"
+    SYSTEM_COOLDOWN = "SYSTEM_COOLDOWN"
+    GUARD_CLEARED = "GUARD_CLEARED"
 
 
 class _Record(BaseModel):
@@ -295,6 +297,8 @@ class KillSwitchEngaged(_Record):
     trip_id: _Reference
     reason_codes: Annotated[ReasonCodes, Field(min_length=1)]
     flatten: StrictBool
+    scope: _Reference | None = None
+    source: Literal["ENGINE", "GUARD"] | None = None
 
     @model_validator(mode="after")
     def _names_the_switch(self) -> Self:
@@ -310,6 +314,10 @@ class KillSwitchReleased(_Record):
     book: RiskBook
     trip_id: _Reference
     cause: ReleaseCause
+    scope: _Reference | None = None
+    source: Literal["ENGINE", "GUARD"] | None = None
+    actor: Literal["SYSTEM", "HUMAN", "HUMAN_SAFEBOX"] | None = None
+    reason: StrictStr | None = None
 
 
 RiskEvent = Annotated[
@@ -336,6 +344,7 @@ class RecordKind(StrEnum):
     RISK_LIMIT_SET = "RISK_LIMIT_SET"
     RISK_EVENT = "RISK_EVENT"
     SCENARIO_SET = "SCENARIO_SET"
+    RISK_STATE = "RISK_STATE"
 
 
 class ChainedRecord(_Record):
@@ -464,6 +473,14 @@ class RiskEventRecord(ChainedRecord):
 
     record_kind: Literal[RecordKind.RISK_EVENT]
     event: RiskEvent
+
+
+class RiskStateRecord(ChainedRecord):
+    """An R8 state snapshot, ready for the Phase 5 repository (no I/O here)."""
+
+    record_kind: Literal[RecordKind.RISK_STATE]
+    book: RiskBook
+    state: JsonObject
 
 
 class ScenarioSetRecord(ChainedRecord):

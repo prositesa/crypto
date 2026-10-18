@@ -1,0 +1,53 @@
+{
+ "label": "A-mut-R6-2",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_kl02_golden_kelly_on_the_lower_bound"
+ ],
+ "started_utc": "2026-10-18T03:56:02.867094+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160172,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.9,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1098
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_kl02_golden_kelly_on_the_lower_bound",
+      "kind": "failed",
+      "fingerprint": "c908dff34c2f9b286363041af7fccfec813e0769614be0efc83c108a837fe3a6",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.024904034016') == Decimal('0.024321247871')",
+       "E        +  where Decimal('0.024321247871') = Decimal('0.024321247871')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

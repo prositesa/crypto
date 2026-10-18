@@ -1,0 +1,46 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+...................................................F
+=================================== FAILURES ===================================
+_________________ test_cv01_ties_are_broken_by_the_earlier_day _________________
+
+    def test_cv01_ties_are_broken_by_the_earlier_day() -> None:
+        sets = _one_coin_set(["-0.01", "-0.03", "0.02", "-0.03"])
+        result = portfolio_cvar(sets, {"BTC": Decimal(1)}, alpha=Decimal("0.75"))
+        assert result.k == 1
+>       assert result.tail_days == (sets.days[1],)
+E       assert (1791936000000,) == (1791763200000,)
+E         
+E         At index 0 diff: 1791936000000 != 1791763200000
+E         
+E         Full diff:
+E           (
+E         -     1791763200000,
+E         ?         ^ ^^
+E         +     1791936000000,
+E         ?         ^^ ^
+E           )
+
+tests/unit/risk/test_stats.py:712: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_stats.py::test_cv01_ties_are_broken_by_the_earlier_day
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:55:38.899889+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160920, "steps": {"snapshot": {"exit": 0, "seconds": 7.7, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 12.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1203}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_stats.py::test_cv01_ties_are_broken_by_the_earlier_day", "kind": "failed", "fingerprint": "bb270540a2e464cb4f63ec3103fb52d817f3f2329fa77a22147fbbf2d1a1fef4", "lines": ["E       assert (1791936000000,) == (1791763200000,)", "E", "E         At index 0 diff: 1791936000000 != 1791763200000", "E", "E         Full diff:", "E           (", "E         -     1791763200000,", "E         ?         ^ ^^", "E         +     1791936000000,", "E         ?         ^^ ^", "E           )"]}], "skips": {}}}}}

@@ -296,7 +296,7 @@ def _upper_root(value: Fraction) -> Fraction:
     if value == 0:
         return _ZERO
     ratio = _SQRT_CONTEXT.divide(Decimal(value.numerator), Decimal(value.denominator))
-    return Fraction(_SQRT_CONTEXT.next_plus(_SQRT_CONTEXT.sqrt(ratio)))
+    return Fraction(_SQRT_CONTEXT.next_minus(_SQRT_CONTEXT.sqrt(ratio)))
 
 
 def kelly_lcb_fraction(

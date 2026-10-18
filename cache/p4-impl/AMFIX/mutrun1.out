@@ -3,3 +3,6 @@ R5-3 | worst adverse move over the OLDEST window | KILLED | exit 1 | failed: tes
 R5-8 | sigma_ref over the OLDEST reference days | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_sigma_ref_is_the_median_of_the_newest_readings
 R5-13 | FHS window: the OLDEST cvar_max_days days | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_fhs_keeps_the_newest_days_of_its_window
 R5-14 | short history boundary: exactly cvar_min_days is short | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_fhs_a_coin_with_exactly_the_minimum_days_has_full_history
+R5-15 | rho minimum-bars boundary off by one | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_cr_a_window_with_exactly_its_minimum_of_returns_is_measured
+R5-17 | zero-range share boundary | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_vt05_a_zero_range_share_exactly_at_the_limit_is_reliable
+R5-18 | correlation input: a bar not flagged closed accepted | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_cr_a_bar_not_flagged_closed_makes_its_window_missing

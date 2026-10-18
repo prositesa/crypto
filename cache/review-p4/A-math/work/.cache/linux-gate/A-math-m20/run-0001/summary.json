@@ -1,0 +1,53 @@
+{
+ "label": "A-math-m20",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_stats.py::test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation"
+ ],
+ "started_utc": "2026-10-18T03:43:33.008210+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 109568,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.8,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 317
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation",
+      "kind": "failed",
+      "fingerprint": "b1fda2081021e6c8fb36be72bd639a95c78a0097aacba2cb549e2d14578e9048",
+      "lines": [
+       "E       AssertionError: assert Decimal('0E-12') > Decimal('0.99')",
+       "E        +  where Decimal('0.99') = Decimal('0.99')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

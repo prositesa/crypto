@@ -1,0 +1,15 @@
+{
+ "id": "R5-5",
+ "task": "R5",
+ "path": "src/trader_domain/risk_stats.py",
+ "edit": "max_add_under_cvar rounds the quantity UP",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1087
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step"
+ ]
+}

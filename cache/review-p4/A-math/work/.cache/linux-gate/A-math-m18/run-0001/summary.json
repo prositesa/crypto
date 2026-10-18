@@ -1,0 +1,54 @@
+{
+ "label": "A-math-m18",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_stats.py::test_the_worst_adverse_move_of_the_captured_window[BTCUSDT-0.165018222675-0.140712062239]"
+ ],
+ "started_utc": "2026-10-18T03:42:43.458993+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 113444,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.3,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 342
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_the_worst_adverse_move_of_the_captured_window[BTCUSDT-0.165018222675-0.140712062239]",
+      "kind": "failed",
+      "fingerprint": "664ec36721964e8be03bd974efd5dfd4780d6789175acb36f614dc1bbf7dce7e",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.140411061920') == Decimal('0.165018222675')",
+       "E        +  where Decimal('0.140411061920') = worst_adverse_move((Candle(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1748995200000, close_time_ms=1749081599999, open=Decimal('105330.10'), high=Decimal('105967.20'), low=Decimal('104111.70'), close=Decimal('104641.80'), volume=Decimal('0'), quote_volume=Decimal(",
+       "E        +  and   Decimal('0.165018222675') = Decimal('0.165018222675')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

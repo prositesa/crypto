@@ -830,7 +830,7 @@ def rho_used(
             missing = True
         else:
             measured.append(quantize_ratio(abs(rho)))
-    if missing:
+    if missing and not measured:
         measured.append(fallback)
     return max(measured)
 
@@ -1378,7 +1378,7 @@ def worst_adverse_move(
             continue
         previous = Fraction(earlier.close)
         if sign > 0:
-            move = 1 - Fraction(later.close) / previous
+            move = 1 - Fraction(later.low) / previous
         else:
             move = Fraction(later.high) / previous - 1
         worst = max(move, Fraction(0)) if worst is None else max(worst, move)

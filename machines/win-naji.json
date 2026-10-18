@@ -14,8 +14,8 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "15 files",
-  "reachable": true
+  "detail": "not checked by the hook",
+  "reachable": false
  },
  "skipped": [
   {
@@ -9874,6 +9874,26 @@
    "reason": "excluded directory"
   },
   {
+   "bytes": 2984,
+   "path": "cache/review-p4/A-mutation/run1.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 2294,
+   "path": "cache/review-p4/A-mutation/run2.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/review-p4/A-mutation/work/.cache/linux-gate/A-mut-R5-16/run-0001/pytest-B.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 59816,
+   "path": "cache/review-p4/A-mutation/work/src/trader_domain/risk_stats.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 7258,
    "path": "cache/review-p4/A-mutation/work/tests/contract/transport/test_secret_hygiene.py",
    "reason": "possible secret (secret assignment)"
@@ -9962,6 +9982,16 @@
    "bytes": 7211,
    "path": "cache/review-p4/A-mutation/work/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/review-p4/A-mutation/work2/.cache/linux-gate/A-mut-R5-7/run-0001/pytest-B.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 59831,
+   "path": "cache/review-p4/A-mutation/work2/src/trader_domain/risk_stats.py",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 7258,

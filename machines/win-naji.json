@@ -14,8 +14,8 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "15 files",
-  "reachable": true
+  "detail": "not checked by the hook",
+  "reachable": false
  },
  "skipped": [
   {
@@ -6869,6 +6869,11 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 0,
+   "path": "cache/linux-gate/P4-AMFIX-mutation/run-0022/pytest-B.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 2035283,
    "path": "cache/merge-brain/parent-brain/.cache/linux-gate/MERGE-1-collect-brain/run-0002/pytest-B.log",
    "reason": "possible secret (private key)"
@@ -7419,7 +7424,7 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 3037,
+   "bytes": 3334,
    "path": "cache/p4-impl/AMFIX/mutrun1.out",
    "reason": "ChangedWhileReadingError"
   },
@@ -7757,6 +7762,11 @@
    "bytes": 0,
    "path": "cache/p4-impl/R7/__pycache__/",
    "reason": "excluded directory"
+  },
+  {
+   "bytes": 195,
+   "path": "cache/p4-impl/mutate-state.json",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 110390,

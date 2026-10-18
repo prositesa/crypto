@@ -190,6 +190,12 @@ Unchanged by the user and still in force: the software live lock until the build
 
 ## Working across machines and AIs, 2026-10-17
 
+SAFE BOX round-2 defaults applied at SI0 completion (2026-10-18, under the user's standing
+recommended-default rule; si-design L-5): Q23 gap budget G9g stays ON with his switch on
+the safe-box page; amended Q5 uses the documented daily/drawdown reset floor instead of
+resetting below already incurred loss. These remain his editable choices. P4 AMENDMENT 8
+and the exact plan handoffs carry the corresponding implementation requirements.
+
 Sequential takeover clarification (2026-10-18): the user explicitly says not to work separately.
 When Claude's usage ends, Codex continues the SAME unfinished work in C:/Users/NSDAA/CRYPTO;
 when Codex stops, Claude continues from that point. Use the same existing memory and files;

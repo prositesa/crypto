@@ -22,7 +22,8 @@ def rename(text):
     text = re.sub(r"\bVenue\b", "VenueId", text)
     return re.sub(r"\bFamily\b", "ContractFamily", text)
 
-codes_body = codes[codes.index("class RefusalKind"):].rstrip() + "\n"
+codes_body = codes[codes.index("class RefusalKind"):].rstrip().replace("= MappingProxyType(", "= types.MappingProxyType(") + "
+"
 head = (ROOT / ".cache/p4-impl/SI0/guard_wire_head.py").read_text(encoding="utf-8")
 tail = (ROOT / ".cache/p4-impl/SI0/guard_wire_codec.py").read_text(encoding="utf-8")
 out = head.rstrip() + "\n\n\n" + codes_body + "\n\n" + rename(enums) + "\n\n" + rename(records) + "\n\n" + tail.lstrip()

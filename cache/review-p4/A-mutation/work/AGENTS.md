@@ -1,0 +1,62 @@
+# AGENTS.md: read this first (every AI, every session, every machine)
+
+This project is worked on from several places at once: the user's Windows laptop
+(`C:\Users\NSDAA\CRYPTO`), cloud sessions (`/home/user/crypto`), and more than one AI (Claude,
+and later others). The user's rule (2026-10-17): every version made anywhere reaches GitHub,
+every change on GitHub reaches every place, the router stays in step, and nothing is ever lost.
+`scripts/sync_state.py` does that. Your part is below.
+
+## 1. Before any other work
+
+1. Sync: `python -I scripts/sync_state.py sync` (on the laptop `C:/Python314/python.exe -I ...`).
+   On the laptop the background task `CRYPTO sync` also runs it every two minutes, whichever AI
+   is working; run it yourself anyway at the start and the end of your session.
+2. Read `docs/HANDOFF.md` (where the work stands, who is doing what, what is next), then
+   `docs/spec/RULES-PRECEDENCE.md`: `docs/spec/master-prompt.md` is the sole product
+   specification, the user's later answers in `docs/spec/readme-answers.md` amend it, and the
+   amendments listed in RULES-PRECEDENCE win over the quoted master-prompt text.
+3. Claim your task on the work board in `docs/HANDOFF.md` (your machine name from
+   `sync_state.py status`), commit, and sync, BEFORE you start. Never work on a task another
+   machine has claimed; ask the user instead.
+
+## 2. Where things live
+
+| What | Where | How it travels |
+|---|---|---|
+| Code, tests, docs | tracked files on `main` (and work branches) | ordinary commits; `sync` merges and pushes |
+| Design plans, router scripts, evidence, fixtures | `.cache/` (git-ignored on purpose; tests require that) | mirrored in the orphan branch `sync-state` (`cache/`) |
+| Workflow scripts of the orchestration tool | `_wf/` (git-ignored) | `sync-state` (`wf/`) |
+| Router deploy list and router inventory | `.cache/sync-router/manifest.json`, `inventory.json` | `sync-state` (`router/`) |
+| Claude's project memory on a machine | `~/.claude/projects/<key>/memory/` | `sync-state` (`claude-memory/`) |
+| Uncommitted work of any machine | that machine's working trees | snapshot refs `sync-wip/<machine>/<branch>` |
+| Local-only branches | that machine | `sync-backup/<machine>/<branch>` |
+
+Never merge `sync-state` into a code branch and never check it out in the working tree.
+Conversation transcripts are NOT mirrored (they contain secrets the user once pasted in chat);
+they stay where Claude Code keeps them and on claude.ai.
+
+## 3. Rules while working
+
+- Commit small and often on your current branch; `sync` pushes and merges it everywhere. Never
+  force-push, never rebase or reset a shared branch, never delete another machine's refs.
+- If `sync` reports a conflict, resolve it (a `*.sync-conflict-<sha>` file is the other side's
+  version of a `.cache` file; a code conflict leaves your tree untouched and names the commit).
+- No secret ever goes into a file, a commit, a prompt or the chat (SECURITY.md, M§56, M§57).
+  If the user pastes a key, do not use it: tell him to delete it and use the vault prompt.
+- The router is the server: container `trader-vps` on the user's MikroTik CCR2116,
+  `trader@172.31.0.2`, reachable only from the laptop (his home network), never from the cloud.
+  Router files change ONLY through `python -I scripts/sync_state.py deploy`: it runs each file's
+  tests first, copies, runs the file's self-check on the router, and rolls back if that fails.
+  A new router file gets an entry in `.cache/sync-router/manifest.json`.
+- Development method (M§84, M§85): a phase or task is done only when its gate is green.
+  The authoritative gate is `C:/Python314/python.exe -I scripts/linux_gate.py gate --label <TASK>`
+  on the laptop's Docker. A cloud session has no access to the Debian mirror the gate image
+  needs, so it runs the same tools and both pytest legs with the same Python 3.14 and the same
+  locked packages (see `docs/HANDOFF.md`, "Checks in a cloud session") and says so.
+- Talk to the user in Arabic, plainly and briefly. Record every decision he makes in
+  `docs/spec/readme-answers.md` in the same commit as the work it changes.
+
+## 4. Before you stop (or when a usage limit is near)
+
+Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
+`sync`. Uncommitted work is still saved as a `sync-wip` snapshot, but a commit is clearer.

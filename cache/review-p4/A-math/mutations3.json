@@ -1,0 +1,52 @@
+[
+ {
+  "id": 54,
+  "file": "risk_book.py",
+  "edit": "or (price.as_of_utc_ns == held.as_of_utc_ns and price.index_price < held.index_price) -> or (price.as_of_utc_ns == held.as_of_utc_ns and price.index_price > held.index_price)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_book.py::test_the_freshest_index_prices_a_coin_and_a_tie_takes_the_lower"
+  ]
+ },
+ {
+  "id": 55,
+  "file": "risk_book.py",
+  "edit": "return account.reconciled and 0 <= now_utc_ns - account.as_of_utc_ns <= max_age_ns -> return account.reconciled and 0 <= now_utc_ns - account.as_of_utc_ns < max_age_ns",
+  "status": "SURVIVED",
+  "killer": []
+ },
+ {
+  "id": 56,
+  "file": "risk_book.py",
+  "edit": "if row.family is not None:\n            by_family -> if True:\n            by_family",
+  "status": "SURVIVED",
+  "killer": []
+ },
+ {
+  "id": 57,
+  "file": "risk_book.py",
+  "edit": "open_risk=_total(row.risk for row in book), -> open_risk=_total(row.risk for row in rows),",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_book.py::test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress"
+  ]
+ },
+ {
+  "id": 58,
+  "file": "risk_book.py",
+  "edit": "count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room > 0 else 0 -> count = math.ceil(room / Fraction(unit_use) / Fraction(step)) if room > 0 else 0",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_book.py::test_a_usdc_pool_margins_a_usdc_candidate_with_its_entry_fee"
+  ]
+ },
+ {
+  "id": 59,
+  "file": "risk_book.py",
+  "edit": "+ Fraction(candidate.entry_fee_rate) * abs(Fraction(unit.notional)) -> + 0",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_book.py::test_a_usdc_pool_margins_a_usdc_candidate_with_its_entry_fee"
+  ]
+ }
+]

@@ -1,0 +1,15 @@
+{
+ "id": "R6-3",
+ "task": "R6",
+ "path": "src/trader_domain/risk_sizing.py",
+ "edit": "Kelly: recent window dropped from the min",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1116
+ },
+ "killed_by": [
+  "tests/unit/risk/test_sizing.py::test_kl07_the_decay_takes_the_smaller_of_the_recent_and_the_whole_record"
+ ]
+}

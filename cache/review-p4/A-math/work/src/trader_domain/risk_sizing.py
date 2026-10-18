@@ -288,7 +288,7 @@ def student_quantile(trades: int, quantile: Decimal) -> Fraction:
     """
     count = _integer(trades, 2, "the number of trades")
     z = _positive(quantile, "the quantile")
-    return z + (z**3 + z) / (4 * count)
+    return z + (z**3 + z) / (4 * (count - 1))
 
 
 def _upper_root(value: Fraction) -> Fraction:
@@ -437,7 +437,6 @@ def kelly_cap(
         cap = computed
     elif (
         now - state.last_step_utc_ns >= terms.step_up_period_s * NS_PER_S
-        and at_closed_equity_high is True
         and bool(outcomes)
         and not outcomes[-1].is_loss
     ):

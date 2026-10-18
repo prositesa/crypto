@@ -288,7 +288,7 @@ def student_quantile(trades: int, quantile: Decimal) -> Fraction:
     """
     count = _integer(trades, 2, "the number of trades")
     z = _positive(quantile, "the quantile")
-    return z + (z**3 + z) / (4 * count)
+    return z + (z**3 + z) / (4 * (count - 1))
 
 
 def _upper_root(value: Fraction) -> Fraction:
@@ -497,7 +497,7 @@ def drawdown_multiplier(*, drawdown: Decimal, limit: Decimal, method: RiskMethod
         return Decimal(1)
     if end <= start or depth >= end:
         return _exact(floor)
-    return _ratio_down(_ONE - (_ONE - floor) * (depth - start) / (end - start))
+    return _ratio_down(_ONE - (_ONE - floor) * (depth - start) / end)
 
 
 def day_multiplier(*, day_loss: Decimal, daily_limit: Decimal, method: RiskMethod) -> Decimal:

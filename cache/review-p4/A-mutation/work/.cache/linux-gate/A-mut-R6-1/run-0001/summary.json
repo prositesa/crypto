@@ -1,0 +1,54 @@
+{
+ "label": "A-mut-R6-1",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_kl01_the_quantile_is_the_first_order_cornish_fisher_expansion"
+ ],
+ "started_utc": "2026-10-18T03:45:56.336133+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160808,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.7,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 11.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1096
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_kl01_the_quantile_is_the_first_order_cornish_fisher_expansion",
+      "kind": "failed",
+      "fingerprint": "6acdb5b2346143aae433e5864cdfde26aab9e102967d2e93ef6575eebe678b22",
+      "lines": [
+       "E           AssertionError: assert Fraction(1664969013, 976562500) == Fraction(1039187763, 488281250)",
+       "E            +  where Fraction(1664969013, 976562500) = student_quantile(2, Decimal('1.2816'))",
+       "E            +    where Decimal('1.2816') = Decimal('1.2816')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

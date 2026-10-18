@@ -24,3 +24,5 @@
 {"id": 24, "file": "risk_stats.py", "edit": "sigma_now=max(measured, floor), -> sigma_now=measured if measured > 0 else floor,", "status": "KILLED", "killer": ["tests/unit/risk/test_stats.py::test_m71_a_quiet_series_gets_the_family_floor[CRYPTO_PERPETUAL-floor0]"]}
 {"id": 25, "file": "risk_stats.py", "edit": "raw.append((len(own) * ratio + shrinkage) / (len(own) + shrinkage)) -> raw.append(ratio)", "status": "KILLED", "killer": ["tests/unit/risk/test_stats.py::test_vt01_the_kernel_hash_is_pinned"]}
 {"id": 26, "file": "risk_stats.py", "edit": "z = returns[index - 1] / max(math.sqrt(known), lowest) -> z = returns[index - 1] / math.sqrt(known)", "status": "SURVIVED", "killer": []}
+{"id": 27, "file": "risk_sizing.py", "edit": "return z + (z**3 + z) / (4 * (count - 1)) -> return z + (z**3 + z) / (4 * count)", "status": "KILLED", "killer": ["tests/unit/risk/test_sizing.py::test_kl01_the_quantile_is_the_first_order_cornish_fisher_expansion"]}
+{"id": 28, "file": "risk_sizing.py", "edit": "return Fraction(_SQRT_CONTEXT.next_plus(_SQRT_CONTEXT.sqrt(ratio))) -> return Fraction(_SQRT_CONTEXT.next_minus(_SQRT_CONTEXT.sqrt(ratio)))", "status": "SURVIVED", "killer": []}

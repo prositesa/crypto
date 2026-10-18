@@ -1,0 +1,53 @@
+{
+ "label": "A-mut-R4-11",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_funding_is_paid_by_the_side_the_rate_names[SHORT-0.0001-21--2.1]"
+ ],
+ "started_utc": "2026-10-18T03:41:00.078261+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160464,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.3,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 962
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_funding_is_paid_by_the_side_the_rate_names[SHORT-0.0001-21--2.1]",
+      "kind": "failed",
+      "fingerprint": "f7d02f430eabc92afe2366e4143ef69a3c2b901edd3a924b88803d2baf4b851b",
+      "lines": [
+       "E       AssertionError: assert Decimal('2.10000000') == Decimal('-2.1')",
+       "E        +  where Decimal('-2.1') = Decimal('-2.1')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

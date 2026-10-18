@@ -1,0 +1,65 @@
+{
+ "label": "P4-AFIX-mutation",
+ "head": "d9efd7bbce79c0c00d34f8459cd17de64388552f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_limit_set.py::test_a_set_object_with_another_label_or_shape_is_refused[no_object_hash]",
+  "failed: tests/unit/risk/test_limit_set.py::test_a_set_object_with_another_label_or_shape_is_refused[extra_member]"
+ ],
+ "started_utc": "2026-10-18T03:40:38.816705+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77864,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.1,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 185
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_a_set_object_with_another_label_or_shape_is_refused[no_object_hash]",
+      "kind": "failed",
+      "fingerprint": "e95f50925ad0959484c0b268320ad8c1d337efb816723bea31d91d3527d05365",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'not a limit set record'",
+       "E         Actual message: 'the limit set object does not give its object hash'"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_a_set_object_with_another_label_or_shape_is_refused[extra_member]",
+      "kind": "failed",
+      "fingerprint": "e95f50925ad0959484c0b268320ad8c1d337efb816723bea31d91d3527d05365",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'not a limit set record'",
+       "E         Actual message: 'the limit set object does not give its object hash'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

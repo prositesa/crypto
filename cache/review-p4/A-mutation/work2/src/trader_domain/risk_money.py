@@ -1052,7 +1052,7 @@ def loss_per_unit(
         abs(entry - exit_price)
         + max(_ZERO, Fraction(costs.entry_fee_rate)) * entry
         + max(_ZERO, Fraction(costs.exit_fee_rate)) * exit_price
-        + entry * adverse_funding
+        + entry * adverse_funding * costs.funding_intervals
     )
     if cs is None:
         return _exact_decimal(loss)

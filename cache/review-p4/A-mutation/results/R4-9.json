@@ -1,0 +1,15 @@
+{
+ "id": "R4-9",
+ "task": "R4",
+ "path": "src/trader_domain/risk_money.py",
+ "edit": "loss_per_unit: one funding interval whatever n_fund",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 970
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_golden.py::test_only_adverse_funding_adds_to_the_loss[LONG-0.0001-24.828]"
+ ]
+}

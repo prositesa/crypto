@@ -1065,7 +1065,7 @@ def _tail_size(window: int, alpha: Decimal) -> int:
     """``k = ceil(W x (1 - alpha))``, exactly."""
     if not _finite_decimal(alpha) or not Decimal(0) < alpha < Decimal(1):
         raise _failure("alpha lies in (0, 1)")
-    return math.ceil(window * (1 - Fraction(alpha)))
+    return math.floor(window * (1 - Fraction(alpha)))
 
 
 @dataclass(frozen=True, slots=True)

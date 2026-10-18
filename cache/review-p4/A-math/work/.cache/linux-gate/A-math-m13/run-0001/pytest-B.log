@@ -1,0 +1,60 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py tests/unit/risk/test_stats.py tests/unit/risk/test_sizing.py tests/unit/risk/test_book.py tests/unit/risk/test_portfolio_correlation.py tests/integration/risk -q -x -p no:cacheprovider
+........................................................................ [ 14%]
+.......................................F
+=================================== FAILURES ===================================
+_________ test_a_tier_that_never_liquidates_defers_to_the_lowest_tier __________
+
+    def test_a_tier_that_never_liquidates_defers_to_the_lowest_tier() -> None:
+        # Long 1 at 2,000 (notional 2,000 in tier 2) at 2x, WB 1,000. Tier 2 (55%, cum 1,026 by the
+        # recursion) never meets the balance: 1,000 + 1,026 - 2,000 > 0. But the notional falls with
+        # the price, and on tier 1 (1%, cum 0) the balance meets the margin at 1,010.10...: at 1,010
+        # the balance is 10 and the maintenance margin 10.10. Reading tier 2's "never" as the answer
+        # would call a liquidating position safe.
+        table = make_table([("0", "1900", "0.01", "0", 20), ("1900", "1000000", "0.55", "1026", 1)])
+        assert cum_continuity_report(table).continuous
+        estimate = liquidation_price(
+            table,
+            model=USDM,
+            side=LONG,
+            quantity=Decimal(1),
+            entry_price=Decimal(2_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=None,
+            tick=CENT,
+            cross=None,
+            venue_terms=None,
+        )
+>       assert (estimate.status, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            0,
+            2,
+        )
+E       AssertionError: assert (<LiquidationStatus.NONE: 'NONE'>, 1, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, 0, 2)
+E         
+E         At index 0 diff: <LiquidationStatus.NONE: 'NONE'> != <LiquidationStatus.PRICE: 'PRICE'>
+E         
+E         Full diff:
+E           (
+E         -     <LiquidationStatus.PRICE: 'PRICE'>,
+E         ?                        ^^^^    ^^^^
+E         +     <LiquidationStatus.NONE: 'NONE'>,
+E         ?                        ^^^    ^^^
+E         -     0,
+E         ?     ^
+E         +     1,
+E         ?     ^
+E         -     2,
+E         ?     ^
+E         +     1,
+E         ?     ^
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:795: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_tier_that_never_liquidates_defers_to_the_lowest_tier
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:40:32.490107+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 105620, "steps": {"snapshot": {"exit": 0, "seconds": 7.8, "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}", "files": 834, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 111}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_a_tier_that_never_liquidates_defers_to_the_lowest_tier", "kind": "failed", "fingerprint": "77146d9c5ba923cab581a6198836358a39086de68faeb3a184bf10c49b9cf211", "lines": ["E       AssertionError: assert (<LiquidationStatus.NONE: 'NONE'>, 1, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, 0, 2)", "E", "E         At index 0 diff: <LiquidationStatus.NONE: 'NONE'> != <LiquidationStatus.PRICE: 'PRICE'>", "E", "E         Full diff:", "E           (", "E         -     <LiquidationStatus.PRICE: 'PRICE'>,", "E         ?                        ^^^^    ^^^^", "E         +     <LiquidationStatus.NONE: 'NONE'>,", "E         ?                        ^^^    ^^^", "E         -     0,", "E         ?     ^", "E         +     1,", "E         ?     ^", "E         -     2,", "E         ?     ^", "E         +     1,", "E         ?     ^", "E           )"]}], "skips": {}}}}}

@@ -1,0 +1,53 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_limit_set.py
+........................................................................ [ 38%]
+........................................................................ [ 77%]
+............FF.............................                              [100%]
+=================================== FAILURES ===================================
+___ test_a_set_object_with_another_label_or_shape_is_refused[no_object_hash] ___
+
+edit = 'no_object_hash'
+
+    @pytest.mark.parametrize("edit", ["label", "no_object_hash", "extra_member"])
+    def test_a_set_object_with_another_label_or_shape_is_refused(edit: str) -> None:
+        record = _json_copy(make_limits().to_record())
+        if edit == "label":
+            record["label"] = "confirmed"
+        elif edit == "no_object_hash":
+            del record["object_hash"]
+        else:
+            record["note"] = "x"
+>       with pytest.raises(ValueError, match="not a limit set record") as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'not a limit set record'
+E         Actual message: 'the limit set object does not give its object hash'
+
+tests/unit/risk/test_limit_set.py:359: AssertionError
+____ test_a_set_object_with_another_label_or_shape_is_refused[extra_member] ____
+
+edit = 'extra_member'
+
+    @pytest.mark.parametrize("edit", ["label", "no_object_hash", "extra_member"])
+    def test_a_set_object_with_another_label_or_shape_is_refused(edit: str) -> None:
+        record = _json_copy(make_limits().to_record())
+        if edit == "label":
+            record["label"] = "confirmed"
+        elif edit == "no_object_hash":
+            del record["object_hash"]
+        else:
+            record["note"] = "x"
+>       with pytest.raises(ValueError, match="not a limit set record") as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'not a limit set record'
+E         Actual message: 'the limit set object does not give its object hash'
+
+tests/unit/risk/test_limit_set.py:359: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_limit_set.py::test_a_set_object_with_another_label_or_shape_is_refused[no_object_hash]
+FAILED tests/unit/risk/test_limit_set.py::test_a_set_object_with_another_label_or_shape_is_refused[extra_member]
+2 failed, 185 passed in 0.63s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:40:38.816705+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77864, "steps": {"snapshot": {"exit": 0, "seconds": 8.1, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 185}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_limit_set.py::test_a_set_object_with_another_label_or_shape_is_refused[no_object_hash]", "kind": "failed", "fingerprint": "e95f50925ad0959484c0b268320ad8c1d337efb816723bea31d91d3527d05365", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'not a limit set record'", "E         Actual message: 'the limit set object does not give its object hash'"]}, {"id": "tests/unit/risk/test_limit_set.py::test_a_set_object_with_another_label_or_shape_is_refused[extra_member]", "kind": "failed", "fingerprint": "e95f50925ad0959484c0b268320ad8c1d337efb816723bea31d91d3527d05365", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'not a limit set record'", "E         Actual message: 'the limit set object does not give its object hash'"]}], "skips": {}}}}}

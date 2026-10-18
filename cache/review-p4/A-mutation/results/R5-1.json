@@ -1,0 +1,15 @@
+{
+ "id": "R5-1",
+ "task": "R5",
+ "path": "src/trader_domain/risk_stats.py",
+ "edit": "CVaR money rounded down",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1085
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses"
+ ]
+}

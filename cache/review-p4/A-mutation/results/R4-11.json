@@ -1,0 +1,15 @@
+{
+ "id": "R4-11",
+ "task": "R4",
+ "path": "src/trader_domain/risk_money.py",
+ "edit": "funding_estimate: the side ignored (a short pays a positive rate)",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 962
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_golden.py::test_funding_is_paid_by_the_side_the_rate_names[SHORT-0.0001-21--2.1]"
+ ]
+}

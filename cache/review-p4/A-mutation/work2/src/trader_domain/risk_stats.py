@@ -1372,7 +1372,7 @@ def worst_adverse_move(
     if sign is None:
         raise ValueError("a side is LONG or SHORT")
     worst: Fraction | None = None
-    pairs = list(pairwise(bars))[-window:] if window > 0 else []
+    pairs = list(pairwise(bars))[:window] if window > 0 else []
     for earlier, later in pairs:
         if later.open_time_ms - earlier.open_time_ms != _DAY_MS or earlier.close <= 0:
             continue

@@ -428,7 +428,7 @@ def combined_entry(
         mean = sum((size * price for size, price in zip(sizes, prices, strict=True)), _ZERO) / sum(
             sizes, _ZERO
         )
-    return _significant(mean, ROUND_FLOOR if sign > 0 else ROUND_CEILING)
+    return _significant(mean, ROUND_CEILING if sign > 0 else ROUND_FLOOR)
 
 
 # ---------------------------------------------------------------------------------------------

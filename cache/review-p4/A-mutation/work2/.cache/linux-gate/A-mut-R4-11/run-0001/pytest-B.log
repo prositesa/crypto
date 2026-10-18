@@ -1,0 +1,59 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+..........................F
+=================================== FAILURES ===================================
+____ test_funding_is_paid_by_the_side_the_rate_names[SHORT-0.0001-21--2.1] _____
+
+side = <PositionDirection.SHORT: 'SHORT'>, rate = '0.0001', intervals = 21
+expected = '-2.1'
+
+    @pytest.mark.parametrize(
+        ("side", "rate", "intervals", "expected"),
+        [
+            # L1 (WORKED): 0.010 BTC at 100,000, 21 payments of 0.01%: 2.10 USDT paid by the long
+            (LONG, "0.0001", 21, "2.1"),
+            (SHORT, "0.0001", 21, "-2.1"),
+            (LONG, "-0.0001", 1, "-0.1"),
+            (SHORT, "-0.0001", 1, "0.1"),
+            # one payment at a 2% cap is 20 USDT: 20% of the 100 USDT margin at 10x
+            (LONG, "0.02", 1, "20"),
+            (LONG, "0.0001", 0, "0"),
+        ],
+    )
+    def test_funding_is_paid_by_the_side_the_rate_names(
+        side: PositionDirection, rate: str, intervals: int, expected: str
+    ) -> None:
+        paid = funding_estimate(
+            model=USDM,
+            side=side,
+            quantity=Decimal("0.010"),
+            mark_price=Decimal(100_000),
+            rate=Decimal(rate),
+            intervals=intervals,
+            contract_size=None,
+            contract_value=None,
+        )
+>       assert paid == Decimal(expected)
+E       AssertionError: assert Decimal('2.10000000') == Decimal('-2.1')
+E        +  where Decimal('-2.1') = Decimal('-2.1')
+
+tests/unit/risk/test_risk_math_golden.py:1094: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_funding_is_paid_by_the_side_the_rate_names[SHORT-0.0001-21--2.1]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:41:00.078261+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160464, "steps": {"snapshot": {"exit": 0, "seconds": 8.3, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 962}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_funding_is_paid_by_the_side_the_rate_names[SHORT-0.0001-21--2.1]", "kind": "failed", "fingerprint": "f7d02f430eabc92afe2366e4143ef69a3c2b901edd3a924b88803d2baf4b851b", "lines": ["E       AssertionError: assert Decimal('2.10000000') == Decimal('-2.1')", "E        +  where Decimal('-2.1') = Decimal('-2.1')"]}], "skips": {}}}}}

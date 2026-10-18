@@ -1,0 +1,53 @@
+{
+ "label": "A-math-m14",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_g15_derived_the_loss_per_unit_of_the_btcusdt_example"
+ ],
+ "started_utc": "2026-10-18T03:40:48.104639+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 105604,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.4,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 136
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_g15_derived_the_loss_per_unit_of_the_btcusdt_example",
+      "kind": "failed",
+      "fingerprint": "8fc04236ea757488700b7e5ae405d93852e126504cbfc5553d39711b3db28f93",
+      "lines": [
+       "E       AssertionError: assert Decimal('1324.16') == Decimal('1323.5393')",
+       "E        +  where Decimal('1323.5393') = Decimal('1323.5393')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

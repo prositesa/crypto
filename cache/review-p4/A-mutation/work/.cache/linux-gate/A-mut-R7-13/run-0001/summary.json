@@ -1,0 +1,53 @@
+{
+ "label": "A-mut-R7-13",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress"
+ ],
+ "started_utc": "2026-10-18T04:06:51.997059+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 121908,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.9,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 16
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress",
+      "kind": "failed",
+      "fingerprint": "1d071e0b37a7b27b6d5a31df509dc354ca9b27d57105702f3179ea295f9f9f0c",
+      "lines": [
+       "E       AssertionError: assert Decimal('1500.00000000') == 0",
+       "E        +  where Decimal('1500.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('15000.00000000'), exposures=(Exposure(kind=<ExposureKind.COLLATERAL: 'COLLATERAL'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol=None, side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

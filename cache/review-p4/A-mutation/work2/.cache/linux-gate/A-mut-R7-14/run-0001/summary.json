@@ -1,0 +1,54 @@
+{
+ "label": "A-mut-R7-14",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress"
+ ],
+ "started_utc": "2026-10-18T04:06:52.734695+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122396,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.1,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 16
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress",
+      "kind": "failed",
+      "fingerprint": "7f93309d7552d462a3a96653d18bd15e6c963a54c82786989588da8c94a72f0d",
+      "lines": [
+       "E       AssertionError: assert Decimal('0') == Decimal('1500.00000000')",
+       "E        +  where Decimal('0') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('15000.00000000'), exposures=(Exposure(kind=<ExposureKind.COLLATERAL: 'COLLATERAL'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol=None, side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', famil",
+       "E        +  and   Decimal('1500.00000000') = Exposure(kind=<ExposureKind.COLLATERAL: 'COLLATERAL'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol=None, side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=None, sectors=(), margin_asset='BTC', notional=Decimal('5000.00000000'), delta=Decimal('5000.00000000'), risk=Decimal('1500.00000"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

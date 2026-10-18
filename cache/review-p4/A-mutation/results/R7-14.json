@@ -1,0 +1,15 @@
+{
+ "id": "R7-14",
+ "task": "R7",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "total stress leaves the collateral out",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 16
+ },
+ "killed_by": [
+  "tests/unit/risk/test_book.py::test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress"
+ ]
+}

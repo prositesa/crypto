@@ -1,3 +1,8 @@
 - [AI trader desktop app](project_ai-trader-desktop.md) — current project: status, Arabic-only, code-only working rules, decision files, workflow gotchas
 - [Continue without asking](feedback_continue-without-asking.md) — chain phases, take recommended defaults, report after; stop only for safety-required items
 - [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
+
+Shared by Claude, Codex and Gemini at the user's request (2026-10-18): use this existing
+index and linked notes, never a separate provider memory. Read CRYPTO/AGENTS.md and
+docs/HANDOFF.md first for current work; dated status below is historical if newer evidence
+supersedes it. Record handoffs in the existing HANDOFF and decisions in readme-answers.

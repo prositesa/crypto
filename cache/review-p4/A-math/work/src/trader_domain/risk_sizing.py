@@ -509,7 +509,7 @@ def day_multiplier(*, day_loss: Decimal, daily_limit: Decimal, method: RiskMetho
     """
     loss = Fraction(_decimal(day_loss, "the day loss"))
     limit = _positive(daily_limit, "the daily limit")
-    if loss > Fraction(method.brake_day_trigger_share) * limit:
+    if loss >= Fraction(method.brake_day_trigger_share) * limit:
         return method.brake_day_multiplier
     return Decimal(1)
 
@@ -522,7 +522,7 @@ def streak_multiplier(*, consecutive_losses: int, method: RiskMethod) -> Decimal
         ValueError: a count that is not an integer of zero or more.
     """
     count = _integer(consecutive_losses, 0, "the loss streak")
-    if count >= method.brake_streak_losses:
+    if count > method.brake_streak_losses:
         return method.brake_streak_multiplier
     return Decimal(1)
 

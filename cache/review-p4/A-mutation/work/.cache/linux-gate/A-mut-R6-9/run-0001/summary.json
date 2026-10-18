@@ -1,0 +1,55 @@
+{
+ "label": "A-mut-R6-9",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_the_session_brake_holds_within_an_hour_of_a_tradfi_transition"
+ ],
+ "started_utc": "2026-10-18T03:47:32.351795+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160216,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.6,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 11.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1120
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_the_session_brake_holds_within_an_hour_of_a_tradfi_transition",
+      "kind": "failed",
+      "fingerprint": "98c5fdcad694bbe6662f02ce9831b5fbecadc73daacc1524c24de1aeb2066e8c",
+      "lines": [
+       "E           AssertionError: 1791622800000",
+       "E           assert Decimal('1') == Decimal('0.5')",
+       "E            +  where Decimal('1') = session_multiplier(family=<ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>, segments=[SessionSegment(group=<SessionGroup.EQUITY: 'EQUITY'>, session_type=<SessionType.REGULAR: 'REGULAR'>, start_ms=1791619200000, end_ms=1791648000000), SessionSegment(group=<SessionGroup.EQUITY: 'EQUITY'>, session_type=<SessionType.NO_TRADING: 'NO_TRADING'>, start_ms=179164",
+       "E            +    where [SessionSegment(group=<SessionGroup.EQUITY: 'EQUITY'>, session_type=<SessionType.REGULAR: 'REGULAR'>, start_ms=1791619200000, end_ms=1791648000000), SessionSegment(group=<SessionGroup.EQUITY: 'EQUITY'>, session_type=<SessionType.NO_TRADING: 'NO_TRADING'>, start_ms=1791648000000, end_ms=1791705600000)] = _schedule()"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

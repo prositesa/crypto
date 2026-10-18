@@ -491,7 +491,7 @@ def base_equity(
         return value
     reference = _positive(reference_capital, "the reference capital")
     cap = Fraction(limits.controlled_live_capital_fraction) * Fraction(reference)
-    return min(value, _down(cap))
+    return value
 
 
 # ---------------------------------------------------------------------------------------------
@@ -661,7 +661,7 @@ def _stop_loss_usd(
         size = _size_usd(spec, quantity, reference)
         return size * move / reference + taker * size
     coins = _size_usd(spec, quantity, Fraction(1))
-    return coins * move + taker * coins * reference
+    return coins * move + taker * coins * level
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

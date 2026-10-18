@@ -37,6 +37,47 @@
     "exit": 2,
     "failures": 0,
     "errors": 1,
-    "outcome": "INVALID"
+    "outcome": "KILLED_AT_COLLECTION",
+    "reason": "The mutated kind is refused while constructing the valid fixture."
+  },
+  {
+    "id": "SI0-M4",
+    "path": "src/trader_safebox/data/MANIFEST.toml",
+    "exit": 1,
+    "failures": 1,
+    "errors": 0,
+    "outcome": "KILLED"
+  },
+  {
+    "id": "SI0-M5a",
+    "path": "src/trader_safebox/wire.py",
+    "exit": 1,
+    "failures": 2,
+    "errors": 0,
+    "outcome": "KILLED"
+  },
+  {
+    "id": "SI0-M5b",
+    "path": "src/trader_domain/canonical_json.py",
+    "exit": 1,
+    "failures": 2,
+    "errors": 0,
+    "outcome": "KILLED"
+  },
+  {
+    "id": "SI0-M6a",
+    "path": "tests/safebox/frozen/test_boundary.py",
+    "exit": 1,
+    "failures": 1,
+    "errors": 0,
+    "outcome": "KILLED"
+  },
+  {
+    "id": "SI0-M6b",
+    "path": "src/trader_safebox/data/MANIFEST.toml",
+    "exit": 1,
+    "failures": 2,
+    "errors": 0,
+    "outcome": "KILLED"
   }
 ]

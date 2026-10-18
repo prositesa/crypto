@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.342" timestamp="2026-10-18T19:34:15.037594+03:00" hostname="NAJI"><testcase classname="frozen.test_boundary" name="test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row" time="0.061"><failure message="AssertionError: tests/safebox/frozen/test_boundary.py: a FROZEN header but MANIFEST kind FILE&#10;assert &lt;re.Match object; span=(0, 19), match='# FROZEN: invariant'&gt; is None">tests\safebox\frozen\test_boundary.py:262: in test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row
+    assert header is None, f"{path}: a FROZEN header but MANIFEST kind FILE"
+E   AssertionError: tests/safebox/frozen/test_boundary.py: a FROZEN header but MANIFEST kind FILE
+E   assert &lt;re.Match object; span=(0, 19), match='# FROZEN: invariant'&gt; is None</failure></testcase><testcase classname="frozen.test_boundary" name="test_every_file_of_the_frozen_directory_is_frozen" time="0.003"><failure message="AssertionError: assert ['tests/safeb..._boundary.py'] == []&#10;  &#10;  Left contains one more item: 'tests/safebox/frozen/test_boundary.py'&#10;  Use -v to get more diff">tests\safebox\frozen\test_boundary.py:279: in test_every_file_of_the_frozen_directory_is_frozen
+    assert [path for path in frozen if rows[path]["kind"] == "FILE"] == []
+E   AssertionError: assert ['tests/safeb..._boundary.py'] == []
+E     
+E     Left contains one more item: 'tests/safebox/frozen/test_boundary.py'
+E     Use -v to get more diff</failure></testcase></testsuite></testsuites>

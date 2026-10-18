@@ -1,0 +1,20 @@
+.F.F                                                                     [100%]
+================================== FAILURES ===================================
+_________________ test_a_duplicate_key_is_refused[guard_wire] _________________
+tests\safebox\test_wire_codec.py:63: in test_a_duplicate_key_is_refused
+    with pytest.raises(module.WireError, match="twice"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'twice'
+E     Actual message: 'the bytes are not the canonical form of the record'
+_______ test_a_duplicate_key_in_a_nested_object_is_refused[guard_wire] ________
+tests\safebox\test_wire_codec.py:71: in test_a_duplicate_key_in_a_nested_object_is_refused
+    with pytest.raises(module.WireError, match="twice"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'twice'
+E     Actual message: 'the bytes are not the canonical form of the record'
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_wire_codec.py::test_a_duplicate_key_is_refused[guard_wire]
+FAILED tests\safebox\test_wire_codec.py::test_a_duplicate_key_in_a_nested_object_is_refused[guard_wire]
+2 failed, 2 passed in 1.29s

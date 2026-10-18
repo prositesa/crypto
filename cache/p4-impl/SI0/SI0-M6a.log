@@ -1,0 +1,10 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______ test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row _______
+tests\safebox\frozen\test_boundary.py:265: in test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row
+    assert header["invariant"], f"{path}: MANIFEST kind INVARIANT"
+E   AssertionError: tests/safebox/frozen/test_boundary.py: MANIFEST kind INVARIANT
+E   assert None
+=========================== short test summary info ===========================
+FAILED tests\safebox\frozen\test_boundary.py::test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row
+1 failed in 1.01s

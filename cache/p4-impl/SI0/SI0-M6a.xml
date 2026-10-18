@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.358" timestamp="2026-10-18T19:34:12.280112+03:00" hostname="NAJI"><testcase classname="frozen.test_boundary" name="test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row" time="0.008"><failure message="AssertionError: tests/safebox/frozen/test_boundary.py: MANIFEST kind INVARIANT&#10;assert None">tests\safebox\frozen\test_boundary.py:265: in test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row
+    assert header["invariant"], f"{path}: MANIFEST kind INVARIANT"
+E   AssertionError: tests/safebox/frozen/test_boundary.py: MANIFEST kind INVARIANT
+E   assert None</failure></testcase></testsuite></testsuites>

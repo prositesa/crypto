@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.309" timestamp="2026-10-18T19:34:03.105802+03:00" hostname="NAJI"><testcase classname="frozen.test_boundary" name="test_every_safe_box_file_matches_its_manifest_sha256" time="0.020"><failure message="AssertionError: MANIFEST.toml sha256 differs (path: actual sha256)&#10;assert {'src/trader_...1925d31b4a16'} == {}&#10;  &#10;  Left contains 1 more item:&#10;  {'src/trader_safebox/codes.py': '9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16'}&#10;  Use -v to get more diff">tests\safebox\frozen\test_boundary.py:249: in test_every_safe_box_file_matches_its_manifest_sha256
+    assert wrong == {}, "MANIFEST.toml sha256 differs (path: actual sha256)"
+E   AssertionError: MANIFEST.toml sha256 differs (path: actual sha256)
+E   assert {'src/trader_...1925d31b4a16'} == {}
+E     
+E     Left contains 1 more item:
+E     {'src/trader_safebox/codes.py': '9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16'}
+E     Use -v to get more diff</failure></testcase></testsuite></testsuites>

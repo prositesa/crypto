@@ -10,8 +10,18 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
 PYTHON = ROOT / '.venv/Scripts/python.exe'
 cases = json.loads((OUT / 'mutations.json').read_text(encoding='utf-8'))
-results = []
+results_path = OUT / 'mutation-results.json'
+results = json.loads(results_path.read_text()) if results_path.exists() else []
+for result in results:
+    if result['id'] == 'SI0-M3c' and result['outcome'] == 'INVALID':
+        evidence = (OUT / 'SI0-M3c.log').read_text(encoding='utf-8')
+        if 'WireError: a refusal carries the kind of its code' in evidence:
+            result['outcome'] = 'KILLED_AT_COLLECTION'
+            result['reason'] = 'The mutated kind is refused while constructing the valid fixture.'
+results_path.write_text(json.dumps(results, indent=2) + '\n', encoding='utf-8')
 for case in cases:
+    if any(row['id'] == case['id'] and row['outcome'] != 'INVALID' for row in results):
+        continue
     path = ROOT / case['path']
     original = path.read_bytes()
     old = case['old'].encode()

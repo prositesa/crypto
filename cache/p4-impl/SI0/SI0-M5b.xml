@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="0.637" timestamp="2026-10-18T19:34:09.057905+03:00" hostname="NAJI"><testcase classname="test_wire_codec" name="test_a_duplicate_key_is_refused[wire]" time="0.002" /><testcase classname="test_wire_codec" name="test_a_duplicate_key_is_refused[guard_wire]" time="0.001"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'twice'&#10;  Actual message: 'the bytes are not the canonical form of the record'">tests\safebox\test_wire_codec.py:63: in test_a_duplicate_key_is_refused
+    with pytest.raises(module.WireError, match="twice"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'twice'
+E     Actual message: 'the bytes are not the canonical form of the record'</failure></testcase><testcase classname="test_wire_codec" name="test_a_duplicate_key_in_a_nested_object_is_refused[wire]" time="0.002" /><testcase classname="test_wire_codec" name="test_a_duplicate_key_in_a_nested_object_is_refused[guard_wire]" time="0.004"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'twice'&#10;  Actual message: 'the bytes are not the canonical form of the record'">tests\safebox\test_wire_codec.py:71: in test_a_duplicate_key_in_a_nested_object_is_refused
+    with pytest.raises(module.WireError, match="twice"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'twice'
+E     Actual message: 'the bytes are not the canonical form of the record'</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,18 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_______ test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row _______
+tests\safebox\frozen\test_boundary.py:262: in test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row
+    assert header is None, f"{path}: a FROZEN header but MANIFEST kind FILE"
+E   AssertionError: tests/safebox/frozen/test_boundary.py: a FROZEN header but MANIFEST kind FILE
+E   assert <re.Match object; span=(0, 19), match='# FROZEN: invariant'> is None
+______________ test_every_file_of_the_frozen_directory_is_frozen ______________
+tests\safebox\frozen\test_boundary.py:279: in test_every_file_of_the_frozen_directory_is_frozen
+    assert [path for path in frozen if rows[path]["kind"] == "FILE"] == []
+E   AssertionError: assert ['tests/safeb..._boundary.py'] == []
+E     
+E     Left contains one more item: 'tests/safebox/frozen/test_boundary.py'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests\safebox\frozen\test_boundary.py::test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row
+FAILED tests\safebox\frozen\test_boundary.py::test_every_file_of_the_frozen_directory_is_frozen
+2 failed in 0.91s

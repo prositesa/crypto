@@ -1,0 +1,157 @@
+{
+ "label": "SI0-dev",
+ "head": "1651e23073d397dfeca0db5d4bd14c5a09e316d1",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-01-L0]",
+  "failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+  "failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+  "failed: tests/unit/scaffold/test_lock.py::test_every_lock_file_says_it_is_a_linux_lock"
+ ],
+ "started_utc": "2026-10-18T09:47:45.368444+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 175236,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.5,
+   "tail": "{\"files\": 858, \"directories\": 112, \"skipped\": 0}",
+   "files": 858,
+   "directories": 112,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 341.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 2541
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-01-L0]",
+      "kind": "failed",
+      "fingerprint": "5350b565a38539c0edd16ff51296ed0f5f65c85af00945ed64603ce53ce741ac",
+      "lines": [
+       "E           AssertionError: forbidden_modules",
+       "E           assert {'trader_harness', 'trader_safebox', 'trader_shim', 'trader_ctl', 'trader_lab', 'trader', 'trader_dash'} == frozenset({'trader_harness', 'trader_dash', 'trader_shim', 'trader_lab', 'trader', 'trader_ctl'})",
+       "E",
+       "E             Extra items in the left set:",
+       "E             'trader_safebox'",
+       "E",
+       "E             Full diff:",
+       "E             - frozenset({",
+       "E             + {",
+       "E                   'trader',",
+       "E                   'trader_ctl',",
+       "E                   'trader_dash',",
+       "E                   'trader_harness',",
+       "E                   'trader_lab',",
+       "E             +     'trader_safebox',",
+       "E                   'trader_shim',",
+       "E             - })",
+       "E             + }"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed",
+      "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+       "E",
+       "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+       "E         +     'distribution provides it',",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+       "E         +     'distribution provides it',",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+       "E         +     'distribution provides it',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "kind": "failed",
+      "fingerprint": "cc3c4deec49b48a88495603427b26d11586164b8c5c2e28419a669797d1ff4e6",
+      "lines": [
+       "E       AssertionError: assert ['src/trader_domain/guard_wire.py:N [SCOPE-TRADE] defines WithdrawalPermission', 'src/trader_safebox/wire.py:N [SCOPE-TRADE] defines WithdrawalPermission'] == []",
+       "E",
+       "E         Left contains 2 more items, first extra item: 'src/trader_domain/guard_wire.py:N [SCOPE-TRADE] defines WithdrawalPermission'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader_domain/guard_wire.py:N [SCOPE-TRADE] defines '",
+       "E         +     'WithdrawalPermission',",
+       "E         +     'src/trader_safebox/wire.py:N [SCOPE-TRADE] defines WithdrawalPermission',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/scaffold/test_lock.py::test_every_lock_file_says_it_is_a_linux_lock",
+      "kind": "failed",
+      "fingerprint": "519a3b7b8345265dfac0685a9fe4dbb27b94917f10b69ebec1aa43a057260682",
+      "lines": [
+       "E           AssertionError: safebox.lock",
+       "E           assert ['# deps/locks/safebox.lock: the lock of the safe box (src/trader_safebox, the venv of trader-sbox).', '# NOT generated by scripts/lock.py: the four pins (versions and sha256 hashes) are copied exactly', '# from requirements.lock by task SI0 of the SAFE BOX plan (.cache/si-design/PLAN.md 4.3: the', '# stdlib plus cryptography with cffi and pycparser, and websockets), with no res",
+       "E",
+       "E             At index 0 diff: '# deps/locks/safebox.lock: the lock of the safe box (src/trader_safebox, the venv of trader-sbox).' != '# GENERATED by scripts/lock.py. Do not edit by hand; change pyproject.toml and regenerate.'",
+       "E",
+       "E             Full diff:",
+       "E               [",
+       "E             -     '# GENERATED by scripts/lock.py. Do not edit by hand; change '",
+       "E             -     'pyproject.toml and regenerate.',",
+       "E             -     '# Wheels only, every requirement exactly pinned and hash-pinned '",
+       "E             -     '(SECURITY.md section 11).',",
+       "E             -     '# Targets: CPython 3.14 on Linux with glibc 2.41 (Debian 13), x86_64 and '",
+       "E             -     'aarch64; resolved',",
+       "E             -     '# natively on each architecture and merged (scripts/lock.py resolve, '",
+       "E             -     'merge). A compiled',",
+       "E             -     '# package lists one hash per architecture; pip installs the wheel of its '",
+       "E             -     'own architecture.',",
+       "E             +     '# deps/locks/safebox.lock: the lock of the safe box (src/trader_safebox, '",
+       "E             +     'the venv of trader-sbox).',",
+       "E             +     '# NOT generated by scripts/lock.py: the four pins (versions and sha256 '",
+       "E             +     'hashes) are copied exactly',",
+       "E             +     '# from requirements.lock by task SI0 of the SAFE BOX plan '",
+       "E             +     '(.cache/si-design/PLAN.md 4.3: the',",
+       "E             +     '# stdlib plus cryptography with cffi and pycparser, and websockets), with '",
+       "E             +     'no resolution and no',",
+       "E             +     '# download. Its rows are in deps/lock-manifest.json and '",
+       "E             +     'src/trader_safebox/data/MANIFEST.toml.',",
+       "E             +     '# A re-lock re-copies them by hand (scripts/lock.py merge refuses a group '",
+       "E             +     'lock it did not write).',",
+       "E             -     '# Install: python -m pip install --no-cache-dir --no-deps -r <this file>',",
+       "E             ?                                                                         ----- -",
+       "E             +     '# Install: python -I -m pip install --no-cache-dir --no-deps -r <this '",
+       "E             ?                        +++",
+       "E             -     '# (--require-hashes and --only-binary=:all: are also set inside this '",
+       "E             -     'file.)',",
+       "E             ?          ^^",
+       "E             +     'file>',",
+       "E             ?          ^",
+       "E               ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

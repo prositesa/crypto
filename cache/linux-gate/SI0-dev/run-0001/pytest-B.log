@@ -1,0 +1,176 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/scaffold tests/unit/boundary tests/safebox -q
+......F................................................................. [  2%]
+........................................................................ [  5%]
+.....F.................................................................. [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+..........................................F............................. [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+....................................................F................... [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.........................                                                [100%]
+=================================== FAILURES ===================================
+_____ test_contract_options_match_the_documented_module_lists[AR-D-01-L0] ______
+
+spec = ContractSpec(contract_id='AR-D-01-L0', name='AR-D-01: trader_domain (L0) imports no other project package', kind='forb...im', 'trader_lab', 'trader', 'trader_ctl'})}, fixture={'trader_domain/leak.py': 'import trader_harness\n'}, scalars={})
+
+    @pytest.mark.parametrize("spec", CONTRACTS, ids=lambda spec: spec.contract_id)
+    def test_contract_options_match_the_documented_module_lists(spec: ContractSpec) -> None:
+        configured = _configured_contracts()[spec.contract_id]
+        for option, expected in spec.options.items():
+>           assert set(configured[option]) == expected, option
+E           AssertionError: forbidden_modules
+E           assert {'trader_harness', 'trader_safebox', 'trader_shim', 'trader_ctl', 'trader_lab', 'trader', 'trader_dash'} == frozenset({'trader_harness', 'trader_dash', 'trader_shim', 'trader_lab', 'trader', 'trader_ctl'})
+E             
+E             Extra items in the left set:
+E             'trader_safebox'
+E             
+E             Full diff:
+E             - frozenset({
+E             + {
+E                   'trader',
+E                   'trader_ctl',
+E                   'trader_dash',
+E                   'trader_harness',
+E                   'trader_lab',
+E             +     'trader_safebox',
+E                   'trader_shim',
+E             - })
+E             + }
+
+tests/architecture/test_import_contracts.py:116: AssertionError
+______________ test_every_import_respects_the_process_boundaries _______________
+
+    def test_every_import_respects_the_process_boundaries() -> None:
+        distributions = installed_distributions()
+        closures = {package: lock_closure(group) for package, group in LOCK_GROUP_OF.items()}
+        findings = []
+        for path in SOURCE_FILES:
+            package = owner_package(path)
+            label = label_of(path)
+            tree = parse_source(path.read_bytes(), label)
+            findings += scan_process_boundary(tree, label, package, closures[package], distributions)
+>       assert [finding.render() for finding in findings] == []
+E       AssertionError: assert ['src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed distribution provides it'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed '
+E         +     'distribution provides it',
+E         + ]
+
+tests/architecture/test_process_boundaries.py:113: AssertionError
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       AssertionError: assert ['src/trader_domain/guard_wire.py:267 [SCOPE-TRADE] defines WithdrawalPermission', 'src/trader_safebox/wire.py:145 [SCOPE-TRADE] defines WithdrawalPermission'] == []
+E         
+E         Left contains 2 more items, first extra item: 'src/trader_domain/guard_wire.py:267 [SCOPE-TRADE] defines WithdrawalPermission'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/guard_wire.py:267 [SCOPE-TRADE] defines '
+E         +     'WithdrawalPermission',
+E         +     'src/trader_safebox/wire.py:145 [SCOPE-TRADE] defines WithdrawalPermission',
+E         + ]
+
+tests/architecture/test_tripwires.py:149: AssertionError
+_________________ test_every_lock_file_says_it_is_a_linux_lock _________________
+
+    def test_every_lock_file_says_it_is_a_linux_lock() -> None:
+        for path in all_lock_files():
+            text = path.read_text(encoding="utf-8")
+>           assert text.splitlines()[: len(HEADER_LINES)] == list(HEADER_LINES), path.name
+E           AssertionError: safebox.lock
+E           assert ['# deps/locks/safebox.lock: the lock of the safe box (src/trader_safebox, the venv of trader-sbox).', '# NOT generated by scripts/lock.py: the four pins (versions and sha256 hashes) are copied exactly', '# from requirements.lock by task SI0 of the SAFE BOX plan (.cache/si-design/PLAN.md 4.3: the', '# stdlib plus cryptography with cffi and pycparser, and websockets), with no resolution and no', '# download. Its rows are in deps/lock-manifest.json and src/trader_safebox/data/MANIFEST.toml.', '# A re-lock re-copies them by hand (scripts/lock.py merge refuses a group lock it did not write).', '# Install: python -I -m pip install --no-cache-dir --no-deps -r <this file>'] == ['# GENERATED by scripts/lock.py. Do not edit by hand; change pyproject.toml and regenerate.', '# Wheels only, every requirement exactly pinned and hash-pinned (SECURITY.md section 11).', '# Targets: CPython 3.14 on Linux with glibc 2.41 (Debian 13), x86_64 and aarch64; resolved', '# natively on each architecture and merged (scripts/lock.py resolve, merge). A compiled', '# package lists one hash per architecture; pip installs the wheel of its own architecture.', '# Install: python -m pip install --no-cache-dir --no-deps -r <this file>', '# (--require-hashes and --only-binary=:all: are also set inside this file.)']
+E             
+E             At index 0 diff: '# deps/locks/safebox.lock: the lock of the safe box (src/trader_safebox, the venv of trader-sbox).' != '# GENERATED by scripts/lock.py. Do not edit by hand; change pyproject.toml and regenerate.'
+E             
+E             Full diff:
+E               [
+E             -     '# GENERATED by scripts/lock.py. Do not edit by hand; change '
+E             -     'pyproject.toml and regenerate.',
+E             -     '# Wheels only, every requirement exactly pinned and hash-pinned '
+E             -     '(SECURITY.md section 11).',
+E             -     '# Targets: CPython 3.14 on Linux with glibc 2.41 (Debian 13), x86_64 and '
+E             -     'aarch64; resolved',
+E             -     '# natively on each architecture and merged (scripts/lock.py resolve, '
+E             -     'merge). A compiled',
+E             -     '# package lists one hash per architecture; pip installs the wheel of its '
+E             -     'own architecture.',
+E             +     '# deps/locks/safebox.lock: the lock of the safe box (src/trader_safebox, '
+E             +     'the venv of trader-sbox).',
+E             +     '# NOT generated by scripts/lock.py: the four pins (versions and sha256 '
+E             +     'hashes) are copied exactly',
+E             +     '# from requirements.lock by task SI0 of the SAFE BOX plan '
+E             +     '(.cache/si-design/PLAN.md 4.3: the',
+E             +     '# stdlib plus cryptography with cffi and pycparser, and websockets), with '
+E             +     'no resolution and no',
+E             +     '# download. Its rows are in deps/lock-manifest.json and '
+E             +     'src/trader_safebox/data/MANIFEST.toml.',
+E             +     '# A re-lock re-copies them by hand (scripts/lock.py merge refuses a group '
+E             +     'lock it did not write).',
+E             -     '# Install: python -m pip install --no-cache-dir --no-deps -r <this file>',
+E             ?                                                                         ----- -
+E             +     '# Install: python -I -m pip install --no-cache-dir --no-deps -r <this '
+E             ?                        +++
+E             -     '# (--require-hashes and --only-binary=:all: are also set inside this '
+E             -     'file.)',
+E             ?          ^^
+E             +     'file>',
+E             ?          ^
+E               ]
+
+tests/unit/scaffold/test_lock.py:723: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-01-L0]
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/unit/scaffold/test_lock.py::test_every_lock_file_says_it_is_a_linux_lock
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T09:47:45.368444+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 175236, "steps": {"snapshot": {"exit": 0, "seconds": 14.5, "tail": "{\"files\": 858, \"directories\": 112, \"skipped\": 0}", "files": 858, "directories": 112, "skipped": 0}, "install": {"exit": 0, "seconds": 4.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 341.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 2541}, "deselected": 0, "failures": [{"id": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-01-L0]", "kind": "failed", "fingerprint": "5350b565a38539c0edd16ff51296ed0f5f65c85af00945ed64603ce53ce741ac", "lines": ["E           AssertionError: forbidden_modules", "E           assert {'trader_harness', 'trader_safebox', 'trader_shim', 'trader_ctl', 'trader_lab', 'trader', 'trader_dash'} == frozenset({'trader_harness', 'trader_dash', 'trader_shim', 'trader_lab', 'trader', 'trader_ctl'})", "E", "E             Extra items in the left set:", "E             'trader_safebox'", "E", "E             Full diff:", "E             - frozenset({", "E             + {", "E                   'trader',", "E                   'trader_ctl',", "E                   'trader_dash',", "E                   'trader_harness',", "E                   'trader_lab',", "E             +     'trader_safebox',", "E                   'trader_shim',", "E             - })", "E             + }"]}, {"id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries", "kind": "failed", "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47", "lines": ["E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []", "E", "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '", "E         +     'distribution provides it',", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "cc3c4deec49b48a88495603427b26d11586164b8c5c2e28419a669797d1ff4e6", "lines": ["E       AssertionError: assert ['src/trader_domain/guard_wire.py:N [SCOPE-TRADE] defines WithdrawalPermission', 'src/trader_safebox/wire.py:N [SCOPE-TRADE] defines WithdrawalPermission'] == []", "E", "E         Left contains 2 more items, first extra item: 'src/trader_domain/guard_wire.py:N [SCOPE-TRADE] defines WithdrawalPermission'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_domain/guard_wire.py:N [SCOPE-TRADE] defines '", "E         +     'WithdrawalPermission',", "E         +     'src/trader_safebox/wire.py:N [SCOPE-TRADE] defines WithdrawalPermission',", "E         + ]"]}, {"id": "tests/unit/scaffold/test_lock.py::test_every_lock_file_says_it_is_a_linux_lock", "kind": "failed", "fingerprint": "519a3b7b8345265dfac0685a9fe4dbb27b94917f10b69ebec1aa43a057260682", "lines": ["E           AssertionError: safebox.lock", "E           assert ['# deps/locks/safebox.lock: the lock of the safe box (src/trader_safebox, the venv of trader-sbox).', '# NOT generated by scripts/lock.py: the four pins (versions and sha256 hashes) are copied exactly', '# from requirements.lock by task SI0 of the SAFE BOX plan (.cache/si-design/PLAN.md 4.3: the', '# stdlib plus cryptography with cffi and pycparser, and websockets), with no res", "E", "E             At index 0 diff: '# deps/locks/safebox.lock: the lock of the safe box (src/trader_safebox, the venv of trader-sbox).' != '# GENERATED by scripts/lock.py. Do not edit by hand; change pyproject.toml and regenerate.'", "E", "E             Full diff:", "E               [", "E             -     '# GENERATED by scripts/lock.py. Do not edit by hand; change '", "E             -     'pyproject.toml and regenerate.',", "E             -     '# Wheels only, every requirement exactly pinned and hash-pinned '", "E             -     '(SECURITY.md section 11).',", "E             -     '# Targets: CPython 3.14 on Linux with glibc 2.41 (Debian 13), x86_64 and '", "E             -     'aarch64; resolved',", "E             -     '# natively on each architecture and merged (scripts/lock.py resolve, '", "E             -     'merge). A compiled',", "E             -     '# package lists one hash per architecture; pip installs the wheel of its '", "E             -     'own architecture.',", "E             +     '# deps/locks/safebox.lock: the lock of the safe box (src/trader_safebox, '", "E             +     'the venv of trader-sbox).',", "E             +     '# NOT generated by scripts/lock.py: the four pins (versions and sha256 '", "E             +     'hashes) are copied exactly',", "E             +     '# from requirements.lock by task SI0 of the SAFE BOX plan '", "E             +     '(.cache/si-design/PLAN.md 4.3: the',", "E             +     '# stdlib plus cryptography with cffi and pycparser, and websockets), with '", "E             +     'no resolution and no',", "E             +     '# download. Its rows are in deps/lock-manifest.json and '", "E             +     'src/trader_safebox/data/MANIFEST.toml.',", "E             +     '# A re-lock re-copies them by hand (scripts/lock.py merge refuses a group '", "E             +     'lock it did not write).',", "E             -     '# Install: python -m pip install --no-cache-dir --no-deps -r <this file>',", "E             ?                                                                         ----- -", "E             +     '# Install: python -I -m pip install --no-cache-dir --no-deps -r <this '", "E             ?                        +++", "E             -     '# (--require-hashes and --only-binary=:all: are also set inside this '", "E             -     'file.)',", "E             ?          ^^", "E             +     'file>',", "E             ?          ^", "E               ]"]}], "skips": {}}}}}

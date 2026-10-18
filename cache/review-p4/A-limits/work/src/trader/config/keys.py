@@ -1299,6 +1299,8 @@ def _member_list_check(allowed: frozenset[str]) -> ValueCheck:
     def check(value: object) -> str | None:
         if not isinstance(value, tuple) or not value:
             return "the list must keep at least one entry"
+        if len(set(value)) != len(value):
+            return "duplicate entry"
         if not set(value) <= allowed:
             return "an entry is not one of the members this list may hold"
         return None

@@ -1,0 +1,61 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_families]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_margin_types]"
+ ],
+ "started_utc": "2026-10-18T03:01:39.314708+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 128620,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.5,
+   "tail": "{\"files\": 828, \"directories\": 105, \"skipped\": 0}",
+   "files": 828,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 77.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 2972
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_families]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.allowed_margin_types]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

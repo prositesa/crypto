@@ -1,0 +1,106 @@
+[
+ {
+  "id": "SI0-M1",
+  "edit": "a trader.config import in trader_safebox",
+  "path": "src/trader_safebox/codes.py",
+  "old": "from enum import StrEnum\nfrom types import MappingProxyType\n",
+  "new": "from enum import StrEnum\nfrom types import MappingProxyType\n\nimport trader.config\n",
+  "tests": [
+   "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock",
+   "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ]
+ },
+ {
+  "id": "SI0-M2",
+  "edit": "a cryptography ed25519 import in trader.execution",
+  "path": "src/trader/execution/__init__.py",
+  "old": "Step 1b adds nothing here unless the phase above names Phase 1.\n\"\"\"\n",
+  "new": "Step 1b adds nothing here unless the phase above names Phase 1.\n\"\"\"\n\nfrom cryptography.hazmat.primitives.asymmetric import ed25519\n",
+  "tests": [
+   "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ]
+ },
+ {
+  "id": "SI0-M3",
+  "edit": "a field added to wire but not to guard_wire",
+  "path": "src/trader_safebox/wire.py",
+  "old": "    consent_id: str | None\n    facts_seq: int\n",
+  "new": "    consent_id: str | None\n    facts_seq: int\n    extra_seq: int | None = None\n",
+  "tests": [
+   "tests/safebox/test_wire_parity.py"
+  ]
+ },
+ {
+  "id": "SI0-M3b",
+  "edit": "a field added to guard_wire but not to wire",
+  "path": "src/trader_domain/guard_wire.py",
+  "old": "    consent_id: str | None\n    facts_seq: int\n",
+  "new": "    consent_id: str | None\n    facts_seq: int\n    extra_seq: int | None = None\n",
+  "tests": [
+   "tests/safebox/test_wire_parity.py"
+  ]
+ },
+ {
+  "id": "SI0-M3c",
+  "edit": "a GUARD code kind flipped in the safe box only",
+  "path": "src/trader_safebox/codes.py",
+  "old": "        GuardCode.RISK_PER_TRADE,\n",
+  "new": "",
+  "tests": [
+   "tests/safebox/test_wire_parity.py"
+  ]
+ },
+ {
+  "id": "SI0-M4",
+  "edit": "a MANIFEST hash edited",
+  "path": "src/trader_safebox/data/MANIFEST.toml",
+  "old": "path = \"src/trader_safebox/codes.py\"\nkind = \"FILE\"\nsha256 = \"",
+  "new": "path = \"src/trader_safebox/codes.py\"\nkind = \"FILE\"\nsha256 = \"0",
+  "tests": [
+   "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+  ]
+ },
+ {
+  "id": "SI0-M5a",
+  "edit": "duplicate keys accepted (wire)",
+  "path": "src/trader_safebox/wire.py",
+  "old": "    result = dict(pairs)\n    if len(result) != len(pairs):\n        raise WireError(\"a key occurs twice in one object\")\n    return result\n",
+  "new": "    return dict(pairs)\n",
+  "tests": [
+   "tests/safebox/test_wire_codec.py::test_a_duplicate_key_is_refused",
+   "tests/safebox/test_wire_codec.py::test_a_duplicate_key_in_a_nested_object_is_refused"
+  ]
+ },
+ {
+  "id": "SI0-M5b",
+  "edit": "duplicate keys accepted (L0 reader under guard_wire)",
+  "path": "src/trader_domain/canonical_json.py",
+  "old": "    result = dict(pairs)\n    if len(result) != len(pairs):\n        raise CanonicalJsonError(\"a key occurs twice in one object\")\n    return result\n",
+  "new": "    return dict(pairs)\n",
+  "tests": [
+   "tests/safebox/test_wire_codec.py::test_a_duplicate_key_is_refused",
+   "tests/safebox/test_wire_codec.py::test_a_duplicate_key_in_a_nested_object_is_refused"
+  ]
+ },
+ {
+  "id": "SI0-M6a",
+  "edit": "a frozen file's kind tag changed (header)",
+  "path": "tests/safebox/frozen/test_boundary.py",
+  "old": "# FROZEN: invariant\n",
+  "new": "# FROZEN: pin src/trader_safebox/data/peers.toml\n",
+  "tests": [
+   "tests/safebox/frozen/test_boundary.py::test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row"
+  ]
+ },
+ {
+  "id": "SI0-M6b",
+  "edit": "a frozen file's kind tag changed (MANIFEST)",
+  "path": "src/trader_safebox/data/MANIFEST.toml",
+  "old": "path = \"tests/safebox/frozen/test_boundary.py\"\nkind = \"INVARIANT\"\n",
+  "new": "path = \"tests/safebox/frozen/test_boundary.py\"\nkind = \"FILE\"\n",
+  "tests": [
+   "tests/safebox/frozen/test_boundary.py::test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row",
+   "tests/safebox/frozen/test_boundary.py::test_every_file_of_the_frozen_directory_is_frozen"
+  ]
+ }
+]

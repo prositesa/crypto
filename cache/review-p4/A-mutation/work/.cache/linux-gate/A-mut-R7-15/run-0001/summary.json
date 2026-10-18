@@ -1,0 +1,54 @@
+{
+ "label": "A-mut-R7-15",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_net_is_signed_and_gross_is_absolute"
+ ],
+ "started_utc": "2026-10-18T04:07:11.472771+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122396,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.9,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 40
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_net_is_signed_and_gross_is_absolute",
+      "kind": "failed",
+      "fingerprint": "64e0755fa821d1a06c7c687d4e4688a152713ab085c88f3e15b2a4425519b04f",
+      "lines": [
+       "E       AssertionError: assert Decimal('-400.00000000') == Decimal('400')",
+       "E        +  where Decimal('-400.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='A",
+       "E        +  and   Decimal('400') = Decimal(400)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

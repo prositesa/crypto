@@ -1,0 +1,15 @@
+{
+ "id": "R7-19",
+ "task": "R7",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "open-position count boundary",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 36
+ },
+ "killed_by": [
+  "tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol"
+ ]
+}

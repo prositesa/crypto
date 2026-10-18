@@ -1096,7 +1096,7 @@ def book_metrics(
         net=_total(deltas),
         long_side=_total(delta for delta in deltas if delta > 0),
         short_side=_total(delta.copy_negate() for delta in deltas if delta < 0),
-        open_risk=_total(row.risk for row in rows),
+        open_risk=_total(row.risk for row in book),
         stress=_total(row.stress for row in rows),
         margin=_total(row.margin for row in rows),
         underlyings=MappingProxyType(
@@ -1345,7 +1345,7 @@ def cap_headroom(
         _room(
             RiskCode.LIMIT_STRESS_LOSS,
             _LIMIT + "max_position_stress_fraction",
-            zero if held is None else held.stress,
+            zero,
             Fraction(limits.max_position_stress_fraction) * equity,
             unit.stress,
             step,

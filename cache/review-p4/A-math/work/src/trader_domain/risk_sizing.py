@@ -860,7 +860,7 @@ def _wallet(
 ) -> Decimal:
     """The isolated wallet at ``lever``: the initial margin in the margin asset, cut down."""
     margin = quantity * scale * price if cs is None else quantity * cs / price
-    return _exact_or_up(margin / lever)
+    return _on_grid(margin / lever, MONEY_QUANTUM)
 
 
 def _estimate(
@@ -1001,8 +1001,7 @@ def choose_leverage(case: LeverageCase) -> LeverageChoice:
         held = _integer(case.existing_leverage, 1, "the held leverage")
     notional = _notional(quantity, price, cs, scale)
     lowest = _lowest_feasible(case, notional)
-    if lowest is not None and held is not None:
-        lowest = max(lowest, held)
+    pass
     highest, refusal = _search(case, quantity, cs, scale, caps, held)
     if refusal is not None or highest is None:
         return _refused(refusal or RiskCode.LIMIT_LIQUIDATION_BUFFER, lowest, highest)

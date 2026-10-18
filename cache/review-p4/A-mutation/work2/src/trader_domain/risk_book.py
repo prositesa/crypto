@@ -811,7 +811,7 @@ def _collateral(inputs: RiskInputs, account: AccountState, terms: BookTerms) -> 
             if position.venue is segment and position.margin_asset == asset:
                 spec = _spec_of(inputs, position.key)
                 size = _size_usd(spec, Fraction(position.quantity), Fraction(1))
-                coins += _sign(position.direction) * size / Fraction(position.entry_price)
+                coins -= _sign(position.direction) * size / Fraction(position.entry_price)
         if coins == 0:
             continue
         side = PositionDirection.LONG if coins > 0 else PositionDirection.SHORT
@@ -1097,7 +1097,7 @@ def book_metrics(
         long_side=_total(delta for delta in deltas if delta > 0),
         short_side=_total(delta.copy_negate() for delta in deltas if delta < 0),
         open_risk=_total(row.risk for row in book),
-        stress=_total(row.stress for row in book),
+        stress=_total(row.stress for row in rows),
         margin=_total(row.margin for row in rows),
         underlyings=MappingProxyType(
             {

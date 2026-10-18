@@ -853,7 +853,7 @@ def _matched(
             continue
         for entry in entries:
             if entry.key == item.key and entry.trade_ref == item.trade_ref:
-                if entry.quantity < item.quantity:
+                if entry.quantity > item.quantity:
                     skip_reservations.add(item.reservation_id)
                 else:
                     skip_entries.add(entry.client_order_id)

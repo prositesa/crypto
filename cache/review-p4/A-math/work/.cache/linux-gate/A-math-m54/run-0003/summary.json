@@ -1,0 +1,54 @@
+{
+ "label": "A-math-m54",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_the_freshest_index_prices_a_coin_and_a_tie_takes_the_lower"
+ ],
+ "started_utc": "2026-10-18T04:24:22.062106+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 107728,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.9,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 416
+    },
+    "deselected": 2,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_the_freshest_index_prices_a_coin_and_a_tie_takes_the_lower",
+      "kind": "failed",
+      "fingerprint": "6173635e59878bc8526203ae2e28c542e16ddc64a6d01c75a8da3c023598eb28",
+      "lines": [
+       "E       AssertionError: assert Decimal('100000') == Decimal('90000')",
+       "E        +  where Decimal('100000') = CoinPrice(coin='BTC', index_price=Decimal('100000'), as_of_utc_ns=1791619201000000000).index_price",
+       "E        +  and   Decimal('90000') = Decimal(90000)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

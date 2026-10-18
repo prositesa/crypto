@@ -1,0 +1,115 @@
+R0-1 risk_book.py:92 risk_book imports random -> KILLED by test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark
+R0-2 risk_sizing.py:259 risk_sizing reads the host clock (time.time_ns) inside kelly_terms -> KILLED by test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark
+R0-3 risk_stats.py:545 risk_stats uses math.exp/math.log for a sqrt -> KILLED by test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark
+R0-4 risk_money.py:271 risk_money reads the environment -> KILLED by test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark
+R0-5 risk_book.py:656 risk_book turns the stop price into a float -> KILLED by test_no_float_in_a_money_field
+R1-1 keys.py:1873 kelly_n_min default 50 -> 30 -> KILLED by test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss
+R1-2 keys.py:1916 brake.drawdown_start default 0.03 -> 0.05 -> KILLED by test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor
+R1-3 keys.py:1752 sigma_floor.crypto default 0.005 -> 0.004 -> KILLED by test_m71_a_quiet_series_gets_the_family_floor[CRYPTO_PERPETUAL-floor0]
+R1-4 keys.py:1519 min_liq_buffer_ratio default 3.0 -> 2.0 -> KILLED by test_the_liquidation_requirement_is_the_largest_of_its_four_terms
+R1-5 keys.py:1903 martingale_window_s default 86400 -> 43200 -> KILLED by test_the_committed_example_equals_the_rendering_of_the_registry
+R1-6 keys.py:1789 cvar_alpha default 0.975 -> 0.95 -> KILLED by test_cv07_cvar_used_scales_with_the_book
+R2-1 risk_limits.py:133 _within accepts the low end (a share of 0, a buffer ratio of 1) -> KILLED by test_a_value_outside_the_technical_range_is_refused[risk.limits.max_drawdown_fraction-value0]
+R2-2 risk_limits.py:477 FALSE_IS_TIGHTER: True vs True called looser -> SURVIVED
+R2-3 risk_limits.py:480 FLATTEN_IS_TIGHTER inverted (BLOCK_ONLY tighter than FLATTEN) -> KILLED by test_a_tighter_value_of_one_key_is_tighter_and_never_looser[risk.limits.drawdown_breach_action]
+R2-4 risk_limits.py:432 loss_velocity_window_s direction flipped -> KILLED by test_the_direction_of_every_key_is_the_plans[risk.limits.loss_velocity_window_s]
+R2-5 risk_limits.py:408 vol_multiplier_floor direction flipped -> KILLED by test_the_direction_of_every_key_is_the_plans[risk.limits.vol_multiplier_floor]
+R2-6 risk_limits.py:439 min_time_to_delivery_s direction flipped -> KILLED by test_the_direction_of_every_key_is_the_plans[risk.limits.min_time_to_delivery_s]
+R3-1 risk_inputs.py:595 bracket table: a falling maintenance rate accepted -> KILLED by test_a_bracket_table_refuses_holes_falling_rates_rising_leverage_and_bad_moments[rows2-SIGNED_READ-1]
+R3-2 risk_inputs.py:597 bracket table: a rising leverage cap accepted -> KILLED by test_a_bracket_table_refuses_holes_falling_rates_rising_leverage_and_bad_moments[rows3-SIGNED_READ-1]
+R3-3 risk_inputs.py:1493 TradeOutcome.is_loss counts breakeven as a loss -> KILLED by test_an_outcome_closes_after_it_opens_and_only_a_negative_r_is_a_loss
+R3-4 risk_inputs.py:1668 venue binding: an entry on a trade bound to two segments passes -> KILLED by test_a_trade_found_on_two_segments_refuses_entries_and_lets_reductions_through
+R3-5 risk_inputs.py:1396 session_at: an ambiguous schedule picks the first segment -> KILLED by test_sessions_find_the_one_segment_and_refuse_ambiguity
+R3-6 risk_inputs.py:1105 SeriesCompleteness.complete ignores known gaps -> KILLED by test_a_series_is_complete_only_with_bars_no_gap_and_a_whole_history
+R3-7 risk_inputs.py:1559 VenueAuthorization.bound_to ignores the limit-set hash -> KILLED by test_a_venue_authorization_binds_the_global_consent_and_its_limit_set
+R4-1 risk_money.py:280 floor_to_step rounds the quantity UP -> KILLED by test_a_quantity_is_rounded_down_to_its_step_never_up[0.0377766-0.001-0.037]
+R4-2 risk_money.py:292 price_on_tick UP/DOWN swapped -> KILLED by test_a_price_moves_to_the_tick_in_the_named_direction[81518.65-UP-81518.7]
+R4-3 risk_money.py:845 assumed_price: the 1.0015 market factor dropped -> KILLED by test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss
+R4-4 risk_money.py:853 assumed_price: a LIMIT short ignores the mark -> KILLED by test_a_limit_short_assumes_the_highest_of_three_prices[100-101-101]
+R4-5 risk_money.py:908 cost_to_open inverse: margin at the assumed price only (not min(assumed, mark)) -> KILLED by test_coin_m_cost_takes_the_smaller_price_and_the_reciprocal_open_loss
+R4-6 risk_money.py:928 fee_estimate rounded down -> KILLED by test_doc_coin_m_fee_faq_example_in_the_coin
+R4-7 risk_money.py:756 cross pool: the other positions' UPNL sign flipped -> KILLED by test_liquidation_goldens_and_worked_examples[G4-DOC-FAQ-b3c689c1-ETH-cross]
+R4-8 risk_money.py:1054 loss_per_unit: the exit fee on the unslipped stop -> KILLED by test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times
+R4-9 risk_money.py:1055 loss_per_unit: one funding interval whatever n_fund -> KILLED by test_only_adverse_funding_adds_to_the_loss[LONG-0.0001-24.828]
+R4-10 risk_money.py:786 liquidation: no-root case keeps the tier instead of tier 0 -> KILLED by test_a_tier_that_never_liquidates_defers_to_the_lowest_tier
+R4-11 risk_money.py:965 funding_estimate: the side ignored (a short pays a positive rate) -> KILLED by test_funding_is_paid_by_the_side_the_rate_names[SHORT-0.0001-21--2.1]
+R4-12 risk_money.py:986 funding_times_within: a next funding time one interval in the past accepted -> KILLED by test_an_input_that_cannot_be_priced_is_refused[stale next funding]
+R5-1 risk_stats.py:1054 CVaR money rounded down -> KILLED by test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses
+R5-2 risk_stats.py:1387 worst adverse move rounded down -> KILLED by test_the_worst_adverse_move_of_the_captured_window[BTCUSDT-0.165018222675-0.140712062239]
+R5-3 risk_stats.py:1375 worst adverse move over the OLDEST window -> SURVIVED
+R5-4 risk_stats.py:1410 stress move: the family floor dropped when a measure exists -> KILLED by test_cv04_the_crash_constant_is_present_even_on_a_calm_window
+R5-5 risk_stats.py:1333 max_add_under_cvar rounds the quantity UP -> KILLED by test_cv02_the_cvar_bisection_is_maximal_within_one_step
+R5-6 risk_stats.py:1319 max_add_under_cvar: the budget itself is infeasible -> KILLED by test_cv02_the_answer_is_the_feasible_end_floored_to_the_step
+R5-7 risk_stats.py:1212 normal floor: correlations ignored (independent coins) -> KILLED by test_the_normal_floor_gives_no_hedge_credit
+R5-8 risk_stats.py:643 sigma_ref over the OLDEST reference days -> SURVIVED
+R5-9 risk_stats.py:707 Wilder ATR smoothing (n-1)/n replaced by n/(n+1) -> KILLED by test_rp1_wilder_atr14_on_the_captured_tapes[klines_btcusdt_1m.json-11.3450008853-498]
+R5-10 risk_stats.py:698 ATR true range ignores |low - previous close| -> KILLED by test_rp1_wilder_atr14_on_the_captured_tapes[klines_btcusdt_1m.json-11.3450008853-498]
+R5-11 risk_stats.py:1068 CVaR tail size k rounded down -> KILLED by test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses
+R5-12 risk_stats.py:997 FHS z: the sigma floor on the denominator dropped -> SURVIVED
+R5-13 risk_stats.py:1036 FHS window: the OLDEST cvar_max_days days -> SURVIVED
+R5-14 risk_stats.py:1030 short history boundary: exactly cvar_min_days is short -> SURVIVED
+R5-15 risk_stats.py:828 rho minimum-bars boundary off by one -> SURVIVED
+R5-16 risk_stats.py:909 cluster edge at rho == threshold dropped -> KILLED by test_cr01_clusters_are_the_components_whatever_the_order
+R5-17 risk_stats.py:418 zero-range share boundary -> SURVIVED
+R5-18 risk_stats.py:794 correlation input: a bar not flagged closed accepted -> SURVIVED
+R5-19 risk_stats.py:1095 CVaR tie break: the later day first -> KILLED by test_cv01_ties_are_broken_by_the_earlier_day
+R6-1 risk_sizing.py:291 student quantile with n instead of n-1 -> KILLED by test_kl01_the_quantile_is_the_first_order_cornish_fisher_expansion
+R6-2 risk_sizing.py:323 Kelly LCB: population variance -> KILLED by test_kl02_golden_kelly_on_the_lower_bound
+R6-3 risk_sizing.py:399 Kelly: recent window dropped from the min -> KILLED by test_kl07_the_decay_takes_the_smaller_of_the_recent_and_the_whole_record
+R6-4 risk_sizing.py:299 _upper_root rounds below the exact root -> SURVIVED
+R6-5 risk_sizing.py:500 drawdown brake slope over the limit instead of (limit - start) -> KILLED by test_vt03_the_drawdown_brake_is_the_plan_line_and_never_rises_with_the_drawdown
+R6-6 risk_sizing.py:512 day brake boundary -> KILLED by test_the_day_streak_and_resume_brakes_switch_at_their_thresholds
+R6-7 risk_sizing.py:525 streak brake boundary -> KILLED by test_the_day_streak_and_resume_brakes_switch_at_their_thresholds
+R6-8 risk_sizing.py:540 resume brake: one trade more -> KILLED by test_the_day_streak_and_resume_brakes_switch_at_their_thresholds
+R6-9 risk_sizing.py:578 session brake window edge excluded -> KILLED by test_the_session_brake_holds_within_an_hour_of_a_tradfi_transition
+R6-10 risk_sizing.py:579 session brake: an uncovered moment not braked -> KILLED by test_the_session_brake_holds_within_an_hour_of_a_tradfi_transition
+R6-11 risk_sizing.py:622 effective risk: the per-trade cap dropped -> KILLED by test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum
+R6-12 risk_sizing.py:651 notional_to_risk_fraction rounded up -> KILLED by test_a_notional_request_becomes_the_risk_it_implies
+R6-13 risk_sizing.py:687 stop distance rounded down -> KILLED by test_the_stop_distance_takes_the_slipped_stop_and_rounds_up
+R6-14 risk_sizing.py:683 stop distance: slippage moved to the profit side -> KILLED by test_the_stop_distance_takes_the_slipped_stop_and_rounds_up
+R6-15 risk_sizing.py:701 round-trip cost: a rebate lowers the cost -> KILLED by test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips
+R6-16 risk_sizing.py:728 stop sanity: the cost term dropped -> KILLED by test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips
+R6-17 risk_sizing.py:755 liquidation requirement: the minimum distance dropped -> KILLED by test_the_liquidation_requirement_is_the_largest_of_its_four_terms
+R6-18 risk_sizing.py:934 L*: margin budget leverage rounded down -> KILLED by test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional
+R6-19 risk_sizing.py:954 clip target tie goes to the margin budget -> SURVIVED
+R6-20 risk_sizing.py:863 isolated wallet rounded up -> SURVIVED
+R6-21 risk_sizing.py:901 _meets boundary -> SURVIVED
+R6-22 risk_sizing.py:1032 leverage search ignores the tier's max leverage -> KILLED by test_lq03_the_bracket_maximum_at_the_notional_caps_the_leverage
+R6-23 risk_sizing.py:1075 _exact_or_up rounds the bracket size down -> SURVIVED
+R6-24 risk_sizing.py:1125 re-entry clip: the largest losing quantity -> KILLED by test_rk54_a_later_trade_at_or_above_zero_ends_the_clip_and_losses_take_the_smallest
+R6-25 risk_sizing.py:1118 re-entry clip: a win does not reset the losses -> KILLED by test_rk54_a_later_trade_at_or_above_zero_ends_the_clip_and_losses_take_the_smallest
+R6-26 risk_sizing.py:1013 clipped size may exceed the requested quantity -> SURVIVED
+R6-27 risk_sizing.py:950 clip target: ISOLATED stress share not bounded by 1/L -> KILLED by test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss
+R6-28 risk_sizing.py:401 probe not capped by the per-trade cap -> SURVIVED
+R6-29 risk_sizing.py:352 bootstrap not capped by the per-trade cap -> KILLED by test_kl05_a_tighter_working_cap_bounds_every_phase
+R6-30 risk_sizing.py:631 re-entry clip binding on equality -> KILLED by test_ks07_the_effective_fraction_is_the_braked_minimum_and_names_its_binding
+R7-1 risk_book.py:204 _away rounds toward zero -> SURVIVED
+R7-2 risk_book.py:209 _down rounds equity up -> SURVIVED
+R7-3 risk_book.py:214 _ratio_up rounds a share of a limit down -> KILLED by test_a_fraction_is_rounded_up
+R7-4 risk_book.py:362 an account snapshot from the future is fresh -> KILLED by test_a_venue_scope_needs_its_account_fresh[from-the-future]
+R7-5 risk_book.py:375 a stale coin index accepted -> KILLED by test_a_coin_pool_with_a_stale_index_is_a_calc_failure
+R7-6 risk_book.py:494 E_base ignores E (the controlled cap alone) -> KILLED by test_base_equity_caps_a_controlled_live_book_only
+R7-7 risk_book.py:664 stop loss without the exit fee -> KILLED by test_a_position_with_its_stop_risks_the_distance_and_the_exit_fee
+R7-8 risk_book.py:662 inverse stop loss divided by the stop instead of the reference -> KILLED by test_an_inverse_position_risks_its_coin_loss_in_usd
+R7-9 risk_book.py:658 a stop at the reference bounds the risk to the fee -> KILLED by test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[at-the-mark]
+R7-10 risk_book.py:709 cross position margin N/(L+1) -> KILLED by test_the_stress_and_margin_of_a_position_follow_its_margin_type
+R7-11 risk_book.py:929 candidate CROSSED stress without fees -> SURVIVED
+R7-12 risk_book.py:931 candidate inverse delta = size -> KILLED by test_a_coin_m_candidate_adds_the_delta_it_would_add_to_the_collateral
+R7-13 risk_book.py:1099 open risk counts the collateral rows -> KILLED by test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress
+R7-14 risk_book.py:1100 total stress leaves the collateral out -> KILLED by test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress
+R7-15 risk_book.py:1098 short side negative -> KILLED by test_net_is_signed_and_gross_is_absolute
+R7-16 risk_book.py:1226 _room rounds the quantity up -> KILLED by test_a_usdc_pool_margins_a_usdc_candidate_with_its_entry_fee
+R7-17 risk_book.py:1240 net room: a long candidate against a short net not seen -> SURVIVED
+R7-18 risk_book.py:1376 pool availability ignores the entry fee -> KILLED by test_a_usdc_pool_margins_a_usdc_candidate_with_its_entry_fee
+R7-19 risk_book.py:1390 open-position count boundary -> KILLED by test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol
+R7-20 risk_book.py:1402 tightest: the last cap wins a tie -> SURVIVED
+R7-21 risk_book.py:1348 position stress cap ignores the held trade -> KILLED by test_every_book_cap_against_its_oracle
+R7-22 risk_book.py:814 collateral: the inverse position's coin delta sign flipped -> KILLED by test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero
+R7-23 risk_book.py:621 sectors keep the Crypto label -> KILLED by test_sectors_come_from_the_sub_types_and_for_tradfi_from_the_underlying_type
+R7-24 risk_book.py:1191 cap candidate: MARKET uses the LOT step -> KILLED by test_a_market_order_uses_the_market_lot_step
+R7-25 risk_book.py:1198 cap candidate: the maker rate as the entry fee -> KILLED by test_a_usdc_pool_margins_a_usdc_candidate_with_its_entry_fee
+R7-26 risk_book.py:640 a taker rebate lowers risk and stress -> SURVIVED
+R7-27 risk_book.py:856 matched rows: the SMALLER quantity kept -> SURVIVED
+R7-28 risk_book.py:1095 gross counts the collateral -> KILLED by test_the_five_binance_btc_contracts_are_one_underlying_bucket
+R7-29 risk_book.py:1283 position notional cap ignores the held trade (ADD) -> KILLED by test_every_book_cap_against_its_oracle
+R7-30 risk_book.py:490 E_base: a FULL LIVE stage capped too -> KILLED by test_base_equity_caps_a_controlled_live_book_only

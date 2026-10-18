@@ -1,0 +1,11 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py tests/architecture/test_risk_static.py -q -p no:randomly --tb=no -rf
+..............F......................................................... [ 27%]
+........................................................................ [ 54%]
+........................................................................ [ 82%]
+...............................................                          [100%]
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T02:45:56.791785+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76800, "steps": {"snapshot": {"exit": 0, "seconds": 11.2, "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}", "files": 829, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 25.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 262}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted", "kind": "failed", "fingerprint": "035a38b1f274e9c9e54f69bf13e25fb2dd46548c26642b26f698aa5101181476", "lines": ["E   AssertionError: assert {('readonly.py', 'calls open_orders'), ('readonly.py', 'defines open_orders'), ('adapter.py', 'defines open_orders'), ('exchange_models.py', 'defines withdrawal_disabled'), ('__init__.py', 'defines cancel_order'), ('interface.py', 'defines open_orders')} == {('readonly.py', 'calls open_orders'), ('exchange_models.py', 'defines withdrawal_disabled'), ('readonly.py', 'defi"]}], "skips": {}}}}}

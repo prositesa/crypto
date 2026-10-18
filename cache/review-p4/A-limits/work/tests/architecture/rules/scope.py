@@ -383,7 +383,6 @@ _VAULT = "src/trader/admin/vault"
 # modify an order (the words "open_orders" and "withdrawal_disabled" below are READ names: the
 # working-orders query and a flag the exchange reports about an API key).
 PHASE_2_GRANTS: tuple[Grant, ...] = (
-    Grant("src/trader/risk/__init__.py", "SCOPE-URL", "literal 'https://fapi.binance.com'", "ARCHITECTURE AR-P-02", "planted"),
     # --- the HttpTransport seam: the only package that may touch a socket (AR-D-06) ---
     Grant(
         f"{_TRANSPORT}/faults.py", "SCOPE-NET", "imports socket",

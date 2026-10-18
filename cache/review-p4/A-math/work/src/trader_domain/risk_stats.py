@@ -493,7 +493,7 @@ def seasonal_profile(
     for hour in range(HOURS_PER_DAY):
         own = [value for value, at in zip(values, hours, strict=True) if at == hour]
         ratio = _mean_square(own) / overall if own else 1.0
-        raw.append((len(own) * ratio + shrinkage) / (len(own) + shrinkage))
+        raw.append(ratio)
     scale = _fsum(raw) / HOURS_PER_DAY
     return tuple(_finite_result(factor / scale) for factor in raw)
 
@@ -830,7 +830,7 @@ def rho_used(
             missing = True
         else:
             measured.append(quantize_ratio(abs(rho)))
-    if missing and not measured:
+    if missing:
         measured.append(fallback)
     return max(measured)
 

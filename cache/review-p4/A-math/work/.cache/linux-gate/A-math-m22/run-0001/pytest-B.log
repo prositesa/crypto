@@ -1,0 +1,27 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py tests/unit/risk/test_stats.py tests/unit/risk/test_sizing.py tests/unit/risk/test_book.py tests/unit/risk/test_portfolio_correlation.py tests/integration/risk -q -x -p no:cacheprovider
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 43%]
+........................................................................ [ 58%]
+.............................................F
+=================================== FAILURES ===================================
+________ test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one ________
+
+    def test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one() -> None:
+        exposures = {"BTC": Decimal(10_000), "TSLA": Decimal(-2_000)}
+        used = cvar_used(SCENARIOS, MATRIX, exposures, method=METHOD)
+        sigma_tsla = Fraction(SCENARIOS.sigmas["TSLA"])
+>       assert Fraction(used.addon) == ceil_quantum(NORMAL_CVAR * 2_000 * sigma_tsla, MONEY_QUANTUM)
+E       AssertionError: assert Fraction(-11639135709, 100000000) == Fraction(1163913571, 10000000)
+E        +  where Fraction(-11639135709, 100000000) = Fraction(Decimal('-116.39135709'))
+E        +    where Decimal('-116.39135709') = CvarUsed(fhs=CvarResult(cvar=Decimal('557.36755199'), k=8, window=287, tail_days=(1770249600000, 1780358400000, 1769817600000, 1769644800000, 1768867200000, 1780272000000, 1780617600000, 1785456000000), components=mappingproxy({'BTC': Decimal('557.36755198')})), normal_floor=Decimal('591.76133537'), addon=Decimal('-116.39135709'), used=Decimal('475.36997828')).addon
+E        +  and   Fraction(1163913571, 10000000) = ceil_quantum(((Fraction(81823, 25000) * 2000) * Fraction(4445241447, 250000000000)), Decimal('1E-8'))
+
+tests/unit/risk/test_stats.py:826: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_stats.py::test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:44:10.596774+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 112864, "steps": {"snapshot": {"exit": 0, "seconds": 9.1, "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}", "files": 834, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 333}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_stats.py::test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one", "kind": "failed", "fingerprint": "a6745efc76729b1105fea2eaf2a86f21666fb3baf34292df19ffde82bcfe7ced", "lines": ["E       AssertionError: assert Fraction(-11639135709, 100000000) == Fraction(1163913571, 10000000)", "E        +  where Fraction(-11639135709, 100000000) = Fraction(Decimal('-116.39135709'))", "E        +    where Decimal('-116.39135709') = CvarUsed(fhs=CvarResult(cvar=Decimal('557.36755199'), k=8, window=287, tail_days=(1770249600000, 1780358400000, 1769817600000, 1769644800000, 1768867200000, 1780272000000, 1780617600000, 1785456000000), components=mappingproxy({'BTC': Decimal('557.36755198')})), normal_floor=Decimal('591.76133537'), addon=Decimal('-116.39135709'), used=Decimal('475.36", "E        +  and   Fraction(1163913571, 10000000) = ceil_quantum(((Fraction(81823, 25000) * 2000) * Fraction(4445241447, 250000000000)), Decimal('1E-8'))"]}], "skips": {}}}}}

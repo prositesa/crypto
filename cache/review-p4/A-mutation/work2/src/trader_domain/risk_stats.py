@@ -1065,7 +1065,7 @@ def _tail_size(window: int, alpha: Decimal) -> int:
     """``k = ceil(W x (1 - alpha))``, exactly."""
     if not _finite_decimal(alpha) or not Decimal(0) < alpha < Decimal(1):
         raise _failure("alpha lies in (0, 1)")
-    return math.ceil(window * (1 - Fraction(alpha)))
+    return math.floor(window * (1 - Fraction(alpha)))
 
 
 @dataclass(frozen=True, slots=True)
@@ -1372,7 +1372,7 @@ def worst_adverse_move(
     if sign is None:
         raise ValueError("a side is LONG or SHORT")
     worst: Fraction | None = None
-    pairs = list(pairwise(bars))[:window] if window > 0 else []
+    pairs = list(pairwise(bars))[-window:] if window > 0 else []
     for earlier, later in pairs:
         if later.open_time_ms - earlier.open_time_ms != _DAY_MS or earlier.close <= 0:
             continue

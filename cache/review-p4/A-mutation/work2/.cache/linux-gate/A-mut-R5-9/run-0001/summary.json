@@ -1,0 +1,57 @@
+{
+ "label": "A-mut-R5-9",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/integration/risk/test_replay_volatility.py::test_rp1_wilder_atr14_on_the_captured_tapes[klines_btcusdt_1m.json-11.3450008853-498]"
+ ],
+ "started_utc": "2026-10-18T03:44:03.964458+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160628,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.1,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 13.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1337
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/integration/risk/test_replay_volatility.py::test_rp1_wilder_atr14_on_the_captured_tapes[klines_btcusdt_1m.json-11.3450008853-498]",
+      "kind": "failed",
+      "fingerprint": "d79c778b72eb15823777791633f32925a259a5fedbc40c05e8e2521f503427c2",
+      "lines": [
+       "E       AssertionError: assert Decimal('11.5257680990') == Decimal('11.3450008853')",
+       "E        +  where Decimal('11.5257680990') = <built-in method quantize of decimal.Decimal object at 0x?>(Decimal('1E-10'))",
+       "E        +    where <built-in method quantize of decimal.Decimal object at 0x?> = Decimal('11.52576809902075979748325661050958').quantize",
+       "E        +      where Decimal('11.52576809902075979748325661050958') = AtrEstimate(quality=<VolQuality.OK: 'OK'>, atr=Decimal('11.52576809902075979748325661050958'), bars=498).atr",
+       "E        +    and   Decimal('1E-10') = Decimal('1E-10')",
+       "E        +  and   Decimal('11.3450008853') = Decimal('11.3450008853')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

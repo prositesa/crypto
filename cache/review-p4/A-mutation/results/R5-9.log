@@ -1,0 +1,60 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+.........................................F
+=================================== FAILURES ===================================
+_ test_rp1_wilder_atr14_on_the_captured_tapes[klines_btcusdt_1m.json-11.3450008853-498] _
+
+name = 'klines_btcusdt_1m.json', expected = '11.3450008853', bars = 498
+
+    @pytest.mark.parametrize(
+        ("name", "expected", "bars"),
+        [
+            ("klines_btcusdt_1m.json", "11.3450008853", 498),
+            ("klines_xauusdt_1h.json", "6.2929886222", 98),
+        ],
+    )
+    def test_rp1_wilder_atr14_on_the_captured_tapes(name: str, expected: str, bars: int) -> None:
+        document, now_ms = _capture(name)
+        series = _bars(document, now_ms)
+        answer = wilder_atr(
+            series, timeframe=Timeframe(document["interval"]), clock=BarClock(now_ms, 0)
+        )
+        assert answer.quality is VolQuality.OK
+        assert answer.bars == bars
+        assert answer.atr is not None
+>       assert answer.atr.quantize(Decimal("1E-10")) == Decimal(expected)
+E       AssertionError: assert Decimal('11.5257680990') == Decimal('11.3450008853')
+E        +  where Decimal('11.5257680990') = <built-in method quantize of decimal.Decimal object at 0x73867268d940>(Decimal('1E-10'))
+E        +    where <built-in method quantize of decimal.Decimal object at 0x73867268d940> = Decimal('11.52576809902075979748325661050958').quantize
+E        +      where Decimal('11.52576809902075979748325661050958') = AtrEstimate(quality=<VolQuality.OK: 'OK'>, atr=Decimal('11.52576809902075979748325661050958'), bars=498).atr
+E        +    and   Decimal('1E-10') = Decimal('1E-10')
+E        +  and   Decimal('11.3450008853') = Decimal('11.3450008853')
+
+tests/integration/risk/test_replay_volatility.py:145: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/risk/test_replay_volatility.py::test_rp1_wilder_atr14_on_the_captured_tapes[klines_btcusdt_1m.json-11.3450008853-498]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:44:03.964458+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160628, "steps": {"snapshot": {"exit": 0, "seconds": 8.1, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 13.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1337}, "deselected": 0, "failures": [{"id": "tests/integration/risk/test_replay_volatility.py::test_rp1_wilder_atr14_on_the_captured_tapes[klines_btcusdt_1m.json-11.3450008853-498]", "kind": "failed", "fingerprint": "d79c778b72eb15823777791633f32925a259a5fedbc40c05e8e2521f503427c2", "lines": ["E       AssertionError: assert Decimal('11.5257680990') == Decimal('11.3450008853')", "E        +  where Decimal('11.5257680990') = <built-in method quantize of decimal.Decimal object at 0x?>(Decimal('1E-10'))", "E        +    where <built-in method quantize of decimal.Decimal object at 0x?> = Decimal('11.52576809902075979748325661050958').quantize", "E        +      where Decimal('11.52576809902075979748325661050958') = AtrEstimate(quality=<VolQuality.OK: 'OK'>, atr=Decimal('11.52576809902075979748325661050958'), bars=498).atr", "E        +    and   Decimal('1E-10') = Decimal('1E-10')", "E        +  and   Decimal('11.3450008853') = Decimal('11.3450008853')"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/integration/risk/test_replay_volatility.py::test_rp1_wilder_atr14_on_the_captured_tapes[klines_btcusdt_1m.json-11.3450008853-498]
+RED A-mut-R5-9: pytest-B: 2 finding(s)

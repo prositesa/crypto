@@ -26,6 +26,8 @@ TESTS = {
     "arch": ["tests/architecture/test_risk_static.py", "tests/architecture/test_tripwires.py", "tests/architecture/test_import_contracts.py"],
 }
 MARK = "LINUX-GATE-RESULT "
+import os
+EXTRA = os.environ.get("AMUT_EXTRA", "").split()
 
 
 def table() -> dict[str, tuple]:
@@ -56,7 +58,7 @@ def run_one(workdir: Path, row: tuple) -> dict:
     try:
         command = [
             PYTHON, "-I", str(workdir / "scripts" / "linux_gate.py"), "pytest", "--leg", "B",
-            "--label", f"A-mut-{mid}", "--", *TESTS[tests], "-x", "-q", "-p", "no:cacheprovider",
+            "--label", f"A-mut-{mid}", "--", *TESTS[tests], "-x", "-q", "-p", "no:cacheprovider", *EXTRA,
         ]
         done = subprocess.run(
             command, cwd=HERE, capture_output=True, text=True, encoding="utf-8", check=False

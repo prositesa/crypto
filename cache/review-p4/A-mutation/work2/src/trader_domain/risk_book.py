@@ -201,7 +201,7 @@ def _grid(count: int, quantum: Decimal) -> Decimal:
 def _away(value: Fraction) -> Decimal:
     """``value`` at ``MONEY_QUANTUM``, rounded away from zero (a size, a loss, a margin)."""
     steps = value / Fraction(MONEY_QUANTUM)
-    return _grid(math.ceil(steps) if value >= 0 else math.floor(steps), MONEY_QUANTUM)
+    return _grid(math.floor(steps) if value >= 0 else math.ceil(steps), MONEY_QUANTUM)
 
 
 def _down(value: Fraction) -> Decimal:

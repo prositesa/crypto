@@ -1,0 +1,55 @@
+{
+ "label": "A-mut-R3-4",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_venue_inputs.py::test_a_trade_found_on_two_segments_refuses_entries_and_lets_reductions_through"
+ ],
+ "started_utc": "2026-10-18T03:35:48.057034+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160776,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.1,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 13.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1319
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_venue_inputs.py::test_a_trade_found_on_two_segments_refuses_entries_and_lets_reductions_through",
+      "kind": "failed",
+      "fingerprint": "619e20d50f995a9e606eb4e8d844fc4befa7e1406ef1be8ab5d5080e87ecc742",
+      "lines": [
+       "E       AssertionError: assert None is <RiskCode.VENUE_MISMATCH: 'RISK.VENUE_MISMATCH'>",
+       "E        +  where None = venue_binding_code(TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ADD: 'ADD'>, trade_ref='trd_01JA000",
+       "E        +    where TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ADD: 'ADD'>, trade_ref='trd_01JA0000000000000000000000', ta",
+       "E        +  and   <RiskCode.VENUE_MISMATCH: 'RISK.VENUE_MISMATCH'> = RiskCode.VENUE_MISMATCH"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

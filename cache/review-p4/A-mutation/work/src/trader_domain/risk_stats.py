@@ -1316,7 +1316,7 @@ def max_add_under_cvar(
         book = dict(base)
         book[candidate.coin] = book.get(candidate.coin, Fraction(0)) + sign * quantity * unit
         parts = _used_parts(model.scenarios, model.matrix, book, model.method)
-        return _money_up(parts.used) <= budget
+        return _money_up(parts.used) < budget
 
     if not fits(Fraction(0)):
         return Decimal(0)

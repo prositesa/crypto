@@ -1,0 +1,15 @@
+{
+ "id": "R4-10",
+ "task": "R4",
+ "path": "src/trader_domain/risk_money.py",
+ "edit": "liquidation: no-root case keeps the tier instead of tier 0",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 943
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_golden.py::test_a_tier_that_never_liquidates_defers_to_the_lowest_tier"
+ ]
+}

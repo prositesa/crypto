@@ -1,0 +1,70 @@
+{
+ "label": "A-mut-R4-10",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_a_tier_that_never_liquidates_defers_to_the_lowest_tier"
+ ],
+ "started_utc": "2026-10-18T03:36:11.802509+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160460,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.6,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 943
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_a_tier_that_never_liquidates_defers_to_the_lowest_tier",
+      "kind": "failed",
+      "fingerprint": "77146d9c5ba923cab581a6198836358a39086de68faeb3a184bf10c49b9cf211",
+      "lines": [
+       "E       AssertionError: assert (<LiquidationStatus.NONE: 'NONE'>, 1, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, 0, 2)",
+       "E",
+       "E         At index 0 diff: <LiquidationStatus.NONE: 'NONE'> != <LiquidationStatus.PRICE: 'PRICE'>",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     <LiquidationStatus.PRICE: 'PRICE'>,",
+       "E         ?                        ^^^^    ^^^^",
+       "E         +     <LiquidationStatus.NONE: 'NONE'>,",
+       "E         ?                        ^^^    ^^^",
+       "E         -     0,",
+       "E         ?     ^",
+       "E         +     1,",
+       "E         ?     ^",
+       "E         -     2,",
+       "E         ?     ^",
+       "E         +     1,",
+       "E         ?     ^",
+       "E           )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

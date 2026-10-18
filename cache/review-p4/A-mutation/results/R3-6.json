@@ -1,0 +1,15 @@
+{
+ "id": "R3-6",
+ "task": "R3",
+ "path": "src/trader_domain/risk_inputs.py",
+ "edit": "SeriesCompleteness.complete ignores known gaps",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 160
+ },
+ "killed_by": [
+  "tests/unit/risk/test_inputs.py::test_a_series_is_complete_only_with_bars_no_gap_and_a_whole_history"
+ ]
+}

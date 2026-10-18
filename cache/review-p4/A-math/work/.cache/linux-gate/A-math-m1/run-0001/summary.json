@@ -1,0 +1,53 @@
+{
+ "label": "A-math-m1",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G4-DOC-FAQ-b3c689c1-ETH-cross]"
+ ],
+ "started_utc": "2026-10-18T03:36:59.100531+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 105964,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.6,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 50
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G4-DOC-FAQ-b3c689c1-ETH-cross]",
+      "kind": "failed",
+      "fingerprint": "24dca6d1d5e69df94745baad36d9d79b2e65807b178e95ddfdffb9768c698655",
+      "lines": [
+       "E       AssertionError: assert Decimal('943.58') == Decimal('1153.26')",
+       "E        +  where Decimal('943.58') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('943.58'), tier_index=5, iterations=2).price"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

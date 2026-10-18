@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+.................................F
+=================================== FAILURES ===================================
+_______ test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times _______
+
+    def test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times() -> None:
+        # S_x = 81,518.60 - 2.0 x 0.5 = 81,517.60: 1,242.40 + 41.38 + 40.7588
+        long_loss = loss_per_unit(
+            side=LONG,
+            entry_price=Decimal("82760.00"),
+            stop_price=Decimal("81518.60"),
+            stop_slippage=Decimal("0.5"),
+            costs=costs(entry_fee="0.0005", exit_fee="0.0005"),
+            contract_size=None,
+        )
+>       assert long_loss == Decimal("1324.5388")
+E       AssertionError: assert Decimal('1324.5393') == Decimal('1324.5388')
+E        +  where Decimal('1324.5388') = Decimal('1324.5388')
+
+tests/unit/risk/test_risk_math_golden.py:1146: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:35:52.237006+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160500, "steps": {"snapshot": {"exit": 0, "seconds": 8.2, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 969}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times", "kind": "failed", "fingerprint": "3d72bd1f2b0e9e0c748151a6268129afb24f9a4790707f668a99ff7ee4ce7ac4", "lines": ["E       AssertionError: assert Decimal('1324.5393') == Decimal('1324.5388')", "E        +  where Decimal('1324.5388') = Decimal('1324.5388')"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times
+RED A-mut-R4-8: pytest-B: 2 finding(s)

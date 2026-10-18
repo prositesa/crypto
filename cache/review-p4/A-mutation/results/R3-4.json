@@ -1,0 +1,15 @@
+{
+ "id": "R3-4",
+ "task": "R3",
+ "path": "src/trader_domain/risk_inputs.py",
+ "edit": "venue binding: an entry on a trade bound to two segments passes",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1319
+ },
+ "killed_by": [
+  "tests/unit/risk/test_venue_inputs.py::test_a_trade_found_on_two_segments_refuses_entries_and_lets_reductions_through"
+ ]
+}

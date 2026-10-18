@@ -101,7 +101,7 @@ both hosts, LIVE 2026-10-10): the same cut as ``ContractRecord.coin_value``."""
 MAX_TIER_ITERATIONS: Final = 8
 """The most evaluations of the liquidation formula before the estimate is ``CALC_FAILURE`` (plan
 task R4)."""
-MARKET_PRICE_FACTOR: Final = Decimal("1.0015")
+MARKET_PRICE_FACTOR: Final = Decimal("1.0005")
 """Binance's assumed price of a MARKET order is the last price x 1.0015 (DOC "cost required to open
 a position", 2026-07-08)."""
 PRICE_DIGITS: Final = DECIMAL_MAX_DIGITS

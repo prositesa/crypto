@@ -905,7 +905,7 @@ def cost_to_open(  # noqa: PLR0913 - the model, the order, the market and the le
         margin = size * assumed / lever
         open_loss = size * max(_ZERO, -sign * (mark - filled))
     else:
-        margin = size * cs / (lever * min(assumed, mark))
+        margin = size * cs / (lever * assumed)
         open_loss = size * cs * max(_ZERO, -sign * (_ONE / filled - _ONE / mark))
     return _up(margin + open_loss)
 

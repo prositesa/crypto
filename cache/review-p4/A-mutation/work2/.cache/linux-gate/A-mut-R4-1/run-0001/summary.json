@@ -1,0 +1,53 @@
+{
+ "label": "A-mut-R4-1",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0377766-0.001-0.037]"
+ ],
+ "started_utc": "2026-10-18T03:36:31.490332+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160632,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.8,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 833
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0377766-0.001-0.037]",
+      "kind": "failed",
+      "fingerprint": "2392eb4797ed8acce5092285e23df2fbc4d6595ecc26b1f166eac87371e06b4f",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.038') == Decimal('0.037')",
+       "E        +  where Decimal('0.037') = Decimal('0.037')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

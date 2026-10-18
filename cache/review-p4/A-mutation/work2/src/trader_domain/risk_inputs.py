@@ -1665,6 +1665,6 @@ def venue_binding_code(intent: TradeIntent, inputs: RiskInputs) -> RiskCode | No
     bound = inputs.trade_segments(intent.trade_ref)
     if not bound:
         return None
-    if intent.venue not in bound:
+    if intent.venue not in bound or (len(bound) > 1 and intent.action in ENTRY_ACTIONS):
         return RiskCode.VENUE_MISMATCH
     return None

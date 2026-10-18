@@ -1,0 +1,54 @@
+{
+ "label": "A-math-m2",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap[50000-50000]"
+ ],
+ "started_utc": "2026-10-18T03:37:13.229716+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 105808,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.5,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 42
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap[50000-50000]",
+      "kind": "failed",
+      "fingerprint": "1a707920da2afb5652264275dfc38c2d45ff5c31412972dd96d92d507ec1bdd1",
+      "lines": [
+       "E       AssertionError: assert Decimal('0') == Decimal('50000')",
+       "E        +  where Decimal('0') = BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125).floor",
+       "E        +  and   Decimal('50000') = Decimal('50000')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

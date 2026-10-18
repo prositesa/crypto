@@ -1,0 +1,15 @@
+{
+ "id": "R4-8",
+ "task": "R4",
+ "path": "src/trader_domain/risk_money.py",
+ "edit": "loss_per_unit: the exit fee on the unslipped stop",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 969
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_golden.py::test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times"
+ ]
+}

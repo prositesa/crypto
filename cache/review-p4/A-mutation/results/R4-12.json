@@ -1,0 +1,15 @@
+{
+ "id": "R4-12",
+ "task": "R4",
+ "path": "src/trader_domain/risk_money.py",
+ "edit": "funding_times_within: a next funding time one interval in the past accepted",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1067
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused[stale next funding]"
+ ]
+}

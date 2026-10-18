@@ -1,0 +1,54 @@
+{
+ "label": "A-mut-R3-6",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_inputs.py::test_a_series_is_complete_only_with_bars_no_gap_and_a_whole_history"
+ ],
+ "started_utc": "2026-10-18T03:36:13.470446+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122776,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.7,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 160
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_inputs.py::test_a_series_is_complete_only_with_bars_no_gap_and_a_whole_history",
+      "kind": "failed",
+      "fingerprint": "31e87591421e661f99d3242356b0b8b38972b8d9de4a6a6527c05182858ebd59",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = SeriesCompleteness(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, bar_count=720, first_open_ms=1789027200000, last_open_ms=1791615600000, gap_count=1, incomplete=False, as_of_utc_ns=1791619201000000000).complete",
+       "E        +    where SeriesCompleteness(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, bar_count=720, first_open_ms=1789027200000, last_open_ms=1791615600000, gap_count=1, incomplete=False, as_of_utc_ns=1791619201000000000) = make_series(gap_count=1)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "label": "A-mut-R4-8",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times"
+ ],
+ "started_utc": "2026-10-18T03:35:52.237006+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160500,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.2,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 969
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times",
+      "kind": "failed",
+      "fingerprint": "3d72bd1f2b0e9e0c748151a6268129afb24f9a4790707f668a99ff7ee4ce7ac4",
+      "lines": [
+       "E       AssertionError: assert Decimal('1324.5393') == Decimal('1324.5388')",
+       "E        +  where Decimal('1324.5388') = Decimal('1324.5388')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

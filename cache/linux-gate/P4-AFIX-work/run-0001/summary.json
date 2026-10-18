@@ -1,0 +1,39 @@
+{
+ "label": "P4-AFIX-work",
+ "head": "d9efd7bbce79c0c00d34f8459cd17de64388552f",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-18T03:34:47.787522+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 170804,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.6,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 83.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 4173
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

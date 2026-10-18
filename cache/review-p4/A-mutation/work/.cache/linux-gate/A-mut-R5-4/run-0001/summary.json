@@ -1,0 +1,54 @@
+{
+ "label": "A-mut-R5-4",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_stats.py::test_cv04_the_crash_constant_is_present_even_on_a_calm_window"
+ ],
+ "started_utc": "2026-10-18T03:37:15.548963+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160592,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.6,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 12.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1217
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_cv04_the_crash_constant_is_present_even_on_a_calm_window",
+      "kind": "failed",
+      "fingerprint": "5d2c7d3bf8d5ea03a54dc6b37a5459f6e806731e5b8b2f2f4c888f19a99dc22c",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.000300000000') == Decimal('0.30')",
+       "E        +  where Decimal('0.000300000000') = stress_move(CoinSeries(coin='NEW', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, underlying=<UnderlyingKind.COIN: 'COIN'>, bars_1h=(Candle(symbol='SOLUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, op",
+       "E        +  and   Decimal('0.30') = Decimal('0.30')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

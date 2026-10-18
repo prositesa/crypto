@@ -1,0 +1,15 @@
+{
+ "id": "R4-1",
+ "task": "R4",
+ "path": "src/trader_domain/risk_money.py",
+ "edit": "floor_to_step rounds the quantity UP",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 833
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0377766-0.001-0.037]"
+ ]
+}

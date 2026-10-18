@@ -1,0 +1,304 @@
+{
+ "label": "P4-AFIX-mutation",
+ "head": "d9efd7bbce79c0c00d34f8459cd17de64388552f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[probe-above-initial]",
+  "failed: tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[daily-above-drawdown]",
+  "failed: tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[net-above-gross]",
+  "failed: tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[family-leverage-above-cap]",
+  "failed: tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[gross-beyond-margin-budget]",
+  "failed: tests/unit/risk/test_limit_set.py::test_a_contradictory_set_cannot_be_validated_from_its_fields_either",
+  "failed: tests/unit/risk/test_limit_set.py::test_a_stored_contradictory_set_with_recomputed_hashes_is_refused",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule1-risk.limits.probe_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule1-risk.limits.initial_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule2-risk.limits.max_risk_per_trade_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule2-risk.limits.max_cluster_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule3-risk.limits.max_risk_per_trade_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule3-risk.limits.daily_loss_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule4-risk.limits.max_risk_per_trade_fraction0]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule4-risk.limits.max_risk_per_trade_fraction1]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule4-risk.limits.max_risk_per_trade_fraction2]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule4-risk.limits.max_risk_per_trade_fraction3]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule4-risk.limits.max_risk_per_trade_fraction4]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule5-risk.limits.max_risk_per_trade_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule5-risk.limits.max_position_stress_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule6-risk.limits.max_risk_per_trade_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule7-risk.limits.max_position_notional_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule7-risk.limits.max_net_exposure_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule9-risk.limits.family.crypto_perpetual.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule9-risk.limits.family.quarterly_delivery.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule9-risk.limits.family.tradifi_perpetual.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule9-risk.limits.family.coin_m_perpetual.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule9-risk.limits.family.coin_m_delivery.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule8-gross]"
+ ],
+ "started_utc": "2026-10-18T03:37:10.283284+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 83412,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.0,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 29,
+     "passed": 827
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[probe-above-initial]",
+      "kind": "failed",
+      "fingerprint": "44a6f6868ac91f60868e56a84b9513917f1b66b7244270292bf55737851cdb92",
+      "lines": [
+       "E           Failed: DID NOT RAISE ValidationError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[daily-above-drawdown]",
+      "kind": "failed",
+      "fingerprint": "44a6f6868ac91f60868e56a84b9513917f1b66b7244270292bf55737851cdb92",
+      "lines": [
+       "E           Failed: DID NOT RAISE ValidationError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[net-above-gross]",
+      "kind": "failed",
+      "fingerprint": "44a6f6868ac91f60868e56a84b9513917f1b66b7244270292bf55737851cdb92",
+      "lines": [
+       "E           Failed: DID NOT RAISE ValidationError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[family-leverage-above-cap]",
+      "kind": "failed",
+      "fingerprint": "44a6f6868ac91f60868e56a84b9513917f1b66b7244270292bf55737851cdb92",
+      "lines": [
+       "E           Failed: DID NOT RAISE ValidationError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[gross-beyond-margin-budget]",
+      "kind": "failed",
+      "fingerprint": "44a6f6868ac91f60868e56a84b9513917f1b66b7244270292bf55737851cdb92",
+      "lines": [
+       "E           Failed: DID NOT RAISE ValidationError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_a_contradictory_set_cannot_be_validated_from_its_fields_either",
+      "kind": "failed",
+      "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValidationError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_a_stored_contradictory_set_with_recomputed_hashes_is_refused",
+      "kind": "failed",
+      "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValidationError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule1-risk.limits.probe_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule1-risk.limits.initial_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule2-risk.limits.max_risk_per_trade_fraction]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule2-risk.limits.max_cluster_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule3-risk.limits.max_risk_per_trade_fraction]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule3-risk.limits.daily_loss_fraction]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule4-risk.limits.max_risk_per_trade_fraction0]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule4-risk.limits.max_risk_per_trade_fraction1]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule4-risk.limits.max_risk_per_trade_fraction2]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule4-risk.limits.max_risk_per_trade_fraction3]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule4-risk.limits.max_risk_per_trade_fraction4]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule5-risk.limits.max_risk_per_trade_fraction]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule5-risk.limits.max_position_stress_fraction]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule6-risk.limits.max_risk_per_trade_fraction]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule7-risk.limits.max_position_notional_fraction]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule7-risk.limits.max_net_exposure_fraction]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule9-risk.limits.family.crypto_perpetual.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule9-risk.limits.family.quarterly_delivery.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule9-risk.limits.family.tradifi_perpetual.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule9-risk.limits.family.coin_m_perpetual.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule9-risk.limits.family.coin_m_delivery.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule8-gross]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

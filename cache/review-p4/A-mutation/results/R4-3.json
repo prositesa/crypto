@@ -1,0 +1,15 @@
+{
+ "id": "R4-3",
+ "task": "R4",
+ "path": "src/trader_domain/risk_money.py",
+ "edit": "assumed_price: the 1.0015 market factor dropped",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 951
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss"
+ ]
+}

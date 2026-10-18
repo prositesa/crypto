@@ -125,7 +125,7 @@ def _exact(value: object) -> Fraction | None:
     if isinstance(value, int):
         return Fraction(value)
     if isinstance(value, Decimal) and value.is_finite():
-        return Fraction(float(value))
+        return Fraction(value)
     return None
 
 

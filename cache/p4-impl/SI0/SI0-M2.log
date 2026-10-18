@@ -1,0 +1,57 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________________ test_the_real_tree_keeps_every_contract ___________________
+tests\architecture\test_import_contracts.py:142: in test_the_real_tree_keeps_every_contract
+    assert real_tree_run.returncode == 0, real_tree_run.output
+E   AssertionError: 
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 272 files, 1754 dependencies.
+E     --------------------------------------
+E     
+E     AR-R-01: satellite processes never import the process core KEPT
+E     AR-R-01: satellite processes do not import each other KEPT
+E     AR-D-01: trader_domain (L0) imports no other project package KEPT
+E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E     AR-R-01: engines never import adapters KEPT
+E     AR-R-01: SQL lives in the store package only KEPT
+E     AR-B-01: only the admin package may reach the Credential Manager KEPT
+E     AR-D-01: core sub-packages form no import cycle KEPT
+E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E     AR-D-06: only the transport package speaks WebSocket KEPT
+E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E     AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E     AR-MV: the three venue adapters do not import each other KEPT
+E     AR-SB-01: the safe box imports no trader package KEPT
+E     AR-SB-02: no trader package imports the safe box KEPT
+E     AR-SB-03: outside the safe box nothing signs, seals or mails BROKEN
+E     
+E     Contracts: 19 kept, 1 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-SB-03: outside the safe box nothing signs, seals or mails
+E     ------------------------------------------------------------
+E     
+E     trader.execution is not allowed to import cryptography:
+E     
+E     -   trader.execution -> cryptography (l.8)
+E     
+E     
+E     AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): outside trader_safebox no module imports cryptography (signing or AEAD primitives) or smtplib; only the safe box signs, seals and sends mail. The legacy holders trader.adapters.base.transport and trader.admin.vault are not sources until Phase 5 and LX L6 move them.
+E     
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: sate... holders trader.adapters.base.transport and trader.admin.vault are not sources until Phase 5 and LX L6 move them.\n\n').returncode
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+1 failed in 1.94s

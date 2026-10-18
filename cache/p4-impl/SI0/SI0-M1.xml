@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="2.506" timestamp="2026-10-18T19:32:11.232629+03:00" hostname="NAJI"><testcase classname="tests.safebox.frozen.test_boundary" name="test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock" time="0.092"><failure message="AssertionError: assert ['src/trader_...rader.config'] == []&#10;  &#10;  Left contains one more item: 'src/trader_safebox/codes.py:24 imports trader.config'&#10;  Use -v to get more diff">tests\safebox\frozen\test_boundary.py:118: in test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock
+    assert findings == []
+E   AssertionError: assert ['src/trader_...rader.config'] == []
+E     
+E     Left contains one more item: 'src/trader_safebox/codes.py:24 imports trader.config'
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.architecture.test_import_contracts" name="test_the_real_tree_keeps_every_contract" time="1.965"><failure message="AssertionError: &#10;  ---------&#10;  Contracts&#10;  ---------&#10;  &#10;  Analyzed 272 files, 1754 dependencies.&#10;  --------------------------------------&#10;  &#10;  AR-R-01: satellite processes never import the process core KEPT&#10;  AR-R-01: satellite processes do not import each other KEPT&#10;  AR-D-01: trader_domain (L0) imports no other project package KEPT&#10;  SW-4: shim, harness, lab and the shared domain never import a database library KEPT&#10;  AR-B-01: satellite processes and the shared domain hold no credentials KEPT&#10;  AR-R-01: engines never import adapters KEPT&#10;  AR-R-01: SQL lives in the store package only KEPT&#10;  AR-B-01: only the admin package may reach the Credential Manager KEPT&#10;  AR-D-01: core sub-packages form no import cycle KEPT&#10;  AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT&#10;  AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT&#10;  AR-D-06: only the transport package speaks WebSocket KEPT&#10;  AR-T-03: keyring is not used anywhere (CRED-04) KEPT&#10;  AR-P-04: the risk engine imports no other core package and no satellite KEPT&#10;  AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT&#10;  AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT&#10;  AR-MV: the three venue adapters do not import each other KEPT&#10;  AR-SB-01: the safe box imports no trader package BROKEN&#10;  AR-SB-02: no trader package imports the safe box KEPT&#10;  AR-SB-03: outside the safe box nothing signs, seals or mails KEPT&#10;  &#10;  Contracts: 19 kept, 1 broken.&#10;  &#10;  &#10;  ----------------&#10;  Broken contracts&#10;  ----------------&#10;  &#10;  AR-SB-01: the safe box imports no trader package&#10;  ------------------------------------------------&#10;  &#10;  trader_safebox is not allowed to import trader:&#10;  &#10;  -   trader_safebox.codes -&gt; trader.config (l.24)&#10;  &#10;  &#10;  trader_safebox is not allowed to import trader_domain:&#10;  &#10;  -   trader_safebox.codes -&gt; trader.config (l.24)&#10;      trader.config -&gt; trader.config.keys (l.23)&#10;      trader.config.keys -&gt; trader_domain.key_model (l.77)&#10;  &#10;  &#10;  AR-SB-01 (si-design C28, 4.3, TW3): trader_safebox imports the standard library allow-list, cryptography and websockets only, never trader, trader_domain or any other trader* package. Core codes against the L0 mirror trader_domain.guard_wire.&#10;  &#10;  &#10;assert 1 == 0&#10; +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: sate...er trader, trader_domain or any other trader* package. Core codes against the L0 mirror trader_domain.guard_wire.\n\n').returncode">tests\architecture\test_import_contracts.py:142: in test_the_real_tree_keeps_every_contract
+    assert real_tree_run.returncode == 0, real_tree_run.output
+E   AssertionError: 
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 272 files, 1754 dependencies.
+E     --------------------------------------
+E     
+E     AR-R-01: satellite processes never import the process core KEPT
+E     AR-R-01: satellite processes do not import each other KEPT
+E     AR-D-01: trader_domain (L0) imports no other project package KEPT
+E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E     AR-R-01: engines never import adapters KEPT
+E     AR-R-01: SQL lives in the store package only KEPT
+E     AR-B-01: only the admin package may reach the Credential Manager KEPT
+E     AR-D-01: core sub-packages form no import cycle KEPT
+E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E     AR-D-06: only the transport package speaks WebSocket KEPT
+E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E     AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E     AR-MV: the three venue adapters do not import each other KEPT
+E     AR-SB-01: the safe box imports no trader package BROKEN
+E     AR-SB-02: no trader package imports the safe box KEPT
+E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E     
+E     Contracts: 19 kept, 1 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-SB-01: the safe box imports no trader package
+E     ------------------------------------------------
+E     
+E     trader_safebox is not allowed to import trader:
+E     
+E     -   trader_safebox.codes -&gt; trader.config (l.24)
+E     
+E     
+E     trader_safebox is not allowed to import trader_domain:
+E     
+E     -   trader_safebox.codes -&gt; trader.config (l.24)
+E         trader.config -&gt; trader.config.keys (l.23)
+E         trader.config.keys -&gt; trader_domain.key_model (l.77)
+E     
+E     
+E     AR-SB-01 (si-design C28, 4.3, TW3): trader_safebox imports the standard library allow-list, cryptography and websockets only, never trader, trader_domain or any other trader* package. Core codes against the L0 mirror trader_domain.guard_wire.
+E     
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: sate...er trader, trader_domain or any other trader* package. Core codes against the L0 mirror trader_domain.guard_wire.\n\n').returncode</failure></testcase></testsuite></testsuites>

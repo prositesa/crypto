@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.791" timestamp="2026-10-18T19:32:24.943424+03:00" hostname="NAJI"><testcase classname="" name="test_wire_parity" time="0.000"><error message="collection failure">tests\safebox\test_wire_parity.py:136: in &lt;module&gt;
+    @pytest.mark.parametrize("sample", samples.every_sample(), ids=lambda value: type(value).__name__)
+                                       ^^^^^^^^^^^^^^^^^^^^^^
+tests\safebox\samples.py:321: in every_sample
+    outcomes()[0].sent,
+    ^^^^^^^^^^
+tests\safebox\samples.py:235: in outcomes
+    refusal=wire.GateRefusal(
+&lt;string&gt;:6: in __init__
+    ???
+src\trader_safebox\wire.py:490: in __post_init__
+    raise WireError("a refusal carries the kind of its code")
+E   trader_safebox.wire.WireError: a refusal carries the kind of its code</error></testcase></testsuite></testsuites>

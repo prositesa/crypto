@@ -1,0 +1,35 @@
+.FF......F............................                                   [100%]
+================================== FAILURES ===================================
+__________ test_every_wire_field_is_in_the_mirror_with_the_same_type __________
+tests\safebox\test_wire_parity.py:86: in test_every_wire_field_is_in_the_mirror_with_the_same_type
+    assert schema == mirror[record], record
+E   AssertionError: GuardFacts
+E   assert [('venues', (...'bool')), ...] == [('venues', (...'bool')), ...]
+E     
+E     At index 20 diff: ('extra_seq', ('union', (('scalar', 'int'), ('scalar', 'NoneType')))) != ('as_of_ns', ('scalar', 'int'))
+E     Left contains one more item: ('as_of_ns', ('scalar', 'int'))
+E     Use -v to get more diff
+__________ test_every_mirror_field_is_in_the_wire_with_the_same_type __________
+tests\safebox\test_wire_parity.py:92: in test_every_mirror_field_is_in_the_wire_with_the_same_type
+    assert schema == box[record], record
+E   AssertionError: GuardFacts
+E   assert [('venues', (...'bool')), ...] == [('venues', (...'bool')), ...]
+E     
+E     At index 20 diff: ('as_of_ns', ('scalar', 'int')) != ('extra_seq', ('union', (('scalar', 'int'), ('scalar', 'NoneType'))))
+E     Right contains one more item: ('as_of_ns', ('scalar', 'int'))
+E     Use -v to get more diff
+___ test_the_mirror_reads_and_writes_the_same_bytes_as_the_wire[GuardFacts] ___
+tests\safebox\test_wire_parity.py:139: in test_the_mirror_reads_and_writes_the_same_bytes_as_the_wire
+    mirrored: object = guard_wire.decode(_mirror_type(sample), data)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader_domain\guard_wire.py:969: in decode
+    value = _record_from(_loads_strict(data), record_type, 0)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader_domain\guard_wire.py:909: in _record_from
+    raise WireError(f"the fields of {record_type.__name__} are exactly its schema")
+E   trader_domain.guard_wire.WireError: the fields of GuardFacts are exactly its schema
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_wire_parity.py::test_every_wire_field_is_in_the_mirror_with_the_same_type
+FAILED tests\safebox\test_wire_parity.py::test_every_mirror_field_is_in_the_wire_with_the_same_type
+FAILED tests\safebox\test_wire_parity.py::test_the_mirror_reads_and_writes_the_same_bytes_as_the_wire[GuardFacts]
+3 failed, 35 passed in 1.20s

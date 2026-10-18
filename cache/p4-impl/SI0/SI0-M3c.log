@@ -1,0 +1,20 @@
+
+=================================== ERRORS ====================================
+____________________ ERROR collecting test_wire_parity.py _____________________
+tests\safebox\test_wire_parity.py:136: in <module>
+    @pytest.mark.parametrize("sample", samples.every_sample(), ids=lambda value: type(value).__name__)
+                                       ^^^^^^^^^^^^^^^^^^^^^^
+tests\safebox\samples.py:321: in every_sample
+    outcomes()[0].sent,
+    ^^^^^^^^^^
+tests\safebox\samples.py:235: in outcomes
+    refusal=wire.GateRefusal(
+<string>:6: in __init__
+    ???
+src\trader_safebox\wire.py:490: in __post_init__
+    raise WireError("a refusal carries the kind of its code")
+E   trader_safebox.wire.WireError: a refusal carries the kind of its code
+=========================== short test summary info ===========================
+ERROR tests\safebox\test_wire_parity.py - trader_safebox.wire.WireError: a re...
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.32s

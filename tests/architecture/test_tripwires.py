@@ -27,6 +27,7 @@ from tests.architecture.rules.scope import (
     unused_grants,
 )
 from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
+from tests.architecture.rules.scope_sb import SB_GRANTS, SB_PACKAGES, SB_PLAN, PINNED_SB_RESTRICTED
 from tests.architecture.rules.sources import (
     CODE_ROOTS,
     SRC_ROOT,
@@ -69,6 +70,11 @@ PHASE_4_GRANT_RULES = frozenset({"SCOPE-LATER"})
 EARLIER_PHASE_PACKAGES = CODE_PACKAGES
 CODE_PACKAGES |= MV_PACKAGES
 ALL_GRANTS += MV_GRANTS
+# The safe box (.cache/si-design/PLAN.md, task SI0) opens trader_safebox and adds its own grant
+# table, empty after SI0, both from tests/architecture/rules/scope_sb.py (appended, as above).
+BEFORE_SAFEBOX_PACKAGES = CODE_PACKAGES
+CODE_PACKAGES |= SB_PACKAGES
+ALL_GRANTS += SB_GRANTS
 # `trader` itself says "Phases 1 to 19, per sub-package": it names Phase 1 but holds no code.
 ROOT_PACKAGE = "trader"
 
@@ -341,6 +347,38 @@ def test_the_multi_venue_package_docstrings_name_the_plan() -> None:
         text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
         assert MV_PLAN in text, name
         assert not names_phase(text, 1), name
+
+
+# --- the safe box (.cache/si-design/PLAN.md, task SI0): its package and grants ---------------
+
+
+def test_the_safe_box_grants_name_a_file_that_exists_and_the_plan() -> None:
+    """Vacuously true while SB_GRANTS is empty; binds every row that a later SI task appends."""
+    for grant in SB_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert ".cache/si-design" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
+    """The restricted rows SB_GRANTS adds (by identity against every earlier table) are exactly
+    PINNED_SB_RESTRICTED, in order: none after SI0 (types and codecs only)."""
+    earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS
+    added = new_restricted_grants(earlier, SB_GRANTS)
+    assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
+
+
+def test_the_safe_box_package_is_new_exists_and_names_the_plan() -> None:
+    assert not SB_PACKAGES & BEFORE_SAFEBOX_PACKAGES
+    assert set(_packages()) >= SB_PACKAGES
+    assert all(_may_hold_code(name) for name in SB_PACKAGES)
+    for name in SB_PACKAGES:
+        text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
+        assert SB_PLAN in text, name
+        assert not names_phase(text, 1), name
+    # opening the safe box opens no engine of a later phase
+    assert not _may_hold_code("trader.execution")
+    assert not _may_hold_code("trader.adapters")
 
 
 def test_packages_that_a_later_phase_owns_are_empty() -> None:

@@ -1,0 +1,12 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py tests/architecture/test_risk_static.py -q -p no:randomly --tb=no -rf
+.........F..F........................................................... [ 27%]
+........................................................................ [ 54%]
+........................................................................ [ 82%]
+...............................................                          [100%]
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+FAILED tests/architecture/test_tripwires.py::test_phase_2_grants_hold_no_process_and_no_stream_grant
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T02:43:24.078584+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77200, "steps": {"snapshot": {"exit": 0, "seconds": 9.3, "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}", "files": 829, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 25.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 261}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it", "kind": "failed", "fingerprint": "001d356353383a409929eea3fbd0c748dbc55a1bdbf405cb7cb73b311fb61bd9", "lines": ["E   assert [\"src/trader/risk/__init__.py:N [SCOPE-STREAM] literal 'listenKey'\"] == []"]}, {"id": "tests/architecture/test_tripwires.py::test_phase_2_grants_hold_no_process_and_no_stream_grant", "kind": "failed", "fingerprint": "e89a5a2d824f17146c10191e7076f25b7bb9252b26a6cf7e9fbdb63cc9c6f5d8", "lines": ["E   AssertionError: assert not ({'SCOPE-CRED', 'SCOPE-URL', 'SCOPE-NET', 'SCOPE-STREAM', 'SCOPE-LATER', 'SCOPE-TRADE'} & {'SCOPE-PROC', 'SCOPE-STREAM'})"]}], "skips": {}}}}}

@@ -21,6 +21,7 @@ from types import MappingProxyType
 from typing import Final
 
 import pytest
+from pydantic import ValidationError
 
 from tests.conftest import PROJECT_ROOT
 from tests.unit.config.support import GOVERNOR, SYSTEM, row, valid_bootstrap
@@ -33,11 +34,16 @@ from trader.config import (
     default_registry,
 )
 from trader.config import keys as k
-from trader.config.consistency import check_consistency
+from trader.config.consistency import LIMIT_ORDERINGS, check_consistency
 from trader.config.deferred import DEFERRED_KEYS
 from trader.config.registry import FORBIDDEN_NAME_RE, NAMESPACE_RULES, AnyKey
 from trader.config.vocab import AiReach, KeyClass
-from trader_domain.risk_limits import DrawdownAction
+from trader_domain.risk_limits import (
+    HARD_LIMIT_ORDERINGS,
+    DrawdownAction,
+    LimitSetStatus,
+    RiskLimitSet,
+)
 
 D = Decimal
 REGISTRY: Final = default_registry()
@@ -596,6 +602,66 @@ def test_k6_a_rule_reads_only_numbers() -> None:
     """A test registry may hand in anything; only an int or a finite decimal is compared."""
     for odd in (True, D("NaN"), D("Infinity"), "0.5", None, 0.5):
         assert check_consistency({PER_TRADE: odd, "risk.limits.daily_loss_fraction": D(0)}) == []
+
+
+# --- K6 in L0: every limit set obeys the same rules 1 to 9 (review finding F1) -------------------
+LIMIT_DEFAULTS: Final = MappingProxyType(
+    {name: value for name, value in PHASE_4_DEFAULTS.items() if name.startswith("risk.limits.")}
+)
+HARD_ORDERINGS: Final = [ordering for ordering in ORDERINGS if ordering[0] != 10]
+MARGIN_BREAK: Final = (8, "risk.limits.max_gross_exposure_fraction", D("3.000000001"))
+"""Rule 8 broken alone at the defaults: 5 x 0.60 = 3 is the largest consistent gross cap."""
+BREAKS: Final = [
+    *(
+        (rule, smaller, _above(PHASE_4_DEFAULTS[larger]))
+        for rule, smaller, larger in HARD_ORDERINGS
+    ),
+    MARGIN_BREAK,
+]
+"""One key moved just past its bound, for each ordering of rules 1 to 9."""
+
+
+def test_k6_l0_holds_exactly_the_typed_in_rules_1_to_9() -> None:
+    assert [(o.rule, o.smaller, o.larger) for o in HARD_LIMIT_ORDERINGS] == HARD_ORDERINGS
+    assert [(o.rule, o.smaller, o.larger) for o in LIMIT_ORDERINGS] == list(ORDERINGS)
+
+
+def _l0_refusals(values: Mapping[str, object]) -> list[str]:
+    """The rule messages with which ``RiskLimitSet`` refuses ``values`` ([] when it builds)."""
+    try:
+        RiskLimitSet.from_values(values, status=LimitSetStatus.USER_SET)
+    except ValidationError as error:
+        return sorted(
+            part
+            for item in error.errors()
+            for part in str(item["msg"]).removeprefix("Value error, ").split("; ")
+        )
+    return []
+
+
+def _registry_refusals(values: Mapping[str, object]) -> list[str]:
+    return sorted(issue.detail for issue in check_consistency(values))
+
+
+@pytest.mark.parametrize(
+    ("rule", "smaller", "value"),
+    BREAKS,
+    ids=[*ORDERING_IDS[: len(HARD_ORDERINGS)], "rule8-gross"],
+)
+def test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions(
+    rule: int, smaller: str, value: object
+) -> None:
+    """Parity: a full set of hard limits with one key moved past its bound is refused by the L0
+    limit set with exactly the messages the registry gives, each naming the key and its rule."""
+    values = {**LIMIT_DEFAULTS, smaller: value}
+    refusals = _l0_refusals(values)
+    assert refusals
+    assert refusals == _registry_refusals(values)
+    assert any(text.startswith(f"rule {rule} of the hard limits: {smaller} ") for text in refusals)
+
+
+def test_k6_the_limit_set_and_the_registry_accept_the_defaults_alike() -> None:
+    assert _l0_refusals(LIMIT_DEFAULTS) == _registry_refusals(LIMIT_DEFAULTS) == []
 
 
 # --- K7: the defaults are consistent ------------------------------------------------------------

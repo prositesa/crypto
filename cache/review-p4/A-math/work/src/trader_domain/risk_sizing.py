@@ -437,6 +437,7 @@ def kelly_cap(
         cap = computed
     elif (
         now - state.last_step_utc_ns >= terms.step_up_period_s * NS_PER_S
+        and at_closed_equity_high is True
         and bool(outcomes)
         and not outcomes[-1].is_loss
     ):
@@ -508,7 +509,7 @@ def day_multiplier(*, day_loss: Decimal, daily_limit: Decimal, method: RiskMetho
     """
     loss = Fraction(_decimal(day_loss, "the day loss"))
     limit = _positive(daily_limit, "the daily limit")
-    if loss >= Fraction(method.brake_day_trigger_share) * limit:
+    if loss > Fraction(method.brake_day_trigger_share) * limit:
         return method.brake_day_multiplier
     return Decimal(1)
 

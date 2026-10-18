@@ -1,0 +1,51 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_zz_review_limits.py -q -p no:randomly --tb=line -rf
+........................................................................ [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+................................................FFFFFF.................. [ 97%]
+FFFFFF.F                                                                 [100%]
+=================================== FAILURES ===================================
+E   Failed: DID NOT RAISE ConfigError
+/work/tests/unit/config/test_zz_review_limits.py:25: Failed: DID NOT RAISE ConfigError
+E   Failed: DID NOT RAISE ConfigError
+/work/tests/unit/config/test_zz_review_limits.py:25: Failed: DID NOT RAISE ConfigError
+E   Failed: DID NOT RAISE ConfigError
+/work/tests/unit/config/test_zz_review_limits.py:25: Failed: DID NOT RAISE ConfigError
+E   Failed: DID NOT RAISE ConfigError
+/work/tests/unit/config/test_zz_review_limits.py:25: Failed: DID NOT RAISE ConfigError
+E   Failed: DID NOT RAISE ConfigError
+/work/tests/unit/config/test_zz_review_limits.py:25: Failed: DID NOT RAISE ConfigError
+E   Failed: DID NOT RAISE ConfigError
+/work/tests/unit/config/test_zz_review_limits.py:25: Failed: DID NOT RAISE ConfigError
+E   Failed: DID NOT RAISE ValueError
+/work/tests/unit/config/test_zz_review_limits.py:296: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+/work/tests/unit/config/test_zz_review_limits.py:296: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+/work/tests/unit/config/test_zz_review_limits.py:296: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+/work/tests/unit/config/test_zz_review_limits.py:296: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+/work/tests/unit/config/test_zz_review_limits.py:311: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+/work/tests/unit/config/test_zz_review_limits.py:319: Failed: DID NOT RAISE ValueError
+E   Failed: a sealed chain record names one hash and carries a different (looser) set
+/work/tests/unit/config/test_zz_review_limits.py:347: Failed: a sealed chain record names one hash and carries a different (looser) set
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_zz_review_limits.py::test_effectively_unlimited_values[key0-"1000000000000"]
+FAILED tests/unit/config/test_zz_review_limits.py::test_effectively_unlimited_values[key1-9007199254740991]
+FAILED tests/unit/config/test_zz_review_limits.py::test_effectively_unlimited_values[key2-9007199254740991]
+FAILED tests/unit/config/test_zz_review_limits.py::test_effectively_unlimited_values[key3-9007199254740991]
+FAILED tests/unit/config/test_zz_review_limits.py::test_effectively_unlimited_values[key4-9007199254740991]
+FAILED tests/unit/config/test_zz_review_limits.py::test_effectively_unlimited_values[key5-9007199254740991]
+FAILED tests/unit/config/test_zz_review_limits.py::test_l0_contradictory_set_refused[risk.limits.probe_risk_fraction-value0]
+FAILED tests/unit/config/test_zz_review_limits.py::test_l0_contradictory_set_refused[risk.limits.daily_loss_fraction-value1]
+FAILED tests/unit/config/test_zz_review_limits.py::test_l0_contradictory_set_refused[risk.limits.max_net_exposure_fraction-value2]
+FAILED tests/unit/config/test_zz_review_limits.py::test_l0_contradictory_set_refused[risk.limits.family.crypto_perpetual.max_leverage-125]
+FAILED tests/unit/config/test_zz_review_limits.py::test_l0_record_with_contradiction_refused
+FAILED tests/unit/config/test_zz_review_limits.py::test_l0_record_status_is_bound_by_its_hash
+FAILED tests/unit/config/test_zz_review_limits.py::test_l0_chain_record_hash_field_matches_its_set
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:07:57.391643+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86668, "steps": {"snapshot": {"exit": 0, "seconds": 13.1, "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}", "files": 829, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 13.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 13, "passed": 283}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_zz_review_limits.py::test_effectively_unlimited_values[key0-\"1000000000000\"]", "kind": "failed", "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9", "lines": ["E   Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_zz_review_limits.py::test_effectively_unlimited_values[key1-9007199254740991]", "kind": "failed", "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9", "lines": ["E   Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_zz_review_limits.py::test_effectively_unlimited_values[key2-9007199254740991]", "kind": "failed", "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9", "lines": ["E   Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_zz_review_limits.py::test_effectively_unlimited_values[key3-9007199254740991]", "kind": "failed", "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9", "lines": ["E   Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_zz_review_limits.py::test_effectively_unlimited_values[key4-9007199254740991]", "kind": "failed", "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9", "lines": ["E   Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_zz_review_limits.py::test_effectively_unlimited_values[key5-9007199254740991]", "kind": "failed", "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9", "lines": ["E   Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_zz_review_limits.py::test_l0_contradictory_set_refused[risk.limits.probe_risk_fraction-value0]", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/config/test_zz_review_limits.py::test_l0_contradictory_set_refused[risk.limits.daily_loss_fraction-value1]", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/config/test_zz_review_limits.py::test_l0_contradictory_set_refused[risk.limits.max_net_exposure_fraction-value2]", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/config/test_zz_review_limits.py::test_l0_contradictory_set_refused[risk.limits.family.crypto_perpetual.max_leverage-125]", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/config/test_zz_review_limits.py::test_l0_record_with_contradiction_refused", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/config/test_zz_review_limits.py::test_l0_record_status_is_bound_by_its_hash", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/config/test_zz_review_limits.py::test_l0_chain_record_hash_field_matches_its_set", "kind": "failed", "fingerprint": "e009cb65538a57fce254ed7124bf5e2623c67afe75a53974a68fb6b347b69a31", "lines": ["E   Failed: a sealed chain record names one hash and carries a different (looser) set"]}], "skips": {}}}}}

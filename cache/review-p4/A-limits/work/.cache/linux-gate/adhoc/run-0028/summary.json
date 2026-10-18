@@ -1,0 +1,52 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/config/test_zz_review_limits.py::test_l0_chain_record_hash_field_matches_its_set"
+ ],
+ "started_utc": "2026-10-18T03:08:32.119891+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 76732,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.5,
+   "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}",
+   "files": 829,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_zz_review_limits.py::test_l0_chain_record_hash_field_matches_its_set",
+      "kind": "failed",
+      "fingerprint": "e009cb65538a57fce254ed7124bf5e2623c67afe75a53974a68fb6b347b69a31",
+      "lines": [
+       "E   Failed: a sealed chain record names one hash and carries a different (looser) set"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -21,3 +21,4 @@ R7-20 | tightest: the last cap wins a tie | KILLED | exit 1 | failed: tests/unit
 R7-26 | a taker rebate lowers risk and stress | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_taker_rebate_never_lowers_risk_or_stress
 R7-27 | matched rows: the SMALLER quantity kept | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_matched_entry_and_reservation_count_the_larger_quantity[2-1]
 R5-12a | FHS z: the crypto floor put back on the denominator (A-MUT-12, F4) | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_fhs_a_jump_after_a_calm_spell_is_scaled_by_the_calm_sigma_not_a_floor
+R5-12b | FHS z: a zero sigma_(t-1) not caught (raw ZeroDivisionError) | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_fhs_a_zero_sigma_known_the_day_before_is_a_calc_failure

@@ -1,0 +1,66 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_stats.py tests/unit/risk/test_risk_math_properties.py -x -q -p no:cacheprovider
+.......................................................................F [ 54%]
+
+=================================== FAILURES ===================================
+_________ test_fhs_a_zero_sigma_known_the_day_before_is_a_calc_failure _________
+
+    def test_fhs_a_zero_sigma_known_the_day_before_is_a_calc_failure() -> None:
+        # 22 flat days seed a zero EWMA variance: the next day has no z (never a ZeroDivisionError)
+        closes = [Decimal(100)] * 22 + _wave(10, "0.5")
+        series = _daily_series(closes)
+        method = stats_method({"risk.inv.cvar_min_days": 1})
+        with pytest.raises(StatsError, match="zero") as caught:
+>           fhs_scenarios([series], {"XYZ": Decimal("0.02")}, clock=CLOCK, method=method)
+
+tests/unit/risk/test_stats.py:879: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_stats.py:1036: in fhs_scenarios
+    moves = _filtered_moves(by_coin[coin], sigma, clock, method)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+item = CoinSeries(coin='XYZ', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XYZUSDT'), family=<ContractFa...st_open_ms=1790240400000, last_open_ms=1792036800000, gap_count=0, incomplete=False, as_of_utc_ns=1792040430000000000))
+sigma = Decimal('0.02')
+clock = BarClock(exchange_now_ms=1792040430000, uncertainty_ms=0)
+method = RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=480, max_ze...l('0.5'), brake_session_window_s=3600, trip_ai_window_s=3600, trip_engine_window_s=600, ewma_lambda=0.9715319411536059)
+
+    def _filtered_moves(
+        item: CoinSeries, sigma: Decimal, clock: BarClock, method: RiskMethod
+    ) -> dict[int, Decimal]:
+        """Per day, ``max(-0.99, z x sigma_now)`` with ``z = r_t / sigma_(t-1)``, the EWMA sigma known
+        the day before as it is (plan R5: the family floors apply to the volatility estimate, not to
+        this denominator; a floor there would shrink the scenario of a jump after a calm spell); empty
+        for too short a series.
+    
+        Raises:
+            StatsError: CALC_FAILURE for a zero ``sigma_(t-1)`` (a flat stretch of the 1d series has
+                no z), STATS_UNAVAILABLE for a 1d series that is not usable.
+        """
+        quality = _daily_quality(item.bars_1d, clock, DAILY_SEED_DAYS + 2)
+        if quality is VolQuality.INSUFFICIENT:
+            return {}
+        if quality is not VolQuality.OK:
+            raise _unavailable(f"the 1d series of {item.coin} is {quality}")
+        variances = _daily_variances(item.bars_1d, float(method.lambda_d))
+        returns = simple_returns(_closes(item.bars_1d))
+        scale = float(sigma)
+        moves: dict[int, Decimal] = {}
+        for index in range(DAILY_SEED_DAYS + 1, len(item.bars_1d)):
+            known = variances[index - 1]
+            if known is None:  # pragma: no cover - the path is set from the seed on
+                raise _failure("the EWMA path has a hole")
+>           z = returns[index - 1] / math.sqrt(known)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ZeroDivisionError: division by zero
+
+src/trader_domain/risk_stats.py:1004: ZeroDivisionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_stats.py::test_fhs_a_zero_sigma_known_the_day_before_is_a_calc_failure
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:58:11.064543+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 90368, "steps": {"snapshot": {"exit": 0, "seconds": 18.3, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 71}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_stats.py::test_fhs_a_zero_sigma_known_the_day_before_is_a_calc_failure", "kind": "failed", "fingerprint": "6a9dfd3873b9287ac435493c38e00eb1c19147345676714cce98caef6a162c24", "lines": ["E           ZeroDivisionError: division by zero"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_stats.py::test_fhs_a_zero_sigma_known_the_day_before_is_a_calc_failure
+RED P4-AMFIX-mutation: pytest-B: 2 finding(s)

@@ -951,7 +951,7 @@ def _clip_target(case: LeverageCase, lever: int) -> tuple[Fraction, RiskCode]:
     if share == 0:
         return margin_room, RiskCode.LIMIT_MARGIN_BUDGET
     stress_cap = Fraction(case.stress_cap_fraction) * equity / share
-    if stress_cap < margin_room:
+    if stress_cap <= margin_room:
         return stress_cap, RiskCode.LIMIT_STRESS_LOSS
     return margin_room, RiskCode.LIMIT_MARGIN_BUDGET
 

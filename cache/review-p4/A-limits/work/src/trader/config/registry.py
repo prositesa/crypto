@@ -222,10 +222,10 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
     NamespaceRule(
         "risk.limits.",
         KeyClass.H,
-        AiReach.NEVER,
+        AiReach.READ,
         "RISK_PORTFOLIO",
         note="user-owned hard limits: M§10, M§25, M§38; RULES-PRECEDENCE resolved 2",
-        human_rows_only=False,
+        human_rows_only=True,
     ),
     NamespaceRule("risk.inv.", KeyClass.C, AiReach.READ, "RISK_PORTFOLIO"),
     NamespaceRule("inv.", KeyClass.C, AiReach.NEVER, "any", note="never writable"),

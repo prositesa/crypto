@@ -9,3 +9,6 @@ R5-18 | correlation input: a bar not flagged closed accepted | KILLED | exit 1 |
 R6-4 | _upper_root rounds below the exact root | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_kl02_the_square_root_is_moved_up_so_an_exact_grid_value_comes_out_below
 R6-19 | clip target tie goes to the margin budget | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_binds_a_tie_with_the_margin_budget
 R6-20 | isolated wallet rounded up | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_the_isolated_wallet_of_the_estimate_is_cut_down
+R6-21 | _meets boundary | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_a_liquidation_exactly_at_the_requirement_meets_it
+R6-23 | _exact_or_up rounds the bracket size down | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_a_bracket_size_off_the_decimal_grid_takes_the_tier_above
+R6-26 | clipped size may exceed the requested quantity | SURVIVED | exit 0 | 

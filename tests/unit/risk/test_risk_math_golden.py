@@ -902,6 +902,54 @@ def test_a_size_beyond_the_last_cap_is_a_calc_failure() -> None:
     assert at_price.price is None
 
 
+A_MUT_00_TABLE: Final = make_table(
+    [
+        ("0", "1000", "0.01", "0", 125),
+        ("1000", "2000", "0.0201", "10.1", 62),
+        ("2000", "3000", "0.0317", "33.3", 31),
+        ("3000", "4000", "0.0517", "93.3", 15),
+        ("4000", "5000", "0.0573", "115.7", 7),
+        ("5000", "6000", "0.0573", "115.7", 3),
+    ]
+)
+"""The continuous six-tier table of the leg B Hypothesis example (review A-mutation A-MUT-00, A-math
+F7): the entry tier's root of a 1x short lies beyond the last cap, the last tier's inside it."""
+
+
+def test_a_root_beyond_the_last_cap_sends_the_estimate_to_the_last_tier() -> None:
+    # 1x short of 31.14 at 100 (notional 3,114, tier 3): tier 3's price ~193.0 is a notional of
+    # ~6,010 beyond the last cap; the last tier's price 192.6752.. (notional 5,999.905) is the one
+    # consistent root, so the trade is priced, not refused
+    quantity, entry, wallet = Fraction("31.14"), Fraction(100), Fraction(3114)
+    tiers = oracle_tiers(A_MUT_00_TABLE)
+    entry_root = plan_root(wallet, tiers[3][3], -1, quantity, entry, tiers[3][2], None)
+    assert entry_root is not None
+    assert oracle_tier_of(tiers, quantity * entry_root) is None
+    root = plan_root(wallet, tiers[5][3], -1, quantity, entry, tiers[5][2], None)
+    assert root is not None
+    assert oracle_tier_of(tiers, quantity * root) == 5
+    estimate = liquidation_price(
+        A_MUT_00_TABLE,
+        model=USDM,
+        side=SHORT,
+        quantity=Decimal("31.14"),
+        entry_price=Decimal(100),
+        wallet=Decimal(3114),
+        contract_size=None,
+        contract_value=None,
+        tick=Decimal("0.1"),
+        cross=None,
+        venue_terms=None,
+    )
+    assert (estimate.status, estimate.tier_index, estimate.iterations) == (
+        LiquidationStatus.PRICE,
+        5,
+        2,
+    )
+    assert estimate.price == Decimal("192.6")
+    assert Fraction(estimate.price) == toward_entry(root, Fraction(1, 10), -1)
+
+
 def test_a_table_whose_tiers_send_the_estimate_back_and_forth_is_a_calc_failure() -> None:
     # cum jumps by 1 at 90.5: tier 2's price (89.90) lies in tier 1 and tier 1's (90.91) in tier 2
     swinging = make_table([("0", "90.5", "0.01", "0", 20), ("90.5", "1000", "0.01", "1", 20)])
@@ -1216,16 +1264,8 @@ def test_the_usd_loss_of_one_inverse_contract_is_cs_times_the_move_over_the_entr
     assert 7 * Fraction(per_contract) >= exact_usd
 
 
-def test_the_inverse_loss_per_contract_is_the_linear_loss_per_unit_of_price_times_cs() -> None:
+def test_the_inverse_loss_per_contract_is_the_move_over_the_entry_plus_rates_on_the_face() -> None:
     terms = costs(entry_fee="0.0005", exit_fee="0.0005", funding="0.0001", intervals=3)
-    linear = loss_per_unit(
-        side=SHORT,
-        entry_price=Decimal(4_000),
-        stop_price=Decimal(4_100),
-        stop_slippage=Decimal("1.5"),
-        costs=terms,
-        contract_size=None,
-    )
     inverse = loss_per_unit(
         side=SHORT,
         entry_price=Decimal(4_000),
@@ -1234,9 +1274,27 @@ def test_the_inverse_loss_per_contract_is_the_linear_loss_per_unit_of_price_time
         costs=terms,
         contract_size=captured_spec("ETHUSD_PERP").contract_size,
     )
-    assert Fraction(inverse) == ceil_to(
-        Fraction(10) * Fraction(linear) / 4_000, Fraction(MONEY_QUANTUM)
-    )
+    # the short's stop 4,100 slips 2 x 1.5 to 4,103; fees and the adverse funding (a short pays a
+    # negative rate only, so none here) are rates on the contract's USD face of 10
+    face = Fraction(10)
+    move = face * (Fraction(4_103) - 4_000) / 4_000
+    assert Fraction(inverse) == ceil_to(move + face * Fraction("0.001"), Fraction(MONEY_QUANTUM))
+
+
+def test_the_inverse_exit_fee_is_the_rate_on_the_contract_face() -> None:
+    # review A-math F3: 100 USD contracts, long 100,000 stopped at 90,000, exit fee 0.05%: the move
+    # costs 100 x 10,000 / 100,000 = 10 USD, the exit fee 100 x 0.0005 = 0.05 USD (the coin fee
+    # 100 x 0.0005 / 90,000 BTC is worth 0.05 USD at the exit), 10.05 in all
+    for side, stop in ((LONG, Decimal(90_000)), (SHORT, Decimal(110_000))):
+        loss = loss_per_unit(
+            side=side,
+            entry_price=Decimal(100_000),
+            stop_price=stop,
+            stop_slippage=Decimal(0),
+            costs=costs(exit_fee="0.0005"),
+            contract_size=Decimal(100),
+        )
+        assert loss == Decimal("10.05")
 
 
 # --- the combined entry ------------------------------------------------------------------------

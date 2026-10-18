@@ -732,9 +732,12 @@ def liquidation_price(  # noqa: PLR0913 - the model, the position, its margin an
 
     The tier starts as the one of the entry size; each evaluation takes the tier that contains the
     size AT the price found, until the tier agrees (at most ``MAX_TIER_ITERATIONS`` evaluations,
-    else CALC_FAILURE). A size at or above the last cap, at the entry or at the price found, is
-    CALC_FAILURE. The exchange's ``liquidationPrice`` is the authority after a fill (BX-ACC-08);
-    this is the estimate before one.
+    else CALC_FAILURE). A size at or above the last cap at the entry is CALC_FAILURE; a size there
+    at the price found sends the next evaluation to the last tier (a continuous table's lines
+    overshoot the consistent size, so the last tier still finds a root that lies inside the table),
+    and only the last tier's own price beyond its cap is CALC_FAILURE. The exchange's
+    ``liquidationPrice`` is the authority after a fill (BX-ACC-08); this is the estimate before
+    one.
 
     Raises:
         ValueError: ``model`` has no row here; ``side`` is FLAT; ``quantity``, ``entry_price``,
@@ -785,7 +788,15 @@ def liquidation_price(  # noqa: PLR0913 - the model, the position, its margin an
             # near zero for a linear long, near infinity for an inverse short) is the smallest.
             found = 0 if _moves_with_price(table.basis, inverse=inverse) else index
         if found is None:
-            return _failure(iteration, index)
+            # The size at this tier's root lies beyond the last cap. On a table whose maintenance
+            # margin is continuous each tier's line lies under the true one, so the root overshoots
+            # the consistent size: the last tier's line still finds it when it lies inside the
+            # table (and is the true line there). Only the last tier itself failing is final.
+            last = len(table.tiers) - 1
+            if index == last:
+                return _failure(iteration, index)
+            index = last
+            continue
         if found == index:
             price = (
                 _snap(root, tick, ROUND_CEILING if sign > 0 else ROUND_FLOOR)
@@ -1028,8 +1039,11 @@ def loss_per_unit(
 
     ``S_x = stop - side x k_s x stop_slippage`` (the stop moved to the loss side) and, per unit of
     a linear contract, ``L_u = |P_e - S_x| + c_e P_e + c_x S_x + P_e max(0, side x funding rate)
-    n_fund``, exact. Per contract of an inverse one: ``CS x L_u / P_e`` (the USD loss of one
-    contract at the stop is exactly ``CS x |P_e - S_x| / P_e``), rounded up to ``MONEY_QUANTUM``.
+    n_fund``, exact. Per contract of an inverse one: ``CS x |P_e - S_x| / P_e + CS x (c_e + c_x +
+    max(0, side x funding rate) n_fund)``, rounded up to ``MONEY_QUANTUM``: the USD loss of one
+    contract at the stop is exactly ``CS x |P_e - S_x| / P_e``, and a COIN-M fee or funding
+    payment is the rate on the contract's USD face ``CS`` (a coin amount ``CS x rate / price``
+    worth ``CS x rate`` at that price), the same exit fee as task R7's book rows.
     A fee rebate (a negative rate) counts as zero: a rebate never makes a size larger.
     ``stop_slippage`` is a price amount.
 
@@ -1048,12 +1062,10 @@ def loss_per_unit(
     if exit_price <= 0:
         raise ValueError("the slipped stop is not a price above zero")
     adverse_funding = max(_ZERO, sign * Fraction(costs.funding_rate))
-    loss = (
-        abs(entry - exit_price)
-        + max(_ZERO, Fraction(costs.entry_fee_rate)) * entry
-        + max(_ZERO, Fraction(costs.exit_fee_rate)) * exit_price
-        + entry * adverse_funding * costs.funding_intervals
-    )
+    entry_fee = max(_ZERO, Fraction(costs.entry_fee_rate))
+    exit_fee = max(_ZERO, Fraction(costs.exit_fee_rate))
+    carry = entry_fee + adverse_funding * costs.funding_intervals
     if cs is None:
+        loss = abs(entry - exit_price) + carry * entry + exit_fee * exit_price
         return _exact_decimal(loss)
-    return _up(cs * loss / entry)
+    return _up(cs * (abs(entry - exit_price) + carry * entry + exit_fee * exit_price) / entry)

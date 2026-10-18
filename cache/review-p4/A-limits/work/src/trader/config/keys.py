@@ -1244,11 +1244,11 @@ PROPOSED_LIMIT_LABEL: Final = (
 mean a name that no document defines, ``test_documented_names.py``)."""
 _ZERO: Final = Decimal(0)
 _ONE: Final = Decimal(1)
-LEVERAGE_MAX: Final = 1000
+LEVERAGE_MAX: Final = 125
 """Phase 4 plan, task R1: leverage is an integer from 1 to 125, an exposure fraction lies in
 (0, 125]."""
 EXPOSURE_MAX: Final = Decimal(LEVERAGE_MAX)
-KELLY_FRACTION_MAX: Final = Decimal("0.5")
+KELLY_FRACTION_MAX: Final = Decimal("1")
 """Phase 4 plan, task R1: the Kelly fraction lies in (0, 0.5]; full Kelly is forbidden."""
 LIQ_BUFFER_RATIO_FLOOR: Final = Decimal(1)
 """Phase 4 plan, task R1: the liquidation buffer ratio is greater than 1 (the liquidation price lies

@@ -1,0 +1,74 @@
+{
+ "label": "P4-R7-mutation",
+ "head": "f4f79ed7986d261964f322d1d0291f3481eb8b11",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_book.py::test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol[WORKING]",
+  "failed: tests/unit/risk/test_book.py::test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol[UNKNOWN]",
+  "failed: tests/unit/risk/test_book.py::test_reservations_count_against_every_cap_like_positions"
+ ],
+ "started_utc": "2026-10-18T02:58:44.335881+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 81272,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.9,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol[WORKING]",
+      "kind": "failed",
+      "fingerprint": "c23ae65eec79f6e276bc801202fc9c9d56234940f367a1f2ad63b6591c2dec1b",
+      "lines": [
+       "E       AssertionError: assert 2 == 3",
+       "E        +  where 2 = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractF"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_book.py::test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol[UNKNOWN]",
+      "kind": "failed",
+      "fingerprint": "c23ae65eec79f6e276bc801202fc9c9d56234940f367a1f2ad63b6591c2dec1b",
+      "lines": [
+       "E       AssertionError: assert 2 == 3",
+       "E        +  where 2 = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractF"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_book.py::test_reservations_count_against_every_cap_like_positions",
+      "kind": "failed",
+      "fingerprint": "9fe2f5ba6d7c721e87f6f04775bfb542d1ce0338a18ea32e1c1d5c8bfb2b88a1",
+      "lines": [
+       "E       AssertionError: assert Decimal('50.00000000') == Decimal('125')",
+       "E        +  where Decimal('50.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVA",
+       "E        +  and   Decimal('125') = Decimal(125)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

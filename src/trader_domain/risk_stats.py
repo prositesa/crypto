@@ -1293,8 +1293,10 @@ def max_add_under_cvar(
 
     0 when the book is already over the budget; ``upper`` (floored to the step) when it fits;
     otherwise 40 deterministic bisection steps on [0, upper], then the feasible end floored to the
-    step. The feasible quantities are an interval from 0 (CVaR is convex in the position), so the
-    answer is maximal within one step whenever ``upper / step <= 2^40``.
+    step, raised by one step when that step still fits (a feasible end exactly on the grid, which
+    the bisection only approaches from below). The feasible quantities are an interval from 0
+    (CVaR is convex in the position), so the answer is the largest fitting multiple of the step
+    whenever ``upper / step <= 2^40``.
 
     Raises:
         ValueError: a side that is not LONG or SHORT, a unit notional or step not above zero, a
@@ -1330,7 +1332,12 @@ def max_add_under_cvar(
                 high = middle
     else:
         low = high
-    return _EXACT.multiply(Decimal(math.floor(low / step)), candidate.step)
+    steps = math.floor(low / step)
+    # the bisection only approaches a boundary that lies exactly on the grid (the feasible end
+    # itself fits): the next step up is tried, so the answer is maximal on the step grid
+    if (steps + 1) * step <= upper and fits((steps + 1) * step):
+        steps += 1
+    return _EXACT.multiply(Decimal(steps), candidate.step)
 
 
 # ---------------------------------------------------------------------------------------------

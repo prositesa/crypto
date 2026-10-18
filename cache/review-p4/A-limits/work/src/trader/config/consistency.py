@@ -140,7 +140,7 @@ def _hard_limits(values: Mapping[str, object]) -> list[ConfigIssue]:
     for ordering in LIMIT_ORDERINGS:
         smaller = _exact(values.get(ordering.smaller))
         larger = _exact(values.get(ordering.larger))
-        if smaller is not None and larger is not None and smaller >= larger:
+        if smaller is not None and larger is not None and smaller > larger:
             issues.append(
                 ConfigIssue(
                     IssueKind.CONTRADICTION,

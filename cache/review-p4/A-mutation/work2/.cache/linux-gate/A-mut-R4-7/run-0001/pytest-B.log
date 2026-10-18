@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+..................F
+=================================== FAILURES ===================================
+_ test_liquidation_goldens_and_worked_examples[G4-DOC-FAQ-b3c689c1-ETH-cross] __
+
+case_id = 'G4-DOC-FAQ-b3c689c1-ETH-cross'
+
+    @pytest.mark.parametrize("case_id", list(LIQUIDATION_CASES))
+    def test_liquidation_goldens_and_worked_examples(case_id: str) -> None:
+        case = LIQUIDATION_CASES[case_id]
+        status, price, tier, documented = case[7:]
+        estimate = _estimate(case)
+        assert (estimate.status, estimate.tier_index) == (status, tier)
+>       assert estimate.price == (None if price is None else Decimal(price))
+E       AssertionError: assert Decimal('1119.27') == Decimal('1153.26')
+E        +  where Decimal('1119.27') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('1119.27'), tier_index=5, iterations=2).price
+
+tests/unit/risk/test_risk_math_golden.py:620: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G4-DOC-FAQ-b3c689c1-ETH-cross]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:39:55.220973+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160748, "steps": {"snapshot": {"exit": 0, "seconds": 7.5, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 882}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G4-DOC-FAQ-b3c689c1-ETH-cross]", "kind": "failed", "fingerprint": "9cdc0b34f8004044c31a8084d45be3989c193bd6d44461f9f5f67e69125f3c57", "lines": ["E       AssertionError: assert Decimal('1119.27') == Decimal('1153.26')", "E        +  where Decimal('1119.27') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('1119.27'), tier_index=5, iterations=2).price"]}], "skips": {}}}}}

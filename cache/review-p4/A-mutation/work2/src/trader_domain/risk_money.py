@@ -905,7 +905,7 @@ def cost_to_open(  # noqa: PLR0913 - the model, the order, the market and the le
         margin = size * assumed / lever
         open_loss = size * max(_ZERO, -sign * (mark - filled))
     else:
-        margin = size * cs / (lever * assumed)
+        margin = size * cs / (lever * min(assumed, mark))
         open_loss = size * cs * max(_ZERO, -sign * (_ONE / filled - _ONE / mark))
     return _up(margin + open_loss)
 
@@ -1052,7 +1052,7 @@ def loss_per_unit(
         abs(entry - exit_price)
         + max(_ZERO, Fraction(costs.entry_fee_rate)) * entry
         + max(_ZERO, Fraction(costs.exit_fee_rate)) * exit_price
-        + entry * adverse_funding * costs.funding_intervals
+        + entry * adverse_funding
     )
     if cs is None:
         return _exact_decimal(loss)

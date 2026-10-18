@@ -1,0 +1,15 @@
+{
+ "id": "R4-5",
+ "task": "R4",
+ "path": "src/trader_domain/risk_money.py",
+ "edit": "cost_to_open inverse: margin at the assumed price only (not min(assumed, mark))",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 959
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_golden.py::test_coin_m_cost_takes_the_smaller_price_and_the_reciprocal_open_loss"
+ ]
+}

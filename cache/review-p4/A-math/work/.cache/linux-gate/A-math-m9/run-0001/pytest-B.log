@@ -1,0 +1,32 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py tests/unit/risk/test_stats.py tests/unit/risk/test_sizing.py tests/unit/risk/test_book.py tests/unit/risk/test_portfolio_correlation.py tests/integration/risk -q -x -p no:cacheprovider
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+.......................................F
+=================================== FAILURES ===================================
+___ test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h ___
+
+    def test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h() -> None:
+        # OKX CHIP-USDT-SWAP (LIVE funding-rate of 2026-10-16, read at 1792099340358): fundingTime
+        # 1792108800000, nextFundingTime 1792123200000, so a 4 h interval and 6 payments in 24 h
+        read, funding_time = 1_792_099_340_358, 1_792_108_800_000
+        interval = 1_792_123_200_000 - funding_time
+        assert interval == 4 * HOUR_MS
+        day = read + 24 * HOUR_MS
+    
+        def count(interval_ms: int) -> int:
+            return funding_times_within(
+                next_funding_ms=funding_time, interval_ms=interval_ms, start_ms=read, end_ms=day
+            )
+    
+>       assert count(interval) == 6
+E       assert 5 == 6
+E        +  where 5 = <function test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h.<locals>.count at 0x79b5214e0eb0>(14400000)
+
+tests/unit/risk/test_risk_math_golden.py:1634: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:39:03.775222+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 105764, "steps": {"snapshot": {"exit": 0, "seconds": 8.3, "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}", "files": 834, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 183}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h", "kind": "failed", "fingerprint": "d398846c334d8b5da458ced25267ed4da02402f95b34eff04995ba2063019c4a", "lines": ["E       assert 5 == 6", "E        +  where 5 = <function test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h.<locals>.count at 0x?>(14400000)"]}], "skips": {}}}}}

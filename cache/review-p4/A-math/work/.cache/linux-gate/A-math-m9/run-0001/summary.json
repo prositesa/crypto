@@ -1,0 +1,53 @@
+{
+ "label": "A-math-m9",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h"
+ ],
+ "started_utc": "2026-10-18T03:39:03.775222+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 105764,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.3,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 183
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h",
+      "kind": "failed",
+      "fingerprint": "d398846c334d8b5da458ced25267ed4da02402f95b34eff04995ba2063019c4a",
+      "lines": [
+       "E       assert 5 == 6",
+       "E        +  where 5 = <function test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h.<locals>.count at 0x?>(14400000)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

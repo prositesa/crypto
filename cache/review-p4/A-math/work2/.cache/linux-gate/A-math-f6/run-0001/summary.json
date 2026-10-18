@@ -1,0 +1,52 @@
+{
+ "label": "A-math-f6",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_zz_amath_f6.py::test_probe_F6_total_stress_cap_breached_after_the_leverage_choice"
+ ],
+ "started_utc": "2026-10-18T03:39:36.021427+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79048,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.8,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_zz_amath_f6.py::test_probe_F6_total_stress_cap_breached_after_the_leverage_choice",
+      "kind": "failed",
+      "fingerprint": "f822a4fb447cc449ed859c6a9d3da5bc638c21c88a0acc7b04d154da596531b0",
+      "lines": [
+       "E       assert Fraction(1290, 1) <= Fraction(1200, 1)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

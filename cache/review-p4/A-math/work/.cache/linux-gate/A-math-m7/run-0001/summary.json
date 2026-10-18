@@ -1,0 +1,55 @@
+{
+ "label": "A-math-m7",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_only_adverse_funding_adds_to_the_loss[LONG-0.0001-24.828]"
+ ],
+ "started_utc": "2026-10-18T03:38:33.141104+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 105752,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.7,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 138
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_only_adverse_funding_adds_to_the_loss[LONG-0.0001-24.828]",
+      "kind": "failed",
+      "fingerprint": "8fe3fe4e036248dc46c19e7e355f17e689946bbdcc1b57141de01b0f5ad36483",
+      "lines": [
+       "E       AssertionError: assert (Decimal('2760') - Decimal('2760')) == Decimal('24.828')",
+       "E        +  where Decimal('2760') = <function test_only_adverse_funding_adds_to_the_loss.<locals>.loss at 0x?>('0.0001')",
+       "E        +  and   Decimal('2760') = <function test_only_adverse_funding_adds_to_the_loss.<locals>.loss at 0x?>('0')",
+       "E        +  and   Decimal('24.828') = Decimal('24.828')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

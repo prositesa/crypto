@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_records.py
+...................................F.................................... [ 77%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+______ test_a_limit_set_record_whose_object_names_another_hash_is_refused ______
+
+    def test_a_limit_set_record_whose_object_names_another_hash_is_refused() -> None:
+        """The object names the hash of the confirmed set while its values are the looser set's."""
+        confirmed = make_limits(status=LimitSetStatus.USER_SET)
+        looser = make_limits({"risk.limits.max_leverage": 50}, status=LimitSetStatus.USER_SET)
+        carried = {**looser.to_record(), "limit_set_hash": confirmed.content_hash}
+>       with pytest.raises(ValidationError, match="not the hash of the limit values"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'not the hash of the limit values'
+E         Actual message: "1 validation error for RiskLimitSetRecord\n  Value error, the limit set object does not match its object hash [type=value_error, input_value={'record_kind': <RecordKi...05d0577f69928e1b5cd65'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+
+tests/unit/risk/test_records.py:313: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_records.py::test_a_limit_set_record_whose_object_names_another_hash_is_refused
+1 failed, 92 passed in 0.56s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:38:52.206546+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76872, "steps": {"snapshot": {"exit": 0, "seconds": 7.8, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 92}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_records.py::test_a_limit_set_record_whose_object_names_another_hash_is_refused", "kind": "failed", "fingerprint": "57d8a693505797703dad2c6de1d232ea717375d37fa2a7beca138bbe56eeca29", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'not the hash of the limit values'", "E         Actual message: \"1 validation error for RiskLimitSetRecord\\n  Value error, the limit set object does not match its object hash [type=value_error, input_value={'record_kind': <RecordKi...05d0577f69928e1b5cd65'}}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error\""]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_records.py::test_a_limit_set_record_whose_object_names_another_hash_is_refused
+RED P4-AFIX-mutation: pytest-B: 2 finding(s)

@@ -1,0 +1,15 @@
+{
+ "id": "R5-10",
+ "task": "R5",
+ "path": "src/trader_domain/risk_stats.py",
+ "edit": "ATR true range ignores |low - previous close|",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1337
+ },
+ "killed_by": [
+  "tests/integration/risk/test_replay_volatility.py::test_rp1_wilder_atr14_on_the_captured_tapes[klines_btcusdt_1m.json-11.3450008853-498]"
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "label": "P4-AFIX-mutation",
+ "head": "d9efd7bbce79c0c00d34f8459cd17de64388552f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_records.py::test_a_limit_set_record_is_named_by_its_content"
+ ],
+ "started_utc": "2026-10-18T03:38:38.188488+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77152,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.7,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 92
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_records.py::test_a_limit_set_record_is_named_by_its_content",
+      "kind": "failed",
+      "fingerprint": "d2fafa0ffc04df7a851328f62a680bab8ff9566da23592558d4a3e041af5c558",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'not the hash the limit set names'",
+       "E         Actual message: \"1 validation error for RiskLimitSetRecord\\n  Value error, limit_set_hash is not the hash of the limit values [type=value_error, input_value={'record_kind': <RecordKi...05d0577f69928e1b5cd65'}}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error\""
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

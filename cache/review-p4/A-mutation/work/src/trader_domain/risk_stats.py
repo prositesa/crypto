@@ -641,7 +641,7 @@ def vol_estimate(series: CoinSeries, *, clock: BarClock, method: RiskMethod) -> 
     by_day = _daily_sigmas(series.bars_1d, method)
     lowest = float(floor)
     readings = [max(sigma, by_day[day], lowest) for day, sigma in hourly.readings if day in by_day][
-        : method.vol_reference_days
+        -method.vol_reference_days :
     ]
     if not readings:
         return _no_estimate(series, VolQuality.INSUFFICIENT, floor)
@@ -994,7 +994,7 @@ def _filtered_moves(
         known = variances[index - 1]
         if known is None:  # pragma: no cover - the path is set from the seed on
             raise _failure("the EWMA path has a hole")
-        z = returns[index - 1] / max(math.sqrt(known), lowest)
+        z = returns[index - 1] / math.sqrt(known)
         moves[item.bars_1d[index].open_time_ms] = max(SCENARIO_FLOOR, quantize_ratio(z * scale))
     return moves
 

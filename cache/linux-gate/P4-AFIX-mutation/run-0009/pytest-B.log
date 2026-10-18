@@ -1,0 +1,69 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_limit_set.py
+........................................................................ [ 38%]
+........................................................................ [ 77%]
+.........FF...F............................                              [100%]
+=================================== FAILURES ===================================
+____ test_a_status_edited_in_a_stored_set_is_refused[status-LIVE_CONFIRMED] ____
+
+member = 'status', value = 'LIVE_CONFIRMED'
+
+    @pytest.mark.parametrize(
+        ("member", "value"),
+        [
+            ("status", LimitSetStatus.LIVE_CONFIRMED.value),
+            ("status", LimitSetStatus.USER_SET.value),
+        ],
+    )
+    def test_a_status_edited_in_a_stored_set_is_refused(member: str, value: str) -> None:
+        """Review finding F2: a REGISTRY_DEFAULT object whose status was edited (to LIVE_CONFIRMED
+        above all) no longer gives its object hash. A status alone never opens LIVE (plan D-15)."""
+        record = _json_copy(make_limits().to_record())
+        assert RiskLimitSet.from_record(record) == make_limits()
+        record[member] = value
+>       with pytest.raises(RecordIntegrityError, match="object hash"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RecordIntegrityError
+
+tests/unit/risk/test_limit_set.py:346: Failed
+_______ test_a_status_edited_in_a_stored_set_is_refused[status-USER_SET] _______
+
+member = 'status', value = 'USER_SET'
+
+    @pytest.mark.parametrize(
+        ("member", "value"),
+        [
+            ("status", LimitSetStatus.LIVE_CONFIRMED.value),
+            ("status", LimitSetStatus.USER_SET.value),
+        ],
+    )
+    def test_a_status_edited_in_a_stored_set_is_refused(member: str, value: str) -> None:
+        """Review finding F2: a REGISTRY_DEFAULT object whose status was edited (to LIVE_CONFIRMED
+        above all) no longer gives its object hash. A status alone never opens LIVE (plan D-15)."""
+        record = _json_copy(make_limits().to_record())
+        assert RiskLimitSet.from_record(record) == make_limits()
+        record[member] = value
+>       with pytest.raises(RecordIntegrityError, match="object hash"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RecordIntegrityError
+
+tests/unit/risk/test_limit_set.py:346: Failed
+_______ test_a_set_object_with_the_object_hash_of_another_set_is_refused _______
+
+    def test_a_set_object_with_the_object_hash_of_another_set_is_refused() -> None:
+        record = _json_copy(make_limits().to_record())
+        other = make_limits(status=LimitSetStatus.USER_SET).to_record()
+        record["object_hash"] = other["object_hash"]
+>       with pytest.raises(RecordIntegrityError, match="object hash"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RecordIntegrityError
+
+tests/unit/risk/test_limit_set.py:368: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_limit_set.py::test_a_status_edited_in_a_stored_set_is_refused[status-LIVE_CONFIRMED]
+FAILED tests/unit/risk/test_limit_set.py::test_a_status_edited_in_a_stored_set_is_refused[status-USER_SET]
+FAILED tests/unit/risk/test_limit_set.py::test_a_set_object_with_the_object_hash_of_another_set_is_refused
+3 failed, 184 passed in 0.75s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:39:21.606977+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77744, "steps": {"snapshot": {"exit": 0, "seconds": 7.8, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 184}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_limit_set.py::test_a_status_edited_in_a_stored_set_is_refused[status-LIVE_CONFIRMED]", "kind": "failed", "fingerprint": "476a49832967737eba806a456321b980c107bfe65ee47654efdef934ba92e607", "lines": ["E       Failed: DID NOT RAISE RecordIntegrityError"]}, {"id": "tests/unit/risk/test_limit_set.py::test_a_status_edited_in_a_stored_set_is_refused[status-USER_SET]", "kind": "failed", "fingerprint": "476a49832967737eba806a456321b980c107bfe65ee47654efdef934ba92e607", "lines": ["E       Failed: DID NOT RAISE RecordIntegrityError"]}, {"id": "tests/unit/risk/test_limit_set.py::test_a_set_object_with_the_object_hash_of_another_set_is_refused", "kind": "failed", "fingerprint": "476a49832967737eba806a456321b980c107bfe65ee47654efdef934ba92e607", "lines": ["E       Failed: DID NOT RAISE RecordIntegrityError"]}], "skips": {}}}}}

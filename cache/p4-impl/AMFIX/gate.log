@@ -2,3 +2,6 @@ gate P4-AMFIX: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/P4-A
 started tools
 started pytest-A
 started pytest-B
+  note: owner order not checked: 'P4-AMFIX' is not a task label (L<n>)
+GREEN P4-AMFIX: ledger-exact (16 pytest, 4 mypy, 2 skip entries); pytest-B {'collect': 3, 'failed': 5, 'passed': 20829, 'skipped': 115}; pytest-A {'collect': 3, 'failed': 5, 'passed': 20829, 'skipped': 115}; .cache/linux-gate/P4-AMFIX/run-0001
+exit 0

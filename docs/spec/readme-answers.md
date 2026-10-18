@@ -190,6 +190,13 @@ Unchanged by the user and still in force: the software live lock until the build
 
 ## Working across machines and AIs, 2026-10-17
 
+Shared memory clarification (2026-10-18): the user wants Claude on the laptop, Codex and
+Gemini to continue each other's work through the SAME existing memory, without creating
+another memory file. Use the existing Claude project memory (sync-state `claude-memory/`),
+HANDOFF for current state/next steps and this file for decisions. Each assistant must read
+them before continuing, update them before handing off, and respect another active session's
+task. A browser chat requires actual access to these sources; access is not implied by login.
+
 | ID | Decision | Note |
 |---|---|---|
 | Nothing lost between sessions (2026-10-17) | After the laptop session hit the weekly limit: "continue the work between here and there, and not lose one letter of what we wrote"; then "any version must reach GitHub and any change on GitHub must come back, because later I will have more than one AI working on it"; "the local copy and the GitHub copy run in parallel with the router, whether I use it here or after the reset" | Built `scripts/sync_state.py` (stdlib only): code through ordinary commits, merges and pushes (never force); `.cache/`, `_wf/` and Claude's project memory mirrored byte-exact into the orphan branch `sync-state` (they stay git-ignored on main); secrets filtered by name and content and every skipped file reported; uncommitted work snapshotted to `sync-wip/<machine>/*`; a background loop on the laptop every two minutes; router files deployed only from the laptop, tests first, self-check after, rollback on failure. `AGENTS.md`, `CLAUDE.md` and `docs/HANDOFF.md` tell every AI what to do first. Conversation transcripts are not mirrored (they hold keys he once pasted in chat) |

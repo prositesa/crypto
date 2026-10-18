@@ -1,0 +1,527 @@
+[
+ {
+  "id": 1,
+  "file": "risk_money.py",
+  "edit": "denominator = quantity * (1 - sign * mmr) -> denominator = quantity * (1 + sign * mmr)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G4-DOC-FAQ-b3c689c1-ETH-cross]"
+  ]
+ },
+ {
+  "id": 2,
+  "file": "risk_money.py",
+  "edit": "if Fraction(tier.floor) <= size < Fraction(tier.cap): -> if Fraction(tier.floor) <= size <= Fraction(tier.cap):",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap[50000-50000]"
+  ]
+ },
+ {
+  "id": 3,
+  "file": "risk_money.py",
+  "edit": "_snap(root, tick, ROUND_CEILING if sign > 0 else ROUND_FLOOR) -> _snap(root, tick, ROUND_FLOOR if sign > 0 else ROUND_CEILING)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[G4-DOC-FAQ-b3c689c1-ETH-cross]"
+  ]
+ },
+ {
+  "id": 4,
+  "file": "risk_money.py",
+  "edit": "MARKET_PRICE_FACTOR: Final = Decimal(\"1.0015\") -> MARKET_PRICE_FACTOR: Final = Decimal(\"1.0005\")",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss"
+  ]
+ },
+ {
+  "id": 5,
+  "file": "risk_money.py",
+  "edit": "return _exact_decimal(limit if sign > 0 else max(market_guess, mark, limit)) -> return _exact_decimal(limit if sign > 0 else max(mark, limit))",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss"
+  ]
+ },
+ {
+  "id": 6,
+  "file": "risk_money.py",
+  "edit": "margin = size * cs / (lever * min(assumed, mark)) -> margin = size * cs / (lever * max(assumed, mark))",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_coin_m_cost_takes_the_smaller_price_and_the_reciprocal_open_loss"
+  ]
+ },
+ {
+  "id": 7,
+  "file": "risk_money.py",
+  "edit": "adverse_funding = max(_ZERO, sign * Fraction(costs.funding_rate)) -> adverse_funding = max(_ZERO, -sign * Fraction(costs.funding_rate))",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_only_adverse_funding_adds_to_the_loss[LONG-0.0001-24.828]"
+  ]
+ },
+ {
+  "id": 8,
+  "file": "risk_money.py",
+  "edit": "exit_price = stop - sign * Fraction(costs.slippage_k) * slippage -> exit_price = stop + sign * Fraction(costs.slippage_k) * slippage",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times"
+  ]
+ },
+ {
+  "id": 9,
+  "file": "risk_money.py",
+  "edit": "return (end - following) // interval + 1 -> return (end - following) // interval",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h"
+  ]
+ },
+ {
+  "id": 10,
+  "file": "risk_money.py",
+  "edit": "return _up(notional * _any_sign(rate, \"the fee rate\")) -> return _snap(notional * _any_sign(rate, \"the fee rate\"), MONEY_QUANTUM, ROUND_FLOOR)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_doc_coin_m_fee_faq_example_in_the_coin"
+  ]
+ },
+ {
+  "id": 11,
+  "file": "risk_money.py",
+  "edit": "return _snap(usd / _positive(price, \"the price\"), MONEY_QUANTUM, ROUND_FLOOR) -> return _snap(usd / _positive(price, \"the price\"), MONEY_QUANTUM, ROUND_CEILING)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_g11_live_2026_10_10_coin_value_is_cut_not_rounded"
+  ]
+ },
+ {
+  "id": 12,
+  "file": "risk_money.py",
+  "edit": "return _significant(mean, ROUND_CEILING if sign > 0 else ROUND_FLOOR) -> return _significant(mean, ROUND_FLOOR if sign > 0 else ROUND_CEILING)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_an_inverse_combined_entry_is_the_harmonic_mean_rounded_against_the_position"
+  ]
+ },
+ {
+  "id": 13,
+  "file": "risk_money.py",
+  "edit": "found = 0 if _moves_with_price(table.basis, inverse=inverse) else index -> found = index",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_a_tier_that_never_liquidates_defers_to_the_lowest_tier"
+  ]
+ },
+ {
+  "id": 14,
+  "file": "risk_money.py",
+  "edit": "+ max(_ZERO, Fraction(costs.exit_fee_rate)) * exit_price -> + max(_ZERO, Fraction(costs.exit_fee_rate)) * entry",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_golden.py::test_g15_derived_the_loss_per_unit_of_the_btcusdt_example"
+  ]
+ },
+ {
+  "id": 15,
+  "file": "risk_stats.py",
+  "edit": "return math.ceil(window * (1 - Fraction(alpha))) -> return math.floor(window * (1 - Fraction(alpha)))",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses"
+  ]
+ },
+ {
+  "id": 16,
+  "file": "risk_stats.py",
+  "edit": "key=lambda t: (-losses[t], scenarios.days[t]))[:k] -> key=lambda t: (losses[t], scenarios.days[t]))[:k]",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses"
+  ]
+ },
+ {
+  "id": 17,
+  "file": "risk_stats.py",
+  "edit": "moves[item.bars_1d[index].open_time_ms] = max(SCENARIO_FLOOR, quantize_ratio(z * scale)) -> moves[item.bars_1d[index].open_time_ms] = quantize_ratio(z * scale)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_stats.py::test_fhs_scenario_uses_the_sigma_known_the_day_before_and_the_floor"
+  ]
+ },
+ {
+  "id": 18,
+  "file": "risk_stats.py",
+  "edit": "move = 1 - Fraction(later.low) / previous -> move = 1 - Fraction(later.close) / previous",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_stats.py::test_the_worst_adverse_move_of_the_captured_window[BTCUSDT-0.165018222675-0.140712062239]"
+  ]
+ },
+ {
+  "id": 19,
+  "file": "risk_stats.py",
+  "edit": "return _money_up(min(notional * move, notional / leverage) + fees) -> return _money_up(max(notional * move, notional / leverage) + fees)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up"
+  ]
+ },
+ {
+  "id": 20,
+  "file": "risk_stats.py",
+  "edit": "measured.append(quantize_ratio(abs(rho))) -> measured.append(quantize_ratio(max(rho, 0.0)))",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_stats.py::test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation"
+  ]
+ },
+ {
+  "id": 21,
+  "file": "risk_stats.py",
+  "edit": "if missing:\n        measured.append(fallback) -> if missing and not measured:\n        measured.append(fallback)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_stats.py::test_cr05_a_missing_rho_is_one_within_a_group_and_a_half_across"
+  ]
+ },
+ {
+  "id": 22,
+  "file": "risk_stats.py",
+  "edit": "scaled = {c: abs(v) * Fraction(scenarios.sigmas[c]) for c, v in exposures.items() if v} -> scaled = {c: v * Fraction(scenarios.sigmas[c]) for c, v in exposures.items() if v}",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_stats.py::test_cv06_a_short_history_coin_adds_its_normal_tail_at_rho_one"
+  ]
+ },
+ {
+  "id": 23,
+  "file": "risk_stats.py",
+  "edit": "BISECTION_STEPS: Final = 40 -> BISECTION_STEPS: Final = 12",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step"
+  ]
+ },
+ {
+  "id": 24,
+  "file": "risk_stats.py",
+  "edit": "sigma_now=max(measured, floor), -> sigma_now=measured if measured > 0 else floor,",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_stats.py::test_m71_a_quiet_series_gets_the_family_floor[CRYPTO_PERPETUAL-floor0]"
+  ]
+ },
+ {
+  "id": 25,
+  "file": "risk_stats.py",
+  "edit": "raw.append((len(own) * ratio + shrinkage) / (len(own) + shrinkage)) -> raw.append(ratio)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_stats.py::test_vt01_the_kernel_hash_is_pinned"
+  ]
+ },
+ {
+  "id": 26,
+  "file": "risk_stats.py",
+  "edit": "z = returns[index - 1] / max(math.sqrt(known), lowest) -> z = returns[index - 1] / math.sqrt(known)",
+  "status": "SURVIVED",
+  "killer": []
+ },
+ {
+  "id": 27,
+  "file": "risk_sizing.py",
+  "edit": "return z + (z**3 + z) / (4 * (count - 1)) -> return z + (z**3 + z) / (4 * count)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_sizing.py::test_kl01_the_quantile_is_the_first_order_cornish_fisher_expansion"
+  ]
+ },
+ {
+  "id": 28,
+  "file": "risk_sizing.py",
+  "edit": "return Fraction(_SQRT_CONTEXT.next_plus(_SQRT_CONTEXT.sqrt(ratio))) -> return Fraction(_SQRT_CONTEXT.next_minus(_SQRT_CONTEXT.sqrt(ratio)))",
+  "status": "SURVIVED",
+  "killer": []
+ },
+ {
+  "id": 29,
+  "file": "risk_sizing.py",
+  "edit": "and at_closed_equity_high is True -> ",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_sizing.py::test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss"
+  ]
+ },
+ {
+  "id": 30,
+  "file": "risk_sizing.py",
+  "edit": "for window in (results, recent) -> for window in (results,)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_sizing.py::test_kl07_the_decay_takes_the_smaller_of_the_recent_and_the_whole_record"
+  ]
+ },
+ {
+  "id": 31,
+  "file": "risk_sizing.py",
+  "edit": "if depth <= start:\n        return Decimal(1) -> if depth < start:\n        return Decimal(1)",
+  "status": "SURVIVED",
+  "killer": []
+ },
+ {
+  "id": 32,
+  "file": "risk_sizing.py",
+  "edit": "if loss >= Fraction(method.brake_day_trigger_share) * limit: -> if loss > Fraction(method.brake_day_trigger_share) * limit:",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_sizing.py::test_the_day_streak_and_resume_brakes_switch_at_their_thresholds"
+  ]
+ },
+ {
+  "id": 33,
+  "file": "risk_sizing.py",
+  "edit": "if count >= method.brake_streak_losses: -> if count > method.brake_streak_losses:",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_sizing.py::test_the_day_streak_and_resume_brakes_switch_at_their_thresholds"
+  ]
+ },
+ {
+  "id": 34,
+  "file": "risk_sizing.py",
+  "edit": "(Fraction(limits.min_liq_buffer_ratio) + 1) * distance, -> Fraction(limits.min_liq_buffer_ratio) * distance,",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_sizing.py::test_the_liquidation_requirement_is_the_largest_of_its_four_terms"
+  ]
+ },
+ {
+  "id": 35,
+  "file": "risk_sizing.py",
+  "edit": "lowest = max(lowest, math.ceil(notional / stress_room)) -> lowest = max(lowest, math.floor(notional / stress_room))",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 36,
+  "file": "risk_sizing.py",
+  "edit": "share = min(move, Fraction(1, lever)) if case.margin_type is MarginType.ISOLATED else move -> share = move",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 37,
+  "file": "risk_sizing.py",
+  "edit": "return distance is not None and distance >= Fraction(case.requirement) -> return distance is not None and distance > Fraction(case.requirement)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 38,
+  "file": "risk_sizing.py",
+  "edit": "return _on_grid(margin / lever, MONEY_QUANTUM) -> return _exact_or_up(margin / lever)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 39,
+  "file": "risk_sizing.py",
+  "edit": "if abs(entry - stop) / entry < max(noise, costs): -> if abs(entry - stop) / entry <= max(noise, costs):",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 40,
+  "file": "risk_sizing.py",
+  "edit": "elif now - outcome.closed_utc_ns < window: -> elif now - outcome.closed_utc_ns <= window:",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 41,
+  "file": "risk_sizing.py",
+  "edit": "return sign * (mark - entry) < 0 -> return sign * (mark - entry) <= 0",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 42,
+  "file": "risk_sizing.py",
+  "edit": "return max(_ratio_down(ratio), _exact(lowest)) -> return _ratio_down(ratio)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 43,
+  "file": "risk_sizing.py",
+  "edit": "top = min([*caps, tier.max_leverage, MAX_LEVERAGE_REQUEST]) -> top = min([*caps, MAX_LEVERAGE_REQUEST])",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 44,
+  "file": "risk_sizing.py",
+  "edit": "if lowest is not None and held is not None:\n        lowest = max(lowest, held) -> pass",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 45,
+  "file": "risk_book.py",
+  "edit": "return min(pool.wallet_balance, pool.margin_balance) -> return pool.margin_balance",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 46,
+  "file": "risk_book.py",
+  "edit": "coins += _sign(position.direction) * size / Fraction(position.entry_price) -> coins -= _sign(position.direction) * size / Fraction(position.entry_price)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 47,
+  "file": "risk_book.py",
+  "edit": "if entry.quantity > item.quantity: -> if entry.quantity < item.quantity:",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 48,
+  "file": "risk_book.py",
+  "edit": "room = limit + abs(Fraction(net)) if against else limit - abs(Fraction(net)) -> room = limit - abs(Fraction(net)) if against else limit + abs(Fraction(net))",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 49,
+  "file": "risk_book.py",
+  "edit": "after = count if key in metrics.counted else count + 1 -> after = count",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 50,
+  "file": "risk_book.py",
+  "edit": "return coins * move + taker * coins * level -> return coins * move + taker * coins * reference",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 51,
+  "file": "risk_book.py",
+  "edit": "if move <= 0:\n        return None -> if move < 0:\n        return None",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 52,
+  "file": "risk_book.py",
+  "edit": "return min(value, _down(cap)) -> return value",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 53,
+  "file": "risk_book.py",
+  "edit": "delta = size * _coin_price(inputs, spec.margin_asset, terms) / price -> delta = size",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 54,
+  "file": "risk_book.py",
+  "edit": "or (price.as_of_utc_ns == held.as_of_utc_ns and price.index_price < held.index_price) -> or (price.as_of_utc_ns == held.as_of_utc_ns and price.index_price > held.index_price)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 55,
+  "file": "risk_book.py",
+  "edit": "return account.reconciled and 0 <= now_utc_ns - account.as_of_utc_ns <= max_age_ns -> return account.reconciled and 0 <= now_utc_ns - account.as_of_utc_ns < max_age_ns",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 56,
+  "file": "risk_book.py",
+  "edit": "if row.family is not None:\n            by_family -> if True:\n            by_family",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 57,
+  "file": "risk_book.py",
+  "edit": "open_risk=_total(row.risk for row in book), -> open_risk=_total(row.risk for row in rows),",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 58,
+  "file": "risk_book.py",
+  "edit": "count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room > 0 else 0 -> count = math.ceil(room / Fraction(unit_use) / Fraction(step)) if room > 0 else 0",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ },
+ {
+  "id": 59,
+  "file": "risk_book.py",
+  "edit": "+ Fraction(candidate.entry_fee_rate) * abs(Fraction(unit.notional)) -> + 0",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table"
+  ]
+ }
+]

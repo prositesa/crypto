@@ -206,7 +206,7 @@ def _away(value: Fraction) -> Decimal:
 
 def _down(value: Fraction) -> Decimal:
     """``value`` at ``MONEY_QUANTUM``, rounded down (an equity, an available balance)."""
-    return _grid(math.floor(value / Fraction(MONEY_QUANTUM)), MONEY_QUANTUM)
+    return _grid(math.ceil(value / Fraction(MONEY_QUANTUM)), MONEY_QUANTUM)
 
 
 def _ratio_up(value: Fraction) -> Decimal:
@@ -1237,7 +1237,7 @@ def _net_room(
     code = RiskCode.LIMIT_ACCOUNT_EXPOSURE
     if unit == 0:
         return CapHeadroom(code, key, net, _away(limit), unit, None)
-    against = net > 0 > candidate.unit.delta
+    against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)
     room = limit + abs(Fraction(net)) if against else limit - abs(Fraction(net))
     count = math.floor(room / Fraction(unit) / Fraction(candidate.step)) if room > 0 else 0
     return CapHeadroom(code, key, net, _away(limit), unit, _grid(count, candidate.step))

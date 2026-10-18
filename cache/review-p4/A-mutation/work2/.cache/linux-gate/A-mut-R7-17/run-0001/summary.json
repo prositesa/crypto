@@ -1,0 +1,39 @@
+{
+ "label": "A-mut-R7-17",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-18T04:15:08.694910+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 161696,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.7,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 93.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 4236
+    },
+    "deselected": 1,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

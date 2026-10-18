@@ -947,7 +947,7 @@ def _clip_target(case: LeverageCase, lever: int) -> tuple[Fraction, RiskCode]:
     budget = max(_ZERO, Fraction(case.margin_cap_fraction) * equity - Fraction(case.margin_used))
     margin_room = budget * lever
     move = Fraction(case.stress_move)
-    share = min(move, Fraction(1, lever)) if case.margin_type is MarginType.ISOLATED else move
+    share = move
     if share == 0:
         return margin_room, RiskCode.LIMIT_MARGIN_BUDGET
     stress_cap = Fraction(case.stress_cap_fraction) * equity / share
@@ -1010,7 +1010,7 @@ def choose_leverage(case: LeverageCase) -> LeverageChoice:
         return _settle(case, lowest, case.quantity, None, lowest, highest)
     target, code = _clip_target(case, highest)
     unit = scale * price if cs is None else cs
-    sized = _on_grid(target / unit, case.step)
+    sized = _on_grid(min(quantity, target / unit), case.step)
     if sized <= 0:
         return _refused(code, lowest, highest)
     return _settle(case, highest, sized, code, lowest, highest)

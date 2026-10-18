@@ -74,6 +74,10 @@ row("R8-M64", "automatic drawdown rebase resets reference capital",
 row("R8-M65", "outage episode count ignored while current feed is clean",
     "return duration or episodes >= policy.data_outage_trip_episodes", "return duration",
     KILL + "test_six_outage_episodes_trip_even_when_current_feed_has_recovered")
+row("R8-M66", "automatic resume computes a floor from estimated recovery equity",
+    "    ledger = state.ledger.rebase() if trip.kind is TripKind.DRAWDOWN else state.ledger\n    if state.equity_estimated:\n",
+    "    ledger = state.ledger.rebase() if trip.kind is TripKind.DRAWDOWN else state.ledger\n    if False:\n",
+    KILL + "test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fresh")
 
 destination = Path(__file__).with_name("mutations.json")
 destination.write_text(json.dumps(ROWS, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")

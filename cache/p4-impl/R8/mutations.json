@@ -168,5 +168,15 @@
     "tests": [
       "tests/unit/risk/test_kill_switch.py::test_six_outage_episodes_trip_even_when_current_feed_has_recovered"
     ]
+  },
+  {
+    "id": "R8-M66",
+    "edit": "automatic resume computes a floor from estimated recovery equity",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "    ledger = state.ledger.rebase() if trip.kind is TripKind.DRAWDOWN else state.ledger\n    if state.equity_estimated:\n",
+    "new": "    ledger = state.ledger.rebase() if trip.kind is TripKind.DRAWDOWN else state.ledger\n    if False:\n",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fresh"
+    ]
   }
 ]

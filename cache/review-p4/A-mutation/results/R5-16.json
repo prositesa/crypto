@@ -1,0 +1,15 @@
+{
+ "id": "R5-16",
+ "task": "R5",
+ "path": "src/trader_domain/risk_stats.py",
+ "edit": "cluster edge at rho == threshold dropped",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1088
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_properties.py::test_cr01_clusters_are_the_components_whatever_the_order"
+ ]
+}

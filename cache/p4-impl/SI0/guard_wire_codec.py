@@ -91,7 +91,7 @@ def _plain(value: object, hint: object, depth: int) -> object:
             raise WireError(f"a {type(value).__name__} where a {hint!r} is expected")
         return {
             name: _plain(getattr(value, name), field_hint, depth + 1)
-            for name, field_hint in _hints(hint).items()
+            for name, field_hint in _hints(typing.cast("type", hint)).items()
         }
     return _plain_scalar(value, hint)
 

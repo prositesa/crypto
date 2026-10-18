@@ -39,7 +39,7 @@ for rel in sorted(files):
     if bound:
         out.append(f'bound = "{bound}"')
     out += [f'sha256 = "{hashlib.sha256(data).hexdigest()}"', ""]
-logical = re.sub(r"\\n\s*", " ", (ROOT / "deps/locks/safebox.lock").read_text(encoding="utf-8"))
+logical = re.sub(r"\\\n\s*", " ", (ROOT / "deps/locks/safebox.lock").read_text(encoding="utf-8"))
 for line in logical.splitlines():
     m = re.fullmatch(r"(?P<name>[A-Za-z0-9._-]+)==(?P<version>\S+)(?P<rest>.*)", line)
     if m:

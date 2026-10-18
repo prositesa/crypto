@@ -12,7 +12,7 @@ def index(prefix):
 
 enum_start = index("class Venue(StrEnum):")
 ceiling_start = index("class CeilingKey(StrEnum):")
-records_start = index("# Records: ceilings and ladders") - 1
+records_start = index("# The records of the ceilings and the ladders") - 1
 codec_start = index("# The codec: writing") - 1
 
 enums = "\n".join(lines[ceiling_start:records_start]).rstrip() + "\n"

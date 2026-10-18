@@ -105,8 +105,13 @@ def coin_spec(coin: str, **overrides: Any) -> InstrumentRiskSpec:
 
 
 def priced(spec: InstrumentRiskSpec, price: Decimal = PRICE) -> MarketFacts:
-    """The market facts of ``spec`` with ``price`` as its mark and index."""
-    return make_market(spec.symbol, spec.venue, mark=make_mark(mark_price=price, index_price=price))
+    """The market facts of ``spec`` with ``price`` as its mark, index and last price."""
+    return make_market(
+        spec.symbol,
+        spec.venue,
+        mark=make_mark(mark_price=price, index_price=price),
+        last_price=price,
+    )
 
 
 def fees(spec: InstrumentRiskSpec, taker: Decimal = Decimal(0)) -> FeeRates:

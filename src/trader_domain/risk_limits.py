@@ -631,7 +631,7 @@ def _not_looser(direction: LimitDirection, candidate: object, reference: object)
             return set(candidate) <= set(reference)
     elif direction is LimitDirection.FALSE_IS_TIGHTER:
         if isinstance(candidate, bool) and isinstance(reference, bool):
-            return reference or not candidate
+            return not candidate
     elif direction is LimitDirection.FLATTEN_IS_TIGHTER:
         if isinstance(candidate, DrawdownAction) and isinstance(reference, DrawdownAction):
             return _DRAWDOWN_RANK[candidate] >= _DRAWDOWN_RANK[reference]

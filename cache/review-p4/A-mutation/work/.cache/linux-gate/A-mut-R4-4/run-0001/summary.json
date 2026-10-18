@@ -1,0 +1,53 @@
+{
+ "label": "A-mut-R4-4",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_a_limit_short_assumes_the_highest_of_three_prices[100-101-101]"
+ ],
+ "started_utc": "2026-10-18T03:35:10.296769+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160272,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.3,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 954
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_a_limit_short_assumes_the_highest_of_three_prices[100-101-101]",
+      "kind": "failed",
+      "fingerprint": "4e66ab9c7d696cf196b3903bcb3d8f426d0c03102a16f2382536ccd71716a0c4",
+      "lines": [
+       "E       AssertionError: assert Decimal('100.15') == Decimal('101')",
+       "E        +  where Decimal('101') = Decimal('101')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

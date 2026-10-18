@@ -1,0 +1,15 @@
+{
+ "id": "R2-6",
+ "task": "R2",
+ "path": "src/trader_domain/risk_limits.py",
+ "edit": "min_time_to_delivery_s direction flipped",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 383
+ },
+ "killed_by": [
+  "tests/unit/risk/test_limit_set.py::test_the_direction_of_every_key_is_the_plans[risk.limits.min_time_to_delivery_s]"
+ ]
+}

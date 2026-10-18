@@ -1,0 +1,15 @@
+{
+ "id": "R4-4",
+ "task": "R4",
+ "path": "src/trader_domain/risk_money.py",
+ "edit": "assumed_price: a LIMIT short ignores the mark",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 954
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_golden.py::test_a_limit_short_assumes_the_highest_of_three_prices[100-101-101]"
+ ]
+}

@@ -436,7 +436,7 @@ _SCALAR_DIRECTIONS: Final = MappingProxyType(
         "ai_invalid_trip_count": _LOWER,
         "ai_malformed_trip_count": _LOWER,
         "engine_fault_trip_count": _LOWER,
-        "min_time_to_delivery_s": _LOWER,
+        "min_time_to_delivery_s": _HIGHER,
         "tradfi_closed_session_entries": LimitDirection.FALSE_IS_TIGHTER,
         "tradfi_pre_close_cutoff_s": _HIGHER,
         "controlled_live_capital_fraction": _LOWER,

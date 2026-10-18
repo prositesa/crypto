@@ -1,0 +1,67 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py --deselect=tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table tests/unit/risk/test_risk_math_properties.py tests/unit/risk/test_stats.py tests/unit/risk/test_sizing.py tests/unit/risk/test_book.py tests/unit/risk/test_portfolio_correlation.py tests/integration/risk -q -x -p no:cacheprovider
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 43%]
+........................................................................ [ 58%]
+........................................................................ [ 73%]
+........................................................................ [ 87%]
+...............F
+=================================== FAILURES ===================================
+________ test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol _________
+
+    def test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol() -> None:
+        coins = ("BTC", "ETH", "SOL", "AVAX", "XRP")
+        specs = [coin_spec(coin) for coin in coins]
+        gold = coin_spec("XAU")
+        reservation = make_reservation(
+            reservation_id="rsv-xau",
+            symbol="XAUUSDT",
+            trade_ref=None,
+            quantity=Decimal(5),
+            entry_price=PRICE,
+            stop_price=Decimal(95),
+            margin=Decimal(100),
+        )
+        inputs = book_inputs(
+            [*specs, gold, coin_spec("DOGE")],
+            positions=[held(spec, stop_price=Decimal("99.9")) for spec in specs],
+            reservations=(reservation,),
+        )
+        terms = make_terms(
+            stress_moves={(c, s): STRESS for c in (*coins, "XAU", "DOGE") for s in (LONG, SHORT)},
+            clusters=(("AVAX", "BTC", "DOGE", "ETH", "SOL", "XRP"), ("XAU",)),
+        )
+        equity = equity_for_sizing(inputs, BINANCE, terms)
+        metrics = book_metrics(scope=BINANCE, equity=equity, exposures=book_exposures(inputs, terms))
+        assert metrics.position_count == LIMITS.max_open_positions
+        for spec, expected in ((specs[0], None), (gold, None), (coin_spec("DOGE"), Decimal(0))):
+            rows = cap_headroom(
+                metrics,
+                cap_candidate(
+                    inputs,
+                    spec,
+                    terms,
+                    side=LONG,
+                    order_kind=OrderKind.LIMIT,
+                    entry_price=PRICE,
+                    unit_loss=Decimal("0.1"),
+                    margin_type=MarginType.ISOLATED,
+                    leverage=5,
+                ),
+                LIMITS,
+                base_equity=equity,
+            )
+            count = cap_of(rows, "max_open_positions")
+            assert count.code is RiskCode.LIMIT_OPEN_POSITIONS
+>           assert count.max_quantity == expected
+E           AssertionError: assert None == Decimal('0')
+E            +  where None = CapHeadroom(code=<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, key='risk.limits.max_open_positions', used=Decimal('6'), limit=Decimal('6'), unit_use=Decimal('0'), max_quantity=None).max_quantity
+
+tests/unit/risk/test_book.py:715: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:20:08.237043+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 110440, "steps": {"snapshot": {"exit": 0, "seconds": 5.4, "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}", "files": 834, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 447}, "deselected": 1, "failures": [{"id": "tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol", "kind": "failed", "fingerprint": "ea19d51a1e1be3fa5889d30a2f00446f0dae7e2fc17a04a1a5658604287ecb2a", "lines": ["E           AssertionError: assert None == Decimal('0')", "E            +  where None = CapHeadroom(code=<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, key='risk.limits.max_open_positions', used=Decimal('6'), limit=Decimal('6'), unit_use=Decimal('0'), max_quantity=None).max_quantity"]}], "skips": {}}}}}

@@ -423,7 +423,7 @@ def _pools_usd(
 
 
 def _sizing_amount(pool: PoolBalance) -> Decimal:
-    return pool.margin_balance
+    return min(pool.wallet_balance, pool.margin_balance)
 
 
 def _marked_amount(pool: PoolBalance) -> Decimal:
@@ -661,7 +661,7 @@ def _stop_loss_usd(
         size = _size_usd(spec, quantity, reference)
         return size * move / reference + taker * size
     coins = _size_usd(spec, quantity, Fraction(1))
-    return coins * move + taker * coins * level
+    return coins * move + taker * coins * reference
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

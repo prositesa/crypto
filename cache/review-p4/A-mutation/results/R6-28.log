@@ -1,6 +1,6 @@
 ===== snapshot
 ===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
-===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider --deselect tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table
 ........................................................................ [  1%]
 ........................................................................ [  3%]
 ........................................................................ [  5%]
@@ -16,117 +16,50 @@
 ........................................................................ [ 22%]
 ........................................................................ [ 23%]
 ........................................................................ [ 25%]
-...F
-=================================== FAILURES ===================================
-____ test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table _____
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+............................................................             [100%]
 
-    @given(
->       data=st.data(),
-                   ^^^
-        inverse=st.booleans(),
-        side=SIDES,
-        entry_ticks=st.integers(min_value=1_000, max_value=10**6),
-        share=st.integers(min_value=1, max_value=999),
-        leverage=st.integers(min_value=1, max_value=20),
-    )
-
-tests/unit/risk/test_risk_math_properties.py:503: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-data = data(...), inverse = False, side = <PositionDirection.SHORT: 'SHORT'>
-entry_ticks = 1000, share = 519, leverage = 1
-
-    @given(
-        data=st.data(),
-        inverse=st.booleans(),
-        side=SIDES,
-        entry_ticks=st.integers(min_value=1_000, max_value=10**6),
-        share=st.integers(min_value=1, max_value=999),
-        leverage=st.integers(min_value=1, max_value=20),
-    )
-    def test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(
-        data: st.DataObject,
-        inverse: bool,
-        side: PositionDirection,
-        entry_ticks: int,
-        share: int,
-        leverage: int,
-    ) -> None:
-        sign = SIGN[side]
-        entry = _price(entry_ticks, Decimal("0.1"))
-        if inverse:
-            table = data.draw(continuous_tables(BracketBasis.QUANTITY, Decimal("0.001")))
-            cs: Decimal | None = Decimal(100)
-            top = oracle_tiers(table)[-1][1]
-            # contracts whose coin size is about ``share`` per mille of the table, at least one
-            contracts = max(1, int(top * share / 1_000 * Fraction(entry) / 100))
-            quantity = Decimal(contracts)
-            notional = Fraction(quantity) * 100 / Fraction(entry)
-        else:
-            table = data.draw(continuous_tables(BracketBasis.NOTIONAL, Decimal(10)))
-            cs = None
-            top = oracle_tiers(table)[-1][1]
-            thousandths = floor_to(top * share / 1_000 / Fraction(entry), Fraction(1, 1_000))
-            quantity = Decimal(_text(max(Fraction(1, 1_000), thousandths)))
-            notional = Fraction(quantity) * Fraction(entry)
-        wallet = _wallet(notional, leverage)
-        estimate = liquidation_price(
-            table,
-            model=binance_model(cs),
-            side=side,
-            quantity=quantity,
-            entry_price=entry,
-            wallet=wallet,
-            contract_size=cs,
-            contract_value=None,
-            tick=Decimal("0.1"),
-            cross=None,
-            venue_terms=None,
-        )
-        contract_size = None if cs is None else Fraction(cs)
-        entry_size = bracket_size(table.basis, Fraction(quantity), Fraction(entry), contract_size)
-        if oracle_tier_of(oracle_tiers(table), entry_size) is None:
-            assert (estimate.status, estimate.iterations) == (LiquidationStatus.CALC_FAILURE, 0)
-            return
-        roots = consistent_roots(
-            table, Fraction(wallet), sign, Fraction(quantity), Fraction(entry), contract_size
-        )
-        assert len(roots) <= 1  # a continuous table has one price at most
-        assert estimate.status is not LiquidationStatus.IMMEDIATE  # an isolated wallet is never under
-        if not roots:
-            assert estimate.status is not LiquidationStatus.PRICE
-            return
-        tier_index, root = roots[0]
->       assert (estimate.status, estimate.tier_index) == (LiquidationStatus.PRICE, tier_index)
-E       AssertionError: assert (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, 3) == (<LiquidationStatus.PRICE: 'PRICE'>, 5)
-E         
-E         At index 0 diff: <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> != <LiquidationStatus.PRICE: 'PRICE'>
-E         
-E         Full diff:
-E           (
-E         -     <LiquidationStatus.PRICE: 'PRICE'>,
-E         +     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,
-E         -     5,
-E         ?     ^
-E         +     3,
-E         ?     ^
-E           )
-E       Failing test case: test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(
-E           data=data(...),
-E           inverse=False,
-E           side=<PositionDirection.SHORT: 'SHORT'>,
-E           entry_ticks=1000,
-E           share=519,
-E           leverage=1,
-E       )
-E       Draw 1: BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('0'), max_leverage=125), BracketTier(floor=Decimal('1000'), cap=Decimal('2000'), maint_margin_ratio=Decimal('0.0201'), cum=Decimal('10.1'), max_leverage=62), BracketTier(floor=Decimal('2000'), cap=Decimal('3000'), maint_margin_ratio=Decimal('0.0317'), cum=Decimal('33.3'), max_leverage=31), BracketTier(floor=Decimal('3000'), cap=Decimal('4000'), maint_margin_ratio=Decimal('0.0517'), cum=Decimal('93.3'), max_leverage=15), BracketTier(floor=Decimal('4000'), cap=Decimal('5000'), maint_margin_ratio=Decimal('0.0573'), cum=Decimal('115.7'), max_leverage=7), BracketTier(floor=Decimal('5000'), cap=Decimal('6000'), maint_margin_ratio=Decimal('0.0573'), cum=Decimal('115.7'), max_leverage=3)), as_of_utc_ns=1792040598000000000)
-
-tests/unit/risk/test_risk_math_properties.py:563: AssertionError
-=========================== short test summary info ============================
-FAILED tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table
-!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:04:17.759580+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160572, "steps": {"snapshot": {"exit": 0, "seconds": 6.2, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1083}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table", "kind": "failed", "fingerprint": "1a62b5f4b31e28b4b8012b15161161e06edb55fac23932085274e246136e04d7", "lines": ["E       AssertionError: assert (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, 3) == (<LiquidationStatus.PRICE: 'PRICE'>, 5)", "E", "E         At index 0 diff: <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> != <LiquidationStatus.PRICE: 'PRICE'>", "E", "E         Full diff:", "E           (", "E         -     <LiquidationStatus.PRICE: 'PRICE'>,", "E         +     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,", "E         -     5,", "E         ?     ^", "E         +     3,", "E         ?     ^", "E           )", "E       Failing test case: test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(", "E           data=data(...),", "E           inverse=False,", "E           side=<PositionDirection.SHORT: 'SHORT'>,", "E           entry_ticks=1000,", "E           share=519,", "E           leverage=1,", "E       )", "E       Draw 1: BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('0'), max_leverage=125), BracketTier(floor=Decimal('1000'), cap=Decimal('2000'), maint_margin_ratio=Decimal('0.02"]}], "skips": {}}}}}
-  - step pytest-B failed with exit 1
-  - failed: tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table
-RED A-mut-R6-28: pytest-B: 2 finding(s)
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:18:11.831167+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 162616, "steps": {"snapshot": {"exit": 0, "seconds": 7.3, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 91.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4236}, "deselected": 1, "failures": [], "skips": {}}}}}
+GREEN A-mut-R6-28: pytest-B

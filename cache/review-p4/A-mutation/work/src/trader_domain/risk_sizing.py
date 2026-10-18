@@ -398,7 +398,7 @@ def _computed(
         )
         for window in (results, recent)
     )
-    probe = Fraction(terms.probe_fraction)
+    probe = min(Fraction(terms.probe_fraction), ceiling)
     if edge <= 0:
         return KellyPhase.NO_EDGE, probe
     return KellyPhase.ACTIVE, min(max(edge, probe), ceiling)

@@ -1,0 +1,54 @@
+{
+ "label": "A-mut-R6-29",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_kl05_a_tighter_working_cap_bounds_every_phase"
+ ],
+ "started_utc": "2026-10-18T04:19:55.324895+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160732,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.0,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1109
+    },
+    "deselected": 1,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_kl05_a_tighter_working_cap_bounds_every_phase",
+      "kind": "failed",
+      "fingerprint": "a595b22e34ba146518e513cf6ec304ea4fb8cb82c717cc7536be5bb7e5ab945c",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.0025') == Decimal('0.0005')",
+       "E        +  where Decimal('0.0025') = KellyState(phase=<KellyPhase.BOOTSTRAP: 'BOOTSTRAP'>, cap=Decimal('0.0025'), trades=0, last_step_utc_ns=1791619200000000000).cap",
+       "E        +  and   Decimal('0.0005') = Decimal('0.0005')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

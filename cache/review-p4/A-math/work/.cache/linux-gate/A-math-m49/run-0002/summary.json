@@ -1,0 +1,53 @@
+{
+ "label": "A-math-m49",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol"
+ ],
+ "started_utc": "2026-10-18T04:20:08.237043+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 110440,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 447
+    },
+    "deselected": 1,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol",
+      "kind": "failed",
+      "fingerprint": "ea19d51a1e1be3fa5889d30a2f00446f0dae7e2fc17a04a1a5658604287ecb2a",
+      "lines": [
+       "E           AssertionError: assert None == Decimal('0')",
+       "E            +  where None = CapHeadroom(code=<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, key='risk.limits.max_open_positions', used=Decimal('6'), limit=Decimal('6'), unit_use=Decimal('0'), max_quantity=None).max_quantity"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

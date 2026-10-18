@@ -1,0 +1,39 @@
+{
+ "label": "A-math-m47",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-18T04:19:29.762593+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 112048,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 8.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 492
+    },
+    "deselected": 1,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

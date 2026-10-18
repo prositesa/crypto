@@ -637,7 +637,7 @@ def _taker(inputs: RiskInputs, key: InstrumentKey) -> Fraction:
     rates = inputs.fee_rates(key)
     if rates is None:
         raise _failure(f"no fee rates for {key}")
-    return max(Fraction(rates.taker_rate), _ZERO)
+    return Fraction(rates.taker_rate)
 
 
 def _stop_loss_usd(
@@ -1399,4 +1399,4 @@ def tightest(headrooms: Sequence[CapHeadroom]) -> CapHeadroom | None:
     bounded = [item for item in headrooms if item.max_quantity is not None]
     if not bounded:
         return None
-    return min(reversed(bounded), key=lambda item: item.max_quantity or Decimal(0))
+    return min(bounded, key=lambda item: item.max_quantity or Decimal(0))

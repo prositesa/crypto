@@ -1,0 +1,15 @@
+{
+ "id": "R7-10",
+ "task": "R7",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "cross position margin N/(L+1)",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 27
+ },
+ "killed_by": [
+  "tests/unit/risk/test_book.py::test_the_stress_and_margin_of_a_position_follow_its_margin_type"
+ ]
+}

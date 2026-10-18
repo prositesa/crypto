@@ -359,7 +359,7 @@ class BookTerms:
 
 def _fresh_account(account: AccountState, now_utc_ns: int, max_age_ns: int) -> bool:
     """Reconciled and no older than ``max_age_ns`` (a snapshot from the future is not fresh)."""
-    return account.reconciled and now_utc_ns - account.as_of_utc_ns <= max_age_ns
+    return account.reconciled and 0 <= now_utc_ns - account.as_of_utc_ns <= max_age_ns
 
 
 def _coin_price(inputs: RiskInputs, asset: str, terms: BookTerms) -> Fraction:
@@ -1097,7 +1097,7 @@ def book_metrics(
         long_side=_total(delta for delta in deltas if delta > 0),
         short_side=_total(delta.copy_negate() for delta in deltas if delta < 0),
         open_risk=_total(row.risk for row in book),
-        stress=_total(row.stress for row in rows),
+        stress=_total(row.stress for row in book),
         margin=_total(row.margin for row in rows),
         underlyings=MappingProxyType(
             {

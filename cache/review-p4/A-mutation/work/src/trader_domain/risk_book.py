@@ -927,7 +927,7 @@ def candidate_unit(  # noqa: PLR0913 - the instrument, the order and how its mar
     if margin_type is MarginType.ISOLATED:
         stress = min(size * move, size / lever) + taker * size
     else:
-        stress = size * move
+        stress = size * move + taker * size
     delta = size
     if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
         delta = size * _coin_price(inputs, spec.margin_asset, terms) / price
@@ -1096,7 +1096,7 @@ def book_metrics(
         net=_total(deltas),
         long_side=_total(delta for delta in deltas if delta > 0),
         short_side=_total(delta.copy_negate() for delta in deltas if delta < 0),
-        open_risk=_total(row.risk for row in book),
+        open_risk=_total(row.risk for row in rows),
         stress=_total(row.stress for row in rows),
         margin=_total(row.margin for row in rows),
         underlyings=MappingProxyType(

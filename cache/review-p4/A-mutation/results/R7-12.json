@@ -1,0 +1,15 @@
+{
+ "id": "R7-12",
+ "task": "R7",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "candidate inverse delta = size",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 21
+ },
+ "killed_by": [
+  "tests/unit/risk/test_book.py::test_a_coin_m_candidate_adds_the_delta_it_would_add_to_the_collateral"
+ ]
+}

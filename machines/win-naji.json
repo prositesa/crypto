@@ -14,8 +14,8 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "not checked by the hook",
-  "reachable": false
+  "detail": "15 files",
+  "reachable": true
  },
  "skipped": [
   {
@@ -9689,6 +9689,11 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 0,
+   "path": "cache/review-p4/A-math/work/.cache/linux-gate/A-math-5/run-0001/pytest-B.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 7258,
    "path": "cache/review-p4/A-math/work/tests/contract/transport/test_secret_hygiene.py",
    "reason": "possible secret (secret assignment)"
@@ -9752,11 +9757,6 @@
    "bytes": 48992,
    "path": "cache/review-p4/A-math/work/tests/unit/risk/data/klines_1h.json.gz",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 22253,
-   "path": "cache/review-p4/A-math/work/tests/unit/risk/test_zz_amath_probe.py",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 5536,

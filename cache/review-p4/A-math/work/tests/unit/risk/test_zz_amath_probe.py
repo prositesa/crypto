@@ -101,7 +101,8 @@ def test_probe_liquidation_against_oracle(seed: int) -> None:
         q = _floor_to(notional / Fraction(ep), Fraction(1, 1000))
         if q <= 0:
             continue
-        lever = rng.randint(1, 50)
+        entry_tier = next(t for t in table.tiers if Fraction(t.floor) <= q * Fraction(ep) < Fraction(t.cap))
+        lever = rng.randint(1, entry_tier.max_leverage)
         w = _floor_to(q * Fraction(ep) / lever, Q8)
         est = liquidation_price(
             table,
@@ -519,3 +520,80 @@ def test_probe_hash_of_math_outputs() -> None:
     out.append(str(sorted(mat.values.items())))
     digest = hashlib.sha256("\n".join(out).encode()).hexdigest()
     print("AMATH-HASH", digest)
+
+
+# ------------------------------------------------------------------ F4: FHS denominator floor
+
+
+def test_probe_F4_fhs_z_uses_floored_sigma() -> None:
+    from tests.unit.risk.stats_support import CLOCK, LAST_1D_OPEN, series_of, synthetic_bars, stats_method
+    from trader_domain.risk_stats import fhs_scenarios
+    from trader_domain.candles import Timeframe
+
+    closes = []
+    price = Decimal(100)
+    for i in range(299):
+        price = price * (Decimal("1.0005") if i % 2 == 0 else Decimal("0.9995"))
+        closes.append(price.quantize(Decimal("0.00000001")))
+    closes.append((closes[-1] * Decimal("0.95")).quantize(Decimal("0.00000001")))
+    daily = synthetic_bars("BTCUSDT", Timeframe.D1, closes, last_open_ms=LAST_1D_OPEN)
+    series = series_of("BTCUSDT", bars_1d=daily)
+    m = stats_method()
+    sigma_now = Decimal("0.02")
+    sc = fhs_scenarios([series], {"BTC": sigma_now}, clock=CLOCK, method=m)
+    code_move = sc.moves[-1][0]
+    # plan oracle: z = r_t / sigma_(t-1), sigma from the 1d EWMA (lambda_d) seeded on 20 returns
+    rets = [float(closes[i]) / float(closes[i - 1]) - 1.0 for i in range(1, len(closes))]
+    lam = float(m.lambda_d)
+    level = math.fsum(r * r for r in rets[:20]) / 20
+    for r in rets[20:-1]:
+        level = lam * level + (1 - lam) * r * r
+    z = rets[-1] / math.sqrt(level)
+    oracle = max(-0.99, z * float(sigma_now))
+    print("F4 sigma_(t-1)", math.sqrt(level), "floor", m.sigma_floor_crypto, "code move", code_move, "plan move", oracle)
+    assert abs(float(code_move) - oracle) < 1e-9
+
+
+# ------------------------------------------------------------------ F5: pool availability
+
+
+def test_probe_F5_pool_room_vs_cost_to_open_and_the_chosen_leverage() -> None:
+    from tests.unit.risk.book_support import book_inputs, coin_spec, make_terms
+    from tests.unit.risk.input_support import make_account, make_pool
+    from trader_domain.risk_book import (
+        RiskScope, book_exposures, book_metrics, cap_candidate, cap_headroom, equity_for_sizing,
+    )
+    from trader_domain.venues import VenueId
+
+    terms = make_terms()
+    spec = coin_spec("BTC")
+    account = make_account(pools=(make_pool(available_balance=Decimal(1000)),))
+    inputs = book_inputs([spec], accounts=(account,), taker=Decimal("0.0005"))
+    scope = RiskScope.of_venue(VenueId.BINANCE)
+    eq = equity_for_sizing(inputs, scope, terms)
+    metrics = book_metrics(scope=scope, equity=eq, exposures=book_exposures(inputs, terms))
+    cand = cap_candidate(
+        inputs, spec, terms, side=LONG, order_kind=OrderKind.MARKET, entry_price=Decimal(100),
+        unit_loss=Decimal(1), margin_type=MarginType.ISOLATED, leverage=5,
+    )
+    rows = cap_headroom(metrics, cand, LIMITS, base_equity=eq)
+    (pool,) = [r for r in rows if r.key == "pool.available_balance"]
+    q = pool.max_quantity
+    cost = cost_to_open(
+        OrderKind.MARKET, LONG, model=MarginModel.BINANCE_USDM, quantity=q, order_price=None,
+        last_price=Decimal(100), mark_price=Decimal(100), leverage=5, contract_size=None,
+    )
+    fee = q * Decimal(100) * Decimal("0.0005")
+    print("F5 pool room q", q, "cost_to_open", cost, "+fee", cost + fee, "available 1000")
+    # D-04: leverage chosen after N, the lowest that fits the margin budget (0.6 x 10000)
+    case = LeverageCase(
+        side=LONG, model=MarginModel.BINANCE_USDM, table=SYNTHETIC_CRYPTO_TABLE, quantity=q,
+        entry_price=Decimal(100), step=Decimal("0.001"), tick=Decimal("0.1"), contract_size=None,
+        contract_value=None, venue_terms=None, leverage_caps=(5,), requirement=Decimal("0.08"),
+        stress_move=Decimal("0.05"), margin_type=MarginType.ISOLATED, equity=eq,
+        margin_cap_fraction=Decimal("0.60"), margin_used=Decimal(0), stress_cap_fraction=Decimal("0.03"),
+        existing_leverage=None,
+    )
+    got = choose_leverage(case)
+    print("F5 chosen leverage", got.leverage, "margin", Fraction(got.notional) / got.leverage)
+    assert Fraction(got.notional) / got.leverage <= 1000

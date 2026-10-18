@@ -930,7 +930,7 @@ def candidate_unit(  # noqa: PLR0913 - the instrument, the order and how its mar
         stress = size * move + taker * size
     delta = size
     if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
-        delta = size * _coin_price(inputs, spec.margin_asset, terms) / price
+        delta = size
     return Exposure(
         kind=ExposureKind.CANDIDATE,
         venue=spec.venue_id,

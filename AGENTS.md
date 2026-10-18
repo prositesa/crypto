@@ -37,6 +37,15 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ### Shared memory: Claude, Codex and Gemini (user, 2026-10-18)
 
+User clarification (2026-10-18): sequential takeover of the SAME unfinished work in
+`C:/Users/NSDAA/CRYPTO`, not independent work streams. Do not create a separate checkout,
+worktree, branch or memory for this continuation. When the user says the previous assistant
+stopped at its usage limit, inspect and continue its uncommitted work in place, update its
+existing claim to name the successor, and leave the exact next step for the next assistant.
+Reuse completed work and saved verification evidence; do not repeat completed checks without
+a new change, failure or concrete unresolved concern. This does not request installation of
+the background automatic takeover service.
+
 All assistants use the EXISTING project memory, not a new provider-specific memory file.
 On this laptop its index is
 `C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/MEMORY.md`.

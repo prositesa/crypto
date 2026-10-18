@@ -19,6 +19,14 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-18 early morning; laptop `win-naji`, Agent SDK session on the API credit)
 
+- Codex takeover, 2026-10-18 (user reports Claude stopped at its usage limit): SAME checkout
+  and SAME unfinished task, no new lane/worktree. Actual uncommitted work is SI0, the R8
+  prerequisite. Saved gate SI0/run-0001 is GREEN (21076 passed per leg); reuse that evidence.
+  Existing mutation catalogue is .cache/p4-impl/SI0/mutations.json. Inspect remaining evidence,
+  finish only missing steps, record SI0, then continue P4 R8. A redundant local check ran:
+  218 passed; 11 architecture fixture setup errors came from unwritable sandbox temp paths,
+  not assertion failures. Do not replace the saved authoritative Linux result with this run.
+
 - Done in this session (details on the board): SAFE BOX round 2 (verifications + reviser); Kraken
   round 2 completed (its cloud reviser had been cut off); RC-KR1 rebuilt and live on the router;
   RC-KR2..4 reviewed and rebuilt offline with `--selftest` and restart helpers; P4 R5 (`64dbea0`)

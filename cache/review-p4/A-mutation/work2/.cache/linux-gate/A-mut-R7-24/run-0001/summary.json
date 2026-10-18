@@ -1,0 +1,56 @@
+{
+ "label": "A-mut-R7-24",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_a_market_order_uses_the_market_lot_step"
+ ],
+ "started_utc": "2026-10-18T04:08:40.411487+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122464,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.5,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 45
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_a_market_order_uses_the_market_lot_step",
+      "kind": "failed",
+      "fingerprint": "51cab3a18c46422ea92f4b904323bc567b471cfe1afb9c2bc8642ba43b9b4cc6",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.001') == Decimal('0.01')",
+       "E        +  where Decimal('0.001') = CapCandidate(unit=Exposure(kind=<ExposureKind.CANDIDATE: 'CANDIDATE'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='SOL', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000",
+       "E        +    where CapCandidate(unit=Exposure(kind=<ExposureKind.CANDIDATE: 'CANDIDATE'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='SOL', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal",
+       "E        +      where <OrderKind.MARKET: 'MARKET'> = OrderKind.MARKET",
+       "E        +  and   Decimal('0.01') = Decimal('0.01')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

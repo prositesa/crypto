@@ -1,0 +1,76 @@
+{
+ "label": "A-mut-R7-22",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero"
+ ],
+ "started_utc": "2026-10-18T04:08:17.666377+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122236,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.1,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 17
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero",
+      "kind": "failed",
+      "fingerprint": "95fa208983f204fb0368ed6375152018032be9933c15e82785f6270ad8483b3d",
+      "lines": [
+       "E       AssertionError: assert (Exposure(kind=<ExposureKind.COLLATERAL: 'COLLATERAL'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol=None, side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=None, sectors=(), margin_asset='BTC', notional=Decimal('10000.00000000'), delta=Decimal('10000.00000000'), risk=Decimal('3000.00000000'), stre",
+       "E",
+       "E         Left contains one more item: Exposure(kind=<ExposureKind.COLLATERAL: 'COLLATERAL'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.COIN..., delta=Decimal('10000.00000000'), risk=Decimal('3000.00000000'), stress=Decimal('3000.00000000'), margin=Decimal('0'))",
+       "E",
+       "E         Full diff:",
+       "E         - ()",
+       "E         + (",
+       "E         +     Exposure(",
+       "E         +         kind=<ExposureKind.COLLATERAL: 'COLLATERAL'>,",
+       "E         +         venue=<VenueId.BINANCE: 'BINANCE'>,",
+       "E         +         segment=<ContractVenue.COIN_M: 'COIN_M'>,",
+       "E         +         symbol=None,",
+       "E         +         side=<PositionDirection.LONG: 'LONG'>,",
+       "E         +         underlying='BTC',",
+       "E         +         cluster='AVAX',",
+       "E         +         family=None,",
+       "E         +         sectors=(),",
+       "E         +         margin_asset='BTC',",
+       "E         +         notional=Decimal('10000.00000000'),",
+       "E         +         delta=Decimal('10000.00000000'),",
+       "E         +         risk=Decimal('3000.00000000'),",
+       "E         +         stress=Decimal('3000.00000000'),",
+       "E         +         margin=Decimal('0'),",
+       "E         +     ),",
+       "E         + )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

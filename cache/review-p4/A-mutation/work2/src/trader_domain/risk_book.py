@@ -811,7 +811,7 @@ def _collateral(inputs: RiskInputs, account: AccountState, terms: BookTerms) -> 
             if position.venue is segment and position.margin_asset == asset:
                 spec = _spec_of(inputs, position.key)
                 size = _size_usd(spec, Fraction(position.quantity), Fraction(1))
-                coins -= _sign(position.direction) * size / Fraction(position.entry_price)
+                coins += _sign(position.direction) * size / Fraction(position.entry_price)
         if coins == 0:
             continue
         side = PositionDirection.LONG if coins > 0 else PositionDirection.SHORT

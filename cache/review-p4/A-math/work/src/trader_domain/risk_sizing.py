@@ -1001,7 +1001,8 @@ def choose_leverage(case: LeverageCase) -> LeverageChoice:
         held = _integer(case.existing_leverage, 1, "the held leverage")
     notional = _notional(quantity, price, cs, scale)
     lowest = _lowest_feasible(case, notional)
-    pass
+    if lowest is not None and held is not None:
+        lowest = max(lowest, held)
     highest, refusal = _search(case, quantity, cs, scale, caps, held)
     if refusal is not None or highest is None:
         return _refused(refusal or RiskCode.LIMIT_LIQUIDATION_BUFFER, lowest, highest)

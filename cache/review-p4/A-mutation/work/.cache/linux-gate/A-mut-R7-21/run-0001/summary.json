@@ -1,0 +1,56 @@
+{
+ "label": "A-mut-R7-21",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_every_book_cap_against_its_oracle"
+ ],
+ "started_utc": "2026-10-18T04:08:16.130536+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 121944,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.4,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 42
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_every_book_cap_against_its_oracle",
+      "kind": "failed",
+      "fingerprint": "e074b77695226c3cfb45d8c0aa08c9d0a0f18f4ba87849902ee16ab22c555bb7",
+      "lines": [
+       "E           AssertionError: max_position_stress_fraction",
+       "E           assert Fraction(15, 1) == (0 * Fraction(1, 1000))",
+       "E            +  where Fraction(15, 1) = Fraction((Decimal('15.000')))",
+       "E            +    where Decimal('15.000') = CapHeadroom(code=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, key='risk.limits.max_position_stress_fraction', used=Decimal('0'), limit=Decimal('300.00000000'), unit_use=Decimal('20.00000000'), max_quantity=Decimal('15.000')).max_quantity",
+       "E            +  and   0 = max((Fraction(0, 1) // Fraction(1, 1000)), 0)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

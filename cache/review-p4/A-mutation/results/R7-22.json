@@ -1,0 +1,15 @@
+{
+ "id": "R7-22",
+ "task": "R7",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "collateral: the inverse position's coin delta sign flipped",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 17
+ },
+ "killed_by": [
+  "tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero"
+ ]
+}

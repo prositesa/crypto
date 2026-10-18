@@ -1,0 +1,42 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider
+.............F
+=================================== FAILURES ===================================
+______________ test_base_equity_caps_a_controlled_live_book_only _______________
+
+    def test_base_equity_caps_a_controlled_live_book_only() -> None:
+        reference = Decimal(50_000)
+        cap = Fraction(LIMITS.controlled_live_capital_fraction) * Fraction(reference)
+        for book in (RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER):
+            assert (
+                base_equity(EQUITY, book=book, stage=None, limits=LIMITS, reference_capital=None)
+                == EQUITY
+            )
+>       full = base_equity(
+            EQUITY, book=RiskBook.LIVE, stage=LiveStage.FULL, limits=LIMITS, reference_capital=None
+        )
+
+tests/unit/risk/test_book.py:322: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_book.py:490: in base_equity
+    reference = _positive(reference_capital, "the reference capital")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_book.py:179: in _positive
+    number = _decimal(value, what)
+             ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = None, what = 'the reference capital'
+
+    def _decimal(value: object, what: str) -> Decimal:
+        if not isinstance(value, Decimal) or not value.is_finite():
+>           raise _failure(f"{what} must be a finite Decimal")
+E           trader_domain.risk_book.BookError: RISK.CALC_FAILURE: the reference capital must be a finite Decimal
+
+src/trader_domain/risk_book.py:167: BookError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_base_equity_caps_a_controlled_live_book_only
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:09:36.038043+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 122940, "steps": {"snapshot": {"exit": 0, "seconds": 7.9, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 13}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_book.py::test_base_equity_caps_a_controlled_live_book_only", "kind": "failed", "fingerprint": "9b498e4cca263aa9c8aa192d6f287949efbf54d4abe907e4d801ab0fb79e24bb", "lines": ["E           trader_domain.risk_book.BookError: RISK.CALC_FAILURE: the reference capital must be a finite Decimal"]}], "skips": {}}}}}

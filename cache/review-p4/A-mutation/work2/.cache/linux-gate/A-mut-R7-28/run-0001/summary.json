@@ -1,0 +1,54 @@
+{
+ "label": "A-mut-R7-28",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_the_five_binance_btc_contracts_are_one_underlying_bucket"
+ ],
+ "started_utc": "2026-10-18T04:09:19.132525+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122376,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 14
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_the_five_binance_btc_contracts_are_one_underlying_bucket",
+      "kind": "failed",
+      "fingerprint": "e6d280010d1a80b3149713dd9631f21f24f03a7561dec7953d9d0b465f016042",
+      "lines": [
+       "E       AssertionError: assert Decimal('6000.00000000') == Decimal('5000')",
+       "E        +  where Decimal('6000.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('21000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_261225', side=<PositionDirection.SHORT: 'SHORT'>, underlying='BTC', ",
+       "E        +  and   Decimal('5000') = Decimal(5000)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

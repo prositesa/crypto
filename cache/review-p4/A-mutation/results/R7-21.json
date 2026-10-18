@@ -1,0 +1,15 @@
+{
+ "id": "R7-21",
+ "task": "R7",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "position stress cap ignores the held trade",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 42
+ },
+ "killed_by": [
+  "tests/unit/risk/test_book.py::test_every_book_cap_against_its_oracle"
+ ]
+}

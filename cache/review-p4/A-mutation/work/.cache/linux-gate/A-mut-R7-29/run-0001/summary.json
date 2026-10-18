@@ -1,0 +1,56 @@
+{
+ "label": "A-mut-R7-29",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_every_book_cap_against_its_oracle"
+ ],
+ "started_utc": "2026-10-18T04:09:35.332044+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122332,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.2,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 42
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_every_book_cap_against_its_oracle",
+      "kind": "failed",
+      "fingerprint": "fbb72e81d6207ae0b9097afc10fb809245279a50d99b82a617e6174df03615a4",
+      "lines": [
+       "E           AssertionError: max_position_notional_fraction",
+       "E           assert Fraction(25, 1) == (15000 * Fraction(1, 1000))",
+       "E            +  where Fraction(25, 1) = Fraction((Decimal('25.000')))",
+       "E            +    where Decimal('25.000') = CapHeadroom(code=<RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, key='risk.limits.max_position_notional_fraction', used=Decimal('0'), limit=Decimal('2500.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('25.000')).max_quantity",
+       "E            +  and   15000 = max((Fraction(15, 1) // Fraction(1, 1000)), 0)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

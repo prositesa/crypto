@@ -1,0 +1,61 @@
+{
+ "label": "A-mut-R7-23",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_sectors_come_from_the_sub_types_and_for_tradfi_from_the_underlying_type"
+ ],
+ "started_utc": "2026-10-18T04:08:39.081529+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 121924,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.9,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 51
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_sectors_come_from_the_sub_types_and_for_tradfi_from_the_underlying_type",
+      "kind": "failed",
+      "fingerprint": "f714ffa4a90203f01d06b7ca5ddb0c331e01f35f7bb474ddede7be6f42d74226",
+      "lines": [
+       "E       AssertionError: assert ('Crypto', 'PoW') == ('PoW',)",
+       "E",
+       "E         At index 0 diff: 'Crypto' != 'PoW'",
+       "E         Left contains one more item: 'PoW'",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         +     'Crypto',",
+       "E               'PoW',",
+       "E           )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "id": "R7-25",
+ "task": "R7",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "cap candidate: the maker rate as the entry fee",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 38
+ },
+ "killed_by": [
+  "tests/unit/risk/test_book.py::test_a_usdc_pool_margins_a_usdc_candidate_with_its_entry_fee"
+ ]
+}

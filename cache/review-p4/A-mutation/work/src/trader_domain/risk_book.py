@@ -1345,7 +1345,7 @@ def cap_headroom(
         _room(
             RiskCode.LIMIT_STRESS_LOSS,
             _LIMIT + "max_position_stress_fraction",
-            zero,
+            zero if held is None else held.stress,
             Fraction(limits.max_position_stress_fraction) * equity,
             unit.stress,
             step,

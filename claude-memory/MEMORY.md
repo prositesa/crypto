@@ -9,5 +9,6 @@ supersedes it. Record handoffs in the existing HANDOFF and decisions in readme-a
 
 2026-10-18: sequential takeover of the SAME unfinished task and uncommitted edits in
 C:/Users/NSDAA/CRYPTO when the other assistant hits its usage limit. No separate checkout,
-worktree, branch or task lane for this continuation. Reuse completed checks. Codex resumes
-Claude's SI0 prerequisite of P4 chunk B, then R8; exact stop belongs in the existing HANDOFF.
+worktree, branch or task lane for this continuation. Reuse completed checks. Codex finished
+Claude's SI0 prerequisite (saved green gate, 10/10 mutation cases killed, L-1 plan handoffs)
+and continues P4 R8; the exact latest stop belongs in the existing HANDOFF.

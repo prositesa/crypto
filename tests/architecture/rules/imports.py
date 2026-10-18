@@ -37,6 +37,7 @@ PROJECT_PACKAGES = (
     "trader_ctl",
     "trader_dash",
     "trader_lab",
+    "trader_safebox",
 )
 SATELLITES = ("trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab")
 DOMAIN = "trader_domain"
@@ -55,6 +56,9 @@ LOCK_GROUP_OF = {
     "trader_ctl": "ctl",
     "trader_dash": "dash",
     "trader_lab": "lab",
+    # The safe box runs from its own venv (si-design 4.3): the stdlib plus cryptography (with cffi
+    # and pycparser) and websockets, rows copied from requirements.lock by task SI0. No pydantic.
+    "trader_safebox": "safebox",
 }
 # The domain is imported by every process, so its third-party imports must lie in the base set
 # AND in every group; checking it against the base closure is the strictest form.

@@ -57,6 +57,9 @@ ENFORCED_CONTRACT_IDS = frozenset(
         "AR-D-06-SEAM-MV",
         "AR-D-06-WS-MV",
         "AR-MV-INDEP",
+        "AR-SB-01",
+        "AR-SB-02",
+        "AR-SB-03",
     }
 )
 

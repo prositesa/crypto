@@ -158,7 +158,7 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel", "pydantic_settings.BaseS
 [tool.ruff.lint.isort]
 known-first-party = [
   "trader", "trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash",
-  "trader_lab",
+  "trader_lab", "trader_safebox",
 ]
 
 [tool.ruff.lint.flake8-tidy-imports]
@@ -262,7 +262,7 @@ markers = [
 branch = true
 source_pkgs = [
   "trader", "trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash",
-  "trader_lab",
+  "trader_lab", "trader_safebox",
 ]
 data_file = ".cache/coverage/.coverage"
 relative_files = true
@@ -291,7 +291,7 @@ directory = ".cache/coverage/html"
 [tool.importlinter]
 root_packages = [
   "trader", "trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash",
-  "trader_lab",
+  "trader_lab", "trader_safebox",
 ]
 include_external_packages = true
 
@@ -326,7 +326,7 @@ id = "AR-D-01-L0"
 name = "AR-D-01: trader_domain (L0) imports no other project package"
 type = "forbidden"
 source_modules = ["trader_domain"]
-forbidden_modules = ["trader", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab"]
+forbidden_modules = ["trader", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader_safebox"]
 broken_contract_guidance = "AR-D-01: layers import downwards only and trader_domain is the lowest layer (L0)."
 
 [[tool.importlinter.contracts]]
@@ -449,7 +449,7 @@ name = "AR-T-03: keyring is not used anywhere (CRED-04)"
 type = "forbidden"
 source_modules = [
   "trader", "trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash",
-  "trader_lab",
+  "trader_lab", "trader_safebox",
 ]
 forbidden_modules = ["keyring"]
 broken_contract_guidance = "ARCHITECTURE section 7 'Not used': keyring (CRED-04). Credential Manager is called through win32cred in trader.admin only."
@@ -511,4 +511,47 @@ name = "AR-MV: the three venue adapters do not import each other"
 type = "independence"
 modules = ["trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx"]
 broken_contract_guidance = "Multi-venue plan (task MV0, section 4.2): each venue adapter stands alone. What two venues share lives in trader.adapters.base (transport, signing, licence) or in trader_domain (the venue vocabulary), never in another venue's adapter, directly or through a third module."
+
+# --- the safe box: .cache/si-design/PLAN.md conflict C28, section 4.9 (TW3), task SI0 ---
+# trader_safebox stands alone and nothing in trader* reaches it; outside it, no signing or AEAD
+# primitive and no SMTP. The legacy signer (trader.adapters.base.transport) and the legacy vault
+# (trader.admin.vault) are not sources of AR-SB-03 yet: Phase 5 and LX L6 move them into the safe
+# box (NOT_YET_ENFORCED "AR-SB-03 legacy holders", tests/architecture/rules/contracts.py).
+
+[[tool.importlinter.contracts]]
+id = "AR-SB-01"
+name = "AR-SB-01: the safe box imports no trader package"
+type = "forbidden"
+source_modules = ["trader_safebox"]
+forbidden_modules = ["trader", "trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab"]
+broken_contract_guidance = "AR-SB-01 (si-design C28, 4.3, TW3): trader_safebox imports the standard library allow-list, cryptography and websockets only, never trader, trader_domain or any other trader* package. Core codes against the L0 mirror trader_domain.guard_wire."
+
+[[tool.importlinter.contracts]]
+id = "AR-SB-02"
+name = "AR-SB-02: no trader package imports the safe box"
+type = "forbidden"
+source_modules = ["trader", "trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab"]
+forbidden_modules = ["trader_safebox"]
+# Indirect imports ARE checked (pinned to False). The temporary grant TMP-SB-L6 (si-design C29)
+# does not exist yet; LX L6 adds it as a pinned row and SI9 removes it.
+allow_indirect_imports = false
+broken_contract_guidance = "AR-SB-02 (si-design C28, TW3): nothing in trader* imports trader_safebox, directly or indirectly; the wire schema is mirrored in trader_domain.guard_wire and pinned by tests/safebox/test_wire_parity.py."
+
+[[tool.importlinter.contracts]]
+id = "AR-SB-03"
+name = "AR-SB-03: outside the safe box nothing signs, seals or mails"
+type = "forbidden"
+source_modules = [
+  "trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab",
+  "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata",
+  "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent",
+  "trader.tools", "trader.learn", "trader.adapters.binance", "trader.adapters.bybit",
+  "trader.adapters.okx", "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl",
+]
+forbidden_modules = ["cryptography", "smtplib"]
+# Direct imports only: trader.admin.ctl reaches the legacy vault, which imports cryptography until
+# LX L6 moves it into the safe box. import-linter cannot forbid a sub-package of an external
+# package, so the whole of cryptography is forbidden (a superset of its signing and AEAD parts).
+allow_indirect_imports = true
+broken_contract_guidance = "AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): outside trader_safebox no module imports cryptography (signing or AEAD primitives) or smtplib; only the safe box signs, seals and sends mail. The legacy holders trader.adapters.base.transport and trader.admin.vault are not sources until Phase 5 and LX L6 move them."
 # END IMPORT-LINTER CONTRACTS

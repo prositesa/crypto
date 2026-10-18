@@ -1,0 +1,53 @@
+{
+ "label": "A-mut-R6-8",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_the_day_streak_and_resume_brakes_switch_at_their_thresholds"
+ ],
+ "started_utc": "2026-10-18T03:58:44.290375+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160568,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1119
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_the_day_streak_and_resume_brakes_switch_at_their_thresholds",
+      "kind": "failed",
+      "fingerprint": "bed92bba9899113831fe74f9c92b5973803df54e564e39bd712a1f1f2c5d0088",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.5') == 1",
+       "E        +  where Decimal('0.5') = resume_multiplier(closed_since_release=5, method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho="
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

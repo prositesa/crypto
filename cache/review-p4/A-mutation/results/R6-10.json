@@ -1,0 +1,15 @@
+{
+ "id": "R6-10",
+ "task": "R6",
+ "path": "src/trader_domain/risk_sizing.py",
+ "edit": "session brake: an uncovered moment not braked",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1120
+ },
+ "killed_by": [
+  "tests/unit/risk/test_sizing.py::test_the_session_brake_holds_within_an_hour_of_a_tradfi_transition"
+ ]
+}

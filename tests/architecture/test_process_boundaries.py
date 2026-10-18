@@ -46,6 +46,8 @@ CLOCK_MODULE = SRC_ROOT / "trader_domain" / "clock.py"
 
 # Modules whose presence in sys.modules after `import <satellite>` is a boundary breach.
 FORBIDDEN_AT_RUNTIME = ("sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "keyring")
+# The safe box (.cache/si-design/PLAN.md task SI0) has its own lock without the base set.
+SAFEBOX = "trader_safebox"
 
 
 def test_every_source_file_belongs_to_a_known_process() -> None:
@@ -66,10 +68,21 @@ def test_the_import_collector_reads_real_code() -> None:
     assert unanalysable == []
 
 
-@pytest.mark.parametrize("package", PROJECT_PACKAGES)
+@pytest.mark.parametrize("package", [name for name in PROJECT_PACKAGES if name != SAFEBOX])
 def test_every_process_has_a_lock_closure(package: str) -> None:
     closure = lock_closure(LOCK_GROUP_OF[package])
     assert "pydantic" in closure, "every process imports trader_domain, which needs pydantic"
+
+
+def test_the_safe_box_closure_is_its_four_packages_and_nothing_else() -> None:
+    """The safe box imports no trader_domain (AR-SB-01), so its venv holds no pydantic: exactly
+    cryptography with cffi and pycparser, and websockets (si-design 4.3, task SI0)."""
+    assert lock_closure(LOCK_GROUP_OF[SAFEBOX]) == {
+        "cffi",
+        "cryptography",
+        "pycparser",
+        "websockets",
+    }
 
 
 def test_the_base_closure_is_the_pydantic_set_and_nothing_else() -> None:

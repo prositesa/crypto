@@ -74,6 +74,23 @@ VENUE_ADAPTERS_MV = frozenset({"trader.adapters.bybit", "trader.adapters.okx"})
 VENUE_ADAPTERS = VENUE_ADAPTERS_MV | {BINANCE_ADAPTER}
 SEAM_FORBIDDEN = HTTP_LIBRARIES | TRANSPORT_IMPLEMENTATIONS
 WS_FORBIDDEN = WEBSOCKET_LIBRARIES | {WEBSOCKET_IMPLEMENTATION}
+# The safe box (.cache/si-design/PLAN.md conflict C28, section 4.9 TW3, task SI0): trader_safebox
+# imports no other project package (AR-SB-01), no other project package imports it (AR-SB-02), and
+# outside it nothing imports a signing or AEAD library or smtplib (AR-SB-03). The legacy signer and
+# vault of the core are not sources of AR-SB-03 until Phase 5 and LX L6 move them into the safe box
+# (NOT_YET_ENFORCED "AR-SB-03 legacy holders").
+SAFEBOX_PACKAGE = "trader_safebox"
+TRADER_PACKAGES = ROOT_PACKAGES - {SAFEBOX_PACKAGE}
+SIGNING_AND_MAIL_LIBRARIES = frozenset({"cryptography", "smtplib"})
+LEGACY_SIGNING_HOLDERS = frozenset({"trader.adapters.base.transport", "trader.admin.vault"})
+SB03_SOURCES = (
+    (SATELLITES | {"trader_domain"})
+    | (CORE_PACKAGES - {"trader.adapters", "trader.admin"})
+    | {
+        "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx",
+        "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl",
+    }
+)  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -281,6 +298,46 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         options={"modules": VENUE_ADAPTERS},
         fixture={"trader/adapters/bybit/leak.py": "import trader.adapters.binance\n"},
     ),
+    ContractSpec(
+        contract_id="AR-SB-01",
+        name="AR-SB-01: the safe box imports no trader package",
+        kind="forbidden",
+        document="SAFE BOX plan (.cache/si-design/PLAN.md) C28, 4.3, 4.9 TW3, task SI0",
+        options={
+            "source_modules": frozenset({SAFEBOX_PACKAGE}),
+            "forbidden_modules": TRADER_PACKAGES,
+        },
+        fixture={"trader_safebox/leak.py": "import trader.config\n"},
+    ),
+    ContractSpec(
+        contract_id="AR-SB-02",
+        name="AR-SB-02: no trader package imports the safe box",
+        kind="forbidden",
+        document="SAFE BOX plan (.cache/si-design/PLAN.md) C28, C29, 4.9 TW3, task SI0",
+        options={
+            "source_modules": TRADER_PACKAGES,
+            "forbidden_modules": frozenset({SAFEBOX_PACKAGE}),
+        },
+        fixture={"trader/execution/leak.py": "import trader_safebox.wire\n"},
+        # Indirect imports ARE checked (pinned to False, not merely absent).
+        scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
+        contract_id="AR-SB-03",
+        name="AR-SB-03: outside the safe box nothing signs, seals or mails",
+        kind="forbidden",
+        document="SAFE BOX plan (.cache/si-design/PLAN.md) 4.9 TW3, task SI0; P5 AMENDMENT 5 E0",
+        options={
+            "source_modules": SB03_SOURCES,
+            "forbidden_modules": SIGNING_AND_MAIL_LIBRARIES,
+        },
+        fixture={
+            "trader/execution/leak.py": (
+                "from cryptography.hazmat.primitives.asymmetric import ed25519\n"
+            )
+        },
+        scalars={"allow_indirect_imports": True},
+    ),
 )
 
 
@@ -402,6 +459,17 @@ NOT_YET_ENFORCED: tuple[Deferred, ...] = (
         "The transport spy permits only the SHADOW allow-list of HTTP methods and paths.",
         "Phase 13 (AR-P-13)",
         "There is no transport and no PaperBroker.",
+    ),
+    Deferred(
+        "AR-SB-03 legacy holders",
+        "SAFE BOX plan (.cache/si-design/PLAN.md) 4.9 TW3, C29; P5 AMENDMENT 5 E0",
+        "Outside trader_safebox no module signs or seals: the legacy request signer "
+        "(trader.adapters.base.transport.signing) and the legacy vault (trader.admin.vault) "
+        "become sources of AR-SB-03 (with indirect imports checked) once they are gone.",
+        "Phase 5 (AR-P-05; P5 AMENDMENT 5: every signature moves into the safe box) and LX L6 "
+        "(the vault is built as trader_safebox/vault)",
+        "Both hold cryptography today (the Phase 2 read signer and vault); enforcing the rule on "
+        "them now would break the real tree, and the plans move them rather than the contract.",
     ),
     Deferred(
         "PRV-02 provider credential files",

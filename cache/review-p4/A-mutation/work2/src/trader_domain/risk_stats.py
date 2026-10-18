@@ -415,7 +415,7 @@ def _fresh(bars: Sequence[Candle], timeframe: Timeframe, clock: BarClock) -> boo
 def _zero_range_share_ok(bars: Sequence[Candle], method: RiskMethod) -> bool:
     window = bars[-ZERO_RANGE_WINDOW:]
     flat = sum(1 for bar in window if bar.high == bar.low)
-    return Fraction(flat, len(window)) <= Fraction(method.max_zero_range_share)
+    return Fraction(flat, len(window)) < Fraction(method.max_zero_range_share)
 
 
 def series_quality(
@@ -825,7 +825,7 @@ def rho_used(
             theirs, timeframe, clock
         ):
             xs, ys = aligned_returns(mine, theirs, timeframe=timeframe, window=window)
-            rho = pair_correlation(xs, ys) if len(xs) > minimum else None
+            rho = pair_correlation(xs, ys) if len(xs) >= minimum else None
         if rho is None:
             missing = True
         else:

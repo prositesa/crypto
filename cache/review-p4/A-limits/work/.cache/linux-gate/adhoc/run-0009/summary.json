@@ -1,0 +1,52 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_the_multi_venue_build_adds_exactly_its_pinned_restricted_grants"
+ ],
+ "started_utc": "2026-10-18T02:44:02.486167+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77296,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.2,
+   "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}",
+   "files": 829,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 25.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 262
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_the_multi_venue_build_adds_exactly_its_pinned_restricted_grants",
+      "kind": "failed",
+      "fingerprint": "33da02b9af1ee77965933ed184be27790a72119a74e37ef6ed40071a2d78a180",
+      "lines": [
+       "E   AssertionError: assert [('src/trader/risk/__init__.py', 'SCOPE-TRADE', 'defines cancel_order')] == []"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -180,6 +180,10 @@ def test_a_set_is_tighter_or_equal_to_itself() -> None:
     limits = make_limits()
     assert tighter_or_equal(limits, limits)
     assert looser_keys(limits, limits) == ()
+    # every boolean at its looser value is still equal to itself (True vs True is not looser)
+    allowing = make_limits({"risk.limits.tradfi_closed_session_entries": True})
+    assert tighter_or_equal(allowing, allowing)
+    assert looser_keys(allowing, allowing) == ()
 
 
 # --- building the set ----------------------------------------------------------------------------

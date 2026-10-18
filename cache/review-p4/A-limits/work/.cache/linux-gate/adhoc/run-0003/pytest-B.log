@@ -1,0 +1,24 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_zz_probe_scan.py -q -s
+FINDING Violation(path='src/trader/risk/__init__.py', line=2, rule='SCOPE-NET', detail='imports socket')
+FINDING Violation(path='src/trader/risk/__init__.py', line=3, rule='SCOPE-PROC', detail='imports subprocess')
+FINDING Violation(path='src/trader/risk/__init__.py', line=4, rule='SCOPE-STREAM', detail="literal 'listenKey'")
+FINDING Violation(path='src/trader/risk/__init__.py', line=5, rule='SCOPE-URL', detail="literal 'https://fapi.binance.com'")
+FINDING Violation(path='src/trader/risk/__init__.py', line=6, rule='SCOPE-LATER', detail='class RiskEngine')
+FINDING Violation(path='src/trader/risk/__init__.py', line=8, rule='SCOPE-TRADE', detail='defines cancel_order')
+F
+=================================== FAILURES ===================================
+__________________________________ test_show ___________________________________
+
+    def test_show():
+        for v in scan_scope_law(ast.parse(SRC), "src/trader/risk/__init__.py"):
+            print("FINDING", repr(v))
+>       assert False
+E       assert False
+
+tests/architecture/test_zz_probe_scan.py:18: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_zz_probe_scan.py::test_show - assert False
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T02:40:01.256715+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62556, "steps": {"snapshot": {"exit": 0, "seconds": 10.1, "tail": "{\"files\": 830, \"directories\": 105, \"skipped\": 0}", "files": 830, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/architecture/test_zz_probe_scan.py::test_show", "kind": "failed", "fingerprint": "7e732176c9b36870c7c73f6dcad3bbcf0dad24d02ef38c36a4c66a573817772a", "lines": ["E       assert False"]}], "skips": {}}}}}

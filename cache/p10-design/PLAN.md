@@ -2472,3 +2472,10 @@ P10 AMENDMENT 2 2026-10-16 (multi-venue: Binance + Bybit + OKX; source .cache/mv
   - TrainingExample carries segment and venue_id;
   - L8 COST_MODEL is keyed by (venue_id, family, tercile) and L7 throttles by (venue_id, symbol);
   - the routing formula is code and is never learned.
+
+- **P10 AMENDMENT 3 (2026-10-16, SAFE BOX).**
+  - OP13 SpareWriteConnection lives in the gate. exec.write.spare_per_host and exec.write.spare_max_age_s retire from core; the gate's frozen constants (2 spares per write host, GENERAL and PROTECT) replace them. OP13's perf step gains a two-process mode (core plus a stub sbox over a real Unix socket), so K6 (b) includes the hop.
+  - K6 (b) includes the gate; K6 (a) is unchanged; K6 (c) perf runs with the CIJ journal on. sbox's market view decodes large documents incrementally with GIL yields (si-design 4.4; PC2-12), and OP13's two-process perf mode includes an exchangeInfo and a Kraken instruments reload in the window.
+  - The trigger and fast paths are CORE class.
+  - Missed-opportunity reasons gain GATE_REFUSED and GUARD_BLOCKED (counted on LIVE only).
+  - OP10: ArmingV1 carries the AuthorityStatement v1 sub-object, kind ARMING, and the arming RISK answer carries objection_level with the AdvisorV1 enum, so sbox applies the risk veto to armings too (si-design 4.7 rule 4). FINAL emits it; core's re-validation refuses an arming without it. Its golden must register under SI6A's authority.register.

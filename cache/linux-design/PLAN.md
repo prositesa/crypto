@@ -785,3 +785,16 @@ LX AMENDMENT 5 2026-10-16 (multi-venue: Binance + Bybit + OKX; source .cache/mv-
   - api.bybit.com, api.bytick.com, stream.bybit.com;
   - openapi.okx.com, www.okx.com, ws.okx.com, on port 443 only (8443 ends on 2026-10-31, DOC changelog).
 - L12: the early portal shows the three venue cards read-only.
+
+- **LX AMENDMENT 6 (2026-10-16, SAFE BOX).**
+  - L6 builds the vault as trader_safebox/vault (SI3) with the temporary grant TMP-SB-L6.
+  - L8: core gets no fd 3 after SI9.
+  - L9:
+    - ROLE=sbox and ROLE=workshop;
+    - uids 1007 sictl, 1010 sbox, 1011 sbgk, 1012 sbweb, 1013 sbtest, 1201-1206 coders, 1210 bench, 1211 mirror, 1212-1213 shadow, 1214 signin, 1221-1226 testrun; in trader-brain 1120 attestd and 1131-1139 runners;
+    - the vault key moves to the trader-sbox env;
+    - the trader-vps entrypoint exits 78 on TRADER_VAULT_KEY*;
+    - the wrappers run in trader-sbox.
+  - L10: trader-release gains si-install, activate --canary, promote, rollback, staged activation, repo-receive and repo-export; services start from the resolved release path (H-SI-02); /data/releases/current uses the pending/tries rule of the safe-box slot protocol, so an activation interrupted by a power cut boots back to the parent; prune keeps 10 plus LKG.
+  - C1-C2 are re-pointed to C-SB1..C-SB3.
+  - Kit: the sbox and workshop blocks, each with its private data mounts and a root-dir per image version (si-design 4.1 SF-P), and the numbered visit-1 order V0-V8 of SI9 with sbox-rollback.rsc; the static-ip R4 local rule widened from 172.31.0.0/24 to 172.31.0.0/16 by set, then the relay rule for 172.31.2.2, and the REMOVAL of the 172.31.0.2 relay rule (static-ip RECOMMENDATION.md:244; do-not-run-before-SI9); the phone peer's client-allowed-address=172.31.0.2/32,172.31.2.2/32 (D5 and R7 :719 amended: the phone's AllowedIPs are 172.31.0.2/32 and 172.31.2.2/32, his edit in the WireGuard app); the WireGuard forward line to 172.31.2.2 tcp/844 placed before the WG: drop rule.

@@ -902,6 +902,54 @@ def test_a_size_beyond_the_last_cap_is_a_calc_failure() -> None:
     assert at_price.price is None
 
 
+A_MUT_00_TABLE: Final = make_table(
+    [
+        ("0", "1000", "0.01", "0", 125),
+        ("1000", "2000", "0.0201", "10.1", 62),
+        ("2000", "3000", "0.0317", "33.3", 31),
+        ("3000", "4000", "0.0517", "93.3", 15),
+        ("4000", "5000", "0.0573", "115.7", 7),
+        ("5000", "6000", "0.0573", "115.7", 3),
+    ]
+)
+"""The continuous six-tier table of the leg B Hypothesis example (review A-mutation A-MUT-00, A-math
+F7): the entry tier's root of a 1x short lies beyond the last cap, the last tier's inside it."""
+
+
+def test_a_root_beyond_the_last_cap_sends_the_estimate_to_the_last_tier() -> None:
+    # 1x short of 31.14 at 100 (notional 3,114, tier 3): tier 3's price ~193.0 is a notional of
+    # ~6,010 beyond the last cap; the last tier's price 192.6752.. (notional 5,999.905) is the one
+    # consistent root, so the trade is priced, not refused
+    quantity, entry, wallet = Fraction("31.14"), Fraction(100), Fraction(3114)
+    tiers = oracle_tiers(A_MUT_00_TABLE)
+    entry_root = plan_root(wallet, tiers[3][3], -1, quantity, entry, tiers[3][2], None)
+    assert entry_root is not None
+    assert oracle_tier_of(tiers, quantity * entry_root) is None
+    root = plan_root(wallet, tiers[5][3], -1, quantity, entry, tiers[5][2], None)
+    assert root is not None
+    assert oracle_tier_of(tiers, quantity * root) == 5
+    estimate = liquidation_price(
+        A_MUT_00_TABLE,
+        model=USDM,
+        side=SHORT,
+        quantity=Decimal("31.14"),
+        entry_price=Decimal(100),
+        wallet=Decimal(3114),
+        contract_size=None,
+        contract_value=None,
+        tick=Decimal("0.1"),
+        cross=None,
+        venue_terms=None,
+    )
+    assert (estimate.status, estimate.tier_index, estimate.iterations) == (
+        LiquidationStatus.PRICE,
+        5,
+        2,
+    )
+    assert estimate.price == Decimal("192.6")
+    assert Fraction(estimate.price) == toward_entry(root, Fraction(1, 10), -1)
+
+
 def test_a_table_whose_tiers_send_the_estimate_back_and_forth_is_a_calc_failure() -> None:
     # cum jumps by 1 at 90.5: tier 2's price (89.90) lies in tier 1 and tier 1's (90.91) in tier 2
     swinging = make_table([("0", "90.5", "0.01", "0", 20), ("90.5", "1000", "0.01", "1", 20)])

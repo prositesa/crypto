@@ -1,0 +1,33 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_book.py tests/unit/risk/test_portfolio_correlation.py -x -q -p no:cacheprovider
+...........................................................F
+=================================== FAILURES ===================================
+_________________ test_the_net_cap_mirrors_against_a_short_net _________________
+
+    def test_the_net_cap_mirrors_against_a_short_net() -> None:
+        positions = (
+            held(BTCUSDT, quantity=Decimal(4)),
+            held(ETH, quantity=Decimal(10), direction=SHORT, stop_price=Decimal(105)),
+        )
+        inputs = book_inputs([BTCUSDT, ETH, SOL], positions=positions)
+        metrics = metrics_of(inputs)
+        assert metrics.net == Decimal(-600)
+        limit = Fraction(LIMITS.max_net_exposure_fraction) * Fraction(EQUITY)
+        for side, room in ((LONG, limit + 600), (SHORT, limit - 600)):
+            rows = cap_headroom(metrics, candidate(inputs, SOL, side), LIMITS, base_equity=EQUITY)
+            net = cap_of(rows, "max_net_exposure_fraction")
+>           assert Fraction(net.max_quantity or 0) == room / 100
+E           AssertionError: assert Fraction(94, 1) == (Fraction(10600, 1) / 100)
+E            +  where Fraction(94, 1) = Fraction((Decimal('94.000')))
+E            +    where Decimal('94.000') = CapHeadroom(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, key='risk.limits.max_net_exposure_fraction', used=Decimal('-600.00000000'), limit=Decimal('10000.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('94.000')).max_quantity
+
+tests/unit/risk/test_book.py:1136: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_the_net_cap_mirrors_against_a_short_net
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:56:47.873580+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 83268, "steps": {"snapshot": {"exit": 0, "seconds": 13.2, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 59}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_book.py::test_the_net_cap_mirrors_against_a_short_net", "kind": "failed", "fingerprint": "28ed49269172a2d6a7a0c60822e02feb98a1af661ceec55af58a76fce713fc85", "lines": ["E           AssertionError: assert Fraction(94, 1) == (Fraction(10600, 1) / 100)", "E            +  where Fraction(94, 1) = Fraction((Decimal('94.000')))", "E            +    where Decimal('94.000') = CapHeadroom(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, key='risk.limits.max_net_exposure_fraction', used=Decimal('-600.00000000'), limit=Decimal('10000.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('94.000')).max_quantity"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_book.py::test_the_net_cap_mirrors_against_a_short_net
+RED P4-AMFIX-mutation: pytest-B: 2 finding(s)

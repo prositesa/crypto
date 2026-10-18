@@ -8,6 +8,9 @@ Owner document: master-prompt M§10, M§25 and M§38 (hard limits are configurab
 Filled in: Phase 4 (AR-P-04): task R1 added ``DrawdownAction``, the value type of the key
     ``risk.limits.drawdown_breach_action``; task R2 added the limit set, its hash, the direction
     table of ``tighter_or_equal``, the M§77 summary and the method constants (``RiskMethod``).
+    The fix of the chunk A review (2026-10-18, findings F1 and F2) moved the ordering rules 1 to 9
+    of task R1 here (``HARD_LIMIT_ORDERINGS``, ``limit_contradictions``), so every set obeys them,
+    and gave the canonical object of a set its ``object_hash``.
 
 The keys and their defaults are defined once, in the configuration registry (``trader.config.keys``,
 GL 4.1); the registry checks each value's type and range and the orderings between them
@@ -16,7 +19,11 @@ every ``risk.limits.*`` value from the composition root and refuses a missing or
 Its field names are the key names without ``risk.limits.``; the per-family keys
 ``risk.limits.family.<family>.<limit>`` become one ``FamilyLimits`` per family. The ranges are
 checked again here (a set that never went through the registry cannot hold a NaN, a negative
-fraction or an unknown family); the orderings between keys are the registry's.
+fraction or an unknown family), and so are the ordering rules 1 to 9 between the hard limits: they
+are defined once, here, and the registry applies the same definition (trader_lab and PaperBroker
+import only trader_domain, AR-R-01, and Phase 5 restores sets from records, so a contradictory set
+must not exist even where the registry never ran). Rule 10 reads keys of other namespaces and
+stays in the registry.
 
 Every number of the shipped set is labelled ``LIMIT_LABEL`` and valid for BACKTEST, SIMULATION and
 PAPER only: real money uses a set only after the user's M§77 confirmation binds its hash (D-15).
@@ -27,8 +34,10 @@ Values are exact upper-case names; nothing is parsed case-insensitively.
 """
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Context, Decimal
 from enum import StrEnum
+from fractions import Fraction
 from types import MappingProxyType
 from typing import Annotated, Final, Self
 
@@ -49,12 +58,14 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType
 from trader_domain.risk_intent import MAX_LEVERAGE_REQUEST
 from trader_domain.risk_records import (
+    LIMIT_SET_OBJECT_HASH,
     JsonObject,
     RecordIntegrityError,
     RecordKind,
     RiskLimitSetRecord,
-    content_hash,
     exact_decimal,
+    limit_set_object_hash,
+    limit_values_hash,
     plain_object,
 )
 
@@ -286,6 +297,16 @@ class RiskLimitSet(_Limits):
             raise ValueError("families holds one entry per family, in ContractFamily order")
         return self
 
+    @model_validator(mode="after")
+    def _no_contradiction(self) -> Self:
+        """Rules 1 to 9 of task R1 hold in every set, however it was built (``from_values``,
+        ``from_record`` or ``model_validate``): a contradictory set never exists (finding F1 of
+        the chunk A review; plan H1, "a contradictory limits file")."""
+        found = limit_contradictions(self.to_values())
+        if found:
+            raise ValueError("; ".join(item.message for item in found))
+        return self
+
     @classmethod
     def from_values(cls, values: Mapping[str, object], *, status: LimitSetStatus) -> Self:
         """Build the set from registry values (key name -> value); other namespaces are ignored.
@@ -340,11 +361,12 @@ class RiskLimitSet(_Limits):
     @property
     def content_hash(self) -> str:
         """The SHA-256 of the canonical ``{v, limits}``: the numbers alone, never the status."""
-        return content_hash({"v": LIMIT_SET_VERSION, "limits": self.to_values()})
+        return limit_values_hash(LIMIT_SET_VERSION, self.to_values())
 
     def to_record(self) -> JsonObject:
-        """The canonical object of the set: version, status, label, hash and every value."""
-        return plain_object(
+        """The canonical object of the set: version, status, label, hash, every value, and the
+        ``object_hash`` of all of them (the status and the label included)."""
+        body = plain_object(
             {
                 "v": LIMIT_SET_VERSION,
                 "status": self.status,
@@ -353,22 +375,37 @@ class RiskLimitSet(_Limits):
                 "limits": self.to_values(),
             }
         )
+        return {**body, LIMIT_SET_OBJECT_HASH: limit_set_object_hash(body)}
 
     @classmethod
     def from_record(cls, record: Mapping[str, object]) -> Self:
-        """Read a set back from ``to_record`` and check its hash.
+        """Read a set back from ``to_record`` and check both its hashes.
+
+        The ``object_hash`` binds the status and the label to the numbers, so a status edited in
+        a stored object is refused (finding F2 of the chunk A review). That is integrity, not
+        authority: anyone can recompute it, and a status never opens LIVE by itself (plan D-15:
+        LIVE needs a LiveAuthorization that binds the hash of a LIVE_CONFIRMED set).
 
         Raises:
-            ValueError: the object is not a limit set of this version.
-            RecordIntegrityError: the values do not give the recorded hash.
+            ValueError: the object is not a limit set of this version (a missing or unknown
+                member, another label), or its values break a range or an ordering rule.
+            RecordIntegrityError: the values do not give the recorded ``limit_set_hash``, or the
+                members do not give the recorded ``object_hash``.
         """
         limits = record.get("limits")
         status = record.get("status")
-        if record.get("v") != LIMIT_SET_VERSION or not isinstance(limits, Mapping):
+        if (
+            record.get("v") != LIMIT_SET_VERSION
+            or set(record) != _RECORD_MEMBERS
+            or not isinstance(limits, Mapping)
+            or record.get("label") != LIMIT_LABEL
+        ):
             raise ValueError("not a limit set record of this version")
         built = cls.from_values(limits, status=LimitSetStatus(str(status)))
         if built.content_hash != record.get("limit_set_hash"):
             raise RecordIntegrityError("the limit values do not give the recorded hash")
+        if limit_set_object_hash(record) != record.get(LIMIT_SET_OBJECT_HASH):
+            raise RecordIntegrityError("the limit set object does not give its object hash")
         return built
 
     def live_summary(self) -> LiveSummary:
@@ -394,6 +431,125 @@ LIMIT_KEYS: Final = (
 )
 """Every ``risk.limits.*`` key a set holds, scalars first, then the families."""
 _KNOWN_KEYS: Final = frozenset(LIMIT_KEYS)
+_RECORD_MEMBERS: Final = frozenset(
+    {"v", "status", "label", "limit_set_hash", "limits", LIMIT_SET_OBJECT_HASH}
+)
+
+
+# ---------------------------------------------------------------------------------------------
+# The ordering rules between the hard limits (plan task R1, rules 1 to 9)
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class LimitOrdering:
+    """One ordering rule between two keys: ``smaller`` must not exceed ``larger``.
+
+    ``rule`` is the number of the rule in task R1 of the Phase 4 plan (1 to 10); a chain such as
+    "probe <= initial <= max_risk_per_trade" is two orderings of the same rule.
+    """
+
+    rule: int
+    smaller: str
+    larger: str
+
+
+@dataclass(frozen=True, slots=True)
+class LimitContradiction:
+    """A broken rule: the key that breaks it and a message that names the keys, never a value."""
+
+    rule: int
+    key: str
+    message: str
+
+
+_PER_TRADE: Final = LIMIT_PREFIX + "max_risk_per_trade_fraction"
+_GROSS: Final = LIMIT_PREFIX + "max_gross_exposure_fraction"
+_LEVERAGE: Final = LIMIT_PREFIX + "max_leverage"
+_MARGIN: Final = LIMIT_PREFIX + "max_margin_fraction"
+_STRESS: Final = LIMIT_PREFIX + "max_position_stress_fraction"
+HARD_LIMIT_ORDERINGS: Final[tuple[LimitOrdering, ...]] = (
+    LimitOrdering(1, LIMIT_PREFIX + "probe_risk_fraction", LIMIT_PREFIX + "initial_risk_fraction"),
+    LimitOrdering(1, LIMIT_PREFIX + "initial_risk_fraction", _PER_TRADE),
+    LimitOrdering(2, _PER_TRADE, LIMIT_PREFIX + "max_cluster_risk_fraction"),
+    LimitOrdering(
+        2, LIMIT_PREFIX + "max_cluster_risk_fraction", LIMIT_PREFIX + "max_open_risk_fraction"
+    ),
+    LimitOrdering(3, _PER_TRADE, LIMIT_PREFIX + "daily_loss_fraction"),
+    LimitOrdering(3, LIMIT_PREFIX + "daily_loss_fraction", LIMIT_PREFIX + "max_drawdown_fraction"),
+    *(LimitOrdering(4, _PER_TRADE, family_key(f, "max_risk_fraction")) for f in LIMIT_FAMILIES),
+    LimitOrdering(5, _PER_TRADE, _STRESS),
+    LimitOrdering(5, _STRESS, LIMIT_PREFIX + "max_stress_loss_fraction"),
+    LimitOrdering(6, _PER_TRADE, LIMIT_PREFIX + "max_portfolio_cvar_fraction"),
+    LimitOrdering(7, LIMIT_PREFIX + "max_position_notional_fraction", _GROSS),
+    LimitOrdering(7, LIMIT_PREFIX + "max_net_exposure_fraction", _GROSS),
+    *(LimitOrdering(9, family_key(f, "max_leverage"), _LEVERAGE) for f in LIMIT_FAMILIES),
+)
+"""Rules 1 to 7 and 9 of task R1, over ``risk.limits.*`` keys only: the one definition that the
+limit set and the configuration registry (``trader.config.consistency``) both apply. Rule 8 is a
+product (``limit_contradictions``); rule 10 reads keys of other namespaces and stays in the
+registry."""
+MARGIN_RULE: Final = 8
+
+
+def _exact(value: object) -> Fraction | None:
+    """A number as an exact fraction: an int (never a bool) or a finite Decimal, else None."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return Fraction(value)
+    if isinstance(value, Decimal) and value.is_finite():
+        return Fraction(value)
+    return None
+
+
+def ordering_contradictions(
+    values: Mapping[str, object], orderings: tuple[LimitOrdering, ...]
+) -> tuple[LimitContradiction, ...]:
+    """The orderings that ``values`` (key name -> value) break, in the order given.
+
+    An ordering is judged only when both its keys hold a number (an int or a finite Decimal): a
+    registry without a key does not trip an unrelated rule, and a limit set, which holds every
+    key, judges every rule. The comparison is exact: a limit is never rounded into consistency.
+    """
+    found: list[LimitContradiction] = []
+    for ordering in orderings:
+        smaller = _exact(values.get(ordering.smaller))
+        larger = _exact(values.get(ordering.larger))
+        if smaller is not None and larger is not None and smaller > larger:
+            found.append(
+                LimitContradiction(
+                    ordering.rule,
+                    ordering.smaller,
+                    f"rule {ordering.rule} of the hard limits: {ordering.smaller} must not exceed "
+                    f"{ordering.larger}",
+                )
+            )
+    return tuple(found)
+
+
+def limit_contradictions(values: Mapping[str, object]) -> tuple[LimitContradiction, ...]:
+    """Rules 1 to 9 of task R1 that ``values`` (key name -> value) break.
+
+    Rule 8: ``max_gross_exposure_fraction`` <= ``max_leverage`` x ``max_margin_fraction`` (a
+    larger gross cap could never be used: the margin it needs would exceed the budget). Each rule
+    is judged only when all the keys it reads hold numbers.
+    """
+    found = ordering_contradictions(values, HARD_LIMIT_ORDERINGS)
+    gross = _exact(values.get(_GROSS))
+    leverage = _exact(values.get(_LEVERAGE))
+    margin = _exact(values.get(_MARGIN))
+    if gross is None or leverage is None or margin is None or gross <= leverage * margin:
+        return found
+    return (
+        *found,
+        LimitContradiction(
+            MARGIN_RULE,
+            _GROSS,
+            f"rule {MARGIN_RULE} of the hard limits: {_GROSS} must not exceed {_LEVERAGE} times "
+            f"{_MARGIN}",
+        ),
+    )
 
 _LOWER: Final = LimitDirection.LOWER_IS_TIGHTER
 _HIGHER: Final = LimitDirection.HIGHER_IS_TIGHTER

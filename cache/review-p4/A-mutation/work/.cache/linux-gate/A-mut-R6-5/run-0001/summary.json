@@ -1,0 +1,59 @@
+{
+ "label": "A-mut-R6-5",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_properties.py::test_vt03_the_drawdown_brake_is_the_plan_line_and_never_rises_with_the_drawdown"
+ ],
+ "started_utc": "2026-10-18T03:46:43.828142+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160236,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.5,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 11.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1093
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_properties.py::test_vt03_the_drawdown_brake_is_the_plan_line_and_never_rises_with_the_drawdown",
+      "kind": "failed",
+      "fingerprint": "05a470b5d758f823bb64e3f489d7989488bc3ecc57278b73ddd2ec86c61aa71f",
+      "lines": [
+       "E       AssertionError: assert Fraction(59, 80) == Fraction(5, 8)",
+       "E        +  where Fraction(59, 80) = Fraction(Decimal('0.737500000000'))",
+       "E        +    where Decimal('0.737500000000') = <function test_vt03_the_drawdown_brake_is_the_plan_line_and_never_rises_with_the_drawdown.<locals>.brake at 0x?>(65)",
+       "E       Failing explicit example: test_vt03_the_drawdown_brake_is_the_plan_line_and_never_rises_with_the_drawdown(",
+       "E           depth=65,",
+       "E           deeper=0,",
+       "E           limit=100,",
+       "E       )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

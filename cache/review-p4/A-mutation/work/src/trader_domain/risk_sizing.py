@@ -497,7 +497,7 @@ def drawdown_multiplier(*, drawdown: Decimal, limit: Decimal, method: RiskMethod
         return Decimal(1)
     if end <= start or depth >= end:
         return _exact(floor)
-    return _ratio_down(_ONE - (_ONE - floor) * (depth - start) / end)
+    return _ratio_down(_ONE - (_ONE - floor) * (depth - start) / (end - start))
 
 
 def day_multiplier(*, day_loss: Decimal, daily_limit: Decimal, method: RiskMethod) -> Decimal:
@@ -522,7 +522,7 @@ def streak_multiplier(*, consecutive_losses: int, method: RiskMethod) -> Decimal
         ValueError: a count that is not an integer of zero or more.
     """
     count = _integer(consecutive_losses, 0, "the loss streak")
-    if count >= method.brake_streak_losses:
+    if count > method.brake_streak_losses:
         return method.brake_streak_multiplier
     return Decimal(1)
 

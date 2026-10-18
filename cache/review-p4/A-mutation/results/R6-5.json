@@ -1,0 +1,15 @@
+{
+ "id": "R6-5",
+ "task": "R6",
+ "path": "src/trader_domain/risk_sizing.py",
+ "edit": "drawdown brake slope over the limit instead of (limit - start)",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1093
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_properties.py::test_vt03_the_drawdown_brake_is_the_plan_line_and_never_rises_with_the_drawdown"
+ ]
+}

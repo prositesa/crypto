@@ -1,0 +1,54 @@
+{
+ "label": "A-mut-R6-17",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_the_liquidation_requirement_is_the_largest_of_its_four_terms"
+ ],
+ "started_utc": "2026-10-18T03:49:08.649210+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160976,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.2,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 11.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1125
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_the_liquidation_requirement_is_the_largest_of_its_four_terms",
+      "kind": "failed",
+      "fingerprint": "a955cfe1ce6b03724ea13cb041d9cff0ca89a7188b49f310d88f60b1bcd1e59b",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.04') == Decimal('0.08')",
+       "E        +  where Decimal('0.04') = <function test_the_liquidation_requirement_is_the_largest_of_its_four_terms.<locals>.required at 0x?>('0.01', '0.01')",
+       "E        +  and   Decimal('0.08') = Decimal('0.08')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

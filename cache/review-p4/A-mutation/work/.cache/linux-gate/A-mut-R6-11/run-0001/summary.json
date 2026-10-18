@@ -1,0 +1,59 @@
+{
+ "label": "A-mut-R6-11",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_properties.py::test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum"
+ ],
+ "started_utc": "2026-10-18T03:47:56.049267+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160660,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.6,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 12.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1091
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_properties.py::test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum",
+      "kind": "failed",
+      "fingerprint": "b23acf38b23afd43a43707c3d3edb1134e411b418e8b0e392ed64cfae753a134",
+      "lines": [
+       "E       AssertionError: assert Fraction(1, 1000) == Fraction(0, 1)",
+       "E        +  where Fraction(1, 1000) = Fraction(Decimal('0.001000000000'))",
+       "E        +    where Decimal('0.001000000000') = EffectiveRisk(fraction=Decimal('0.001000000000'), binding=None, brake=Decimal('1.000000000000')).fraction",
+       "E       Failing test case: test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum(",
+       "E           shares=(1, 1, 0),",
+       "E           factors=[],",
+       "E           reentry=None,  # or any other generated value",
+       "E       )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

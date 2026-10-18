@@ -1,0 +1,15 @@
+{
+ "id": "R6-15",
+ "task": "R6",
+ "path": "src/trader_domain/risk_sizing.py",
+ "edit": "round-trip cost: a rebate lowers the cost",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1124
+ },
+ "killed_by": [
+  "tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips"
+ ]
+}

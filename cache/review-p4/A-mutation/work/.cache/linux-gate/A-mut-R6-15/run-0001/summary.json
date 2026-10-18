@@ -1,0 +1,56 @@
+{
+ "label": "A-mut-R6-15",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips"
+ ],
+ "started_utc": "2026-10-18T03:48:45.009463+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160656,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.2,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 11.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1124
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips",
+      "kind": "failed",
+      "fingerprint": "943fa4d2604bbab197405496e179749a6c3dd78a3eef3e3edc2022a7f0aa6b31",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.0004') == Decimal('0.0005')",
+       "E        +  where Decimal('0.0004') = round_trip_cost_fraction(entry_fee_rate=Decimal('-0.0001'), exit_fee_rate=Decimal('0.0005'))",
+       "E        +    where Decimal('-0.0001') = Decimal('-0.0001')",
+       "E        +    and   Decimal('0.0005') = Decimal('0.0005')",
+       "E        +  and   Decimal('0.0005') = Decimal('0.0005')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -522,7 +522,7 @@ def streak_multiplier(*, consecutive_losses: int, method: RiskMethod) -> Decimal
         ValueError: a count that is not an integer of zero or more.
     """
     count = _integer(consecutive_losses, 0, "the loss streak")
-    if count > method.brake_streak_losses:
+    if count >= method.brake_streak_losses:
         return method.brake_streak_multiplier
     return Decimal(1)
 
@@ -951,7 +951,7 @@ def _clip_target(case: LeverageCase, lever: int) -> tuple[Fraction, RiskCode]:
     if share == 0:
         return margin_room, RiskCode.LIMIT_MARGIN_BUDGET
     stress_cap = Fraction(case.stress_cap_fraction) * equity / share
-    if stress_cap <= margin_room:
+    if stress_cap < margin_room:
         return stress_cap, RiskCode.LIMIT_STRESS_LOSS
     return margin_room, RiskCode.LIMIT_MARGIN_BUDGET
 

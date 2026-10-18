@@ -1804,3 +1804,17 @@ Scope:
 - the values and mechanisms of AMENDMENTS 1-7, except where M1-M5 move the human paths;
 - the rule that risk-reducing intents are never blocked;
 - the three-property-file rule of the phase (the guard's properties live in tests/safebox, outside Phase 4's count).
+
+========================================================================
+AMENDMENT 9 2026-10-18 (the user): COIN-M COLLATERAL HAS ITS OWN ALLOWANCE
+========================================================================
+Source: docs/spec/readme-answers.md row "COIN-M collateral has its own allowance (2026-10-18)" (R7 design point F-R7-1). Binds R9, R10, R11, R12, R14, H1-H4 and V. Applied by the lead of chunk B on 2026-10-18 with these concrete choices (the planner's proposal in that row, adopted under the user's standing rule "take the recommended defaults"):
+- R7 is unchanged as a MEASUREMENT: the collateral delta of a COIN-M coin pool, D_c = W + sum(side x N x CS / EP) in coin, valued in USD at the hub index, stays in BookMetrics (net, underlying, cluster, CVaR, stress figures), in E_mark and in every report and the risk page. ExposureKind.COLLATERAL rows stay where they are.
+- What changes is which CAP it is held against. For a risk-increasing intent, R9 step 8 computes the net, underlying, family, cluster, sector, open-risk, CVaR and stress caps over the book WITHOUT the COLLATERAL rows (the hedge contracts of the coin pool stay in as ordinary positions). The collateral is held instead against its own cap:
+  - new key risk.limits.max_coin_collateral_fraction: class H, AI reach NEVER, accepted from HUMAN only, part of the hashed limit set (R1 rules: registry row, consistency, GLOSSARY 2.14 line), proposed default 1.0 ("proposed default, not financial advice, to be calibrated"); valid range (0, 10];
+  - the cap, per coin c: |D_c_usd + delta_candidate_usd| / E_size <= max_coin_collateral_fraction, where delta_candidate_usd is the candidate's signed USD delta ONLY when the candidate's underlying is coin c (COIN-M or USD-M, any family of that underlying) and its sign equals the sign of D_c_usd (it ADDS to that coin's exposure); otherwise the candidate is not constrained by it.
+  - A candidate that adds to the coin's exposure is clipped to fit (binding code RISK.LIMIT_COIN_COLLATERAL, new, appended to risk_codes with its GLOSSARY 2.12 line); when the collateral alone is already above the allowance, such a candidate is REJECTED with that code. A candidate that reduces |D_c| (a hedge) or any other underlying is never limited by it.
+  - verify_approval re-checks the same inequality with its own implementation; the P1 oracle adds it.
+- Required tests (R9): a 0.05 BTC collateral wallet (5,000 USD at E 10,000) no longer blocks an unrelated crypto entry (an ETHUSDT long is APPROVED where the R7-literal book would reject it with LIMIT_CORRELATION or a stress code); a BTC long that would take |D_BTC| above the allowance is clipped or rejected with RISK.LIMIT_COIN_COLLATERAL; a BTCUSD_PERP short hedge is never limited by it; exactly at the allowance and one step above.
+- Mutations (R9, re-applied by H4): collateral counted in the cluster cap again; the collateral cap dropped; the sign test inverted (a hedge limited); > against >=.
+- The ceiling guard (AMENDMENT 8) is unaffected: it has no collateral figure; the guard's A_v already treats a coin pool by K_p (Q24).

@@ -12,3 +12,5 @@ R6-20 | isolated wallet rounded up | KILLED | exit 1 | failed: tests/unit/risk/t
 R6-21 | _meets boundary | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_a_liquidation_exactly_at_the_requirement_meets_it
 R6-23 | _exact_or_up rounds the bracket size down | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_a_bracket_size_off_the_decimal_grid_takes_the_tier_above
 R6-26 | clipped size may exceed the requested quantity | SURVIVED | exit 0 | 
+R6-28 | probe not capped by the per-trade cap | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_kl05_a_working_cap_below_the_probe_bounds_no_edge_too
+R7-1 | _away rounds toward zero | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_amounts_round_away_from_zero_and_a_short_notional_toward_minus_infinity

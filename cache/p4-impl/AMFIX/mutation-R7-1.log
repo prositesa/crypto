@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_book.py tests/unit/risk/test_portfolio_correlation.py -x -q -p no:cacheprovider
+.....................................................F
+=================================== FAILURES ===================================
+_ test_amounts_round_away_from_zero_and_a_short_notional_toward_minus_infinity _
+
+    def test_amounts_round_away_from_zero_and_a_short_notional_toward_minus_infinity() -> None:
+        taker = Fraction("0.00037")
+        quantity, mark = Fraction("0.333"), Fraction(OFF_GRID_MARK)
+        size = quantity * mark
+        assert (size * 10**8).denominator != 1  # off the grid
+        for side, stop in ((LONG, Decimal("29999.99")), (SHORT, Decimal("30000.1"))):
+            sign = 1 if side is LONG else -1
+            row = row_at(
+                held(
+                    BTCUSDT,
+                    direction=side,
+                    quantity=Decimal("0.333"),
+                    stop_price=stop,
+                    margin_type=MarginType.CROSSED,
+                    isolated_wallet=None,
+                    leverage=7,
+                ),
+                price=OFF_GRID_MARK,
+                taker=Decimal("0.00037"),
+            )
+            level = Fraction(stop)
+            risk = quantity * sign * (mark - level) + taker * quantity * level
+            assert (risk * 10**8).denominator != 1
+>           assert Fraction(row.risk) == ceil8(risk)
+E           AssertionError: assert Fraction(74214573, 20000000) == Fraction(185536433, 50000000)
+E            +  where Fraction(74214573, 20000000) = Fraction(Decimal('3.71072865'))
+E            +    where Decimal('3.71072865') = Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('9990.01109988'), delta=Decimal('9990.01109988'), risk=Decimal('3.71072865'), stress=Decimal('3000.69963407'), margin=Decimal('1427.14444284')).risk
+E            +  and   Fraction(185536433, 50000000) = ceil8(Fraction(37107286569, 10000000000))
+
+tests/unit/risk/test_book.py:1045: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_amounts_round_away_from_zero_and_a_short_notional_toward_minus_infinity
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:55:54.577018+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 83128, "steps": {"snapshot": {"exit": 0, "seconds": 14.5, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 53}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_book.py::test_amounts_round_away_from_zero_and_a_short_notional_toward_minus_infinity", "kind": "failed", "fingerprint": "52deeb69083e4b3e72821f725b10cae125eb7f097dd4069f7804f264339b4ce6", "lines": ["E           AssertionError: assert Fraction(74214573, 20000000) == Fraction(185536433, 50000000)", "E            +  where Fraction(74214573, 20000000) = Fraction(Decimal('3.71072865'))", "E            +    where Decimal('3.71072865') = Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('9990.01109988'), delt", "E            +  and   Fraction(185536433, 50000000) = ceil8(Fraction(37107286569, 10000000000))"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_book.py::test_amounts_round_away_from_zero_and_a_short_notional_toward_minus_infinity
+RED P4-AMFIX-mutation: pytest-B: 2 finding(s)

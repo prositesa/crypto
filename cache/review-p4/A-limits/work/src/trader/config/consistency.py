@@ -110,6 +110,9 @@ LIMIT_ORDERINGS: Final[tuple[LimitOrdering, ...]] = (
         LimitOrdering(9, key.name, keys.RISK_MAX_LEVERAGE.name)
         for key in keys.FAMILY_MAX_LEVERAGE_KEYS
     ),
+    LimitOrdering(
+        10, keys.DATA_MAX_AGE_DEPTH_SNAPSHOT_MS.name, keys.EXEC_RISK_MAX_VERDICT_AGE_MS.name
+    ),
 )
 """Rules 1 to 7, 9 and 10 of task R1. Rule 8 is a product and has its own function."""
 MARGIN_RULE: Final = 8
@@ -159,7 +162,7 @@ def _margin_rule(values: Mapping[str, object]) -> list[ConfigIssue]:
     gross = _exact(values.get(_GROSS))
     leverage = _exact(values.get(keys.RISK_MAX_LEVERAGE.name))
     margin = _exact(values.get(keys.RISK_MAX_MARGIN_FRACTION.name))
-    if gross is None or leverage is None or margin is None or gross <= leverage * margin:
+    if gross is None or leverage is None or margin is None or gross < leverage * margin:
         return []
     return [
         ConfigIssue(

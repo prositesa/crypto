@@ -1,0 +1,61 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap",
+  "failed: tests/unit/risk/test_limit_set.py::test_a_drawn_limit_set_is_consistent_by_construction[largest]"
+ ],
+ "started_utc": "2026-10-18T02:52:43.948902+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 129384,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.9,
+   "tail": "{\"files\": 828, \"directories\": 105, \"skipped\": 0}",
+   "files": 828,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 71.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 2972
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap",
+      "kind": "failed",
+      "fingerprint": "2a8861b18c18ea9da044b90812588c397ade1f8f9e2f7e66463bcd2099294908",
+      "lines": [
+       "E   AssertionError: assert [ConfigIssue(kind=<IssueKind.CONTRADICTION: 'CONTRADICTION'>, key='risk.limits.max_gross_exposure_fraction', detail='rule 8 of the hard limits: risk.limits.max_gross_exposure_fraction must not exceed risk.limits.max_leverage times risk.limits.max_margin_fraction')] == []"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_a_drawn_limit_set_is_consistent_by_construction[largest]",
+      "kind": "failed",
+      "fingerprint": "2a8861b18c18ea9da044b90812588c397ade1f8f9e2f7e66463bcd2099294908",
+      "lines": [
+       "E   AssertionError: assert [ConfigIssue(kind=<IssueKind.CONTRADICTION: 'CONTRADICTION'>, key='risk.limits.max_gross_exposure_fraction', detail='rule 8 of the hard limits: risk.limits.max_gross_exposure_fraction must not exceed risk.limits.max_leverage times risk.limits.max_margin_fraction')] == []"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

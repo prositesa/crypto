@@ -400,12 +400,61 @@ class RiskCheckRecord(ChainedRecord):
     verdict: JsonObject
 
 
+LIMIT_SET_OBJECT_HASH: Final = "object_hash"
+"""The member of a limit set's canonical object that holds the hash of the other members."""
+
+
+def limit_values_hash(version: object, limits: object) -> str:
+    """The hash that names a limit set: the SHA-256 of the canonical ``{v, limits}``.
+
+    The numbers alone (never the status or the label), so a confirmed set and a later set with
+    the same numbers have the same hash (plan task R2). ``RiskLimitSet.content_hash`` and the
+    check of ``RiskLimitSetRecord`` both use this one definition.
+
+    Raises:
+        CanonicalJsonError, ValueError, TypeError: as ``content_hash``.
+    """
+    return content_hash({"v": version, "limits": limits})
+
+
+def limit_set_object_hash(limit_set: Mapping[str, object]) -> str:
+    """The SHA-256 of a limit set's canonical object without its ``object_hash`` member.
+
+    It covers the status and the label as well as the numbers, so a status or a label edited in a
+    stored object no longer matches. This is integrity, not authority: anyone can recompute it,
+    and a status never opens LIVE by itself (plan D-15: LIVE needs a LiveAuthorization that binds
+    the hash of a LIVE_CONFIRMED set).
+
+    Raises:
+        CanonicalJsonError, ValueError, TypeError: as ``content_hash``.
+    """
+    return content_hash(
+        {key: value for key, value in limit_set.items() if key != LIMIT_SET_OBJECT_HASH}
+    )
+
+
 class RiskLimitSetRecord(ChainedRecord):
-    """A limit set that became current: its hash and its canonical object (key -> value)."""
+    """A limit set that became current: its hash and its canonical object (key -> value).
+
+    The record is named by its content, like ``ScenarioSetRecord``: ``limit_set_hash`` is the
+    hash the carried object names AND the hash its values give, and the object's own
+    ``object_hash`` matches its members, so a record cannot name one set and carry another.
+    """
 
     record_kind: Literal[RecordKind.RISK_LIMIT_SET]
     limit_set_hash: Sha256Hex
     limit_set: JsonObject
+
+    @model_validator(mode="after")
+    def _named_by_its_content(self) -> Self:
+        carried = self.limit_set
+        if carried.get("limit_set_hash") != self.limit_set_hash:
+            raise ValueError("limit_set_hash is not the hash the limit set names")
+        if limit_values_hash(carried.get("v"), carried.get("limits")) != self.limit_set_hash:
+            raise ValueError("limit_set_hash is not the hash of the limit values")
+        if carried.get(LIMIT_SET_OBJECT_HASH) != limit_set_object_hash(carried):
+            raise ValueError("the limit set object does not match its object hash")
+        return self
 
 
 class RiskEventRecord(ChainedRecord):

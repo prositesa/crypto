@@ -27,8 +27,10 @@ Values are exact upper-case names; nothing is parsed case-insensitively.
 """
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Context, Decimal
 from enum import StrEnum
+from fractions import Fraction
 from types import MappingProxyType
 from typing import Annotated, Final, Self
 
@@ -49,12 +51,14 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType
 from trader_domain.risk_intent import MAX_LEVERAGE_REQUEST
 from trader_domain.risk_records import (
+    LIMIT_SET_OBJECT_HASH,
     JsonObject,
     RecordIntegrityError,
     RecordKind,
     RiskLimitSetRecord,
-    content_hash,
     exact_decimal,
+    limit_set_object_hash,
+    limit_values_hash,
     plain_object,
 )
 
@@ -286,6 +290,16 @@ class RiskLimitSet(_Limits):
             raise ValueError("families holds one entry per family, in ContractFamily order")
         return self
 
+    @model_validator(mode="after")
+    def _no_contradiction(self) -> Self:
+        """Rules 1 to 9 of task R1 hold in every set, however it was built (``from_values``,
+        ``from_record`` or ``model_validate``): a contradictory set never exists (finding F1 of
+        the chunk A review; plan H1, "a contradictory limits file")."""
+        found = limit_contradictions(self.to_values())
+        if found:
+            raise ValueError("; ".join(item.message for item in found))
+        return self
+
     @classmethod
     def from_values(cls, values: Mapping[str, object], *, status: LimitSetStatus) -> Self:
         """Build the set from registry values (key name -> value); other namespaces are ignored.
@@ -340,11 +354,12 @@ class RiskLimitSet(_Limits):
     @property
     def content_hash(self) -> str:
         """The SHA-256 of the canonical ``{v, limits}``: the numbers alone, never the status."""
-        return content_hash({"v": LIMIT_SET_VERSION, "limits": self.to_values()})
+        return limit_values_hash(LIMIT_SET_VERSION, self.to_values())
 
     def to_record(self) -> JsonObject:
-        """The canonical object of the set: version, status, label, hash and every value."""
-        return plain_object(
+        """The canonical object of the set: version, status, label, hash, every value, and the
+        ``object_hash`` of all of them (the status and the label included)."""
+        body = plain_object(
             {
                 "v": LIMIT_SET_VERSION,
                 "status": self.status,
@@ -353,22 +368,37 @@ class RiskLimitSet(_Limits):
                 "limits": self.to_values(),
             }
         )
+        return {**body, LIMIT_SET_OBJECT_HASH: limit_set_object_hash(body)}
 
     @classmethod
     def from_record(cls, record: Mapping[str, object]) -> Self:
-        """Read a set back from ``to_record`` and check its hash.
+        """Read a set back from ``to_record`` and check both its hashes.
+
+        The ``object_hash`` binds the status and the label to the numbers, so a status edited in
+        a stored object is refused (finding F2 of the chunk A review). That is integrity, not
+        authority: anyone can recompute it, and a status never opens LIVE by itself (plan D-15:
+        LIVE needs a LiveAuthorization that binds the hash of a LIVE_CONFIRMED set).
 
         Raises:
-            ValueError: the object is not a limit set of this version.
-            RecordIntegrityError: the values do not give the recorded hash.
+            ValueError: the object is not a limit set of this version (a missing or unknown
+                member, another label), or its values break a range or an ordering rule.
+            RecordIntegrityError: the values do not give the recorded ``limit_set_hash``, or the
+                members do not give the recorded ``object_hash``.
         """
         limits = record.get("limits")
         status = record.get("status")
-        if record.get("v") != LIMIT_SET_VERSION or not isinstance(limits, Mapping):
+        if (
+            record.get("v") != LIMIT_SET_VERSION
+            or set(record) != _RECORD_MEMBERS
+            or not isinstance(limits, Mapping)
+            or record.get("label") != LIMIT_LABEL
+        ):
             raise ValueError("not a limit set record of this version")
         built = cls.from_values(limits, status=LimitSetStatus(str(status)))
         if built.content_hash != record.get("limit_set_hash"):
             raise RecordIntegrityError("the limit values do not give the recorded hash")
+        if limit_set_object_hash(record) != record.get(LIMIT_SET_OBJECT_HASH):
+            raise RecordIntegrityError("the limit set object does not give its object hash")
         return built
 
     def live_summary(self) -> LiveSummary:

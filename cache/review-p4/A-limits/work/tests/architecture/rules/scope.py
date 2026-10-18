@@ -539,7 +539,9 @@ PHASE_3_PACKAGES = frozenset({"trader.marketdata", "trader.sys.marketcheck"})
 # SCOPE-CRED, SCOPE-PROC, SCOPE-NET, SCOPE-URL or SCOPE-STREAM row is ever granted in this phase
 # (tests/architecture/test_tripwires.py pins both: the restricted rows by identity and the rules
 # of every row). A row for a file that does not exist yet fails the stale-grant test.
-PHASE_4_GRANTS: tuple[Grant, ...] = ()
+PHASE_4_GRANTS: tuple[Grant, ...] = (
+    Grant("src/trader/risk/__init__.py", "SCOPE-LATER", "class RiskEngine", "ARCHITECTURE AR-P-04", "planted"),
+)
 
 # The package whose docstring names Phase 4 as the owner and that may therefore hold code now.
 # The L0 risk modules live in trader_domain (a Step 1b package) as src/trader_domain/risk_*.py;

@@ -1,0 +1,11 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py tests/architecture/test_risk_static.py -q -p no:randomly --tb=no -rf
+...................F.................................................... [ 27%]
+........................................................................ [ 54%]
+........................................................................ [ 82%]
+...............................................                          [100%]
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T02:40:52.187193+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77244, "steps": {"snapshot": {"exit": 0, "seconds": 8.8, "tail": "{\"files\": 829, \"directories\": 105, \"skipped\": 0}", "files": 829, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 25.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 262}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes", "kind": "failed", "fingerprint": "33da02b9af1ee77965933ed184be27790a72119a74e37ef6ed40071a2d78a180", "lines": ["E   AssertionError: assert [('src/trader/risk/__init__.py', 'SCOPE-TRADE', 'defines cancel_order')] == []"]}], "skips": {}}}}}

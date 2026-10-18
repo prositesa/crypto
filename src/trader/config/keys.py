@@ -1858,7 +1858,7 @@ RISK_INV_KEYS: Final[tuple[AnyKey, ...]] = (
     # Stop sanity.
     _positive_decimal_key(
         "risk.inv.stop_min_atr_multiple",
-        default="0.5",
+        default="1.5",
         reason="A stop nearer than this multiple of ATR14 is STOP_TOO_TIGHT",
         cls=_C,
     ),

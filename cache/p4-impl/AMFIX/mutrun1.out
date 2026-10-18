@@ -16,3 +16,8 @@ R6-28 | probe not capped by the per-trade cap | KILLED | exit 1 | failed: tests/
 R7-1 | _away rounds toward zero | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_amounts_round_away_from_zero_and_a_short_notional_toward_minus_infinity
 R7-2 | _down rounds equity up | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_an_equity_and_an_available_balance_round_down
 R7-11 | candidate CROSSED stress without fees | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_crossed_candidate_pays_its_exit_fee_in_the_stress_loss
+R7-17 | net room: a long candidate against a short net not seen | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_the_net_cap_mirrors_against_a_short_net
+R7-20 | tightest: the last cap wins a tie | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_the_first_cap_in_order_binds_on_a_tie
+R7-26 | a taker rebate lowers risk and stress | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_taker_rebate_never_lowers_risk_or_stress
+R7-27 | matched rows: the SMALLER quantity kept | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_matched_entry_and_reservation_count_the_larger_quantity[2-1]
+R5-12a | FHS z: the crypto floor put back on the denominator (A-MUT-12, F4) | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_fhs_a_jump_after_a_calm_spell_is_scaled_by_the_calm_sigma_not_a_floor

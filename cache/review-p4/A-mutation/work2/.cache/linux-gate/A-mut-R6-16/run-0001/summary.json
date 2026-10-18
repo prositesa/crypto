@@ -1,0 +1,54 @@
+{
+ "label": "A-mut-R6-16",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips"
+ ],
+ "started_utc": "2026-10-18T04:00:15.935397+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160840,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.1,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 11.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1124
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips",
+      "kind": "failed",
+      "fingerprint": "c247f6411e054fb140fe88ba63b4f6c9dddf65472b7e5868d8d5764123798ca9",
+      "lines": [
+       "E       AssertionError: assert None is <RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'>",
+       "E        +  where None = <function test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips.<locals>.sanity at 0x?>('99601')",
+       "E        +  and   <RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'> = RiskCode.STOP_TOO_TIGHT"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

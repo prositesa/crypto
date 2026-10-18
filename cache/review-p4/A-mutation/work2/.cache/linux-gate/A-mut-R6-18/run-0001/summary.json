@@ -1,0 +1,117 @@
+{
+ "label": "A-mut-R6-18",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_properties.py::test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional"
+ ],
+ "started_utc": "2026-10-18T04:00:43.490015+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 584760,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.4,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 42.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1094
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_properties.py::test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional",
+      "kind": "failed",
+      "fingerprint": "ef5973692ca79595b08901d9b1dc1b8d234dbf110c87688171f0f7fb3adccf80",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional",
+       "  |     side=SIDES,",
+       "  |",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/core.py\", line N, in wrapped_test",
+       "  |     raise the_error_hypothesis_found",
+       "  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional",
+       "    |     assert (choice.leverage, choice.quantity, choice.binding) == (",
+       "    |     ...<3 lines>...",
+       "    |     )",
+       "    | AssertionError: assert (1, Decimal('0.001'), None) == (2, Decimal('0.001'), None)",
+       "    |",
+       "    |   At index 0 diff: 1 != 2",
+       "    |",
+       "    |   Full diff:",
+       "    |     (",
+       "    |   -     2,",
+       "    |   ?     ^",
+       "    |   +     1,",
+       "    |   ?     ^",
+       "    |         Decimal('0.001'),",
+       "    |         None,",
+       "    |     )",
+       "    | Failing test case: test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional(",
+       "    |     # The test always failed when commented parts were varied together.",
+       "    |     side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value",
+       "    |     steps=1,",
+       "    |     price=4,",
+       "    |     equity=1,",
+       "    |     move=0,",
+       "    |     caps=(2, 2),  # or any other generated value",
+       "    |     shares=(",
+       "    |         3,",
+       "    |         0,  # or any other generated value",
+       "    |         0,",
+       "    |     ),",
+       "    | )",
+       "    | Explanation:",
+       "    |     These lines were always and only run by failing test cases:",
+       "    |         /work/tests/unit/risk/test_risk_math_properties.py:N",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional",
+       "    |     assert choice.binding is not None",
+       "    | AssertionError: assert None is not None",
+       "    |  +  where None = LeverageChoice(leverage=1, quantity=Decimal('0.001'), notional=Decimal('0.004'), binding=None, lowest_feasible=1, highest_allowed=1, liquidation=LiquidationEstimate(status=<LiquidationStatus.NONE: 'NONE'>, price=None, tier_index=0, iterations=1), liq_distance=None).binding",
+       "    | Failing test case: test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional(",
+       "    |     side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value",
+       "    |     steps=1,",
+       "    |     price=4,",
+       "    |     equity=1,",
+       "    |     move=0,",
+       "    |     caps=(",
+       "    |         1,  # or any other generated value",
+       "    |         1,  # or any other generated value",
+       "    |     ),",
+       "    |     shares=(",
+       "    |         3,",
+       "    |         0,  # or any other generated value",
+       "    |         0,",
+       "    |     ),",
+       "    | )",
+       "    +------------------------------------"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

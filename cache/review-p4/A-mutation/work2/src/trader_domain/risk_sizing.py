@@ -725,7 +725,7 @@ def stop_sanity(
         return RiskCode.STATS_UNAVAILABLE
     noise = Fraction(method.stop_min_atr_multiple) * _not_negative(atr.atr, "the ATR") / entry
     costs = Fraction(method.stop_min_cost_multiple) * cost
-    if abs(entry - stop) / entry < noise:
+    if abs(entry - stop) / entry < max(noise, costs):
         return RiskCode.STOP_TOO_TIGHT
     return None
 
@@ -860,7 +860,7 @@ def _wallet(
 ) -> Decimal:
     """The isolated wallet at ``lever``: the initial margin in the margin asset, cut down."""
     margin = quantity * scale * price if cs is None else quantity * cs / price
-    return _on_grid(margin / lever, MONEY_QUANTUM)
+    return _exact_or_up(margin / lever)
 
 
 def _estimate(

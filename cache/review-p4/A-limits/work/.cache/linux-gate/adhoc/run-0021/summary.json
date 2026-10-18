@@ -1,0 +1,61 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.kelly_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k5_the_bounds_are_the_ones_of_the_plan"
+ ],
+ "started_utc": "2026-10-18T02:58:33.812507+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 129160,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.2,
+   "tail": "{\"files\": 828, \"directories\": 105, \"skipped\": 0}",
+   "files": 828,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 75.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 2972
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.kelly_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k5_the_bounds_are_the_ones_of_the_plan",
+      "kind": "failed",
+      "fingerprint": "4e89ea4746c53d5c2e16af6ca6a9ae227b91e15e9ebed1d59c480a27b2a55d97",
+      "lines": [
+       "E   AssertionError: assert '1' == '0.5'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

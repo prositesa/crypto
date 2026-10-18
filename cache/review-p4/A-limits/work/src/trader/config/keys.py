@@ -1248,7 +1248,7 @@ LEVERAGE_MAX: Final = 125
 """Phase 4 plan, task R1: leverage is an integer from 1 to 125, an exposure fraction lies in
 (0, 125]."""
 EXPOSURE_MAX: Final = Decimal(LEVERAGE_MAX)
-KELLY_FRACTION_MAX: Final = Decimal("1")
+KELLY_FRACTION_MAX: Final = Decimal("0.5")
 """Phase 4 plan, task R1: the Kelly fraction lies in (0, 0.5]; full Kelly is forbidden."""
 LIQ_BUFFER_RATIO_FLOOR: Final = Decimal(1)
 """Phase 4 plan, task R1: the liquidation buffer ratio is greater than 1 (the liquidation price lies
@@ -1518,7 +1518,7 @@ RISK_MIN_LIQ_BUFFER_RATIO: Final = decimal_key(
     "risk.limits.min_liq_buffer_ratio",
     default=Decimal("3.0"),
     source=_labelled("Liquidation at least 3 stop distances away, slippage included"),
-    gt=LIQ_BUFFER_RATIO_FLOOR,
+    ge=LIQ_BUFFER_RATIO_FLOOR,
 )
 RISK_MIN_LIQ_SIGMA_MULTIPLE: Final = _positive_decimal_key(
     "risk.limits.min_liq_sigma_multiple",

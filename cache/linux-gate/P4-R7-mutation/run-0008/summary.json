@@ -1,0 +1,54 @@
+{
+ "label": "P4-R7-mutation",
+ "head": "f4f79ed7986d261964f322d1d0291f3481eb8b11",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_book.py::test_equity_for_sizing_takes_the_smaller_of_wallet_and_margin_per_pool"
+ ],
+ "started_utc": "2026-10-18T03:00:03.424657+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 81376,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.7,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_equity_for_sizing_takes_the_smaller_of_wallet_and_margin_per_pool",
+      "kind": "failed",
+      "fingerprint": "d70261043e7eb0572cfcc25592b376d714afda53d993f6ca0c7d612c6aec5596",
+      "lines": [
+       "E       AssertionError: assert Decimal('10600.00000000') == Decimal('10300')",
+       "E        +  where Decimal('10600.00000000') = equity_for_sizing(RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('9800'",
+       "E        +  and   Decimal('10300') = Decimal(10300)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

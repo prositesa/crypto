@@ -1,0 +1,69 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[no-stop] _
+
+stop = None
+
+    @pytest.mark.parametrize(
+        "stop", [None, Decimal(101), Decimal(100)], ids=["no-stop", "crossed", "at-the-mark"]
+    )
+    def test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move(
+        stop: Decimal | None,
+    ) -> None:
+        row = one_row(held(BTCUSDT, stop_price=stop))
+>       assert Fraction(row.risk) == Fraction(500) * Fraction(STRESS)
+E       AssertionError: assert Fraction(0, 1) == (Fraction(500, 1) * Fraction(3, 10))
+E        +  where Fraction(0, 1) = Fraction(Decimal('0E-8'))
+E        +    where Decimal('0E-8') = Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('0E-8'), stress=Decimal('150.00000000'), margin=Decimal('250.00000000')).risk
+E        +  and   Fraction(500, 1) = Fraction(500)
+E        +  and   Fraction(3, 10) = Fraction(Decimal('0.30'))
+
+tests/unit/risk/test_book.py:528: AssertionError
+_ test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[crossed] _
+
+stop = Decimal('101')
+
+    @pytest.mark.parametrize(
+        "stop", [None, Decimal(101), Decimal(100)], ids=["no-stop", "crossed", "at-the-mark"]
+    )
+    def test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move(
+        stop: Decimal | None,
+    ) -> None:
+        row = one_row(held(BTCUSDT, stop_price=stop))
+>       assert Fraction(row.risk) == Fraction(500) * Fraction(STRESS)
+E       AssertionError: assert Fraction(0, 1) == (Fraction(500, 1) * Fraction(3, 10))
+E        +  where Fraction(0, 1) = Fraction(Decimal('0E-8'))
+E        +    where Decimal('0E-8') = Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('0E-8'), stress=Decimal('150.00000000'), margin=Decimal('250.00000000')).risk
+E        +  and   Fraction(500, 1) = Fraction(500)
+E        +  and   Fraction(3, 10) = Fraction(Decimal('0.30'))
+
+tests/unit/risk/test_book.py:528: AssertionError
+_ test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[at-the-mark] _
+
+stop = Decimal('100')
+
+    @pytest.mark.parametrize(
+        "stop", [None, Decimal(101), Decimal(100)], ids=["no-stop", "crossed", "at-the-mark"]
+    )
+    def test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move(
+        stop: Decimal | None,
+    ) -> None:
+        row = one_row(held(BTCUSDT, stop_price=stop))
+>       assert Fraction(row.risk) == Fraction(500) * Fraction(STRESS)
+E       AssertionError: assert Fraction(0, 1) == (Fraction(500, 1) * Fraction(3, 10))
+E        +  where Fraction(0, 1) = Fraction(Decimal('0E-8'))
+E        +    where Decimal('0E-8') = Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('500.00000000'), delta=Decimal('500.00000000'), risk=Decimal('0E-8'), stress=Decimal('150.00000000'), margin=Decimal('250.00000000')).risk
+E        +  and   Fraction(500, 1) = Fraction(500)
+E        +  and   Fraction(3, 10) = Fraction(Decimal('0.30'))
+
+tests/unit/risk/test_book.py:528: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[no-stop]
+FAILED tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[crossed]
+FAILED tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[at-the-mark]
+3 failed in 0.63s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T02:59:49.243483+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 81428, "steps": {"snapshot": {"exit": 0, "seconds": 7.7, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[no-stop]", "kind": "failed", "fingerprint": "6401a3525a1b609640327a39d736a757961c9f51bcd4b1cf66e2670f3914389a", "lines": ["E       AssertionError: assert Fraction(0, 1) == (Fraction(500, 1) * Fraction(3, 10))", "E        +  where Fraction(0, 1) = Fraction(Decimal('0E-8'))", "E        +    where Decimal('0E-8') = Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('500.00000000'), delta=Decimal('", "E        +  and   Fraction(500, 1) = Fraction(500)", "E        +  and   Fraction(3, 10) = Fraction(Decimal('0.30'))"]}, {"id": "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[crossed]", "kind": "failed", "fingerprint": "6401a3525a1b609640327a39d736a757961c9f51bcd4b1cf66e2670f3914389a", "lines": ["E       AssertionError: assert Fraction(0, 1) == (Fraction(500, 1) * Fraction(3, 10))", "E        +  where Fraction(0, 1) = Fraction(Decimal('0E-8'))", "E        +    where Decimal('0E-8') = Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('500.00000000'), delta=Decimal('", "E        +  and   Fraction(500, 1) = Fraction(500)", "E        +  and   Fraction(3, 10) = Fraction(Decimal('0.30'))"]}, {"id": "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[at-the-mark]", "kind": "failed", "fingerprint": "6401a3525a1b609640327a39d736a757961c9f51bcd4b1cf66e2670f3914389a", "lines": ["E       AssertionError: assert Fraction(0, 1) == (Fraction(500, 1) * Fraction(3, 10))", "E        +  where Fraction(0, 1) = Fraction(Decimal('0E-8'))", "E        +    where Decimal('0E-8') = Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('500.00000000'), delta=Decimal('", "E        +  and   Fraction(500, 1) = Fraction(500)", "E        +  and   Fraction(3, 10) = Fraction(Decimal('0.30'))"]}], "skips": {}}}}}

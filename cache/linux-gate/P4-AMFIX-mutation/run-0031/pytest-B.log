@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_sizing.py tests/unit/risk/test_risk_math_properties.py -x -q -p no:cacheprovider
+.............................................F
+=================================== FAILURES ===================================
+___ test_rk55_a_losing_held_position_or_an_add_below_its_entry_averages_down ___
+
+    def test_rk55_a_losing_held_position_or_an_add_below_its_entry_averages_down() -> None:
+        # review A-math F2: long 1 @ 100, mark 90 (losing), a LIMIT add of 10 @ 50: the combined
+        # entry 54.55 lies below the mark, yet this is averaging down
+        far = [(Decimal(1), Decimal(100)), (Decimal(10), Decimal(50))]
+        assert add_on_loss_side(side=LONG, mark_price=Decimal(90), legs=far, contract_size=None)
+        # the held position losing, the add above the mark: refused as well
+        above = [(Decimal(1), Decimal(100)), (Decimal(1), Decimal(120))]
+        assert add_on_loss_side(side=LONG, mark_price=Decimal(99), legs=above, contract_size=None)
+        # a winning long (held 90, mark 100) adding at a LIMIT 85 below its held entry
+        dip = [(Decimal(1), Decimal(90)), (Decimal("0.1"), Decimal(85))]
+>       assert add_on_loss_side(side=LONG, mark_price=Decimal(100), legs=dip, contract_size=None)
+E       AssertionError: assert False
+E        +  where False = add_on_loss_side(side=<PositionDirection.LONG: 'LONG'>, mark_price=Decimal('100'), legs=[(Decimal('1'), Decimal('90')), (Decimal('0.1'), Decimal('85'))], contract_size=None)
+E        +    where Decimal('100') = Decimal(100)
+
+tests/unit/risk/test_sizing.py:881: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_rk55_a_losing_held_position_or_an_add_below_its_entry_averages_down
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T05:00:26.545158+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 85140, "steps": {"snapshot": {"exit": 0, "seconds": 14.3, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 45}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_sizing.py::test_rk55_a_losing_held_position_or_an_add_below_its_entry_averages_down", "kind": "failed", "fingerprint": "bef8b11b65af35b630e2d942e2b169dc7d14882c98490f9921ba73bb279fac29", "lines": ["E       AssertionError: assert False", "E        +  where False = add_on_loss_side(side=<PositionDirection.LONG: 'LONG'>, mark_price=Decimal('100'), legs=[(Decimal('1'), Decimal('90')), (Decimal('0.1'), Decimal('85'))], contract_size=None)", "E        +    where Decimal('100') = Decimal(100)"]}], "skips": {}}}}}

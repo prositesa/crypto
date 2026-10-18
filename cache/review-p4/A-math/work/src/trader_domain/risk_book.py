@@ -1373,7 +1373,7 @@ def cap_headroom(
             _ZERO if candidate.pool_available is None else Fraction(candidate.pool_available),
             _away(
                 Fraction(unit.margin)
-                + 0
+                + Fraction(candidate.entry_fee_rate) * abs(Fraction(unit.notional))
             ),
             step,
         ),

@@ -1,0 +1,219 @@
+[
+ {
+  "id": 35,
+  "file": "risk_sizing.py",
+  "edit": "lowest = max(lowest, math.ceil(notional / stress_room)) -> lowest = max(lowest, math.floor(notional / stress_room))",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss"
+  ]
+ },
+ {
+  "id": 36,
+  "file": "risk_sizing.py",
+  "edit": "share = min(move, Fraction(1, lever)) if case.margin_type is MarginType.ISOLATED else move -> share = move",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss"
+  ]
+ },
+ {
+  "id": 37,
+  "file": "risk_sizing.py",
+  "edit": "return distance is not None and distance >= Fraction(case.requirement) -> return distance is not None and distance > Fraction(case.requirement)",
+  "status": "SURVIVED",
+  "killer": []
+ },
+ {
+  "id": 38,
+  "file": "risk_sizing.py",
+  "edit": "return _on_grid(margin / lever, MONEY_QUANTUM) -> return _exact_or_up(margin / lever)",
+  "status": "SURVIVED",
+  "killer": []
+ },
+ {
+  "id": 39,
+  "file": "risk_sizing.py",
+  "edit": "if abs(entry - stop) / entry < max(noise, costs): -> if abs(entry - stop) / entry <= max(noise, costs):",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips"
+  ]
+ },
+ {
+  "id": 40,
+  "file": "risk_sizing.py",
+  "edit": "elif now - outcome.closed_utc_ns < window: -> elif now - outcome.closed_utc_ns <= window:",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_sizing.py::test_rk54_a_loss_on_the_instrument_clips_a_reentry_within_the_window"
+  ]
+ },
+ {
+  "id": 41,
+  "file": "risk_sizing.py",
+  "edit": "return sign * (mark - entry) < 0 -> return sign * (mark - entry) <= 0",
+  "status": "SURVIVED",
+  "killer": []
+ },
+ {
+  "id": 42,
+  "file": "risk_sizing.py",
+  "edit": "return max(_ratio_down(ratio), _exact(lowest)) -> return _ratio_down(ratio)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises"
+  ]
+ },
+ {
+  "id": 43,
+  "file": "risk_sizing.py",
+  "edit": "top = min([*caps, tier.max_leverage, MAX_LEVERAGE_REQUEST]) -> top = min([*caps, MAX_LEVERAGE_REQUEST])",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_sizing.py::test_lq03_the_bracket_maximum_at_the_notional_caps_the_leverage"
+  ]
+ },
+ {
+  "id": 44,
+  "file": "risk_sizing.py",
+  "edit": "if lowest is not None and held is not None:\n        lowest = max(lowest, held) -> pass",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_sizing.py::test_lq06_an_add_keeps_at_least_the_held_leverage"
+  ]
+ },
+ {
+  "id": 45,
+  "file": "risk_book.py",
+  "edit": "return min(pool.wallet_balance, pool.margin_balance) -> return pool.margin_balance",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_book.py::test_equity_for_sizing_takes_the_smaller_of_wallet_and_margin_per_pool"
+  ]
+ },
+ {
+  "id": 46,
+  "file": "risk_book.py",
+  "edit": "coins += _sign(position.direction) * size / Fraction(position.entry_price) -> coins -= _sign(position.direction) * size / Fraction(position.entry_price)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero"
+  ]
+ },
+ {
+  "id": 47,
+  "file": "risk_book.py",
+  "edit": "if entry.quantity > item.quantity: -> if entry.quantity < item.quantity:",
+  "status": "SURVIVED",
+  "killer": []
+ },
+ {
+  "id": 48,
+  "file": "risk_book.py",
+  "edit": "room = limit + abs(Fraction(net)) if against else limit - abs(Fraction(net)) -> room = limit - abs(Fraction(net)) if against else limit + abs(Fraction(net))",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_book.py::test_the_net_cap_gives_more_room_against_the_net_than_with_it"
+  ]
+ },
+ {
+  "id": 49,
+  "file": "risk_book.py",
+  "edit": "after = count if key in metrics.counted else count + 1 -> after = count",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol"
+  ]
+ },
+ {
+  "id": 50,
+  "file": "risk_book.py",
+  "edit": "return coins * move + taker * coins * level -> return coins * move + taker * coins * reference",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_book.py::test_a_position_with_its_stop_risks_the_distance_and_the_exit_fee"
+  ]
+ },
+ {
+  "id": 51,
+  "file": "risk_book.py",
+  "edit": "if move <= 0:\n        return None -> if move < 0:\n        return None",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[at-the-mark]"
+  ]
+ },
+ {
+  "id": 52,
+  "file": "risk_book.py",
+  "edit": "return min(value, _down(cap)) -> return value",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_book.py::test_base_equity_caps_a_controlled_live_book_only"
+  ]
+ },
+ {
+  "id": 53,
+  "file": "risk_book.py",
+  "edit": "delta = size * _coin_price(inputs, spec.margin_asset, terms) / price -> delta = size",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_book.py::test_a_coin_m_candidate_adds_the_delta_it_would_add_to_the_collateral"
+  ]
+ },
+ {
+  "id": 54,
+  "file": "risk_book.py",
+  "edit": "or (price.as_of_utc_ns == held.as_of_utc_ns and price.index_price < held.index_price) -> or (price.as_of_utc_ns == held.as_of_utc_ns and price.index_price > held.index_price)",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step"
+  ]
+ },
+ {
+  "id": 55,
+  "file": "risk_book.py",
+  "edit": "return account.reconciled and 0 <= now_utc_ns - account.as_of_utc_ns <= max_age_ns -> return account.reconciled and 0 <= now_utc_ns - account.as_of_utc_ns < max_age_ns",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step"
+  ]
+ },
+ {
+  "id": 56,
+  "file": "risk_book.py",
+  "edit": "if row.family is not None:\n            by_family -> if True:\n            by_family",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step"
+  ]
+ },
+ {
+  "id": 57,
+  "file": "risk_book.py",
+  "edit": "open_risk=_total(row.risk for row in book), -> open_risk=_total(row.risk for row in rows),",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step"
+  ]
+ },
+ {
+  "id": 58,
+  "file": "risk_book.py",
+  "edit": "count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room > 0 else 0 -> count = math.ceil(room / Fraction(unit_use) / Fraction(step)) if room > 0 else 0",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step"
+  ]
+ },
+ {
+  "id": 59,
+  "file": "risk_book.py",
+  "edit": "+ Fraction(candidate.entry_fee_rate) * abs(Fraction(unit.notional)) -> + 0",
+  "status": "KILLED",
+  "killer": [
+   "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step"
+  ]
+ }
+]

@@ -1,0 +1,39 @@
+{
+ "label": "P4-AMFIX-work",
+ "head": "c6356bf1b935efe7d747f7ab3a48f1769c615940",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-18T04:29:30.038936+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 108872,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.8,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 6.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 369
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

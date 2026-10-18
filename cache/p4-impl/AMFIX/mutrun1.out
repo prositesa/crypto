@@ -1,1 +1,3 @@
 R2-2 | FALSE_IS_TIGHTER: True vs True called looser | KILLED | exit 1 | failed: tests/unit/risk/test_limit_set.py::test_a_set_is_tighter_or_equal_to_itself
+R5-3 | worst adverse move over the OLDEST window | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_the_worst_adverse_move_keeps_the_newest_window_only
+R5-8 | sigma_ref over the OLDEST reference days | KILLED | exit 1 | failed: tests/unit/risk/test_stats.py::test_sigma_ref_is_the_median_of_the_newest_readings

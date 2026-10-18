@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_stats.py tests/unit/risk/test_risk_math_properties.py -x -q -p no:cacheprovider
+...................................................F
+=================================== FAILURES ===================================
+_____________ test_sigma_ref_is_the_median_of_the_newest_readings ______________
+
+    def test_sigma_ref_is_the_median_of_the_newest_readings() -> None:
+        # 700 wild hours, then 800 calm ones: more than 30 daily readings, the wild ones the oldest
+        wild = _wave(700, "1.0")
+        calm = [wild[-1] + (price - 100) for price in _wave(800, "0.02")]
+        hourly = synthetic_bars("XYZUSDT", H1, wild + calm, last_open_ms=LAST_1H_OPEN)
+        daily = synthetic_bars("XYZUSDT", D1, _wave(70, "0.0001"), last_open_ms=LAST_1D_OPEN)
+        series = CoinSeries(
+            coin="XYZ",
+            key=InstrumentKey(ContractVenue.USD_M, "XYZUSDT"),
+            family=ContractFamily.CRYPTO_PERPETUAL,
+            underlying=UnderlyingKind.COIN,
+            bars_1h=hourly,
+            bars_1d=daily,
+            completeness_1h=completeness_of(hourly),
+        )
+        estimate = vol_estimate(series, clock=CLOCK, method=METHOD)
+        oracle = oracle_vol(
+            hourly, daily, lam_h=0.5 ** (1 / 24), lam_d=0.94, floor=0.005, reference_days=30
+        )
+        every = oracle_vol(
+            hourly, daily, lam_h=0.5 ** (1 / 24), lam_d=0.94, floor=0.005, reference_days=10**6
+        )
+        assert every.readings >= 50
+        assert estimate.readings == oracle.readings == 30
+        assert estimate.sigma_ref is not None
+>       assert abs(float(estimate.sigma_ref) - oracle.sigma_ref) < 1e-12
+E       AssertionError: assert 0.09327144684199999 < 1e-12
+E        +  where 0.09327144684199999 = abs((0.098271446842 - 0.005))
+E        +    where 0.098271446842 = float(Decimal('0.098271446842'))
+E        +      where Decimal('0.098271446842') = VolEstimate(coin='XYZ', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.005'), sigma_ref=Decimal('0.098271446842'), sigma_1h=Decimal('0.001978738851'), sigma_1d=Decimal('0.000001952745'), sigma_floor=Decimal('0.005'), floored=True, readings=30).sigma_ref
+E        +    and   0.005 = OracleVol(sigma_1h=0.001978738850819398, sigma_1d=1.952744678246166e-06, sigma_ref=0.005, readings=30).sigma_ref
+
+tests/unit/risk/test_stats.py:552: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_stats.py::test_sigma_ref_is_the_median_of_the_newest_readings
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:51:47.595378+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 89936, "steps": {"snapshot": {"exit": 0, "seconds": 9.6, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 51}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_stats.py::test_sigma_ref_is_the_median_of_the_newest_readings", "kind": "failed", "fingerprint": "d90f0a901cc658492f029786b536bd99fb9e8d0173fe4fd6b96f28c504b536de", "lines": ["E       AssertionError: assert 0.09327144684199999 < 1e-12", "E        +  where 0.09327144684199999 = abs((0.098271446842 - 0.005))", "E        +    where 0.098271446842 = float(Decimal('0.098271446842'))", "E        +      where Decimal('0.098271446842') = VolEstimate(coin='XYZ', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.005'), sigma_ref=Decimal('0.098271446842'), sigma_1h=Decimal('0.001978738851'), sigma_1d=Decimal('0.000001952745'), sigma_floor=Decimal('0.005'), floored=True, readings=30).sigma_ref", "E        +    and   0.005 = OracleVol(sigma_1h=0.001978738850819398, sigma_1d=1.952744678246166e-06, sigma_ref=0.005, readings=30).sigma_ref"]}], "skips": {}}}}}

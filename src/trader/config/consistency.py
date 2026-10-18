@@ -12,7 +12,9 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 3 (AR-P-03, task T9) added the rule
     the AI tools always run under their own Linux account, so both keys are always set and each is
     checked by its own value rule (``trader.config.keys``). Phase 4 (AR-P-04, task R1, 2026-10-15)
     added the ten rules between the user-owned hard limits (``LIMIT_ORDERINGS`` and rule 8, the
-    margin budget). Later phases add the rules between keys they introduce.
+    margin budget). The fix of the chunk A review (2026-10-18, finding F1) moved rules 1 to 9 to
+    L0 (``trader_domain.risk_limits``), where every limit set obeys them; this module applies that
+    one definition and keeps rule 10. Later phases add the rules between keys they introduce.
 
 Every rule is evaluated only when all the keys it reads are present, so a registry that lacks a
 key (a test registry, or a later phase not yet merged) does not trip an unrelated rule.
@@ -20,9 +22,7 @@ key (a test registry, or a later phase not yet merged) does not trip an unrelate
 
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass
 from decimal import Decimal
-from fractions import Fraction
 from typing import Final
 
 from trader.config import keys
@@ -38,6 +38,12 @@ from trader_domain.market_quality import (
     SLOW_PUSH_MIN_SILENCE_MS,
     VERDICT_PERIOD_MS,
     policy_contradictions,
+)
+from trader_domain.risk_limits import (
+    HARD_LIMIT_ORDERINGS,
+    LimitOrdering,
+    limit_contradictions,
+    ordering_contradictions,
 )
 
 # The key of the mark price push speed (Phase 3, task T11). A registry without the key does not
@@ -73,105 +79,31 @@ def check_consistency(values: Mapping[str, object]) -> list[ConfigIssue]:
 
 
 # --- the hard limits of the risk engine (Phase 4, task R1) ----------------------------------------
-@dataclass(frozen=True, slots=True)
-class LimitOrdering:
-    """One ordering rule of the hard limits: ``smaller`` must not exceed ``larger``.
-
-    ``rule`` is the number of the rule in task R1 of the Phase 4 plan (1 to 10); a chain such as
-    "probe <= initial <= max_risk_per_trade" is two orderings of the same rule. A violation gives
-    one CONTRADICTION that names ``smaller``.
-    """
-
-    rule: int
-    smaller: str
-    larger: str
-
-
-_PER_TRADE: Final = keys.RISK_MAX_RISK_PER_TRADE_FRACTION.name
-_GROSS: Final = keys.RISK_MAX_GROSS_EXPOSURE_FRACTION.name
-LIMIT_ORDERINGS: Final[tuple[LimitOrdering, ...]] = (
-    LimitOrdering(1, keys.RISK_PROBE_RISK_FRACTION.name, keys.RISK_INITIAL_RISK_FRACTION.name),
-    LimitOrdering(1, keys.RISK_INITIAL_RISK_FRACTION.name, _PER_TRADE),
-    LimitOrdering(2, _PER_TRADE, keys.RISK_MAX_CLUSTER_RISK_FRACTION.name),
-    LimitOrdering(
-        2, keys.RISK_MAX_CLUSTER_RISK_FRACTION.name, keys.RISK_MAX_OPEN_RISK_FRACTION.name
-    ),
-    LimitOrdering(3, _PER_TRADE, keys.RISK_DAILY_LOSS_FRACTION.name),
-    LimitOrdering(3, keys.RISK_DAILY_LOSS_FRACTION.name, keys.RISK_MAX_DRAWDOWN_FRACTION.name),
-    *(LimitOrdering(4, _PER_TRADE, key.name) for key in keys.FAMILY_MAX_RISK_KEYS),
-    LimitOrdering(5, _PER_TRADE, keys.RISK_MAX_POSITION_STRESS_FRACTION.name),
-    LimitOrdering(
-        5, keys.RISK_MAX_POSITION_STRESS_FRACTION.name, keys.RISK_MAX_STRESS_LOSS_FRACTION.name
-    ),
-    LimitOrdering(6, _PER_TRADE, keys.RISK_MAX_PORTFOLIO_CVAR_FRACTION.name),
-    LimitOrdering(7, keys.RISK_MAX_POSITION_NOTIONAL_FRACTION.name, _GROSS),
-    LimitOrdering(7, keys.RISK_MAX_NET_EXPOSURE_FRACTION.name, _GROSS),
-    *(
-        LimitOrdering(9, key.name, keys.RISK_MAX_LEVERAGE.name)
-        for key in keys.FAMILY_MAX_LEVERAGE_KEYS
-    ),
-    LimitOrdering(
-        10, keys.DATA_MAX_AGE_DEPTH_SNAPSHOT_MS.name, keys.EXEC_RISK_MAX_VERDICT_AGE_MS.name
-    ),
+VERDICT_AGE_ORDERING: Final = LimitOrdering(
+    10, keys.DATA_MAX_AGE_DEPTH_SNAPSHOT_MS.name, keys.EXEC_RISK_MAX_VERDICT_AGE_MS.name
 )
-"""Rules 1 to 7, 9 and 10 of task R1. Rule 8 is a product and has its own function."""
-MARGIN_RULE: Final = 8
-
-
-def _exact(value: object) -> Fraction | None:
-    """A registered number as an exact fraction: an int (never a bool) or a finite Decimal."""
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, int):
-        return Fraction(value)
-    if isinstance(value, Decimal) and value.is_finite():
-        return Fraction(value)
-    return None
+"""Rule 10 of task R1: it reads keys outside ``risk.limits.*``, so it lives here alone."""
+LIMIT_ORDERINGS: Final[tuple[LimitOrdering, ...]] = (*HARD_LIMIT_ORDERINGS, VERDICT_AGE_ORDERING)
+"""Rules 1 to 7, 9 and 10 of task R1. Rules 1 to 9 are defined once, in L0
+(``trader_domain.risk_limits``, the definition every limit set obeys); rule 8 is a product and is
+judged by ``limit_contradictions`` there."""
 
 
 def _hard_limits(values: Mapping[str, object]) -> list[ConfigIssue]:
     """The cross-key rules of the user-owned hard limits (Phase 4 plan, task R1).
 
-    Each rule runs only when all the keys it reads are present (a test registry, or a set the user
-    builds key by key, does not trip an unrelated rule). The comparisons are exact (fractions of
-    the decimal values): a limit is never rounded into consistency.
+    Rules 1 to 9 are the L0 definition (``limit_contradictions``: one source for the registry and
+    every limit set, review finding F1 of 2026-10-18); rule 10 is this module's. Each rule runs
+    only when all the keys it reads are present (a test registry, or a set the user builds key by
+    key, does not trip an unrelated rule). The comparisons are exact (fractions of the decimal
+    values): a limit is never rounded into consistency. Each violation gives one CONTRADICTION
+    that names the key.
     """
-    issues: list[ConfigIssue] = []
-    for ordering in LIMIT_ORDERINGS:
-        smaller = _exact(values.get(ordering.smaller))
-        larger = _exact(values.get(ordering.larger))
-        if smaller is not None and larger is not None and smaller > larger:
-            issues.append(
-                ConfigIssue(
-                    IssueKind.CONTRADICTION,
-                    ordering.smaller,
-                    f"rule {ordering.rule} of the hard limits: {ordering.smaller} must not exceed "
-                    f"{ordering.larger}",
-                )
-            )
-    issues += _margin_rule(values)
-    return issues
-
-
-def _margin_rule(values: Mapping[str, object]) -> list[ConfigIssue]:
-    """Rule 8: the gross exposure fits the margin budget at the leverage cap.
-
-    ``max_gross_exposure_fraction`` <= ``max_leverage`` x ``max_margin_fraction``: a larger gross
-    cap could never be used, because the margin it needs would exceed the budget.
-    """
-    gross = _exact(values.get(_GROSS))
-    leverage = _exact(values.get(keys.RISK_MAX_LEVERAGE.name))
-    margin = _exact(values.get(keys.RISK_MAX_MARGIN_FRACTION.name))
-    if gross is None or leverage is None or margin is None or gross <= leverage * margin:
-        return []
-    return [
-        ConfigIssue(
-            IssueKind.CONTRADICTION,
-            _GROSS,
-            f"rule {MARGIN_RULE} of the hard limits: {_GROSS} must not exceed "
-            f"{keys.RISK_MAX_LEVERAGE.name} times {keys.RISK_MAX_MARGIN_FRACTION.name}",
-        )
-    ]
+    found = (
+        *limit_contradictions(values),
+        *ordering_contradictions(values, (VERDICT_AGE_ORDERING,)),
+    )
+    return [ConfigIssue(IssueKind.CONTRADICTION, item.key, item.message) for item in found]
 
 
 def _session_filter(values: Mapping[str, object]) -> list[ConfigIssue]:

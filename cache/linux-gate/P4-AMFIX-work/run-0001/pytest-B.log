@@ -1,0 +1,189 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step -q -p no:cacheprovider
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table _____
+
+    @given(
+>       data=st.data(),
+                   ^^^
+        inverse=st.booleans(),
+        side=SIDES,
+        entry_ticks=st.integers(min_value=1_000, max_value=10**6),
+        share=st.integers(min_value=1, max_value=999),
+        leverage=st.integers(min_value=1, max_value=20),
+    )
+
+tests/unit/risk/test_risk_math_properties.py:503: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = data(...), inverse = False, side = <PositionDirection.SHORT: 'SHORT'>
+entry_ticks = 1000, share = 519, leverage = 1
+
+    @given(
+        data=st.data(),
+        inverse=st.booleans(),
+        side=SIDES,
+        entry_ticks=st.integers(min_value=1_000, max_value=10**6),
+        share=st.integers(min_value=1, max_value=999),
+        leverage=st.integers(min_value=1, max_value=20),
+    )
+    def test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(
+        data: st.DataObject,
+        inverse: bool,
+        side: PositionDirection,
+        entry_ticks: int,
+        share: int,
+        leverage: int,
+    ) -> None:
+        sign = SIGN[side]
+        entry = _price(entry_ticks, Decimal("0.1"))
+        if inverse:
+            table = data.draw(continuous_tables(BracketBasis.QUANTITY, Decimal("0.001")))
+            cs: Decimal | None = Decimal(100)
+            top = oracle_tiers(table)[-1][1]
+            # contracts whose coin size is about ``share`` per mille of the table, at least one
+            contracts = max(1, int(top * share / 1_000 * Fraction(entry) / 100))
+            quantity = Decimal(contracts)
+            notional = Fraction(quantity) * 100 / Fraction(entry)
+        else:
+            table = data.draw(continuous_tables(BracketBasis.NOTIONAL, Decimal(10)))
+            cs = None
+            top = oracle_tiers(table)[-1][1]
+            thousandths = floor_to(top * share / 1_000 / Fraction(entry), Fraction(1, 1_000))
+            quantity = Decimal(_text(max(Fraction(1, 1_000), thousandths)))
+            notional = Fraction(quantity) * Fraction(entry)
+        wallet = _wallet(notional, leverage)
+        estimate = liquidation_price(
+            table,
+            model=binance_model(cs),
+            side=side,
+            quantity=quantity,
+            entry_price=entry,
+            wallet=wallet,
+            contract_size=cs,
+            contract_value=None,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=None,
+        )
+        contract_size = None if cs is None else Fraction(cs)
+        entry_size = bracket_size(table.basis, Fraction(quantity), Fraction(entry), contract_size)
+        if oracle_tier_of(oracle_tiers(table), entry_size) is None:
+            assert (estimate.status, estimate.iterations) == (LiquidationStatus.CALC_FAILURE, 0)
+            return
+        roots = consistent_roots(
+            table, Fraction(wallet), sign, Fraction(quantity), Fraction(entry), contract_size
+        )
+        assert len(roots) <= 1  # a continuous table has one price at most
+        assert estimate.status is not LiquidationStatus.IMMEDIATE  # an isolated wallet is never under
+        if not roots:
+            assert estimate.status is not LiquidationStatus.PRICE
+            return
+        tier_index, root = roots[0]
+>       assert (estimate.status, estimate.tier_index) == (LiquidationStatus.PRICE, tier_index)
+E       AssertionError: assert (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, 3) == (<LiquidationStatus.PRICE: 'PRICE'>, 5)
+E         
+E         At index 0 diff: <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> != <LiquidationStatus.PRICE: 'PRICE'>
+E         
+E         Full diff:
+E           (
+E         -     <LiquidationStatus.PRICE: 'PRICE'>,
+E         +     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,
+E         -     5,
+E         ?     ^
+E         +     3,
+E         ?     ^
+E           )
+E       Failing test case: test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(
+E           data=data(...),
+E           inverse=False,
+E           side=<PositionDirection.SHORT: 'SHORT'>,
+E           entry_ticks=1000,
+E           share=519,
+E           leverage=1,
+E       )
+E       Draw 1: BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('0'), max_leverage=125), BracketTier(floor=Decimal('1000'), cap=Decimal('2000'), maint_margin_ratio=Decimal('0.0201'), cum=Decimal('10.1'), max_leverage=62), BracketTier(floor=Decimal('2000'), cap=Decimal('3000'), maint_margin_ratio=Decimal('0.0317'), cum=Decimal('33.3'), max_leverage=31), BracketTier(floor=Decimal('3000'), cap=Decimal('4000'), maint_margin_ratio=Decimal('0.0517'), cum=Decimal('93.3'), max_leverage=15), BracketTier(floor=Decimal('4000'), cap=Decimal('5000'), maint_margin_ratio=Decimal('0.0573'), cum=Decimal('115.7'), max_leverage=7), BracketTier(floor=Decimal('5000'), cap=Decimal('6000'), maint_margin_ratio=Decimal('0.0573'), cum=Decimal('115.7'), max_leverage=3)), as_of_utc_ns=1792040598000000000)
+
+tests/unit/risk/test_risk_math_properties.py:563: AssertionError
+___________ test_cv02_the_cvar_bisection_is_maximal_within_one_step ____________
+
+    @given(
+>       scenarios=scenario_sets(),
+                   ^^^
+        unit=st.integers(1, 10**5),
+        step_digits=st.integers(0, 3),
+        upper=st.integers(0, 10**4),
+        budget=st.integers(0, 10**7),
+        side=SIDES,
+    )
+
+tests/unit/risk/test_risk_math_properties.py:715: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+scenarios = ScenarioSet(coins=('AAA',), days=(0,), moves=((Decimal('0.15'),),), sigmas=mappingproxy({'AAA': Decimal('0.001')}), short_history=())
+unit = 1, step_digits = 0, upper = 61, budget = 9
+side = <PositionDirection.SHORT: 'SHORT'>
+
+    @given(
+        scenarios=scenario_sets(),
+        unit=st.integers(1, 10**5),
+        step_digits=st.integers(0, 3),
+        upper=st.integers(0, 10**4),
+        budget=st.integers(0, 10**7),
+        side=SIDES,
+    )
+    @example(scenarios=ONE_COIN_EDGE, unit=100, step_digits=0, upper=1000, budget=0, side=LONG)
+    @example(scenarios=ONE_COIN_EDGE, unit=100, step_digits=0, upper=1000, budget=10**7, side=SHORT)
+    @example(scenarios=ONE_COIN_EDGE, unit=7, step_digits=3, upper=9999, budget=1234, side=LONG)
+    def test_cv02_the_cvar_bisection_is_maximal_within_one_step(
+        scenarios: ScenarioSet,
+        unit: int,
+        step_digits: int,
+        upper: int,
+        budget: int,
+        side: PositionDirection,
+    ) -> None:
+        coin = scenarios.coins[0]
+        model = CvarModel(scenarios, _matrix(scenarios.coins, [0, 0, 0]), METHOD)
+        step = Decimal(1).scaleb(-step_digits)
+        candidate = CvarCandidate(
+            coin=coin, side=side, unit_notional=Decimal(unit), step=step, upper=Decimal(upper)
+        )
+        quantity = max_add_under_cvar(model, {}, candidate, budget=Decimal(budget))
+    
+        def used(amount: Fraction) -> Fraction:
+            notional = SIGN[side] * amount * unit
+            losses = [-notional * Fraction(row[0]) for row in scenarios.moves]
+            fhs = oracle_cvar(losses, scenarios.days, Fraction(METHOD.cvar_alpha))
+            normal = NORMAL * abs(notional) * Fraction(scenarios.sigmas[coin])
+            return ceil_quantum(max(fhs, normal), MONEY_QUANTUM)
+    
+        assert Fraction(quantity) % Fraction(step) == 0
+        assert 0 <= quantity <= upper
+        assert used(Fraction(quantity)) <= budget
+        if quantity + step <= upper:
+>           assert used(Fraction(quantity + step)) > budget
+E           AssertionError: assert Fraction(9, 1) > 9
+E            +  where Fraction(9, 1) = <function test_cv02_the_cvar_bisection_is_maximal_within_one_step.<locals>.used at 0x7896e07d35e0>(Fraction(60, 1))
+E            +    where Fraction(60, 1) = Fraction((Decimal('59') + Decimal('1')))
+E           Failing test case: test_cv02_the_cvar_bisection_is_maximal_within_one_step(
+E               scenarios=ScenarioSet(coins=('AAA',),
+E                days=(0,),
+E                moves=((Decimal('0.15'),),),
+E                sigmas=mappingproxy({'AAA': Decimal('0.001')}),
+E                short_history=()),
+E               unit=1,
+E               step_digits=0,
+E               upper=61,
+E               budget=9,
+E               side=<PositionDirection.SHORT: 'SHORT'>,
+E           )
+
+tests/unit/risk/test_risk_math_properties.py:752: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table
+FAILED tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:27:48.431900+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 85668, "steps": {"snapshot": {"exit": 0, "seconds": 5.2, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table", "kind": "failed", "fingerprint": "1a62b5f4b31e28b4b8012b15161161e06edb55fac23932085274e246136e04d7", "lines": ["E       AssertionError: assert (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, 3) == (<LiquidationStatus.PRICE: 'PRICE'>, 5)", "E", "E         At index 0 diff: <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> != <LiquidationStatus.PRICE: 'PRICE'>", "E", "E         Full diff:", "E           (", "E         -     <LiquidationStatus.PRICE: 'PRICE'>,", "E         +     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,", "E         -     5,", "E         ?     ^", "E         +     3,", "E         ?     ^", "E           )", "E       Failing test case: test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table(", "E           data=data(...),", "E           inverse=False,", "E           side=<PositionDirection.SHORT: 'SHORT'>,", "E           entry_ticks=1000,", "E           share=519,", "E           leverage=1,", "E       )", "E       Draw 1: BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('0'), max_leverage=125), BracketTier(floor=Decimal('1000'), cap=Decimal('2000'), maint_margin_ratio=Decimal('0.02"]}, {"id": "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step", "kind": "failed", "fingerprint": "e8f32cf34406ddf1331da29f83525de6310eee26161cf1e18ca1df72e1c51e3b", "lines": ["E           AssertionError: assert Fraction(9, 1) > 9", "E            +  where Fraction(9, 1) = <function test_cv02_the_cvar_bisection_is_maximal_within_one_step.<locals>.used at 0x?>(Fraction(60, 1))", "E            +    where Fraction(60, 1) = Fraction((Decimal('59') + Decimal('1')))", "E           Failing test case: test_cv02_the_cvar_bisection_is_maximal_within_one_step(", "E               scenarios=ScenarioSet(coins=('AAA',),", "E                days=(0,),", "E                moves=((Decimal('0.15'),),),", "E                sigmas=mappingproxy({'AAA': Decimal('0.001')}),", "E                short_history=()),", "E               unit=1,", "E               step_digits=0,", "E               upper=61,", "E               budget=9,", "E               side=<PositionDirection.SHORT: 'SHORT'>,", "E           )"]}], "skips": {}}}}}

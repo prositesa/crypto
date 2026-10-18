@@ -1,0 +1,60 @@
+{
+ "label": "A-math-m42",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_properties.py::test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises"
+ ],
+ "started_utc": "2026-10-18T04:17:44.741868+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 117100,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.6,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 259
+    },
+    "deselected": 1,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_properties.py::test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises",
+      "kind": "failed",
+      "fingerprint": "68529cab51ccccceb327db657ab925608abdf00e59e5871ab39774652d17d382",
+      "lines": [
+       "E       AssertionError: assert Fraction(1, 1000000) == Fraction(1, 1000)",
+       "E        +  where Fraction(1, 1000000) = Fraction(Decimal('0.000001000000'))",
+       "E        +    where Decimal('0.000001000000') = <function test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises.<locals>.brake at 0x?>(1000000)",
+       "E       Failing explicit example: test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises(",
+       "E           reference=1,",
+       "E           now=1000000,",
+       "E           bump=0,",
+       "E           floor=1,",
+       "E       )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -398,7 +398,7 @@ def _computed(
         )
         for window in (results, recent)
     )
-    probe = min(Fraction(terms.probe_fraction), ceiling)
+    probe = Fraction(terms.probe_fraction)
     if edge <= 0:
         return KellyPhase.NO_EDGE, probe
     return KellyPhase.ACTIVE, min(max(edge, probe), ceiling)
@@ -947,7 +947,7 @@ def _clip_target(case: LeverageCase, lever: int) -> tuple[Fraction, RiskCode]:
     budget = max(_ZERO, Fraction(case.margin_cap_fraction) * equity - Fraction(case.margin_used))
     margin_room = budget * lever
     move = Fraction(case.stress_move)
-    share = move
+    share = min(move, Fraction(1, lever)) if case.margin_type is MarginType.ISOLATED else move
     if share == 0:
         return margin_room, RiskCode.LIMIT_MARGIN_BUDGET
     stress_cap = Fraction(case.stress_cap_fraction) * equity / share

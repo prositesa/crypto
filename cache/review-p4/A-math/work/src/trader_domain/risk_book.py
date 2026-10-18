@@ -423,7 +423,7 @@ def _pools_usd(
 
 
 def _sizing_amount(pool: PoolBalance) -> Decimal:
-    return min(pool.wallet_balance, pool.margin_balance)
+    return pool.margin_balance
 
 
 def _marked_amount(pool: PoolBalance) -> Decimal:

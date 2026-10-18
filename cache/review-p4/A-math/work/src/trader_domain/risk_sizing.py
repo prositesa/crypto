@@ -898,7 +898,7 @@ def _meets(case: LeverageCase, estimate: LiquidationEstimate) -> bool:
     if estimate.status is not LiquidationStatus.PRICE:
         return False
     distance = _distance(case, estimate)
-    return distance is not None and distance > Fraction(case.requirement)
+    return distance is not None and distance >= Fraction(case.requirement)
 
 
 def _refused(code: RiskCode, lowest: int | None, highest: int | None) -> LeverageChoice:

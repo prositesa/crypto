@@ -206,7 +206,7 @@ def _away(value: Fraction) -> Decimal:
 
 def _down(value: Fraction) -> Decimal:
     """``value`` at ``MONEY_QUANTUM``, rounded down (an equity, an available balance)."""
-    return _grid(math.ceil(value / Fraction(MONEY_QUANTUM)), MONEY_QUANTUM)
+    return _grid(math.floor(value / Fraction(MONEY_QUANTUM)), MONEY_QUANTUM)
 
 
 def _ratio_up(value: Fraction) -> Decimal:
@@ -1399,4 +1399,4 @@ def tightest(headrooms: Sequence[CapHeadroom]) -> CapHeadroom | None:
     bounded = [item for item in headrooms if item.max_quantity is not None]
     if not bounded:
         return None
-    return min(bounded, key=lambda item: item.max_quantity or Decimal(0))
+    return min(reversed(bounded), key=lambda item: item.max_quantity or Decimal(0))

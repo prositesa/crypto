@@ -1,0 +1,63 @@
+{
+ "label": "A-mut-R6-27",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss"
+ ],
+ "started_utc": "2026-10-18T04:17:48.805182+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160252,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.3,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1126
+    },
+    "deselected": 1,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss",
+      "kind": "failed",
+      "fingerprint": "9cff50450307fbe99054fa9d5f1401f831170d92fadd51d94a8d42abb56f4648",
+      "lines": [
+       "E       AssertionError: assert (Decimal('0.012'), <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>) == (Decimal('0.018'), <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>)",
+       "E",
+       "E         At index 0 diff: Decimal('0.012') != Decimal('0.018')",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     Decimal('0.018'),",
+       "E         ?                  ^",
+       "E         +     Decimal('0.012'),",
+       "E         ?                  ^",
+       "E               <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>,",
+       "E           )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "label": "A-math-m43",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_lq03_the_bracket_maximum_at_the_notional_caps_the_leverage"
+ ],
+ "started_utc": "2026-10-18T04:18:04.191999+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 108996,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.5,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 401
+    },
+    "deselected": 1,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_lq03_the_bracket_maximum_at_the_notional_caps_the_leverage",
+      "kind": "failed",
+      "fingerprint": "73535f2c0a8275d847816292012870aa5ccb994ba423bab4a736ef2b4bcbcf4f",
+      "lines": [
+       "E       AssertionError: assert 11 == 10",
+       "E        +  where 11 = LeverageChoice(leverage=11, quantity=Decimal('0.73'), notional=Decimal('60414.8'), binding=None, lowest_feasible=11, highest_allowed=11, liquidation=LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('76072.90'), tier_index=1, iterations=1), liq_distance=Decimal('0.080801111648')).highest_allowed"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

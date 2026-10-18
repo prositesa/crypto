@@ -1,0 +1,53 @@
+{
+ "label": "A-math-m44",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_lq06_an_add_keeps_at_least_the_held_leverage"
+ ],
+ "started_utc": "2026-10-18T04:18:24.645283+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 111708,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 404
+    },
+    "deselected": 1,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_lq06_an_add_keeps_at_least_the_held_leverage",
+      "kind": "failed",
+      "fingerprint": "6d3cff37dd15662b53b3c0462b88e67e54167d020390d5c0fe3880f60b4d7634",
+      "lines": [
+       "E       AssertionError: assert 1 == 4",
+       "E        +  where 1 = LeverageChoice(leverage=1, quantity=Decimal('0.030'), notional=Decimal('2482.8'), binding=None, lowest_feasible=1, highest_allowed=5, liquidation=LiquidationEstimate(status=<LiquidationStatus.NONE: 'NONE'>, price=None, tier_index=0, iterations=1), liq_distance=None).leverage"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

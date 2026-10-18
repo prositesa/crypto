@@ -1,0 +1,56 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_records.py
+..................................FFF................................... [ 77%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_______________ test_a_limit_set_record_is_named_by_its_content ________________
+
+    def test_a_limit_set_record_is_named_by_its_content() -> None:
+        """Review finding F3: a record that names the confirmed set's hash while it carries a looser
+        set (leverage 50) is refused when it is built, so it can never be sealed into a chain."""
+        confirmed = make_limits(status=LimitSetStatus.USER_SET)
+        looser = make_limits({"risk.limits.max_leverage": 50}, status=LimitSetStatus.USER_SET)
+        assert looser.content_hash != confirmed.content_hash
+        _limit_set_record(looser.content_hash, looser.to_record()).sealed().verify()
+>       with pytest.raises(ValidationError, match="not the hash the limit set names"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_records.py:304: Failed
+______ test_a_limit_set_record_whose_object_names_another_hash_is_refused ______
+
+    def test_a_limit_set_record_whose_object_names_another_hash_is_refused() -> None:
+        """The object names the hash of the confirmed set while its values are the looser set's."""
+        confirmed = make_limits(status=LimitSetStatus.USER_SET)
+        looser = make_limits({"risk.limits.max_leverage": 50}, status=LimitSetStatus.USER_SET)
+        carried = {**looser.to_record(), "limit_set_hash": confirmed.content_hash}
+>       with pytest.raises(ValidationError, match="not the hash of the limit values"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_records.py:313: Failed
+__________ test_a_limit_set_record_whose_object_was_edited_is_refused __________
+
+    def test_a_limit_set_record_whose_object_was_edited_is_refused() -> None:
+        record = make_limits().to_record()
+        edited = {**record, "status": LimitSetStatus.LIVE_CONFIRMED.value}
+        limit_set_hash = record["limit_set_hash"]
+        assert isinstance(limit_set_hash, str)
+>       with pytest.raises(ValidationError, match="object hash"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_records.py:322: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_records.py::test_a_limit_set_record_is_named_by_its_content
+FAILED tests/unit/risk/test_records.py::test_a_limit_set_record_whose_object_names_another_hash_is_refused
+FAILED tests/unit/risk/test_records.py::test_a_limit_set_record_whose_object_was_edited_is_refused
+3 failed, 90 passed in 0.56s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:38:23.733220+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77000, "steps": {"snapshot": {"exit": 0, "seconds": 7.9, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 90}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_records.py::test_a_limit_set_record_is_named_by_its_content", "kind": "failed", "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce", "lines": ["E       Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/risk/test_records.py::test_a_limit_set_record_whose_object_names_another_hash_is_refused", "kind": "failed", "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce", "lines": ["E       Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/risk/test_records.py::test_a_limit_set_record_whose_object_was_edited_is_refused", "kind": "failed", "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce", "lines": ["E       Failed: DID NOT RAISE ValidationError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_records.py::test_a_limit_set_record_is_named_by_its_content
+  - failed: tests/unit/risk/test_records.py::test_a_limit_set_record_whose_object_names_another_hash_is_refused
+  - failed: tests/unit/risk/test_records.py::test_a_limit_set_record_whose_object_was_edited_is_refused
+RED P4-AFIX-mutation: pytest-B: 4 finding(s)

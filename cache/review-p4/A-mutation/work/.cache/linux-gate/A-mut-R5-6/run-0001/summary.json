@@ -1,0 +1,54 @@
+{
+ "label": "A-mut-R5-6",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step"
+ ],
+ "started_utc": "2026-10-18T03:37:39.359606+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160220,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.6,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 12.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1214
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step",
+      "kind": "failed",
+      "fingerprint": "b33e04ce18109d23e53e14f5f35f6d64f012c63ad983712a3eb0cc0d8a9d53f2",
+      "lines": [
+       "E       AssertionError: assert Decimal('6') == 7",
+       "E        +  where Decimal('6') = max_add_under_cvar(CvarModel(scenarios=ScenarioSet(coins=('AAA',), days=(1791849600000, 1791936000000), moves=((Decimal('-0.5'),), (Decimal('0.1'),)), sigmas=mappingproxy({'AAA': Decimal('0.01')}), short_history=()), matrix=CorrelationMatrix(coins=('AAA',), groups=mappingproxy({'AAA': 'G'}), values=mappingproxy({})), method=RiskMethod(stats_timeframe=<Timeframe.H1:",
+       "E        +    where Decimal('7000000') = Decimal(7000000)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

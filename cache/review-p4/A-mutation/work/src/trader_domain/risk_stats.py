@@ -641,7 +641,7 @@ def vol_estimate(series: CoinSeries, *, clock: BarClock, method: RiskMethod) -> 
     by_day = _daily_sigmas(series.bars_1d, method)
     lowest = float(floor)
     readings = [max(sigma, by_day[day], lowest) for day, sigma in hourly.readings if day in by_day][
-        -method.vol_reference_days :
+        : method.vol_reference_days
     ]
     if not readings:
         return _no_estimate(series, VolQuality.INSUFFICIENT, floor)
@@ -1316,7 +1316,7 @@ def max_add_under_cvar(
         book = dict(base)
         book[candidate.coin] = book.get(candidate.coin, Fraction(0)) + sign * quantity * unit
         parts = _used_parts(model.scenarios, model.matrix, book, model.method)
-        return _money_up(parts.used) < budget
+        return _money_up(parts.used) <= budget
 
     if not fits(Fraction(0)):
         return Decimal(0)

@@ -1,0 +1,88 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_limit_set.py tests/unit/config/test_risk_keys.py
+........................................................................ [  8%]
+........................................................................ [ 16%]
+.....................F.................................................. [ 25%]
+........................................................................ [ 33%]
+........................................................................ [ 42%]
+........................................................................ [ 50%]
+........................................................................ [ 58%]
+........................................................................ [ 67%]
+........................................................................ [ 75%]
+........................................................................ [ 84%]
+........................................................................ [ 92%]
+..........................F........................F............         [100%]
+=================================== FAILURES ===================================
+_ test_a_contradictory_set_is_refused_and_the_message_names_the_key[gross-beyond-margin-budget] _
+
+case = 'gross-beyond-margin-budget'
+
+    @pytest.mark.parametrize("case", list(CONTRADICTIONS))
+    def test_a_contradictory_set_is_refused_and_the_message_names_the_key(case: str) -> None:
+        key, value, rule, other = CONTRADICTIONS[case]
+        values = {**REGISTRY_VALUES, key: value}
+        for status in LimitSetStatus:
+>           with pytest.raises(ValidationError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValidationError
+
+tests/unit/risk/test_limit_set.py:421: Failed
+_ test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap _
+
+    def test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap() -> None:
+        gross, leverage, margin = (
+            "risk.limits.max_gross_exposure_fraction",
+            "risk.limits.max_leverage",
+            "risk.limits.max_margin_fraction",
+        )
+        budget = {leverage: 5, margin: D("0.60")}
+        issues = check_consistency({gross: D("3.000000001"), **budget})
+>       assert [(issue.kind, issue.key) for issue in issues] == [(IssueKind.CONTRADICTION, gross)]
+E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')]
+E         
+E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     (
+E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,
+E         -         'risk.limits.max_gross_exposure_fraction',
+E         -     ),
+E         - ]
+
+tests/unit/config/test_risk_keys.py:588: AssertionError
+_ test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule8-gross] _
+
+rule = 8, smaller = 'risk.limits.max_gross_exposure_fraction'
+value = Decimal('3.000000001')
+
+    @pytest.mark.parametrize(
+        ("rule", "smaller", "value"),
+        BREAKS,
+        ids=[*ORDERING_IDS[: len(HARD_ORDERINGS)], "rule8-gross"],
+    )
+    def test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions(
+        rule: int, smaller: str, value: object
+    ) -> None:
+        """Parity: a full set of hard limits with one key moved past its bound is refused by the L0
+        limit set with exactly the messages the registry gives, each naming the key and its rule."""
+        values = {**LIMIT_DEFAULTS, smaller: value}
+        refusals = _l0_refusals(values)
+>       assert refusals
+E       assert []
+
+tests/unit/config/test_risk_keys.py:658: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[gross-beyond-margin-budget]
+FAILED tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap
+FAILED tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule8-gross]
+3 failed, 853 passed in 1.55s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:38:07.301718+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 83408, "steps": {"snapshot": {"exit": 0, "seconds": 9.1, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 853}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[gross-beyond-margin-budget]", "kind": "failed", "fingerprint": "44a6f6868ac91f60868e56a84b9513917f1b66b7244270292bf55737851cdb92", "lines": ["E           Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap", "kind": "failed", "fingerprint": "eb4b02bc4a430587cfb9a6ee9241d09a32b68125788237a4735b6e0d66acd12b", "lines": ["E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')]", "E", "E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')", "E", "E         Full diff:", "E         + []", "E         - [", "E         -     (", "E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,", "E         -         'risk.limits.max_gross_exposure_fraction',", "E         -     ),", "E         - ]"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule8-gross]", "kind": "failed", "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a", "lines": ["E       assert []"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[gross-beyond-margin-budget]
+  - failed: tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap
+  - failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule8-gross]
+RED P4-AFIX-mutation: pytest-B: 4 finding(s)

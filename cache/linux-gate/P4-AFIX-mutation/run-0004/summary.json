@@ -1,0 +1,81 @@
+{
+ "label": "P4-AFIX-mutation",
+ "head": "d9efd7bbce79c0c00d34f8459cd17de64388552f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[gross-beyond-margin-budget]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule8-gross]"
+ ],
+ "started_utc": "2026-10-18T03:38:07.301718+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 83408,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.1,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 853
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[gross-beyond-margin-budget]",
+      "kind": "failed",
+      "fingerprint": "44a6f6868ac91f60868e56a84b9513917f1b66b7244270292bf55737851cdb92",
+      "lines": [
+       "E           Failed: DID NOT RAISE ValidationError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap",
+      "kind": "failed",
+      "fingerprint": "eb4b02bc4a430587cfb9a6ee9241d09a32b68125788237a4735b6e0d66acd12b",
+      "lines": [
+       "E       AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')]",
+       "E",
+       "E         Right contains one more item: (<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')",
+       "E",
+       "E         Full diff:",
+       "E         + []",
+       "E         - [",
+       "E         -     (",
+       "E         -         <IssueKind.CONTRADICTION: 'CONTRADICTION'>,",
+       "E         -         'risk.limits.max_gross_exposure_fraction',",
+       "E         -     ),",
+       "E         - ]"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_the_limit_set_and_the_registry_refuse_the_same_contradictions[rule8-gross]",
+      "kind": "failed",
+      "fingerprint": "31522c57c54038ed494138f1523cc9d279e5259b2a1eb34b0a5ed24c3cbba15a",
+      "lines": [
+       "E       assert []"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

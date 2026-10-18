@@ -1,0 +1,53 @@
+{
+ "label": "A-math-m4",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss"
+ ],
+ "started_utc": "2026-10-18T03:37:43.232229+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 105756,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.8,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 119
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss",
+      "kind": "failed",
+      "fingerprint": "b7ac88a0a23c90411559784cd45039cc8f9e9363bc0570768d303d3485ab7c92",
+      "lines": [
+       "E       AssertionError: assert Decimal('9263.619495') == Decimal('9272.878485')",
+       "E        +  where Decimal('9272.878485') = Decimal('9272.878485')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

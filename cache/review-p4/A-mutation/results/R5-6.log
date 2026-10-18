@@ -1,0 +1,60 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+..............................................................F
+=================================== FAILURES ===================================
+_________ test_cv02_the_answer_is_the_feasible_end_floored_to_the_step _________
+
+    def test_cv02_the_answer_is_the_feasible_end_floored_to_the_step() -> None:
+        # One coin, one loss day of -50 %: cvar_used is 0.5 x the notional (the normal floor is
+        # 1.4 x 2.3378 x 0.01 of it), 1,000,000 per unit. A budget one quantum below 7 units puts the
+        # boundary 1E-14 below 7, closer than the 40th halving of [0, 14]: the infeasible end stays
+        # at 7 while the feasible end approaches it, and only the feasible end floors to 6.
+        one = ScenarioSet(
+            coins=("AAA",),
+            days=(LAST_1D_OPEN - 86_400_000, LAST_1D_OPEN),
+            moves=((Decimal("-0.5"),), (Decimal("0.1"),)),
+            sigmas={"AAA": Decimal("0.01")},
+            short_history=(),
+        )
+        model = CvarModel(
+            one, CorrelationMatrix(coins=("AAA",), groups={"AAA": "G"}, values={}), METHOD
+        )
+        candidate = CvarCandidate(
+            coin="AAA",
+            side=LONG,
+            unit_notional=Decimal(2_000_000),
+            step=Decimal(1),
+            upper=Decimal(14),
+        )
+        assert max_add_under_cvar(model, {}, candidate, budget=Decimal("6999999.99999999")) == 6
+>       assert max_add_under_cvar(model, {}, candidate, budget=Decimal(7_000_000)) == 7
+E       AssertionError: assert Decimal('6') == 7
+E        +  where Decimal('6') = max_add_under_cvar(CvarModel(scenarios=ScenarioSet(coins=('AAA',), days=(1791849600000, 1791936000000), moves=((Decimal('-0.5'),), (Decimal('0.1'),)), sigmas=mappingproxy({'AAA': Decimal('0.01')}), short_history=()), matrix=CorrelationMatrix(coins=('AAA',), groups=mappingproxy({'AAA': 'G'}), values=mappingproxy({})), method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=480, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=480, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.975'), cvar_max_days=499, cvar_min_days=250, lambda_d=Decimal('0.94'), cvar_tail_multiplier=Decimal('1.4'), stress_floor_crypto=Decimal('0.30'), stress_floor_equity=Decimal('0.12'), stress_floor_commodity=Decimal('0.10'), stress_floor_fx=Decimal('0.10'), stress_floor_premarket=Decimal('0.30'), slippage_k=Decimal('2.0'), funding_intervals=3, stop_min_atr_multiple=Decimal('0.5'), stop_min_cost_multiple=Decimal('4'), kelly_n_min=50, kelly_confidence=Decimal('0.90'), kelly_step_up_fraction=Decimal('0.25'), kelly_step_up_period_s=604800, kelly_recent_trades=100, martingale_window_s=86400, verdict_max_age_ms=3000, brake_drawdown_start=Decimal('0.03'), brake_drawdown_floor=Decimal('0.25'), brake_day_multiplier=Decimal('0.5'), brake_day_trigger_share=Decimal('0.5'), brake_streak_losses=5, brake_streak_multiplier=Decimal('0.5'), brake_resume_multiplier=Decimal('0.5'), brake_resume_trades=5, brake_session_multiplier=Decimal('0.5'), brake_session_window_s=3600, trip_ai_window_s=3600, trip_engine_window_s=600, ewma_lambda=0.9715319411536059)), {}, CvarCandidate(coin='AAA', side=<PositionDirection.LONG: 'LONG'>, unit_notional=Decimal('2000000'), step=Decimal('1'), upper=Decimal('14')), budget=Decimal('7000000'))
+E        +    where Decimal('7000000') = Decimal(7000000)
+
+tests/unit/risk/test_stats.py:927: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:37:39.359606+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160220, "steps": {"snapshot": {"exit": 0, "seconds": 10.6, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 12.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1214}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step", "kind": "failed", "fingerprint": "b33e04ce18109d23e53e14f5f35f6d64f012c63ad983712a3eb0cc0d8a9d53f2", "lines": ["E       AssertionError: assert Decimal('6') == 7", "E        +  where Decimal('6') = max_add_under_cvar(CvarModel(scenarios=ScenarioSet(coins=('AAA',), days=(1791849600000, 1791936000000), moves=((Decimal('-0.5'),), (Decimal('0.1'),)), sigmas=mappingproxy({'AAA': Decimal('0.01')}), short_history=()), matrix=CorrelationMatrix(coins=('AAA',), groups=mappingproxy({'AAA': 'G'}), values=mappingproxy({})), method=RiskMethod(stats_timeframe=<Timeframe.H1:", "E        +    where Decimal('7000000') = Decimal(7000000)"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_stats.py::test_cv02_the_answer_is_the_feasible_end_floored_to_the_step
+RED A-mut-R5-6: pytest-B: 2 finding(s)

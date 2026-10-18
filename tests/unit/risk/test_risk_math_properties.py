@@ -710,6 +710,15 @@ ONE_COIN_EDGE: Final = ScenarioSet(
     short_history=(),
 )
 
+EXACT_FIT: Final = ScenarioSet(
+    coins=("AAA",),
+    days=(0,),
+    moves=((Decimal("0.15"),),),
+    sigmas={"AAA": Decimal("0.001")},
+    short_history=(),
+)
+"""A short of 60 loses exactly the budget of 9: the feasible end lies on the grid (A-MUT-00)."""
+
 
 @given(
     scenarios=scenario_sets(),
@@ -722,6 +731,7 @@ ONE_COIN_EDGE: Final = ScenarioSet(
 @example(scenarios=ONE_COIN_EDGE, unit=100, step_digits=0, upper=1000, budget=0, side=LONG)
 @example(scenarios=ONE_COIN_EDGE, unit=100, step_digits=0, upper=1000, budget=10**7, side=SHORT)
 @example(scenarios=ONE_COIN_EDGE, unit=7, step_digits=3, upper=9999, budget=1234, side=LONG)
+@example(scenarios=EXACT_FIT, unit=1, step_digits=0, upper=61, budget=9, side=SHORT)
 def test_cv02_the_cvar_bisection_is_maximal_within_one_step(
     scenarios: ScenarioSet,
     unit: int,

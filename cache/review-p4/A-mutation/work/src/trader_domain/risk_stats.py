@@ -994,7 +994,7 @@ def _filtered_moves(
         known = variances[index - 1]
         if known is None:  # pragma: no cover - the path is set from the seed on
             raise _failure("the EWMA path has a hole")
-        z = returns[index - 1] / math.sqrt(known)
+        z = returns[index - 1] / max(math.sqrt(known), lowest)
         moves[item.bars_1d[index].open_time_ms] = max(SCENARIO_FLOOR, quantize_ratio(z * scale))
     return moves
 
@@ -1027,7 +1027,7 @@ def fhs_scenarios(
         if sigma is None:
             raise _unavailable(f"no sigma for {coin}")
         moves = _filtered_moves(by_coin[coin], sigma, clock, method)
-        if len(moves) >= method.cvar_min_days:
+        if len(moves) > method.cvar_min_days:
             columns[coin] = moves
         else:
             short.append(coin)

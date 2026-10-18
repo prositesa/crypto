@@ -1,0 +1,53 @@
+{
+ "label": "A-math-m17",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_stats.py::test_fhs_scenario_uses_the_sigma_known_the_day_before_and_the_floor"
+ ],
+ "started_utc": "2026-10-18T03:42:24.731383+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 111204,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 329
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_fhs_scenario_uses_the_sigma_known_the_day_before_and_the_floor",
+      "kind": "failed",
+      "fingerprint": "00143fcb0a5b56036e632f073849cd27e1d95e0ff1b80572738663e9d25e6989",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = all(<generator object test_fhs_scenario_uses_the_sigma_known_the_day_before_and_the_floor.<locals>.<genexpr> at 0x?>)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

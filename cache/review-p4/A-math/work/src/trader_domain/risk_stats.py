@@ -1065,7 +1065,7 @@ def _tail_size(window: int, alpha: Decimal) -> int:
     """``k = ceil(W x (1 - alpha))``, exactly."""
     if not _finite_decimal(alpha) or not Decimal(0) < alpha < Decimal(1):
         raise _failure("alpha lies in (0, 1)")
-    return math.floor(window * (1 - Fraction(alpha)))
+    return math.ceil(window * (1 - Fraction(alpha)))
 
 
 @dataclass(frozen=True, slots=True)
@@ -1378,7 +1378,7 @@ def worst_adverse_move(
             continue
         previous = Fraction(earlier.close)
         if sign > 0:
-            move = 1 - Fraction(later.low) / previous
+            move = 1 - Fraction(later.close) / previous
         else:
             move = Fraction(later.high) / previous - 1
         worst = max(move, Fraction(0)) if worst is None else max(worst, move)

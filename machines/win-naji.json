@@ -14,8 +14,8 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "15 files",
-  "reachable": true
+  "detail": "not checked by the hook",
+  "reachable": false
  },
  "skipped": [
   {
@@ -9687,6 +9687,11 @@
    "bytes": 7211,
    "path": "cache/review-p4/A-limits/work/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/review-p4/A-math/mutate2.log",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 7258,

@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py --deselect=tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table tests/unit/risk/test_risk_math_properties.py tests/unit/risk/test_stats.py tests/unit/risk/test_sizing.py tests/unit/risk/test_book.py tests/unit/risk/test_portfolio_correlation.py tests/integration/risk -q -x -p no:cacheprovider
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 43%]
+........................................................................ [ 58%]
+........................................................................ [ 73%]
+......................................F
+=================================== FAILURES ===================================
+___ test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss ____
+
+    def test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss() -> None:
+        # stress 2,482.80 x 0.30 = 744.84 > 300: L >= 2482.8 / 300, so 9 > L_hi 5: N is clipped to
+        # 300 / min(0.30, 1/5) = 1,500 USD, 0.018 BTC at the step
+        choice = choose_leverage(case(stress_move=Decimal("0.30")))
+>       assert (choice.lowest_feasible, choice.highest_allowed, choice.leverage) == (9, 5, 5)
+E       assert (8, 5, 5) == (9, 5, 5)
+E         
+E         At index 0 diff: 8 != 9
+E         
+E         Full diff:
+E           (
+E         -     9,
+E         ?     ^
+E         +     8,
+E         ?     ^
+E               5,
+E               5,
+E           )
+
+tests/unit/risk/test_sizing.py:670: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:15:19.645911+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 110600, "steps": {"snapshot": {"exit": 0, "seconds": 7.7, "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}", "files": 834, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 398}, "deselected": 1, "failures": [{"id": "tests/unit/risk/test_sizing.py::test_lq03_the_stress_share_raises_the_leverage_isolated_bounds_the_loss", "kind": "failed", "fingerprint": "d403b0d76adf61c402c6cc84fda7018b5acce53632ba8e20c5a5ba5136267ab0", "lines": ["E       assert (8, 5, 5) == (9, 5, 5)", "E", "E         At index 0 diff: 8 != 9", "E", "E         Full diff:", "E           (", "E         -     9,", "E         ?     ^", "E         +     8,", "E         ?     ^", "E               5,", "E               5,", "E           )"]}], "skips": {}}}}}

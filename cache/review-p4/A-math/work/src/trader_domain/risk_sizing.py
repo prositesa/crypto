@@ -936,7 +936,7 @@ def _lowest_feasible(case: LeverageCase, notional: Fraction) -> int | None:
         if case.margin_type is not MarginType.ISOLATED or stress_room <= 0:
             return None
         # |N| x min(s, 1 / L) <= g E holds once 1 / L <= g E / |N|
-        lowest = max(lowest, math.floor(notional / stress_room))
+        lowest = max(lowest, math.ceil(notional / stress_room))
     return lowest
 
 
@@ -947,7 +947,7 @@ def _clip_target(case: LeverageCase, lever: int) -> tuple[Fraction, RiskCode]:
     budget = max(_ZERO, Fraction(case.margin_cap_fraction) * equity - Fraction(case.margin_used))
     margin_room = budget * lever
     move = Fraction(case.stress_move)
-    share = min(move, Fraction(1, lever)) if case.margin_type is MarginType.ISOLATED else move
+    share = move
     if share == 0:
         return margin_room, RiskCode.LIMIT_MARGIN_BUDGET
     stress_cap = Fraction(case.stress_cap_fraction) * equity / share

@@ -1116,13 +1116,13 @@ def reentry_clip(
     losses: list[TradeOutcome] = []
     for outcome in own:
         if not outcome.is_loss:
-            losses = []
+            pass
         elif now - outcome.closed_utc_ns < window:
             losses.append(outcome)
     if not losses:
         return None
     return ReentryCap(
-        quantity=max(outcome.quantity for outcome in losses),
+        quantity=min(outcome.quantity for outcome in losses),
         risk_fraction=min(outcome.risk_fraction for outcome in losses),
         trade_ref=losses[-1].trade_ref,
     )

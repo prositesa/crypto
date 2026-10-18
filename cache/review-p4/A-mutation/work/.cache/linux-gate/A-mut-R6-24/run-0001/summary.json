@@ -1,0 +1,63 @@
+{
+ "label": "A-mut-R6-24",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_rk54_a_later_trade_at_or_above_zero_ends_the_clip_and_losses_take_the_smallest"
+ ],
+ "started_utc": "2026-10-18T04:15:15.044279+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160532,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.4,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1137
+    },
+    "deselected": 1,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_rk54_a_later_trade_at_or_above_zero_ends_the_clip_and_losses_take_the_smallest",
+      "kind": "failed",
+      "fingerprint": "063984125037df0e379d99009269a543a9a7d51a789804ce3f5eb1f80822cd47",
+      "lines": [
+       "E       AssertionError: assert (Decimal('0.030'), Decimal('0.002')) == (Decimal('0.020'), Decimal('0.002'))",
+       "E",
+       "E         At index 0 diff: Decimal('0.030') != Decimal('0.020')",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     Decimal('0.020'),",
+       "E         ?                 ^",
+       "E         +     Decimal('0.030'),",
+       "E         ?                 ^",
+       "E               Decimal('0.002'),",
+       "E           )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -31,7 +31,7 @@ from tests.unit.risk.support import (
 from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
-from trader_domain.risk_limits import limit_set_record
+from trader_domain.risk_limits import LimitSetStatus, limit_set_record
 from trader_domain.risk_records import (
     GENESIS_HASH,
     UNSEALED,
@@ -47,6 +47,7 @@ from trader_domain.risk_records import (
     ReleaseCause,
     RiskEvent,
     RiskEventRecord,
+    RiskLimitSetRecord,
     ScenarioSetRecord,
     TradeApproved,
     TradeRejected,
@@ -281,6 +282,45 @@ def test_a_scenario_set_is_named_by_its_content() -> None:
             scenario_set_hash=HASH_A,
             scenario_set=SCENARIOS,
         )
+
+
+def _limit_set_record(limit_set_hash: str, limit_set: JsonObject) -> RiskLimitSetRecord:
+    return RiskLimitSetRecord(
+        record_kind=RecordKind.RISK_LIMIT_SET,
+        prev_hash=GENESIS_HASH,
+        at_utc_ns=1,
+        limit_set_hash=limit_set_hash,
+        limit_set=limit_set,
+    )
+
+
+def test_a_limit_set_record_is_named_by_its_content() -> None:
+    """Review finding F3: a record that names the confirmed set's hash while it carries a looser
+    set (leverage 50) is refused when it is built, so it can never be sealed into a chain."""
+    confirmed = make_limits(status=LimitSetStatus.USER_SET)
+    looser = make_limits({"risk.limits.max_leverage": 50}, status=LimitSetStatus.USER_SET)
+    assert looser.content_hash != confirmed.content_hash
+    _limit_set_record(looser.content_hash, looser.to_record()).sealed().verify()
+    with pytest.raises(ValidationError, match="not the hash the limit set names"):
+        _limit_set_record(confirmed.content_hash, looser.to_record())
+
+
+def test_a_limit_set_record_whose_object_names_another_hash_is_refused() -> None:
+    """The object names the hash of the confirmed set while its values are the looser set's."""
+    confirmed = make_limits(status=LimitSetStatus.USER_SET)
+    looser = make_limits({"risk.limits.max_leverage": 50}, status=LimitSetStatus.USER_SET)
+    carried = {**looser.to_record(), "limit_set_hash": confirmed.content_hash}
+    with pytest.raises(ValidationError, match="not the hash of the limit values"):
+        _limit_set_record(confirmed.content_hash, carried)
+
+
+def test_a_limit_set_record_whose_object_was_edited_is_refused() -> None:
+    record = make_limits().to_record()
+    edited = {**record, "status": LimitSetStatus.LIVE_CONFIRMED.value}
+    limit_set_hash = record["limit_set_hash"]
+    assert isinstance(limit_set_hash, str)
+    with pytest.raises(ValidationError, match="object hash"):
+        _limit_set_record(limit_set_hash, edited)
 
 
 def test_a_record_holds_no_float() -> None:

@@ -35,6 +35,28 @@ Never merge `sync-state` into a code branch and never check it out in the workin
 Conversation transcripts are NOT mirrored (they contain secrets the user once pasted in chat);
 they stay where Claude Code keeps them and on claude.ai.
 
+### Shared memory: Claude, Codex and Gemini (user, 2026-10-18)
+
+All assistants use the EXISTING project memory, not a new provider-specific memory file.
+On this laptop its index is
+`C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/MEMORY.md`.
+Read that index and its relevant linked notes at session start, along with HANDOFF and the
+decision files above. On another enrolled machine, use the same project's memory restored
+by sync (`sync-state:claude-memory/`); do not create a parallel Codex/Gemini memory store.
+Update existing relevant notes for durable context; HANDOFF remains the current work board,
+and readme-answers records user decisions. Old dated memory status is historical when newer
+HANDOFF entries or verified code contradict it.
+
+Before pausing or switching assistants, record completed work, unfinished work, exact next
+step, checks/results and blockers in the existing HANDOFF, then sync. Identify claims by
+assistant/session as well as machine, because several assistants can share this laptop.
+Never take another active session's task or edit its files concurrently. Re-read a shared
+file immediately before editing it and preserve other sessions' updates.
+
+Gemini or any browser chat must have access to these files/repository to participate; merely
+opening a new chat does not connect its memory. If access is absent, report that limitation
+and ask for access to the existing source, rather than claiming automatic continuity.
+
 ## 3. Rules while working
 
 - Commit small and often on your current branch; `sync` pushes and merges it everywhere. Never

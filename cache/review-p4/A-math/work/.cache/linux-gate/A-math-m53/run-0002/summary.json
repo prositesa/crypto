@@ -1,0 +1,54 @@
+{
+ "label": "A-math-m53",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_a_coin_m_candidate_adds_the_delta_it_would_add_to_the_collateral"
+ ],
+ "started_utc": "2026-10-18T04:21:30.828437+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 110452,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.5,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 432
+    },
+    "deselected": 1,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_a_coin_m_candidate_adds_the_delta_it_would_add_to_the_collateral",
+      "kind": "failed",
+      "fingerprint": "3b1efa345d5ab3e9799317cc1ae993c29e075fb60f7361e693a32fda249d167e",
+      "lines": [
+       "E       AssertionError: assert Decimal('-100.00000000') == Decimal('-80')",
+       "E        +  where Decimal('-100.00000000') = Exposure(kind=<ExposureKind.CANDIDATE: 'CANDIDATE'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP', side=<PositionDirection.SHORT: 'SHORT'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, sectors=(), margin_asset='BTC', notional=Decimal('-100.00000000')",
+       "E        +  and   Decimal('-80') = Decimal(-80)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

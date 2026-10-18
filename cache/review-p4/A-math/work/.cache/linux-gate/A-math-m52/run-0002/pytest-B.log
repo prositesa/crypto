@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py --deselect=tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table tests/unit/risk/test_risk_math_properties.py tests/unit/risk/test_stats.py tests/unit/risk/test_sizing.py tests/unit/risk/test_book.py tests/unit/risk/test_portfolio_correlation.py tests/integration/risk -q -x -p no:cacheprovider
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 43%]
+........................................................................ [ 58%]
+........................................................................ [ 73%]
+................................................................F
+=================================== FAILURES ===================================
+______________ test_base_equity_caps_a_controlled_live_book_only _______________
+
+    def test_base_equity_caps_a_controlled_live_book_only() -> None:
+        reference = Decimal(50_000)
+        cap = Fraction(LIMITS.controlled_live_capital_fraction) * Fraction(reference)
+        for book in (RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER):
+            assert (
+                base_equity(EQUITY, book=book, stage=None, limits=LIMITS, reference_capital=None)
+                == EQUITY
+            )
+        full = base_equity(
+            EQUITY, book=RiskBook.LIVE, stage=LiveStage.FULL, limits=LIMITS, reference_capital=None
+        )
+        assert full == EQUITY
+        controlled = base_equity(
+            EQUITY,
+            book=RiskBook.LIVE,
+            stage=LiveStage.CONTROLLED,
+            limits=LIMITS,
+            reference_capital=reference,
+        )
+>       assert Fraction(controlled) == min(Fraction(EQUITY), cap)
+E       AssertionError: assert Fraction(10000, 1) == Fraction(5000, 1)
+E        +  where Fraction(10000, 1) = Fraction(Decimal('10000'))
+E        +  and   Fraction(5000, 1) = min(Fraction(10000, 1), Fraction(5000, 1))
+E        +    where Fraction(10000, 1) = Fraction(Decimal('10000'))
+
+tests/unit/risk/test_book.py:333: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_base_equity_caps_a_controlled_live_book_only
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:21:05.149215+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 112700, "steps": {"snapshot": {"exit": 0, "seconds": 13.6, "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}", "files": 834, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 424}, "deselected": 1, "failures": [{"id": "tests/unit/risk/test_book.py::test_base_equity_caps_a_controlled_live_book_only", "kind": "failed", "fingerprint": "0bc5ccb883bc8148d806b35fdb094e5e7e712a35c112892ae6e4fd33b2d71087", "lines": ["E       AssertionError: assert Fraction(10000, 1) == Fraction(5000, 1)", "E        +  where Fraction(10000, 1) = Fraction(Decimal('10000'))", "E        +  and   Fraction(5000, 1) = min(Fraction(10000, 1), Fraction(5000, 1))", "E        +    where Fraction(10000, 1) = Fraction(Decimal('10000'))"]}], "skips": {}}}}}

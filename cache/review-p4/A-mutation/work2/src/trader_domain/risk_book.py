@@ -637,7 +637,7 @@ def _taker(inputs: RiskInputs, key: InstrumentKey) -> Fraction:
     rates = inputs.fee_rates(key)
     if rates is None:
         raise _failure(f"no fee rates for {key}")
-    return Fraction(rates.taker_rate)
+    return max(Fraction(rates.taker_rate), _ZERO)
 
 
 def _stop_loss_usd(

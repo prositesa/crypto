@@ -491,7 +491,7 @@ def base_equity(
         return value
     reference = _positive(reference_capital, "the reference capital")
     cap = Fraction(limits.controlled_live_capital_fraction) * Fraction(reference)
-    return value
+    return min(value, _down(cap))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1373,7 +1373,7 @@ def cap_headroom(
             _ZERO if candidate.pool_available is None else Fraction(candidate.pool_available),
             _away(
                 Fraction(unit.margin)
-                + Fraction(candidate.entry_fee_rate) * abs(Fraction(unit.notional))
+                + 0
             ),
             step,
         ),

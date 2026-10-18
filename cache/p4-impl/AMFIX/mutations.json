@@ -1,0 +1,511 @@
+[
+ {
+  "id": "R2-2",
+  "edit": "FALSE_IS_TIGHTER: True vs True called looser",
+  "path": "src/trader_domain/risk_limits.py",
+  "old": "            return reference or not candidate",
+  "new": "            return not candidate",
+  "tests": [
+   "tests/unit/risk/test_limit_set.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R5-3",
+  "edit": "worst adverse move over the OLDEST window",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "    pairs = list(pairwise(bars))[-window:] if window > 0 else []",
+  "new": "    pairs = list(pairwise(bars))[:window] if window > 0 else []",
+  "tests": [
+   "tests/unit/risk/test_stats.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R5-8",
+  "edit": "sigma_ref over the OLDEST reference days",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "if day in by_day][\n        -method.vol_reference_days :\n    ]",
+  "new": "if day in by_day][\n        : method.vol_reference_days\n    ]",
+  "tests": [
+   "tests/unit/risk/test_stats.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R5-13",
+  "edit": "FHS window: the OLDEST cvar_max_days days",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "    days = tuple(common[-method.cvar_max_days :])",
+  "new": "    days = tuple(common[: method.cvar_max_days])",
+  "tests": [
+   "tests/unit/risk/test_stats.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R5-14",
+  "edit": "short history boundary: exactly cvar_min_days is short",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "        if len(moves) >= method.cvar_min_days:",
+  "new": "        if len(moves) > method.cvar_min_days:",
+  "tests": [
+   "tests/unit/risk/test_stats.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R5-15",
+  "edit": "rho minimum-bars boundary off by one",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "            rho = pair_correlation(xs, ys) if len(xs) >= minimum else None",
+  "new": "            rho = pair_correlation(xs, ys) if len(xs) > minimum else None",
+  "tests": [
+   "tests/unit/risk/test_stats.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R5-17",
+  "edit": "zero-range share boundary",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "    return Fraction(flat, len(window)) <= Fraction(method.max_zero_range_share)",
+  "new": "    return Fraction(flat, len(window)) < Fraction(method.max_zero_range_share)",
+  "tests": [
+   "tests/unit/risk/test_stats.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R5-18",
+  "edit": "correlation input: a bar not flagged closed accepted",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "    if any(not bar.closed or last is None or bar.open_time_ms > last for bar in bars):",
+  "new": "    if any(last is None or bar.open_time_ms > last for bar in bars):",
+  "tests": [
+   "tests/unit/risk/test_stats.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R6-4",
+  "edit": "_upper_root rounds below the exact root",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    return Fraction(_SQRT_CONTEXT.next_plus(_SQRT_CONTEXT.sqrt(ratio)))",
+  "new": "    return Fraction(_SQRT_CONTEXT.next_minus(_SQRT_CONTEXT.sqrt(ratio)))",
+  "tests": [
+   "tests/unit/risk/test_sizing.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R6-19",
+  "edit": "clip target tie goes to the margin budget",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    if stress_cap <= margin_room:",
+  "new": "    if stress_cap < margin_room:",
+  "tests": [
+   "tests/unit/risk/test_sizing.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R6-20",
+  "edit": "isolated wallet rounded up",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    return _on_grid(margin / lever, MONEY_QUANTUM)",
+  "new": "    return _exact_or_up(margin / lever)",
+  "tests": [
+   "tests/unit/risk/test_sizing.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R6-21",
+  "edit": "_meets boundary",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    return distance is not None and distance >= Fraction(case.requirement)",
+  "new": "    return distance is not None and distance > Fraction(case.requirement)",
+  "tests": [
+   "tests/unit/risk/test_sizing.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R6-23",
+  "edit": "_exact_or_up rounds the bracket size down",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "        count = math.ceil(value / Fraction(MONEY_QUANTUM))",
+  "new": "        count = math.floor(value / Fraction(MONEY_QUANTUM))",
+  "tests": [
+   "tests/unit/risk/test_sizing.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R6-26",
+  "edit": "clipped size may exceed the requested quantity",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    sized = _on_grid(min(quantity, target / unit), case.step)",
+  "new": "    sized = _on_grid(target / unit, case.step)",
+  "tests": [
+   "tests/unit/risk/test_sizing.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R6-28",
+  "edit": "probe not capped by the per-trade cap",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "    probe = min(Fraction(terms.probe_fraction), ceiling)",
+  "new": "    probe = Fraction(terms.probe_fraction)",
+  "tests": [
+   "tests/unit/risk/test_sizing.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R7-1",
+  "edit": "_away rounds toward zero",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    return _grid(math.ceil(steps) if value >= 0 else math.floor(steps), MONEY_QUANTUM)",
+  "new": "    return _grid(math.floor(steps) if value >= 0 else math.ceil(steps), MONEY_QUANTUM)",
+  "tests": [
+   "tests/unit/risk/test_book.py",
+   "tests/unit/risk/test_portfolio_correlation.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R7-2",
+  "edit": "_down rounds equity up",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    return _grid(math.floor(value / Fraction(MONEY_QUANTUM)), MONEY_QUANTUM)",
+  "new": "    return _grid(math.ceil(value / Fraction(MONEY_QUANTUM)), MONEY_QUANTUM)",
+  "tests": [
+   "tests/unit/risk/test_book.py",
+   "tests/unit/risk/test_portfolio_correlation.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R7-11",
+  "edit": "candidate CROSSED stress without fees",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    else:\n        stress = size * move + taker * size",
+  "new": "    else:\n        stress = size * move",
+  "tests": [
+   "tests/unit/risk/test_book.py",
+   "tests/unit/risk/test_portfolio_correlation.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R7-17",
+  "edit": "net room: a long candidate against a short net not seen",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
+  "new": "    against = net > 0 > candidate.unit.delta",
+  "tests": [
+   "tests/unit/risk/test_book.py",
+   "tests/unit/risk/test_portfolio_correlation.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R7-20",
+  "edit": "tightest: the last cap wins a tie",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    return min(bounded, key=lambda item: item.max_quantity or Decimal(0))",
+  "new": "    return min(reversed(bounded), key=lambda item: item.max_quantity or Decimal(0))",
+  "tests": [
+   "tests/unit/risk/test_book.py",
+   "tests/unit/risk/test_portfolio_correlation.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R7-26",
+  "edit": "a taker rebate lowers risk and stress",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    return max(Fraction(rates.taker_rate), _ZERO)",
+  "new": "    return Fraction(rates.taker_rate)",
+  "tests": [
+   "tests/unit/risk/test_book.py",
+   "tests/unit/risk/test_portfolio_correlation.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R7-27",
+  "edit": "matched rows: the SMALLER quantity kept",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "                if entry.quantity > item.quantity:",
+  "new": "                if entry.quantity < item.quantity:",
+  "tests": [
+   "tests/unit/risk/test_book.py",
+   "tests/unit/risk/test_portfolio_correlation.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R5-12a",
+  "edit": "FHS z: the crypto floor put back on the denominator (A-MUT-12, F4)",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "        z = returns[index - 1] / math.sqrt(known)\n",
+  "new": "        z = returns[index - 1] / max(math.sqrt(known), 0.005)\n",
+  "tests": [
+   "tests/unit/risk/test_stats.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "R5-12b",
+  "edit": "FHS z: a zero sigma_(t-1) not caught (raw ZeroDivisionError)",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "        if known <= 0:\n            raise _failure(f\"the 1d EWMA sigma of {item.coin} is zero: no z\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_stats.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "FX-p6",
+  "edit": "liquidation: a root beyond the last cap fails without trying the last tier (A-MUT-00)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "            index = last\n            continue\n",
+  "new": "            return _failure(iteration, index)\n",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "FX-cv02",
+  "edit": "max_add_under_cvar: no step up after the bisection (A-MUT-00)",
+  "path": "src/trader_domain/risk_stats.py",
+  "old": "    if (steps + 1) * step <= upper and fits((steps + 1) * step):\n        steps += 1\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_stats.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "FX-F3",
+  "edit": "inverse loss per unit: the exit fee at the exit price again (F3)",
+  "path": "src/trader_domain/risk_money.py",
+  "old": "    return _up(cs * abs(entry - exit_price) / entry + cs * (carry + exit_fee))",
+  "new": "    return _up(cs * (abs(entry - exit_price) + carry * entry + exit_fee * exit_price) / entry)",
+  "tests": [
+   "tests/unit/risk/test_risk_math_golden.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "FX-F1a",
+  "edit": "stop sanity: a stop exactly at the swing accepted (F1)",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": "        if (long_side and stop >= swing) or (not long_side and stop <= swing):\n",
+  "new": "        if (long_side and stop > swing) or (not long_side and stop < swing):\n",
+  "tests": [
+   "tests/unit/risk/test_sizing.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "FX-F1b",
+  "edit": "ATR multiple back to 0.5 (F1)",
+  "path": "src/trader/config/keys.py",
+  "old": "        \"risk.inv.stop_min_atr_multiple\",\n        default=\"1.5\",",
+  "new": "        \"risk.inv.stop_min_atr_multiple\",\n        default=\"0.5\",",
+  "tests": [
+   "tests/unit/risk/test_sizing.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "FX-F2a",
+  "edit": "RK-55: a losing held position not refused (F2)",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": " or sign * (mark - held) < 0 or",
+  "new": " or",
+  "tests": [
+   "tests/unit/risk/test_sizing.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "FX-F2b",
+  "edit": "RK-55: an add below the held entry not refused (F2)",
+  "path": "src/trader_domain/risk_sizing.py",
+  "old": " or sign * (add_price - held) < 0",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_sizing.py",
+   "tests/unit/risk/test_risk_math_properties.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "FX-F6a",
+  "edit": "total stress cap at the caller's leverage again (F6)",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "            Fraction(limits.max_stress_loss_fraction) * equity,\n            candidate.unit_stress_bound,\n",
+  "new": "            Fraction(limits.max_stress_loss_fraction) * equity,\n            unit.stress,\n",
+  "tests": [
+   "tests/unit/risk/test_book.py",
+   "tests/unit/risk/test_portfolio_correlation.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "FX-F6b",
+  "edit": "pool cost at leverage 5 instead of 1 (F6)",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "            leverage=1,\n            contract_size=spec.contract_size if inverse else None,\n",
+  "new": "            leverage=5,\n            contract_size=spec.contract_size if inverse else None,\n",
+  "tests": [
+   "tests/unit/risk/test_book.py",
+   "tests/unit/risk/test_portfolio_correlation.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ },
+ {
+  "id": "FX-F5",
+  "edit": "pool cost without the entry fee (F5)",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    fee = fee_rate * _size_usd(spec, Fraction(1), Fraction(price))\n",
+  "new": "    fee = Fraction(0) * fee_rate\n",
+  "tests": [
+   "tests/unit/risk/test_book.py",
+   "tests/unit/risk/test_portfolio_correlation.py",
+   "-x",
+   "-q",
+   "-p",
+   "no:cacheprovider"
+  ]
+ }
+]

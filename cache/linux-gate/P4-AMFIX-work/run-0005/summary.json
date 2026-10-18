@@ -1,0 +1,64 @@
+{
+ "label": "P4-AMFIX-work",
+ "head": "c6356bf1b935efe7d747f7ab3a48f1769c615940",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_stats.py::test_sigma_ref_is_the_median_of_the_newest_readings",
+  "failed: tests/unit/risk/test_stats.py::test_cr_a_window_with_exactly_its_minimum_of_returns_is_measured"
+ ],
+ "started_utc": "2026-10-18T04:46:10.914951+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 164432,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.2,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 71.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 4311
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_sigma_ref_is_the_median_of_the_newest_readings",
+      "kind": "failed",
+      "fingerprint": "2fa3e054c005a187aef395a0157a934b00fdcbbec56cfc5fb9dd295c158f6a88",
+      "lines": [
+       "E       assert 50 > 50",
+       "E        +  where 50 = OracleVol(sigma_1h=0.001978738850819398, sigma_1d=1.952744678246166e-06, sigma_ref=0.005589205452037481, readings=50).readings"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_stats.py::test_cr_a_window_with_exactly_its_minimum_of_returns_is_measured",
+      "kind": "failed",
+      "fingerprint": "31742d90f048c2467fbdc08344b665ae742dbdb439965613c540dd10f1c3653c",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.515109843944') < Decimal('0.5')",
+       "E        +  where Decimal('0.515109843944') = <function test_cr_a_window_with_exactly_its_minimum_of_returns_is_measured.<locals>.value at 0x?>(0, 0)",
+       "E        +  and   Decimal('0.5') = Decimal('0.5')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

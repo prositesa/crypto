@@ -14,3 +14,5 @@ R6-23 | _exact_or_up rounds the bracket size down | KILLED | exit 1 | failed: te
 R6-26 | clipped size may exceed the requested quantity | SURVIVED | exit 0 | 
 R6-28 | probe not capped by the per-trade cap | KILLED | exit 1 | failed: tests/unit/risk/test_sizing.py::test_kl05_a_working_cap_below_the_probe_bounds_no_edge_too
 R7-1 | _away rounds toward zero | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_amounts_round_away_from_zero_and_a_short_notional_toward_minus_infinity
+R7-2 | _down rounds equity up | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_an_equity_and_an_available_balance_round_down
+R7-11 | candidate CROSSED stress without fees | KILLED | exit 1 | failed: tests/unit/risk/test_book.py::test_a_crossed_candidate_pays_its_exit_fee_in_the_stress_loss

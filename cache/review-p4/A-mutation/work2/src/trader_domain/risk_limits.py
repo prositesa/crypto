@@ -436,7 +436,7 @@ _SCALAR_DIRECTIONS: Final = MappingProxyType(
         "ai_invalid_trip_count": _LOWER,
         "ai_malformed_trip_count": _LOWER,
         "engine_fault_trip_count": _LOWER,
-        "min_time_to_delivery_s": _HIGHER,
+        "min_time_to_delivery_s": _LOWER,
         "tradfi_closed_session_entries": LimitDirection.FALSE_IS_TIGHTER,
         "tradfi_pre_close_cutoff_s": _HIGHER,
         "controlled_live_capital_fraction": _LOWER,
@@ -474,7 +474,7 @@ def _not_looser(direction: LimitDirection, candidate: object, reference: object)
             return set(candidate) <= set(reference)
     elif direction is LimitDirection.FALSE_IS_TIGHTER:
         if isinstance(candidate, bool) and isinstance(reference, bool):
-            return not candidate
+            return reference or not candidate
     elif direction is LimitDirection.FLATTEN_IS_TIGHTER:
         if isinstance(candidate, DrawdownAction) and isinstance(reference, DrawdownAction):
             return _DRAWDOWN_RANK[candidate] >= _DRAWDOWN_RANK[reference]

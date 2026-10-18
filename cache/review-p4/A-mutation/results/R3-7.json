@@ -1,0 +1,15 @@
+{
+ "id": "R3-7",
+ "task": "R3",
+ "path": "src/trader_domain/risk_inputs.py",
+ "edit": "VenueAuthorization.bound_to ignores the limit-set hash",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1302
+ },
+ "killed_by": [
+  "tests/unit/risk/test_venue_inputs.py::test_a_venue_authorization_binds_the_global_consent_and_its_limit_set"
+ ]
+}

@@ -850,7 +850,7 @@ def assumed_price(
     if order_price is None:
         raise ValueError("a LIMIT order has an order price")
     limit = _positive(order_price, "the order price")
-    return _exact_decimal(limit if sign > 0 else max(market_guess, mark, limit))
+    return _exact_decimal(limit if sign > 0 else max(market_guess, limit))
 
 
 def cost_to_open(  # noqa: PLR0913 - the model, the order, the market and the leverage

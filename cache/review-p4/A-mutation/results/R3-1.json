@@ -1,0 +1,15 @@
+{
+ "id": "R3-1",
+ "task": "R3",
+ "path": "src/trader_domain/risk_inputs.py",
+ "edit": "bracket table: a falling maintenance rate accepted",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 120
+ },
+ "killed_by": [
+  "tests/unit/risk/test_inputs.py::test_a_bracket_table_refuses_holes_falling_rates_rising_leverage_and_bad_moments[rows2-SIGNED_READ-1]"
+ ]
+}

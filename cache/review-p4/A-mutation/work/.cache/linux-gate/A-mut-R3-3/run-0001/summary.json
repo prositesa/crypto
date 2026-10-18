@@ -1,0 +1,55 @@
+{
+ "label": "A-mut-R3-3",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_inputs.py::test_an_outcome_closes_after_it_opens_and_only_a_negative_r_is_a_loss"
+ ],
+ "started_utc": "2026-10-18T03:33:53.777669+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122660,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.2,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 182
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_inputs.py::test_an_outcome_closes_after_it_opens_and_only_a_negative_r_is_a_loss",
+      "kind": "failed",
+      "fingerprint": "098cb36c6bbc3403863d3449e2c2962331d4eb1599282c50857e5227219e8c71",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = TradeOutcome(trade_ref='trd_01JA0000000000000000000000', book=<RiskBook.PAPER: 'PAPER'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), risk_fraction=Decimal('0.0038'), r_net=Decimal('0'), pnl_net=Decimal('-38.0'), opened_utc_ns=1791612000000000000, ",
+       "E        +    where TradeOutcome(trade_ref='trd_01JA0000000000000000000000', book=<RiskBook.PAPER: 'PAPER'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), risk_fraction=Decimal('0.0038'), r_net=Decimal('0'), pnl_net=Decimal('-38.0'), opened_utc_ns=1791612000000000000, close",
+       "E        +      where Decimal('0') = Decimal(0)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "id": "R3-3",
+ "task": "R3",
+ "path": "src/trader_domain/risk_inputs.py",
+ "edit": "TradeOutcome.is_loss counts breakeven as a loss",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 182
+ },
+ "killed_by": [
+  "tests/unit/risk/test_inputs.py::test_an_outcome_closes_after_it_opens_and_only_a_negative_r_is_a_loss"
+ ]
+}

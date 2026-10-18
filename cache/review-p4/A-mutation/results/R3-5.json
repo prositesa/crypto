@@ -1,0 +1,15 @@
+{
+ "id": "R3-5",
+ "task": "R3",
+ "path": "src/trader_domain/risk_inputs.py",
+ "edit": "session_at: an ambiguous schedule picks the first segment",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 180
+ },
+ "killed_by": [
+  "tests/unit/risk/test_inputs.py::test_sessions_find_the_one_segment_and_refuse_ambiguity"
+ ]
+}

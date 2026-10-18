@@ -1,0 +1,53 @@
+{
+ "label": "A-mut-R2-4",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_limit_set.py::test_the_direction_of_every_key_is_the_plans[risk.limits.loss_velocity_window_s]"
+ ],
+ "started_utc": "2026-10-18T03:34:31.560711+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 121228,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.3,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 376
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_the_direction_of_every_key_is_the_plans[risk.limits.loss_velocity_window_s]",
+      "kind": "failed",
+      "fingerprint": "e981281cf6acc7bb0db19ebdf30a0b8cdd035d7ea721b04b10646b9b25786cf2",
+      "lines": [
+       "E       AssertionError: assert <LimitDirection.LOWER_IS_TIGHTER: 'LOWER_IS_TIGHTER'> is <LimitDirection.HIGHER_IS_TIGHTER: 'HIGHER_IS_TIGHTER'>",
+       "E        +  where <LimitDirection.HIGHER_IS_TIGHTER: 'HIGHER_IS_TIGHTER'> = _expected('risk.limits.loss_velocity_window_s')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

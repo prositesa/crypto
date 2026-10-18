@@ -1,0 +1,15 @@
+{
+ "id": "R4-2",
+ "task": "R4",
+ "path": "src/trader_domain/risk_money.py",
+ "edit": "price_on_tick UP/DOWN swapped",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 843
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_golden.py::test_a_price_moves_to_the_tick_in_the_named_direction[81518.65-UP-81518.7]"
+ ]
+}

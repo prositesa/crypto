@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+......F
+=================================== FAILURES ===================================
+____ test_a_venue_authorization_binds_the_global_consent_and_its_limit_set _____
+
+    def test_a_venue_authorization_binds_the_global_consent_and_its_limit_set() -> None:
+        vau = make_vau()
+        assert vau.bound_to(_live())
+        assert not vau.bound_to(None)
+        assert not vau.bound_to(_live(confirmation_id="lva_01JG0000000000000000000000"))
+>       assert not vau.bound_to(_live(limit_set_hash=HASH_B))
+E       AssertionError: assert not True
+E        +  where True = bound_to(LiveAuthorization(confirmation_id='lva_01JE0000000000000000000000', limit_set_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', stage=<LiveStage.CONTROLLED: 'CONTROLLED'>, confirmed_utc_ns=1791619200999999998))
+E        +    where bound_to = VenueAuthorization(vau_id='vau_01JD0000000000000000000000', venue_id=<VenueId.BINANCE: 'BINANCE'>, lva_id='lva_01JE0000000000000000000000', account_fingerprint='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', key_fingerprint='d5a5f4b0006035e5820e80003d6412be120eab77b6c899017ddf6c3f75ec9496', signing_algorithm=<CredentialKind.KEYPAIR_ED25519: 'KEYPAIR_ED25519'>, permissions_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', limit_set_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', recon_clean_utc_ns=1791619200000000000, drill_evidence_hash='d5a5f4b0006035e5820e80003d6412be120eab77b6c899017ddf6c3f75ec9496', issued_utc_ns=1791619201000000000).bound_to
+E        +    and   LiveAuthorization(confirmation_id='lva_01JE0000000000000000000000', limit_set_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', stage=<LiveStage.CONTROLLED: 'CONTROLLED'>, confirmed_utc_ns=1791619200999999998) = _live(limit_set_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99')
+
+tests/unit/risk/test_venue_inputs.py:375: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_venue_inputs.py::test_a_venue_authorization_binds_the_global_consent_and_its_limit_set
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:34:28.150236+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160624, "steps": {"snapshot": {"exit": 0, "seconds": 6.5, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 13.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1302}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_venue_inputs.py::test_a_venue_authorization_binds_the_global_consent_and_its_limit_set", "kind": "failed", "fingerprint": "87cb7b1349dd3df409eb643c37e5e46a065eaa49e7ac3edebecc0d5cf71df107", "lines": ["E       AssertionError: assert not True", "E        +  where True = bound_to(LiveAuthorization(confirmation_id='lva_01JE0000000000000000000000', limit_set_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', stage=<LiveStage.CONTROLLED: 'CONTROLLED'>, confirmed_utc_ns=1791619200999999998))", "E        +    where bound_to = VenueAuthorization(vau_id='vau_01JD0000000000000000000000', venue_id=<VenueId.BINANCE: 'BINANCE'>, lva_id='lva_01JE0000000000000000000000', account_fingerprint='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', key_fingerprint='d5a5f4b0006035e5820e80003d6412be120eab77b6c899017ddf6c3f75ec9496', signing_algorithm=<CredentialKind.KEYPAIR_ED25519: 'KEYPA", "E        +    and   LiveAuthorization(confirmation_id='lva_01JE0000000000000000000000', limit_set_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', stage=<LiveStage.CONTROLLED: 'CONTROLLED'>, confirmed_utc_ns=1791619200999999998) = _live(limit_set_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99')"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_venue_inputs.py::test_a_venue_authorization_binds_the_global_consent_and_its_limit_set
+RED A-mut-R3-7: pytest-B: 2 finding(s)

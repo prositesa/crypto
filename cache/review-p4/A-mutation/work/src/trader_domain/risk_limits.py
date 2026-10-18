@@ -130,7 +130,7 @@ def _within(low: Decimal, high: Decimal | None) -> AfterValidator:
     """A check that a value lies in (``low``, ``high``], or above ``low`` when ``high`` is None."""
 
     def check(value: Decimal) -> Decimal:
-        if value < low or (high is not None and value > high):
+        if value <= low or (high is not None and value > high):
             raise ValueError("the value lies outside the technical range of the key")
         return value
 

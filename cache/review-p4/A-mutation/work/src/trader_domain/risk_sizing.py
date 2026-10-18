@@ -1010,7 +1010,7 @@ def choose_leverage(case: LeverageCase) -> LeverageChoice:
         return _settle(case, lowest, case.quantity, None, lowest, highest)
     target, code = _clip_target(case, highest)
     unit = scale * price if cs is None else cs
-    sized = _on_grid(min(quantity, target / unit), case.step)
+    sized = _on_grid(target / unit, case.step)
     if sized <= 0:
         return _refused(code, lowest, highest)
     return _settle(case, highest, sized, code, lowest, highest)
@@ -1116,7 +1116,7 @@ def reentry_clip(
     losses: list[TradeOutcome] = []
     for outcome in own:
         if not outcome.is_loss:
-            pass
+            losses = []
         elif now - outcome.closed_utc_ns < window:
             losses.append(outcome)
     if not losses:

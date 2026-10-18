@@ -898,7 +898,7 @@ def _meets(case: LeverageCase, estimate: LiquidationEstimate) -> bool:
     if estimate.status is not LiquidationStatus.PRICE:
         return False
     distance = _distance(case, estimate)
-    return distance is not None and distance >= Fraction(case.requirement)
+    return distance is not None and distance > Fraction(case.requirement)
 
 
 def _refused(code: RiskCode, lowest: int | None, highest: int | None) -> LeverageChoice:
@@ -947,7 +947,7 @@ def _clip_target(case: LeverageCase, lever: int) -> tuple[Fraction, RiskCode]:
     budget = max(_ZERO, Fraction(case.margin_cap_fraction) * equity - Fraction(case.margin_used))
     margin_room = budget * lever
     move = Fraction(case.stress_move)
-    share = move
+    share = min(move, Fraction(1, lever)) if case.margin_type is MarginType.ISOLATED else move
     if share == 0:
         return margin_room, RiskCode.LIMIT_MARGIN_BUDGET
     stress_cap = Fraction(case.stress_cap_fraction) * equity / share

@@ -6,3 +6,8 @@ Shared by Claude, Codex and Gemini at the user's request (2026-10-18): use this 
 index and linked notes, never a separate provider memory. Read CRYPTO/AGENTS.md and
 docs/HANDOFF.md first for current work; dated status below is historical if newer evidence
 supersedes it. Record handoffs in the existing HANDOFF and decisions in readme-answers.
+
+2026-10-18: sequential takeover of the SAME unfinished task and uncommitted edits in
+C:/Users/NSDAA/CRYPTO when the other assistant hits its usage limit. No separate checkout,
+worktree, branch or task lane for this continuation. Reuse completed checks. Codex resumes
+Claude's SI0 prerequisite of P4 chunk B, then R8; exact stop belongs in the existing HANDOFF.

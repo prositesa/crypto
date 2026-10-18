@@ -1,0 +1,54 @@
+{
+ "label": "P4-R7-mutation",
+ "head": "f4f79ed7986d261964f322d1d0291f3481eb8b11",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_book.py::test_the_net_cap_gives_more_room_against_the_net_than_with_it"
+ ],
+ "started_utc": "2026-10-18T03:01:18.836505+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 81304,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.0,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_the_net_cap_gives_more_room_against_the_net_than_with_it",
+      "kind": "failed",
+      "fingerprint": "a13b79761ffa081a7db86abcadf9dc82058bbb1a6ea65d7e242fe04166166221",
+      "lines": [
+       "E           AssertionError: assert Fraction(106, 1) == (Fraction(9400, 1) / 100)",
+       "E            +  where Fraction(106, 1) = Fraction((Decimal('106.000')))",
+       "E            +    where Decimal('106.000') = CapHeadroom(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, key='risk.limits.max_net_exposure_fraction', used=Decimal('600.00000000'), limit=Decimal('10000.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('106.000')).max_quantity"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

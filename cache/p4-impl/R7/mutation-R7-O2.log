@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin _____
+
+    def test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin() -> None:
+        inputs = book_inputs([BTCUSDT, BTCUSDC])
+        assert pool_available_usd(inputs, BTCUSDC, TERMS) is None
+        metrics = metrics_of(inputs)
+        rows = cap_headroom(metrics, candidate(inputs, BTCUSDC), LIMITS, base_equity=metrics.equity)
+        pool = cap_of(rows, "available_balance")
+        assert pool.code is RiskCode.INSUFFICIENT_MARGIN
+>       assert pool.max_quantity == 0
+E       AssertionError: assert Decimal('50000000.000') == 0
+E        +  where Decimal('50000000.000') = CapHeadroom(code=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, key='pool.available_balance', used=Decimal('0'), limit=Decimal('1000000000.00000000'), unit_use=Decimal('20.00000000'), max_quantity=Decimal('50000000.000')).max_quantity
+
+tests/unit/risk/test_book.py:730: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin
+1 failed in 0.59s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:00:19.285378+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80896, "steps": {"snapshot": {"exit": 0, "seconds": 9.1, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin", "kind": "failed", "fingerprint": "d21b7ecd4f1230ac57e97aa4929dc29c1b3a0db2c1b6ce7bc40245ee1b3da48a", "lines": ["E       AssertionError: assert Decimal('50000000.000') == 0", "E        +  where Decimal('50000000.000') = CapHeadroom(code=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, key='pool.available_balance', used=Decimal('0'), limit=Decimal('1000000000.00000000'), unit_use=Decimal('20.00000000'), max_quantity=Decimal('50000000.000')).max_quantity"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin
+RED P4-R7-mutation: pytest-B: 3 finding(s)

@@ -1,0 +1,54 @@
+{
+ "label": "P4-R7-mutation",
+ "head": "f4f79ed7986d261964f322d1d0291f3481eb8b11",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_book.py::test_a_dispatched_reservation_and_its_working_order_count_once"
+ ],
+ "started_utc": "2026-10-18T03:00:49.897216+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 81368,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.9,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_a_dispatched_reservation_and_its_working_order_count_once",
+      "kind": "failed",
+      "fingerprint": "81029c2a23201333dea907555d98212f6f52d5e0fa98248beb2dca1b9a9915b1",
+      "lines": [
+       "E       AssertionError: assert Decimal('125.00000000') == Decimal('100')",
+       "E        +  where Decimal('125.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AV",
+       "E        +  and   Decimal('100') = Decimal(100)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

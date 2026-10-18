@@ -1299,8 +1299,6 @@ def _member_list_check(allowed: frozenset[str]) -> ValueCheck:
     def check(value: object) -> str | None:
         if not isinstance(value, tuple) or not value:
             return "the list must keep at least one entry"
-        if len(set(value)) != len(value):
-            return "duplicate entry"
         if not set(value) <= allowed:
             return "an entry is not one of the members this list may hold"
         return None
@@ -1518,7 +1516,7 @@ RISK_MIN_LIQ_BUFFER_RATIO: Final = decimal_key(
     "risk.limits.min_liq_buffer_ratio",
     default=Decimal("3.0"),
     source=_labelled("Liquidation at least 3 stop distances away, slippage included"),
-    ge=LIQ_BUFFER_RATIO_FLOOR,
+    gt=LIQ_BUFFER_RATIO_FLOOR,
 )
 RISK_MIN_LIQ_SIGMA_MULTIPLE: Final = _positive_decimal_key(
     "risk.limits.min_liq_sigma_multiple",

@@ -1,0 +1,55 @@
+{
+ "label": "P4-R7-mutation",
+ "head": "f4f79ed7986d261964f322d1d0291f3481eb8b11",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_book.py::test_the_position_notional_cap_is_on_the_base_equity"
+ ],
+ "started_utc": "2026-10-18T03:01:33.170198+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 81428,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.8,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_the_position_notional_cap_is_on_the_base_equity",
+      "kind": "failed",
+      "fingerprint": "33b09b9bf49787df2e3b9206147a315759a849bf2111a734a19d6aca8524e87e",
+      "lines": [
+       "E       AssertionError: assert Fraction(15, 1) == (Fraction(250, 1) / 100)",
+       "E        +  where Fraction(15, 1) = Fraction((Decimal('15.000')))",
+       "E        +    where Decimal('15.000') = CapHeadroom(code=<RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, key='risk.limits.max_position_notional_fraction', used=Decimal('1000.00000000'), limit=Decimal('2500.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('15.000')).max_quantity",
+       "E        +      where CapHeadroom(code=<RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, key='risk.limits.max_position_notional_fraction', used=Decimal('1000.00000000'), limit=Decimal('2500.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('15.000')) = cap_of((CapHeadroom(code=<RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, key='risk.limits.ma"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

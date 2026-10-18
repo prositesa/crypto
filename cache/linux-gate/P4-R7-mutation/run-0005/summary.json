@@ -1,0 +1,73 @@
+{
+ "label": "P4-R7-mutation",
+ "head": "f4f79ed7986d261964f322d1d0291f3481eb8b11",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_portfolio_correlation.py::test_cr03_four_longs_fill_the_cluster_and_a_fifth_long_is_rejected"
+ ],
+ "started_utc": "2026-10-18T02:59:16.999716+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78896,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.5,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_portfolio_correlation.py::test_cr03_four_longs_fill_the_cluster_and_a_fifth_long_is_rejected",
+      "kind": "failed",
+      "fingerprint": "04d6a905156c50cb8e0f4e5acec3a06c6862e0dc41b9dfffdad97a5ae0ddf3b9",
+      "lines": [
+       "E       AssertionError: assert mappingproxy({'AVAXUSDT': Decimal('25.00000000'), 'BTCUSDT': Decimal('25.00000000'), 'ETHUSDT': Decimal('25.00000000'), 'SOLUSDT': Decimal('25.00000000')}) == {'AVAX': Decimal('100')}",
+       "E",
+       "E         Left contains 4 more items:",
+       "E         {'AVAXUSDT': Decimal('25.00000000'),",
+       "E          'BTCUSDT': Decimal('25.00000000'),",
+       "E          'ETHUSDT': Decimal('25.00000000'),",
+       "E          'SOLUSDT': Decimal('25.00000000')}",
+       "E         Right contains 1 more item:",
+       "E         {'AVAX': Decimal('100')}",
+       "E",
+       "E         Full diff:",
+       "E         - {",
+       "E         + mappingproxy({",
+       "E         -     'AVAX': Decimal('100'),",
+       "E         ?                      ^",
+       "E         +     'AVAXUSDT': Decimal('25.00000000'),",
+       "E         ?          ++++            ^^^^^^^^^",
+       "E         - }",
+       "E         +     'BTCUSDT': Decimal('25.00000000'),",
+       "E         +     'ETHUSDT': Decimal('25.00000000'),",
+       "E         +     'SOLUSDT': Decimal('25.00000000'),",
+       "E         + })"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

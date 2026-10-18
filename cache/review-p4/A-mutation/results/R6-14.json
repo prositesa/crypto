@@ -1,0 +1,15 @@
+{
+ "id": "R6-14",
+ "task": "R6",
+ "path": "src/trader_domain/risk_sizing.py",
+ "edit": "stop distance: slippage moved to the profit side",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1123
+ },
+ "killed_by": [
+  "tests/unit/risk/test_sizing.py::test_the_stop_distance_takes_the_slipped_stop_and_rounds_up"
+ ]
+}

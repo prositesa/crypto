@@ -1,0 +1,53 @@
+{
+ "label": "A-mut-R6-14",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_the_stop_distance_takes_the_slipped_stop_and_rounds_up"
+ ],
+ "started_utc": "2026-10-18T03:59:52.059378+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160500,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.4,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 11.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1123
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_the_stop_distance_takes_the_slipped_stop_and_rounds_up",
+      "kind": "failed",
+      "fingerprint": "1978e7eefd23a6cbb1165c949e5c091d6ef7899a1c2017b6d4291e5d230a895d",
+      "lines": [
+       "E       AssertionError: assert Fraction(7379168681, 500000000000) >= Fraction(6307, 413800)",
+       "E        +  where Fraction(7379168681, 500000000000) = Fraction(Decimal('0.014758337362'))"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

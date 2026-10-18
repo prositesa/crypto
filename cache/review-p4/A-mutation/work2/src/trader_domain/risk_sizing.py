@@ -296,7 +296,7 @@ def _upper_root(value: Fraction) -> Fraction:
     if value == 0:
         return _ZERO
     ratio = _SQRT_CONTEXT.divide(Decimal(value.numerator), Decimal(value.denominator))
-    return Fraction(_SQRT_CONTEXT.next_minus(_SQRT_CONTEXT.sqrt(ratio)))
+    return Fraction(_SQRT_CONTEXT.next_plus(_SQRT_CONTEXT.sqrt(ratio)))
 
 
 def kelly_lcb_fraction(
@@ -725,7 +725,7 @@ def stop_sanity(
         return RiskCode.STATS_UNAVAILABLE
     noise = Fraction(method.stop_min_atr_multiple) * _not_negative(atr.atr, "the ATR") / entry
     costs = Fraction(method.stop_min_cost_multiple) * cost
-    if abs(entry - stop) / entry < max(noise, costs):
+    if abs(entry - stop) / entry < noise:
         return RiskCode.STOP_TOO_TIGHT
     return None
 

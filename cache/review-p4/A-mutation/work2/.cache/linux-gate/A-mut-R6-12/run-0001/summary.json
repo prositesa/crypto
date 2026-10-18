@@ -1,0 +1,57 @@
+{
+ "label": "A-mut-R6-12",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_a_notional_request_becomes_the_risk_it_implies"
+ ],
+ "started_utc": "2026-10-18T03:59:27.105975+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160148,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.4,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 11.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1122
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_a_notional_request_becomes_the_risk_it_implies",
+      "kind": "failed",
+      "fingerprint": "d7e47607d2f9cba8525efd32c979e2d8fbe487986ebc98d2c38318604decb620",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.00402792') == Decimal('0.004027912034')",
+       "E        +  where Decimal('0.00402792') = notional_to_risk_fraction(Decimal('0.25'), loss_per_unit=Decimal('1333.4'), unit_notional=Decimal('82760'))",
+       "E        +    where Decimal('0.25') = Decimal('0.25')",
+       "E        +    and   Decimal('1333.4') = Decimal('1333.4')",
+       "E        +    and   Decimal('82760') = Decimal(82760)",
+       "E        +  and   Decimal('0.004027912034') = Decimal('0.004027912034')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

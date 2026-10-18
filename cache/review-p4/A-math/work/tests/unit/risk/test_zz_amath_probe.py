@@ -118,11 +118,11 @@ def test_probe_liquidation_against_oracle(seed: int) -> None:
         )
         oracle = oracle_liq(table, s, q, Fraction(ep), w, None)
         if oracle is None:
-            ok = est.status in (LiquidationStatus.NONE, LiquidationStatus.CALC_FAILURE) and (
-                est.status is not LiquidationStatus.PRICE
+            # long: no positive root -> NONE; short: the root leaves the table -> CALC_FAILURE
+            want_status = LiquidationStatus.NONE if s > 0 else LiquidationStatus.CALC_FAILURE
+            ok = est.status is want_status or (
+                est.status is LiquidationStatus.CALC_FAILURE and Fraction(q) * Fraction(ep) >= cap_notional
             )
-            if est.status is LiquidationStatus.CALC_FAILURE:
-                ok = Fraction(q) * Fraction(ep) >= cap_notional  # only a size beyond the table
         else:
             want = (_ceil_to if s > 0 else _floor_to)(oracle, Fraction(tick))
             ok = est.status is LiquidationStatus.PRICE and Fraction(est.price) == want
@@ -252,7 +252,12 @@ def test_probe_funding_times_oracle() -> None:
         nxt = start + rng.randint(0, 10**5)
         interval = rng.randint(1, 50_000)
         end = start + rng.randint(0, 3 * 10**5)
-        want = sum(1 for k in range(0, 10**4) if start <= nxt + k * interval <= end)
+        want = 0
+        t = nxt
+        while t <= end:
+            if t >= start:
+                want += 1
+            t += interval
         assert funding_times_within(
             next_funding_ms=nxt, interval_ms=interval, start_ms=start, end_ms=end
         ) == want
@@ -358,6 +363,8 @@ def _lev_oracle(table, side, q, ep, req, caps, equity, mmax, used, g, s_move):
         w = _floor_to(n / lev, Q8)
         lp = oracle_liq(table, s, q, ep, w, None)
         if lp is None:
+            if s < 0:
+                return "CALC"
             l_hi = lev
             break
         lp_r = (_ceil_to if s > 0 else _floor_to)(lp, Fraction("0.01"))

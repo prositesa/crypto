@@ -1,0 +1,15 @@
+{
+ "id": "R0-1",
+ "task": "R0",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "risk_book imports random",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 121
+ },
+ "killed_by": [
+  "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries"
+ ]
+}

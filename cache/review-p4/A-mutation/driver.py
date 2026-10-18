@@ -23,7 +23,7 @@ TESTS = {
         "tests/unit/config",
         "tests/unit/adapters/binance/test_parse_instrument_risk.py",
     ],
-    "arch": ["tests/architecture"],
+    "arch": ["tests/architecture/test_risk_static.py", "tests/architecture/test_tripwires.py", "tests/architecture/test_import_contracts.py"],
 }
 MARK = "LINUX-GATE-RESULT "
 

@@ -1,0 +1,1123 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.limits.]",
+  "failed: tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+  "failed: tests/unit/config/test_registry.py::test_namespace_rows_equal_gl_2_14[risk.limits.max_leverage-H-NEVER]",
+  "failed: tests/unit/config/test_registry.py::test_an_ai_read_of_every_registered_class_h_key_is_refused",
+  "failed: tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+  "failed: tests/unit/config/test_risk_keys.py::test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.ai_invalid_trip_count]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.ai_malformed_trip_count]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.allowed_families]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.allowed_margin_types]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.controlled_live_capital_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.daily_loss_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.data_outage_trip_episodes]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.data_outage_trip_s]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.drawdown_breach_action]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.engine_fault_trip_count]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.initial_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.kelly_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.loss_velocity_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.loss_velocity_window_s]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_cluster_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_consecutive_losses]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_drawdown_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_gross_exposure_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_margin_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_net_exposure_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_notional_share_of_depth]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_notional_share_of_volume_24h]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_open_positions]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_open_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_portfolio_cvar_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_position_notional_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_position_stress_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_risk_per_trade_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_sector_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_stress_loss_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_underlying_notional_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_buffer_ratio]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_distance_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_sigma_multiple]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_quote_volume_24h]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_time_to_delivery_s]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.new_listing_cooldown_hours]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.probe_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.tradfi_closed_session_entries]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.tradfi_pre_close_cutoff_s]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.vol_multiplier_floor]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.ai_invalid_trip_count]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.ai_malformed_trip_count]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.allowed_families]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.allowed_margin_types]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.controlled_live_capital_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.daily_loss_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.data_outage_trip_episodes]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.data_outage_trip_s]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.drawdown_breach_action]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.engine_fault_trip_count]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_spread_bps]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.initial_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.loss_velocity_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.loss_velocity_window_s]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_cluster_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_consecutive_losses]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_drawdown_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_gross_exposure_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_leverage]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_margin_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_net_exposure_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_notional_share_of_depth]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_notional_share_of_volume_24h]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_open_positions]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_open_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_portfolio_cvar_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_position_notional_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_position_stress_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_risk_per_trade_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_sector_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_stress_loss_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_underlying_notional_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_buffer_ratio]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_distance_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_sigma_multiple]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_quote_volume_24h]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_time_to_delivery_s]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.new_listing_cooldown_hours]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.probe_risk_fraction]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.tradfi_closed_session_entries]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.tradfi_pre_close_cutoff_s]",
+  "failed: tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.vol_multiplier_floor]"
+ ],
+ "started_utc": "2026-10-18T02:49:48.704814+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 130376,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.5,
+   "tail": "{\"files\": 828, \"directories\": 105, \"skipped\": 0}",
+   "files": 828,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 73.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 120,
+     "passed": 2854
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[risk.limits.]",
+      "kind": "failed",
+      "fingerprint": "1cb92d10e4967d495135f47e25f214205fff1208a042173733eac3ae97872f26",
+      "lines": [
+       "E   AssertionError: risk.limits.*: AI reach differs"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+      "kind": "failed",
+      "fingerprint": "c807ca69724acba616d61d1a2b1415d86af8432b5655317c5dccbde48f36b229",
+      "lines": [
+       "E   assert '# Defaults of the Step 1b configuration registry (generated; do not edit by hand).\\n#\\n# This is the shape of `ctl config export` (DEPLOYMENT_DESKTOP.md section 6).\\n# The application does NOT read this file. Mutable configuration lives in core.db as\\n# versioned, class-tagged rows, and the only file it reads is bootstrap.toml (DP-05).\\n# There is no settings.yaml. No secret value exis"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_namespace_rows_equal_gl_2_14[risk.limits.max_leverage-H-NEVER]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_an_ai_read_of_every_registered_class_h_key_is_refused",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+      "kind": "failed",
+      "fingerprint": "832b4a70c512c6aa8437c6dc7fbb9fa189a124471faa5e9d651435a143488d5b",
+      "lines": [
+       "E   AssertionError: risk.limits."
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool",
+      "kind": "failed",
+      "fingerprint": "c596eb1d6a5f94394571b468f3c7fc68e839ad4dbae2270fa2c17724b976d77a",
+      "lines": [
+       "E   AssertionError: assert <AiReach.READ: 'READ'> is <AiReach.NEVER: 'NEVER'>"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.ai_invalid_trip_count]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.ai_malformed_trip_count]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.allowed_families]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.allowed_margin_types]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.controlled_live_capital_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.daily_loss_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.data_outage_trip_episodes]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.data_outage_trip_s]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.drawdown_breach_action]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.engine_fault_trip_count]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_delivery.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.coin_m_perpetual.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.crypto_perpetual.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.quarterly_delivery.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.family.tradifi_perpetual.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.initial_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.kelly_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.loss_velocity_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.loss_velocity_window_s]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_cluster_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_consecutive_losses]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_drawdown_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_gross_exposure_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_margin_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_net_exposure_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_notional_share_of_depth]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_notional_share_of_volume_24h]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_open_positions]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_open_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_portfolio_cvar_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_position_notional_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_position_stress_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_risk_per_trade_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_sector_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_stress_loss_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.max_underlying_notional_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_buffer_ratio]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_distance_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_liq_sigma_multiple]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_quote_volume_24h]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.min_time_to_delivery_s]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.new_listing_cooldown_hours]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.probe_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.tradfi_closed_session_entries]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.tradfi_pre_close_cutoff_s]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k2_no_ai_tool_or_role_reads_or_writes_a_hard_limit[risk.limits.vol_multiplier_floor]",
+      "kind": "failed",
+      "fingerprint": "5f8c10ee3810b8c3dd87b6c75bd8e33b1294abcf849916b1d6f400631e8ee1e9",
+      "lines": [
+       "E   Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.ai_invalid_trip_count]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.ai_malformed_trip_count]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.allowed_families]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.allowed_margin_types]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.controlled_live_capital_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.daily_loss_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.data_outage_trip_episodes]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.data_outage_trip_s]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.drawdown_breach_action]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.engine_fault_trip_count]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_delivery.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.coin_m_perpetual.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.crypto_perpetual.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.quarterly_delivery.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.family.tradifi_perpetual.max_spread_bps]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.initial_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.loss_velocity_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.loss_velocity_window_s]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_cluster_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_consecutive_losses]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_drawdown_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_gross_exposure_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_leverage]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_margin_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_net_exposure_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_notional_share_of_depth]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_notional_share_of_volume_24h]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_open_positions]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_open_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_portfolio_cvar_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_position_notional_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_position_stress_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_risk_per_trade_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_sector_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_stress_loss_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.max_underlying_notional_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_buffer_ratio]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_distance_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_liq_sigma_multiple]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_quote_volume_24h]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.min_time_to_delivery_s]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.new_listing_cooldown_hours]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.probe_risk_fraction]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.tradfi_closed_session_entries]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.tradfi_pre_close_cutoff_s]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.vol_multiplier_floor]",
+      "kind": "failed",
+      "fingerprint": "f397198dd012c2caf4cee258344f18af86875129783a188b05a032efc4642a41",
+      "lines": [
+       "E   AssertionError: assert (<KeyClass.H: 'H'>, <AiReach.READ: 'READ'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

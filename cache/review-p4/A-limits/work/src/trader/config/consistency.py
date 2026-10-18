@@ -110,9 +110,6 @@ LIMIT_ORDERINGS: Final[tuple[LimitOrdering, ...]] = (
         LimitOrdering(9, key.name, keys.RISK_MAX_LEVERAGE.name)
         for key in keys.FAMILY_MAX_LEVERAGE_KEYS
     ),
-    LimitOrdering(
-        10, keys.DATA_MAX_AGE_DEPTH_SNAPSHOT_MS.name, keys.EXEC_RISK_MAX_VERDICT_AGE_MS.name
-    ),
 )
 """Rules 1 to 7, 9 and 10 of task R1. Rule 8 is a product and has its own function."""
 MARGIN_RULE: Final = 8

@@ -33,6 +33,8 @@ TOP_LEVEL_PACKAGES = (
     "trader_ctl",
     "trader_dash",
     "trader_lab",
+    # the safe box (.cache/si-design/PLAN.md task SI0; ARCHITECTURE section 6, AR-R-02 (e))
+    "trader_safebox",
 )
 
 # Every package of the layout in ARCHITECTURE.md section 6 (placeholders, AR-A-02). Step 1b adds

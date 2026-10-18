@@ -1,0 +1,26 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_book.py tests/unit/risk/test_portfolio_correlation.py -q -p no:cacheprovider
+.................................................................F...... [ 93%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_the_pool_cost_is_the_cost_to_open_at_the_assumed_price __________
+
+    def test_the_pool_cost_is_the_cost_to_open_at_the_assumed_price() -> None:
+        taker = Fraction("0.0005")
+        inputs = book_inputs([SOL], taker=Decimal("0.0005"))
+        assumed = Fraction("100.15")  # last x 1.0015
+        market = candidate(inputs, SOL, order_kind=OrderKind.MARKET)
+>       assert Fraction(market.unit_pool_cost) == assumed * (1 + taker)
+E       AssertionError: assert Fraction(4014003, 40000) == (Fraction(2003, 20) * (1 + Fraction(1, 2000)))
+E        +  where Fraction(4014003, 40000) = Fraction(Decimal('100.35007500'))
+E        +    where Decimal('100.35007500') = CapCandidate(unit=Exposure(kind=<ExposureKind.CANDIDATE: 'CANDIDATE'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='SOL', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100.00000000'), delta=Decimal('100.00000000'), risk=Decimal('5.00000000'), stress=Decimal('20.05000000'), margin=Decimal('20.00000000')), step=Decimal('0.001'), entry_fee_rate=Decimal('0.0005'), pool_available=Decimal('10000.00000000'), unit_stress_bound=Decimal('30.05000000'), unit_pool_cost=Decimal('100.35007500')).unit_pool_cost
+
+tests/unit/risk/test_book.py:1218: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_the_pool_cost_is_the_cost_to_open_at_the_assumed_price
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:37:21.893799+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82980, "steps": {"snapshot": {"exit": 0, "seconds": 6.5, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 76}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_book.py::test_the_pool_cost_is_the_cost_to_open_at_the_assumed_price", "kind": "failed", "fingerprint": "8ea074697794004a34d5598bfe62774d326aaa8601399728aac2ece3fda58003", "lines": ["E       AssertionError: assert Fraction(4014003, 40000) == (Fraction(2003, 20) * (1 + Fraction(1, 2000)))", "E        +  where Fraction(4014003, 40000) = Fraction(Decimal('100.35007500'))", "E        +    where Decimal('100.35007500') = CapCandidate(unit=Exposure(kind=<ExposureKind.CANDIDATE: 'CANDIDATE'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='SOL', cluster='AVAX', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, sectors=(), margin_asset='USDT', notional=Decimal('100"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_book.py::test_the_pool_cost_is_the_cost_to_open_at_the_assumed_price
+RED P4-AMFIX-work: pytest-B: 2 finding(s)

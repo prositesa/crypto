@@ -1,0 +1,15 @@
+{
+ "id": "R0-5",
+ "task": "R0",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "risk_book turns the stop price into a float",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 239
+ },
+ "killed_by": [
+  "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field"
+ ]
+}

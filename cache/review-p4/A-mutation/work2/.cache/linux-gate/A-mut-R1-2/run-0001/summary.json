@@ -1,0 +1,54 @@
+{
+ "label": "A-mut-R1-2",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor"
+ ],
+ "started_utc": "2026-10-18T03:31:07.415068+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160644,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.7,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1118
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor",
+      "kind": "failed",
+      "fingerprint": "dd1cf6eb4d08d225794198bc1d3bb914af92b371f173c745bd8c398a0e23174c",
+      "lines": [
+       "E           AssertionError: assert Decimal('0.775000000000') == Decimal('0.625')",
+       "E            +  where Decimal('0.775000000000') = drawdown_multiplier(drawdown=Decimal('0.065'), limit=Decimal('0.10'), method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_b",
+       "E            +    where Decimal('0.065') = Decimal('0.065')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

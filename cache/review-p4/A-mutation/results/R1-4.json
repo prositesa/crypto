@@ -1,0 +1,15 @@
+{
+ "id": "R1-4",
+ "task": "R1",
+ "path": "src/trader/config/keys.py",
+ "edit": "min_liq_buffer_ratio default 3.0 -> 2.0",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1125
+ },
+ "killed_by": [
+  "tests/unit/risk/test_sizing.py::test_the_liquidation_requirement_is_the_largest_of_its_four_terms"
+ ]
+}

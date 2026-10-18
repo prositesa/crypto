@@ -1,0 +1,15 @@
+{
+ "id": "R1-1",
+ "task": "R1",
+ "path": "src/trader/config/keys.py",
+ "edit": "kelly_n_min default 50 -> 30",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1104
+ },
+ "killed_by": [
+  "tests/unit/risk/test_sizing.py::test_kl03_m41_the_cold_start_switch_never_takes_the_larger_kelly_after_a_loss"
+ ]
+}

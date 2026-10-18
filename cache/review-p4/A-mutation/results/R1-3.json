@@ -1,0 +1,15 @@
+{
+ "id": "R1-3",
+ "task": "R1",
+ "path": "src/trader/config/keys.py",
+ "edit": "sigma_floor.crypto default 0.005 -> 0.004",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1187
+ },
+ "killed_by": [
+  "tests/unit/risk/test_stats.py::test_m71_a_quiet_series_gets_the_family_floor[CRYPTO_PERPETUAL-floor0]"
+ ]
+}

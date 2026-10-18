@@ -1,0 +1,53 @@
+{
+ "label": "A-mut-R1-3",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_stats.py::test_m71_a_quiet_series_gets_the_family_floor[CRYPTO_PERPETUAL-floor0]"
+ ],
+ "started_utc": "2026-10-18T03:31:33.275484+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160396,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.8,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 11.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1187
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_m71_a_quiet_series_gets_the_family_floor[CRYPTO_PERPETUAL-floor0]",
+      "kind": "failed",
+      "fingerprint": "5d0f1b102f9fc64e0c72466f37d599d96bacd8f6c961b644d9a0509478bce357",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.004') == Decimal('0.005')",
+       "E        +  where Decimal('0.004') = VolEstimate(coin='XYZ', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.004'), sigma_ref=Decimal('0.004000000000'), sigma_1h=Decimal('0.000009726248'), sigma_1d=Decimal('0.000001968323'), sigma_floor=Decimal('0.004'), floored=True, readings=13).sigma_now"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

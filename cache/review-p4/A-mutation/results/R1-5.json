@@ -1,0 +1,15 @@
+{
+ "id": "R1-5",
+ "task": "R1",
+ "path": "src/trader/config/keys.py",
+ "edit": "martingale_window_s default 86400 -> 43200",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 2097
+ },
+ "killed_by": [
+  "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry"
+ ]
+}

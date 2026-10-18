@@ -1,0 +1,60 @@
+{
+ "label": "A-mut-R0-5",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_no_float_in_a_money_field"
+ ],
+ "started_utc": "2026-10-18T03:30:41.083768+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77908,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.7,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 12.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 239
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "kind": "failed",
+      "fingerprint": "ae9239734e4328efa0ad57549a8d3d184d296c43a998f5976f573dafbd2efb00",
+      "lines": [
+       "E       AssertionError: assert ['src/trader_domain/risk_book.py:N [MON-3] float(stop)'] == []",
+       "E",
+       "E         Left contains one more item: 'src/trader_domain/risk_book.py:N [MON-3] float(stop)'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader_domain/risk_book.py:N [MON-3] float(stop)',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

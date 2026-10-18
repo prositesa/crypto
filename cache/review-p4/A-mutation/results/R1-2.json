@@ -1,0 +1,15 @@
+{
+ "id": "R1-2",
+ "task": "R1",
+ "path": "src/trader/config/keys.py",
+ "edit": "brake.drawdown_start default 0.03 -> 0.05",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1118
+ },
+ "killed_by": [
+  "tests/unit/risk/test_sizing.py::test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor"
+ ]
+}

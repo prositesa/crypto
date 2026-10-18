@@ -979,8 +979,15 @@ class ScenarioSet:
 def _filtered_moves(
     item: CoinSeries, sigma: Decimal, clock: BarClock, method: RiskMethod
 ) -> dict[int, Decimal]:
-    """Per day, ``max(-0.99, z x sigma_now)`` with ``z = r_t / sigma_(t-1)`` (the EWMA sigma known
-    the day before, floored at the coin's sigma floor); empty for too short a series."""
+    """Per day, ``max(-0.99, z x sigma_now)`` with ``z = r_t / sigma_(t-1)``, the EWMA sigma known
+    the day before as it is (plan R5: the family floors apply to the volatility estimate, not to
+    this denominator; a floor there would shrink the scenario of a jump after a calm spell); empty
+    for too short a series.
+
+    Raises:
+        StatsError: CALC_FAILURE for a zero ``sigma_(t-1)`` (a flat stretch of the 1d series has
+            no z), STATS_UNAVAILABLE for a 1d series that is not usable.
+    """
     quality = _daily_quality(item.bars_1d, clock, DAILY_SEED_DAYS + 2)
     if quality is VolQuality.INSUFFICIENT:
         return {}
@@ -988,13 +995,15 @@ def _filtered_moves(
         raise _unavailable(f"the 1d series of {item.coin} is {quality}")
     variances = _daily_variances(item.bars_1d, float(method.lambda_d))
     returns = simple_returns(_closes(item.bars_1d))
-    lowest, scale = float(sigma_floor(item.family, method)), float(sigma)
+    scale = float(sigma)
     moves: dict[int, Decimal] = {}
     for index in range(DAILY_SEED_DAYS + 1, len(item.bars_1d)):
         known = variances[index - 1]
         if known is None:  # pragma: no cover - the path is set from the seed on
             raise _failure("the EWMA path has a hole")
-        z = returns[index - 1] / max(math.sqrt(known), lowest)
+        if known <= 0:
+            raise _failure(f"the 1d EWMA sigma of {item.coin} is zero: no z")
+        z = returns[index - 1] / math.sqrt(known)
         moves[item.bars_1d[index].open_time_ms] = max(SCENARIO_FLOOR, quantize_ratio(z * scale))
     return moves
 
@@ -1027,7 +1036,7 @@ def fhs_scenarios(
         if sigma is None:
             raise _unavailable(f"no sigma for {coin}")
         moves = _filtered_moves(by_coin[coin], sigma, clock, method)
-        if len(moves) >= method.cvar_min_days:
+        if len(moves) > method.cvar_min_days:
             columns[coin] = moves
         else:
             short.append(coin)
@@ -1293,8 +1302,10 @@ def max_add_under_cvar(
 
     0 when the book is already over the budget; ``upper`` (floored to the step) when it fits;
     otherwise 40 deterministic bisection steps on [0, upper], then the feasible end floored to the
-    step. The feasible quantities are an interval from 0 (CVaR is convex in the position), so the
-    answer is maximal within one step whenever ``upper / step <= 2^40``.
+    step, raised by one step when that step still fits (a feasible end exactly on the grid, which
+    the bisection only approaches from below). The feasible quantities are an interval from 0
+    (CVaR is convex in the position), so the answer is the largest fitting multiple of the step
+    whenever ``upper / step <= 2^40``.
 
     Raises:
         ValueError: a side that is not LONG or SHORT, a unit notional or step not above zero, a
@@ -1330,7 +1341,12 @@ def max_add_under_cvar(
                 high = middle
     else:
         low = high
-    return _EXACT.multiply(Decimal(math.floor(low / step)), candidate.step)
+    steps = math.floor(low / step)
+    # the bisection only approaches a boundary that lies exactly on the grid (the feasible end
+    # itself fits): the next step up is tried, so the answer is maximal on the step grid
+    if (steps + 1) * step <= upper and fits((steps + 1) * step):
+        steps += 1
+    return _EXACT.multiply(Decimal(steps), candidate.step)
 
 
 # ---------------------------------------------------------------------------------------------

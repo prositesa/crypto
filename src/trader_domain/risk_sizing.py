@@ -47,7 +47,10 @@ is neutral):
 * ``effective_risk_fraction``: ``min(f_req, Kelly cap, per-trade cap) x the product of the brakes``,
   cut down to ``RATIO_QUANTUM``, then at most the re-entry cap of RK-54.
 * ``stop_sanity``: ``RISK.STOP_TOO_TIGHT`` when ``d_stop < max(k_atr x ATR14 / P, k_cost x the
-  round-trip cost)`` (``risk.inv.stop_min_atr_multiple``, ``risk.inv.stop_min_cost_multiple``).
+  round-trip cost)`` (``risk.inv.stop_min_atr_multiple``, ``risk.inv.stop_min_cost_multiple``), or
+  when the stop is not beyond the recent swing level the plan gives (plan amendment 6: the stop is
+  at least ``max(1.5 x ATR14, beyond the recent swing, 4 x round-trip cost)``; the ATR multiple's
+  default is 1.5). Decision: a plan without a swing level skips that term only.
   Decision: the round-trip cost is the entry and the exit fee rates (a rebate counts as zero);
   the stop slippage is already in the loss per unit.
 * ``liquidation_requirement = max((B + 1) x d_x, k_sigma x sigma_d, the minimum distance, the TradFi
@@ -69,7 +72,9 @@ is neutral):
   ``risk.inv.martingale_window_s`` (and no later trade on it closed at R >= 0), quantity and risk
   fraction are at most the smallest of those losing trades'.
 * ``add_on_loss_side`` (RK-55, ``RISK.INV_NO_MARTINGALE``): an ADD is refused when the mark lies on
-  the loss side of the combined position's weighted entry.
+  the loss side of the combined position's weighted entry. Decision (review A-math F2, M§26): also
+  when the held position is losing (the mark on the loss side of its own entry) or the add's price
+  lies on the loss side of the held entry, so a far LIMIT add cannot average down a losing trade.
 
 Fail closed: a NaN, a negative fraction or a missing input raises ``ValueError`` (the engine's
 caller turns it into ``RISK.CALC_FAILURE``); an unknown maintenance rate or ``cum`` rejects the
@@ -701,17 +706,21 @@ def round_trip_cost_fraction(*, entry_fee_rate: Decimal, exit_fee_rate: Decimal)
     return _exact(sum((max(_ZERO, rate) for rate in rates), _ZERO))
 
 
-def stop_sanity(
+def stop_sanity(  # noqa: PLR0913 - the order, its stop, the swing and the two noise terms
     *,
     entry_price: Decimal,
     stop_price: Decimal,
+    swing_price: Decimal | None,
     atr: AtrEstimate,
     round_trip_cost: Decimal,
     method: RiskMethod,
 ) -> RiskCode | None:
     """``RISK.STOP_TOO_TIGHT`` when the stop distance ``|P_e - S| / P_e`` is below ``max(k_atr x
-    ATR14 / P_e, k_cost x round_trip_cost)``; ``RISK.STATS_UNAVAILABLE`` when the ATR is not OK;
-    None when the stop is sane.
+    ATR14 / P_e, k_cost x round_trip_cost)``, or when the stop does not lie beyond the recent
+    swing (plan amendment 6): a long's stop at or above ``swing_price`` (the swing low), a short's
+    at or below it (the swing high). ``swing_price`` None means the plan gave no swing level: that
+    term is skipped (the ATR and cost terms still apply). ``RISK.STATS_UNAVAILABLE`` when the ATR
+    is not OK; None when the stop is sane. The side is the stop's: below the entry is a long.
 
     Raises:
         ValueError: a price not above zero, the stop at the entry, a negative cost.
@@ -721,6 +730,11 @@ def stop_sanity(
     cost = _not_negative(round_trip_cost, "the round-trip cost")
     if stop == entry:
         raise ValueError("a stop lies away from the entry")
+    if swing_price is not None:
+        swing = _positive(swing_price, "the swing price")
+        long_side = stop < entry
+        if (long_side and stop >= swing) or (not long_side and stop <= swing):
+            return RiskCode.STOP_TOO_TIGHT
     if atr.quality is not VolQuality.OK or atr.atr is None:
         return RiskCode.STATS_UNAVAILABLE
     noise = Fraction(method.stop_min_atr_multiple) * _not_negative(atr.atr, "the ATR") / entry
@@ -1135,15 +1149,30 @@ def add_on_loss_side(
     legs: Sequence[tuple[Decimal, Decimal]],
     contract_size: Decimal | None,
 ) -> bool:
-    """True when an ADD would average down (RK-55, ``RISK.INV_NO_MARTINGALE``): the mark lies on
-    the loss side of the weighted entry of the combined position ``legs`` (quantity, price; the
-    held position and the add), below it for a long, above it for a short. The combined entry is
-    ``risk_money.combined_entry`` (harmonic for an inverse contract, rounded against the position).
+    """True when an ADD would average down (RK-55, ``RISK.INV_NO_MARTINGALE``; M§26 never raise
+    risk after losses). ``legs`` are (quantity, price): the held position's legs first and the add
+    last. Refused when any holds (the tighter reading wins):
+
+    * the mark lies on the loss side of the weighted entry of the combined position (RK-55's
+      words): below it for a long, above it for a short;
+    * the held position itself is losing: the mark on the loss side of the held legs' entry (an
+      add far below the mark can pull the combined entry under the mark of a losing long);
+    * the add's price lies on the loss side of the held entry (a long buying below it, a short
+      selling above it).
+
+    A price exactly at an entry is not on its loss side. Every entry is
+    ``risk_money.combined_entry`` (harmonic for an inverse contract, rounded against the
+    position).
 
     Raises:
-        ValueError: a FLAT side, a mark not above zero, or as ``combined_entry``.
+        ValueError: a FLAT side, a mark not above zero, fewer than two legs, or as
+            ``combined_entry``.
     """
     sign = _sign(side)
     mark = _positive(mark_price, "the mark price")
-    entry = Fraction(combined_entry(legs, side=side, contract_size=contract_size))
-    return sign * (mark - entry) < 0
+    if len(legs) < _MIN_RESULTS:
+        raise ValueError("an ADD has the held legs and the add")
+    combined = Fraction(combined_entry(legs, side=side, contract_size=contract_size))
+    held = Fraction(combined_entry(legs[:-1], side=side, contract_size=contract_size))
+    add_price = _positive(legs[-1][1], "the add price")
+    return sign * (mark - combined) < 0 or sign * (mark - held) < 0 or sign * (add_price - held) < 0

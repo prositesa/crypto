@@ -1,0 +1,65 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py -x -q -p no:cacheprovider
+........................................................................ [ 27%]
+.............................................F
+=================================== FAILURES ===================================
+_____ test_a_root_beyond_the_last_cap_sends_the_estimate_to_the_last_tier ______
+
+    def test_a_root_beyond_the_last_cap_sends_the_estimate_to_the_last_tier() -> None:
+        # 1x short of 31.14 at 100 (notional 3,114, tier 3): tier 3's price ~193.0 is a notional of
+        # ~6,010 beyond the last cap; the last tier's price 192.6752.. (notional 5,999.905) is the one
+        # consistent root, so the trade is priced, not refused
+        quantity, entry, wallet = Fraction("31.14"), Fraction(100), Fraction(3114)
+        tiers = oracle_tiers(A_MUT_00_TABLE)
+        entry_root = plan_root(wallet, tiers[3][3], -1, quantity, entry, tiers[3][2], None)
+        assert entry_root is not None
+        assert oracle_tier_of(tiers, quantity * entry_root) is None
+        root = plan_root(wallet, tiers[5][3], -1, quantity, entry, tiers[5][2], None)
+        assert root is not None
+        assert oracle_tier_of(tiers, quantity * root) == 5
+        estimate = liquidation_price(
+            A_MUT_00_TABLE,
+            model=USDM,
+            side=SHORT,
+            quantity=Decimal("31.14"),
+            entry_price=Decimal(100),
+            wallet=Decimal(3114),
+            contract_size=None,
+            contract_value=None,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=None,
+        )
+>       assert (estimate.status, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            5,
+            2,
+        )
+E       AssertionError: assert (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, 3, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, 5, 2)
+E         
+E         At index 0 diff: <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> != <LiquidationStatus.PRICE: 'PRICE'>
+E         
+E         Full diff:
+E           (
+E         -     <LiquidationStatus.PRICE: 'PRICE'>,
+E         +     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,
+E         -     5,
+E         ?     ^
+E         +     3,
+E         ?     ^
+E         -     2,
+E         ?     ^
+E         +     1,
+E         ?     ^
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:944: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_root_beyond_the_last_cap_sends_the_estimate_to_the_last_tier
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:58:36.879886+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 98848, "steps": {"snapshot": {"exit": 0, "seconds": 16.2, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 117}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_golden.py::test_a_root_beyond_the_last_cap_sends_the_estimate_to_the_last_tier", "kind": "failed", "fingerprint": "5484696a80557fcec36392f31db50c5d73b6f28c6fac1eccb8874b1497b1b961", "lines": ["E       AssertionError: assert (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, 3, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, 5, 2)", "E", "E         At index 0 diff: <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> != <LiquidationStatus.PRICE: 'PRICE'>", "E", "E         Full diff:", "E           (", "E         -     <LiquidationStatus.PRICE: 'PRICE'>,", "E         +     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,", "E         -     5,", "E         ?     ^", "E         +     3,", "E         ?     ^", "E         -     2,", "E         ?     ^", "E         +     1,", "E         ?     ^", "E           )"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_risk_math_golden.py::test_a_root_beyond_the_last_cap_sends_the_estimate_to_the_last_tier
+RED P4-AMFIX-mutation: pytest-B: 2 finding(s)

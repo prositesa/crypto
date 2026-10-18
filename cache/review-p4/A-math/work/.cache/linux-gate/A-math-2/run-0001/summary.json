@@ -1,0 +1,103 @@
+{
+ "label": "A-math-2",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[0]",
+  "failed: tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[1]",
+  "failed: tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[2]",
+  "failed: tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[3]",
+  "failed: tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[4]",
+  "failed: tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[5]"
+ ],
+ "started_utc": "2026-10-18T03:28:24.252011+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80380,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.0,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 6,
+     "passed": 8
+    },
+    "deselected": 11,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[0]",
+      "kind": "failed",
+      "fingerprint": "c93ea6dfa97fb51b743b48776178566bb9e9015fee14d6e3748f8091c9b26ab5",
+      "lines": [
+       "E       AssertionError: [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('81621.79'), Fraction(15084, 125), 41, Fraction(24023084494829, 100000000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('265.72'), Fraction(37540817, 1000), 13, Fraction(19183357487, 25000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('25077.85'), Fraction(390331, 1000), 19, Fraction(2575",
+       "E       assert not [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('81621.79'), Fraction(15084, 125), 41, Fraction(24023084494829, 100000000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('265.72'), Fraction(37540817, 1000), 13, Fraction(19183357487, 25000), "
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[1]",
+      "kind": "failed",
+      "fingerprint": "1c64fe995752d32c4bf37c360d8262874d0debf2a7be3d34db58e9c0108ef534",
+      "lines": [
+       "E       AssertionError: [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('28157.9'), Fraction(330307, 1000), 33, Fraction(1761505961231, 6250000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('29071.66'), Fraction(85889, 250), 33, Fraction(3783236069303, 12500000), ...)]",
+       "E       assert not [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('28157.9'), Fraction(330307, 1000), 33, Fraction(1761505961231, 6250000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('29071.66'), Fraction(85889, 250), 33, Fraction(3783236069303, 12500000),"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[2]",
+      "kind": "failed",
+      "fingerprint": "b92cfacfbc9b05ea91c0fbb1e342ff4b7d165019cd2340d331ff903d59a2e476",
+      "lines": [
+       "E       AssertionError: [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('19432.7'), Fraction(493449, 1000), 24, Fraction(31963487941, 80000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('47426.77'), Fraction(205103, 1000), 37, Fraction(26290196776513, 100000000), ...)]",
+       "E       assert not [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('19432.7'), Fraction(493449, 1000), 24, Fraction(31963487941, 80000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('47426.77'), Fraction(205103, 1000), 37, Fraction(26290196776513, 100000000),"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[3]",
+      "kind": "failed",
+      "fingerprint": "4854226195cc1db5676f790b8457e30cddc3b459a8c6fe280af550c5f6e99edc",
+      "lines": [
+       "E       AssertionError: [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('6094.97'), Fraction(775743, 500), 33, Fraction(5731067045709, 20000000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('24597.88'), Fraction(15977, 40), 33, Fraction(29772752178787, 100000000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('18915.36'), Fraction(125141, 250), 50, Fraction(147",
+       "E       assert not [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('6094.97'), Fraction(775743, 500), 33, Fraction(5731067045709, 20000000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('24597.88'), Fraction(15977, 40), 33, Fraction(29772752178787, 100000000)"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[4]",
+      "kind": "failed",
+      "fingerprint": "da1973f20cd76a11d95811e4d35d5de086b17151605e891b8d04a96533883a3a",
+      "lines": [
+       "E       AssertionError: [('BTCUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('28308.17'), Fraction(705903, 1000), 44, Fraction(181662019341, 400000), ...)]",
+       "E       assert not [('BTCUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('28308.17'), Fraction(705903, 1000), 44, Fraction(181662019341, 400000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=4, iterations=1), None)]"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[5]",
+      "kind": "failed",
+      "fingerprint": "b1be764c86d7993c977040ee7faf3e898b095db2edcbef7a4a75c7922d06eacb",
+      "lines": [
+       "E       AssertionError: [('BTCUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('30488.94'), Fraction(16181, 500), 45, Fraction(2740786323, 125000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('49997.07'), Fraction(97377, 500), 17, Fraction(57277231592823, 100000000), ...)]",
+       "E       assert not [('BTCUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('30488.94'), Fraction(16181, 500), 45, Fraction(2740786323, 125000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=2, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('49997.07'), Fraction(97377, 500), 17, Fraction(57277231592823, 100000000), Li"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

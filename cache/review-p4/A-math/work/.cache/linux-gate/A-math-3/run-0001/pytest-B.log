@@ -1,0 +1,63 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_zz_amath_probe.py -q -s
+..............F3 code 10.04500000 oracle 201/20 10.05
+F.......F1 stop_min_atr_multiple 0.5 code None
+FF2 refused False
+FAMATH-HASH 264a5a1ad942ef6c797e0c2629e57a86a3cc070bbfd5491a44c6e8ad1451f8b7
+.
+=================================== FAILURES ===================================
+____________ test_probe_F3_inverse_exit_fee_understated_for_a_long _____________
+
+    def test_probe_F3_inverse_exit_fee_understated_for_a_long() -> None:
+        """USD cost of one inverse contract stopped at S_x: price move CS(Pe-Sx)/Pe plus the exit fee,
+        which is (CS/Sx coin) x c_x valued at Sx = CS x c_x USD. The code gives CS c_x Sx/Pe."""
+        got = loss_per_unit(
+            side=LONG, entry_price=Decimal(100_000), stop_price=Decimal(90_000),
+            stop_slippage=Decimal(0),
+            costs=CostTerms(entry_fee_rate=Decimal(0), exit_fee_rate=Decimal("0.0005"),
+                            funding_rate=Decimal(0), funding_intervals=0, slippage_k=Decimal(2)),
+            contract_size=Decimal(100),
+        )
+        oracle = Fraction(100) * Fraction(10_000, 100_000) + Fraction(100) * Fraction("0.0005")
+        print("F3 code", got, "oracle", oracle, float(oracle))
+>       assert Fraction(got) == oracle
+E       AssertionError: assert Fraction(2009, 200) == Fraction(201, 20)
+E        +  where Fraction(2009, 200) = Fraction(Decimal('10.04500000'))
+
+tests/unit/risk/test_zz_amath_probe.py:309: AssertionError
+__ test_probe_F1_stop_at_one_atr_passes_although_amendment6_asks_for_1_5_atr ___
+
+    def test_probe_F1_stop_at_one_atr_passes_although_amendment6_asks_for_1_5_atr() -> None:
+        """AMENDMENT 6: the stop is at least max(1.5 x ATR14, the recent swing, 4 x round-trip cost)."""
+        entry = Decimal(100)
+        atr = AtrEstimate(quality=VolQuality.OK, atr=Decimal(2), bars=100)
+        stop = Decimal(98)  # exactly 1.0 ATR away; 1.5 ATR would be 97
+        code = stop_sanity(entry_price=entry, stop_price=stop, atr=atr,
+                           round_trip_cost=Decimal("0.001"), method=METHOD)
+        print("F1 stop_min_atr_multiple", METHOD.stop_min_atr_multiple, "code", code)
+>       assert code is not None
+E       assert None is not None
+
+tests/unit/risk/test_zz_amath_probe.py:478: AssertionError
+________ test_probe_F2_limit_add_below_the_mark_on_a_losing_long_passes ________
+
+    def test_probe_F2_limit_add_below_the_mark_on_a_losing_long_passes() -> None:
+        """RK-55 / M26 no averaging down: a long held at 100 with the mark at 90 is losing; an ADD of
+        10 at a LIMIT price 50 is averaging down, but the combined weighted entry (54.5) is below the
+        mark, so add_on_loss_side says False (the ADD is not refused)."""
+        refused = add_on_loss_side(
+            side=LONG, mark_price=Decimal(90),
+            legs=[(Decimal(1), Decimal(100)), (Decimal(10), Decimal(50))], contract_size=None,
+        )
+        print("F2 refused", refused)
+>       assert refused
+E       assert False
+
+tests/unit/risk/test_zz_amath_probe.py:490: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_zz_amath_probe.py::test_probe_F3_inverse_exit_fee_understated_for_a_long
+FAILED tests/unit/risk/test_zz_amath_probe.py::test_probe_F1_stop_at_one_atr_passes_although_amendment6_asks_for_1_5_atr
+FAILED tests/unit/risk/test_zz_amath_probe.py::test_probe_F2_limit_add_below_the_mark_on_a_losing_long_passes
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:28:51.850178+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 83576, "steps": {"snapshot": {"exit": 0, "seconds": 13.5, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 22}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_F3_inverse_exit_fee_understated_for_a_long", "kind": "failed", "fingerprint": "7fbeef13576c8a153e4c1d28b44d3d31124d23fd628974214e12c0f18fcf884d", "lines": ["E       AssertionError: assert Fraction(2009, 200) == Fraction(201, 20)", "E        +  where Fraction(2009, 200) = Fraction(Decimal('10.04500000'))"]}, {"id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_F1_stop_at_one_atr_passes_although_amendment6_asks_for_1_5_atr", "kind": "failed", "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736", "lines": ["E       assert None is not None"]}, {"id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_F2_limit_add_below_the_mark_on_a_losing_long_passes", "kind": "failed", "fingerprint": "7e732176c9b36870c7c73f6dcad3bbcf0dad24d02ef38c36a4c66a573817772a", "lines": ["E       assert False"]}], "skips": {}}}}}

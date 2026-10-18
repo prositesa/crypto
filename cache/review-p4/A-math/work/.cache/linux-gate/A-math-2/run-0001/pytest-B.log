@@ -1,0 +1,320 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_zz_amath_probe.py -q -k liquidation_against or funding or choose
+FFFFFF........                                                           [100%]
+=================================== FAILURES ===================================
+___________________ test_probe_liquidation_against_oracle[0] ___________________
+
+seed = 0
+
+    @pytest.mark.parametrize("seed", range(6))
+    def test_probe_liquidation_against_oracle(seed: int) -> None:
+        rng = random.Random(seed)
+        tick = Decimal("0.01")
+        mismatches = []
+        for _ in range(400):
+            table = rng.choice([FAQ_BTC_TABLE, FAQ_ETH_TABLE, SYNTHETIC_CRYPTO_TABLE])
+            side = rng.choice([LONG, SHORT])
+            s = SIGN[side]
+            ep = Decimal(rng.randint(1000, 10_000_000)) / 100
+            cap_notional = Fraction(table.tiers[-1].cap)
+            notional = Fraction(rng.randint(1, int(cap_notional) - 1))
+            q = _floor_to(notional / Fraction(ep), Fraction(1, 1000))
+            if q <= 0:
+                continue
+            lever = rng.randint(1, 50)
+            w = _floor_to(q * Fraction(ep) / lever, Q8)
+            est = liquidation_price(
+                table,
+                model=MarginModel.BINANCE_USDM,
+                side=side,
+                quantity=Decimal(q.numerator) / Decimal(q.denominator),
+                entry_price=ep,
+                wallet=Decimal(w.numerator) / Decimal(w.denominator),
+                contract_size=None,
+                contract_value=None,
+                tick=tick,
+                cross=None,
+                venue_terms=None,
+            )
+            oracle = oracle_liq(table, s, q, Fraction(ep), w, None)
+            if oracle is None:
+                # long: no positive root -> NONE; short: the root leaves the table -> CALC_FAILURE
+                want_status = LiquidationStatus.NONE if s > 0 else LiquidationStatus.CALC_FAILURE
+                ok = est.status is want_status or (
+                    est.status is LiquidationStatus.CALC_FAILURE and Fraction(q) * Fraction(ep) >= cap_notional
+                )
+            else:
+                want = (_ceil_to if s > 0 else _floor_to)(oracle, Fraction(tick))
+                ok = est.status is LiquidationStatus.PRICE and Fraction(est.price) == want
+            if not ok:
+                mismatches.append((table.symbol, side, ep, q, lever, w, est, oracle))
+>       assert not mismatches, mismatches[:3]
+E       AssertionError: [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('81621.79'), Fraction(15084, 125), 41, Fraction(24023084494829, 100000000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('265.72'), Fraction(37540817, 1000), 13, Fraction(19183357487, 25000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('25077.85'), Fraction(390331, 1000), 19, Fraction(25759637548289, 50000000), ...)]
+E       assert not [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('81621.79'), Fraction(15084, 125), 41, Fraction(24023084494829, 100000000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('265.72'), Fraction(37540817, 1000), 13, Fraction(19183357487, 25000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('25077.85'), Fraction(390331, 1000), 19, Fraction(25759637548289, 50000000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('87262.12'), Fraction(54723, 500), 37, Fraction(3226516887, 12500), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('64855.62'), Fraction(18267, 125), 50, Fraction(59235880527, 312500), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None)]
+
+tests/unit/risk/test_zz_amath_probe.py:131: AssertionError
+___________________ test_probe_liquidation_against_oracle[1] ___________________
+
+seed = 1
+
+    @pytest.mark.parametrize("seed", range(6))
+    def test_probe_liquidation_against_oracle(seed: int) -> None:
+        rng = random.Random(seed)
+        tick = Decimal("0.01")
+        mismatches = []
+        for _ in range(400):
+            table = rng.choice([FAQ_BTC_TABLE, FAQ_ETH_TABLE, SYNTHETIC_CRYPTO_TABLE])
+            side = rng.choice([LONG, SHORT])
+            s = SIGN[side]
+            ep = Decimal(rng.randint(1000, 10_000_000)) / 100
+            cap_notional = Fraction(table.tiers[-1].cap)
+            notional = Fraction(rng.randint(1, int(cap_notional) - 1))
+            q = _floor_to(notional / Fraction(ep), Fraction(1, 1000))
+            if q <= 0:
+                continue
+            lever = rng.randint(1, 50)
+            w = _floor_to(q * Fraction(ep) / lever, Q8)
+            est = liquidation_price(
+                table,
+                model=MarginModel.BINANCE_USDM,
+                side=side,
+                quantity=Decimal(q.numerator) / Decimal(q.denominator),
+                entry_price=ep,
+                wallet=Decimal(w.numerator) / Decimal(w.denominator),
+                contract_size=None,
+                contract_value=None,
+                tick=tick,
+                cross=None,
+                venue_terms=None,
+            )
+            oracle = oracle_liq(table, s, q, Fraction(ep), w, None)
+            if oracle is None:
+                # long: no positive root -> NONE; short: the root leaves the table -> CALC_FAILURE
+                want_status = LiquidationStatus.NONE if s > 0 else LiquidationStatus.CALC_FAILURE
+                ok = est.status is want_status or (
+                    est.status is LiquidationStatus.CALC_FAILURE and Fraction(q) * Fraction(ep) >= cap_notional
+                )
+            else:
+                want = (_ceil_to if s > 0 else _floor_to)(oracle, Fraction(tick))
+                ok = est.status is LiquidationStatus.PRICE and Fraction(est.price) == want
+            if not ok:
+                mismatches.append((table.symbol, side, ep, q, lever, w, est, oracle))
+>       assert not mismatches, mismatches[:3]
+E       AssertionError: [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('28157.9'), Fraction(330307, 1000), 33, Fraction(1761505961231, 6250000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('29071.66'), Fraction(85889, 250), 33, Fraction(3783236069303, 12500000), ...)]
+E       assert not [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('28157.9'), Fraction(330307, 1000), 33, Fraction(1761505961231, 6250000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('29071.66'), Fraction(85889, 250), 33, Fraction(3783236069303, 12500000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None)]
+
+tests/unit/risk/test_zz_amath_probe.py:131: AssertionError
+___________________ test_probe_liquidation_against_oracle[2] ___________________
+
+seed = 2
+
+    @pytest.mark.parametrize("seed", range(6))
+    def test_probe_liquidation_against_oracle(seed: int) -> None:
+        rng = random.Random(seed)
+        tick = Decimal("0.01")
+        mismatches = []
+        for _ in range(400):
+            table = rng.choice([FAQ_BTC_TABLE, FAQ_ETH_TABLE, SYNTHETIC_CRYPTO_TABLE])
+            side = rng.choice([LONG, SHORT])
+            s = SIGN[side]
+            ep = Decimal(rng.randint(1000, 10_000_000)) / 100
+            cap_notional = Fraction(table.tiers[-1].cap)
+            notional = Fraction(rng.randint(1, int(cap_notional) - 1))
+            q = _floor_to(notional / Fraction(ep), Fraction(1, 1000))
+            if q <= 0:
+                continue
+            lever = rng.randint(1, 50)
+            w = _floor_to(q * Fraction(ep) / lever, Q8)
+            est = liquidation_price(
+                table,
+                model=MarginModel.BINANCE_USDM,
+                side=side,
+                quantity=Decimal(q.numerator) / Decimal(q.denominator),
+                entry_price=ep,
+                wallet=Decimal(w.numerator) / Decimal(w.denominator),
+                contract_size=None,
+                contract_value=None,
+                tick=tick,
+                cross=None,
+                venue_terms=None,
+            )
+            oracle = oracle_liq(table, s, q, Fraction(ep), w, None)
+            if oracle is None:
+                # long: no positive root -> NONE; short: the root leaves the table -> CALC_FAILURE
+                want_status = LiquidationStatus.NONE if s > 0 else LiquidationStatus.CALC_FAILURE
+                ok = est.status is want_status or (
+                    est.status is LiquidationStatus.CALC_FAILURE and Fraction(q) * Fraction(ep) >= cap_notional
+                )
+            else:
+                want = (_ceil_to if s > 0 else _floor_to)(oracle, Fraction(tick))
+                ok = est.status is LiquidationStatus.PRICE and Fraction(est.price) == want
+            if not ok:
+                mismatches.append((table.symbol, side, ep, q, lever, w, est, oracle))
+>       assert not mismatches, mismatches[:3]
+E       AssertionError: [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('19432.7'), Fraction(493449, 1000), 24, Fraction(31963487941, 80000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('47426.77'), Fraction(205103, 1000), 37, Fraction(26290196776513, 100000000), ...)]
+E       assert not [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('19432.7'), Fraction(493449, 1000), 24, Fraction(31963487941, 80000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('47426.77'), Fraction(205103, 1000), 37, Fraction(26290196776513, 100000000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None)]
+
+tests/unit/risk/test_zz_amath_probe.py:131: AssertionError
+___________________ test_probe_liquidation_against_oracle[3] ___________________
+
+seed = 3
+
+    @pytest.mark.parametrize("seed", range(6))
+    def test_probe_liquidation_against_oracle(seed: int) -> None:
+        rng = random.Random(seed)
+        tick = Decimal("0.01")
+        mismatches = []
+        for _ in range(400):
+            table = rng.choice([FAQ_BTC_TABLE, FAQ_ETH_TABLE, SYNTHETIC_CRYPTO_TABLE])
+            side = rng.choice([LONG, SHORT])
+            s = SIGN[side]
+            ep = Decimal(rng.randint(1000, 10_000_000)) / 100
+            cap_notional = Fraction(table.tiers[-1].cap)
+            notional = Fraction(rng.randint(1, int(cap_notional) - 1))
+            q = _floor_to(notional / Fraction(ep), Fraction(1, 1000))
+            if q <= 0:
+                continue
+            lever = rng.randint(1, 50)
+            w = _floor_to(q * Fraction(ep) / lever, Q8)
+            est = liquidation_price(
+                table,
+                model=MarginModel.BINANCE_USDM,
+                side=side,
+                quantity=Decimal(q.numerator) / Decimal(q.denominator),
+                entry_price=ep,
+                wallet=Decimal(w.numerator) / Decimal(w.denominator),
+                contract_size=None,
+                contract_value=None,
+                tick=tick,
+                cross=None,
+                venue_terms=None,
+            )
+            oracle = oracle_liq(table, s, q, Fraction(ep), w, None)
+            if oracle is None:
+                # long: no positive root -> NONE; short: the root leaves the table -> CALC_FAILURE
+                want_status = LiquidationStatus.NONE if s > 0 else LiquidationStatus.CALC_FAILURE
+                ok = est.status is want_status or (
+                    est.status is LiquidationStatus.CALC_FAILURE and Fraction(q) * Fraction(ep) >= cap_notional
+                )
+            else:
+                want = (_ceil_to if s > 0 else _floor_to)(oracle, Fraction(tick))
+                ok = est.status is LiquidationStatus.PRICE and Fraction(est.price) == want
+            if not ok:
+                mismatches.append((table.symbol, side, ep, q, lever, w, est, oracle))
+>       assert not mismatches, mismatches[:3]
+E       AssertionError: [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('6094.97'), Fraction(775743, 500), 33, Fraction(5731067045709, 20000000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('24597.88'), Fraction(15977, 40), 33, Fraction(29772752178787, 100000000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('18915.36'), Fraction(125141, 250), 50, Fraction(14794294161, 78125), ...)]
+E       assert not [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('6094.97'), Fraction(775743, 500), 33, Fraction(5731067045709, 20000000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('24597.88'), Fraction(15977, 40), 33, Fraction(29772752178787, 100000000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('18915.36'), Fraction(125141, 250), 50, Fraction(14794294161, 78125), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('48977.06'), Fraction(203611, 1000), 29, Fraction(34387131598827, 100000000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('15706.43'), Fraction(590257, 1000), 38, Fraction(24396921717131, 100000000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('47675.74'), Fraction(25601, 125), 40, Fraction(61027330987, 250000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None)]
+
+tests/unit/risk/test_zz_amath_probe.py:131: AssertionError
+___________________ test_probe_liquidation_against_oracle[4] ___________________
+
+seed = 4
+
+    @pytest.mark.parametrize("seed", range(6))
+    def test_probe_liquidation_against_oracle(seed: int) -> None:
+        rng = random.Random(seed)
+        tick = Decimal("0.01")
+        mismatches = []
+        for _ in range(400):
+            table = rng.choice([FAQ_BTC_TABLE, FAQ_ETH_TABLE, SYNTHETIC_CRYPTO_TABLE])
+            side = rng.choice([LONG, SHORT])
+            s = SIGN[side]
+            ep = Decimal(rng.randint(1000, 10_000_000)) / 100
+            cap_notional = Fraction(table.tiers[-1].cap)
+            notional = Fraction(rng.randint(1, int(cap_notional) - 1))
+            q = _floor_to(notional / Fraction(ep), Fraction(1, 1000))
+            if q <= 0:
+                continue
+            lever = rng.randint(1, 50)
+            w = _floor_to(q * Fraction(ep) / lever, Q8)
+            est = liquidation_price(
+                table,
+                model=MarginModel.BINANCE_USDM,
+                side=side,
+                quantity=Decimal(q.numerator) / Decimal(q.denominator),
+                entry_price=ep,
+                wallet=Decimal(w.numerator) / Decimal(w.denominator),
+                contract_size=None,
+                contract_value=None,
+                tick=tick,
+                cross=None,
+                venue_terms=None,
+            )
+            oracle = oracle_liq(table, s, q, Fraction(ep), w, None)
+            if oracle is None:
+                # long: no positive root -> NONE; short: the root leaves the table -> CALC_FAILURE
+                want_status = LiquidationStatus.NONE if s > 0 else LiquidationStatus.CALC_FAILURE
+                ok = est.status is want_status or (
+                    est.status is LiquidationStatus.CALC_FAILURE and Fraction(q) * Fraction(ep) >= cap_notional
+                )
+            else:
+                want = (_ceil_to if s > 0 else _floor_to)(oracle, Fraction(tick))
+                ok = est.status is LiquidationStatus.PRICE and Fraction(est.price) == want
+            if not ok:
+                mismatches.append((table.symbol, side, ep, q, lever, w, est, oracle))
+>       assert not mismatches, mismatches[:3]
+E       AssertionError: [('BTCUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('28308.17'), Fraction(705903, 1000), 44, Fraction(181662019341, 400000), ...)]
+E       assert not [('BTCUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('28308.17'), Fraction(705903, 1000), 44, Fraction(181662019341, 400000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=4, iterations=1), None)]
+
+tests/unit/risk/test_zz_amath_probe.py:131: AssertionError
+___________________ test_probe_liquidation_against_oracle[5] ___________________
+
+seed = 5
+
+    @pytest.mark.parametrize("seed", range(6))
+    def test_probe_liquidation_against_oracle(seed: int) -> None:
+        rng = random.Random(seed)
+        tick = Decimal("0.01")
+        mismatches = []
+        for _ in range(400):
+            table = rng.choice([FAQ_BTC_TABLE, FAQ_ETH_TABLE, SYNTHETIC_CRYPTO_TABLE])
+            side = rng.choice([LONG, SHORT])
+            s = SIGN[side]
+            ep = Decimal(rng.randint(1000, 10_000_000)) / 100
+            cap_notional = Fraction(table.tiers[-1].cap)
+            notional = Fraction(rng.randint(1, int(cap_notional) - 1))
+            q = _floor_to(notional / Fraction(ep), Fraction(1, 1000))
+            if q <= 0:
+                continue
+            lever = rng.randint(1, 50)
+            w = _floor_to(q * Fraction(ep) / lever, Q8)
+            est = liquidation_price(
+                table,
+                model=MarginModel.BINANCE_USDM,
+                side=side,
+                quantity=Decimal(q.numerator) / Decimal(q.denominator),
+                entry_price=ep,
+                wallet=Decimal(w.numerator) / Decimal(w.denominator),
+                contract_size=None,
+                contract_value=None,
+                tick=tick,
+                cross=None,
+                venue_terms=None,
+            )
+            oracle = oracle_liq(table, s, q, Fraction(ep), w, None)
+            if oracle is None:
+                # long: no positive root -> NONE; short: the root leaves the table -> CALC_FAILURE
+                want_status = LiquidationStatus.NONE if s > 0 else LiquidationStatus.CALC_FAILURE
+                ok = est.status is want_status or (
+                    est.status is LiquidationStatus.CALC_FAILURE and Fraction(q) * Fraction(ep) >= cap_notional
+                )
+            else:
+                want = (_ceil_to if s > 0 else _floor_to)(oracle, Fraction(tick))
+                ok = est.status is LiquidationStatus.PRICE and Fraction(est.price) == want
+            if not ok:
+                mismatches.append((table.symbol, side, ep, q, lever, w, est, oracle))
+>       assert not mismatches, mismatches[:3]
+E       AssertionError: [('BTCUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('30488.94'), Fraction(16181, 500), 45, Fraction(2740786323, 125000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('49997.07'), Fraction(97377, 500), 17, Fraction(57277231592823, 100000000), ...)]
+E       assert not [('BTCUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('30488.94'), Fraction(16181, 500), 45, Fraction(2740786323, 125000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=2, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('49997.07'), Fraction(97377, 500), 17, Fraction(57277231592823, 100000000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None)]
+
+tests/unit/risk/test_zz_amath_probe.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[0]
+FAILED tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[1]
+FAILED tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[2]
+FAILED tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[3]
+FAILED tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[4]
+FAILED tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[5]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:28:24.252011+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80380, "steps": {"snapshot": {"exit": 0, "seconds": 7.0, "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}", "files": 833, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 8}, "deselected": 11, "failures": [{"id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[0]", "kind": "failed", "fingerprint": "c93ea6dfa97fb51b743b48776178566bb9e9015fee14d6e3748f8091c9b26ab5", "lines": ["E       AssertionError: [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('81621.79'), Fraction(15084, 125), 41, Fraction(24023084494829, 100000000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('265.72'), Fraction(37540817, 1000), 13, Fraction(19183357487, 25000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('25077.85'), Fraction(390331, 1000), 19, Fraction(2575", "E       assert not [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('81621.79'), Fraction(15084, 125), 41, Fraction(24023084494829, 100000000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('265.72'), Fraction(37540817, 1000), 13, Fraction(19183357487, 25000), "]}, {"id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[1]", "kind": "failed", "fingerprint": "1c64fe995752d32c4bf37c360d8262874d0debf2a7be3d34db58e9c0108ef534", "lines": ["E       AssertionError: [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('28157.9'), Fraction(330307, 1000), 33, Fraction(1761505961231, 6250000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('29071.66'), Fraction(85889, 250), 33, Fraction(3783236069303, 12500000), ...)]", "E       assert not [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('28157.9'), Fraction(330307, 1000), 33, Fraction(1761505961231, 6250000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('29071.66'), Fraction(85889, 250), 33, Fraction(3783236069303, 12500000),"]}, {"id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[2]", "kind": "failed", "fingerprint": "b92cfacfbc9b05ea91c0fbb1e342ff4b7d165019cd2340d331ff903d59a2e476", "lines": ["E       AssertionError: [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('19432.7'), Fraction(493449, 1000), 24, Fraction(31963487941, 80000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('47426.77'), Fraction(205103, 1000), 37, Fraction(26290196776513, 100000000), ...)]", "E       assert not [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('19432.7'), Fraction(493449, 1000), 24, Fraction(31963487941, 80000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('47426.77'), Fraction(205103, 1000), 37, Fraction(26290196776513, 100000000),"]}, {"id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[3]", "kind": "failed", "fingerprint": "4854226195cc1db5676f790b8457e30cddc3b459a8c6fe280af550c5f6e99edc", "lines": ["E       AssertionError: [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('6094.97'), Fraction(775743, 500), 33, Fraction(5731067045709, 20000000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('24597.88'), Fraction(15977, 40), 33, Fraction(29772752178787, 100000000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('18915.36'), Fraction(125141, 250), 50, Fraction(147", "E       assert not [('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('6094.97'), Fraction(775743, 500), 33, Fraction(5731067045709, 20000000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=6, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('24597.88'), Fraction(15977, 40), 33, Fraction(29772752178787, 100000000)"]}, {"id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[4]", "kind": "failed", "fingerprint": "da1973f20cd76a11d95811e4d35d5de086b17151605e891b8d04a96533883a3a", "lines": ["E       AssertionError: [('BTCUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('28308.17'), Fraction(705903, 1000), 44, Fraction(181662019341, 400000), ...)]", "E       assert not [('BTCUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('28308.17'), Fraction(705903, 1000), 44, Fraction(181662019341, 400000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=4, iterations=1), None)]"]}, {"id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_liquidation_against_oracle[5]", "kind": "failed", "fingerprint": "b1be764c86d7993c977040ee7faf3e898b095db2edcbef7a4a75c7922d06eacb", "lines": ["E       AssertionError: [('BTCUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('30488.94'), Fraction(16181, 500), 45, Fraction(2740786323, 125000), ...), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('49997.07'), Fraction(97377, 500), 17, Fraction(57277231592823, 100000000), ...)]", "E       assert not [('BTCUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('30488.94'), Fraction(16181, 500), 45, Fraction(2740786323, 125000), LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=2, iterations=1), None), ('ETHUSDT', <PositionDirection.LONG: 'LONG'>, Decimal('49997.07'), Fraction(97377, 500), 17, Fraction(57277231592823, 100000000), Li"]}], "skips": {}}}}}

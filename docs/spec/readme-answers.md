@@ -190,6 +190,13 @@ Unchanged by the user and still in force: the software live lock until the build
 
 ## Working across machines and AIs, 2026-10-17
 
+Sequential takeover clarification (2026-10-18): the user explicitly says not to work separately.
+When Claude's usage ends, Codex continues the SAME unfinished work in C:/Users/NSDAA/CRYPTO;
+when Codex stops, Claude continues from that point. Use the same existing memory and files;
+no separate checkout, worktree, branch or task lane for this continuation. Reuse completed
+work and saved checks rather than repeating them without cause. This is a user-directed
+handoff, not a request to install the automatic takeover service.
+
 Shared memory clarification (2026-10-18): the user wants Claude on the laptop, Codex and
 Gemini to continue each other's work through the SAME existing memory, without creating
 another memory file. Use the existing Claude project memory (sync-state `claude-memory/`),

@@ -1,0 +1,57 @@
+{
+ "label": "A-mut-R7-3",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_a_fraction_is_rounded_up"
+ ],
+ "started_utc": "2026-10-18T04:05:11.501499+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122224,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.0,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 52
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_a_fraction_is_rounded_up",
+      "kind": "failed",
+      "fingerprint": "6ddb1abd67f96de5980dfdeb47f440390a3f30bf868f2f413f076f547608acca",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.000033333333') == Decimal('0.000033333334')",
+       "E        +  where Decimal('0.000033333333') = fraction((Decimal('1') / Decimal('3')))",
+       "E        +    where fraction = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<",
+       "E        +    and   Decimal('1') = Decimal(1)",
+       "E        +    and   Decimal('3') = Decimal(3)",
+       "E        +  and   Decimal('0.000033333334') = Decimal('0.000033333334')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

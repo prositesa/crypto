@@ -201,7 +201,7 @@ def _grid(count: int, quantum: Decimal) -> Decimal:
 def _away(value: Fraction) -> Decimal:
     """``value`` at ``MONEY_QUANTUM``, rounded away from zero (a size, a loss, a margin)."""
     steps = value / Fraction(MONEY_QUANTUM)
-    return _grid(math.floor(steps) if value >= 0 else math.ceil(steps), MONEY_QUANTUM)
+    return _grid(math.ceil(steps) if value >= 0 else math.floor(steps), MONEY_QUANTUM)
 
 
 def _down(value: Fraction) -> Decimal:
@@ -927,7 +927,7 @@ def candidate_unit(  # noqa: PLR0913 - the instrument, the order and how its mar
     if margin_type is MarginType.ISOLATED:
         stress = min(size * move, size / lever) + taker * size
     else:
-        stress = size * move + taker * size
+        stress = size * move
     delta = size
     if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
         delta = size * _coin_price(inputs, spec.margin_asset, terms) / price

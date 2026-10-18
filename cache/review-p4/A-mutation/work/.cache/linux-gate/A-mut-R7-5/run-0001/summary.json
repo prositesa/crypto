@@ -1,0 +1,52 @@
+{
+ "label": "A-mut-R7-5",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_a_coin_pool_with_a_stale_index_is_a_calc_failure"
+ ],
+ "started_utc": "2026-10-18T04:05:30.173982+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 121636,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.1,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 5
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_a_coin_pool_with_a_stale_index_is_a_calc_failure",
+      "kind": "failed",
+      "fingerprint": "096a15e7a0c894579fec09d3747f14222dc307d6f0358218d35315734893969f",
+      "lines": [
+       "E       Failed: DID NOT RAISE BookError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

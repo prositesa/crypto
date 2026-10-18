@@ -1,0 +1,54 @@
+{
+ "label": "A-mut-R7-8",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_book.py::test_an_inverse_position_risks_its_coin_loss_in_usd"
+ ],
+ "started_utc": "2026-10-18T04:05:56.669263+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122268,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.1,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 26
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_book.py::test_an_inverse_position_risks_its_coin_loss_in_usd",
+      "kind": "failed",
+      "fingerprint": "d5fbbb8b3e60acfbb519eeb89dc690a5bf03efd4b202f43b6502b7d2c179d1b2",
+      "lines": [
+       "E       AssertionError: assert Decimal('52.63157895') == Decimal('50')",
+       "E        +  where Decimal('52.63157895') = Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, sectors=(), margin_asset='BTC', notional=Decimal('1000.00000000'), delt",
+       "E        +  and   Decimal('50') = Decimal(50)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

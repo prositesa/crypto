@@ -1,0 +1,15 @@
+{
+ "id": "R7-5",
+ "task": "R7",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "a stale coin index accepted",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 5
+ },
+ "killed_by": [
+  "tests/unit/risk/test_book.py::test_a_coin_pool_with_a_stale_index_is_a_calc_failure"
+ ]
+}

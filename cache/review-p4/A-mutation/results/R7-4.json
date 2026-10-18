@@ -1,0 +1,15 @@
+{
+ "id": "R7-4",
+ "task": "R7",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "an account snapshot from the future is fresh",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 9
+ },
+ "killed_by": [
+  "tests/unit/risk/test_book.py::test_a_venue_scope_needs_its_account_fresh[from-the-future]"
+ ]
+}

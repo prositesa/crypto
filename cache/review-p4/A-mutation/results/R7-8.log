@@ -1,0 +1,30 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider
+..........................F
+=================================== FAILURES ===================================
+_____________ test_an_inverse_position_risks_its_coin_loss_in_usd ______________
+
+    def test_an_inverse_position_risks_its_coin_loss_in_usd() -> None:
+        position = held(
+            BTC_PERP_COIN,
+            quantity=Decimal(10),
+            isolated_wallet=Decimal("0.01"),
+            stop_price=Decimal(95),
+        )
+        row = one_row(position, spec=BTC_PERP_COIN)
+        # 10 contracts of 100 USD: 1,000 x (100 - 95) / 100 = 50 USD.
+>       assert row.risk == Decimal(50)
+E       AssertionError: assert Decimal('52.63157895') == Decimal('50')
+E        +  where Decimal('52.63157895') = Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, sectors=(), margin_asset='BTC', notional=Decimal('1000.00000000'), delta=Decimal('0E-8'), risk=Decimal('52.63157895'), stress=Decimal('300.00000000'), margin=Decimal('1.00000000')).risk
+E        +  and   Decimal('50') = Decimal(50)
+
+tests/unit/risk/test_book.py:541: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_an_inverse_position_risks_its_coin_loss_in_usd
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:05:56.669263+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 122268, "steps": {"snapshot": {"exit": 0, "seconds": 8.1, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 26}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_book.py::test_an_inverse_position_risks_its_coin_loss_in_usd", "kind": "failed", "fingerprint": "d5fbbb8b3e60acfbb519eeb89dc690a5bf03efd4b202f43b6502b7d2c179d1b2", "lines": ["E       AssertionError: assert Decimal('52.63157895') == Decimal('50')", "E        +  where Decimal('52.63157895') = Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, sectors=(), margin_asset='BTC', notional=Decimal('1000.00000000'), delt", "E        +  and   Decimal('50') = Decimal(50)"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_book.py::test_an_inverse_position_risks_its_coin_loss_in_usd
+RED A-mut-R7-8: pytest-B: 2 finding(s)

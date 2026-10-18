@@ -860,7 +860,7 @@ def _wallet(
 ) -> Decimal:
     """The isolated wallet at ``lever``: the initial margin in the margin asset, cut down."""
     margin = quantity * scale * price if cs is None else quantity * cs / price
-    return _on_grid(margin / lever, MONEY_QUANTUM)
+    return _exact_or_up(margin / lever)
 
 
 def _estimate(
@@ -936,7 +936,7 @@ def _lowest_feasible(case: LeverageCase, notional: Fraction) -> int | None:
         if case.margin_type is not MarginType.ISOLATED or stress_room <= 0:
             return None
         # |N| x min(s, 1 / L) <= g E holds once 1 / L <= g E / |N|
-        lowest = max(lowest, math.floor(notional / stress_room))
+        lowest = max(lowest, math.ceil(notional / stress_room))
     return lowest
 
 

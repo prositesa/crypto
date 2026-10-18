@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider
+.............F
+=================================== FAILURES ===================================
+______________ test_base_equity_caps_a_controlled_live_book_only _______________
+
+    def test_base_equity_caps_a_controlled_live_book_only() -> None:
+        reference = Decimal(50_000)
+        cap = Fraction(LIMITS.controlled_live_capital_fraction) * Fraction(reference)
+        for book in (RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER):
+            assert (
+                base_equity(EQUITY, book=book, stage=None, limits=LIMITS, reference_capital=None)
+                == EQUITY
+            )
+        full = base_equity(
+            EQUITY, book=RiskBook.LIVE, stage=LiveStage.FULL, limits=LIMITS, reference_capital=None
+        )
+        assert full == EQUITY
+        controlled = base_equity(
+            EQUITY,
+            book=RiskBook.LIVE,
+            stage=LiveStage.CONTROLLED,
+            limits=LIMITS,
+            reference_capital=reference,
+        )
+        assert Fraction(controlled) == min(Fraction(EQUITY), cap)
+        small = base_equity(
+            Decimal(1_000),
+            book=RiskBook.LIVE,
+            stage=LiveStage.CONTROLLED,
+            limits=LIMITS,
+            reference_capital=reference,
+        )
+>       assert small == Decimal(1_000)
+E       AssertionError: assert Decimal('5000.00000000') == Decimal('1000')
+E        +  where Decimal('1000') = Decimal(1000)
+
+tests/unit/risk/test_book.py:341: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_base_equity_caps_a_controlled_live_book_only
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T04:05:36.614295+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 122100, "steps": {"snapshot": {"exit": 0, "seconds": 10.2, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 13}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_book.py::test_base_equity_caps_a_controlled_live_book_only", "kind": "failed", "fingerprint": "d8be4cf489fdd82e42cd36db6e04a9c34712f337372c2cab498ce2a77803af10", "lines": ["E       AssertionError: assert Decimal('5000.00000000') == Decimal('1000')", "E        +  where Decimal('1000') = Decimal(1000)"]}], "skips": {}}}}}

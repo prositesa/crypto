@@ -1,0 +1,15 @@
+{
+ "id": "R7-9",
+ "task": "R7",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "a stop at the reference bounds the risk to the fee",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 25
+ },
+ "killed_by": [
+  "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move[at-the-mark]"
+ ]
+}

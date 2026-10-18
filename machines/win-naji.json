@@ -4,18 +4,18 @@
   "sync-backup/win-naji/lane-newfiles"
  ],
  "branch": "main",
- "busy_reason": "modified tracked files",
- "commit": "d9efd7bbce79c0c00d34f8459cd17de64388552f",
+ "busy_reason": "",
+ "commit": "c6356bf1b935efe7d747f7ab3a48f1769c615940",
  "conflicts": [],
- "dirty": true,
+ "dirty": false,
  "format": 1,
  "machine": "win-naji",
  "os": "windows",
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "15 files",
-  "reachable": true
+  "detail": "trader@172.31.0.2: Permission denied (publickey).",
+  "reachable": false
  },
  "skipped": [
   {
@@ -9874,18 +9874,8 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 5034,
-   "path": "cache/review-p4/A-mutation/run1.log",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/review-p4/A-mutation/work/.cache/linux-gate/A-mut-R7-3/run-0001/pytest-B.log",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 58053,
-   "path": "cache/review-p4/A-mutation/work/src/trader_domain/risk_book.py",
+   "bytes": 4869,
+   "path": "cache/review-p4/A-mutation/run2.log",
    "reason": "ChangedWhileReadingError"
   },
   {
@@ -9977,6 +9967,16 @@
    "bytes": 7211,
    "path": "cache/review-p4/A-mutation/work/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/review-p4/A-mutation/work2/.cache/linux-gate/A-mut-R7-10/run-0001/pytest-B.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 58058,
+   "path": "cache/review-p4/A-mutation/work2/src/trader_domain/risk_book.py",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 7258,
@@ -14790,14 +14790,13 @@
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/lane-newfiles",
-  "sync-wip/win-naji/main"
+  "sync-wip/win-naji/lane-newfiles"
  ],
  "worktrees": [
   {
    "branch": "main",
-   "commit": "d9efd7bbce79c0c00d34f8459cd17de64388552f",
-   "dirty": true,
+   "commit": "c6356bf1b935efe7d747f7ab3a48f1769c615940",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {

@@ -1,0 +1,15 @@
+{
+ "id": "R7-6",
+ "task": "R7",
+ "path": "src/trader_domain/risk_book.py",
+ "edit": "E_base ignores E (the controlled cap alone)",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 13
+ },
+ "killed_by": [
+  "tests/unit/risk/test_book.py::test_base_equity_caps_a_controlled_live_book_only"
+ ]
+}

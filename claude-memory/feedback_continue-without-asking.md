@@ -10,6 +10,18 @@ metadata:
 
 On 2026-10-15 the user said "كمل لاتسالني او توقف" (continue, don't ask me or stop) and then "المراحل كملها" (complete the phases).
 
+On 2026-10-18 the user clarified the shared handoff between Claude, Codex and Gemini:
+continue the SAME unfinished work in C:/Users/NSDAA/CRYPTO when the preceding assistant
+hits its usage limit. No separate checkout, worktree, branch, task lane or replacement memory.
+
+**Reuse completed work and evidence:** before any work or check, read the existing memory,
+HANDOFF and saved results; distinguish completed steps from missing ones. Accept completed
+implementation and saved successful checks, and continue from the FIRST unfinished step.
+Do not rebuild or retest completed work merely because a different assistant took over.
+Repeat a check only after a relevant change, a failure, or a concrete unresolved concern,
+and state the reason. Record completed work, result locations and the exact next unfinished
+step in the SAME HANDOFF before stopping so the next assistant does not repeat discovery.
+
 **Why:** he was frustrated by repeated confirmation questions while long workflows waited on him; he trusts the recommended defaults.
 
 **How to apply:** chain the work (workflow after workflow, phase after phase) and take the recommended option yourself, recording each decision in docs/spec/readme-answers.md and reporting it briefly afterwards. Local git commits at clean checkpoints are covered. Still stop only for what the safety rules require from him personally: new downloads not yet approved, anything on his router or accounts (he runs those commands), real money / GO LIVE, credentials, and prohibited actions. See [[ai-trader-desktop]].

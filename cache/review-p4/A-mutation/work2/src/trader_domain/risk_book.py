@@ -359,7 +359,7 @@ class BookTerms:
 
 def _fresh_account(account: AccountState, now_utc_ns: int, max_age_ns: int) -> bool:
     """Reconciled and no older than ``max_age_ns`` (a snapshot from the future is not fresh)."""
-    return account.reconciled and 0 <= now_utc_ns - account.as_of_utc_ns <= max_age_ns
+    return account.reconciled and now_utc_ns - account.as_of_utc_ns <= max_age_ns
 
 
 def _coin_price(inputs: RiskInputs, asset: str, terms: BookTerms) -> Fraction:

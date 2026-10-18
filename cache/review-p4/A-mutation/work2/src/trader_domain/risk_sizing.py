@@ -860,7 +860,7 @@ def _wallet(
 ) -> Decimal:
     """The isolated wallet at ``lever``: the initial margin in the margin asset, cut down."""
     margin = quantity * scale * price if cs is None else quantity * cs / price
-    return _exact_or_up(margin / lever)
+    return _on_grid(margin / lever, MONEY_QUANTUM)
 
 
 def _estimate(

@@ -191,6 +191,13 @@ SPOT_STEP: Final = "pytest-spot"
 # lock (flock, CLOEXEC, a killed holder) and the kill faults of the Store. L4: the TLS trust (the
 # Debian CA bundle of the arm64 image) and one websockets contract file (reset, flow control).
 ARM64_SPOT_TESTS: Final = (
+    "tests/unit/risk/test_zz_amath_probe.py::test_probe_hash_of_math_outputs",
+    "tests/unit/risk/test_stats.py",
+    "tests/unit/risk/test_risk_math_golden.py",
+    "tests/unit/risk/test_sizing.py",
+    "tests/unit/risk/test_book.py",
+)
+_UNUSED_ARM64 = (
     "tests/unit/scaffold/test_lock.py",
     "tests/unit/store/test_volume.py",
     "tests/unit/store/test_database_names.py",

@@ -1,0 +1,55 @@
+{
+ "label": "A-math-5",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/risk/test_zz_amath_probe.py::test_probe_F5_pool_room_vs_cost_to_open_and_the_chosen_leverage"
+ ],
+ "started_utc": "2026-10-18T03:30:08.804565+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80596,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.4,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 26,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_zz_amath_probe.py::test_probe_F5_pool_room_vs_cost_to_open_and_the_chosen_leverage",
+      "kind": "failed",
+      "fingerprint": "89b0971b66b1b260a6b7641429d003659be25fa96b5fa062b1b4b5010c701fcc",
+      "lines": [
+       "E       AssertionError: assert (Fraction(9975, 2) / 1) <= 1000",
+       "E        +  where Fraction(9975, 2) = Fraction(Decimal('4987.5'))",
+       "E        +    where Decimal('4987.5') = LeverageChoice(leverage=1, quantity=Decimal('49.875'), notional=Decimal('4987.5'), binding=None, lowest_feasible=1, highest_allowed=5, liquidation=LiquidationEstimate(status=<LiquidationStatus.NONE: 'NONE'>, price=None, tier_index=0, iterations=1), liq_distance=None).notional",
+       "E        +  and   1 = LeverageChoice(leverage=1, quantity=Decimal('49.875'), notional=Decimal('4987.5'), binding=None, lowest_feasible=1, highest_allowed=5, liquidation=LiquidationEstimate(status=<LiquidationStatus.NONE: 'NONE'>, price=None, tier_index=0, iterations=1), liq_distance=None).leverage"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

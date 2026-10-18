@@ -269,6 +269,8 @@ class TickRounding(StrEnum):
 
 
 def floor_to_step(value: Decimal, step: Decimal) -> Decimal:
+    import os
+    os.environ.get('X')
     """The largest whole number of ``step`` that is not above ``value``: a quantity is rounded
     DOWN to its step, never up (plan section 3).
 

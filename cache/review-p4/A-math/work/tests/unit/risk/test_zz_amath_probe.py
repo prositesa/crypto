@@ -520,6 +520,7 @@ def test_probe_hash_of_math_outputs() -> None:
     out.append(str(sorted(mat.values.items())))
     digest = hashlib.sha256("\n".join(out).encode()).hexdigest()
     print("AMATH-HASH", digest)
+    assert digest == "264a5a1ad942ef6c797e0c2629e57a86a3cc070bbfd5491a44c6e8ad1451f8b7"
 
 
 # ------------------------------------------------------------------ F4: FHS denominator floor

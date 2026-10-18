@@ -1,0 +1,15 @@
+{
+ "id": "R0-3",
+ "task": "R0",
+ "path": "src/trader_domain/risk_stats.py",
+ "edit": "risk_stats uses math.exp/math.log for a sqrt",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 233
+ },
+ "killed_by": [
+  "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark"
+ ]
+}

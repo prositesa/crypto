@@ -1,0 +1,55 @@
+{
+ "label": "A-math-m25",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_stats.py::test_vt01_the_kernel_hash_is_pinned"
+ ],
+ "started_utc": "2026-10-18T03:45:10.188160+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 109120,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.5,
+   "tail": "{\"files\": 834, \"directories\": 105, \"skipped\": 0}",
+   "files": 834,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 289
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_stats.py::test_vt01_the_kernel_hash_is_pinned",
+      "kind": "failed",
+      "fingerprint": "7958bb2b387b577c5427b102933334cbf770b29ee0d0a8ae222611c2f3108289",
+      "lines": [
+       "E       AssertionError: assert '862436eaa8afb3483d232808b3834f12ffe2131dea041644018352cce36fa4af' == 'd85241ea898d3077683b8605c966c71d312fd0fc4952a400faa562abed0e5e3f'",
+       "E",
+       "E         - d85241ea898d3077683b8605c966c71d312fd0fc4952a400faa562abed0e5e3f",
+       "E         + 862436eaa8afb3483d232808b3834f12ffe2131dea041644018352cce36fa4af"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

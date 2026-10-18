@@ -791,7 +791,7 @@ def _usable_for_correlation(bars: Sequence[Candle], timeframe: Timeframe, clock:
     if any(bar.kind is not CandleKind.TRADE for bar in bars):
         return False
     last = clock.last_closed(timeframe)
-    if any(last is None or bar.open_time_ms > last for bar in bars):
+    if any(not bar.closed or last is None or bar.open_time_ms > last for bar in bars):
         return False
     return all(earlier.open_time_ms < later.open_time_ms for earlier, later in pairwise(bars))
 

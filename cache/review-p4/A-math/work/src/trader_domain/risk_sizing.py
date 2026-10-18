@@ -288,7 +288,7 @@ def student_quantile(trades: int, quantile: Decimal) -> Fraction:
     """
     count = _integer(trades, 2, "the number of trades")
     z = _positive(quantile, "the quantile")
-    return z + (z**3 + z) / (4 * (count - 1))
+    return z + (z**3 + z) / (4 * count)
 
 
 def _upper_root(value: Fraction) -> Fraction:

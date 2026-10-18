@@ -326,3 +326,22 @@ def test_l0_equal_numbers_give_equal_hashes():
     values["risk.limits.max_margin_fraction"] = Decimal("0.6")  # default is "0.60"
     b = RiskLimitSet.from_values(values, status=LimitSetStatus.USER_SET)
     assert a.content_hash == b.content_hash
+
+
+def test_l0_chain_record_hash_field_matches_its_set():
+    from trader_domain.risk_records import GENESIS_HASH, RecordKind, RiskLimitSetRecord, verify_chain
+
+    confirmed = RiskLimitSet.from_values(_defaults(), status=LimitSetStatus.USER_SET)
+    values = confirmed.to_values()
+    values["risk.limits.max_leverage"] = 50
+    looser = RiskLimitSet.from_values(values, status=LimitSetStatus.USER_SET)
+    record = RiskLimitSetRecord(
+        record_kind=RecordKind.RISK_LIMIT_SET,
+        prev_hash=GENESIS_HASH,
+        at_utc_ns=1,
+        limit_set_hash=confirmed.content_hash,  # claims the confirmed hash
+        limit_set=looser.to_record(),  # carries the looser set
+    ).sealed()
+    verify_chain([record])
+    assert RiskLimitSet.from_record(record.limit_set).max_leverage == 50
+    pytest.fail("a sealed chain record names one hash and carries a different (looser) set")

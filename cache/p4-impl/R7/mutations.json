@@ -1,0 +1,166 @@
+[
+ {
+  "id": "R7-M06a",
+  "edit": "net computed as gross (absolute deltas)",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "        net=_total(deltas),\n",
+  "new": "        net=_total(delta.copy_abs() for delta in deltas),\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_net_is_signed_and_gross_is_absolute",
+   "tests/unit/risk/test_portfolio_correlation.py::test_cr04_an_opposite_position_frees_no_cluster_risk"
+  ]
+ },
+ {
+  "id": "R7-M06b",
+  "edit": "net sign flipped",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "        net=_total(deltas),\n",
+  "new": "        net=_total(delta.copy_negate() for delta in deltas),\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_net_is_signed_and_gross_is_absolute",
+   "tests/unit/risk/test_book.py::test_the_net_cap_gives_more_room_against_the_net_than_with_it"
+  ]
+ },
+ {
+  "id": "R7-M07",
+  "edit": "reservations ignored",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "        for item in inputs.reservations\n        if item.reservation_id not in skip_reservations\n",
+  "new": "        for item in inputs.reservations\n        if False\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_the_count_rule_counts_positions_entries_and_reservations_once_per_symbol",
+   "tests/unit/risk/test_book.py::test_reservations_count_against_every_cap_like_positions"
+  ]
+ },
+ {
+  "id": "R7-M60",
+  "edit": "cluster risk netted by side (correlation sign ignored)",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "        by_cluster.setdefault(row.cluster, []).append(row.risk)\n",
+  "new": "        by_cluster.setdefault(row.cluster, []).append(row.risk if row.side is PositionDirection.LONG else row.risk.copy_negate())\n",
+  "tests": [
+   "tests/unit/risk/test_portfolio_correlation.py::test_cr04_an_opposite_position_frees_no_cluster_risk"
+  ]
+ },
+ {
+  "id": "R7-M61",
+  "edit": "cluster computed per symbol",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "        by_cluster.setdefault(row.cluster, []).append(row.risk)\n",
+  "new": "        by_cluster.setdefault(row.symbol or row.cluster, []).append(row.risk)\n",
+  "tests": [
+   "tests/unit/risk/test_portfolio_correlation.py::test_cr03_four_longs_fill_the_cluster_and_a_fifth_long_is_rejected"
+  ]
+ },
+ {
+  "id": "R7-COLL",
+  "edit": "collateral ignored",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "        rows.extend(_collateral(inputs, account, terms))\n",
+  "new": "        _collateral(inputs, account, terms)\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress",
+   "tests/unit/risk/test_book.py::test_a_partial_short_leaves_the_rest_of_the_wallet_as_delta"
+  ]
+ },
+ {
+  "id": "R7-NOSTOP",
+  "edit": "a missing stop counted as 0 risk",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    risk = size * Fraction(move) if loss is None else loss\n",
+  "new": "    risk = _ZERO if loss is None else loss\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move"
+  ]
+ },
+ {
+  "id": "R7-O1",
+  "edit": "equity for sizing takes the larger of wallet and margin",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    return min(pool.wallet_balance, pool.margin_balance)\n",
+  "new": "    return max(pool.wallet_balance, pool.margin_balance)\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_equity_for_sizing_takes_the_smaller_of_wallet_and_margin_per_pool"
+  ]
+ },
+ {
+  "id": "R7-O2",
+  "edit": "a missing pool treated as plenty of margin",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "            _ZERO if candidate.pool_available is None else Fraction(candidate.pool_available),\n",
+  "new": "            Fraction(10**9) if candidate.pool_available is None else Fraction(candidate.pool_available),\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_a_usdc_candidate_on_a_usdt_only_account_has_insufficient_margin"
+  ]
+ },
+ {
+  "id": "R7-O3",
+  "edit": "an ADD and a new symbol counted the same (no +1 for a new symbol)",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    after = count if key in metrics.counted else count + 1\n",
+  "new": "    after = count\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol"
+  ]
+ },
+ {
+  "id": "R7-O4",
+  "edit": "a dispatched reservation and its working order both counted",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "        if not item.dispatched or item.trade_ref is None:\n",
+  "new": "        if True:\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_a_dispatched_reservation_and_its_working_order_count_once"
+  ]
+ },
+ {
+  "id": "R7-O5",
+  "edit": "a stale venue counts its equity in the aggregate",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    fresh, _ = _scope_accounts(inputs, scope, terms)\n    return _down(_pools_usd(inputs, fresh, terms, _sizing_amount))\n",
+  "new": "    fresh, stale = _scope_accounts(inputs, scope, terms)\n    return _down(_pools_usd(inputs, [*fresh, *stale], terms, _sizing_amount))\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_the_aggregate_sums_the_fresh_venues_and_a_stale_venue_counts_zero"
+  ]
+ },
+ {
+  "id": "R7-O6",
+  "edit": "the net cap gives the larger room on the side of the net",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    room = limit + abs(Fraction(net)) if against else limit - abs(Fraction(net))\n",
+  "new": "    room = limit + abs(Fraction(net))\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_the_net_cap_gives_more_room_against_the_net_than_with_it"
+  ]
+ },
+ {
+  "id": "R7-O7",
+  "edit": "the position-notional cap on E instead of E_base",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "            Fraction(limits.max_position_notional_fraction) * base,\n",
+  "new": "            Fraction(limits.max_position_notional_fraction) * equity,\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_the_position_notional_cap_is_on_the_base_equity"
+  ]
+ },
+ {
+  "id": "R7-O8",
+  "edit": "a COIN-M position carries its own delta besides the collateral",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "        delta_carried=spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE,\n",
+  "new": "        delta_carried=False,\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero"
+  ]
+ },
+ {
+  "id": "R7-O9",
+  "edit": "a crossed stop still bounds the risk",
+  "path": "src/trader_domain/risk_book.py",
+  "old": "    if move <= 0:\n        return None\n",
+  "new": "    if move == 0:\n        return None\n",
+  "tests": [
+   "tests/unit/risk/test_book.py::test_a_position_without_a_stop_that_bounds_it_risks_its_stress_move"
+  ]
+ }
+]

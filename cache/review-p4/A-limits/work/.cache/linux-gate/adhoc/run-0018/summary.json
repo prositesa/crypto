@@ -1,0 +1,52 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap"
+ ],
+ "started_utc": "2026-10-18T02:54:09.525176+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 128784,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.8,
+   "tail": "{\"files\": 828, \"directories\": 105, \"skipped\": 0}",
+   "files": 828,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 74.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 2973
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap",
+      "kind": "failed",
+      "fingerprint": "3400370ad58f73ed4a4669c84efbce758a55b584046a140d81f45640dab1fcf4",
+      "lines": [
+       "E   AssertionError: assert [] == [(<IssueKind.CONTRADICTION: 'CONTRADICTION'>, 'risk.limits.max_gross_exposure_fraction')]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

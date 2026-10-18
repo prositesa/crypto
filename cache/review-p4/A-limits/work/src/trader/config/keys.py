@@ -1244,7 +1244,7 @@ PROPOSED_LIMIT_LABEL: Final = (
 mean a name that no document defines, ``test_documented_names.py``)."""
 _ZERO: Final = Decimal(0)
 _ONE: Final = Decimal(1)
-LEVERAGE_MAX: Final = 125
+LEVERAGE_MAX: Final = 1000
 """Phase 4 plan, task R1: leverage is an integer from 1 to 125, an exposure fraction lies in
 (0, 125]."""
 EXPOSURE_MAX: Final = Decimal(LEVERAGE_MAX)

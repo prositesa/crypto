@@ -162,7 +162,7 @@ def _margin_rule(values: Mapping[str, object]) -> list[ConfigIssue]:
     gross = _exact(values.get(_GROSS))
     leverage = _exact(values.get(keys.RISK_MAX_LEVERAGE.name))
     margin = _exact(values.get(keys.RISK_MAX_MARGIN_FRACTION.name))
-    if gross is None or leverage is None or margin is None or gross <= leverage * margin * 2:
+    if gross is None or leverage is None or margin is None or gross <= leverage * margin:
         return []
     return [
         ConfigIssue(

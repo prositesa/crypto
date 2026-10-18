@@ -1,0 +1,63 @@
+{
+ "label": "P4-AMFIX-work",
+ "head": "c6356bf1b935efe7d747f7ab3a48f1769c615940",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips",
+  "failed: tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down"
+ ],
+ "started_utc": "2026-10-18T04:39:49.399400+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 163368,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.5,
+   "tail": "{\"files\": 833, \"directories\": 105, \"skipped\": 0}",
+   "files": 833,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 75.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 4205
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_the_stop_is_too_tight_below_half_an_atr_or_four_round_trips",
+      "kind": "failed",
+      "fingerprint": "6ccb58fbd0f99c5480fa256b887efcca5e58a39dbb96ddf00ac9ca8e0a5b8ebb",
+      "lines": [
+       "E       TypeError: stop_sanity() missing 1 required keyword-only argument: 'swing_price'"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_sizing.py::test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down",
+      "kind": "failed",
+      "fingerprint": "02432a844ea881a3efd607601470cfd012b3ea19d1e7ad8c87db61eeb58ac1c7",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = add_on_loss_side(side=<PositionDirection.LONG: 'LONG'>, mark_price=Decimal('96'), legs=[(Decimal('0.010'), Decimal('100')), (Decimal('0.010'), Decimal('90'))], contract_size=None)",
+       "E        +    where Decimal('96') = Decimal(96)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

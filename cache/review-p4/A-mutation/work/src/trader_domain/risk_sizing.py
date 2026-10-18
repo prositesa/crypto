@@ -898,7 +898,7 @@ def _meets(case: LeverageCase, estimate: LiquidationEstimate) -> bool:
     if estimate.status is not LiquidationStatus.PRICE:
         return False
     distance = _distance(case, estimate)
-    return distance is not None and distance > Fraction(case.requirement)
+    return distance is not None and distance >= Fraction(case.requirement)
 
 
 def _refused(code: RiskCode, lowest: int | None, highest: int | None) -> LeverageChoice:
@@ -1122,7 +1122,7 @@ def reentry_clip(
     if not losses:
         return None
     return ReentryCap(
-        quantity=min(outcome.quantity for outcome in losses),
+        quantity=max(outcome.quantity for outcome in losses),
         risk_fraction=min(outcome.risk_fraction for outcome in losses),
         trade_ref=losses[-1].trade_ref,
     )

@@ -936,7 +936,7 @@ def _lowest_feasible(case: LeverageCase, notional: Fraction) -> int | None:
         if case.margin_type is not MarginType.ISOLATED or stress_room <= 0:
             return None
         # |N| x min(s, 1 / L) <= g E holds once 1 / L <= g E / |N|
-        lowest = max(lowest, math.ceil(notional / stress_room))
+        lowest = max(lowest, math.floor(notional / stress_room))
     return lowest
 
 

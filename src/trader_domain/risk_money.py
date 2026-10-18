@@ -732,8 +732,10 @@ def liquidation_price(  # noqa: PLR0913 - the model, the position, its margin an
 
     The tier starts as the one of the entry size; each evaluation takes the tier that contains the
     size AT the price found, until the tier agrees (at most ``MAX_TIER_ITERATIONS`` evaluations,
-    else CALC_FAILURE). A size at or above the last cap, at the entry or at the price found, is
-    CALC_FAILURE. The exchange's ``liquidationPrice`` is the authority after a fill (BX-ACC-08);
+    else CALC_FAILURE). A size at or above the last cap at the entry is CALC_FAILURE; a size there
+    at the price found sends the next evaluation to the last tier (a continuous table's lines
+    overshoot the consistent size, so the last tier still finds a root that lies inside the table),
+    and only the last tier's own price beyond its cap is CALC_FAILURE. The exchange's ``liquidationPrice`` is the authority after a fill (BX-ACC-08);
     this is the estimate before one.
 
     Raises:
@@ -785,7 +787,15 @@ def liquidation_price(  # noqa: PLR0913 - the model, the position, its margin an
             # near zero for a linear long, near infinity for an inverse short) is the smallest.
             found = 0 if _moves_with_price(table.basis, inverse=inverse) else index
         if found is None:
-            return _failure(iteration, index)
+            # The size at this tier's root lies beyond the last cap. On a table whose maintenance
+            # margin is continuous each tier's line lies under the true one, so the root overshoots
+            # the consistent size: the last tier's line still finds it when it lies inside the
+            # table (and is the true line there). Only the last tier itself failing is final.
+            last = len(table.tiers) - 1
+            if index == last:
+                return _failure(iteration, index)
+            index = last
+            continue
         if found == index:
             price = (
                 _snap(root, tick, ROUND_CEILING if sign > 0 else ROUND_FLOOR)

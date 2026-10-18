@@ -10,6 +10,7 @@ cap against a written-out oracle. Limits are the registry defaults (``support.ma
 prices are round inputs (``book_support``).
 """
 
+import math
 from decimal import Decimal
 from fractions import Fraction
 from typing import Any, Final
@@ -742,9 +743,11 @@ def test_a_usdc_pool_margins_a_usdc_candidate_with_its_entry_fee() -> None:
     metrics = metrics_of(inputs)
     rows = cap_headroom(metrics, candidate(inputs, BTCUSDC), LIMITS, base_equity=metrics.equity)
     pool = cap_of(rows, "available_balance")
-    # One unit: 100 / 5 margin plus 0.0005 x 100 fee = 20.05 USD; 1,000 / 20.05 = 49.875...
-    assert pool.unit_use == Decimal("20.05")
-    assert pool.max_quantity == Decimal("49.875")
+    # One unit at leverage 1 (the leverage is chosen after the caps): the cost to open 100 (a LIMIT
+    # long assumes its order price, no open loss) plus 0.0005 x 100 fee = 100.05 USD;
+    # 1,000 / 100.05 = 9.995...
+    assert pool.unit_use == Decimal("100.05")
+    assert pool.max_quantity == Decimal("9.995")
 
 
 def test_the_pool_of_a_stale_account_is_a_calc_failure() -> None:
@@ -818,11 +821,13 @@ def test_every_book_cap_against_its_oracle() -> None:
             Fraction(LIMITS.max_position_stress_fraction) * e - isolated_stress(Fraction(1_000), 2)
         )
         / unit_stress,
+        # The total stress cap takes one unit at its leverage-free bound |N| x s.
         "max_stress_loss_fraction": (Fraction(LIMITS.max_stress_loss_fraction) * e - stress_used)
-        / unit_stress,
+        / (100 * Fraction(STRESS)),
         # Each position posts 250 USD (its isolated wallet).
         "max_margin_fraction": (Fraction(LIMITS.max_margin_fraction) * e - 500) / 20,
-        "available_balance": Fraction(EQUITY) / 20,
+        # The pool takes one unit's cost to open at leverage 1.
+        "available_balance": Fraction(EQUITY) / 100,
     }
     assert len(rows) == len(expected) + 1
     for key, room in expected.items():
@@ -985,3 +990,257 @@ def test_sectors_come_from_the_sub_types_and_for_tradfi_from_the_underlying_type
 def test_a_fraction_is_rounded_up() -> None:
     metrics = metrics_of(long_and_short())
     assert metrics.fraction(Decimal(1) / Decimal(3)) == Decimal("0.000033333334")
+
+
+# ---------------------------------------------------------------------------------------------
+# Review A-mutation and A-math of 2026-10-18: roundings, matched rows, fees, leverage-free caps
+# ---------------------------------------------------------------------------------------------
+
+OFF_GRID_MARK: Final = Decimal("30000.033333")
+"""A mark whose notional of 0.333 units has nine decimals (off the 1E-8 grid)."""
+
+
+def ceil8(value: Fraction) -> Fraction:
+    return Fraction(math.ceil(value * 10**8), 10**8)
+
+
+def floor8(value: Fraction) -> Fraction:
+    return Fraction(math.floor(value * 10**8), 10**8)
+
+
+def row_at(position: Any, *, price: Decimal, taker: Decimal = Decimal(0)) -> Exposure:
+    inputs = book_inputs(
+        [BTCUSDT],
+        accounts=(make_account(positions=(position,)),),
+        taker=taker,
+        prices={BTCUSDT.key: price},
+    )
+    (row,) = book_exposures(inputs, TERMS)
+    return row
+
+
+def test_amounts_round_away_from_zero_and_a_short_notional_toward_minus_infinity() -> None:
+    taker = Fraction("0.00037")
+    quantity, mark = Fraction("0.333"), Fraction(OFF_GRID_MARK)
+    size = quantity * mark
+    assert (size * 10**8).denominator != 1  # off the grid
+    for side, stop in ((LONG, Decimal("29999.99")), (SHORT, Decimal("30000.1"))):
+        sign = 1 if side is LONG else -1
+        row = row_at(
+            held(
+                BTCUSDT,
+                direction=side,
+                quantity=Decimal("0.333"),
+                stop_price=stop,
+                margin_type=MarginType.CROSSED,
+                isolated_wallet=None,
+                leverage=7,
+            ),
+            price=OFF_GRID_MARK,
+            taker=Decimal("0.00037"),
+        )
+        level = Fraction(stop)
+        risk = quantity * sign * (mark - level) + taker * quantity * level
+        assert (risk * 10**8).denominator != 1
+        assert Fraction(row.risk) == ceil8(risk)
+        assert Fraction(row.stress) == ceil8(ceil8(size) * Fraction(STRESS) + ceil8(taker * size))
+        assert Fraction(row.margin) == ceil8(size / 7)
+        # a signed amount rounds away from zero: a short's notional toward minus infinity
+        assert Fraction(row.notional) == sign * ceil8(size)
+        assert Fraction(row.delta) == sign * ceil8(size)
+
+
+def test_an_equity_and_an_available_balance_round_down() -> None:
+    price = Decimal("30000.01")
+    pool = coin_pool("0.12345678")
+    inputs = book_inputs(
+        [BTC_PERP_COIN], accounts=(make_account(pools=(pool,)),), prices={BTC_PERP_COIN.key: price}
+    )
+    value = Fraction("0.12345678") * Fraction(price)
+    assert (value * 10**8).denominator != 1
+    assert Fraction(equity_for_sizing(inputs, BINANCE, TERMS)) == floor8(value)
+    assert Fraction(equity_marked(inputs, BINANCE, TERMS).value) == floor8(value)
+    assert Fraction(pool_available_usd(inputs, BTC_PERP_COIN, TERMS) or 0) == floor8(value)
+
+
+def test_a_taker_rebate_never_lowers_risk_or_stress() -> None:
+    rebate = one_row(held(BTCUSDT), taker=Decimal("-0.0001"))
+    plain = one_row(held(BTCUSDT))
+    assert (rebate.risk, rebate.stress) == (plain.risk, plain.stress)
+    crossed = held(BTCUSDT, margin_type=MarginType.CROSSED, isolated_wallet=None)
+    assert one_row(crossed, taker=Decimal("-0.0001")).stress == one_row(crossed).stress
+    inputs = book_inputs([SOL], taker=Decimal("-0.0001"))
+    unit = candidate(inputs, SOL, margin_type=MarginType.CROSSED)
+    plain_unit = candidate(book_inputs([SOL]), SOL, margin_type=MarginType.CROSSED)
+    assert unit.unit.stress == plain_unit.unit.stress
+    assert unit.unit_stress_bound == Decimal(100) * STRESS
+
+
+@pytest.mark.parametrize(("entry_qty", "reserved_qty"), [(2, 1), (1, 2)])
+def test_a_matched_entry_and_reservation_count_the_larger_quantity(
+    entry_qty: int, reserved_qty: int
+) -> None:
+    entry = make_working_entry(
+        quantity=Decimal(entry_qty), price=PRICE, stop_price=Decimal(95), trade_ref=OTHER_TRADE
+    )
+    reservation = make_reservation(
+        reservation_id="rsv-eth",
+        symbol="ETHUSDT",
+        trade_ref=OTHER_TRADE,
+        quantity=Decimal(reserved_qty),
+        entry_price=PRICE,
+        stop_price=Decimal(95),
+        margin=Decimal(100),
+        dispatched=True,
+    )
+    inputs = book_inputs(
+        [ETH], accounts=(make_account(working_entries=(entry,)),), reservations=(reservation,)
+    )
+    metrics = metrics_of(inputs)
+    assert metrics.gross == Decimal(200)
+    assert metrics.open_risk == Decimal(10)
+    assert len([row for row in metrics.exposures if row.symbol == "ETHUSDT"]) == 1
+
+
+def test_a_crossed_candidate_pays_its_exit_fee_in_the_stress_loss() -> None:
+    taker = Decimal("0.0005")
+    inputs = book_inputs([SOL], taker=taker)
+    for margin_type in (MarginType.CROSSED, MarginType.ISOLATED):
+        unit = candidate_unit(
+            inputs,
+            SOL,
+            TERMS,
+            side=LONG,
+            entry_price=PRICE,
+            unit_loss=Decimal(5),
+            margin_type=margin_type,
+            leverage=5,
+        )
+        share = Fraction(STRESS) if margin_type is MarginType.CROSSED else Fraction(1, 5)
+        expected = 100 * min(Fraction(STRESS), share) + Fraction(taker) * 100
+        assert Fraction(unit.stress) == ceil8(expected)
+
+
+def test_the_net_cap_mirrors_against_a_short_net() -> None:
+    positions = (
+        held(BTCUSDT, quantity=Decimal(4)),
+        held(ETH, quantity=Decimal(10), direction=SHORT, stop_price=Decimal(105)),
+    )
+    inputs = book_inputs([BTCUSDT, ETH, SOL], positions=positions)
+    metrics = metrics_of(inputs)
+    assert metrics.net == Decimal(-600)
+    limit = Fraction(LIMITS.max_net_exposure_fraction) * Fraction(EQUITY)
+    for side, room in ((LONG, limit + 600), (SHORT, limit - 600)):
+        rows = cap_headroom(metrics, candidate(inputs, SOL, side), LIMITS, base_equity=EQUITY)
+        net = cap_of(rows, "max_net_exposure_fraction")
+        assert Fraction(net.max_quantity or 0) == room / 100
+
+
+def test_the_first_cap_in_order_binds_on_a_tie() -> None:
+    first = CapHeadroom(
+        RiskCode.LIMIT_POSITION_NOTIONAL, "a", Decimal(0), Decimal(1), Decimal(1), Decimal(5)
+    )
+    second = CapHeadroom(
+        RiskCode.LIMIT_STRESS_LOSS, "b", Decimal(0), Decimal(1), Decimal(1), Decimal(5)
+    )
+    looser = CapHeadroom(
+        RiskCode.LIMIT_OPEN_RISK, "c", Decimal(0), Decimal(1), Decimal(1), Decimal(6)
+    )
+    assert tightest([looser, first, second]) is first
+    assert tightest([looser, second, first]) is second
+
+
+def test_an_account_exactly_at_its_age_limit_is_fresh() -> None:
+    account = make_account(as_of_utc_ns=NOW_UTC_NS - TERMS.max_account_age_ns)
+    inputs = book_inputs([BTCUSDT], accounts=(account,))
+    assert equity_for_sizing(inputs, BINANCE, TERMS) == EQUITY
+
+
+def test_the_total_stress_and_pool_rows_do_not_depend_on_the_candidate_leverage() -> None:
+    inputs = long_and_short()
+    metrics = metrics_of(inputs)
+    by_leverage = {
+        lever: cap_headroom(
+            metrics, candidate(inputs, SOL, leverage=lever), LIMITS, base_equity=EQUITY
+        )
+        for lever in (1, 5, 20)
+    }
+    for key, unit_use in (
+        ("max_stress_loss_fraction", Decimal(100) * STRESS),
+        ("available_balance", Decimal(100)),
+    ):
+        rows = [cap_of(by_leverage[lever], key) for lever in (1, 5, 20)]
+        assert {row.unit_use for row in rows} == {unit_use}
+        assert len({row.max_quantity for row in rows}) == 1
+    # the position stress and the margin budget stay at the candidate's leverage: task R6's
+    # choose_leverage judges both again at the leverage it picks
+    keys = ("max_position_stress_fraction", "max_margin_fraction")
+    for key in keys:
+        assert len({cap_of(by_leverage[lever], key).unit_use for lever in (1, 20)}) == 2
+
+
+def test_the_total_stress_cap_holds_whatever_leverage_is_chosen_after_it() -> None:
+    # review A-math F6, repro A: four positions of stress 1,020 against a cap of 0.12 x 10,000
+    specs = [coin_spec(coin) for coin in ("ETH", "SOL", "XRP", "AVAX", "BTC")]
+    positions = [
+        held(specs[0], quantity=Decimal(10), stop_price=Decimal(99), isolated_wallet=Decimal(500)),
+        held(specs[1], quantity=Decimal(10), stop_price=Decimal(99), isolated_wallet=Decimal(500)),
+        held(specs[2], quantity=Decimal(10), stop_price=Decimal(99), isolated_wallet=Decimal(500)),
+        held(specs[3], quantity=Decimal(4), stop_price=Decimal(99), isolated_wallet=Decimal(200)),
+    ]
+    inputs = book_inputs(specs, positions=positions)
+    metrics = metrics_of(inputs)
+    rows = cap_headroom(metrics, candidate(inputs, specs[4]), LIMITS, base_equity=EQUITY)
+    allowed = Fraction(cap_of(rows, "max_stress_loss_fraction").max_quantity or 0)
+    cap = Fraction(LIMITS.max_stress_loss_fraction) * Fraction(EQUITY)
+    unit = 100 * Fraction(STRESS)
+    # at leverage 1 (the lowest D-04 can choose) the isolated loss is the whole |N| x s
+    assert Fraction(metrics.stress) + allowed * unit <= cap
+    assert Fraction(metrics.stress) + (allowed + Fraction(BTCUSDT.step)) * unit > cap
+
+
+def test_the_pool_row_holds_whatever_leverage_is_chosen_after_it() -> None:
+    # review A-math F6, repro B: a pool of 1,000 USD sized at leverage 5 allowed 49.875 units,
+    # whose margin at leverage 1 would be 4,987.5
+    pools = (make_pool(available_balance=Decimal(1_000)),)
+    inputs = book_inputs([BTCUSDT], accounts=(make_account(pools=pools),), taker=Decimal("0.0005"))
+    metrics = metrics_of(inputs)
+    rows = cap_headroom(metrics, candidate(inputs, BTCUSDT), LIMITS, base_equity=metrics.equity)
+    allowed = Fraction(cap_of(rows, "available_balance").max_quantity or 0)
+    assert allowed * (100 + Fraction("0.05")) <= 1_000
+
+
+def test_the_pool_cost_is_the_cost_to_open_at_the_assumed_price() -> None:
+    taker = Fraction("0.0005")
+    inputs = book_inputs([SOL], taker=Decimal("0.0005"))
+    assumed = Fraction("100.15")  # last x 1.0015
+    # MARKET: the margin at the assumed price, the open loss 100.15 - mark 100 and the fee
+    market = candidate(inputs, SOL, order_kind=OrderKind.MARKET)
+    assert Fraction(market.unit_pool_cost) == assumed + (assumed - 100) + taker * assumed
+    # a LIMIT short at 99: assumed max(100.15, mark 100, 99) = 100.15, open loss 100 - 99 = 1
+    short = candidate(inputs, SOL, SHORT, entry_price=Decimal(99))
+    assert Fraction(short.unit_pool_cost) == assumed + 1 + taker * assumed
+    # COIN-M: 100 USD / 100,000 = 0.001 BTC at leverage 1, valued at the index
+    coin_inputs = btc_inputs(accounts=(make_account(pools=(make_pool(), coin_pool("0.05"))),))
+    coin = candidate(coin_inputs, BTC_PERP_COIN, entry_price=BTC_PRICE)
+    assert coin.unit_pool_cost == Decimal(100)
+    # a venue row without a cost row: the notional at the entry price
+    bybit = btc_inputs(accounts=(bybit_account(),), specs=(BYBIT_BTC,))
+    assert candidate(bybit, BYBIT_BTC, entry_price=BTC_PRICE).unit_pool_cost == BTC_PRICE
+
+
+def test_a_binance_candidate_without_a_fresh_last_price_is_a_calc_failure() -> None:
+    market = priced(SOL)
+    for update in (
+        {"last_price": None, "last_price_as_of_utc_ns": None},
+        {"last_price_as_of_utc_ns": NOW_UTC_NS - PRICE_AGE_NS - 1},
+    ):
+        fields = input_fields(
+            instruments=(SOL,),
+            brackets=(),
+            fees=book_inputs([SOL]).fees,
+            markets=(market.model_copy(update=update),),
+        )
+        with pytest.raises(BookError, match="last price") as raised:
+            candidate(RiskInputs(**fields), SOL)
+        assert error_code(raised) is RiskCode.CALC_FAILURE

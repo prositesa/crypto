@@ -1,0 +1,53 @@
+{
+ "label": "A-mut-R2-3",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_limit_set.py::test_a_tighter_value_of_one_key_is_tighter_and_never_looser[risk.limits.drawdown_breach_action]"
+ ],
+ "started_utc": "2026-10-18T03:33:02.248592+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 121340,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}",
+   "files": 832,
+   "directories": 105,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 431
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_limit_set.py::test_a_tighter_value_of_one_key_is_tighter_and_never_looser[risk.limits.drawdown_breach_action]",
+      "kind": "failed",
+      "fingerprint": "5254f7daabcc57b50b5a4030d33c73387a15488bbadb30ba40a3f27fc4011c6b",
+      "lines": [
+       "E       AssertionError: assert False",
+       "E        +  where False = tighter_or_equal(RiskLimitSet(status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, max_risk_per_trade_fraction=Decimal('0.005'), initial_risk_fraction=Decimal('0.0025'), probe_risk_fraction=Decimal('0.001'), kelly_fraction=Decimal('0.25'), vol_multiplier_floor=Decimal('0.25'), max_position_notional_fraction=Decimal('0.25'), max_underlying_notional_fraction=Decima"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,71 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk tests/integration/risk tests/unit/config tests/unit/adapters/binance/test_parse_instrument_risk.py -x -q -p no:cacheprovider
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+......F
+=================================== FAILURES ===================================
+___________________ test_cv07_cvar_used_scales_with_the_book ___________________
+
+    @given(
+>       data=st.data(),
+                   ^^^
+        scenarios=scenario_sets(),
+        rhos=st.lists(st.integers(0, 100), min_size=3, max_size=3),
+        factor=st.integers(2, 50),
+    )
+
+tests/unit/risk/test_risk_math_properties.py:688: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_risk_math_properties.py:698: in test_cv07_cvar_used_scales_with_the_book
+    base = cvar_used(scenarios, matrix, book, method=METHOD)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_stats.py:1241: in cvar_used
+    parts = _used_parts(
+src/trader_domain/risk_stats.py:1203: in _used_parts
+    multiplier = _normal_multiplier(method)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+method = RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_ze...l('0.5'), brake_session_window_s=3600, trip_ai_window_s=3600, trip_engine_window_s=600, ewma_lambda=0.9715319411536059)
+
+    def _normal_multiplier(method: RiskMethod) -> Fraction:
+        row = NORMAL_CVAR_MULTIPLIERS.get(method.cvar_alpha)
+        if row is None:
+>           raise _failure("no normal CVaR multiplier for this alpha")
+E           trader_domain.risk_stats.StatsError: RISK.CALC_FAILURE: no normal CVaR multiplier for this alpha
+E           Failing test case: test_cv07_cvar_used_scales_with_the_book(
+E               # The test always failed when commented parts were varied together.
+E               data=data(...),
+E               scenarios=ScenarioSet(coins=('AAA',),
+E                days=(0,),
+E                moves=((Decimal('0'),),),
+E                sigmas=mappingproxy({'AAA': Decimal('0.001')}),
+E                short_history=()),  # or any other generated value
+E               rhos=[0, 0, 0],  # or any other generated value
+E               factor=2,  # or any other generated value
+E           )
+E           Draw 1: [0]  # or any other generated value
+
+src/trader_domain/risk_stats.py:1168: StatsError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_properties.py::test_cv07_cvar_used_scales_with_the_book
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-18T03:31:53.144936+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 245548, "steps": {"snapshot": {"exit": 0, "seconds": 7.6, "tail": "{\"files\": 832, \"directories\": 105, \"skipped\": 0}", "files": 832, "directories": 105, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 50.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1086}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_risk_math_properties.py::test_cv07_cvar_used_scales_with_the_book", "kind": "failed", "fingerprint": "4556002c6516a98db604d7d498971bcf4dc2f5b576f9b611507665bd0504d225", "lines": ["E           trader_domain.risk_stats.StatsError: RISK.CALC_FAILURE: no normal CVaR multiplier for this alpha", "E           Failing test case: test_cv07_cvar_used_scales_with_the_book(", "E               # The test always failed when commented parts were varied together.", "E               data=data(...),", "E               scenarios=ScenarioSet(coins=('AAA',),", "E                days=(0,),", "E                moves=((Decimal('0'),),),", "E                sigmas=mappingproxy({'AAA': Decimal('0.001')}),", "E                short_history=()),  # or any other generated value", "E               rhos=[0, 0, 0],  # or any other generated value", "E               factor=2,  # or any other generated value", "E           )", "E           Draw 1: [0]  # or any other generated value"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_risk_math_properties.py::test_cv07_cvar_used_scales_with_the_book
+RED A-mut-R1-6: pytest-B: 2 finding(s)

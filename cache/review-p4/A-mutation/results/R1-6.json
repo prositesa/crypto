@@ -1,0 +1,15 @@
+{
+ "id": "R1-6",
+ "task": "R1",
+ "path": "src/trader/config/keys.py",
+ "edit": "cvar_alpha default 0.975 -> 0.95",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1086
+ },
+ "killed_by": [
+  "tests/unit/risk/test_risk_math_properties.py::test_cv07_cvar_used_scales_with_the_book"
+ ]
+}

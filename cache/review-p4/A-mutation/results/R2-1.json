@@ -1,0 +1,15 @@
+{
+ "id": "R2-1",
+ "task": "R2",
+ "path": "src/trader_domain/risk_limits.py",
+ "edit": "_within accepts the low end (a share of 0, a buffer ratio of 1)",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 468
+ },
+ "killed_by": [
+  "tests/unit/risk/test_limit_set.py::test_a_value_outside_the_technical_range_is_refused[risk.limits.max_drawdown_fraction-value0]"
+ ]
+}

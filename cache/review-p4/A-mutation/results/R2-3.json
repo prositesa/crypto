@@ -1,0 +1,15 @@
+{
+ "id": "R2-3",
+ "task": "R2",
+ "path": "src/trader_domain/risk_limits.py",
+ "edit": "FLATTEN_IS_TIGHTER inverted (BLOCK_ONLY tighter than FLATTEN)",
+ "status": "KILLED",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 431
+ },
+ "killed_by": [
+  "tests/unit/risk/test_limit_set.py::test_a_tighter_value_of_one_key_is_tighter_and_never_looser[risk.limits.drawdown_breach_action]"
+ ]
+}

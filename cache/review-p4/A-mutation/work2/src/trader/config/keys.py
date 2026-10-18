@@ -1786,7 +1786,7 @@ RISK_INV_KEYS: Final[tuple[AnyKey, ...]] = (
         cls=_C,
     ),
     # CVaR.
-    _share_key("risk.inv.cvar_alpha", default="0.95", reason="The CVaR confidence level", cls=_C),
+    _share_key("risk.inv.cvar_alpha", default="0.975", reason="The CVaR confidence level", cls=_C),
     _positive_int_key(
         "risk.inv.cvar_max_days",
         default=499,

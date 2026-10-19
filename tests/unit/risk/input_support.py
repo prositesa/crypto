@@ -528,6 +528,8 @@ def input_fields(**overrides: Any) -> dict[str, Any]:
         "operating": make_operating(),
         "venue_operating": (make_venue_operating(),),
         "venue_authorizations": (),
+        "venue_activations": (),
+        "coin_mappings": (),
         "global_quality": make_global_quality(),
         "instruments": (make_spec(),),
         "brackets": (table,),

@@ -32,7 +32,36 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
-- CURRENT CHECKPOINT ~15:36UTC, SAME claim: user supplied numbered1–180 improvements
+- LATEST fullgate-repair checkpoint, SAME claim: P4-R10/run-0001 finished RED with
+  24new ledger findings:2Ruff plus11new pytest cases perleg. Eachleg21937PASS/16FAIL/
+  115SKIP/3knowncollection problems; oldvault/import/mypy ledger debt unchanged.
+  Preserve originalRED. IMPORTANT summary.head reads hostHEAD at finish (908bb728),
+  NOT copied input identity. Before containers exited root READ actual667 source/test/
+  riskfixture bytes in both live containers: EXACT original141-reference hashes,
+  including olda4dee0 helper; no annex yet. Receipt gate-run0001-actual-snapshot-
+  provenance.json retains full actual maps; never relabel original run as currenttree.
+  Root4finished repairs: RiskInputs projections now REQUIRED (no implicit emptytuple
+  defaults); input_support supplies explicit sameempty unknowns, pure permission
+  predicate renamed permission_states, D3 text subprocess explicitlyUTF8. No limiter,
+  predicate, canonical encoder, seal or grant relaxed. Independent completeAST-delta
+  review CLOSED2d07ea5c; focused Linux256PASS36.58s/zeroerror-skip/all667stable;
+  Ruff/format/strictmypy4PASS. These4files remain root-owned pendingcheckpoint.
+  venues_review owns ONLY3test repairs for remaining7oldfixture failures: depth
+  effectiveage=min(book10s,raw5s), independent synthetic safe-box wire LIVE producer
+  +freshACTIVE instead of retagging PAPER, and exact missingdepthBOTH raw/public
+  reasons (MISSING_ORDER_BOOK+LIQUIDITY_UNKNOWN); originalquantity/cutoff oracles retained.
+  No production weakening justified. Await focusedproof/freeze/rootreview, then fullgate2.
+  Catalogv5 historical after rootrepairs; router_tests will regeneratev6 same58scoped
+  edits/all279pins onfinalcode. NOprepare/baseline/mutant executed. Runner reviewclosed.
+  Newrequest audits:001–06059groups=49PARTIAL/10planned;121–18060groups=32PARTIAL/
+  24planned/4missing.061–120finalvalidation pending. Concrete gaps include Portfolio
+  outcome omission/permissive oldquorum, semantic critique/alternative,066newopenloss
+  budget vs oldcancelledaggregate trips,086clusterpositionCOUNT cap absent,147DD
+  attribution vs execution-onlym_symbol. Root merges all179 into honest linked
+  implementation/acceptance traceability; no whole-group completion or179-featureclaim.
+  R11 cache-only initialdesign was PAUSED for gatefix; R11productcode NOTSTARTED.
+
+- CURRENT CHECKPOINT ~15:34UTC, SAME claim: user supplied numbered1–180 improvements
   and requests actual integration, existing-code audit, deduplication and conflicts.
   Original skips36:179numbered groups; first1–9 contain multiple obligations,10priority.
   Preserved normalized request .cache/p4-impl/user-improvements-20261019/requested.tsv

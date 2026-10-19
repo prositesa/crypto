@@ -1,0 +1,13 @@
+..................................F..................................... [ 59%]
+.................................................                        [100%]
+================================== FAILURES ===================================
+_ test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size[.1959-1-5] _
+tests\unit\risk\test_engine_boundaries.py:354: in test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size
+    assert answer.approval.quantity == D(quantity)
+E   AssertionError: assert Decimal('0.800') == Decimal('1')
+E    +  where Decimal('0.800') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='6dc2955bb48bd32ace6d805dc3172211ca26c4957...52bf6df47a38100c20496e79005cd2e0e8'), approval_hash='e18460b91f77ea370970699ad4ff711365a3eb89c46deb6c14823dc706659096').quantity
+E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='6dc2955bb48bd32ace6d805dc3172211ca26c4957...52bf6df47a38100c20496e79005cd2e0e8'), approval_hash='e18460b91f77ea370970699ad4ff711365a3eb89c46deb6c14823dc706659096') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...cd2e0e8'), approval_hash='e18460b91f77ea370970699ad4ff711365a3eb89c46deb6c14823dc706659096'), protection_approval=None).approval
+E    +  and   Decimal('1') = D('1')
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size[.1959-1-5]
+1 failed, 120 passed in 2.56s

@@ -1,0 +1,13 @@
+.........................................F.                              [100%]
+================================== FAILURES ===================================
+_ test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped[previous_quantity1-expected1-RISK.LIMIT_RISK_PER_TRADE] _
+tests\unit\risk\test_engine_budget_controls.py:357: in test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped
+    _assert_quantity(
+tests\unit\risk\test_engine_budget_controls.py:88: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'> is <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>
+E    +  where <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='236d143a8ad6253d9d641d17d7fa4080eadab4c0cf84a384dc84267c5ea559c8'), protection_approval=None).verdict
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_budget_controls.py::test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped[previous_quantity1-expected1-RISK.LIMIT_RISK_PER_TRADE]
+1 failed, 42 passed in 1.20s

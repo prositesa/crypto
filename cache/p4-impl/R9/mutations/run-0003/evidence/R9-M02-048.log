@@ -1,0 +1,13 @@
+............................F........................................... [ 98%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+_ test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980] _
+tests\unit\risk\test_engine_mutation_guards.py:284: in test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap
+    assert answer.approval.quantity == D(quantity)
+E   AssertionError: assert Decimal('0.979') == Decimal('0.980')
+E    +  where Decimal('0.979') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='9a47a9400cec01732cd733c47682f91cb9d333d64...63699e16f7311349aeb77c5d8f74348145'), approval_hash='11fee818c76f88c4f293b2dbcbdff3d3a6078dd4b0d9c52ae01afa933cb68fec').quantity
+E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='9a47a9400cec01732cd733c47682f91cb9d333d64...63699e16f7311349aeb77c5d8f74348145'), approval_hash='11fee818c76f88c4f293b2dbcbdff3d3a6078dd4b0d9c52ae01afa933cb68fec') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...4348145'), approval_hash='11fee818c76f88c4f293b2dbcbdff3d3a6078dd4b0d9c52ae01afa933cb68fec'), protection_approval=None).approval
+E    +  and   Decimal('0.980') = D('.980')
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980]
+1 failed, 72 passed in 1.12s

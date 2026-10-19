@@ -1,0 +1,132 @@
+FFFFFFFFFF........FF..FF.F..FF....F..................................... [ 98%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-daily] _
+tests\unit\risk\test_engine_mutation_guards.py:119: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='6557ba5b78563222751e72168acb38518d6e8878e9d300025ba5a47ae2925ffa'), approval=None, protection_approval=None).approval
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-drawdown] _
+tests\unit\risk\test_engine_mutation_guards.py:119: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='1a805fc36447002282e1f3e7bb1a8521d50cfbd4ee734fc060aa2c9f37b93ae4'), approval=None, protection_approval=None).approval
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-total] _
+tests\unit\risk\test_engine_mutation_guards.py:119: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='abe9feebcc7f8a061299f5a0939924d937548b8ad03003988743066f350ab975'), approval=None, protection_approval=None).approval
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-fast-venue] _
+tests\unit\risk\test_engine_mutation_guards.py:119: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b4ba7b307e54e340d9e04912fe3944c195c732781153715ff14238f0f189464f'), approval=None, protection_approval=None).approval
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-fast-total] _
+tests\unit\risk\test_engine_mutation_guards.py:119: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='32f1b5d90b6d85e3f2b3c6f24d49987fdf5b05bc7091df264e9aa100096ec37e'), approval=None, protection_approval=None).approval
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-daily] _
+tests\unit\risk\test_engine_mutation_guards.py:119: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='6557ba5b78563222751e72168acb38518d6e8878e9d300025ba5a47ae2925ffa'), approval=None, protection_approval=None).approval
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-drawdown] _
+tests\unit\risk\test_engine_mutation_guards.py:119: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='1a805fc36447002282e1f3e7bb1a8521d50cfbd4ee734fc060aa2c9f37b93ae4'), approval=None, protection_approval=None).approval
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-total] _
+tests\unit\risk\test_engine_mutation_guards.py:119: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='abe9feebcc7f8a061299f5a0939924d937548b8ad03003988743066f350ab975'), approval=None, protection_approval=None).approval
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-fast-venue] _
+tests\unit\risk\test_engine_mutation_guards.py:119: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b4ba7b307e54e340d9e04912fe3944c195c732781153715ff14238f0f189464f'), approval=None, protection_approval=None).approval
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-fast-total] _
+tests\unit\risk\test_engine_mutation_guards.py:119: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='32f1b5d90b6d85e3f2b3c6f24d49987fdf5b05bc7091df264e9aa100096ec37e'), approval=None, protection_approval=None).approval
+___ test_guard_and_leverage_read_age_include_zero_and_maximum[guard-0-True] ___
+tests\unit\risk\test_engine_mutation_guards.py:206: in test_guard_and_leverage_read_age_include_zero_and_maximum
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8b075edbd3e5668cb662016784e1e8cb33fc7e2d8b369c2019bc3d3a2711163c'), approval=None, protection_approval=None).approval
+_ test_guard_and_leverage_read_age_include_zero_and_maximum[guard-3000000000-True] _
+tests\unit\risk\test_engine_mutation_guards.py:206: in test_guard_and_leverage_read_age_include_zero_and_maximum
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='2bacfa596846882120c04010063fe1d7bd60920535e89e3532e1587fc0cda8aa'), approval=None, protection_approval=None).approval
+___ test_guard_and_leverage_read_age_include_zero_and_maximum[bound-0-True] ___
+tests\unit\risk\test_engine_mutation_guards.py:206: in test_guard_and_leverage_read_age_include_zero_and_maximum
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8b075edbd3e5668cb662016784e1e8cb33fc7e2d8b369c2019bc3d3a2711163c'), approval=None, protection_approval=None).approval
+_ test_guard_and_leverage_read_age_include_zero_and_maximum[bound-3000000000-True] _
+tests\unit\risk\test_engine_mutation_guards.py:206: in test_guard_and_leverage_read_age_include_zero_and_maximum
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='eeb10183d4e6e3b7e1de0f578ceed6897943ae669dfd71b880c1467b7767b9bb'), approval=None, protection_approval=None).approval
+_ test_registered_authority_now_must_precede_deadline_by_one_nanosecond[1-True] _
+tests\unit\risk\test_engine_mutation_guards.py:248: in test_registered_authority_now_must_precede_deadline_by_one_nanosecond
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='5a63b48ac7c1ae7c9c72dc19d52acda8dea9a91196d8a68e69caf5cdb5899c16'), approval=None, protection_approval=None).approval
+_ test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980] _
+tests\unit\risk\test_engine_mutation_guards.py:284: in test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap
+    assert answer.approval.quantity == D(quantity)
+E   AssertionError: assert Decimal('0.979') == Decimal('0.980')
+E    +  where Decimal('0.979') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='9a47a9400cec01732cd733c47682f91cb9d333d64...63699e16f7311349aeb77c5d8f74348145'), approval_hash='11fee818c76f88c4f293b2dbcbdff3d3a6078dd4b0d9c52ae01afa933cb68fec').quantity
+E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='9a47a9400cec01732cd733c47682f91cb9d333d64...63699e16f7311349aeb77c5d8f74348145'), approval_hash='11fee818c76f88c4f293b2dbcbdff3d3a6078dd4b0d9c52ae01afa933cb68fec') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...4348145'), approval_hash='11fee818c76f88c4f293b2dbcbdff3d3a6078dd4b0d9c52ae01afa933cb68fec'), protection_approval=None).approval
+E    +  and   Decimal('0.980') = D('.980')
+_ test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.005-.979] _
+tests\unit\risk\test_engine_mutation_guards.py:283: in test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99e38ed9bc9c6e79be23cf5d9161f0a02c1fa4f3b707f2ddf1ba6978fcf536bd'), approval=None, protection_approval=None).approval
+____ test_g9_loss_credit_and_next_funding_are_clamped_separately[.9-.635] _____
+tests\unit\risk\test_engine_mutation_guards.py:410: in test_g9_loss_credit_and_next_funding_are_clamped_separately
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='115e7c9e33bbc8a16f0a4ee95462986db4bbbeaa901ec587bb30779578d9c64c'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-daily]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-drawdown]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-total]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-fast-venue]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-fast-total]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-daily]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-drawdown]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-total]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-fast-venue]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-fast-total]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_and_leverage_read_age_include_zero_and_maximum[guard-0-True]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_and_leverage_read_age_include_zero_and_maximum[guard-3000000000-True]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_and_leverage_read_age_include_zero_and_maximum[bound-0-True]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_and_leverage_read_age_include_zero_and_maximum[bound-3000000000-True]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_registered_authority_now_must_precede_deadline_by_one_nanosecond[1-True]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.005-.979]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_g9_loss_credit_and_next_funding_are_clamped_separately[.9-.635]
+18 failed, 55 passed in 1.16s

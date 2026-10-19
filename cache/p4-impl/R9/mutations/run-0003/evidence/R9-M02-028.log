@@ -1,0 +1,13 @@
+..........................F............................................. [ 98%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+_ test_registered_authority_now_must_precede_deadline_by_one_nanosecond[0-False] _
+tests\unit\risk\test_engine_mutation_guards.py:252: in test_registered_authority_now_must_precede_deadline_by_one_nanosecond
+    assert answer.verdict.reason_codes == (RiskCode.NO_BRAIN_AUTHORITY,)
+E   AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.NO..._AUTHORITY'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_registered_authority_now_must_precede_deadline_by_one_nanosecond[0-False]
+1 failed, 72 passed in 1.14s

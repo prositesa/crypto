@@ -1,0 +1,13 @@
+..............................F......................................... [ 59%]
+.................................................                        [100%]
+================================== FAILURES ===================================
+____ test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap ____
+tests\unit\risk\test_engine_boundaries.py:292: in test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap
+    assert answer.verdict.binding_constraint is RiskCode.INSUFFICIENT_MARGIN
+E   AssertionError: assert <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+E    +  where <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='5c7082d2853020d95d90e05b16ad7ea016a4564cb0fa664d4226ad49c08d582d'), protection_approval=None).verdict
+E    +  and   <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'> = RiskCode.INSUFFICIENT_MARGIN
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap
+1 failed, 120 passed in 2.61s

@@ -45,6 +45,10 @@ check('same literal edit for every identity', all(
     for ident, item in mutants.items()))
 check('fixed catalogue matches manifest', digest(RUN / 'catalogue.json') == manifest['catalogue_sha256'])
 check('twelve explicitly reviewed equivalents', len(proofs) == 12 and set(proofs) <= mutants.keys())
+check('only superseded cross-wallet planning item', catalogue['planning_gaps'] == [{
+    'id':'R9-M19', 'description':'The original cross-wallet estimate is void: all books now require ISOLATED.',
+    'replacement_coverage':'R9-M101 separately attempts the forbidden CROSSED choice.',
+    'status':'superseded_by_amendment_8'}])
 check('every pinned source/test/config byte still current', all(
     (ROOT / name).is_file() and digest(ROOT / name) == sha
     for name, sha in manifest['copied_inputs_sha256'].items()))
@@ -85,6 +89,11 @@ for ident, item in observed.items():
 
 gate_path = ROOT / '.cache/linux-gate/P4-R9/run-0002/summary.json'
 gate = read(gate_path) if gate_path.is_file() else None
+linux_mutations_path = REVIEW / 'linux-mutation-review.json'
+check('Linux-native leg B mutation review (PLAN340) exists', linux_mutations_path.is_file())
+if linux_mutations_path.is_file():
+    linux_mutations = read(linux_mutations_path)
+    check('Linux-native mutation review accepted', linux_mutations.get('status') == 'ACCEPTED')
 check('authoritative full Docker receipt exists', gate is not None)
 if gate is not None:
     check('full Docker GREEN with no new findings', gate['verdict'] == 'GREEN' and not gate['findings'])

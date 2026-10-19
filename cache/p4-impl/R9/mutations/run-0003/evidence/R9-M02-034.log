@@ -1,0 +1,12 @@
+............................F........................................... [ 59%]
+.................................................                        [100%]
+================================== FAILURES ===================================
+_______ test_equal_caps_preserve_the_first_binding_constraint[book_cap] _______
+tests\unit\risk\test_engine_boundaries.py:257: in test_equal_caps_preserve_the_first_binding_constraint
+    assert answer.verdict.binding_constraint is expected
+E   AssertionError: assert <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>
+E    +  where <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='3452ab7aa3ebff88344da207899f564dfddda41081a80807fc44796801349c21'), protection_approval=None).verdict
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint[book_cap]
+1 failed, 120 passed in 2.66s

@@ -1,0 +1,19 @@
+............................FF.......................................... [ 98%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+_ test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980] _
+tests\unit\risk\test_engine_mutation_guards.py:283: in test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='29d8d2615310d694c1f6bf87edf72cb3924e335bbed5de91deca659b13984da3'), approval=None, protection_approval=None).approval
+_ test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.005-.979] _
+tests\unit\risk\test_engine_mutation_guards.py:283: in test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99e38ed9bc9c6e79be23cf5d9161f0a02c1fa4f3b707f2ddf1ba6978fcf536bd'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.005-.979]
+2 failed, 71 passed in 1.11s

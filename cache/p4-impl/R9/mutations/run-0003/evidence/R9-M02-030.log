@@ -1,0 +1,73 @@
+...........................FF.F......F.................................. [ 59%]
+.......FF...................FF.F.................                        [100%]
+================================== FAILURES ===================================
+_____ test_equal_caps_preserve_the_first_binding_constraint[exchange_max] _____
+tests\unit\risk\test_engine_boundaries.py:257: in test_equal_caps_preserve_the_first_binding_constraint
+    assert answer.verdict.binding_constraint is expected
+E   AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+E    +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c50eb0288d3eec798fbb420181dcb61bf1e4228db2145ed848e379243f5d51f0'), protection_approval=None).verdict
+_______ test_equal_caps_preserve_the_first_binding_constraint[book_cap] _______
+tests\unit\risk\test_engine_boundaries.py:257: in test_equal_caps_preserve_the_first_binding_constraint
+    assert answer.verdict.binding_constraint is expected
+E   AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>
+E    +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='eede8526b7acd1d08c9d710d0a33b7fceb02cc016bde779629d6d5e56094e983'), protection_approval=None).verdict
+____ test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap ____
+tests\unit\risk\test_engine_boundaries.py:292: in test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap
+    assert answer.verdict.binding_constraint is RiskCode.INSUFFICIENT_MARGIN
+E   AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+E    +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='832dab79bf57597e0ee49982bbcb16c6afa7f5102a18f9aaf619708a46e462e4'), protection_approval=None).verdict
+E    +  and   <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'> = RiskCode.INSUFFICIENT_MARGIN
+____ test_zero_effective_budget_refuses_an_add_even_with_locked_old_profit ____
+tests\unit\risk\test_engine_boundaries.py:432: in test_zero_effective_budget_refuses_an_add_even_with_locked_old_profit
+    assert answer.verdict.reason_codes == (RiskCode.SIZE_BELOW_MINIMUM,)
+E   AssertionError: assert (<RiskCode.LI...LIMIT_CVAR'>,) == (<RiskCode.SI...OW_MINIMUM'>,)
+E     
+E     At index 0 diff: <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> != <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>
+E     Use -v to get more diff
+_ test_binding_notional_caps_clip_before_independent_verification[max_position_notional_fraction-RISK.LIMIT_POSITION_NOTIONAL] _
+tests\unit\risk\test_engine_rules.py:472: in test_binding_notional_caps_clip_before_independent_verification
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>
+E    +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...8ca1c42'), approval_hash='57de1904dc36ba95656cae61c6bca1a75a78461682f488e8a430768355f627dc'), protection_approval=None).verdict
+_ test_binding_notional_caps_clip_before_independent_verification[max_net_exposure_fraction-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_rules.py:472: in test_binding_notional_caps_clip_before_independent_verification
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>
+E    +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...8ca1c42'), approval_hash='479b0e2f3667b6771f1a22d1bf804277d3ffc6395a0e2c1e00b67aafcc94e764'), protection_approval=None).verdict
+_ test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True] _
+tests\unit\risk\test_families.py:161: in test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above
+    assert answer.verdict.binding_constraint is RiskCode.LIMIT_COIN_COLLATERAL
+E   AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>
+E    +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='8df69e318bf72a51b0a8dc99b5d607be0617200b60467eb923e8cbbf38a98b4f'), protection_approval=None).verdict
+E    +  and   <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'> = RiskCode.LIMIT_COIN_COLLATERAL
+_ test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge _
+tests\unit\risk\test_families.py:173: in test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+    assert rejected.verdict.reason_codes == (RiskCode.LIMIT_COIN_COLLATERAL,)
+E   AssertionError: assert (<RiskCode.LI...LIMIT_CVAR'>,) == (<RiskCode.LI...COLLATERAL'>,)
+E     
+E     At index 0 diff: <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> != <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>
+E     Use -v to get more diff
+_ test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps _
+tests\unit\risk\test_families.py:237: in test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_ACCOUNT_EXPOSURE,)
+E   AssertionError: assert (<RiskCode.LI...LIMIT_CVAR'>,) == (<RiskCode.LI...T_EXPOSURE'>,)
+E     
+E     At index 0 diff: <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> != <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint[exchange_max]
+FAILED tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint[book_cap]
+FAILED tests/unit/risk/test_engine_boundaries.py::test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap
+FAILED tests/unit/risk/test_engine_boundaries.py::test_zero_effective_budget_refuses_an_add_even_with_locked_old_profit
+FAILED tests/unit/risk/test_engine_rules.py::test_binding_notional_caps_clip_before_independent_verification[max_position_notional_fraction-RISK.LIMIT_POSITION_NOTIONAL]
+FAILED tests/unit/risk/test_engine_rules.py::test_binding_notional_caps_clip_before_independent_verification[max_net_exposure_fraction-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True]
+FAILED tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+FAILED tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps
+9 failed, 112 passed in 2.62s

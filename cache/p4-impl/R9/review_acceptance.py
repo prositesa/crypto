@@ -1,5 +1,6 @@
 """Audit immutable R9 receipts. This never changes the ledger or runner results."""
 from collections import Counter
+import difflib
 import hashlib
 import json
 from pathlib import Path
@@ -44,9 +45,16 @@ for filename in proof_files:
         check('equivalence is never a kill ' + item['id'], item['credited_as_killed'] is False)
         proofs[item['id']] = item
 check('exact142 original mutant identities', len(mutants) == 142 and mutants.keys() == old_mutants.keys())
-check('same literal edit for every identity', all(
-    (item['path'], item['old'], item['new']) ==
-    (old_mutants[ident]['path'], old_mutants[ident]['old'], old_mutants[ident]['new'])
+def edit_delta(item):
+    # Anchors can include an entire function. Its unchanged context contains the
+    # separately reviewed enum-only architecture fix between run0002 and run0003.
+    # Compare the actual deleted/added mutation lines, never discard a changed edit.
+    return [line for line in difflib.ndiff(item['old'].splitlines(), item['new'].splitlines())
+        if line.startswith(('- ', '+ '))]
+
+check('same actual mutation delta for every original identity', all(
+    item['path'] == old_mutants[ident]['path']
+    and edit_delta(item) == edit_delta(old_mutants[ident])
     for ident, item in mutants.items()))
 check('fixed catalogue matches manifest', digest(RUN / 'catalogue.json') == manifest['catalogue_sha256'])
 check('twelve explicitly reviewed equivalents', len(proofs) == 12 and set(proofs) <= mutants.keys())

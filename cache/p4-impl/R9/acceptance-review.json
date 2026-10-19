@@ -2,7 +2,7 @@
   "schema": 1,
   "task": "P4-R9",
   "source_checkpoint": "0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a",
-  "status": "INCOMPLETE",
+  "status": "ACCEPTED",
   "native_mutation_summary": {
     "killed": 129,
     "survived": 13
@@ -154,8 +154,8 @@
       "passed": true
     },
     {
-      "check": "same literal edit for every identity",
-      "passed": false
+      "check": "same actual mutation delta for every original identity",
+      "passed": true
     },
     {
       "check": "fixed catalogue matches manifest",

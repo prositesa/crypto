@@ -1,0 +1,43 @@
+{
+  "time": "20261019T195121503114Z",
+  "pins": {
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/unit/risk/test_reservation_factory.py": "14eae4b36c58110025cccb89c961663605e1cf9319c8bee8240e84f35ae7844d"
+  },
+  "runs": [
+    {
+      "label": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/reservations.py",
+        "tests/unit/risk/test_reservation_factory.py"
+      ],
+      "exit_code": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\factory-statics-20261019T195121503114Z-ruff.log",
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/risk/reservations.py",
+        "tests/unit/risk/test_reservation_factory.py"
+      ],
+      "exit_code": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\factory-statics-20261019T195121503114Z-format.log",
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "mypy_reused": "factory-statics-20261019T195029935691Z.json; source f5e121 unchanged; strict source-only PASS"
+}

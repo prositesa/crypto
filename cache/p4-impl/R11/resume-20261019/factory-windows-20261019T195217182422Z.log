@@ -1,0 +1,88 @@
+..F.F...F............                                                    [100%]
+================================== FAILURES ===================================
+_ test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract] _
+
+unit = 'linear-contract'
+
+    @pytest.mark.parametrize("unit", ["base", "inverse", "linear-contract"])
+    def test_genuine_family_units_keep_native_quantity_and_independent_initial_margin(
+        unit: str,
+    ) -> None:
+>       case = _case(unit=unit)
+               ^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_reservation_factory.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_reservation_factory.py:67: in _case
+    case = _okx_case()
+           ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _okx_case() -> FamilyCase:
+        """A full 10,000USDT own virtual OKX account, using captured contract-value filters."""
+        base = family_case(family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=D(100))
+        spec = make_okx_spec()
+        assert spec.contract_value == D(".01")
+        pool = make_pool(venue=spec.venue)
+        account = make_account(venue_id=VenueId.OKX, pools=(pool,))
+        market = make_market(
+            spec.symbol,
+            spec.venue,
+            mark=make_mark(mark_price=D(100), index_price=D(100), funding_rate=D(0)),
+            last_price=D(100),
+>           liquidity=make_liquidity(spec.symbol, spec.venue),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       TypeError: make_liquidity() takes from 0 to 1 positional arguments but 2 were given
+
+tests\unit\risk\test_reservation_factory.py:95: TypeError
+_ test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size _
+
+    def test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size() -> None:
+        context, answer = _bundle(_case(notional=D(3000)))
+        assert answer.verdict.decision is VerdictDecision.APPROVED_CLIPPED
+        assert answer.approval is not None
+        original = _produce(context).original
+>       assert original.quantity == answer.approval.quantity == D(25)
+E       AssertionError: assert Decimal('15.000') == Decimal('25')
+E        +  where Decimal('15.000') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='27bc36b182da6dbe5ccab083190397726fc840c95...2acba850bf1f51591677dd20240a9f1033'), approval_hash='317fc9d71ee813f7699b67c48df5503229ae9b462880eb09c4e1626896d96580').quantity
+E        +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='27bc36b182da6dbe5ccab083190397726fc840c95...2acba850bf1f51591677dd20240a9f1033'), approval_hash='317fc9d71ee813f7699b67c48df5503229ae9b462880eb09c4e1626896d96580') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='317fc9d71ee813f7699b67c48df5503229ae9b462880eb09c4e1626896d96580'), protection_approval=None).approval
+E        +  and   Decimal('25') = D(25)
+
+tests\unit\risk\test_reservation_factory.py:303: AssertionError
+_ test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context _
+
+    def test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context() -> None:
+>       context, answer = _bundle(_case(unit="linear-contract"))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_reservation_factory.py:370: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_reservation_factory.py:67: in _case
+    case = _okx_case()
+           ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _okx_case() -> FamilyCase:
+        """A full 10,000USDT own virtual OKX account, using captured contract-value filters."""
+        base = family_case(family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=D(100))
+        spec = make_okx_spec()
+        assert spec.contract_value == D(".01")
+        pool = make_pool(venue=spec.venue)
+        account = make_account(venue_id=VenueId.OKX, pools=(pool,))
+        market = make_market(
+            spec.symbol,
+            spec.venue,
+            mark=make_mark(mark_price=D(100), index_price=D(100), funding_rate=D(0)),
+            last_price=D(100),
+>           liquidity=make_liquidity(spec.symbol, spec.venue),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       TypeError: make_liquidity() takes from 0 to 1 positional arguments but 2 were given
+
+tests\unit\risk\test_reservation_factory.py:95: TypeError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_reservation_factory.py::test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract]
+FAILED tests/unit/risk/test_reservation_factory.py::test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size
+FAILED tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context
+3 failed, 18 passed in 3.52s

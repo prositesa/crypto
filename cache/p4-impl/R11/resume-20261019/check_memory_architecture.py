@@ -55,6 +55,11 @@ raise SystemExit(pytest.main(['-q','-p','no:cacheprovider','--basetemp='+sys.arg
         (folder / "stderr.txt").write_text(done.stderr, encoding="utf-8")
     except Exception as exc:
         error = {"type": type(exc).__name__, "message": str(exc)}
+        if isinstance(exc, subprocess.TimeoutExpired):
+            for label, output in (("stdout", exc.stdout), ("stderr", exc.stderr)):
+                if isinstance(output, bytes):
+                    output = output.decode("utf-8", errors="backslashreplace")
+                (folder / (label + ".txt")).write_text(output or "", encoding="utf-8")
     after = hashes()
     counts = None
     if (folder / "tests.xml").is_file():

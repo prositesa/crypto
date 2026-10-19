@@ -1,0 +1,1623 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="42" skipped="0" tests="43" time="7.340" timestamp="2026-10-19T22:52:18.953025+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_memory_store" name="test_real_rejected_nondry_answer_commits_without_inventing_a_hold" time="0.029"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+    def test_real_rejected_nondry_answer_commits_without_inventing_a_hold() -&gt; None:
+        case = _case()
+        approved_case(case)
+        rejected = (*case[:5], replace(case[5], downward_multipliers=(D(0),)))
+        repo = _repo(rejected)
+        unit = _ordinary(repo, rejected)
+        assert unit.answer.verdict.decision is VerdictDecision.REJECTED
+        assert not unit.answer.verdict.dry_run
+        assert unit.answer.approval is None
+&gt;       result = repo.commit(unit)
+                 ^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:243: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_actual_approved_dry_run_cannot_publish_any_component" time="0.094"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'dry runs never commit'&#10;  Actual message: 'invalid nested domain fields'">def test_actual_approved_dry_run_cannot_publish_any_component() -&gt; None:
+        case = _case()
+        approved_case(case)
+        dry = (*case[:5], replace(case[5], dry_run=True))
+        repo = _repo(dry)
+        unit = _ordinary(repo, dry, full_context=True)
+        assert unit.answer.verdict.decision in {
+            VerdictDecision.APPROVED,
+            VerdictDecision.APPROVED_CLIPPED,
+        }
+        assert unit.answer.verdict.dry_run
+        before = _snapshot(repo)
+&gt;       with pytest.raises(InvalidCommit, match="dry runs never commit"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'dry runs never commit'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:262: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_real_protection_widening_requires_context_but_never_an_entry_spec" time="0.079"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'require full v2'&#10;  Actual message: 'invalid nested domain fields'">def test_real_protection_widening_requires_context_but_never_an_entry_spec() -&gt; None:
+        case = management_case()
+        repo = _repo(case)
+        unit = _ordinary(repo, case, full_context=True)
+        assert unit.answer.verdict.decision is VerdictDecision.APPROVED
+        assert unit.answer.protection_approval is not None
+        assert unit.answer.approval is None
+        assert unit.answer.verdict.effect is IntentEffect.RISK_INCREASING
+        assert unit.reservation_spec is None
+        before = _snapshot(repo)
+&gt;       with pytest.raises(InvalidCommit, match="require full v2"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'require full v2'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:279: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_executable_increase_cannot_ignore_native_pending_or_conflict_hold[False]" time="0.019"><failure message="trader_domain.risk_reservations.ReservationProjectionError: retained units have no terminating decimal representation">conflict = False
+
+    @pytest.mark.parametrize("conflict", [False, True])
+    def test_executable_increase_cannot_ignore_native_pending_or_conflict_hold(conflict: bool) -&gt; None:
+        case = _case()
+        approved_case(case)
+        ledger = _native_ledger(conflict=conflict)
+&gt;       assert reservation_views(ledger).blocks_new_increases
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:293: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader_domain\risk_reservations.py:762: in reservation_views
+    raw.update(quantity=_decimal(units), dispatched=item.binding is not None)
+                        ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+units = Fraction(1, 3)
+
+    def _decimal(units: Fraction) -&gt; Decimal:
+        """Exact bounded base10 construction; no ambient division, rounding or abs(Decimal)."""
+        _fraction(units)
+        if units == 0:
+            return Decimal(0)
+        denominator = units.denominator
+        twos = fives = 0
+        while denominator % _TWO == 0:
+            denominator //= _TWO
+            twos += 1
+        while denominator % _FIVE == 0:
+            denominator //= _FIVE
+            fives += 1
+        if denominator != 1:
+&gt;           raise ReservationProjectionError(
+                "retained units have no terminating decimal representation"
+            )
+E           trader_domain.risk_reservations.ReservationProjectionError: retained units have no terminating decimal representation
+
+src\trader_domain\risk_reservations.py:736: ReservationProjectionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_executable_increase_cannot_ignore_native_pending_or_conflict_hold[True]" time="0.186"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'unresolved H1 commitments'&#10;  Actual message: 'invalid nested domain fields'">conflict = True
+
+    @pytest.mark.parametrize("conflict", [False, True])
+    def test_executable_increase_cannot_ignore_native_pending_or_conflict_hold(conflict: bool) -&gt; None:
+        case = _case()
+        approved_case(case)
+        ledger = _native_ledger(conflict=conflict)
+        assert reservation_views(ledger).blocks_new_increases
+        repo = _repo(case, ledger)
+        unit = _unit(repo, case)
+        before = _snapshot(repo)
+&gt;       with pytest.raises(InvalidCommit, match="unresolved H1 commitments"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'unresolved H1 commitments'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:297: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[reduction]" time="0.177"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent&#10;  Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">mode = 'reduction'
+
+    @pytest.mark.parametrize("mode", ["reduction", "rejection", "protection"])
+    def test_nonentry_answer_cannot_attach_even_a_valid_entry_spec(mode: str) -&gt; None:
+        entry = _case()
+        entry_repo = _repo(entry)
+        spec = _unit(entry_repo, entry).reservation_spec
+        assert spec is not None
+        if mode == "reduction":
+&gt;           case = _close_case()
+                   ^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:310: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:129: in _close_case
+    intent = make_intent(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+overrides = {'book': &lt;RiskBook.PAPER: 'PAPER'&gt;, 'strategy_version_id': 'brk_vol@v1.2#00000001', 'action': 'CLOSE', 'trade_ref': 'trd_01JA0000000000000000000000', ...}
+
+    def make_intent(**overrides: Any) -&gt; TradeIntent:
+        """``intent_document`` validated as a ``TradeIntent``."""
+&gt;       return TradeIntent.model_validate(intent_document(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E         Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\support.py:153: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[rejection]" time="0.187"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'exactly one reservation'&#10;  Actual message: 'invalid nested domain fields'">mode = 'rejection'
+
+    @pytest.mark.parametrize("mode", ["reduction", "rejection", "protection"])
+    def test_nonentry_answer_cannot_attach_even_a_valid_entry_spec(mode: str) -&gt; None:
+        entry = _case()
+        entry_repo = _repo(entry)
+        spec = _unit(entry_repo, entry).reservation_spec
+        assert spec is not None
+        if mode == "reduction":
+            case = _close_case()
+        elif mode == "rejection":
+            case = (*entry[:5], replace(entry[5], downward_multipliers=(D(0),)))
+        else:
+            case = management_case()
+        repo = _repo(case)
+        unit = _ordinary(repo, case, full_context=mode == "protection")
+        before = _snapshot(repo)
+&gt;       with pytest.raises(InvalidCommit, match="exactly one reservation"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'exactly one reservation'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:318: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[protection]" time="0.253"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'exactly one reservation'&#10;  Actual message: 'invalid nested domain fields'">mode = 'protection'
+
+    @pytest.mark.parametrize("mode", ["reduction", "rejection", "protection"])
+    def test_nonentry_answer_cannot_attach_even_a_valid_entry_spec(mode: str) -&gt; None:
+        entry = _case()
+        entry_repo = _repo(entry)
+        spec = _unit(entry_repo, entry).reservation_spec
+        assert spec is not None
+        if mode == "reduction":
+            case = _close_case()
+        elif mode == "rejection":
+            case = (*entry[:5], replace(entry[5], downward_multipliers=(D(0),)))
+        else:
+            case = management_case()
+        repo = _repo(case)
+        unit = _ordinary(repo, case, full_context=mode == "protection")
+        before = _snapshot(repo)
+&gt;       with pytest.raises(InvalidCommit, match="exactly one reservation"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'exactly one reservation'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:318: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_entry_payload_cannot_omit_its_reservation_spec" time="0.176"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'exactly one reservation'&#10;  Actual message: 'invalid nested domain fields'">def test_entry_payload_cannot_omit_its_reservation_spec() -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+&gt;       with pytest.raises(InvalidCommit, match="exactly one reservation"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'exactly one reservation'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:327: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_genuine_entry_commits_one_complete_unit_and_independent_context_anchor" time="0.175"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+    def test_genuine_entry_commits_one_complete_unit_and_independent_context_anchor() -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+&gt;       result = repo.commit(unit)
+                 ^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_original_request_retry_precedes_stale_cas_and_never_renews_result" time="0.177"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+    def test_original_request_retry_precedes_stale_cas_and_never_renews_result() -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+&gt;       first = repo.commit(unit)
+                ^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:365: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_valid_changed_content_under_same_deterministic_key_is_direct_conflict" time="0.176"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+    def test_valid_changed_content_under_same_deterministic_key_is_direct_conflict() -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+&gt;       assert isinstance(repo.commit(unit), Committed)
+                          ^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:382: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[entry_price]" time="0.184"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'reservation identity'&#10;  Actual message: 'invalid nested domain fields'">field = 'entry_price'
+
+    @pytest.mark.parametrize("field", ["entry_price", "stop_price", "direction", "quantity", "ttl"])
+    def test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal(
+        field: str,
+    ) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        assert unit.reservation_spec is not None
+        raw = unit.reservation_spec.original.model_dump()
+        values: dict[str, object] = {
+            "entry_price": D(101),
+            "stop_price": D(98),
+            "direction": PositionDirection.SHORT,
+            "quantity": D("1.001"),
+            "ttl": unit.reservation_spec.original.valid_until_utc_ns + 1,
+        }
+        raw["valid_until_utc_ns" if field == "ttl" else field] = values[field]
+        spec = ReservationSpec(ReservationView.model_validate(raw), unit.reservation_spec.scope)
+        proposed = reserve(_snapshot(repo).ledger, spec).ledger
+        before = _snapshot(repo)
+&gt;       with pytest.raises(InvalidCommit, match="reservation identity"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'reservation identity'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:416: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[stop_price]" time="0.217"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'reservation identity'&#10;  Actual message: 'invalid nested domain fields'">field = 'stop_price'
+
+    @pytest.mark.parametrize("field", ["entry_price", "stop_price", "direction", "quantity", "ttl"])
+    def test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal(
+        field: str,
+    ) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        assert unit.reservation_spec is not None
+        raw = unit.reservation_spec.original.model_dump()
+        values: dict[str, object] = {
+            "entry_price": D(101),
+            "stop_price": D(98),
+            "direction": PositionDirection.SHORT,
+            "quantity": D("1.001"),
+            "ttl": unit.reservation_spec.original.valid_until_utc_ns + 1,
+        }
+        raw["valid_until_utc_ns" if field == "ttl" else field] = values[field]
+        spec = ReservationSpec(ReservationView.model_validate(raw), unit.reservation_spec.scope)
+        proposed = reserve(_snapshot(repo).ledger, spec).ledger
+        before = _snapshot(repo)
+&gt;       with pytest.raises(InvalidCommit, match="reservation identity"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'reservation identity'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:416: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[direction]" time="0.173"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'reservation identity'&#10;  Actual message: 'invalid nested domain fields'">field = 'direction'
+
+    @pytest.mark.parametrize("field", ["entry_price", "stop_price", "direction", "quantity", "ttl"])
+    def test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal(
+        field: str,
+    ) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        assert unit.reservation_spec is not None
+        raw = unit.reservation_spec.original.model_dump()
+        values: dict[str, object] = {
+            "entry_price": D(101),
+            "stop_price": D(98),
+            "direction": PositionDirection.SHORT,
+            "quantity": D("1.001"),
+            "ttl": unit.reservation_spec.original.valid_until_utc_ns + 1,
+        }
+        raw["valid_until_utc_ns" if field == "ttl" else field] = values[field]
+        spec = ReservationSpec(ReservationView.model_validate(raw), unit.reservation_spec.scope)
+        proposed = reserve(_snapshot(repo).ledger, spec).ledger
+        before = _snapshot(repo)
+&gt;       with pytest.raises(InvalidCommit, match="reservation identity"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'reservation identity'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:416: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[quantity]" time="0.172"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'reservation identity'&#10;  Actual message: 'invalid nested domain fields'">field = 'quantity'
+
+    @pytest.mark.parametrize("field", ["entry_price", "stop_price", "direction", "quantity", "ttl"])
+    def test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal(
+        field: str,
+    ) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        assert unit.reservation_spec is not None
+        raw = unit.reservation_spec.original.model_dump()
+        values: dict[str, object] = {
+            "entry_price": D(101),
+            "stop_price": D(98),
+            "direction": PositionDirection.SHORT,
+            "quantity": D("1.001"),
+            "ttl": unit.reservation_spec.original.valid_until_utc_ns + 1,
+        }
+        raw["valid_until_utc_ns" if field == "ttl" else field] = values[field]
+        spec = ReservationSpec(ReservationView.model_validate(raw), unit.reservation_spec.scope)
+        proposed = reserve(_snapshot(repo).ledger, spec).ledger
+        before = _snapshot(repo)
+&gt;       with pytest.raises(InvalidCommit, match="reservation identity"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'reservation identity'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:416: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[ttl]" time="0.171"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'reservation identity'&#10;  Actual message: 'invalid nested domain fields'">field = 'ttl'
+
+    @pytest.mark.parametrize("field", ["entry_price", "stop_price", "direction", "quantity", "ttl"])
+    def test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal(
+        field: str,
+    ) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        assert unit.reservation_spec is not None
+        raw = unit.reservation_spec.original.model_dump()
+        values: dict[str, object] = {
+            "entry_price": D(101),
+            "stop_price": D(98),
+            "direction": PositionDirection.SHORT,
+            "quantity": D("1.001"),
+            "ttl": unit.reservation_spec.original.valid_until_utc_ns + 1,
+        }
+        raw["valid_until_utc_ns" if field == "ttl" else field] = values[field]
+        spec = ReservationSpec(ReservationView.model_validate(raw), unit.reservation_spec.scope)
+        proposed = reserve(_snapshot(repo).ledger, spec).ledger
+        before = _snapshot(repo)
+&gt;       with pytest.raises(InvalidCommit, match="reservation identity"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'reservation identity'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:416: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_self_consistent_genuine_context_for_wrong_local_state_is_refused" time="0.172"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+    def test_self_consistent_genuine_context_for_wrong_local_state_is_refused() -&gt; None:
+        case = _case()
+        good = _repo(case)
+&gt;       assert isinstance(good.commit(_unit(good, case)), Committed)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:424: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_same_identity_but_wrong_margin_cannot_replace_full_factory_spec" time="0.183"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'full verified entry spec'&#10;  Actual message: 'invalid nested domain fields'">def test_same_identity_but_wrong_margin_cannot_replace_full_factory_spec() -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        assert unit.reservation_spec is not None
+        original = unit.reservation_spec.original
+        altered = ReservationView.model_validate(
+            {**plain_object(original), "margin": original.margin + D(1)}
+        )
+        assert altered.reservation_id == original.reservation_id
+        assert altered.intent_id == original.intent_id
+        assert altered.margin != original.margin
+        spec = ReservationSpec(altered, unit.reservation_spec.scope)
+        proposed = reserve(_snapshot(repo).ledger, spec).ledger
+        before = _snapshot(repo)
+&gt;       with pytest.raises(InvalidCommit, match="full verified entry spec"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'full verified entry spec'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:449: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_full_base_reservations_are_bound_without_omitting_undispatched_hold" time="0.173"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'complete base book reservations'&#10;  Actual message: 'invalid nested domain fields'">def test_full_base_reservations_are_bound_without_omitting_undispatched_hold() -&gt; None:
+        case = _case()
+        old = make_reservation(
+            reservation_id="old-hold",
+            intent_id=make_intent().intent_id,
+            quantity=D(".01"),
+            entry_price=D(100),
+            stop_price=D(99),
+            margin=D(1),
+            trade_ref=None,
+        )
+        ledger = reserve(empty_ledger(case[0].book), ReservationSpec(old, case[3].scope)).ledger
+        repo = _repo(case, ledger)
+        omitted = _unit(repo, case)  # independently approved but omits this real repository hold
+&gt;       with pytest.raises(InvalidCommit, match="complete base book reservations"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'complete base book reservations'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:470: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_arbitrary_ledger_overwrite_is_not_a_reserve_transition" time="0.171"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'exact reserve-only transition'&#10;  Actual message: 'invalid nested domain fields'">def test_arbitrary_ledger_overwrite_is_not_a_reserve_transition() -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+&gt;       with pytest.raises(InvalidCommit, match="exact reserve-only transition"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'exact reserve-only transition'
+E         Actual message: 'invalid nested domain fields'
+
+tests\unit\risk\test_memory_store.py:486: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch[intermediate-check]" time="0.171"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+extra = 'intermediate-check'
+
+    @pytest.mark.parametrize("extra", ["intermediate-check", "orphan-state"])
+    def test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch(extra: str) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        first = (
+            unit.records[0]
+            if extra == "intermediate-check"
+            else to_record(case[3], at_utc_ns=case[1].now_utc_ns, prev_hash=GENESIS_HASH)
+        )
+        final = unit.records[-1].model_copy(update={"prev_hash": first.record_hash}).sealed()
+        before = _snapshot(repo)
+        with pytest.raises(AuditWriteError, match=r"only the final|bijection"):
+&gt;           repo.commit(replace(unit, records=(first, final)))
+
+tests\unit\risk\test_memory_store.py:504: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch[orphan-state]" time="0.171"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+extra = 'orphan-state'
+
+    @pytest.mark.parametrize("extra", ["intermediate-check", "orphan-state"])
+    def test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch(extra: str) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        first = (
+            unit.records[0]
+            if extra == "intermediate-check"
+            else to_record(case[3], at_utc_ns=case[1].now_utc_ns, prev_hash=GENESIS_HASH)
+        )
+        final = unit.records[-1].model_copy(update={"prev_hash": first.record_hash}).sealed()
+        before = _snapshot(repo)
+        with pytest.raises(AuditWriteError, match=r"only the final|bijection"):
+&gt;           repo.commit(replace(unit, records=(first, final)))
+
+tests\unit\risk\test_memory_store.py:504: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_scope_updates_have_matching_records_and_preserve_sibling_history" time="0.170"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+    def test_scope_updates_have_matching_records_and_preserve_sibling_history() -&gt; None:
+        case = _case()
+        bybit = RiskState.start(
+            book=case[0].book,
+            scope=RiskScope.of_venue(VenueId.BYBIT),
+            equity=D(1234),
+            durable=False,
+            now_ns=case[1].now_utc_ns,
+        )
+        changed = bybit.model_copy(update={"consecutive_losses": 1})
+        repo = MemoryRiskRepository(states=(case[3], bybit), ledgers=(empty_ledger(case[0].book),))
+&gt;       result = repo.commit(_unit(repo, case, (changed,)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:519: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_public_snapshots_receipts_and_submitted_graphs_do_not_alias_storage" time="0.177"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+    def test_public_snapshots_receipts_and_submitted_graphs_do_not_alias_storage() -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+&gt;       result = repo.commit(unit)
+                 ^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:530: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_fraction_events_and_conflict_witnesses_are_detached_without_rounding[False]" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent&#10;  Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">conflict = False
+
+    @pytest.mark.parametrize("conflict", [False, True])
+    def test_fraction_events_and_conflict_witnesses_are_detached_without_rounding(
+        *, conflict: bool
+    ) -&gt; None:
+&gt;       case = _close_case()
+               ^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:549: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:129: in _close_case
+    intent = make_intent(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+overrides = {'book': &lt;RiskBook.PAPER: 'PAPER'&gt;, 'strategy_version_id': 'brk_vol@v1.2#00000001', 'action': 'CLOSE', 'trade_ref': 'trd_01JA0000000000000000000000', ...}
+
+    def make_intent(**overrides: Any) -&gt; TradeIntent:
+        """``intent_document`` validated as a ``TradeIntent``."""
+&gt;       return TradeIntent.model_validate(intent_document(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E         Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\support.py:153: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_fraction_events_and_conflict_witnesses_are_detached_without_rounding[True]" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent&#10;  Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">conflict = True
+
+    @pytest.mark.parametrize("conflict", [False, True])
+    def test_fraction_events_and_conflict_witnesses_are_detached_without_rounding(
+        *, conflict: bool
+    ) -&gt; None:
+&gt;       case = _close_case()
+               ^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:549: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:129: in _close_case
+    intent = make_intent(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+overrides = {'book': &lt;RiskBook.PAPER: 'PAPER'&gt;, 'strategy_version_id': 'brk_vol@v1.2#00000001', 'action': 'CLOSE', 'trade_ref': 'trd_01JA0000000000000000000000', ...}
+
+    def make_intent(**overrides: Any) -&gt; TradeIntent:
+        """``intent_document`` validated as a ``TradeIntent``."""
+&gt;       return TradeIntent.model_validate(intent_document(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E         Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\support.py:153: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_original_forged_fraction_is_refused_before_any_normalizing_clone[unreduced]" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent&#10;  Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">forgery = 'unreduced'
+
+    @pytest.mark.parametrize("forgery", ["unreduced", "bool", "zero", "oversized", "witness"])
+    def test_original_forged_fraction_is_refused_before_any_normalizing_clone(forgery: str) -&gt; None:
+&gt;       case = _close_case()
+               ^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:569: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:129: in _close_case
+    intent = make_intent(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+overrides = {'book': &lt;RiskBook.PAPER: 'PAPER'&gt;, 'strategy_version_id': 'brk_vol@v1.2#00000001', 'action': 'CLOSE', 'trade_ref': 'trd_01JA0000000000000000000000', ...}
+
+    def make_intent(**overrides: Any) -&gt; TradeIntent:
+        """``intent_document`` validated as a ``TradeIntent``."""
+&gt;       return TradeIntent.model_validate(intent_document(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E         Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\support.py:153: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_original_forged_fraction_is_refused_before_any_normalizing_clone[bool]" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent&#10;  Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">forgery = 'bool'
+
+    @pytest.mark.parametrize("forgery", ["unreduced", "bool", "zero", "oversized", "witness"])
+    def test_original_forged_fraction_is_refused_before_any_normalizing_clone(forgery: str) -&gt; None:
+&gt;       case = _close_case()
+               ^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:569: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:129: in _close_case
+    intent = make_intent(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+overrides = {'book': &lt;RiskBook.PAPER: 'PAPER'&gt;, 'strategy_version_id': 'brk_vol@v1.2#00000001', 'action': 'CLOSE', 'trade_ref': 'trd_01JA0000000000000000000000', ...}
+
+    def make_intent(**overrides: Any) -&gt; TradeIntent:
+        """``intent_document`` validated as a ``TradeIntent``."""
+&gt;       return TradeIntent.model_validate(intent_document(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E         Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\support.py:153: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_original_forged_fraction_is_refused_before_any_normalizing_clone[zero]" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent&#10;  Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">forgery = 'zero'
+
+    @pytest.mark.parametrize("forgery", ["unreduced", "bool", "zero", "oversized", "witness"])
+    def test_original_forged_fraction_is_refused_before_any_normalizing_clone(forgery: str) -&gt; None:
+&gt;       case = _close_case()
+               ^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:569: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:129: in _close_case
+    intent = make_intent(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+overrides = {'book': &lt;RiskBook.PAPER: 'PAPER'&gt;, 'strategy_version_id': 'brk_vol@v1.2#00000001', 'action': 'CLOSE', 'trade_ref': 'trd_01JA0000000000000000000000', ...}
+
+    def make_intent(**overrides: Any) -&gt; TradeIntent:
+        """``intent_document`` validated as a ``TradeIntent``."""
+&gt;       return TradeIntent.model_validate(intent_document(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E         Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\support.py:153: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_original_forged_fraction_is_refused_before_any_normalizing_clone[oversized]" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent&#10;  Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">forgery = 'oversized'
+
+    @pytest.mark.parametrize("forgery", ["unreduced", "bool", "zero", "oversized", "witness"])
+    def test_original_forged_fraction_is_refused_before_any_normalizing_clone(forgery: str) -&gt; None:
+&gt;       case = _close_case()
+               ^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:569: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:129: in _close_case
+    intent = make_intent(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+overrides = {'book': &lt;RiskBook.PAPER: 'PAPER'&gt;, 'strategy_version_id': 'brk_vol@v1.2#00000001', 'action': 'CLOSE', 'trade_ref': 'trd_01JA0000000000000000000000', ...}
+
+    def make_intent(**overrides: Any) -&gt; TradeIntent:
+        """``intent_document`` validated as a ``TradeIntent``."""
+&gt;       return TradeIntent.model_validate(intent_document(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E         Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\support.py:153: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_original_forged_fraction_is_refused_before_any_normalizing_clone[witness]" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent&#10;  Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">forgery = 'witness'
+
+    @pytest.mark.parametrize("forgery", ["unreduced", "bool", "zero", "oversized", "witness"])
+    def test_original_forged_fraction_is_refused_before_any_normalizing_clone(forgery: str) -&gt; None:
+&gt;       case = _close_case()
+               ^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:569: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:129: in _close_case
+    intent = make_intent(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+overrides = {'book': &lt;RiskBook.PAPER: 'PAPER'&gt;, 'strategy_version_id': 'brk_vol@v1.2#00000001', 'action': 'CLOSE', 'trade_ref': 'trd_01JA0000000000000000000000', ...}
+
+    def make_intent(**overrides: Any) -&gt; TradeIntent:
+        """``intent_document`` validated as a ``TradeIntent``."""
+&gt;       return TradeIntent.model_validate(intent_document(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E         Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\support.py:153: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent&#10;  Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">def test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection() -&gt; None:
+&gt;       case = _close_case()
+               ^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:589: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:129: in _close_case
+    intent = make_intent(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+overrides = {'book': &lt;RiskBook.PAPER: 'PAPER'&gt;, 'strategy_version_id': 'brk_vol@v1.2#00000001', 'action': 'CLOSE', 'trade_ref': 'trd_01JA0000000000000000000000', ...}
+
+    def make_intent(**overrides: Any) -&gt; TradeIntent:
+        """``intent_document`` validated as a ``TradeIntent``."""
+&gt;       return TradeIntent.model_validate(intent_document(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E         Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\support.py:153: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_ordinary_minimal_answer_cannot_belong_to_another_intent" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent&#10;  Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">def test_ordinary_minimal_answer_cannot_belong_to_another_intent() -&gt; None:
+&gt;       case = _close_case()
+               ^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:606: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:129: in _close_case
+    intent = make_intent(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+overrides = {'book': &lt;RiskBook.PAPER: 'PAPER'&gt;, 'strategy_version_id': 'brk_vol@v1.2#00000001', 'action': 'CLOSE', 'trade_ref': 'trd_01JA0000000000000000000000', ...}
+
+    def make_intent(**overrides: Any) -&gt; TradeIntent:
+        """``intent_document`` validated as a ``TradeIntent``."""
+&gt;       return TradeIntent.model_validate(intent_document(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E         Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\support.py:153: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_failure_in_return_copy_before_publication_leaves_every_component_unchanged" time="0.182"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000219BC1E8180&gt;
+
+    def test_failure_in_return_copy_before_publication_leaves_every_component_unchanged(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        before = _snapshot(repo)
+    
+        def failing_copy(_: object) -&gt; Any:
+            raise RuntimeError("explicit pre-publication copy failure")
+    
+        monkeypatch.setattr(memory_store, "_receipt", failing_copy)
+        with pytest.raises(RuntimeError, match="pre-publication"):
+&gt;           repo.commit(unit)
+
+tests\unit\risk\test_memory_store.py:634: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_lost_response_after_actual_publication_recovers_exactly_one_original_commit" time="0.175"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+    def test_lost_response_after_actual_publication_recovers_exactly_one_original_commit() -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+    
+        def outer_wrapper() -&gt; None:
+            assert isinstance(repo.commit(unit), Committed)
+            raise ConnectionError("response lost outside committed repository")
+    
+        with pytest.raises(ConnectionError, match="response lost"):
+&gt;           outer_wrapper()
+
+tests\unit\risk\test_memory_store.py:650: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:646: in outer_wrapper
+    assert isinstance(repo.commit(unit), Committed)
+                      ^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock[False]" time="0.334"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000219BC1E8770&gt;
+same_request = False
+
+    @pytest.mark.parametrize("same_request", [False, True])
+    def test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock(
+        monkeypatch: pytest.MonkeyPatch, *, same_request: bool
+    ) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        first = _unit(repo, case)
+        second = first if same_request else _unit(repo, _case(2))
+        barrier = Barrier(2)
+        original = MemoryRiskRepository._prepare
+    
+        def prepare(*args: Any) -&gt; Any:
+            result = original(*args)
+            barrier.wait(timeout=10)
+            return result
+    
+        monkeypatch.setattr(MemoryRiskRepository, "_prepare", staticmethod(prepare))
+        with ThreadPoolExecutor(max_workers=2) as executor:
+&gt;           results = list(executor.map(repo.commit, (first, second)))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:679: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\concurrent\futures\_base.py:645: in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\concurrent\futures\_base.py:312: in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\concurrent\futures\_base.py:447: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\concurrent\futures\_base.py:396: in __get_result
+    raise self._exception
+C:\Python314\Lib\concurrent\futures\thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\concurrent\futures\thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock[True]" time="0.174"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000219BC255B50&gt;
+same_request = True
+
+    @pytest.mark.parametrize("same_request", [False, True])
+    def test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock(
+        monkeypatch: pytest.MonkeyPatch, *, same_request: bool
+    ) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        first = _unit(repo, case)
+        second = first if same_request else _unit(repo, _case(2))
+        barrier = Barrier(2)
+        original = MemoryRiskRepository._prepare
+    
+        def prepare(*args: Any) -&gt; Any:
+            result = original(*args)
+            barrier.wait(timeout=10)
+            return result
+    
+        monkeypatch.setattr(MemoryRiskRepository, "_prepare", staticmethod(prepare))
+        with ThreadPoolExecutor(max_workers=2) as executor:
+&gt;           results = list(executor.map(repo.commit, (first, second)))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:679: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\concurrent\futures\_base.py:645: in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\concurrent\futures\_base.py:312: in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\concurrent\futures\_base.py:447: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\concurrent\futures\_base.py:396: in __get_result
+    raise self._exception
+C:\Python314\Lib\concurrent\futures\thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\concurrent\futures\thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:695: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_unchanged" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent&#10;  Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">def test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_unchanged() -&gt; None:
+&gt;       paper, backtest = _close_case(), _close_case(RiskBook.BACKTEST)
+                          ^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:689: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:129: in _close_case
+    intent = make_intent(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+overrides = {'book': &lt;RiskBook.PAPER: 'PAPER'&gt;, 'strategy_version_id': 'brk_vol@v1.2#00000001', 'action': 'CLOSE', 'trade_ref': 'trd_01JA0000000000000000000000', ...}
+
+    def make_intent(**overrides: Any) -&gt; TradeIntent:
+        """``intent_document`` validated as a ``TradeIntent``."""
+&gt;       return TradeIntent.model_validate(intent_document(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E         Value error, order_kind is required for CLOSE; timeframe must be null for CLOSE [type=value_error, input_value={'book': &lt;RiskBook.PAPER:...s': 1791619200000000000}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\support.py:153: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_valid_shape_wrong_independent_context_reference_cannot_publish[context_hash]" time="0.170"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+field = 'context_hash'
+
+    @pytest.mark.parametrize("field", ["context_hash", "release_sha256", "record_hash"])
+    def test_valid_shape_wrong_independent_context_reference_cannot_publish(field: str) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        assert unit.context is not None
+        if field == "context_hash":
+            wrong = replace(unit.context, context_hash="e" * 64)
+        elif field == "release_sha256":
+            wrong = replace(unit.context, release_sha256="e" * 64)
+        else:
+            wrong = replace(unit.context, record_hash="e" * 64)
+        with pytest.raises(InvalidCommit):
+            repo.commit(replace(unit, context=wrong))
+&gt;       assert repo.lookup(unit.request) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:716: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:658: in lookup
+    _, key, content = _request(request)
+                      ^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_valid_shape_wrong_independent_context_reference_cannot_publish[release_sha256]" time="0.171"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+field = 'release_sha256'
+
+    @pytest.mark.parametrize("field", ["context_hash", "release_sha256", "record_hash"])
+    def test_valid_shape_wrong_independent_context_reference_cannot_publish(field: str) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        assert unit.context is not None
+        if field == "context_hash":
+            wrong = replace(unit.context, context_hash="e" * 64)
+        elif field == "release_sha256":
+            wrong = replace(unit.context, release_sha256="e" * 64)
+        else:
+            wrong = replace(unit.context, record_hash="e" * 64)
+        with pytest.raises(InvalidCommit):
+            repo.commit(replace(unit, context=wrong))
+&gt;       assert repo.lookup(unit.request) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:716: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:658: in lookup
+    _, key, content = _request(request)
+                      ^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_valid_shape_wrong_independent_context_reference_cannot_publish[record_hash]" time="0.170"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+&gt;           copied = kind.model_validate(_data(value))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 3 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           sizing.value
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.01'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           protection.stop.trigger_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('99'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader\risk\memory_store.py:216: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+field = 'record_hash'
+
+    @pytest.mark.parametrize("field", ["context_hash", "release_sha256", "record_hash"])
+    def test_valid_shape_wrong_independent_context_reference_cannot_publish(field: str) -&gt; None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        assert unit.context is not None
+        if field == "context_hash":
+            wrong = replace(unit.context, context_hash="e" * 64)
+        elif field == "release_sha256":
+            wrong = replace(unit.context, release_sha256="e" * 64)
+        else:
+            wrong = replace(unit.context, record_hash="e" * 64)
+        with pytest.raises(InvalidCommit):
+            repo.commit(replace(unit, context=wrong))
+&gt;       assert repo.lookup(unit.request) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:716: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:658: in lookup
+    _, key, content = _request(request)
+                      ^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:340: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_intent.TradeIntent'&gt;
+value = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            copied = kind.model_validate(_data(value))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:220: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_memory_status_is_honest_and_book_queries_require_the_actual_enum" time="0.005" /></testsuite></testsuites>

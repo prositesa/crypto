@@ -10,7 +10,9 @@ commit. History stays in git; this file says only what is true now.
   أُصلحت ثلاثة عوائق في أدوات الصيانة واختباراتها. تبقى أعمال R9/MV2 وديون التكامل أدناه.
   R9 تقدم إلى محرك التقييم والمحقق المستقل وإدارة الحماية: 258 اختبارًا محليًا مركزًا
   نجحت بعد إصلاحات المراجعة، ثم أُضيفت حالات تجعل حدود المحفظة والتنفيذ حاكمة فعلًا.
-  بوابة Docker واختبارات الطفرات لـR9 ما زالت مطلوبة؛ المشروع والمرحلة لم ينتهيا.
+  أول بوابة Docker لـR9 بقيت RED: 21,509 اختبارًا ناجحًا لكل بيئة، مع عيوب جديدة
+  في التنسيق والفحص المعماري يجري إصلاحها. الطفرات: 86 مقتولة و55 ناجية وواحدة
+  لم تنته؛ يجري تقوية اختبارات الحدود. المشروع والمرحلة لم ينتهيا.
 
 - 2026-10-19، Codex في السحابة: استعادة ملفات المشروع والخطط على `main` بالمزامنة
   القائمة. المستخدم أكد نفس الملفات والذاكرة المشتركة وتسجيل نقطة التسليم دائمًا.
@@ -29,6 +31,26 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
+
+- LATEST VERIFIED 09:48 UTC, same session/claim: frozen checkpoint c997e462 completed
+  BOTH existing runs. Docker P4-R9/run-0001 is RED: each leg21509 passed/6 failed/
+  3 collection errors/115 skipped; the extra failure is venue_static VEN-1 in four
+  evaluator/verifier branches. Tools also found decimal_key8 args and test_limit_set
+  formatting. Existing ledger, scanner and product limits remain unchanged. Preserve
+  this receipt; no R9 acceptance. Mutation run-0002 completed142:86 killed,55 survived,
+  1 infrastructure_error (M02-051 nonterminating search); sources restored byte-exact,
+  canonical sources unchanged, no missing targets/anchor gaps. Acceptance remains false.
+  Source freeze is now released for reviewed fixes. Root applied gate-fixes.patch;
+  helpers own separate new budget_controls, boundaries and mutation_guards tests and
+  compliant venue branch fixes. Review coverage/equivalence proofs, run focused checks,
+  update selectors, pin a NEW snapshot, rerun genuine residuals/full Docker gate. Do not
+  overwrite old receipts or call timeout/equivalence an assertion kill.
+  Explicit R10 debt reproduced through PaperAccount -> paper_guard_facts: persisted own
+  virtual daily/total latches, future drawdown rest and fast-path latches can approve
+  despite recovered positive headroom. R9 assumes open R10 gates (PLAN970); A8 PLAN1653
+  assigns virtual gates to R10/R11. Unapplied regression-only paper-virtual-guard-gates.patch
+  is saved in .cache/p4-impl/R9 for the NEXT task, not mixed into R9 acceptance. Never
+  import LIVE balances/latches into PAPER. No router deployment until user's home notice.
 
 - USER RESUMED THE FULL SEQUENTIAL BUILD after the Docker receipt, 2026-10-19:
   continue to the end/as far as session usage permits, publish every change to GitHub.
@@ -59,11 +81,12 @@ commit. History stays in git; this file says only what is true now.
   Native architecture follow-up: 291 passed/one Windows pywin32 process-lock-closure
   failure (windows vault imports, not changed by R9); no clean full native claim.
   HYG-1 __all__ AugAssign issue fixed without changing the scanner. Full Docker is required.
-  Integrated checkpoint 363b93a9 is explicitly pushed to main. Actual binding-cap
-  files are complete: book36, budget7, execution24 cases, focused lint/types pass.
-  Exact current step: checkpoint execution tests, prepare a fresh final mutation harness
-  (142 unique bundles, zero anchor/missing-target gaps), then execute it alongside the
-  original full P4-R9 Docker gate on frozen production/test source;
+  Integrated checkpoints 363b93a9/c997e462 are explicitly pushed to main. Actual binding-cap
+  files are complete: book36, budget7, execution24; combined67 pass, focused lint/types pass.
+  Exact current step: wait/read the EXISTING running full Docker run-0001 and mutation
+  run-0002 (142 unique bundles, zero anchor/missing-target gaps); do not duplicate them.
+  Preserve results, then review/apply the staged lint/boundary test patches named below,
+  validate, update selectors and rerun genuine residuals on a new pinned snapshot;
   fix genuine findings without changing ledger/scanners/product limits. Do not redo R8.
   Continue subsequent existing plan tasks after their gates, with small commits and sync.
   No autonomous real-money activation or secrets in chat; router changes use sync deploy.
@@ -128,6 +151,25 @@ commit. History stays in git; this file says only what is true now.
   allow1.000. Full new execution file has24 covered cases including .005 joint LOT grid;
   Ruff/mypy pass. Prior258 source receipt predates this narrow source change.
   Source/tests now frozen for final mutation and full Docker snapshots; no full gate yet.
+  RUNNING NOW on source/test checkpoint c997e462: authoritative Docker
+  P4-R9/run-0001, command C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-R9,
+  tools + pytest-A + pytest-B started (desktop shell session16727). Concurrent isolated
+  mutation review is .cache/p4-impl/R9/mutations/run-0002 (session94721),142 unique bundles;
+  command .venv/Scripts/python.exe -I .cache/p4-impl/R9/run_mutations.py run --run-dir
+  C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R9/mutations/run-0002. No production/test edits while
+  either snapshot runs; fixes may be drafted in cache, applied only after preserving results.
+  Binding-caps combined receipt:67 passed, binding-caps.xml, after pool fix. Both long
+  verifications are IN PROGRESS, no GREEN/killed-count completion claimed.
+  Running Docker tools already found2 new lint issues: decimal_key8 parameters after lt
+  was added, and test_limit_set line216 formatting. Proposed .cache/p4-impl/R9/gate-fixes.patch
+  passes git apply --check only; restores7-arg generic API and keeps strict fence-margin
+  bounds via direct Key[Decimal]. DO NOT apply until running frozen snapshots finish.
+  Mutation run first20 cap drops killed, but hard/working and several reentry/guard/boundary
+  mutants survive; no acceptance. Unapplied strengthening drafts in existing R9 cache:
+  mutation-strengthening.patch (new budget_controls43 cases, syntax/lint only so far),
+  guard-strengthening.patch and boundary-strengthening.patch being prepared in separate
+  new test files. After jobs finish preserve results, review/apply drafts, run affected
+  tests, update catalogue selectors and rerun residual mutants before accepting R9.
   Paper producer debt: SI1's coin golden A=21.80/X=19.80/K=2.00 does not match the published
   inverse formula and rounding (W=19.95151516, K=2.004 for the cited figures). Current paper
   facts require explicit virtual settlement x_pos_usd without inventing that producer. Resolve

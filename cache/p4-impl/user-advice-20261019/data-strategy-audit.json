@@ -1,0 +1,1058 @@
+{
+  "schema": "data-strategy-advice-source-audit-v1",
+  "owner": "/root/venues_review",
+  "date": "2026-10-19",
+  "status": "READ_ONLY_AUDIT_COMPLETE_NO_FEATURE_ACCEPTANCE",
+  "scope": "Root supplied topic categories and5m/final2m claim; full long advice wording was not supplied to this subagent. No external provider fact/access/profit claim is verified here; root owns official web review.",
+  "root_checkpoint_supplied": "12337caf",
+  "tracked_tree_frozen": true,
+  "rows": [
+    {
+      "id": "A01",
+      "topic": "News, announcements, social sentiment",
+      "status": "PLANNED_NOT_IMPLEMENTED",
+      "actual_code": "No news/social adapter or Intel feature implementation found; NEWS_SHOCK is output vocabulary, not an ingestion service.",
+      "not_implemented_or_not_proven": "No operational news store, verified-source dedup/reliability, sentiment model or rumor-safe event strategy.",
+      "code_references": [
+        {
+          "path": "src/trader/intel/__init__.py",
+          "line": 1,
+          "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+          "meaning": "Scope-only placeholder."
+        },
+        {
+          "path": "src/trader_domain/brain_outputs.py",
+          "line": 283,
+          "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+          "meaning": "NEWS_SHOCK closed vocabulary only."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": "docs/MARKET_INTELLIGENCE.md",
+          "line": 25,
+          "sha256": "bfb4aae686a7bdce6f1be998c23f7057aa892faa18b91363bfc97f7d13b4c0e1",
+          "meaning": "News untrusted; rumor cannot wake trade."
+        },
+        {
+          "path": "docs/MARKET_INTELLIGENCE.md",
+          "line": 272,
+          "sha256": "bfb4aae686a7bdce6f1be998c23f7057aa892faa18b91363bfc97f7d13b4c0e1",
+          "meaning": "Planned NewsItem/store/veracity contracts."
+        }
+      ],
+      "possible_next_scope": "Phase3/10 read-only verified source pipeline, timestamps/licence/coverage first; measure incremental after-cost OOS value.",
+      "limits": "No raw web text becomes a trusted market fact or authority; external source access/terms current verification belongs to root.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A02",
+      "topic": "On-chain balances, whale/exchange flows",
+      "status": "PLANNED_OR_UNAVAILABLE",
+      "actual_code": "No on-chain/exchange-flow producer in src; Intel is a placeholder.",
+      "not_implemented_or_not_proven": "Address/entity attribution, exchange inflow/outflow coverage, time lag/revisions and backtest-ready as-of data absent.",
+      "code_references": [
+        {
+          "path": "src/trader/intel/__init__.py",
+          "line": 1,
+          "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+          "meaning": "Scope-only; no on-chain implementation."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": "docs/MARKET_INTELLIGENCE.md",
+          "line": 111,
+          "sha256": "bfb4aae686a7bdce6f1be998c23f7057aa892faa18b91363bfc97f7d13b4c0e1",
+          "meaning": "Planned Coin Metrics; exchange flows explicitly unverified/UNAVAILABLE."
+        },
+        {
+          "path": "docs/MARKET_INTELLIGENCE.md",
+          "line": 223,
+          "sha256": "bfb4aae686a7bdce6f1be998c23f7057aa892faa18b91363bfc97f7d13b4c0e1",
+          "meaning": "Context source/freshness and proxy scope."
+        }
+      ],
+      "possible_next_scope": "Read-only optional context after explicit provider/licence/history verification; cannot infer a transfer's economic intent from an address movement.",
+      "limits": "Reading blockchain data does not authorize wallet signing, withdrawals, transfers or DeFi execution.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A03",
+      "topic": "Order-book depth, spread and market-data integrity",
+      "status": "CODED_FOUNDATION",
+      "actual_code": "Binance typed tops/depth/mark/closed bars; book snapshot-diff joining, cross-checks, invalid-chain withdrawal and quality gates exist.",
+      "not_implemented_or_not_proven": "No complete trading signal/validated spoof-proof true liquidity inference is established by the book machinery.",
+      "code_references": [
+        {
+          "path": "src/trader_domain/market_models.py",
+          "line": 238,
+          "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+          "meaning": "BookTop prices/quantities."
+        },
+        {
+          "path": "src/trader/marketdata/book_sync.py",
+          "line": 1,
+          "sha256": "6c7f1e53f4eb96c843186b3b411d4be55aad5a7853aed59094fe5096c73251f8",
+          "meaning": "Snapshot/diff synchronization implementation."
+        },
+        {
+          "path": "src/trader/marketdata/ingest.py",
+          "line": 1,
+          "sha256": "6ba69e7c208b1338f6dacfca40b4bb964469e1abbb36ebcc5a0c515b5d7b80ec",
+          "meaning": "Stamped decode/state/book dispatch."
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/binance_market/test_parse_market_rest.py",
+          "line": 220,
+          "sha256": "b9a5c958eb1304f9e14f281e2e51b7bd71463969b8e09f121e2018c921edbcbf",
+          "meaning": "Raw level equality."
+        },
+        {
+          "path": "tests/unit/marketdata/test_book_sync_core.py",
+          "line": 399,
+          "sha256": "9e76d7e41bedd7c0806fe42bcf75f8fa5373c606589661c0ce3f0dcad3e6689c",
+          "meaning": "Broken chain withdraw/rebuild."
+        },
+        {
+          "path": "tests/unit/marketdata/test_book_sync_core.py",
+          "line": 524,
+          "sha256": "9e76d7e41bedd7c0806fe42bcf75f8fa5373c606589661c0ce3f0dcad3e6689c",
+          "meaning": "Ticker cross-check."
+        }
+      ],
+      "planned_or_spec_references": [],
+      "possible_next_scope": "Use current freshness/seq/coverage first; later validated persistence/cancel features.",
+      "limits": "Displayed orders are cancelable; visible L2 is not secret L3 identities or guaranteed executable depth.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A04",
+      "topic": "Tape, taker imbalance, CVD, OFI, VPIN and footprint",
+      "status": "PARTIAL_RAW_DATA_ONLY",
+      "actual_code": "Closed candles retain taker-buy quantities; recorder preserves Kraken trade frames. Main Phase3 stream decoder deliberately counts aggTrade/forceOrder as UnknownEvent.",
+      "not_implemented_or_not_proven": "No production CVD/OFI/VPIN/footprint/large-trade detector or event-to-Intel integration found.",
+      "code_references": [
+        {
+          "path": "src/trader_domain/market_models.py",
+          "line": 516,
+          "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+          "meaning": "Kline taker-buy fields only."
+        },
+        {
+          "path": "src/trader/adapters/binance/parse_stream.py",
+          "line": 55,
+          "sha256": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a",
+          "meaning": "Only catalogued streams typed; aggTrade unknown."
+        },
+        {
+          "path": ".cache/recorder/tape_recorder.py",
+          "line": 870,
+          "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+          "meaning": "Raw Kraken trades collector."
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/binance_market/test_parse_stream.py",
+          "line": 376,
+          "sha256": "d3d84c05e26dcc6ddc958ac7cc85f06d8d4c89647bf42d518e71ca52dab27788",
+          "meaning": "Explicit unread aggTrade/forceOrder cases."
+        },
+        {
+          "path": ".cache/recorder/tests/test_tape_recorder.py",
+          "line": 469,
+          "sha256": "691b84300689f2d73684753f96f1cc530f371d055a9cbb73ad1631a390044cf5",
+          "meaning": "Raw trade subscribe/resubscribe and gap preservation."
+        }
+      ],
+      "planned_or_spec_references": [
+        {
+          "path": ".cache/p10-design/PLAN.md",
+          "line": 1109,
+          "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+          "meaning": "Planned volume/flow feature table."
+        },
+        {
+          "path": ".cache/p10-design/PLAN.md",
+          "line": 1250,
+          "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+          "meaning": "Planned hot OFI/VPIN/footprint features."
+        }
+      ],
+      "possible_next_scope": "Add typed raw trade ingestion/coverage, then independent signed-flow oracles and causal OOS validation.",
+      "limits": "A bar taker-buy total or raw collector is not completed real-time CVD/OFI; no reconstructed missing prints.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A05",
+      "topic": "Iceberg and spoofing detection",
+      "status": "MISSING_VALIDATED_DETECTOR",
+      "actual_code": "No detector implementation found. Book integrity code detects broken/crossed/inconsistent data, not economic spoof intent.",
+      "not_implemented_or_not_proven": "Persistence/cancel/execute identity model, hidden-size inference and calibrated precision/recall absent.",
+      "code_references": [
+        {
+          "path": "src/trader/intel/__init__.py",
+          "line": 1,
+          "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+          "meaning": "No detector body."
+        },
+        {
+          "path": "src/trader/marketdata/book_sync.py",
+          "line": 1,
+          "sha256": "6c7f1e53f4eb96c843186b3b411d4be55aad5a7853aed59094fe5096c73251f8",
+          "meaning": "Integrity synchronization foundation only."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": "docs/MARKET_INTELLIGENCE.md",
+          "line": 219,
+          "sha256": "bfb4aae686a7bdce6f1be998c23f7057aa892faa18b91363bfc97f7d13b4c0e1",
+          "meaning": "Displayed liquidity wall/persistence feature; spoof residual risk."
+        },
+        {
+          "path": ".cache/p10-design/PLAN.md",
+          "line": 641,
+          "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+          "meaning": "Wall/cancel estimates explicitly ESTIMATE."
+        }
+      ],
+      "possible_next_scope": "Research probabilistic displayed-liquidity behavior, label estimates and validate on independent episodes.",
+      "limits": "ICEBERG in an unsupported-order rejection fixture is not a detector; neither book freshness nor observed wall proves hidden liquidity.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A06",
+      "topic": "Funding data, funding risk and directional funding strategies",
+      "status": "PARTIAL_DATA_AND_PURE_RISK",
+      "actual_code": "MarkPriceTick stores actual rate/next time; hub stores stamped marks. Pure funding_estimate/loss_per_unit and fence funding use signed/adverse rates. Public tape collector schedules crossvenue funding snapshots.",
+      "not_implemented_or_not_proven": "No accepted operational funding-crowding/reversal/carry strategy, hold-edge controller or guaranteed next-rate prediction.",
+      "code_references": [
+        {
+          "path": "src/trader_domain/market_models.py",
+          "line": 326,
+          "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+          "meaning": "Funding rate/next-time typed mark."
+        },
+        {
+          "path": "src/trader_domain/risk_money.py",
+          "line": 942,
+          "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+          "meaning": "Pure funding payment estimate."
+        },
+        {
+          "path": "src/trader_domain/risk_money.py",
+          "line": 1028,
+          "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+          "meaning": "Pretrade loss including cost terms."
+        },
+        {
+          "path": ".cache/recorder/tape_recorder.py",
+          "line": 1149,
+          "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+          "meaning": "Raw crossvenue funding polling."
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/marketdata/test_state_marks.py",
+          "line": 61,
+          "sha256": "dd7257b74816eb677f023f096b137dd4e11bd5d52103e97ce938c67aaf219194",
+          "meaning": "Keep mark receive time."
+        },
+        {
+          "path": "tests/unit/risk/test_risk_math_golden.py",
+          "line": 1129,
+          "sha256": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02",
+          "meaning": "Funding side sign."
+        },
+        {
+          "path": "tests/unit/risk/test_risk_math_golden.py",
+          "line": 1216,
+          "sha256": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02",
+          "meaning": "Only adverse funding adds loss."
+        },
+        {
+          "path": "tests/unit/risk/test_risk_math_golden.py",
+          "line": 1679,
+          "sha256": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02",
+          "meaning": "Actual venue interval, not assumed8h."
+        },
+        {
+          "path": ".cache/recorder/tests/test_tape_recorder.py",
+          "line": 1021,
+          "sha256": "691b84300689f2d73684753f96f1cc530f371d055a9cbb73ad1631a390044cf5",
+          "meaning": "Offline OKX funding snapshot handling."
+        }
+      ],
+      "planned_or_spec_references": [
+        {
+          "path": ".cache/p10-design/PLAN.md",
+          "line": 1110,
+          "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+          "meaning": "Planned derivatives features."
+        },
+        {
+          "path": "docs/spec/decision-quality-requirements-2026-10-19.md",
+          "line": 418,
+          "sha256": "4ea86e339d50a34c7417b8d92de3d415dab20050e8ef13e735f04ae13bd5be36",
+          "meaning": "Actual future HOLD/edge funding integration acceptance."
+        }
+      ],
+      "possible_next_scope": "First validate raw coverage and exact net-carry risk; later separate directional/funding strategy identities in Lab/PAPER.",
+      "limits": "Code/unit tests do not prove each upstream endpoint currently yields complete successful data; no fresh fetch performed.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A07",
+      "topic": "Open interest, basis and long/short statistics",
+      "status": "PARTIAL_RAW_COLLECTOR",
+      "actual_code": "Public recorder has METRICS openInterestHist/takerlongshortRatio/basis with timestamp dedup/backfill/polling; Kraken ticker raw snapshots include OI.",
+      "not_implemented_or_not_proven": "No current main Intel OI_CHANGE confirmation/normalization or validated OI-price/crowding strategy.",
+      "code_references": [
+        {
+          "path": ".cache/recorder/tape_recorder.py",
+          "line": 94,
+          "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+          "meaning": "Metric endpoint table."
+        },
+        {
+          "path": ".cache/recorder/tape_recorder.py",
+          "line": 597,
+          "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+          "meaning": "Metric per-symbol collector."
+        },
+        {
+          "path": ".cache/recorder/tape_recorder.py",
+          "line": 989,
+          "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+          "meaning": "Raw Kraken ticker including OI."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": ".cache/p10-design/PLAN.md",
+          "line": 1109,
+          "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+          "meaning": "Planned OI_CHANGE with source age."
+        },
+        {
+          "path": ".cache/p12-design/PLAN.md",
+          "line": 1530,
+          "sha256": "ca91a70de26d71b6991e096ea6648a63818ead35d311af28eb75f5dffdd122a1",
+          "meaning": "OI/funding candidates wait for actual own recorded history."
+        }
+      ],
+      "possible_next_scope": "Audit actual per-symbol coverage/units/event times/duplicates/gaps before research.",
+      "limits": "A collector cannot establish a6-12month usable history or an OI directional rule. No dataset duration/coverage assumed.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A08",
+      "topic": "Macro releases, CPI/FOMC and calendar risk",
+      "status": "PLANNED_NOT_OPERATIONAL",
+      "actual_code": "Exchange tradingSchedule/SessionCalendar data models exist for TradFi trading hours, not economic releases.",
+      "not_implemented_or_not_proven": "No operational CPI/consensus/actual/revision feed or scheduled-event policy found; FOMC reference exists only in planned feature/spec text.",
+      "code_references": [
+        {
+          "path": "src/trader_domain/market_models.py",
+          "line": 452,
+          "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+          "meaning": "TradingSchedule for exchange sessions, not macrocalendar."
+        },
+        {
+          "path": "src/trader_domain/risk_ports.py",
+          "line": 163,
+          "sha256": "50b5bb3b2477f30136cc56003bc7783f6d65940fb319e3edecaa3cfdcd0fb9f3",
+          "meaning": "SessionCalendar port."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": "docs/MARKET_INTELLIGENCE.md",
+          "line": 112,
+          "sha256": "bfb4aae686a7bdce6f1be998c23f7057aa892faa18b91363bfc97f7d13b4c0e1",
+          "meaning": "Planned static FOMC/FRED and explicit unavailable cross-asset source."
+        },
+        {
+          "path": ".cache/p10-design/PLAN.md",
+          "line": 1111,
+          "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+          "meaning": "Planned EVENT_WINDOW static FOMC feature."
+        }
+      ],
+      "possible_next_scope": "Verified scheduled event read-only calendar and exact release/as-of semantics, then cautious event-window research.",
+      "limits": "No claim CPI always starts a direction/move; official release facts/availability separately verified by root.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A09",
+      "topic": "Liquidation prints and heatmaps",
+      "status": "PARTIAL_SAMPLED_RAW_DATA",
+      "actual_code": "Recorder keeps Binance liquidation stream messages with gaps and Kraken raw trade types including liquidations; own-position liquidation risk math exists.",
+      "not_implemented_or_not_proven": "No current historical/all-open-position liquidation heatmap or validated cascade predictor.",
+      "code_references": [
+        {
+          "path": ".cache/recorder/tape_recorder.py",
+          "line": 6,
+          "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+          "meaning": "Binance liquidation raw collector and lower-bound limitation."
+        },
+        {
+          "path": ".cache/recorder/tape_recorder.py",
+          "line": 430,
+          "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+          "meaning": "Gap-aware raw stream recorder."
+        },
+        {
+          "path": "src/trader_domain/risk_money.py",
+          "line": 709,
+          "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+          "meaning": "Own-position liquidation estimate, not market heatmap."
+        }
+      ],
+      "test_references": [
+        {
+          "path": ".cache/recorder/tests/test_tape_recorder.py",
+          "line": 268,
+          "sha256": "691b84300689f2d73684753f96f1cc530f371d055a9cbb73ad1631a390044cf5",
+          "meaning": "Reconnect/start gap accounting."
+        },
+        {
+          "path": "tests/unit/binance_market/test_parse_stream.py",
+          "line": 381,
+          "sha256": "d3d84c05e26dcc6ddc958ac7cc85f06d8d4c89647bf42d518e71ca52dab27788",
+          "meaning": "Main hub forceOrder remains unread."
+        }
+      ],
+      "planned_or_spec_references": [
+        {
+          "path": ".cache/p10-design/PLAN.md",
+          "line": 641,
+          "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+          "meaning": "Liquidation flow SAMPLE; density MODEL ESTIMATE."
+        }
+      ],
+      "possible_next_scope": "Use observed sampled prints as labeled pressure context; validate coverage and independent crash replay.",
+      "limits": "Past liquidations do not reveal all future liquidation levels. Model heatmap must disclose leverage/entry/coverage assumptions.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A10",
+      "topic": "DXY, equity-index and ETF flow context",
+      "status": "MISSING_EXTERNAL_DATA_PIPELINE",
+      "actual_code": "TradFi future family/session metadata exists; it is not a DXY feed, spot equity feed or ETF creation/redemption flow series.",
+      "not_implemented_or_not_proven": "No actual cross-asset/ETF source adapter/as-of alignment, units, licensing or strategy tests found.",
+      "code_references": [
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "line": 199,
+          "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+          "meaning": "UnderlyingKind.EQUITY classification only."
+        },
+        {
+          "path": "src/trader/intel/__init__.py",
+          "line": 1,
+          "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+          "meaning": "No cross-asset implementation."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": "docs/MARKET_INTELLIGENCE.md",
+          "line": 112,
+          "sha256": "bfb4aae686a7bdce6f1be998c23f7057aa892faa18b91363bfc97f7d13b4c0e1",
+          "meaning": "Cross-asset prices explicitly unverified source."
+        },
+        {
+          "path": "docs/spec/decision-quality-requirements-2026-10-19.md",
+          "line": 494,
+          "sha256": "4ea86e339d50a34c7417b8d92de3d415dab20050e8ef13e735f04ae13bd5be36",
+          "meaning": "Missing macro facts unavailable, no fabricated dollar liquidity."
+        }
+      ],
+      "possible_next_scope": "Optional read-only provider contracts, calendars/timezones and revisions before causal cross-asset features.",
+      "limits": "Correlated futures price is not audited ETF flow; no source or licence presumed.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A11",
+      "topic": "Borrow rates, gas and mempool",
+      "status": "MISSING_SOURCE_AND_MODELS",
+      "actual_code": "No borrow/gas/mempool ingestion/model implementation found.",
+      "not_implemented_or_not_proven": "No lender-specific borrow inventory/cost or chain-specific pending-transaction inference; futures funding is not a spot borrow rate.",
+      "code_references": [
+        {
+          "path": "src/trader/intel/__init__.py",
+          "line": 1,
+          "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+          "meaning": "No such data source implementation."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": "docs/MARKET_INTELLIGENCE.md",
+          "line": 118,
+          "sha256": "bfb4aae686a7bdce6f1be998c23f7057aa892faa18b91363bfc97f7d13b4c0e1",
+          "meaning": "Historical proposed sources access/probe debt, not implemented services."
+        },
+        {
+          "path": "docs/spec/RULES-PRECEDENCE.md",
+          "line": 62,
+          "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+          "meaning": "No spot/DeFi/MEV/fund transfer execution permission."
+        }
+      ],
+      "possible_next_scope": "Only read-only optional context after source scope and validation; exclude entirely if no demonstrated net benefit.",
+      "limits": "No wallet signing/DeFi/MEV, borrowing, lending, spot hedge or moving capital implied.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A12",
+      "topic": "Options IV, gamma, skew and max pain",
+      "status": "MISSING_OPTIONS_PIPELINE",
+      "actual_code": "No option-chain/Greeks/IV surface source or model found. Pure brain_scoring gamma_0 is autocovariance, not options gamma.",
+      "not_implemented_or_not_proven": "No exchange-specific option expiry/settlement/open-interest attribution, dealer-position inference or validated strategy.",
+      "code_references": [
+        {
+          "path": "src/trader/intel/__init__.py",
+          "line": 1,
+          "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+          "meaning": "No options implementation."
+        },
+        {
+          "path": "src/trader_domain/brain_scoring.py",
+          "line": 375,
+          "sha256": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+          "meaning": "Gamma here is variance/autocovariance notation, not a Greek."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": "docs/spec/RULES-PRECEDENCE.md",
+          "line": 62,
+          "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+          "meaning": "Accepted trading venues/contracts are futures, not options."
+        }
+      ],
+      "possible_next_scope": "Potential later read-only context with source/history/expiry/assumption verification, not options trading.",
+      "limits": "Options max-pain/gamma models are not guaranteed price magnets; source/model absent.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A13",
+      "topic": "Miners, stablecoin supply/SSR and dollar liquidity",
+      "status": "PLANNED_OR_MISSING_CONTEXT",
+      "actual_code": "No actual miner/hashrate/reserve/SSR controller or stablecoin supply ingestion found.",
+      "not_implemented_or_not_proven": "SSR definition/denominator/source timing, miner attribution and point-in-time history unimplemented.",
+      "code_references": [
+        {
+          "path": "src/trader/intel/__init__.py",
+          "line": 1,
+          "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+          "meaning": "No miner/stablecoin context source body."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": "docs/MARKET_INTELLIGENCE.md",
+          "line": 109,
+          "sha256": "bfb4aae686a7bdce6f1be998c23f7057aa892faa18b91363bfc97f7d13b4c0e1",
+          "meaning": "Stablecoin supply/peg proposed external source."
+        },
+        {
+          "path": "docs/MARKET_INTELLIGENCE.md",
+          "line": 223,
+          "sha256": "bfb4aae686a7bdce6f1be998c23f7057aa892faa18b91363bfc97f7d13b4c0e1",
+          "meaning": "Context PROXY and unconfirmed fields UNAVAILABLE."
+        }
+      ],
+      "possible_next_scope": "If justified, explicit read-only metric definitions and as-of revisions; do not substitute PF_USDTUSD price for supply/SSR.",
+      "limits": "FX/peg measurement is not aggregate stablecoin supply or a certain liquidity/price causal forecast.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A14",
+      "topic": "DeFi metrics and GitHub developer activity",
+      "status": "MISSING_FEATURE_PIPELINE",
+      "actual_code": "No repository activity/DeFi TVL/developer-quality feature or ingestion source found.",
+      "not_implemented_or_not_proven": "No entity mapping, bot/fork filtering, survivorship/causal history or after-cost strategy validation.",
+      "code_references": [
+        {
+          "path": "src/trader/intel/__init__.py",
+          "line": 1,
+          "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+          "meaning": "No such metrics implementation."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": "docs/spec/RULES-PRECEDENCE.md",
+          "line": 62,
+          "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+          "meaning": "DeFi execution/MEV remains outside accepted scope."
+        }
+      ],
+      "possible_next_scope": "Read-only research context may be evaluated later; use provider access/licence and explicit limitations.",
+      "limits": "GitHub repository use for this project's sync is unrelated to measuring token developer activity; no installs/source execution or DeFi transaction authorization.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A15",
+      "topic": "Crossvenue spread, funding difference and lead/lag research",
+      "status": "PARTIAL_RAW_RESEARCH_INFRASTRUCTURE",
+      "actual_code": "Public xv_tops collector validates mapped13coin names and records best bid/ask across4venues, Kraken seq/gaps, PF_USDTUSD and lag windows; tape collector holds funding/basis inputs.",
+      "not_implemented_or_not_proven": "No main multi-venue trading adapters beyond placeholders, two-leg coordinator, pre-funded atomic hedge/risk integration or accepted profitable arbitrage strategy.",
+      "code_references": [
+        {
+          "path": ".cache/recorder/xv_tops.py",
+          "line": 1,
+          "sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+          "meaning": "Raw crossvenue top recorder, not execution."
+        },
+        {
+          "path": ".cache/recorder/xv_tops.py",
+          "line": 1038,
+          "sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+          "meaning": "Kraken book subscriptions and owned FX route."
+        },
+        {
+          "path": "src/trader/adapters/bybit/__init__.py",
+          "line": 5,
+          "sha256": "8ad15b0a2226e1bbb54aa1c6963ccd967a669401a5cdf78d2b18087a55745b4a",
+          "meaning": "Docstring-only adapter."
+        },
+        {
+          "path": "src/trader/adapters/okx/__init__.py",
+          "line": 5,
+          "sha256": "f80091d37d1c09ca80b125ed0af30378be075c02c0f85982c7c3dc058387a88b",
+          "meaning": "Docstring-only adapter."
+        },
+        {
+          "path": "src/trader_domain/venues.py",
+          "line": 86,
+          "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+          "meaning": "Current main venue enum only3; Kraken integration debt."
+        }
+      ],
+      "test_references": [
+        {
+          "path": ".cache/recorder/tests/test_xv_tops.py",
+          "line": 126,
+          "sha256": "5935ceae21128f1dd77a13cea3459cc39fce355e5cccf2b2d5e458857a3fe7d7",
+          "meaning": "13coins/4venues raw mapping."
+        },
+        {
+          "path": ".cache/recorder/tests/test_xv_tops.py",
+          "line": 361,
+          "sha256": "5935ceae21128f1dd77a13cea3459cc39fce355e5cccf2b2d5e458857a3fe7d7",
+          "meaning": "Seq gap/resubscribe."
+        },
+        {
+          "path": ".cache/recorder/tests/test_xv_tops.py",
+          "line": 489,
+          "sha256": "5935ceae21128f1dd77a13cea3459cc39fce355e5cccf2b2d5e458857a3fe7d7",
+          "meaning": "Keep venue/symbol identities separate."
+        }
+      ],
+      "planned_or_spec_references": [
+        {
+          "path": "docs/spec/RULES-PRECEDENCE.md",
+          "line": 62,
+          "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+          "meaning": "Accepted slower futures spreads/funding/lead-lag Lab candidates, no capital transfers."
+        }
+      ],
+      "possible_next_scope": "Slow pre-funded futures basis/funding/lead-lag hypotheses in Lab with executable bid/ask, unit/FX, fees/funding/leg risk and real gap/latency model.",
+      "limits": "No millisecond/HFT guarantee from home router. Crossed mid-prices or a persistent gap are not riskless arbitrage; no automatic transfer/rebalance path.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A16",
+      "topic": "Execution friction and trade net edge",
+      "status": "PARTIAL_PURE_RISK_FOUNDATION",
+      "actual_code": "Pure cost_to_open, loss_per_unit and liquidation/funding/fence kernels; evaluator sizes under fresh depth/impact inputs and caps.",
+      "not_implemented_or_not_proven": "No completed main ExecEngine/OMS/Paper fill model or measured own-fill implementation-shortfall feedback.",
+      "code_references": [
+        {
+          "path": "src/trader_domain/risk_money.py",
+          "line": 867,
+          "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+          "meaning": "Opening cash/cost math."
+        },
+        {
+          "path": "src/trader_domain/risk_money.py",
+          "line": 1004,
+          "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+          "meaning": "Explicit costs."
+        },
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "line": 2158,
+          "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+          "meaning": "Liquidity quantity/caps."
+        },
+        {
+          "path": "src/trader/execution/__init__.py",
+          "line": 1,
+          "sha256": "fef83cb6bada2b01959dd090cd0e0a1571e4a7520e8fd433d237524f1fff84a9",
+          "meaning": "Execution remains scope placeholder."
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/risk/test_risk_math_golden.py",
+          "line": 1184,
+          "sha256": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02",
+          "meaning": "Stop slippage adverse direction."
+        },
+        {
+          "path": "tests/unit/risk/test_engine_execution_caps.py",
+          "line": 393,
+          "sha256": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f",
+          "meaning": "Fresh impact may only lower size."
+        }
+      ],
+      "planned_or_spec_references": [
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 960,
+          "sha256": "0b135c1dc18b52086056d05e7c548d5c024f4e99c3f0c0436b65aa73d5d6b778",
+          "meaning": "Future shared matching/Paper model."
+        }
+      ],
+      "possible_next_scope": "Finish current phase gate, then actual audited OMS/reconciliation and realistic Paper/Lab; measure fills before cost feedback tuning.",
+      "limits": "Pure approved quantity is not submitted/fillable profit. No maker rebates, zero slip or favorable funding invented.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A17",
+      "topic": "Hour/day/session liquidity and performance profiles",
+      "status": "PARTIAL_TIME_AND_SESSION_FOUNDATION",
+      "actual_code": "Clock, closed-bar aggregation and exchange-session facts exist. No implemented hour-of-week liquidity map or skill/edge allocator found.",
+      "not_implemented_or_not_proven": "No source-availability-matched chronological test distinguishing selected good hours from coverage bias.",
+      "code_references": [
+        {
+          "path": "src/trader_domain/clock.py",
+          "line": 60,
+          "sha256": "c0fc1e34215effaad3c28deb5d4c74ad58c84f1adb618ded2d994ce83450d200",
+          "meaning": "Injected clock protocol only."
+        },
+        {
+          "path": "src/trader_domain/market_models.py",
+          "line": 397,
+          "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+          "meaning": "Exchange SessionState."
+        },
+        {
+          "path": "src/trader/intel/__init__.py",
+          "line": 1,
+          "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+          "meaning": "No hourly liquidity profile implementation."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": ".cache/p10-design/PLAN.md",
+          "line": 1111,
+          "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+          "meaning": "Planned clock/session features."
+        },
+        {
+          "path": "docs/spec/decision-quality-requirements-2026-10-19.md",
+          "line": 479,
+          "sha256": "4ea86e339d50a34c7417b8d92de3d415dab20050e8ef13e735f04ae13bd5be36",
+          "meaning": "Explicit narrow-hour bias acceptance gap."
+        }
+      ],
+      "possible_next_scope": "Descriptive liquidity/spread/coverage map first; chronological held-out strategies only after selection-bias correction.",
+      "limits": "No fixed good hours or automatic session ban selected; protective actions never wait for an entry timing window.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A18",
+      "topic": "Data/loop latency and execution latency",
+      "status": "CODED_DATA_QUALITY_ONLY",
+      "actual_code": "Market LagMonitor uses clock-offset estimate; LoopLagMonitor, latency quality gates and raw recorder lag metadata exist.",
+      "not_implemented_or_not_proven": "No actual exchange order ACK/fill telemetry/policy implementation in main execution package.",
+      "code_references": [
+        {
+          "path": "src/trader/marketdata/loopmon.py",
+          "line": 43,
+          "sha256": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+          "meaning": "Data push lag with clock offset."
+        },
+        {
+          "path": "src/trader/marketdata/loopmon.py",
+          "line": 111,
+          "sha256": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+          "meaning": "Actual event-loop delay monitor."
+        },
+        {
+          "path": "src/trader_domain/market_quality.py",
+          "line": 1945,
+          "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+          "meaning": "Latency gate."
+        },
+        {
+          "path": ".cache/recorder/xv_tops.py",
+          "line": 53,
+          "sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+          "meaning": "Raw loop/received-vs-event lag rows."
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/marketdata/test_loopmon.py",
+          "line": 124,
+          "sha256": "4be3cd8d005e547522e26879f2c0ec3c8076cd073757e5242ec99e852f9d0e75",
+          "meaning": "Unusable clock => latency unknown."
+        },
+        {
+          "path": "tests/unit/marketdata/test_loopmon.py",
+          "line": 134,
+          "sha256": "4be3cd8d005e547522e26879f2c0ec3c8076cd073757e5242ec99e852f9d0e75",
+          "meaning": "No measured latency => unknown."
+        }
+      ],
+      "planned_or_spec_references": [
+        {
+          "path": ".cache/p10-design/PLAN.md",
+          "line": 1613,
+          "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+          "meaning": "Future LatencyLedger."
+        }
+      ],
+      "possible_next_scope": "Use source/clock/queue quality now; later true OMS send/ack/fill telemetry and calibrated delay tests.",
+      "limits": "A data latency statistic is not arbitrage edge or order-fill latency; latest native performance health not revalidated in this audit.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A19",
+      "topic": "TWAP/VWAP execution",
+      "status": "PLANNED_NOT_IMPLEMENTED",
+      "actual_code": "No current TWAP scheduler or VWAP benchmark/executor implementation found; execution package is a stub.",
+      "not_implemented_or_not_proven": "Order slicing, partial/UNKNOWN/reject handling, exposure reservation and effective slippage/participation policy absent.",
+      "code_references": [
+        {
+          "path": "src/trader/execution/__init__.py",
+          "line": 1,
+          "sha256": "fef83cb6bada2b01959dd090cd0e0a1571e4a7520e8fd433d237524f1fff84a9",
+          "meaning": "No executor body."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 241,
+          "sha256": "0b135c1dc18b52086056d05e7c548d5c024f4e99c3f0c0436b65aa73d5d6b778",
+          "meaning": "Design decision TWAP enabled only SIMULATION/PAPER initially."
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 1505,
+          "sha256": "0b135c1dc18b52086056d05e7c548d5c024f4e99c3f0c0436b65aa73d5d6b778",
+          "meaning": "Future E14 execution tools/TWAP task."
+        }
+      ],
+      "possible_next_scope": "P5 paper/simulation-only schedule after audited OMS and realistic fills; benchmark against unsliced after costs.",
+      "limits": "A combined-entry average price, kline average or mathematical VWAP is not a deployed slicing algorithm. No LIVE enablement inferred from the design's future-tense task.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A20",
+      "topic": "Polymarket5minute/final2minute momentum or arbitrage",
+      "status": "NO_PRODUCT_SUPPORT_SCOPE_CONFLICT",
+      "actual_code": "No Polymarket adapter, binary-outcome contract model, collateral/settlement/payout ledger, source or strategy tests found.",
+      "not_implemented_or_not_proven": "Candle5m timing and generic binary_brier forecast scoring are not prediction-market settlement or executable trading support.",
+      "code_references": [
+        {
+          "path": "src/trader_domain/venues.py",
+          "line": 86,
+          "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+          "meaning": "Closed current main venue enum."
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "line": 90,
+          "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+          "meaning": "Futures listing segment enum."
+        },
+        {
+          "path": "src/trader_domain/contract_family.py",
+          "line": 145,
+          "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+          "meaning": "Futures contract family enum."
+        },
+        {
+          "path": "src/trader_domain/brain_scoring.py",
+          "line": 194,
+          "sha256": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+          "meaning": "Generic binary scoring only."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": "docs/spec/RULES-PRECEDENCE.md",
+          "line": 62,
+          "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+          "meaning": "Accepted4futures venue scope; no spot/DeFi/transfers."
+        }
+      ],
+      "possible_next_scope": "Any event-market experiment is a new product/venue/contract/settlement design and requires explicit scope decision, source/legal/access verification by root and offline testing.",
+      "limits": "Do not reinterpret this advice as authorization to connect an account, wallet/USDC, approve transactions, trade final minutes or claim convergence/riskless edge. Root separately checks current official market facts.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    },
+    {
+      "id": "A21",
+      "topic": "Reinforcement learning/autonomous strategy adaptation",
+      "status": "NO_RL_RUNTIME_FOUND",
+      "actual_code": "Deterministic forecast scoring/risk/replay foundations exist; Learn/LabCtl/Promo remains a placeholder.",
+      "not_implemented_or_not_proven": "No RL environment, action/state/reward model, off-policy evaluation, trained policy or operational deployment path found.",
+      "code_references": [
+        {
+          "path": "src/trader/learn/__init__.py",
+          "line": 1,
+          "sha256": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
+          "meaning": "Scope-only future learning package."
+        },
+        {
+          "path": "src/trader_domain/brain_scoring.py",
+          "line": 165,
+          "sha256": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+          "meaning": "Forecast scoring foundation, not RL controller."
+        }
+      ],
+      "test_references": [],
+      "planned_or_spec_references": [
+        {
+          "path": ".cache/learning-design/PLAN.md",
+          "line": 327,
+          "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
+          "meaning": "No real-money exploration."
+        },
+        {
+          "path": "docs/spec/decision-quality-requirements-2026-10-19.md",
+          "line": 34,
+          "sha256": "4ea86e339d50a34c7417b8d92de3d415dab20050e8ef13e735f04ae13bd5be36",
+          "meaning": "Lab/PAPER and explicit statistical/LIVE gates."
+        }
+      ],
+      "possible_next_scope": "If later justified, offline/causal policy research benchmarked against simple strategies under identical costs and held-out data; governed promotion only.",
+      "limits": "No PPO/Gymnasium install/experiment authorized, no learning by real-money exploration, no RiskEngine/ceiling/GO LIVE bypass.",
+      "fresh_runtime_or_profit_evidence_claimed": false
+    }
+  ],
+  "source_test_spec_plan_sha256": {
+    "src/trader/intel/__init__.py": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+    "src/trader_domain/brain_outputs.py": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+    "docs/MARKET_INTELLIGENCE.md": "bfb4aae686a7bdce6f1be998c23f7057aa892faa18b91363bfc97f7d13b4c0e1",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader/marketdata/book_sync.py": "6c7f1e53f4eb96c843186b3b411d4be55aad5a7853aed59094fe5096c73251f8",
+    "src/trader/marketdata/ingest.py": "6ba69e7c208b1338f6dacfca40b4bb964469e1abbb36ebcc5a0c515b5d7b80ec",
+    "tests/unit/binance_market/test_parse_market_rest.py": "b9a5c958eb1304f9e14f281e2e51b7bd71463969b8e09f121e2018c921edbcbf",
+    "tests/unit/marketdata/test_book_sync_core.py": "9e76d7e41bedd7c0806fe42bcf75f8fa5373c606589661c0ce3f0dcad3e6689c",
+    "src/trader/adapters/binance/parse_stream.py": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a",
+    ".cache/recorder/tape_recorder.py": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+    "tests/unit/binance_market/test_parse_stream.py": "d3d84c05e26dcc6ddc958ac7cc85f06d8d4c89647bf42d518e71ca52dab27788",
+    ".cache/recorder/tests/test_tape_recorder.py": "691b84300689f2d73684753f96f1cc530f371d055a9cbb73ad1631a390044cf5",
+    ".cache/p10-design/PLAN.md": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+    "src/trader_domain/risk_money.py": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+    "tests/unit/marketdata/test_state_marks.py": "dd7257b74816eb677f023f096b137dd4e11bd5d52103e97ce938c67aaf219194",
+    "tests/unit/risk/test_risk_math_golden.py": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02",
+    "docs/spec/decision-quality-requirements-2026-10-19.md": "4ea86e339d50a34c7417b8d92de3d415dab20050e8ef13e735f04ae13bd5be36",
+    ".cache/p12-design/PLAN.md": "ca91a70de26d71b6991e096ea6648a63818ead35d311af28eb75f5dffdd122a1",
+    "src/trader_domain/risk_ports.py": "50b5bb3b2477f30136cc56003bc7783f6d65940fb319e3edecaa3cfdcd0fb9f3",
+    "src/trader_domain/contract_family.py": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+    "docs/spec/RULES-PRECEDENCE.md": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+    "src/trader_domain/brain_scoring.py": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+    ".cache/recorder/xv_tops.py": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+    "src/trader/adapters/bybit/__init__.py": "8ad15b0a2226e1bbb54aa1c6963ccd967a669401a5cdf78d2b18087a55745b4a",
+    "src/trader/adapters/okx/__init__.py": "f80091d37d1c09ca80b125ed0af30378be075c02c0f85982c7c3dc058387a88b",
+    "src/trader_domain/venues.py": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+    ".cache/recorder/tests/test_xv_tops.py": "5935ceae21128f1dd77a13cea3459cc39fce355e5cccf2b2d5e458857a3fe7d7",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader/execution/__init__.py": "fef83cb6bada2b01959dd090cd0e0a1571e4a7520e8fd433d237524f1fff84a9",
+    "tests/unit/risk/test_engine_execution_caps.py": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f",
+    ".cache/p5-design/PLAN.md": "0b135c1dc18b52086056d05e7c548d5c024f4e99c3f0c0436b65aa73d5d6b778",
+    "src/trader_domain/clock.py": "c0fc1e34215effaad3c28deb5d4c74ad58c84f1adb618ded2d994ce83450d200",
+    "src/trader/marketdata/loopmon.py": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "tests/unit/marketdata/test_loopmon.py": "4be3cd8d005e547522e26879f2c0ec3c8076cd073757e5242ec99e852f9d0e75",
+    "src/trader/learn/__init__.py": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
+    ".cache/learning-design/PLAN.md": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d"
+  },
+  "reference_scope": "Each cited line is bounds-checked and source hash captured. Source/test references support only their stated narrow role; placeholders/spec/plans are never implementation proof.",
+  "activity": {
+    "tests": 0,
+    "experiments": 0,
+    "network_fetches": 0,
+    "router_calls": 0,
+    "mutants": 0,
+    "installs": 0,
+    "source_test_docs_edits": 0,
+    "syncs": 0,
+    "commits": 0
+  },
+  "limitations": [
+    "Absence findings combine src/test inventory and targeted content search plus actual placeholder/enum reads; not a claim about inaccessible external systems.",
+    "Recorder code/offline tests establish collector implementation, not current upstream success, usable data coverage/duration or live trade profitability.",
+    "No latest router runtime health, source-quality uptime or experiment acceptance rerun.",
+    "Source tests were read, not rerun; current R10 whole gate/mutation acceptance remains with root.",
+    "Earlier plan defaults/source availability statements are historical plans, not current provider guarantees; master/user amendments control."
+  ],
+  "minimal_next_priorities": [
+    {
+      "order": 1,
+      "action": "Close existing R10 acceptance, then reviewed R11 application/reservation/audit-context integration and actual P5 execution/reconciliation in original phase order."
+    },
+    {
+      "order": 2,
+      "action": "Reuse current raw collectors; prove exact actual symbol/time/units/FX/sequence/gap/funding/OI/liquidation coverage and known limitations. No new source subscriptions until scoped/justified."
+    },
+    {
+      "order": 3,
+      "action": "Build one causal after-cost baseline and realistic execution/Paper comparison from actual available data; retain simple momentum/trend baselines, matched controls, chronological holdout and adverse cost/delay stress."
+    },
+    {
+      "order": 4,
+      "action": "Add only incremental high-value features from available prices/depth/funding/OI before broad optional alternative data; require actual evidence and source provenance, not feature-list quantity."
+    },
+    {
+      "order": 5,
+      "action": "News/macro as verified read-only optional risk context, then other external sources only after access/licence/history/value checks; no Polymarket/RL LIVE scope expansion inferred."
+    }
+  ],
+  "nonnegotiable_boundaries": [
+    "authoritative deterministic Risk veto",
+    "human hard ceilings",
+    "book separation",
+    "critical-source sufficiency",
+    "audited source/time provenance",
+    "only execution owner submits",
+    "existing phase gates",
+    "explicit LIVE authorization",
+    "no withdrawals/transfers/DeFi/MEV permission",
+    "no real-money exploration",
+    "no invented thresholds/edge claims"
+  ],
+  "r10_accepted": false,
+  "r11_accepted": false,
+  "feature_or_strategy_accepted": false
+}

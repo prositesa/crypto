@@ -2,7 +2,7 @@ diff --git a/tests/unit/risk/test_engine_budget_controls.py b/tests/unit/risk/te
 new file mode 100644
 --- /dev/null
 +++ b/tests/unit/risk/test_engine_budget_controls.py
-@@ -0,0 +1,289 @@
+@@ -0,0 +1,362 @@
 +"""Deterministic R9 budget controls that isolate caps hidden by cold-start defaults.
 +
 +Price 100, raw stop 99, zero fees/funding/slippage: one quantity unit loses one
@@ -26,7 +26,7 @@ new file mode 100644
 +from trader_domain.risk_evaluate import evaluate
 +from trader_domain.risk_inputs import TradeOutcome
 +from trader_domain.risk_sizing import kelly_start, kelly_terms
-+from trader_domain.risk_state import KellyBucket
++from trader_domain.risk_state import KellyBucket, Rational
 +from trader_domain.risk_verdict import VerdictDecision
 +
 +D = Decimal
@@ -291,4 +291,77 @@ new file mode 100644
 +        D(2),
 +        clipped=False,
 +        binding=RiskCode.INV_LOSS_CHASING,
++    )
++
++
++@pytest.mark.parametrize("source", ["drawdown-hard", "drawdown-working", "day-hard", "day-working"])
++@pytest.mark.parametrize("edge", [-1, 0, 1])
++def test_state_loss_limit_rejects_at_equality_with_the_specific_reason(
++    source: str,
++    edge: int,
++) -> None:
++    intent, inputs, limits, state, derived, policy = _case()
++    working = state.working
++    if source == "drawdown-working":
++        working = working.model_copy(update={"drawdown": D(".10")})
++    elif source == "day-working":
++        working = working.model_copy(update={"daily_loss": D(".01")})
++    drawdown_test = source.startswith("drawdown")
++    threshold = (
++        min(Fraction(limits.max_drawdown_fraction), Fraction(working.drawdown))
++        if drawdown_test
++        else min(Fraction(limits.daily_loss_fraction), Fraction(working.daily_loss))
++    )
++    depth = threshold + edge * Fraction(1, 1_000_000_000_000)
++    prior_nav = Rational.of(Fraction(1) / (1 - depth))
++    # Current equity/NAV stay at 10,000/1. This is a legitimate higher historical
++    # high water mark; a day-start high also belongs to that historical HWM.
++    ledger = state.ledger.model_copy(update={"hwm_nav": prior_nav, "hwm_closed_nav": prior_nav})
++    day = state.day if drawdown_test else state.day.model_copy(update={"start_nav": prior_nav})
++    state = state.model_copy(update={"ledger": ledger, "day": day, "working": working})
++    measured = state.ledger.drawdown if drawdown_test else state.day.loss(state.ledger.nav)
++    assert measured == depth
++    code = RiskCode.LIMIT_DRAWDOWN if drawdown_test else RiskCode.LIMIT_DAILY_LOSS
++    answer = evaluate(intent, inputs, limits, state, derived, policy)
++    if edge < 0:
++        assert answer.approval is not None, answer.verdict.reason_codes
++        assert code not in answer.verdict.reason_codes
++    else:
++        assert answer.verdict.decision is VerdictDecision.REJECTED
++        assert answer.approval is None
++        # A verifier's later CALC_FAILURE is not an acceptable replacement for
++        # the exact closed-state reason at this public boundary.
++        assert answer.verdict.reason_codes == (code,)
++
++
++@pytest.mark.parametrize(
++    ("previous_quantity", "expected", "binding"),
++    [
++        (D("1.499"), D("1.499"), RiskCode.INV_LOSS_CHASING),
++        (D("1.500"), D("1.500"), RiskCode.LIMIT_RISK_PER_TRADE),
++        (D("1.501"), D("1.500"), RiskCode.LIMIT_RISK_PER_TRADE),
++    ],
++)
++def test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped(
++    previous_quantity: Decimal,
++    expected: Decimal,
++    binding: RiskCode,
++) -> None:
++    case = _case()
++    intent, inputs, limits, state, derived, policy = case
++    state = state.model_copy(
++        update={
++            "working": state.working.model_copy(update={"risk_per_trade": D(".00015")}),
++            "consecutive_losses": 1,
++        }
++    )
++    # Risk $3 is above the current $1.50 working cap, so only the prior quantity
++    # comparison can change the binding reason in this three-point boundary.
++    loss = _loss(case, quantity=previous_quantity, risk=D(".0003"), age=1)
++    inputs = inputs.model_copy(update={"outcomes": (loss,)})
++    _assert_quantity(
++        (intent, inputs, limits, state, derived, policy),
++        expected,
++        clipped=True,
++        binding=binding,
 +    )

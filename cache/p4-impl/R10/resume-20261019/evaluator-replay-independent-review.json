@@ -1,0 +1,21 @@
+{
+  "reviewed_at_utc": "2026-10-19T14:30:05.539572+00:00",
+  "mode": "Independent read review only; no routine tests, router calls or source edits",
+  "findings": "No blocker; homogeneous wrong-group direct test is a nonblocking gap",
+  "source_hashes": {
+    "src/trader_domain/risk_evaluate.py": "de2ee1a30523d3fdb230566ca03d7f6ce0b5baf7a4b948aa8c5bf3816195cb5d",
+    "tests/unit/risk/test_engine_family_gates.py": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c",
+    "tests/integration/risk/test_replay_gates.py": "4edf7fd646069e07498d9541173aea357f3dca29f8e730d200fee0c4fe6c7708",
+    "src/trader_domain/risk_inputs.py": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "src/trader_domain/risk_ceilings.py": "eb0c09bb31c96a30da7cfd2646827fa3f674594fb523ee0b5eb87786f0c50102",
+    "tests/integration/marketdata/replay.py": "d0c9b2601a7047d3441a443e4f49dbda29a2dc7d7e0745399aa216367773dbac",
+    "tests/integration/marketdata/replay_rest.py": "e37383e32c4772d43316fd78c3c5404f34c450e2971aee98f8afbcc5ffb1a624",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46"
+  },
+  "frozen_targets_match": true,
+  "reused_linux_replay_receipt_matches": true,
+  "review_path": ".cache\\p4-impl\\R10\\resume-20261019\\evaluator-replay-independent-review.md",
+  "review_sha256": "1edfea8f0ab50715e2c7e9ce10a66f0c99681840fcdc373b65044b1dcb40d9fc"
+}

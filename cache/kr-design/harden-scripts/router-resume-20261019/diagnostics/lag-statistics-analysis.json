@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "source_sha256": "87ed3190102123f274ac01da09b30b684f5547de73307fc0ddb9d8e6055e4d03",
+  "timing_receipt": "lag-statistics-timing.json",
+  "proc_receipt": "binance16-proc-30s.json",
+  "live_ledger": "binance16-full-6min.json",
+  "source_observations": [
+    "Sink.top appends one exchange-latency float for every timestamped top, before conflation. Binance bookTicker frames normally supply one such top each. The list is per symbol and retained until the next lag report.",
+    "Each10s symbols comprehension calls percentile(v,50) and percentile(v,99); each call independently sorts the entire per-symbol list. Total work therefore includes two full sorts of each latency list. JSON output has only13 symbol summaries.",
+    "lag_reporter measures sleep lateness before doing these sorts. Its next before=clock() executes after the report work. Thus this task does not directly sample its own synchronous statistics/serialization duration; other tasks can still be delayed and backlog can change. The measured CPU cost cannot alone explain its reported live p99.",
+    "DayFile.sync still performs synchronous flush/fsync in the event-loop thread; no I/O behavior was changed or bypassed in production."
+  ],
+  "local_pinned_linux_timing": {
+    "repeats_per_case": 12,
+    "exact_source_expression_ast_sha256": "5cd3ac5786f90fda522e7825b116351510c121a6f4b60d59161e2282a01073bf",
+    "genuine_capture_book_values": 13781,
+    "sort_median_ms": [
+      {"values": 40000, "capture_order_repeated": 3.72833, "shuffled": 6.5554775},
+      {"values": 64393, "capture_order_repeated": 6.524797, "shuffled": 11.714835},
+      {"values": 85000, "capture_order_repeated": 8.9526915, "shuffled": 16.0635145},
+      {"values": 90000, "capture_order_repeated": 9.869898, "shuffled": 17.3241155}
+    ],
+    "largest_sort_sample_ms": 18.244793,
+    "scope": "Local Docker CPU estimate from exact production AST expression, fresh float samples and13 genuine capture symbol distributions. Repeated/shuffled arrival ordering is modeled; actual heavy-window latency lists were not recorded. No ARM scaling, live causality or20ms gate claim. JSON/sink CPU is separately recorded, without disk/guard/transport work."
+  },
+  "phase_comparison": {
+    "live_failed_report_ends_utc": [
+      "14:04:17.353180", "14:05:07.395139", "14:05:17.405653",
+      "14:06:17.460311", "14:06:27.470418", "14:07:17.476887"
+    ],
+    "observed_live_raw_fd9_fsync_utc": ["14:18:55.650620", "14:19:05.910620"],
+    "corresponding_report_ends_utc": ["14:18:57.886283", "14:19:07.891998"],
+    "corresponding_report_p99_ms": [13.261, 7.467],
+    "fsync_sample_to_report_end_s": [2.235663, 1.981378],
+    "conclusion": "The proc sampling period did not overlap a failed report and recorded no individual fsync duration. All lag rows are emitted at the reporter's10s cadence by construction, so their wall-time phase is not evidence that the underlying stalls occur at report time. There is insufficient evidence to align the retained RED stalls with fsync or sorting."
+  },
+  "acceptance": "Unchanged: six retained unflagged Binance p99 failures and two live CPU windows above0.7 core. No canonical edits, router commands, instrumentation, source deployment or new live sampler were performed for this analysis."
+}

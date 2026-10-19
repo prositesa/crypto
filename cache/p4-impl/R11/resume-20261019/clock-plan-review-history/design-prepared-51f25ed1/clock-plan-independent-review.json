@@ -1,0 +1,46 @@
+{
+  "status": "SOURCE_READ_PREPARED_PENDING_CONCRETE_CLOCK_PLAN_API_DRAFT",
+  "scope": "Same R11 claim. Independent source/algebra/cache review only; no product calls/tests/runtime/Git/sync/HANDOFF/memory/source edits.",
+  "read_source_pins": {
+    "src/trader_domain/clock.py": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+    "src/trader/marketdata/clock_sync.py": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+    ".cache/p4-impl/R11/resume-20261019/stage-a-originals-api.json": "95bbdd6624bde35163013f22c7f30c1de1d1fbca277753fa53a76c64970fa47e"
+  },
+  "recommendation": "A named pure clock precompiler/final scalar checker is the smallest honest prerequisite. It remains arithmetic only; actual owner/producer hooks, complete consumed temporal compiler and entry-health mapping are absent, so no governed ENTRY method can be granted by this slice.",
+  "actual_owner_gaps": [
+    {
+      "path": "src/trader/risk/memory_store.py:919",
+      "gap": "read root capture unlocked; lookup933/load_context942/initial commit970 also capture without publication lock. Existing final CAS alone is not the adopted all-reader/writer source-owner boundary."
+    },
+    {
+      "path": "src/trader/marketdata/clock_sync.py:151",
+      "gap": "Actual invalidation mutates estimator directly; estimator clock.py824/829 record/invalidate have no sourceowner publisher association."
+    },
+    {
+      "path": "src/trader_domain/risk_ports.py:368",
+      "gap": "RiskGate remains interface, not actual collector/owner. Pure snapshot or caller generation/hash/sequence does not supply missing producer authority."
+    }
+  ],
+  "arithmetic_review": {
+    "candidate_cover": "For fixed chosen original slot, a0>=0,a1<=A; (Q+p)a0>=Q(U-anchorUTC-W); (Q-p)*(a1 if p<=Q else a0)<=Q(U-anchorUTC+W). This exactly covers closed bracket; no endpoint-only selection assumption.",
+    "all_samples_rank": "Every strictly better (RTT,-anchorMono,originalIndex) sample interval must be disjoint from final closed bracket, including interior-only competitors. Preserve p<Q/p=Q/p>Q signed divisions and tuple ties.",
+    "health_component": "Intersect all exact reference-selected age and uncertainty branch inequalities. u(a)=initial_unc+floor(ap/Q) monotone. OFFSET_ALARM short-circuits UNRESOLVED/NEAR; UNRESOLVED replaces NEAR; UNCERTAINTY_TOO_LARGE replaces ELEVATED; RESYNC_OVERDUE is age>=R. Match complete ordered reasons/state, not state alone.",
+    "threshold_crossing": "For u(a)>=c with p>0, first age=max(0,ceil((c-initial_unc)*Q/p)); p0 is always when initial_unc>=c, otherwise never. Intersect complements with exclusive integer upper bounds. Original selected-usable age domain and full closed reference bracket remain required.",
+    "conditional_float_compatibility": "Do NOT eagerly evaluate every float-derived threshold. Alarm degraded Da is unnecessary: original actual reference reasons fix near/not label for constant offset; only alarm-absOffset crossing matters. Dc=int(cap*actual_float_fraction) is computed only when reference_unc<cap, where public estimate actually evaluated it. With alarm/cap short-circuit, huge integer policy can yield valid public projection; compiler must not introduce a new OverflowError. Preserve existing actually-evaluated overflow and .29 float semantics, no Fraction reinterpretation.",
+    "membership": "Final membership_stable alone does not prove reference consumption equality. Required semantic dependency SELECTED_BRANCH_AND_USABLE_SET must bind the exact reference usable mask and require same set throughout final bracket; conservatively preserves actual consumed count. SELECTED_BRANCH grants no count/mask equality if worse rows switch. No optional caller authority/completeness flag.",
+    "projection": "Exact T=actual U+original selected offset, not anchorUTC+elapsed. Return uncertainty endpoints plus floor(T/1e6) and ceil(u_after/1e6) as explicit arithmetic projections. Stable reasons do not fix uncertainty ceiling. No retroactive original BarClock rewrite; actual future owner consumes upperceil from start.",
+    "trust": "A public frozen plan can be forged via reflected mutation. Future owner must privately retain actual compiled result/source association or recompile outside lock; no typecheck/hash/compiled flag is authority. Final check assumes owned validated plan, no fullgraph traversal underlock.",
+    "arity_not_latency": "Current sample_count<=64 bounds row/operation arity only; existing unrestricted integer sizes/drift mean no hard walltime/bit-width bound or invented caps. No trusted paired read/source event is proved by supplied scalar readings."
+  },
+  "pending": [
+    "Router concrete cache clock-plan-api draft and exact required fields/output projection.",
+    "Conditional lazy float and reference membership semantics in final draft.",
+    "Finite helper deltas after API review; no runtime or source ownership yet."
+  ],
+  "blocking_findings_in_implemented_source": [],
+  "actual_stage_a_clock_cash_proofs_not_repeated": true,
+  "entry_or_r11_clearance": false
+}

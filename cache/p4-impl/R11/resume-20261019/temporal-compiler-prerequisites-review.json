@@ -1,74 +1,1127 @@
 {
-  "status": "IN_PROGRESS_CACHE_ONLY_NOT_AUTHORITY",
-  "row_requirements": {
-    "T01": ["inputs.now_utc_ns; each actual asof and configured age A", "AGE", "Required true F(a,A)=[a,a+A+1). Absent/invalid required age is unsupported; instantiate every actual call."],
-    "T02": ["inputs.operating.as_of_utc_ns; gate_policy.operating_max_age_ns", "OPS", "Global operating freshness; preserve actual source flags separately."],
-    "T03": ["inputs.operating_of(paying_venue).as_of_utc_ns; operating_max_age_ns", "OPS", "Per-venue operating freshness, not a synthetic global substitute."],
-    "T04": ["candidate AccountState.as_of_utc_ns; book_terms.max_account_age_ns", "ACCOUNT", "Candidate account F; actual reconciliation/modes/permission remain governed values."],
-    "T05": ["every consumed scope/valuation AccountState.as_of_utc_ns; state.scope.venues; max_account_age_ns", "ACCOUNT", "Expand all actually required accounts; never synthesize absent or irrelevant accounts."],
-    "T06": ["LIVE VenueActivationFacts.as_of_utc_ns/state; operating_max_age_ns; actual book", "CONSENT", "LIVE-only F and actual activation state; virtual books do not copy this LIVE switch."],
-    "T07": ["actual required CoinMappingFacts keys/as_of_ms; instrument_max_age_ns", "METADATA", "Each consumed mapping F(as_of_ms*1000000,A); identity/multiplier/reference remain governed."],
-    "T08": ["candidate InstrumentRiskSpec.as_of_utc_ns; instrument_max_age_ns", "METADATA", "Actual candidate-spec F; do not invent timers for untimed metadata fields."],
-    "T09": ["candidate FeeRates.as_of_utc_ns; fee_max_age_ns", "METADATA", "Actual candidate-fee F; retain full signed original rates/settings."],
-    "T10": ["selected BracketTable.source/as_of_utc_ns; admissibility; bracket_max_age_ns", "METADATA", "Admissible synthetic-paper age exemption versus real-table F; selector proof T11 also required."],
-    "T11": ["ALL candidate tables/source ranks/asofs; book; bracket_max_age_ns", "METADATA", "Preserve actual candidate freshness memberships and selected min identity, including a future candidate entering at asof."],
-    "T12": ["each actually consumed MarkSample.as_of_utc_ns; candidate/held keys; max_price_age_ns", "MARKET", "Expand each book/verifier/cash mark F; selected raw values and original timestamps retained."],
-    "T13": ["coin_prices candidates/selected index+asof; actually valued assets; max_price_age_ns", "MARKET", "Bind latest timestamp/lower-index tie selector, then F for each consumed nonstable index including cash I. Stable unit exception is explicit existing asset classification, not fallback for missing coin."],
-    "T14": ["last_price/last_price_as_of_utc_ns; margin_model; stop working type; max_price_age_ns", "MARKET", "TWO instantiations: actual LAST_PRICE protection AND unconditional Binance cost-row ENTRY. MARK_PRICE protection does not waive fresh last (current B1258-1264,V1259-1267)."],
-    "T15": ["global_quality.as_of_utc_ns; method.verdict_max_age_ms", "QUALITY", "Original global judgment F, never restamped to collection/publication time."],
-    "T16": ["each raw-gate required SymbolQualityFacts key/asof; method.verdict_max_age_ms", "QUALITY", "Expand actual candidate/held key set; retain original judgment and governed stop/UNKNOWN controls."],
-    "T17": ["symbol_quality.book_judged; depth.as_of_utc_ns; depth_snapshot_max_age_ns", "DEPTH", "Actual not-book_judged fallback F; activation is bound to actual judgment, not universally assumed."],
-    "T18": ["sessions_as_of_utc_ns; schedule_max_age_ns; actual family", "SESSION", "TradFi schedule F separately from T33 coverage and T34 brake."],
-    "T19": ["entry liquidity volume.as_of_utc_ns; max_price_age_ns", "MARKET", "Entry volume F; widening protection does not gain invented entry-liquidity requirements."],
-    "T20": ["entry liquidity top.as_of_utc_ns; max_price_age_ns", "MARKET", "Entry top F with actual selected values/timestamp."],
-    "T21": ["entry depth.as_of_utc_ns; depth_snapshot_max_age_ns; max_price_age_ns", "DEPTH", "Intersect BOTH distinct configured age predicates; no assumed equality."],
-    "T22": ["optional impact presence/asof; max_price_age_ns; cap branch", "MARKET", "Preserve original true/false connected freshness component. Ignored future impact may activate at asof; stale ignored impact stays false for forward time."],
-    "T23": ["actual integrity policy; IntegrityFact.asof/flagged; origin/action", "INTEGRITY", "F on actual enabled entry branch; explicit HUMAN/protection inactivity is not a fabricated fact."],
-    "T24": ["original GuardFacts.as_of_ns; max_guard_age_ns; actual book/source/origin", "GUARD", "Actual guard F for virtual/LIVE; full exact wires and origin remain owner-bound."],
-    "T25": ["GuardLeverageBound.asof/key/bracket_sha256; max_guard_age_ns", "GUARD", "F plus actual same-key and selected-bracket binding; copied public hash is not producer authority."],
-    "T26": ["candidate FundingSample.asof; max_guard_age_ns; max_price_age_ns; family", "FUNDING", "Actual non-delivery evaluator/guard and independent-verifier age bounds both apply."],
-    "T27": ["each used non-delivery exposure FundingSample.asof; max_guard_age_ns", "FUNDING", "Expand every actually consumed held/exposure sample, not only candidate funding."],
-    "T28": ["spec.onboard_ms; limits.new_listing_cooldown_hours; entry action", "METADATA", "Lower T>=onboard_ms*M+hours*3600000000000. Do not invent matching verifier predicate."],
-    "T29": ["intent.created_utc_ns; policy.intent_ttl_ns; entry/widening path", "INTENT", "Inclusive original age F; exact original request identity unchanged."],
-    "T30": ["venue guard drawdown_rest_until_ns and latches", "GUARD", "None unbounded; otherwise T>=rest_until. No automatic separate latch clear or silent new guard publication."],
-    "T31": ["AI intent and registered authority identity/expiry; authority_margin_ns; intent.created", "CONSENT", "Fixed created<expiry-margin plus strict publication T<expiry-margin. Never extend authority."],
-    "T32": ["delivery spec.delivery_ms; limits.min_time_to_delivery_s", "METADATA", "Actual delivery branch T<delivery_ms*M-min_delivery_s*N, strict equality refusal."],
-    "T33": ["full eligible session start/end/group/type; preclose_s; schedule asof", "SESSION", "Continuous eligible connected run containing T0; exact rational T/ms; no hull over gap/UNKNOWN/disallowed group; final horizon coverage strict."],
-    "T34": ["full schedule; brake_session_window_s; BOTH actual edge sets; session_at", "SESSION", "Preserve sizing boundary/type-set edges AND verifier adjacent differing-type edges. Floor-ms near-window [(edge-W)*M,(edge+W+1)*M); preserve union/complement and session membership."],
-    "T35": ["same-key ordered outcomes.close/r_net/quantity/risk_fraction; martingale_window_s", "OUTCOME", "After last nonloss reset preserve actual loss-set minima. Sizing T<close+W versus verifier close<=T<close+W; no invented lower bound in sizing."],
-    "T36": ["original T0; verdict/approval/protection/spec.valid_until; verdict_max_age_ns", "INTENT", "Validate construction at T0, then Tpub>=T0 and Tpub<ORIGINAL expiry; no reseal, renewal or counterfactual full-answer identity."],
-    "T37": ["actual evaluate prior argument/call path; prior validity and independent verification", "CALLS", "Fresh V2 invokes prior=None by construction. Reused prior/committed historical retry is not a new fresh-admission path."],
-    "T38": ["policy.funding_intervals; original funding rates; actual count-producer invocation", "FUNDING", "Current StageB count is static; no moving count timer beyond T26/T27 unless actual P16/P17 producer exists."],
-    "A01": ["all consumed Candle.close_time/closed; retained X/u; actual initial clock lineage", "BARS", "Closure X-u>=close; UTC conversion requires actual X=floor(T/M) and consumed conservative upper-u association, not a bare DTO."],
-    "A02": ["actual vol H1/D1, ATR decision and FHS last open O/frame L; clock/uncertainty", "BARS", "Every genuine fresh-last consumer O+L-1<=X-u<O+2L-1. Changing uncertainty needs mixed UTC/mono guards, not frozen old margin or a flat TTL."],
-    "A03": ["each kernel Candle kind/closed/order/gap policy/max open; consumed timeframe", "BARS", "Shape-only closure lower bound, no invented fresh-last upper bound. Correlation allows gaps while other shape kernels differ."],
-    "A04": ["actual full StageACapture series/completeness/decision mapping/timeframe/clock/method and anchored V2", "BARS", "Reuse accepted real-derive/full-output association, then expand every actual kernel quality/window/fallback including BOTH rho H1/D1 usability memberships. T0 equality is not later validity."],
-    "P01": ["actual evaluate_trips invocation; RiskObservation.clock_usable; original/result state", "STATE", "Unusable observation returns unchanged state. StageB does not invoke it automatically."],
-    "P02": ["each actual operation now argument; original state.last_observed_ns; operation order", "STATE", "Each invoked observe/release/resume/mirror/refusal requires now>=last_observed. Bind its own actual clock lineage, not assumed universal context T0."],
-    "P03": ["actual day/release operation; state.day.day_key; working pending; now", "STATE", "Preserve resulting corrected-day component [day*N,(day+1)*N). No automatic release or revived canceled aggregate trips."],
-    "P04": ["actual outcomes; seen IDs/last_outcome_key; updated last_observed", "OUTCOME", "Unseen relevant close<=observed time; chronological (close,trade_ref), real dedup/reset semantics and actual resulting state."],
-    "P05": ["actual RiskObservation.faults; prior faults/incident IDs; observation now", "STATE", "Reject future report; retained at>=T-DAY membership ends at at+DAY+1; preserve actual kind/ID/reset order."],
-    "P06": ["actual fault kind sets/reports; engine_fault_window_s; HOUR/DAY constants", "STATE", "Each inclusive membership end at at+W+1; preserve count/threshold branch, not invented aggregate market-loss counts."],
-    "P07": ["equity_points; observation estimated/equity; loss_velocity_window_s; scope", "STATE", "Point membership end at at+W+1 and actual peak branch. Venue/aggregate scopes differ; do not re-enable canceled aggregate drawdown/consecutive/velocity trips."],
-    "P08": ["outage_started_ns; data_bad/positions_open/now; data_outage_trip_s", "STATE", "Preserve duration threshold start+seconds*N and outage episode count. New start remains original T0 construction, not re-stamped at publication."],
-    "P09": ["resume actor; trip source/kind/started/clean_since; ResumeFacts; actual RiskPolicy waits", "STATE", "Selected since/wait branch: SYSTEM threshold >=since+wait*N, every path now>=started; retain human/daily/GUARD differences."],
-    "P10": ["guard human-resume IDs/kind/scope/at; trip.started; consumed authorizations", "GUARD", "Fixed started<=record.at and lower now>=record.at plus actual selection/consumption. No invented human-resume TTL."],
-    "P11": ["actual restore call; verified ledger/day/history; last_observed; now/reconciled", "STATE", "Real reconciled restoration and corrected day/time interval. Nondurable placeholder never becomes restored via certificate."],
-    "P12": ["actual guard-refusal or LIVE mirror call; guard seq/asof/wirehash; state histories", "GUARD", "Disagreement retention end at at+DAY+1; mirror lower now>=max(asof,last_observed) plus monotone seq/asof/full-content. No LIVE latch mirroring into virtual books."],
-    "P13": ["actual kelly_cap or actual StageB fallback; KellyState.last_step; outcomes/terms/equity-high/last-win", "OUTCOME", "Actual public updater is kelly_cap:412-454, not kelly_update. Preserve now>=last_step and step threshold; fallback kelly_start time is original construction, not automatic update."],
-    "P14": ["actual expire call; full H1 item binding/events/conflicts/expired; original TTL", "LEDGER", "Current memory reserve-only never calls expire. Later actual never-dispatched eligible release at now>=TTL; dispatched/UNKNOWN/conflicted liability stays held."],
-    "P15": ["actual own PaperAccount.as_of/full account; steps/ceilings/canary/rest state", "GUARD", "Actual producer may reset rest/HWM at rest<=asof or create rest=asof+configured duration. This is a new governed own-source publication, not old-fact editing or copied LIVE state."],
-    "P16": ["actual funding_times_within call; next/cadence/start/end ms", "FUNDING", "Exact actual arguments/result; no default cadence/horizon. Noninvocation preserves actual static T38 path."],
-    "P17": ["actual chosen start=floor(T/M), end=start+H; H>=0, next F, cadence C>0", "FUNDING", "Conditional n0 start<F-H; n>=1 F+(n-1)C-H<=start<F+nC-H, with 0<=start<=F. No current StageB H/cadence selected; different producer needs literal expressions."],
-    "P18": ["WorkingEntry.state; working pending/reset flags; H1/cash original ledger/actual transitions", "LEDGER", "WorkingEntry has no TTL; WORKING/UNKNOWN counted. Working-limit reset needs actual state ops; ReservationView TTL alone never frees exposure/cash."],
-    "K01": ["actual probe start/finish mono+UTC ordering/server measurement; original sample/policy", "CLOCK", "Measurement protocol and actual sample ownership, not a caller's mathematical sample assertion."],
-    "K02": ["each sample.anchor_mono; max_sample_age_s; actual M0/M1", "CLOCK", "Inclusive age interval [anchor,anchor+maxAge*N+1) for every actual candidate row."],
-    "K03": ["actual U; UTC/mono anchors; original drift p/wall allowance", "CLOCK", "Exact 2D integer skew region for p<Q, p=Q, p>Q; no anchored projection or invented drift cap."],
-    "K04": ["all ordered samples; rtt/anchor/slot rank; original selected slot", "CLOCK", "Selected row covers bracket, better rows disjoint; actual consumed membership separately cover/disjoint, not matching endpoint counts."],
-    "K05": ["offset/base uncertainty; age endpoints; alarm/cap; actual entry-health mapping", "CLOCK", "Whole monotone uncertainty/health component with original >= alarm/cap rejection. Signing/lag usability is not entry permission."],
-    "K06": ["native degraded_fraction float; alarm/cap/resync policy; age/reasons", "CLOCK", "Precompute native int(integer*float) thresholds outside lock; preserve actual state/ordered reasons and BarClock ceiling, never rationalize float semantics."],
-    "K07": ["actual legacy corrected/signing path; offset/uncertainty; per-venue entry bit", "CLOCK", "Legacy signing can allow NO_TRADE and has extra UTC read. Neither signing convenience method nor LagMonitor/uncertainty_ms_of produces entry-clock authority."],
-    "K08": ["actual estimator record/invalidate/source-switch/disconnect/resume writers; owner root", "CLOCK", "Source mutations, not time intervals. All actual writes and governed reads join same owner lock/root; post-notification/double-sequence read insufficient."],
-    "K09": ["exact snapshot policy/samples/invalidated; actual initial bracket/owner binding", "CLOCK", "Tested pure snapshot/bracket arithmetic is not trusted read/source authority. Actual producer/entry-bit publication and final primitive still required."]
+  "status": "FINITE_COMPLETE_COMPILER_PREREQUISITES_MAP_DESIGN_ONLY_NOT_IMPLEMENTED",
+  "scope": "Full 69-row inventory and v4 contract read plus focused actual referenced kernels/fields. Cache-only; no product model/function/test invocation or tracked edit. No partial-profile or source/certificate authority.",
+  "input_pins": {
+    ".cache\\p4-impl\\R11\\resume-20261019\\source-temporal-inventory.json": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
+    ".cache\\p4-impl\\R11\\resume-20261019\\source-read-contract.json": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31"
+  },
+  "current_source_pins": {
+    "src/trader/marketdata/loopmon.py": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "src/trader/risk/stage_a.py": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+    "src/trader/sys/marketcheck/checks_hub.py": "64885896b634910ab26b7e697e2912d1391b2ce895a59b41415586300355d458",
+    "src/trader/sys/preflight/checks.py": "da02dd2a33647e951d7cc582ce9e8892097dc7064071e799a63ba5839fb0728f",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/clock.py": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/risk_intent.py": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "src/trader_domain/risk_money.py": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader_domain/risk_reservations.py": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+    "src/trader_domain/risk_sizing.py": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/risk_verify.py": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102"
+  },
+  "historical_inventory_pin_differences": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/source-read-contract.json",
+      "historical_sha256": "9625d48dbfa3a4e6a74663356cabaf5b8654ce3763fe9958ecdb326c84ba826e",
+      "current_sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/source-read-contract.md",
+      "historical_sha256": "b3786af44a939c4d692b08738c20753b500e60b741ecee65878a9a0b46792db1",
+      "current_sha256": "df0bd9f0a42a79a6763f4e793509b59b44e52cdd3403329c417855fc413995d1"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "historical_sha256": "46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82",
+      "current_sha256": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73"
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "historical_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "current_sha256": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c"
+    },
+    {
+      "path": "src/trader_domain/risk_verify.py",
+      "historical_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "current_sha256": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102"
+    }
+  ],
+  "coverage": {
+    "unique_ids": 69,
+    "T": 38,
+    "A": 4,
+    "P": 18,
+    "K": 9,
+    "P_already_in_69": true,
+    "runtime_clause_count_bound": false
+  },
+  "concrete_corrections": [
+    {
+      "ids": [
+        "T14"
+      ],
+      "actual_refs": [
+        "risk_book.py:1234-1239",
+        "risk_book.py:1258-1264",
+        "risk_verify.py:1259-1267"
+      ],
+      "finding": "Historical LAST_PRICE-only activation prose is too narrow: Binance cost-row ENTRY always requires fresh last, including MARK_PRICE-protected LIMIT. Add this instantiation; no current runtime bug claimed because compiler is absent."
+    },
+    {
+      "ids": [
+        "P13"
+      ],
+      "actual_refs": [
+        "risk_sizing.py:412-454"
+      ],
+      "finding": "Public updater is kelly_cap, not a function named kelly_update. Its actual invocation/noninvocation and original state/terms must be retained."
+    },
+    {
+      "ids": [
+        "K05",
+        "K07",
+        "K09"
+      ],
+      "actual_refs": [
+        "risk_inputs.py:1087-1122",
+        "risk_evaluate.py:773",
+        "risk_verify.py:211",
+        "market_quality.py:1132-1136",
+        "trader/marketdata/loopmon.py:64-86"
+      ],
+      "finding": "Exact nullable entry target is VenueOperatingFacts.clock_usable; global OperatingFacts has no such member. uncertainty_ms_of uses usable_for_signing, and LagMonitor retains offset through signing-usable NO_TRADE/OFFSET_ALARM. Neither can implement the entry producer. Direct actual state mapping is root-proposed, pending adoption/implementation."
+    },
+    {
+      "ids": [
+        "A04"
+      ],
+      "actual_refs": [
+        "trader/risk/stage_a.py:237-290"
+      ],
+      "finding": "Reuse now-tested actual originals-to-full-derived association; historical prose predates this arithmetic prerequisite. No trusted initial read/bracket/source owner is thereby implemented."
+    }
+  ],
+  "minimum_coherent_prerequisites": [
+    {
+      "order": 1,
+      "deliverable": "Actual same-owner governing/repository root, registered writer hooks and locked pointer captures",
+      "seam": "Separate router_tests owner API, not a second lock/framework. Every relevant global/venue/book writer joins, including ABA and global permission controls."
+    },
+    {
+      "order": 2,
+      "deliverable": "Owned original anchored V2+actual StageACapture+request/policy/limits/prestate/spec/cash association",
+      "seam": "Strict factory reconstruction before ownership; no caller public DTO/hash/generation can assert association."
+    },
+    {
+      "order": 3,
+      "deliverable": "Actual initial clock lineage plus adopted per-venue entry-health producer",
+      "seam": "Actual M0/U/M1, selected snapshot/sample and source; X=floor((U+offset)/M), u=ceil(upper bracket uncertainty/M) consumed FROM START. No BarClock/context-now retrofit."
+    },
+    {
+      "order": 4,
+      "deliverable": "Closed owner invocation plan and actual inputs/results for relevant P01-P18",
+      "seam": "Noninvocation is established by actual closed call path, not a caller list/false flag. Conditional functions do not become automatic core operations."
+    },
+    {
+      "order": 5,
+      "deliverable": "Complete pure compiler outside lock over expanded actual rows",
+      "seam": "UTC true/false components, selector memberships and mixed BarClock clauses. Missing/unsupported required operand closes increase; no restricted StageB profile can publish."
+    },
+    {
+      "order": 6,
+      "deliverable": "Fixed scalar final checker, actual immutable evidence and same-root PublicationLink",
+      "seam": "After exact duplicate and owner/root/book/head CAS, real M0/U/M1, checks, small private/public evidence+root/result shells, then ONE swap. No evaluator/codec/graph traversal/callback/await under lock."
+    }
+  ],
+  "clause_families": {
+    "ages": "Required true F(a,A)=[a,a+A+1). Optional false keeps the connected complement containing T0. Invalid/missing required source is unsupported, not favorable false.",
+    "selectors": "Preserve actual bracket freshness candidates/selection, eligible session run, both literal brake-edge constructions, loss reset/membership/minima, index latest/lower tie and kernel fallback memberships.",
+    "outputs": "Original audit/record coordinates/expiry remain constructed at T0; Tpub>=T0 and strict fixed expiry. Not counterfactual full-answer/hash equality at another now.",
+    "clock": "At most64 sample rows, exact original tie rank and p<Q/=Q/>Q signed intervals. Selected covers bracket, better rows disjoint; consumed remaining membership separately stable. Native float thresholds retain current semantics ONLY on actually consumed branches, outside lock; unconsumed huge alarm/cap products must not introduce new overflow.",
+    "mixed_bars": "Final observed U fixed implies T=U+offset fixed in bracket; selected uncertainty monotone in mono. X=floor(T/M),u(m)=ceil(uncertainty(m)/M). For each genuine fresh-last consumer O+L-1<=X-u(m)<O+2L-1 at proved extrema. Shape-only consumers have lower closure only; rho H1/D1 fallback eligibility separately expanded.",
+    "conditional": "Exact actual operation truth/output component retained. Inclusive at>=T-W ends at at+W+1; strict recent loss T-close<W ends at close+W. No auto-expiry/restore/resume/funding update/canceled aggregate trip."
+  },
+  "rows": [
+    {
+      "id": "T01",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:721-724",
+        "V:125-126",
+        "V:574-575"
+      ],
+      "required_actual_fields": "inputs.now_utc_ns; each actual asof and configured age A",
+      "required_actual_producer": "Actual consuming call path plus actual configured bound",
+      "finite_clause_or_explicit_noninvocation": "Required true F(a,A)=[a,a+A+1). Absent/invalid required age is unsupported; instantiate every actual call.",
+      "remaining_dependency": "Concrete compiler and consumption capture absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T02",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:729",
+        "V:130"
+      ],
+      "required_actual_fields": "inputs.operating.as_of_utc_ns; gate_policy.operating_max_age_ns",
+      "required_actual_producer": "Registered global/per-venue operating, connection and reconciliation publishers",
+      "finite_clause_or_explicit_noninvocation": "Global operating freshness; preserve actual source flags separately.",
+      "remaining_dependency": "DTO values exist; no owner-coupled writer or actual entry-bit mapping implemented.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T03",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:766",
+        "V:143"
+      ],
+      "required_actual_fields": "inputs.operating_of(paying_venue).as_of_utc_ns; operating_max_age_ns",
+      "required_actual_producer": "Registered global/per-venue operating, connection and reconciliation publishers",
+      "finite_clause_or_explicit_noninvocation": "Per-venue operating freshness, not a synthetic global substitute.",
+      "remaining_dependency": "DTO values exist; no owner-coupled writer or actual entry-bit mapping implemented.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T04",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:758",
+        "V:154"
+      ],
+      "required_actual_fields": "candidate AccountState.as_of_utc_ns; book_terms.max_account_age_ns",
+      "required_actual_producer": "AccountReader plus actual own virtual/LIVE account and reconciliation writers",
+      "finite_clause_or_explicit_noninvocation": "Candidate account F; actual reconciliation/modes/permission remain governed values.",
+      "remaining_dependency": "Read port exists; independent mutable writer coupling/full scope association absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T05",
+      "phase": "TRANSITIVE_BOOK_AND_VERIFY",
+      "historical_inventory_refs": [
+        "B:369-371",
+        "B:410",
+        "B:974",
+        "V:453-462"
+      ],
+      "required_actual_fields": "every consumed scope/valuation AccountState.as_of_utc_ns; state.scope.venues; max_account_age_ns",
+      "required_actual_producer": "AccountReader plus actual own virtual/LIVE account and reconciliation writers",
+      "finite_clause_or_explicit_noninvocation": "Expand all actually required accounts; never synthesize absent or irrelevant accounts.",
+      "remaining_dependency": "Read port exists; independent mutable writer coupling/full scope association absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T06",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:798",
+        "V:162-164"
+      ],
+      "required_actual_fields": "LIVE VenueActivationFacts.as_of_utc_ns/state; operating_max_age_ns; actual book",
+      "required_actual_producer": "Actual consent, authority, activation and permission publishers",
+      "finite_clause_or_explicit_noninvocation": "LIVE-only F and actual activation state; virtual books do not copy this LIVE switch.",
+      "remaining_dependency": "Copied expiry/hash/active flags cannot supply source ownership.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T07",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:816",
+        "V:169"
+      ],
+      "required_actual_fields": "actual required CoinMappingFacts keys/as_of_ms; instrument_max_age_ns",
+      "required_actual_producer": "InstrumentSource/BracketReader/FeeSource plus actual mapping/listing/config writers",
+      "finite_clause_or_explicit_noninvocation": "Each consumed mapping F(as_of_ms*1000000,A); identity/multiplier/reference remain governed.",
+      "remaining_dependency": "Read ports do not couple governing publication; own full values and all selector candidates.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T08",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:834",
+        "V:208"
+      ],
+      "required_actual_fields": "candidate InstrumentRiskSpec.as_of_utc_ns; instrument_max_age_ns",
+      "required_actual_producer": "InstrumentSource/BracketReader/FeeSource plus actual mapping/listing/config writers",
+      "finite_clause_or_explicit_noninvocation": "Actual candidate-spec F; do not invent timers for untimed metadata fields.",
+      "remaining_dependency": "Read ports do not couple governing publication; own full values and all selector candidates.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T09",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:860",
+        "V:243"
+      ],
+      "required_actual_fields": "candidate FeeRates.as_of_utc_ns; fee_max_age_ns",
+      "required_actual_producer": "InstrumentSource/BracketReader/FeeSource plus actual mapping/listing/config writers",
+      "finite_clause_or_explicit_noninvocation": "Actual candidate-fee F; retain full signed original rates/settings.",
+      "remaining_dependency": "Read ports do not couple governing publication; own full values and all selector candidates.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T10",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:880",
+        "V:255-258"
+      ],
+      "required_actual_fields": "selected BracketTable.source/as_of_utc_ns; admissibility; bracket_max_age_ns",
+      "required_actual_producer": "InstrumentSource/BracketReader/FeeSource plus actual mapping/listing/config writers",
+      "finite_clause_or_explicit_noninvocation": "Admissible synthetic-paper age exemption versus real-table F; selector proof T11 also required.",
+      "remaining_dependency": "Read ports do not couple governing publication; own full values and all selector candidates.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T11",
+      "phase": "VERIFY_SELECTOR",
+      "historical_inventory_refs": [
+        "V:763-787",
+        "I:811-827"
+      ],
+      "required_actual_fields": "ALL candidate tables/source ranks/asofs; book; bracket_max_age_ns",
+      "required_actual_producer": "InstrumentSource/BracketReader/FeeSource plus actual mapping/listing/config writers",
+      "finite_clause_or_explicit_noninvocation": "Preserve actual candidate freshness memberships and selected min identity, including a future candidate entering at asof.",
+      "remaining_dependency": "Read ports do not couple governing publication; own full values and all selector candidates.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T12",
+      "phase": "STAGE_B_AND_VERIFY_AND_BOOK",
+      "historical_inventory_refs": [
+        "E:866",
+        "E:1445",
+        "V:264",
+        "V:582",
+        "B:742"
+      ],
+      "required_actual_fields": "each actually consumed MarkSample.as_of_utc_ns; candidate/held keys; max_price_age_ns",
+      "required_actual_producer": "Actual selected mark/last/liquidity observations plus discrete stop publisher",
+      "finite_clause_or_explicit_noninvocation": "Expand each book/verifier/cash mark F; selected raw values and original timestamps retained.",
+      "remaining_dependency": "Ticks need not govern; original selected values/times and consumed freshness remain mandatory. Stops/UNKNOWN/resume controls must govern.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T13",
+      "phase": "TRANSITIVE_BOOK_AND_VERIFY",
+      "historical_inventory_refs": [
+        "B:300-310",
+        "B:383-384",
+        "E:1920-1928",
+        "V:545-553",
+        "V:589"
+      ],
+      "required_actual_fields": "coin_prices candidates/selected index+asof; actually valued assets; max_price_age_ns",
+      "required_actual_producer": "Actual selected mark/last/liquidity observations plus discrete stop publisher",
+      "finite_clause_or_explicit_noninvocation": "Bind latest timestamp/lower-index tie selector, then F for each consumed nonstable index including cash I. Stable unit exception is explicit existing asset classification, not fallback for missing coin.",
+      "remaining_dependency": "Ticks need not govern; original selected values/times and consumed freshness remain mandatory. Stops/UNKNOWN/resume controls must govern.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T14",
+      "phase": "TRANSITIVE_BOOK_AND_VERIFY",
+      "historical_inventory_refs": [
+        "B:1236-1239",
+        "V:1205-1212"
+      ],
+      "required_actual_fields": "last_price/last_price_as_of_utc_ns; margin_model; stop working type; max_price_age_ns",
+      "required_actual_producer": "Actual selected mark/last/liquidity observations plus discrete stop publisher",
+      "finite_clause_or_explicit_noninvocation": "TWO instantiations: actual LAST_PRICE protection AND unconditional Binance cost-row ENTRY. MARK_PRICE protection does not waive fresh last (current B1258-1264,V1259-1267).",
+      "remaining_dependency": "Ticks need not govern; original selected values/times and consumed freshness remain mandatory. Stops/UNKNOWN/resume controls must govern.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T15",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:896",
+        "V:177-178"
+      ],
+      "required_actual_fields": "global_quality.as_of_utc_ns; method.verdict_max_age_ms",
+      "required_actual_producer": "Actual Phase3 global/symbol judgment producer and MarketView",
+      "finite_clause_or_explicit_noninvocation": "Original global judgment F, never restamped to collection/publication time.",
+      "remaining_dependency": "No restamping; governing stop/UNKNOWN/control edges require actual writer hooks.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T16",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:904",
+        "V:184-188"
+      ],
+      "required_actual_fields": "each raw-gate required SymbolQualityFacts key/asof; method.verdict_max_age_ms",
+      "required_actual_producer": "Actual Phase3 global/symbol judgment producer and MarketView",
+      "finite_clause_or_explicit_noninvocation": "Expand actual candidate/held key set; retain original judgment and governed stop/UNKNOWN controls.",
+      "remaining_dependency": "No restamping; governing stop/UNKNOWN/control edges require actual writer hooks.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T17",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:921",
+        "V:196-199"
+      ],
+      "required_actual_fields": "symbol_quality.book_judged; depth.as_of_utc_ns; depth_snapshot_max_age_ns",
+      "required_actual_producer": "DepthSource and actual book/depth judgment producer",
+      "finite_clause_or_explicit_noninvocation": "Actual not-book_judged fallback F; activation is bound to actual judgment, not universally assumed.",
+      "remaining_dependency": "Awaited originals and judgments must bind to owned source/control root; no fake fresh stamp.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T18",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:932",
+        "V:282"
+      ],
+      "required_actual_fields": "sessions_as_of_utc_ns; schedule_max_age_ns; actual family",
+      "required_actual_producer": "SessionCalendar and actual schedule publisher",
+      "finite_clause_or_explicit_noninvocation": "TradFi schedule F separately from T33 coverage and T34 brake.",
+      "remaining_dependency": "Own full segments and compile age, continuous runs and BOTH brake selectors.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T19",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:974",
+        "E:2171-2172",
+        "V:1003"
+      ],
+      "required_actual_fields": "entry liquidity volume.as_of_utc_ns; max_price_age_ns",
+      "required_actual_producer": "Actual selected mark/last/liquidity observations plus discrete stop publisher",
+      "finite_clause_or_explicit_noninvocation": "Entry volume F; widening protection does not gain invented entry-liquidity requirements.",
+      "remaining_dependency": "Ticks need not govern; original selected values/times and consumed freshness remain mandatory. Stops/UNKNOWN/resume controls must govern.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T20",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:983",
+        "V:1005"
+      ],
+      "required_actual_fields": "entry liquidity top.as_of_utc_ns; max_price_age_ns",
+      "required_actual_producer": "Actual selected mark/last/liquidity observations plus discrete stop publisher",
+      "finite_clause_or_explicit_noninvocation": "Entry top F with actual selected values/timestamp.",
+      "remaining_dependency": "Ticks need not govern; original selected values/times and consumed freshness remain mandatory. Stops/UNKNOWN/resume controls must govern.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T21",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:993",
+        "E:2174-2175",
+        "V:1004"
+      ],
+      "required_actual_fields": "entry depth.as_of_utc_ns; depth_snapshot_max_age_ns; max_price_age_ns",
+      "required_actual_producer": "DepthSource and actual book/depth judgment producer",
+      "finite_clause_or_explicit_noninvocation": "Intersect BOTH distinct configured age predicates; no assumed equality.",
+      "remaining_dependency": "Awaited originals and judgments must bind to owned source/control root; no fake fresh stamp.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T22",
+      "phase": "OPTIONAL_CAP_BRANCH",
+      "historical_inventory_refs": [
+        "E:2191-2192",
+        "V:1017-1019"
+      ],
+      "required_actual_fields": "optional impact presence/asof; max_price_age_ns; cap branch",
+      "required_actual_producer": "Actual selected mark/last/liquidity observations plus discrete stop publisher",
+      "finite_clause_or_explicit_noninvocation": "Preserve original true/false connected freshness component. Ignored future impact may activate at asof; stale ignored impact stays false for forward time.",
+      "remaining_dependency": "Ticks need not govern; original selected values/times and consumed freshness remain mandatory. Stops/UNKNOWN/resume controls must govern.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T23",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:1014",
+        "V:276-277"
+      ],
+      "required_actual_fields": "actual integrity policy; IntegrityFact.asof/flagged; origin/action",
+      "required_actual_producer": "IntegritySource plus actual controlling-policy publisher",
+      "finite_clause_or_explicit_noninvocation": "F on actual enabled entry branch; explicit HUMAN/protection inactivity is not a fabricated fact.",
+      "remaining_dependency": "Read protocol exists; owner coupling absent and missing required fact closes increase.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T24",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:1029",
+        "E:1751",
+        "V:318",
+        "V:1614"
+      ],
+      "required_actual_fields": "original GuardFacts.as_of_ns; max_guard_age_ns; actual book/source/origin",
+      "required_actual_producer": "Actual GuardFactsSource/CeilingSource or own PaperAccount producer; actual mirror/refusal operations",
+      "finite_clause_or_explicit_noninvocation": "Actual guard F for virtual/LIVE; full exact wires and origin remain owner-bound.",
+      "remaining_dependency": "Full wires/origin/operation inputs required; readers/hashes are not source authority or per-order ACK.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T25",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:1758",
+        "V:1616"
+      ],
+      "required_actual_fields": "GuardLeverageBound.asof/key/bracket_sha256; max_guard_age_ns",
+      "required_actual_producer": "Actual GuardFactsSource/CeilingSource or own PaperAccount producer; actual mirror/refusal operations",
+      "finite_clause_or_explicit_noninvocation": "F plus actual same-key and selected-bracket binding; copied public hash is not producer authority.",
+      "remaining_dependency": "Full wires/origin/operation inputs required; readers/hashes are not source authority or per-order ACK.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T26",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:1634",
+        "V:270",
+        "V:809",
+        "V:2004"
+      ],
+      "required_actual_fields": "candidate FundingSample.asof; max_guard_age_ns; max_price_age_ns; family",
+      "required_actual_producer": "Actual sample/rate producer plus explicit policy-count producer",
+      "finite_clause_or_explicit_noninvocation": "Actual non-delivery evaluator/guard and independent-verifier age bounds both apply.",
+      "remaining_dependency": "Current core count is static; no moving holding horizon/cadence has been chosen.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T27",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:1973-1974",
+        "V:1771-1773"
+      ],
+      "required_actual_fields": "each used non-delivery exposure FundingSample.asof; max_guard_age_ns",
+      "required_actual_producer": "Actual sample/rate producer plus explicit policy-count producer",
+      "finite_clause_or_explicit_noninvocation": "Expand every actually consumed held/exposure sample, not only candidate funding.",
+      "remaining_dependency": "Current core count is static; no moving holding horizon/cadence has been chosen.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T28",
+      "phase": "STAGE_B",
+      "historical_inventory_refs": [
+        "E:1000-1001"
+      ],
+      "required_actual_fields": "spec.onboard_ms; limits.new_listing_cooldown_hours; entry action",
+      "required_actual_producer": "InstrumentSource/BracketReader/FeeSource plus actual mapping/listing/config writers",
+      "finite_clause_or_explicit_noninvocation": "Lower T>=onboard_ms*M+hours*3600000000000. Do not invent matching verifier predicate.",
+      "remaining_dependency": "Read ports do not couple governing publication; own full values and all selector candidates.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T29",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:1214",
+        "V:1408",
+        "V:1984"
+      ],
+      "required_actual_fields": "intent.created_utc_ns; policy.intent_ttl_ns; entry/widening path",
+      "required_actual_producer": "Exact original request/evaluation/anchored V2+record+spec",
+      "finite_clause_or_explicit_noninvocation": "Inclusive original age F; exact original request identity unchanged.",
+      "remaining_dependency": "Original expiry available; no complete final publication certificate. Historical duplicate recovery is not dispatch permission.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T30",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:1052",
+        "V:349-350"
+      ],
+      "required_actual_fields": "venue guard drawdown_rest_until_ns and latches",
+      "required_actual_producer": "Actual GuardFactsSource/CeilingSource or own PaperAccount producer; actual mirror/refusal operations",
+      "finite_clause_or_explicit_noninvocation": "None unbounded; otherwise T>=rest_until. No automatic separate latch clear or silent new guard publication.",
+      "remaining_dependency": "Full wires/origin/operation inputs required; readers/hashes are not source authority or per-order ACK.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T31",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:1806-1810",
+        "V:1667-1673"
+      ],
+      "required_actual_fields": "AI intent and registered authority identity/expiry; authority_margin_ns; intent.created",
+      "required_actual_producer": "Actual consent, authority, activation and permission publishers",
+      "finite_clause_or_explicit_noninvocation": "Fixed created<expiry-margin plus strict publication T<expiry-margin. Never extend authority.",
+      "remaining_dependency": "Copied expiry/hash/active flags cannot supply source ownership.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T32",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:887-888",
+        "V:239-240"
+      ],
+      "required_actual_fields": "delivery spec.delivery_ms; limits.min_time_to_delivery_s",
+      "required_actual_producer": "InstrumentSource/BracketReader/FeeSource plus actual mapping/listing/config writers",
+      "finite_clause_or_explicit_noninvocation": "Actual delivery branch T<delivery_ms*M-min_delivery_s*N, strict equality refusal.",
+      "remaining_dependency": "Read ports do not couple governing publication; own full values and all selector candidates.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T33",
+      "phase": "STAGE_B_AND_VERIFY",
+      "historical_inventory_refs": [
+        "E:936-959",
+        "V:283-307",
+        "I:1573-1574"
+      ],
+      "required_actual_fields": "full eligible session start/end/group/type; preclose_s; schedule asof",
+      "required_actual_producer": "SessionCalendar and actual schedule publisher",
+      "finite_clause_or_explicit_noninvocation": "Continuous eligible connected run containing T0; exact rational T/ms; no hull over gap/UNKNOWN/disallowed group; final horizon coverage strict.",
+      "remaining_dependency": "Own full segments and compile age, continuous runs and BOTH brake selectors.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T34",
+      "phase": "ECONOMIC_BRANCH",
+      "historical_inventory_refs": [
+        "E:1892-1899",
+        "S:550-585",
+        "V:904-914"
+      ],
+      "required_actual_fields": "full schedule; brake_session_window_s; BOTH actual edge sets; session_at",
+      "required_actual_producer": "SessionCalendar and actual schedule publisher",
+      "finite_clause_or_explicit_noninvocation": "Preserve sizing boundary/type-set edges AND verifier adjacent differing-type edges. Floor-ms near-window [(edge-W)*M,(edge+W+1)*M); preserve union/complement and session membership.",
+      "remaining_dependency": "Own full segments and compile age, continuous runs and BOTH brake selectors.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T35",
+      "phase": "ECONOMIC_BRANCH",
+      "historical_inventory_refs": [
+        "E:1411-1414",
+        "E:1866-1869",
+        "S:1122-1137",
+        "V:978-987"
+      ],
+      "required_actual_fields": "same-key ordered outcomes.close/r_net/quantity/risk_fraction; martingale_window_s",
+      "required_actual_producer": "OutcomeReader and actual same-root history/state/Kelly consumer",
+      "finite_clause_or_explicit_noninvocation": "After last nonloss reset preserve actual loss-set minima. Sizing T<close+W versus verifier close<=T<close+W; no invented lower bound in sizing.",
+      "remaining_dependency": "Full IDs/content/order and exact consumer arguments/results required; owner invocation pipeline absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T36",
+      "phase": "OUTPUT_CONSTRUCTION_NOT_LATE_REEVALUATION",
+      "historical_inventory_refs": [
+        "E:2680",
+        "E:2733",
+        "E:2789",
+        "E:2848",
+        "V:1410",
+        "V:1982"
+      ],
+      "required_actual_fields": "original T0; verdict/approval/protection/spec.valid_until; verdict_max_age_ns",
+      "required_actual_producer": "Exact original request/evaluation/anchored V2+record+spec",
+      "finite_clause_or_explicit_noninvocation": "Validate construction at T0, then Tpub>=T0 and Tpub<ORIGINAL expiry; no reseal, renewal or counterfactual full-answer identity.",
+      "remaining_dependency": "Original expiry available; no complete final publication certificate. Historical duplicate recovery is not dispatch permission.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T37",
+      "phase": "EXCLUDED_PRIOR_REUSE",
+      "historical_inventory_refs": [
+        "E:635-636"
+      ],
+      "required_actual_fields": "actual evaluate prior argument/call path; prior validity and independent verification",
+      "required_actual_producer": "Actual closed owner collection/evaluation/prelude pipeline",
+      "finite_clause_or_explicit_noninvocation": "Fresh V2 invokes prior=None by construction. Reused prior/committed historical retry is not a new fresh-admission path.",
+      "remaining_dependency": "Caller bool/ID list cannot assert actual invocation, noninvocation or completeness.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "A01",
+      "phase": "STAGE_A",
+      "historical_inventory_refs": [
+        "C:266-276",
+        "Q:316-318"
+      ],
+      "required_actual_fields": "all consumed Candle.close_time/closed; retained X/u; actual initial clock lineage",
+      "required_actual_producer": "Accepted StageACapture producer plus actual candle/completeness/clock source owner",
+      "finite_clause_or_explicit_noninvocation": "Closure X-u>=close; UTC conversion requires actual X=floor(T/M) and consumed conservative upper-u association, not a bare DTO.",
+      "remaining_dependency": "Arithmetic full-derive association now implemented/tested; actual owner generation and initial bracket/upper-ceil consumed-clock join/final mixed clauses absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "A02",
+      "phase": "STAGE_A",
+      "historical_inventory_refs": [
+        "C:279-291",
+        "Q:396-403",
+        "Q:411-412",
+        "Q:440",
+        "Q:453",
+        "Q:688"
+      ],
+      "required_actual_fields": "actual vol H1/D1, ATR decision and FHS last open O/frame L; clock/uncertainty",
+      "required_actual_producer": "Accepted StageACapture producer plus actual candle/completeness/clock source owner",
+      "finite_clause_or_explicit_noninvocation": "Every genuine fresh-last consumer O+L-1<=X-u<O+2L-1. Changing uncertainty needs mixed UTC/mono guards, not frozen old margin or a flat TTL.",
+      "remaining_dependency": "Arithmetic full-derive association now implemented/tested; actual owner generation and initial bracket/upper-ceil consumed-clock join/final mixed clauses absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "A03",
+      "phase": "STAGE_A_SHAPE",
+      "historical_inventory_refs": [
+        "Q:389-408",
+        "Q:788-797",
+        "Q:1418-1420"
+      ],
+      "required_actual_fields": "each kernel Candle kind/closed/order/gap policy/max open; consumed timeframe",
+      "required_actual_producer": "Accepted StageACapture producer plus actual candle/completeness/clock source owner",
+      "finite_clause_or_explicit_noninvocation": "Shape-only closure lower bound, no invented fresh-last upper bound. Correlation allows gaps while other shape kernels differ.",
+      "remaining_dependency": "Arithmetic full-derive association now implemented/tested; actual owner generation and initial bracket/upper-ceil consumed-clock join/final mixed clauses absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "A04",
+      "phase": "STAGE_A_DERIVED_SELECTION",
+      "historical_inventory_refs": [
+        "E:400-439",
+        "Q:621-637",
+        "Q:674-690",
+        "Q:980-992",
+        "Q:1015-1038"
+      ],
+      "required_actual_fields": "actual full StageACapture series/completeness/decision mapping/timeframe/clock/method and anchored V2",
+      "required_actual_producer": "Accepted StageACapture producer plus actual candle/completeness/clock source owner",
+      "finite_clause_or_explicit_noninvocation": "Reuse accepted real-derive/full-output association, then expand every actual kernel quality/window/fallback including BOTH rho H1/D1 usability memberships. T0 equality is not later validity.",
+      "remaining_dependency": "Arithmetic full-derive association now implemented/tested; actual owner generation and initial bracket/upper-ceil consumed-clock join/final mixed clauses absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P01",
+      "phase": "CONDITIONAL_STATE_PRELUDE",
+      "historical_inventory_refs": [
+        "R:824-827"
+      ],
+      "required_actual_fields": "actual evaluate_trips invocation; RiskObservation.clock_usable; original/result state",
+      "required_actual_producer": "Actual configured state-prelude coordinator over original RiskState and actual arguments/results",
+      "finite_clause_or_explicit_noninvocation": "Unusable observation returns unchanged state. StageB does not invoke it automatically.",
+      "remaining_dependency": "Domain functions exist but StageB does not invoke them automatically; operation/clock lineage is absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P02",
+      "phase": "CONDITIONAL_STATE_PRELUDE",
+      "historical_inventory_refs": [
+        "R:724",
+        "R:905",
+        "R:1054",
+        "R:1211",
+        "R:1272"
+      ],
+      "required_actual_fields": "each actual operation now argument; original state.last_observed_ns; operation order",
+      "required_actual_producer": "Actual configured state-prelude coordinator over original RiskState and actual arguments/results",
+      "finite_clause_or_explicit_noninvocation": "Each invoked observe/release/resume/mirror/refusal requires now>=last_observed. Bind its own actual clock lineage, not assumed universal context T0.",
+      "remaining_dependency": "Domain functions exist but StageB does not invoke them automatically; operation/clock lineage is absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P03",
+      "phase": "CONDITIONAL_STATE_PRELUDE",
+      "historical_inventory_refs": [
+        "R:261-264",
+        "R:830",
+        "R:904-929"
+      ],
+      "required_actual_fields": "actual day/release operation; state.day.day_key; working pending; now",
+      "required_actual_producer": "Actual configured state-prelude coordinator over original RiskState and actual arguments/results",
+      "finite_clause_or_explicit_noninvocation": "Preserve resulting corrected-day component [day_key*DAY_NS,(day_key+1)*DAY_NS), DAY_NS=SECONDS_PER_DAY*NS_PER_S (risk_state.py:53,261-264). Do not confuse NS_PER_S with DAY_NS. No automatic release or revived canceled aggregate trips.",
+      "remaining_dependency": "Domain functions exist but StageB does not invoke them automatically; operation/clock lineage is absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P04",
+      "phase": "CONDITIONAL_STATE_PRELUDE",
+      "historical_inventory_refs": [
+        "R:613-621"
+      ],
+      "required_actual_fields": "actual outcomes; seen IDs/last_outcome_key; updated last_observed",
+      "required_actual_producer": "OutcomeReader and actual same-root history/state/Kelly consumer",
+      "finite_clause_or_explicit_noninvocation": "Unseen relevant close<=observed time; chronological (close,trade_ref), real dedup/reset semantics and actual resulting state.",
+      "remaining_dependency": "Full IDs/content/order and exact consumer arguments/results required; owner invocation pipeline absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P05",
+      "phase": "CONDITIONAL_STATE_PRELUDE",
+      "historical_inventory_refs": [
+        "R:654",
+        "R:666-669"
+      ],
+      "required_actual_fields": "actual RiskObservation.faults; prior faults/incident IDs; observation now",
+      "required_actual_producer": "Actual configured state-prelude coordinator over original RiskState and actual arguments/results",
+      "finite_clause_or_explicit_noninvocation": "Reject future report; retained at>=T-DAY membership ends at at+DAY+1; preserve actual kind/ID/reset order.",
+      "remaining_dependency": "Domain functions exist but StageB does not invoke them automatically; operation/clock lineage is absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P06",
+      "phase": "CONDITIONAL_STATE_PRELUDE",
+      "historical_inventory_refs": [
+        "R:675",
+        "R:685-698",
+        "R:882"
+      ],
+      "required_actual_fields": "actual fault kind sets/reports; engine_fault_window_s; HOUR/DAY constants",
+      "required_actual_producer": "Actual configured state-prelude coordinator over original RiskState and actual arguments/results",
+      "finite_clause_or_explicit_noninvocation": "Each inclusive membership end at at+W+1; preserve count/threshold branch, not invented aggregate market-loss counts.",
+      "remaining_dependency": "Domain functions exist but StageB does not invoke them automatically; operation/clock lineage is absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P07",
+      "phase": "CONDITIONAL_STATE_PRELUDE",
+      "historical_inventory_refs": [
+        "R:738-741",
+        "R:703-720"
+      ],
+      "required_actual_fields": "equity_points; observation estimated/equity; loss_velocity_window_s; scope",
+      "required_actual_producer": "Actual configured state-prelude coordinator over original RiskState and actual arguments/results",
+      "finite_clause_or_explicit_noninvocation": "Point membership end at at+W+1 and actual peak branch. Venue/aggregate scopes differ; do not re-enable canceled aggregate drawdown/consecutive/velocity trips.",
+      "remaining_dependency": "Domain functions exist but StageB does not invoke them automatically; operation/clock lineage is absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P08",
+      "phase": "CONDITIONAL_STATE_PRELUDE",
+      "historical_inventory_refs": [
+        "R:743-748",
+        "R:882-887"
+      ],
+      "required_actual_fields": "outage_started_ns; data_bad/positions_open/now; data_outage_trip_s",
+      "required_actual_producer": "Actual configured state-prelude coordinator over original RiskState and actual arguments/results",
+      "finite_clause_or_explicit_noninvocation": "Preserve duration threshold start+seconds*N and outage episode count. New start remains original T0 construction, not re-stamped at publication.",
+      "remaining_dependency": "Domain functions exist but StageB does not invoke them automatically; operation/clock lineage is absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P09",
+      "phase": "CONDITIONAL_STATE_PRELUDE",
+      "historical_inventory_refs": [
+        "R:841-848",
+        "R:995-1036"
+      ],
+      "required_actual_fields": "resume actor; trip source/kind/started/clean_since; ResumeFacts; actual RiskPolicy waits",
+      "required_actual_producer": "Actual configured state-prelude coordinator over original RiskState and actual arguments/results",
+      "finite_clause_or_explicit_noninvocation": "Selected since/wait branch: SYSTEM threshold >=since+wait*N, every path now>=started; retain human/daily/GUARD differences.",
+      "remaining_dependency": "Domain functions exist but StageB does not invoke them automatically; operation/clock lineage is absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P10",
+      "phase": "CONDITIONAL_STATE_PRELUDE",
+      "historical_inventory_refs": [
+        "R:965",
+        "R:982"
+      ],
+      "required_actual_fields": "guard human-resume IDs/kind/scope/at; trip.started; consumed authorizations",
+      "required_actual_producer": "Actual GuardFactsSource/CeilingSource or own PaperAccount producer; actual mirror/refusal operations",
+      "finite_clause_or_explicit_noninvocation": "Fixed started<=record.at and lower now>=record.at plus actual selection/consumption. No invented human-resume TTL.",
+      "remaining_dependency": "Full wires/origin/operation inputs required; readers/hashes are not source authority or per-order ACK.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P11",
+      "phase": "CONDITIONAL_RESTORE_NOT_ENTRY_AUTHORITY",
+      "historical_inventory_refs": [
+        "R:1129",
+        "R:1148"
+      ],
+      "required_actual_fields": "actual restore call; verified ledger/day/history; last_observed; now/reconciled",
+      "required_actual_producer": "Actual configured state-prelude coordinator over original RiskState and actual arguments/results",
+      "finite_clause_or_explicit_noninvocation": "Real reconciled restoration and corrected day/time interval. Nondurable placeholder never becomes restored via certificate.",
+      "remaining_dependency": "Domain functions exist but StageB does not invoke them automatically; operation/clock lineage is absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P12",
+      "phase": "CONDITIONAL_STATE_PRELUDE",
+      "historical_inventory_refs": [
+        "R:1231-1238",
+        "R:1272-1287"
+      ],
+      "required_actual_fields": "actual guard-refusal or LIVE mirror call; guard seq/asof/wirehash; state histories",
+      "required_actual_producer": "Actual GuardFactsSource/CeilingSource or own PaperAccount producer; actual mirror/refusal operations",
+      "finite_clause_or_explicit_noninvocation": "Disagreement retention end at at+DAY+1; mirror lower now>=max(asof,last_observed) plus monotone seq/asof/full-content. No LIVE latch mirroring into virtual books.",
+      "remaining_dependency": "Full wires/origin/operation inputs required; readers/hashes are not source authority or per-order ACK.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P13",
+      "phase": "CONDITIONAL_KELLY_PRELUDE",
+      "historical_inventory_refs": [
+        "S:363-375",
+        "S:437-453",
+        "E:1853-1864"
+      ],
+      "required_actual_fields": "actual kelly_cap or actual StageB fallback; KellyState.last_step; outcomes/terms/equity-high/last-win",
+      "required_actual_producer": "OutcomeReader and actual same-root history/state/Kelly consumer",
+      "finite_clause_or_explicit_noninvocation": "Actual public updater is kelly_cap:412-454, not kelly_update. Preserve now>=last_step and step threshold; fallback kelly_start time is original construction, not automatic update.",
+      "remaining_dependency": "Full IDs/content/order and exact consumer arguments/results required; owner invocation pipeline absent.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P14",
+      "phase": "CONDITIONAL_H1_LIFECYCLE_NOT_CURRENT_RESERVE_ONLY",
+      "historical_inventory_refs": [
+        "H:704-714",
+        "H:481-487",
+        "H:676"
+      ],
+      "required_actual_fields": "actual expire call; full H1 item binding/events/conflicts/expired; original TTL",
+      "required_actual_producer": "Private H1/cash root plus any later expressly authorized lifecycle publisher",
+      "finite_clause_or_explicit_noninvocation": "Current memory reserve-only never calls expire. Later actual never-dispatched eligible release at now>=TTL; dispatched/UNKNOWN/conflicted liability stays held.",
+      "remaining_dependency": "Current actual commit is reserve-only; no public expiry/fill/recheck replacement or release from wall time is inferred.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P15",
+      "phase": "SOURCE_PRODUCER",
+      "historical_inventory_refs": [
+        "G:938-948",
+        "G:1091"
+      ],
+      "required_actual_fields": "actual own PaperAccount.as_of/full account; steps/ceilings/canary/rest state",
+      "required_actual_producer": "Actual GuardFactsSource/CeilingSource or own PaperAccount producer; actual mirror/refusal operations",
+      "finite_clause_or_explicit_noninvocation": "Actual producer may reset rest/HWM at rest<=asof or create rest=asof+configured duration. This is a new governed own-source publication, not old-fact editing or copied LIVE state.",
+      "remaining_dependency": "Full wires/origin/operation inputs required; readers/hashes are not source authority or per-order ACK.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P16",
+      "phase": "CONDITIONAL_FUNDING_COUNT_PRODUCER",
+      "historical_inventory_refs": [
+        "M:979-1001",
+        "E:1649"
+      ],
+      "required_actual_fields": "actual funding_times_within call; next/cadence/start/end ms",
+      "required_actual_producer": "Actual sample/rate producer plus explicit policy-count producer",
+      "finite_clause_or_explicit_noninvocation": "Exact actual arguments/result; no default cadence/horizon. Noninvocation preserves actual static T38 path.",
+      "remaining_dependency": "Current core count is static; no moving holding horizon/cadence has been chosen.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "K01",
+      "phase": "CLOCK_BASELINE_PRODUCER",
+      "historical_inventory_refs": [
+        "K:522-551"
+      ],
+      "required_actual_fields": "actual probe start/finish mono+UTC ordering/server measurement; original sample/policy",
+      "required_actual_producer": "Actual selected-clock owner/estimator hooks, trusted initial/final reads and per-venue entry-bit producer",
+      "finite_clause_or_explicit_noninvocation": "Measurement protocol and actual sample ownership, not a caller's mathematical sample assertion.",
+      "remaining_dependency": "Pure snapshot/bracket math tested; actual hooks/lineage/entry mapping still unimplemented. Root proposed OK/DEGRADED->True, NO_TRADE->False, unavailable->None is pending adoption, not an eternal user-decision blocker.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "K02",
+      "phase": "CLOCK_BASELINE",
+      "historical_inventory_refs": [
+        "K:577-600"
+      ],
+      "required_actual_fields": "each sample.anchor_mono; max_sample_age_s; actual M0/M1",
+      "required_actual_producer": "Actual selected-clock owner/estimator hooks, trusted initial/final reads and per-venue entry-bit producer",
+      "finite_clause_or_explicit_noninvocation": "Inclusive age interval [anchor,anchor+maxAge*N+1) for every actual candidate row.",
+      "remaining_dependency": "Pure snapshot/bracket math tested; actual hooks/lineage/entry mapping still unimplemented. Root proposed OK/DEGRADED->True, NO_TRADE->False, unavailable->None is pending adoption, not an eternal user-decision blocker.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "K03",
+      "phase": "CLOCK_BASELINE",
+      "historical_inventory_refs": [
+        "K:595-600",
+        "K:553-554"
+      ],
+      "required_actual_fields": "actual U; UTC/mono anchors; original drift p/wall allowance",
+      "required_actual_producer": "Actual selected-clock owner/estimator hooks, trusted initial/final reads and per-venue entry-bit producer",
+      "finite_clause_or_explicit_noninvocation": "Exact 2D integer skew region for p<Q, p=Q, p>Q; no anchored projection or invented drift cap.",
+      "remaining_dependency": "Pure snapshot/bracket math tested; actual hooks/lineage/entry mapping still unimplemented. Root proposed OK/DEGRADED->True, NO_TRADE->False, unavailable->None is pending adoption, not an eternal user-decision blocker.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "K04",
+      "phase": "CLOCK_BASELINE_SELECTOR",
+      "historical_inventory_refs": [
+        "K:578-587"
+      ],
+      "required_actual_fields": "all ordered samples; rtt/anchor/slot rank; original selected slot",
+      "required_actual_producer": "Actual selected-clock owner/estimator hooks, trusted initial/final reads and per-venue entry-bit producer",
+      "finite_clause_or_explicit_noninvocation": "Selected row covers bracket, better rows disjoint; actual consumed membership separately cover/disjoint, not matching endpoint counts.",
+      "remaining_dependency": "Pure snapshot/bracket math tested; actual hooks/lineage/entry mapping still unimplemented. Root proposed OK/DEGRADED->True, NO_TRADE->False, unavailable->None is pending adoption, not an eternal user-decision blocker.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "K05",
+      "phase": "CLOCK_BASELINE_HEALTH",
+      "historical_inventory_refs": [
+        "K:621-638"
+      ],
+      "required_actual_fields": "offset/base uncertainty; age endpoints; alarm/cap; actual entry-health mapping",
+      "required_actual_producer": "Actual selected-clock owner/estimator hooks, trusted initial/final reads and per-venue entry-bit producer",
+      "finite_clause_or_explicit_noninvocation": "Whole monotone uncertainty/health component with original >= alarm/cap rejection. Signing/lag usability is not entry permission.",
+      "remaining_dependency": "Pure snapshot/bracket math tested; actual hooks/lineage/entry mapping still unimplemented. Root proposed OK/DEGRADED->True, NO_TRADE->False, unavailable->None is pending adoption, not an eternal user-decision blocker.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "K06",
+      "phase": "CLOCK_BASELINE_HEALTH",
+      "historical_inventory_refs": [
+        "K:630-647"
+      ],
+      "required_actual_fields": "native degraded_fraction float; alarm/cap/resync policy; age/reasons",
+      "required_actual_producer": "Actual selected-clock owner/estimator hooks, trusted initial/final reads and per-venue entry-bit producer",
+      "finite_clause_or_explicit_noninvocation": "Native int(integer*float) thresholds only on ACTUALLY CONSUMED branches, outside lock. Do not eagerly compute unconsumed near/elevated products: huge valid originals may otherwise acquire a new OverflowError. Preserve actual state/ordered reasons and BarClock ceiling; never rationalize float semantics.",
+      "remaining_dependency": "Pure snapshot/bracket math tested; actual hooks/lineage/entry mapping still unimplemented. Root proposed OK/DEGRADED->True, NO_TRADE->False, unavailable->None is pending adoption, not an eternal user-decision blocker.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "K07",
+      "phase": "CLOCK_BASELINE_SIGNING_NOT_ENTRY",
+      "historical_inventory_refs": [
+        "K:366-373",
+        "K:658-698",
+        "K:188-224"
+      ],
+      "required_actual_fields": "actual legacy corrected/signing path; offset/uncertainty; per-venue entry bit",
+      "required_actual_producer": "Actual selected-clock owner/estimator hooks, trusted initial/final reads and per-venue entry-bit producer",
+      "finite_clause_or_explicit_noninvocation": "Legacy signing can allow NO_TRADE and has extra UTC read. Neither signing convenience method nor LagMonitor/uncertainty_ms_of produces entry-clock authority.",
+      "remaining_dependency": "Pure snapshot/bracket math tested; actual hooks/lineage/entry mapping still unimplemented. Root proposed OK/DEGRADED->True, NO_TRADE->False, unavailable->None is pending adoption, not an eternal user-decision blocker.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "K08",
+      "phase": "CLOCK_INVALIDATION",
+      "historical_inventory_refs": [
+        "K:457-469"
+      ],
+      "required_actual_fields": "actual estimator record/invalidate/source-switch/disconnect/resume writers; owner root",
+      "required_actual_producer": "Actual selected-clock owner/estimator hooks, trusted initial/final reads and per-venue entry-bit producer",
+      "finite_clause_or_explicit_noninvocation": "Source mutations, not time intervals. All actual writes and governed reads join same owner lock/root; post-notification/double-sequence read insufficient.",
+      "remaining_dependency": "Pure snapshot/bracket math tested; actual hooks/lineage/entry mapping still unimplemented. Root proposed OK/DEGRADED->True, NO_TRADE->False, unavailable->None is pending adoption, not an eternal user-decision blocker.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "K09",
+      "phase": "CURRENT_CLOCK_PREREQUISITE",
+      "historical_inventory_refs": [
+        "N:376-445",
+        "N:638-657",
+        "N:751-806"
+      ],
+      "required_actual_fields": "exact snapshot policy/samples/invalidated; actual initial bracket/owner binding",
+      "required_actual_producer": "Actual selected-clock owner/estimator hooks, trusted initial/final reads and per-venue entry-bit producer",
+      "finite_clause_or_explicit_noninvocation": "Tested pure snapshot/bracket arithmetic is not trusted read/source authority. Actual producer/entry-bit publication and final primitive still required.",
+      "remaining_dependency": "Pure snapshot/bracket math tested; actual hooks/lineage/entry mapping still unimplemented. Root proposed OK/DEGRADED->True, NO_TRADE->False, unavailable->None is pending adoption, not an eternal user-decision blocker.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "T38",
+      "phase": "STATIC_FUNDING_COUNT_IN_ACTUAL_STAGE_B",
+      "historical_inventory_refs": [
+        "E:1634-1649",
+        "E:2371-2384",
+        "V:809-820",
+        "V:2004-2010",
+        "M:1004-1014"
+      ],
+      "required_actual_fields": "policy.funding_intervals; original funding rates; actual count-producer invocation",
+      "required_actual_producer": "Actual sample/rate producer plus explicit policy-count producer",
+      "finite_clause_or_explicit_noninvocation": "Current StageB count is static; no moving count timer beyond T26/T27 unless actual P16/P17 producer exists.",
+      "remaining_dependency": "Current core count is static; no moving holding horizon/cadence has been chosen.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P17",
+      "phase": "CONDITIONAL_FUNDING_HORIZON_PRODUCER",
+      "historical_inventory_refs": [
+        "M:979-1001",
+        "I:1148-1156"
+      ],
+      "required_actual_fields": "actual chosen start=floor(T/M), end=start+H; H>=0, next F, cadence C>0",
+      "required_actual_producer": "Actual sample/rate producer plus explicit policy-count producer",
+      "finite_clause_or_explicit_noninvocation": "Conditional n0 start<F-H; n>=1 F+(n-1)C-H<=start<F+nC-H, with 0<=start<=F. No current StageB H/cadence selected; different producer needs literal expressions.",
+      "remaining_dependency": "Current core count is static; no moving holding horizon/cadence has been chosen.",
+      "implemented_publication_certificate": false
+    },
+    {
+      "id": "P18",
+      "phase": "WORKING_STATE_NOT_AUTOMATIC_EXPIRY",
+      "historical_inventory_refs": [
+        "I:917-928",
+        "I:936-958",
+        "B:64-69",
+        "B:874-902",
+        "R:759-782",
+        "R:904-929"
+      ],
+      "required_actual_fields": "WorkingEntry.state; working pending/reset flags; H1/cash original ledger/actual transitions",
+      "required_actual_producer": "Private H1/cash root plus any later expressly authorized lifecycle publisher",
+      "finite_clause_or_explicit_noninvocation": "WorkingEntry has no TTL; WORKING/UNKNOWN counted. Working-limit reset needs actual state ops; ReservationView TTL alone never frees exposure/cash.",
+      "remaining_dependency": "Current actual commit is reserve-only; no public expiry/fill/recheck replacement or release from wall time is inferred.",
+      "implemented_publication_certificate": false
+    }
+  ],
+  "future_controls_NOT_RUN": [
+    "Each expanded age independently tight at lower asof-1/asof and upper a+A/a+A+1; distinct depth/funding ages and unconditional Binance last with MARK_PRICE protection.",
+    "Ignored future impact becomes active and future rival bracket enters; component/selector proof must refuse despite formerly favorable values.",
+    "Exact rational TradFi horizon cutoffs versus floored-ms brake edges; gaps/UNKNOWN/groups and BOTH literal brake edge sets.",
+    "Actual H1/D1 rho eligibility/fallback, shape-only closure vs fresh-last upper edge, and conservative uncertainty ceiling change inside fixed-selection bracket.",
+    "Actual operation trace/noninvocation plus day/fault/point/outage/cooldown/human/Kelly/TTL/own-virtual-rest/explicit funding boundaries. Unsupported producer cannot claim completeness.",
+    "Copied legitimate labels with wrong owned values, governing ABA/unregistered producer, ordinary tick versus governing stop, and same owner across books.",
+    "No hidden heavy calls under lock; actual immutable evidence before swap; clock/check/allocation failure leaves root/hold/audit unchanged; exact committed duplicate recovers old evidence without new clock/renewal."
+  ],
+  "limits": "69 IDs are categories, not a runtime clause-count bound: accounts/keys/samples/series expand. Existing64 limits clock sample rows only; unbounded policy integers do not imply hard lock latency. Owner/compiler/engine/dispatch/lifecycle/durable/full-R11 acceptance remains absent.",
+  "validation": {
+    "product_calls": 0,
+    "tests": 0,
+    "benchmarks": 0,
+    "tracked_edits": 0,
+    "git_sync_router_operations": 0,
+    "all69_unique_ids_mapped": true,
+    "cache_write_infra": "First oversized Windows launcher command refused with error206 before execution; split metadata write only, no product/runtime retry."
+  },
+  "cache_amendment": {
+    "previous_json_sha256": "b03f48679f08ca5b539caf08d55ec41e8184fa2c5f4c1e3147d28dddf455b438",
+    "previous_md_sha256": "7777f0b35101f13a3c0514881e4aafc48caf79f3380a19473bf39acf2df7ce37",
+    "recoverable_exact_pair": ".cache\\p4-impl\\R11\\resume-20261019\\temporal-compiler-review-history\\b03f4867",
+    "changes": [
+      "P03 explicitly uses DAY_NS, not ambiguous N=NS_PER_S.",
+      "K06 and clock family explicitly preserve lazy actual float-branch consumption."
+    ],
+    "product_calls": 0,
+    "tests": 0,
+    "original_inventory_and_v4_edited": false
   }
 }

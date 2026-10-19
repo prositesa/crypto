@@ -88,6 +88,11 @@ from trader_domain.market_quality import (
     evaluate_resume,
 )
 from trader_domain.order_book import BookState
+from trader_domain.quality_publication import (
+    LegacyQualityTime,
+    QualityPassPublication,
+    QualityPassRow,
+)
 from trader_domain.stream_seam import StreamRoute
 
 PUBLISH_PERIOD_NS: Final = NS_PER_S
@@ -249,6 +254,7 @@ class _Context:
     estimate: OffsetEstimate | None
     exchange_now_ms: int | None
     present_ms: int
+    host_utc_ns: int
 
     def link_verdict(self, name: str) -> InputVerdict:
         """The raw verdict of a link; a link that does not exist is UNKNOWN."""
@@ -358,6 +364,8 @@ class VerdictPublisher:
 
     def run_pass(self) -> PassResult:
         """Evaluate every symbol and the feed, store the verdicts, return what changed."""
+        # Internal reentrancy guard only, never a caller-supplied authority token.
+        writer = self._store._begin_quality_pass()  # noqa: SLF001 - concrete producer seam
         now = self._clock.monotonic_ns()
         context = self._context(now)
         watched = frozenset(self._watched())
@@ -372,11 +380,22 @@ class VerdictPublisher:
             )
         verdict = self._global(tuple(provisional.values()), context)
         stored: dict[str, SymbolVerdict] = {}
+        rows: list[QualityPassRow] = []
         excluded = unknown = 0
         for item in work:
             record = item.snapshot.record
             final = aggregate_symbol(
                 record, item.admission, item.inputs, item.requirements, verdict, now
+            )
+            rows.append(
+                QualityPassRow(
+                    snapshot=item.snapshot,
+                    admission=item.admission,
+                    requirements=item.requirements,
+                    inputs=item.inputs,
+                    provisional=provisional[record.symbol],
+                    final=final,
+                )
             )
             if final.excluded:
                 excluded += 1
@@ -384,7 +403,19 @@ class VerdictPublisher:
                 stored[record.symbol] = final
                 if item.admission is Admission.LISTING_UNKNOWN:
                     unknown += 1
-        self._store.publish_verdicts(stored, verdict)
+        writer.publish(
+            QualityPassPublication(
+                time=LegacyQualityTime(
+                    evaluation_mono_ns=now,
+                    later_host_utc_ns=context.host_utc_ns,
+                    estimate=context.estimate,
+                    exchange_now_ms=context.exchange_now_ms,
+                    present_ms=context.present_ms,
+                ),
+                rows=tuple(rows),
+                global_verdict=verdict,
+            )
+        )
         self._passes += 1
         return PassResult(
             as_of_mono_ns=now,
@@ -402,7 +433,8 @@ class VerdictPublisher:
         offset = None
         if estimate is not None and estimate.usable_for_signing:
             offset = estimate.offset_ns
-        host_ms = self._clock.now_utc_ns() // NS_PER_MS
+        host_utc_ns = self._clock.now_utc_ns()
+        host_ms = host_utc_ns // NS_PER_MS
         exchange_now_ms = None if offset is None else host_ms + offset // NS_PER_MS
         links = {
             name: evaluate_connection(facts, self._policy, now)
@@ -415,6 +447,7 @@ class VerdictPublisher:
             estimate=estimate,
             exchange_now_ms=exchange_now_ms,
             present_ms=host_ms if exchange_now_ms is None else exchange_now_ms,
+            host_utc_ns=host_utc_ns,
         )
 
     def _changes(self, stored: Mapping[str, SymbolVerdict]) -> tuple[str, ...]:

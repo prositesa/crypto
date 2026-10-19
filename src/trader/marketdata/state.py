@@ -100,6 +100,13 @@ from trader_domain.market_quality import (
     is_overage_message,
 )
 from trader_domain.order_book import BookState, BookView, LocalOrderBook
+from trader_domain.quality_publication import (
+    QualityPassPublication,
+    QualityPublicationStatus,
+    copy_global_verdict,
+    copy_quality_pass,
+    copy_symbol_verdict,
+)
 from trader_domain.stream_seam import StreamFrame
 from trader_domain.venues import require_binance_segment
 
@@ -232,6 +239,44 @@ def _check_connection(connection: str | None) -> None:
         raise ValueError("a connection is named by a short printable text")
 
 
+@dataclass(frozen=True, slots=True)
+class _PublishedQuality:
+    """One publication pointer; its private control identity detects reentrant writes."""
+
+    control: object
+    verdicts: Mapping[str, SymbolVerdict]
+    global_verdict: GlobalVerdict | None
+    publication: QualityPassPublication | None
+
+
+@dataclass(frozen=True, slots=True)
+class _QualityPassWriter:
+    """Internal producer seam, not source authentication or thread synchronization."""
+
+    store: "MarketStateStore"
+    predecessor: object
+
+    def publish(self, publication: QualityPassPublication) -> QualityPublicationStatus:
+        """Copy first, compare the actual predecessor last, then swap one shell."""
+        copied = copy_quality_pass(publication)
+        legacy = MappingProxyType(
+            {
+                row.final.symbol: copy_symbol_verdict(row.final)
+                for row in copied.rows
+                if not row.final.excluded
+            }
+        )
+        global_verdict = copy_global_verdict(copied.global_verdict)
+        associated = _PublishedQuality(object(), legacy, global_verdict, copied)
+        invalidated = _PublishedQuality(object(), legacy, global_verdict, None)
+        # All graph work and both shells precede this final reentrancy check.
+        if self.store._quality.control is self.predecessor:  # noqa: SLF001 - same-module seam
+            self.store._quality = associated  # noqa: SLF001 - one complete publication
+            return QualityPublicationStatus.ASSOCIATED
+        self.store._quality = invalidated  # noqa: SLF001 - preserve legacy output only
+        return QualityPublicationStatus.INVALIDATED_DURING_PASS
+
+
 class MarketStateStore:
     """The latest state of every listed symbol, and the counters of everything the store refused.
 
@@ -251,8 +296,7 @@ class MarketStateStore:
         self._meta: dict[str, _Meta] = {}
         self._group_symbols: dict[SessionGroup, set[str]] = {}
         self._sessions: dict[SessionGroup, tuple[SessionState, int]] = {}
-        self._verdicts: dict[str, SymbolVerdict] = {}
-        self._global: GlobalVerdict | None = None
+        self._quality = _PublishedQuality(object(), MappingProxyType({}), None, None)
         self._symbols_cache: dict[ContractFamily | None, tuple[str, ...]] = {}
         self._counters = StoreCounters()
         self._ghosts = SampleTally(GHOST_SAMPLES)
@@ -282,6 +326,8 @@ class MarketStateStore:
             for symbol, record in self._records.items()
             if record.venue is listing.venue and symbol not in fresh
         )
+        if gone or any(self._records.get(symbol) != record for symbol, record in fresh.items()):
+            self._clear_quality_provenance()
         for symbol in gone:
             self._forget(symbol)
         added: list[str] = []
@@ -311,7 +357,7 @@ class MarketStateStore:
         record = self._records.pop(symbol)
         self._snapshots.pop(symbol, None)
         self._meta.pop(symbol, None)
-        self._verdicts.pop(symbol, None)
+        self._remove_quality_row(symbol)
         self._group_symbols.get(record.session_group, set()).discard(symbol)
 
     def _regroup(self, symbol: str, before: SessionGroup, after: SessionGroup) -> None:
@@ -660,6 +706,8 @@ class MarketStateStore:
         if type(connection) is not str:
             raise ValueError("a connection is named")
         _check_connection(connection)
+        # Even a valid down-link with no current rows invalidates full provenance.
+        self._clear_quality_provenance()
         self._counters.connection_downs += 1
         affected = [symbol for symbol in self._meta if self._drop_from(symbol, connection)]
         return tuple(affected)
@@ -686,7 +734,7 @@ class MarketStateStore:
         if not changes:
             return False
         self._snapshots[symbol] = replace(snapshot, **changes)
-        self._verdicts.pop(symbol, None)
+        self._remove_quality_row(symbol)
         return True
 
     def invalidate_all(self, reason: str) -> int:
@@ -703,10 +751,10 @@ class MarketStateStore:
         if type(reason) is not str or not reason.strip():
             raise ValueError("an invalidation names its reason")
         text = safe_sample(reason.strip(), MAX_SAMPLE_CHARS)
+        self._clear_quality_provenance()
         for symbol in self._meta:
             self._drop_from(symbol, None)
-        self._verdicts.clear()
-        self._global = None
+        self._quality = _PublishedQuality(object(), MappingProxyType({}), None, None)
         self._epoch += 1
         self._counters.invalidations += 1
         self._last_invalidation = Invalidation(
@@ -719,6 +767,27 @@ class MarketStateStore:
 
     # -- verdicts (written by the publisher, read through the view) ---------------------------
 
+    def _clear_quality_provenance(self) -> None:
+        current = self._quality
+        self._quality = _PublishedQuality(object(), current.verdicts, current.global_verdict, None)
+
+    def _remove_quality_row(self, symbol: str) -> None:
+        current = self._quality
+        verdicts = dict(current.verdicts)
+        verdicts.pop(symbol, None)
+        self._quality = _PublishedQuality(
+            object(), MappingProxyType(verdicts), current.global_verdict, None
+        )
+
+    def _begin_quality_pass(self) -> _QualityPassWriter:
+        """Capture a private predecessor before any synchronous producer callbacks."""
+        return _QualityPassWriter(self, self._quality.control)
+
+    def capture_quality_pass(self) -> QualityPassPublication | None:
+        """Detach original structural evidence; no clock, renewal or authority."""
+        current = self._quality
+        return None if current.publication is None else copy_quality_pass(current.publication)
+
     def publish_verdicts(
         self, verdicts: Mapping[str, SymbolVerdict], global_verdict: GlobalVerdict
     ) -> None:
@@ -730,16 +799,18 @@ class MarketStateStore:
         for symbol, item in verdicts.items():
             if item.symbol != symbol:
                 raise ValueError("a verdict is filed under its own symbol")
-        self._verdicts = dict(verdicts)
-        self._global = global_verdict
+        copied = MappingProxyType(dict(verdicts))
+        self._quality = _PublishedQuality(object(), copied, global_verdict, None)
 
     def stored_verdict(self, symbol: str) -> SymbolVerdict | None:
         """The verdict the publisher stored for a symbol, or None (before the first pass)."""
-        return self._verdicts.get(symbol)
+        current = self._quality
+        return current.verdicts.get(symbol)
 
     def stored_global_verdict(self) -> GlobalVerdict | None:
         """The global verdict the publisher stored, or None."""
-        return self._global
+        current = self._quality
+        return current.global_verdict
 
 
 class MarketViewImpl:
@@ -769,6 +840,10 @@ class MarketViewImpl:
     def symbol(self, symbol: str) -> SymbolSnapshot | None:
         """The latest snapshot of a symbol, or None if the hub does not know it."""
         return self._store.snapshot(symbol)
+
+    def capture_quality_pass(self) -> QualityPassPublication | None:
+        """Read the original full batch without stale-UNKNOWN synthesis or time reads."""
+        return self._store.capture_quality_pass()
 
     def symbols(self, family: ContractFamily | None) -> tuple[str, ...]:
         """The symbols the hub knows, of one family or (None) of all, sorted."""

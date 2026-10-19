@@ -1,0 +1,62 @@
+{
+  "status": "ADOPTED_CONTRACT_SOURCE_READ_CLEAR_FINAL_CODE_TESTS_PENDING",
+  "scope": "Same R11 claim, independent cache-only review. No source/test/docs/memory edits, product imports, tests, Docker, Git, sync, network or router actions.",
+  "pins": {
+    "src/trader_domain/clock.py": "46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82",
+    "clock-bracket-api.json": "88e3cc751f80466faaa3a9707a670aa5a866cd69ee8b2ddbc576a49f8cfa4c5c",
+    "clock-bracket-api.md": "790a181a577ca7c18e726e467231e03afae821ab231e3ca8cbee2b225e4a303d"
+  },
+  "prior_component": "Existing snapshot465658 had earlier independent fullsource+focused proof; no accepted cash or clock tests repeated. Current relevant policy/sample/projection/read-order source semantics reread.",
+  "contract_findings": [
+    {
+      "id": "B1",
+      "finding": "For strict integer U/anchors and age a, integer skew<=W+floor(pa/Q) is exactly equivalent to (Q+p)a>=Q(B-W) and (Q-p)a<=Q(B+W), with0<=a<=A. No float inversion or truncation-toward-zero."
+    },
+    {
+      "id": "B2",
+      "finding": "p<Q gives a signed-floor upper bound, p=Q gives constant B+W>=0 constraint, p>Q flips to signed-ceil lower bound. Existing nonnegative drift is unbounded, so all regimes matter; half-open until=anchor+upper+1 retains inclusive integer edges."
+    },
+    {
+      "id": "B3",
+      "finding": "Selection proof must cover closed bracket using selected original slot and every better rank disjoint, ranking(rtt,-anchorMono,index). Equal endpoint samples/counts alone miss a better sample usable only inside."
+    },
+    {
+      "id": "B4",
+      "finding": "Usable membership is separate from selected stability; worse samples can change membership without selected change. No selected sample never gives selected/state certificate merely from equal negative endpoint reasons."
+    },
+    {
+      "id": "B5",
+      "finding": "After fixed selected is proved, uncertainty is monotone nondecreasing; ordered endpoint reasons+state equality is sufficient for existing one-way threshold branches. No numeric sample-age/uncertainty constancy is implied."
+    },
+    {
+      "id": "B6",
+      "finding": "Result must retain detached snapshot plus independent before/after selected samples; caller/returned graph reflection cannot mutate another graph. U+offset remains current corrected-time algebra, not anchorUTC+elapsed."
+    }
+  ],
+  "concrete_baseline_watch": {
+    "path": "src/trader_domain/clock.py:415",
+    "observation": "Old snapshot compares set(policy.__dict__) with model_dump keys, not declared ClockOffsetPolicy.model_fields. If a defaulted field is erased from both original and dump, later model_validate can repair its default. New bracket boundary must reject incomplete original declared fields BEFORE reconstruction. This was source-read concern only, no executed candidate RED.",
+    "required_control": "Delete one original policy __dict__ defaulted field, then new bracket must reject; normal default-created policy still has complete __dict__ and passes. Do not require model_fields_set to contain defaults.",
+    "not_authorized": "No broad old point-method repair or policy-default removal is inferred; author owns only agreed additive changes."
+  },
+  "final_adversarial_checklist": [
+    "Exact nonbool ints, ordered M0<=M1, degenerate and negative monotonic input preserving actual point semantics.",
+    "Exact original policy type/complete declared field set before validation/default restoration; extra/missing/nested forged fields, sample tuple/sample_count bound, invalidated bool and actual no-samples requirement.",
+    "Signed nondivisible ceil/floor in p>Q and p==Q B+W=-1/0/1, zero drift and equality boundaries.",
+    "Original stable tie index, interior better competitor and lower-ranked membership switches separately.",
+    "NO_SAMPLE/INVALIDATED/STALE/CLOCK_STEPPED ordered actual endpoint outputs; no invented permission or negative sample certificate.",
+    "Alarm/unresolved can remain signing-usable while NO_TRADE; cap equality cannot sign; simultaneous threshold crossing and same-state/different-reasons.",
+    "Caller snapshot/policy/sample, retained snapshot and both selected outputs have separate mutable graphs; no shallow frozen-wrapper assurance.",
+    "Existing point projection/estimator/read order/corrected and signing methods unchanged; no I/O/clock read/new source authority.",
+    "Actual tests must use independent integer/Fraction oracle and exhaustive small boundary samples, not same production interval helper as expected values."
+  ],
+  "pending": {
+    "source": "Await coherent/final frozen source from router_tests.",
+    "tests": "Await coherent/final NEW test_offset_bracket.py from recorder_review.",
+    "runtime": "No candidate run or new acceptance reviewed yet."
+  },
+  "limits": [
+    "Pure arithmetic prerequisite only; trusted paired read/source owner/CAS and final observation association remain future integration.",
+    "No complete temporal certificate, StageA/BarClock provenance bridge, current entry-health/source authority, runtime guarantee or full R11 acceptance."
+  ]
+}

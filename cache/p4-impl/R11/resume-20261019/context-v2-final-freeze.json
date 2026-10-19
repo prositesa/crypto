@@ -1,0 +1,84 @@
+{
+  "schema": "r11-context-v2-final-freeze-v1",
+  "utc": "2026-10-19T18:40:56.355574+00:00",
+  "status": "WINDOWS_FOCUSED_CLOSED_NO_LINUX_OR_R11_ACCEPTANCE",
+  "actual_python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "files": {
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "tests/unit/risk/test_r11_context_v2.py": {
+      "sha256": "b18d94cbe658b1de30ade6d626100b4b61f4f59ff9fb79d2c51bf8437e8e4ebf",
+      "bytes": 24373
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/risk_verdict.py": {
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "bytes": 29630
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "bytes": 122095
+    },
+    "src/trader_domain/risk_verify.py": {
+      "sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "bytes": 94362
+    },
+    "tests/unit/risk/test_r10_replay_context.py": {
+      "sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+      "bytes": 16664
+    },
+    "tests/unit/risk/test_r10_record_golden.py": {
+      "sha256": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+      "bytes": 4014
+    },
+    "tests/fixtures/risk/r10-approved-check-v1.json": {
+      "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+      "bytes": 4015
+    }
+  },
+  "v1": {
+    "all20_ast_nodes_exact": true,
+    "aggregate_sha256": "d8c6d89af90519e887b922322b4bfbb31d84a45a9a6daf1d435ff1cb47104b34",
+    "original_source_bytes": "context-v2-before/risk_replay.py",
+    "old_literal_fixture_unchanged": true
+  },
+  "coverage": {
+    "first_counts": {
+      "PASS": 101,
+      "FAIL": 1,
+      "ERROR": 1
+    },
+    "first_module_counts": {
+      "tests.unit.risk.test_r11_context_v2": 58,
+      "tests.unit.risk.test_r10_replay_context": 42,
+      "tests.unit.risk.test_r10_record_golden": 3
+    },
+    "repair_counts": {
+      "PASS": 4
+    },
+    "distinct_case_coverage_after_justified_repair": {
+      "PASS": 103
+    },
+    "rerun_scope": [
+      "tests.unit.risk.test_r11_context_v2::test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[context-space]",
+      "tests.unit.risk.test_r11_context_v2::test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[record-space]",
+      "tests.unit.risk.test_r11_context_v2::test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[duplicate-context-key]",
+      "tests.unit.risk.test_r11_context_v2::test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof"
+    ],
+    "NOT_a_second_full_suite": true
+  },
+  "execution_scope": "One full Windows invocation; duplicate-key message-only test failure and tmp_path setup INFRA preserved. Only affected3canonical tests+initially unrun child retried under unique writable project-cache basetemp. Source unchanged between both runs; test delta only raw regex literals + actual duplicate-key error text. No old cases rerun.",
+  "child_scope": "Fresh isolated child received only stored context+externalH/release/record, executable root path, no fixtures. Private initially absent bytecode cache; actual imported function code compared against separately compiled exact source, source digests/modulecache asserted. StageA/clock/latest-source methods bombed. This is test execution proof, not measured-release or producer authenticity.",
+  "limits": [
+    "Synthetic explicitly supplied release reference; no actual artifact/release authority.",
+    "No app atomic association/storage/audit-write/reservations/dispatch authority.",
+    "No minimal-exit entry dependency collection; this full typed context is optional for those paths.",
+    "No Linux/full gate/Git/sync/router/memory actions."
+  ]
+}

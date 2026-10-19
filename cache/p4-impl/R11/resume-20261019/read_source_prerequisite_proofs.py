@@ -42,6 +42,7 @@ def main():
     assert lr["error"] is None and lr["result"]["complete"] is True
     assert lr["expected"] == expected and lr["pins_file_unchanged"] is True
     assert lr["hashes_before"] == lr["hashes_after"] and lr["files_unchanged"] is True
+    assert lr["hashes_before"] == read(HERE / "source-prerequisite-canonical-freeze.json")
     assert lr["watched_count"] == len(lr["hashes_after"]) == 919
     assert all(sha(ROOT / path) == digest for path, digest in lr["hashes_after"].items())
     assert all(lr["hashes_after"][path] == digest for path, digest in expected.items())

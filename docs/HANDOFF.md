@@ -5,6 +5,10 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-19، Codex على اللابتوب: اكتمل فحص الدوكر المعلّق لـR8 وأصبحت بوابته GREEN
+  (`P4-R8/run-0003`): نجح 21,172 اختبارًا في كل بيئة، بلا إخفاقات جديدة خارج السجل.
+  أُصلحت ثلاثة عوائق في أدوات الصيانة واختباراتها. تبقى أعمال R9/MV2 وديون التكامل أدناه.
+
 - 2026-10-19، Codex في السحابة: استعادة ملفات المشروع والخطط على `main` بالمزامنة
   القائمة. المستخدم أكد نفس الملفات والذاكرة المشتركة وتسجيل نقطة التسليم دائمًا.
   اكتُشف تنفيذ R8 الجزئي في لقطة اللابتوب `6a676d7` (خمسة ملفات)؛ يُستكمل دون إعادة بنائه.
@@ -23,29 +27,41 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop Docker continuation; earlier context preserved below)
 
-- User resumed the pending Docker work on 2026-10-19 ("يلا كمل وخلص شغل الدوكر المعلق").
-  Codex desktop session 01a152f4-fc87-7002-8889-bb65035d810f on win-naji takes over the SAME
-  chunk-B claim in original C:/Users/NSDAA/CRYPTO, main, and existing shared memory.
-  Scope now: close the missing authoritative laptop Docker R8 gate. R9/MV2 pending code
-  remains preserved; no parallel checkout/task lane. Initial native sync and status:
-  main 2a83d1c4, ahead0/behind0, state up0/down0/conflicts0. Router SSH times out.
-  Docker Desktop is running; no containers remain, and the existing pinned runner image
-  trader-linux-test:c4c2f8cdce5c is available. R8 source hashes match saved verification;
-  reuse 72 focused passes and 27/27 mutation results. Claim commit 5d502085 synced to main.
-  P4-R8/run-0001 tools exposed one NEW strict-mypy error in the consolidation regression
-  test: accessing c.os assumes a re-export. Fixed with monkeypatch's supported dotted path
-  to the SAME os.walk; no runtime/store/ledger change. Both pytest containers from that
-  run were deliberately stopped (exit143; summary INFRA), not accepted as a full result.
-  Fix commit b826abd7 was checked by P4-R8/run-0002: each leg 21,170 passed, 7 failed,
-  3 collection errors, 115 skipped; RED with four findings (two regressions in both legs).
-  All store/disk failures from cloud disappeared. New findings: two .read_text calls in
-  the linked-sync test omitted UTF-8; consolidation used time.strftime for recovery names.
-  Fixed explicit UTF-8 and use of an opaque random run id (no clock; still stdlib-only;
-  existing recovery filenames untouched; mkdir(exist_ok=False) still prevents overwrite).
-  P4-R8-fix/run-0001 GREEN: all 55 targeted architecture tripwire, consolidation protection
-  and linked-sync tests passed on Docker leg B. Exact next: commit these fixes and rerun
-  the complete original P4-R8 gate as run-0003 (tools and both full pytest legs).
-  No ledger/scanner/store/product-limit changes. Full acceptance stays INCOMPLETE until GREEN.
+- DOCKER FOLLOW-UP COMPLETE, 2026-10-19: native authoritative gate P4-R8/run-0003 is GREEN
+  on commit 0399298c39fab6ea7a95ad9a362d5878db4897ab. EACH leg: 21,172 passed, 5 failed,
+  3 collection errors, 115 skipped, exactly the existing ledger; zero new findings.
+  Tools pass against that same ledger (six known Windows-vault mypy diagnostics, four
+  ledger rows). Python 3.14.8, pinned image trader-linux-test:c4c2f8cdce5c, unchanged
+  locks/ledger/baseline. Live mount check confirmed /scratch ext4 on /dev/sdd, resolving
+  the cloud overlay failure. All run containers have been removed by the gate normally.
+  Evidence: .cache/linux-gate/P4-R8/run-0003/{summary,observed-ledger,failures}.json and logs;
+  .cache/p4-impl/R8/verification.json retains both the RED cloud run and this GREEN receipt.
+  Existing R8 hashes still match the 72 focused passes and 27/27 mutations; reused, not rerun.
+  Same original checkout/main/shared memory, Codex desktop win-naji session
+  01a152f4-fc87-7002-8889-bb65035d810f. User resumed only the pending Docker completion.
+  No new checkout/lane, router deploy, ledger/scanner/store/limit changes or R9/MV2 edits.
+  Router SSH still times out; successful router access/deployment is NOT established here.
+
+- Docker fixes/history: claim 5d502085; b826abd7 replaces c.os access in the consolidation
+  test with monkeypatch's supported dotted path. Run-0001 was deliberately stopped after
+  its tools found that type error (exit143; INFRA). Run-0002 completed RED, 21,170 passed
+  per leg, finding UTF-8 omissions in two linked-sync test reads and the consolidation
+  naming clock read. Commit 0399298c fixes those: explicit UTF-8 and an opaque random run
+  id instead of time.strftime, keeping stdlib-only bootstrap and mkdir(exist_ok=False).
+  Existing archive/report names and all recovery/delete safeguards are unchanged.
+  P4-R8-fix/run-0001: 55 focused tests GREEN before the final full run-0003 above.
+
+- Remaining scope/debt: this closes the missing Docker gate, not all chunk B or Phase 4.
+  R11 still must integrate ordered persistence/write-before-effect and consume
+  fast_step_reset separately; late unseen outcomes must fail closed and request replay.
+  KS-11 currently tests supplied guard refusal codes; numeric cited-snapshot producer
+  goldens and a separately tracked M55b result remain verification debt for safe-box
+  integration. Kraken-specific stop coverage awaits its unlanded venue integration.
+  R9/MV2 partial patches remain UNREVIEWED. Exact next product step: inspect/review
+  .cache/reconciliation/pending/R9.patch against current main and the amended plan before
+  applying anything; status.json says PARTIAL_UNREVIEWED_DO_NOT_AUTO_APPLY. The old R9
+  continuation note's "NOT started" wording is historical. Do not rerun completed R8/SI0
+  checks or rebuild partial R9 work without a relevant change, failure or concrete concern.
 
 - VERIFIED LAPTOP EXECUTION receipt, 2026-10-19 09:23:54 (report timestamp): native
   sync downloaded .cache/reconciliation/consolidation-20261019-092354.json; canonical
@@ -465,7 +481,7 @@ also answers U-KR-4 and half of U-KR-1).
 | three-way sync, handoff docs, merge check | cloud `cloud-funny-noether` | DONE (laptop enrolled as `win-naji`) |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |
-| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, session `01a152f4-fc87-7002-8889-bb65035d810f`, successor to cloud `linux-5ea07c8892b3` (user resumed Docker work 2026-10-19); SAME task, shared memory and main | ACTIVE: close missing authoritative laptop Docker R8 gate. SI0 complete; R8 recovered and 7 fixes reviewed (72 focused passes, 27/27 mutants killed), full disk gate INCOMPLETE pending actual run. R9 edits preserved in existing WIP and pending patch, not complete; no R9/MV2 code work in this Docker completion. |
+| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, session `01a152f4-fc87-7002-8889-bb65035d810f`, successor to cloud `linux-5ea07c8892b3` (user resumed Docker work 2026-10-19); SAME task, shared memory and main | Docker follow-up COMPLETE: native P4-R8/run-0003 GREEN at 0399298c, 21,172 passed per leg and ledger-exact; source review 72 passes/27 mutants reused. Overall chunk B incomplete; integration/verification debt in Now. R9 partial remains unreviewed: review existing pending patch before applying. No R9/MV2 code changes in this follow-up. |
 | MV continuation (MV2...MV16) | Same canonical CRYPTO after consolidation | PAUSED: partial MV2 preserved in existing WIP and `.cache/reconciliation/pending/lane-newfiles.patch`; six paths also changed on main. Resume in the SAME checkout after consolidation; no new worktree. Review/merge before calling complete. |
 | RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji` | REVIEW DONE, CODE REBUILT, DEPLOY APPROVED BY THE USER 2026-10-18 (readme-answers "Kraken scripts deploy approved"): COMPARED 2026-10-18 by the cloud session (router copies in `.cache/kr-design/harden-scripts/router-copy/`: nothing on the router is missing from the new copies; the router's own recorder edits, gap rows and max_size, are carried in the new `record_stream`). The venues group is in the manifest (auto-deploy); the recorder group goes in after the venues group deployed cleanly. The RC-KR2 review passed its build-time spec (38 of 38 mutants killed), but RC-KR2..4 did not meet the revised Kraken plan, so all three were rebuilt offline on 2026-10-17: venues.py 138 tests green in Linux, 77 of 77 mutants killed; tape_recorder.py + xv_tops.py + start-recorder.sh 184 tests green on Windows and Linux, 214 of 217 mutants killed (2 retired, 1 argued equivalent); each script has `--selftest` (14 checks, offline). Artifacts `.cache/kr-design/harden-scripts/RC-KR{2,3,4}/` (`rev/`, `results-rev.json`); deploy proposal `.cache/kr-design/harden-scripts/deploy-proposal.json` (update its `after` fields to the `--selftest` argv). NOT in the manifest (auto-deploy). Before a deploy: copy the router's running `tape_recorder.py`/`start-recorder.sh` (their hashes match no local copy) read-only and compare; build `restart-venues.sh`/`restart-recorder.sh` (LA-KR6/7); the user's yes for the overwrite, the restarts and switching Kraken on (`venues.enabled`, about 365k public calls at 1 req/s) |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |

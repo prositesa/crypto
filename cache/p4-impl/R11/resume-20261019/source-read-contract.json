@@ -1,7 +1,7 @@
 {
   "status": "PREPARATORY_PROPOSAL_ROOT_REVIEW_REQUIRED_NOT_IMPLEMENTED",
-  "revision": 2,
-  "previous_reviewed_json_sha256": "d9a1763c349fa3c0b50d9fa213fee222882b92d36ea565640a867967a27fadb1",
+  "revision": 3,
+  "previous_reviewed_json_sha256": "f42ba4aeb92133d5ef981bf50f09173175fece11724c4107de70ac250c80700e",
   "scope": "Smallest value-bound governing-source publication/collection contract for later real R11 collector and engine; no source/test edits or execution",
   "source_pins": {
     "src/trader_domain/risk_ports.py": {
@@ -214,10 +214,12 @@
     "actual_sample": "Clock OffsetSample at296 carries offset_ns/rtt_ns/uncertainty_ns/anchor_utc_ns/anchor_mono_ns/server_time_ms. OffsetEstimate at343 lacks selected sample identity/anchors; estimate chooses usable sample by (rtt_ns,-anchor_mono_ns) at583",
     "candidate_mapping": "For an explicitly authorized genuinely selected immutable mapping: U(m)=anchor_utc_ns+offset_ns+(m-anchor_mono_ns); age=m-anchor_mono_ns; uncertainty=original_uncertainty+floor(age*drift_bound_ppm/1000000). Negative age fails; existing sample age/alarm/uncertainty equality semantics must be preserved",
     "no_silent_clock_fork": "Existing corrected_utc_ns at658 reads CURRENT hostUTC+selected offset; estimate checks wall/mono skew at589. Anchor+mono formula differs by that skew. Real owner must explicitly provide/validate the engine's corrected mapping and current health; do not infer an anchor from sample_age_ns, pick an arbitrary sample or call estimator internals under lock",
+    "signing_is_not_entry_health": "OffsetEstimate.usable_for_signing can be true while state=NO_TRADE/OFFSET_ALARM; entry must retain the actual existing full entry-health rules, not substitute this property",
     "producer_gap": "Actual atomic selected-sample/mapping export and same-owner hooks for sample replacement/invalidation/resume/source switching are missing. No claim to detect an unobserved external step/event instantaneously",
     "prepared_temporal_certificate": "Owned acceptance interval derived outside lock from every actual consumed time predicate/branch and original values/current policies; next semantic boundary ends it even if crossing loosens a constraint. Includes all freshness/future checks, authority margin, intent/verdict/reservation expiry, sessions/delivery, state/day/cooldown/history changes and mapping/sample/uncertainty validity. No evaluator/codec/provider under lock and no new threshold",
     "exact_edges": "fresh 0<=U-asof<=age => exclusive integer-ns end asof+age+1; strict U<valid_until or authority_until-margin stays exclusive; delivery-U>minimum => U<delivery-minimum; sessions retain exact ms conversion and endpoint semantics. No approximate common TTL",
     "failure_rules": "Primitive error/backwards value/invalid mapping/expired window before install changes no root. All return copies prebuilt. No post-commit rollback or pretending an already committed lost/late response was uncommitted",
+    "independent_publication_association": "Existing stored v2 binds its evaluation time only. A future audited late-publication claim requires actual owned mapping/certificate identity and final observation associated independently with original context/final-record references in the SAME root installation. A later log is not atomic association. No existing check-record/seal/new record kind/durable codec is changed; until retained, late-publication audit/replay is unclaimed",
     "required_additional_controls": [
       "Injected clock crosses exact inclusive freshness end and strict authority/verdict/delivery/session end before final read: no publication",
       "Clock mapping producer changes after prepare: root mismatch before observation",

@@ -42,8 +42,13 @@ commit. History stays in git; this file says only what is true now.
   Root reduction tests: 13 passed, including missing limits/state/market/guard and a spy
   that forbids reading entry-only fields. Fixed recovered wrong limits.limit_set_hash to
   actual limits.content_hash, full derived hashing and missing FHS sigma input.
-  Fence work has 37 native passes so far and remains under review; verifier/entry work is
-  still being completed. No R9 full gate or mutation acceptance yet; R9 is NOT complete.
+  Fence/management-contract checkpoint: 156 native passes across test_ceilings,
+  test_protection_approval, test_r9_contracts and safe-box wire parity; ruff/mypy PASS
+  on all five changed fence/contract source/test files. This includes explicit virtual
+  account guard facts (no live balance/latch/authority copying), pure GR-1 arithmetic,
+  separate sealed management payload and optional policy_hash with legacy hash compatibility.
+  Entry/verifier work is still being completed. No R9 full gate or mutation acceptance
+  yet; R9 is NOT complete.
   Exact current step: finish risk_evaluate entry/check_setting_change and independent
   risk_verify, integrate virtual-account paper facts, then build entry/property/family
   cases, kill required mutations and run the original R9 Docker gate. Do not redo R8.
@@ -60,16 +65,25 @@ commit. History stays in git; this file says only what is true now.
 
 - R9 active integration detail: contracts checkpoint 96e808ee explicitly pushed to main
   (normal sync keeps dirty in-progress files in sync-wip and may defer main pushing).
-  Component run: 90 passed, two verifier-fixture failures (safe-box wire encoded with the
-  L0 encoder); fixture fix underway. Verifier is not accepted yet; source lint cleanup and
-  actual independent-budget tests still pending. The derived method hash also exposed a
+  Prior component run: 90 passed, two verifier-fixture failures (safe-box wire encoded with
+  the L0 encoder), fixed by using its own wire encoder. Root rules/property snapshot then
+  had 26 passes; later stricter G7 tier validation invalidated the fixture's m_eff .005
+  against its actual synthetic tier MMR .010. Fixture corrected to .010; rerun pending.
+  Also fixed a temporary refactor variable error. New technical failure-collection tests
+  pass. Verifier is not accepted yet; broader integration and mutations pending.
+  The derived method hash also exposed a
   computed float (ewma_lambda): hash explicit method fields, never relax canonical JSON.
   Entry must bind quantised stress/matrix/clusters, not trust unmatched supplied book terms.
   Widening MOVE_PROTECTION needs a separate sealed management approval, not a fabricated
-  entry order and not permanent CALC_FAILURE. That contract is now being implemented.
+  entry order and not permanent CALC_FAILURE. Separate contract is complete; its evaluator
+  and independent verifier paths are still being checked, including the full Kelly/brake/
+  authority budget without clipping the held quantity. Review also found actual-wallet
+  ADD liquidation, exact tiny funding rates, A9 inverse hedge delta and post-order G7 tier
+  coverage; authors have incorporated fixes that still need independent family regressions.
   Internal same-task file ownership: entry helper edits risk_evaluate; verifier helper edits
-  risk_verify + its test; protection helper edits risk_verdict/risk_ports + its test; root
-  owns test_engine_rules, docs/memory/evidence and coordinates integration. No overlapping edits.
+  risk_verify + its test; fence helper now owns test_families and independent family support;
+  root owns engine_rules/property/support, docs/memory/evidence and integration. Fence and
+  protection source files are stable for this checkpoint. No overlapping edits.
   Paper producer debt: SI1's coin golden A=21.80/X=19.80/K=2.00 does not match the published
   inverse formula and rounding (W=19.95151516, K=2.004 for the cited figures). Current paper
   facts require explicit virtual settlement x_pos_usd without inventing that producer. Resolve

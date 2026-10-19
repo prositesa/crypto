@@ -1,0 +1,74 @@
+{
+  "status": "ACTUAL_OWN_SOURCE_STATIC_REPAIR_NO_RUNTIME",
+  "before": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+      "bytes": 46488
+    },
+    "src/trader/risk/clock_source.py": {
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+      "bytes": 6315
+    }
+  },
+  "after": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+      "bytes": 46488
+    },
+    "src/trader/risk/clock_source.py": {
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+      "bytes": 6315
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/clock_source.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/clock_source.py"
+      ],
+      "exit_code": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        ".cache/p4-impl/R11/resume-20261019/owned-clock-mypy",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/clock_source.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "first_red_receipt": "owned-clock-controller-statics-first.json",
+  "repairs": "Only nine intentional same-module same-root SLF001 line annotations and one candidate constructor format line after original first statics. No public setter, global rule suppression or financial semantics edit.",
+  "sources_unchanged": true
+}

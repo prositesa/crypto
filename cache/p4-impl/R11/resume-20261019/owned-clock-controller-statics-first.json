@@ -1,0 +1,72 @@
+{
+  "status": "FIRST_ACTUAL_OWN_SOURCE_STATICS_ONLY_NO_RUNTIME",
+  "before": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "0de83a9af3b593d0f077097be1a0c627255769966fee7055d17e1efd1c9278b8",
+      "bytes": 46159
+    },
+    "src/trader/risk/clock_source.py": {
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+      "bytes": 6315
+    }
+  },
+  "after": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "0de83a9af3b593d0f077097be1a0c627255769966fee7055d17e1efd1c9278b8",
+      "bytes": 46159
+    },
+    "src/trader/risk/clock_source.py": {
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+      "bytes": 6315
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/clock_source.py"
+      ],
+      "exit_code": 1,
+      "stdout": "private-member-access: Private member accessed: `_capture_root`\n    --> src\\trader\\risk\\memory_store.py:1125:17\n     |\n1123 |     def capture(self) -> ClockSourceView:\n1124 |         \"\"\"Copy a past root capture outside the publication lock, without time reads.\"\"\"\n1125 |         owned = self._repository._capture_root().clock\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1126 |         return ClockSourceView(owned.source, owned.snapshot)\n     |\n\nprivate-member-access: Private member accessed: `_capture_root`\n    --> src\\trader\\risk\\memory_store.py:1130:17\n     |\n1128 |     def estimate(self) -> OffsetEstimate:\n1129 |         \"\"\"Project captured history using the existing mono-then-UTC read order.\"\"\"\n1130 |         owned = self._repository._capture_root().clock\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1131 |         mono_now = self._clock.monotonic_ns()\n1132 |         utc_now = self._clock.now_utc_ns()\n     |\n\nprivate-member-access: Private member accessed: `_capture_root`\n    --> src\\trader\\risk\\memory_store.py:1138:16\n     |\n1136 |         \"\"\"Measure off-lock and install only against the actual whole predecessor.\"\"\"\n1137 |         repository = self._repository\n1138 |         base = repository._capture_root()\n     |                ^^^^^^^^^^^^^^^^^^^^^^^^\n1139 |         sample = _copy_clock_sample(await self._prober.probe_once_async(self._time_source))\n1140 |         retained = (*base.clock.snapshot.samples, sample)[-self._policy.sample_count :]\n     |\n\nprivate-member-access: Private member accessed: `_publication`\n    --> src\\trader\\risk\\memory_store.py:1150:14\n     |\n1148 |         installed = ClockProbeInstalled(sample, ClockSourceView(owned.source, owned.snapshot))\n1149 |         stale = ClockInstallStale(sample)\n1150 |         with repository._publication:\n     |              ^^^^^^^^^^^^^^^^^^^^^^^\n1151 |             if repository._root is base:\n1152 |                 repository._root = candidate\n     |\n\nprivate-member-access: Private member accessed: `_root`\n    --> src\\trader\\risk\\memory_store.py:1151:16\n     |\n1149 |         stale = ClockInstallStale(sample)\n1150 |         with repository._publication:\n1151 |             if repository._root is base:\n     |                ^^^^^^^^^^^^^^^^\n1152 |                 repository._root = candidate\n1153 |                 published = True\n     |\n\nprivate-member-access: Private member accessed: `_root`\n    --> src\\trader\\risk\\memory_store.py:1152:17\n     |\n1150 |         with repository._publication:\n1151 |             if repository._root is base:\n1152 |                 repository._root = candidate\n     |                 ^^^^^^^^^^^^^^^^\n1153 |                 published = True\n1154 |             else:\n     |\n\nprivate-member-access: Private member accessed: `_publication`\n    --> src\\trader\\risk\\memory_store.py:1166:14\n     |\n1164 |         )\n1165 |         returned = ClockSourceView(owned.source, owned.snapshot)\n1166 |         with repository._publication:\n     |              ^^^^^^^^^^^^^^^^^^^^^^^\n1167 |             latest = repository._root\n1168 |             # The only new work here is a fixed-field native root shell. All\n     |\n\nprivate-member-access: Private member accessed: `_root`\n    --> src\\trader\\risk\\memory_store.py:1167:22\n     |\n1165 |         returned = ClockSourceView(owned.source, owned.snapshot)\n1166 |         with repository._publication:\n1167 |             latest = repository._root\n     |                      ^^^^^^^^^^^^^^^^\n1168 |             # The only new work here is a fixed-field native root shell. All\n1169 |             # graph validation, copying and return construction happened above.\n     |\n\nprivate-member-access: Private member accessed: `_root`\n    --> src\\trader\\risk\\memory_store.py:1170:13\n     |\n1168 |             # The only new work here is a fixed-field native root shell. All\n1169 |             # graph validation, copying and return construction happened above.\n1170 |             repository._root = _Root(\n     |             ^^^^^^^^^^^^^^^^\n1171 |                 latest.head, latest.books, latest.receipts, latest.contexts, latest.records, owned\n1172 |             )\n     |\n\nFound 9 errors.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/clock_source.py"
+      ],
+      "exit_code": 1,
+      "stdout": "unformatted: File would be reformatted\n    --> src\\trader\\risk\\memory_store.py:1145:27\n     |\n1144 |         )\n     -         candidate = _Root(\n     -             base.head, base.books, base.receipts, base.contexts, base.records, owned\n     -         )\n1145 +         candidate = _Root(base.head, base.books, base.receipts, base.contexts, base.records, owned)\n1146 |         installed = ClockProbeInstalled(sample, ClockSourceView(owned.source, owned.snapshot))\n     |\n\n1 file would be reformatted, 1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        ".cache/p4-impl/R11/resume-20261019/owned-clock-mypy",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/clock_source.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "sources_unchanged": true
+}

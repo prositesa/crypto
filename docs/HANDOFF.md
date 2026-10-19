@@ -32,6 +32,21 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- ROUTER FIRST10MIN verified at12:36:33UTC: traffic top rows Binance60200, Bybit39826,
+  OKX38300, Kraken22661, no ERROR lines. Kraken trade/ticker files grow. Retain LIVE
+  p99 exceptions Binance43.499ms/Kraken20.541ms; RC-KR4 is NOT accepted. Captured all13
+  symbols on all4 venues with original raw bytes and Kraken0seq gaps. New replay harness
+  independently CLEARED,7 focused Linux tests PASS; script310775b1/framegzipdfca72ce.
+  Two replay-only manifest entries staged FRAME then SCRIPT, meaningful after checks,
+  no service restart; source4 unchanged. Dedicated offline narrow-mount test wrapper
+  binds staged bytes to reviewed bytes and real capture provenance. Next deploy ONLY
+  through synchronizer, then run actual arm64 default120s/venue (6000 Kraken/3000 others),
+  save raw results and diagnose any failures without weakening20ms/0.7core/required rate.
+  Future partial-update restart gap closed in manifest AFTER bootstrap: every nonhelper
+  group file now invokes its existing helper per PLAN; matching-file metadata change
+  itself restarts nothing. Existing non-atomic/per-file restart and rollback caveats remain.
+  auto_deploy=false until staging complete. Evidence all in existing router-resume folder.
+
 - ROUTER DEPLOYED 2026-10-19 12:25UTC, SAME session/claim. Four approved recorder files
   installed ONLY through sync_state.py deploy --yes, exit0. Fresh before/after hashes
   verified ALL9 manifest entries match; final deploy --dry-run: nothing to deploy.

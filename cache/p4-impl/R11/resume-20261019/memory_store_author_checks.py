@@ -27,7 +27,7 @@ def main():
         commands = [
             [py, "-I", "-m", "ruff", "format", *FILES],
             [py, "-I", "-m", "ruff", "check", *FILES],
-            [py, "-I", "-m", "mypy", "--strict", FILES[0]],
+            [py, "-I", "-m", "mypy", "--strict", *FILES],
         ]
     elif mode == "pytest":
         code = "import sys;sys.path[:0]=['src','.'];import pytest;raise SystemExit(pytest.main(sys.argv[1:]))"

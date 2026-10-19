@@ -1,0 +1,14 @@
+{
+  "argv": [
+    ".venv/Scripts/python.exe",
+    "-I",
+    "-m",
+    "mypy",
+    "--strict",
+    "tests/unit/risk/test_memory_store.py"
+  ],
+  "exit_code": 1,
+  "stdout": "test_memory_store.py:708: Argument 2 to replace of ContextBinding has incompatible type **dict[str, str]; expected bytes [arg-type]",
+  "test_sha256": "1e01ea2d7366e59ae1901dfb3104018cf117c03cad8239b23b5a16011d2ec2c5",
+  "pytest_run": false
+}

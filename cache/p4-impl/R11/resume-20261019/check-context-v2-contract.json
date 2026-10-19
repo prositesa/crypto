@@ -1,0 +1,54 @@
+{
+  "schema": "phase4-context-v2-focused-runner-preparation-v1",
+  "utc": "2026-10-19T18:26:06.087771+00:00",
+  "status": "PREPARED_SYNTAX_ONLY_NOT_EXECUTED_ROOT_READ_AND_FINAL_FREEZE_REQUIRED",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/check_context_v2.py",
+    "sha256": "c47040ae2e992fd116ce87a1e667f7f8bbbd5ef00494240707303077c5134700",
+    "bytes": 12790,
+    "host_and_embedded_child_compile": true
+  },
+  "adapted_from": {
+    "path": ".cache/p4-impl/R11/resume-20261019/check_citations.py",
+    "sha256": "78a6d72901a279ef336c081dc0c6341d87213b928913336fba1dd343507e32c2",
+    "unchanged": true
+  },
+  "production": {
+    "trader_domain.risk_replay": "src/trader_domain/risk_replay.py",
+    "trader_domain.risk_records": "src/trader_domain/risk_records.py",
+    "trader_domain.risk_verdict": "src/trader_domain/risk_verdict.py"
+  },
+  "tests": [
+    "tests/unit/risk/test_r11_context_v2.py",
+    "tests/unit/risk/test_r10_replay_context.py",
+    "tests/unit/risk/test_r10_record_golden.py",
+    "tests/unit/risk/test_check_citations.py",
+    "tests/integration/risk/test_replay_gates.py",
+    "tests/integration/risk/test_replay_volatility.py"
+  ],
+  "existing_regular_paths": [
+    "src/trader_domain/risk_replay.py",
+    "src/trader_domain/risk_records.py",
+    "src/trader_domain/risk_verdict.py",
+    "tests/unit/risk/test_r10_replay_context.py",
+    "tests/unit/risk/test_r10_record_golden.py",
+    "tests/unit/risk/test_check_citations.py",
+    "tests/integration/risk/test_replay_gates.py",
+    "tests/integration/risk/test_replay_volatility.py"
+  ],
+  "pending_author_path": [
+    "tests/unit/risk/test_r11_context_v2.py"
+  ],
+  "invocation": "C:/Python314/python.exe -I -B .cache/p4-impl/R11/resume-20261019/check_context_v2.py --pins <reviewed-project-nine-pins.json>",
+  "contract": [
+    "Exact9 external frozen SHA256 values:3 production imports plus6 test modules; no generated test expectations.",
+    "900 canonical inputs:899 tracked base plus explicit new test; complete before/after inventories and pin-file equality required.",
+    "Existing b04 image/Python3.14.8/Linux, actual gate500/derandomized/noDB/noDeadline and exact3 production/6 test module paths+hashes; collected inventory/JUnit must match.",
+    "No network/install/build/pull; RO repository, tmpfs/private fresh pycache, exclusive per-owner evidence, exactID+public owner_run_id label+image cleanup guard.",
+    "Raw Docker image inspect command/exit/stdout/stderr saved before any nonzero-exit raise; timeout partial output also saved. No missing-image inference from access errors.",
+    "Phase4 focused R11 context-v2/v1 compatibility only; not full gate or phase/producer/live acceptance.",
+    "AST/compile only. No Docker/tool/test/product imports, Git sync/fetch/router or sandbox elevation executed."
+  ],
+  "actual_execution_count": 0,
+  "canonical_write_operations": 0
+}

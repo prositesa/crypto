@@ -1,6 +1,6 @@
-# R11 application integration design — paused checkpoint
+# R11 application integration design — read-only in progress
 
-Same canonical claim, `/root/venues_review`,2026-10-19. **INCOMPLETE; paused at root's explicit instruction when fullR10 run-0001 returned RED.** No product/test edits or routine checks were performed. R10/R11 are not accepted. Current priority is the assigned read-only full-gate risk-fixture diagnosis.
+Same canonical claim, `/root/venues_review`,2026-10-19. **READONLY_DESIGN_IN_PROGRESS; root explicitly resumed this cache-only design after the fixture and annex reviews closed.** No product/test edits or routine checks were performed for this design. R10/R11 are not accepted, and product implementation waits for root's R10 closure.
 
 Requested design scope, not yet implemented: exact current L0 APIs; one pinned collector clock/snapshot and source provenance; persistent DecisionContext-to-original-audit association; no-ID/state dry-run; per-book/scope locking and reservation races; both audit-failure safety rules; virtual account's own persisted history; venue versus aggregate scopes; amendments6–9; later-phase new requests066/086/147.
 

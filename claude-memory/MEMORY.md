@@ -1,7 +1,7 @@
-- [AI trader desktop app](project_ai-trader-desktop.md) — current project: status, Arabic-only, code-only working rules, decision files, workflow gotchas
-- [Continue without asking](feedback_continue-without-asking.md) — sequential handoff in the same checkout; reuse completed work and saved checks, continue at the first unfinished step; chain phases without needless questions
-- [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
-
+- [AI trader desktop app](project_ai-trader-desktop.md) — current project: status, Arabic-only, code-only working rules, decision files, workflow gotchas
+- [Continue without asking](feedback_continue-without-asking.md) — sequential handoff in the same checkout; reuse completed work and saved checks, continue at the first unfinished step; chain phases without needless questions
+- [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
+
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
@@ -12,7 +12,16 @@ into tracked docs/spec/decision-quality-requirements-2026-10-19.md; readme-answe
 records authorization.908bb728 preserves request+boundaries+formatfix, not a claim
 that179features are coded. SAMEclaim read-onlyauditowners router_tests001–060,
 recorder_review061–120, venues_review121–180; eachowns auditrange.json/.md there.
-Root integrates duplicate mechanisms/exactrefs/conflicts/missingphaseacceptance.
+Audit COMPLETE all179:113PARTIAL/57planned/9specificmissing/0wholegroupaccepted.
+Root integrated allnumbered requirements+missingacceptance/sharedmechanisms/phase
+ownership in SAMEannex4ea86e33. Canonicalintegration-audit.json a895267b applies
+explicit9121e2c1 errata excluding28irrelevantKellyrefs/14rows, oldcd3bytes retained
+inhistoryandall3sourceaudits unchanged. Independentmergedreview CLOSED; exactADD
+geometry/equalitywording finalreadback.066openlossbudgetvsoldA7,086clusterCOUNT,
+095/147skill-DDattribution remain explicit newcontracts/nochosenthreshold. New
+quorum/Portfolio/semanticcritique/alternative gaps confirmed, notimplemented.
+Checkpoint9d281ed9 commitsmap+reviewed3fixture repairs; root4contractfixes4d18c809.
+Do not claim requirementdocs/audit implement179features; continueactualphasework.
 HardRiskveto/limits/sourcecriticalfailclosed/explicitLIVE andphasegates remain.
 Do not invent production constants from examples, fakecalibratedconfidence or a
 newexecutionbook forshadow/research postures; no real-moneyexperiment authorization.
@@ -79,13 +88,25 @@ inverse abs(Decimal) traps. Fixed exactFraction sums in intente68b736e/verdict9d
 and delta.copy_abs in evaluatorbac6; ceilingsccbf797a importorderonly. Six fulltyped
 construction/approval/overclose tests reviewed;197numeric+schemas+protectionPASS,
 rootstaticsPASS. P7display-only78e6b06012PASS; actualeconomics stay fixed+hashed.
-Directcontrols659142e725LinuxPASS. All now included final141. Checkpoint423c88f0
-published,20payload/memoryobjects exact atsync-state1418e2e. FullP4-R10/run0001
-started15:24UTC, pytestA/B stillrunning. Tools2newRufferrors102charengine_support
-import, fixed formatting7ec74c2d with EXACTsameAST; sixvaultmypy existingledgerdebt
-preserved. Follow-up wholegate required beforeacceptance. Catalogv579734df4 has
-same58compiled=56runnable+2provenequivalents/no killcredit and279pins; onlyformatted
-helperpin refreshed, oldv1–v4kept. NOprepare/mutantsrun. Fourfileignored runner
+Directcontrols659142e725LinuxPASS. All included final141. Checkpoint423c88f0
+published,20payload/memoryobjects exact atsync-state1418e2e;908bb728request+helper
+format pushed,20exact ate5567c99. FullP4-R10/run0001 RED24newfindings:2Ruff plus
+11newpytestcases/leg;21937PASS16FAIL115SKIP3knowncollect/leg. Sixvaultmypy and5old
+pytestfails/3collect remain unchangedledgerdebt. PreserveRED. Actual667hashes read
+insideBOTHlivegatecontainers exactlymatched original141snapshot, oldhelpera4dee0,
+noannex; gate-run0001-actual-snapshot-provenance.json. Summaryhead908atfinish is
+NOTcopiedtreeidentity. Format7ec helperASTequal; root4d18c809 makes2RiskInputs
+projectionsREQUIRED andfixtureexplicitunknowns, renamespurepermission_states and
+addsD3UTF8; independentASTreviewCLOSED,256LinuxPASS36.58s/667stable/statics4PASS.
+Separate3oldfixture repairs reviewed+committed9d281ed9: depthmin(book10s,raw5s),
+independent syntheticSBOXwireLIVEfacts+freshACTIVE (neverretagPAPER), missingdepth
+exactBOTHraw/publiccodes.128LinuxPASS7.61s/667stable/statics3PASS, all7oldfailedIDs
+covered. No gates/limits/numericaloracles weakened. Fullgate2 NOTRUNyet.
+V6catalog489a5e2958rows/279pins verified, nowhistorical: beforeanyrun primaryrubric
+found2realcontrolgaps (futurequalitynow+1 maskedbypositive-age-only selector;
+numeric-equalDecimalencodings retainedsametieorder). Router ownsONLYverify_gates+
+r10_gate_contracts narrowdirecttests; no prodchange, finalv7/focusedproof/reviewby
+recorder needed beforefreeze. NOprepare/baseline/mutantsrun. Fourfileignored runner
 1854c7c7/ce6680a6/e0be445d/cb6bc21a independentlyreviewedCLOSED after processgroup
 kill/drain, atomicreceipts, privatepyc andstrictwalkSTOP repairs. Root readsource;
 freezecanonical/fullgateactualimage/bundle before execution. Do not edit ANY
@@ -101,115 +122,120 @@ scopeonly, excludeTOP/flush/fullJSON. Independentsource/testreview CLOSED nobloc
 AuthorizedreadonlyARM model16runs220496exactmessages allvalid;15:25:48.481–54.998UTC,
 CPUmeanoverhead .94/1.25/1.06/.21percent (two pairs, notguarantee).256KiB callback
 baseline/observedp99~20.1–20.4ms; integrityONLY/no20msacceptance/livecause. Receipt
-ea0c3a8a; fullpath designbd353220 NOTIMPLEMENTED/NOTRUN, deferrednewaudit/R10.
-No staging/deploy. AutoTRUE/canonical11f frozen; hold sharedlock+auto beforestage.
+ea0c3a8a. Fullpath SHADOWharness260b73e9/tests67862f9c/helpera44b321e FROZEN;
+10LinuxfunctionalPASS2.698s receipt022ace25 afteroriginal9PASS/1unsuitablebytecode
+proofFAIL retained; fixedASTcomparisononly. Reusesexactacceptedreplay500c logic,
+observedSink+terminalconservation; outerCPUincludesreadback/tempcleanup, original
+innerCPUretained, original .7/20/120/120.05 intact. Root mustreadreviewbeforepacedrun.
+No10s/120s/native/staging/deploy. AutoTRUE/canonical11f frozen; holdsharedlock+auto
+beforestage. R11cache-onlydesign resumed, R11productNOTSTARTEDuntilR10acceptance.
 EVIDENCE .cache/kr-design/harden-scripts/router-resume-20261019/, R10/resume-20261019/
 and docs/HANDOFF.md. /data ext4 NVMe755GB available; on-disk reserve count unverified.
 Same existing memory/sync-state mapping only; preserve all earlier RED/INFRA/history.
 
-LATEST 2026-10-19 (USER-REQUESTED PAUSE during R10): same original win-naji/main,
-Codex session 01a152f4-fc87-7002-8889-bb65035d810f, same chunk-B claim/shared memory.
-User is returning home and will reconnect. All helpers stopped, no long jobs running.
-R8/R9 COMPLETE, accepted receipts reused: R8 Docker21172/leg; R9 source0e51dc8c,
-Docker21636/leg and Linux142=130 genuine kills+12 proved equivalents/no kill credit.
-Prior RED/INFRA/native selector-gap receipts retained. Whole project incomplete.
-R10 DRAFT ONLY: raw evaluator gates, independent verifier, GateReport, canonical
-keyed input rows/consumption, GuardOrigin/activation/mapping facts, atomic virtual
-paper_guard_snapshot -> (GuardFacts,GuardOrigin), canonical full PaperAccount hash.
-Root just upgraded entry_case/family_case with explicit test GatePolicy/mappings/
-atomic origin; final fixture edits NOT tested. New gate/property/family/verifier tests
-are preserved. Static component checks passed except known unsorted ceiling imports;
-verifier last fixture edit had format only. FIRST verifier pytest58FAILED/1PASSED:
-_case attempts APPROVED with a CLOSED gate report; no R10 GREEN or acceptance.
-NEXT after resume: inspect actual evaluate_gates codes, finish real positive fixtures
-(including management/LIVE/additional mappings), run one baseline then focused tests.
-Verifier still needs global P5 withdrawal-True closure and continuous TradFi open
-horizon past preclose cutoff. retimed_entry_case NOT implemented, replay integration
-NOT created. Rebuild all raw metadata and own virtual guard/origin at replay UTC;
-keep original quality judgment times. Then contract/hash/determinism/mutation/gate.
-No valid current-generation withdrawal exception producer exists: ON fails closed;
-do not infer validity from latest read time. R11/SI1/MV2/Kraken debts remain explicit.
-Read latest docs/HANDOFF.md Now and .cache/p4-impl/R10/pause-checkpoint.json before
-resuming. Source/docs main; evidence/THIS existing memory sync-state. No new lane,
-checkout or provider memory. Router auto_deploy=false until explicit home/connected
-notice and normal deploy checks. No router payload/deploy or real-money activation.
-
-Shared by Claude, Codex and Gemini at the user's request (2026-10-18): use this existing
-index and linked notes, never a separate provider memory.
-
-User 2026-10-19: BIDIRECTIONAL, same files and same names. My updates are Claude's
-reference and Claude's updates are mine; all assistants read/update THIS existing index
-and its existing linked notes IN PLACE. Same original C:/Users/NSDAA/CRYPTO and same
-prositesa/crypto GitHub; no new provider memory or replacement files. Existing sync
-carries these notes under sync-state:claude-memory; do not assume access to chat internals.
- Read CRYPTO/AGENTS.md and
-docs/HANDOFF.md first for current work; dated status below is historical if newer evidence
-supersedes it. Record handoffs in the existing HANDOFF and decisions in readme-answers.
-
-2026-10-18: sequential takeover of the SAME unfinished task and uncommitted edits in
-C:/Users/NSDAA/CRYPTO when the other assistant hits its usage limit. No separate checkout,
-worktree, branch or task lane for this continuation. Reuse completed checks. Codex finished
-Claude's SI0 prerequisite (saved green gate, 10/10 mutation cases killed, L-1 plan handoffs)
-and continues P4 R8; the exact latest stop belongs in the existing HANDOFF.
-
-2026-10-19 cloud continuation (Codex, linux-5ea07c8892b3): user explicitly confirms
-continuing through the existing GitHub/laptop sync using SAME shared memory, files and task,
-no new branch or memory. Always save exact progress/next steps before stopping; do not keep
-asking for permissions for authorized work. Existing laptop WIP 6a676d7 contained unfinished
-R8 beyond the old HANDOFF. Recovered it into main, kept SI0 evidence. R8 review found seven
-reproduced defects and fixes; focused suite now 72 passed, full cloud Linux gate in progress.
-Read docs/HANDOFF.md for latest exact state and results. Here /home/agent is read-only; the
-same synced memory lives at /workspace/shared/.claude/projects/-workspace-crypto/memory/
-using sync_state.Host(home=Path('/workspace/shared')); never change HOME.
-
-2026-10-19 LATEST: user PAUSED implementation pending actual laptop/GitHub reconciliation,
-including this existing memory. Await laptop export; published laptop WIP is only historical.
-R9 edits are partial/unverified and preserved; R8 full disk-dependent gate is INCOMPLETE.
-Read latest docs/HANDOFF.md before any implementation or automatic sync/merge.
-
-Laptop comparison batch 1: inspected 25 uploaded files. 16 PyPI metadata JSON files,
-5 global Claude config/backup/temp files, Git config/updater state, session marker and an
-.env of unresolved origin. No project source or shared-memory content in this batch.
-No uploads merged/deleted; development stays paused. See HANDOFF for exact classification.
-
-Laptop folder report: CRYPTO-brain/lane are linked Git worktrees of CRYPTO/.git, not
-independent disposable folders. Brain commit is already an ancestor of main; lane has
-MV2 code absent from main, preserved in WIP 7e9df54b (18 files). Main laptop remains
-f5e474cf with local R8 edits; synchronizer refuses integration while tracked edits exist.
-Await explicit file-copy collector ZIP and remaining ignored-folder inventory. Do not
-remove worktrees or overwrite main with old config. Development remains paused.
-
-2026-10-19 verified laptop export 082613: all 30 selected files match their saved GitHub
-WIP/state versions. Main has newer R8 fixes/docs; lane MV2 has 12 new files absent from
-main and 6 overlapping paths. No new laptop-only edits in this subset. Ignored plans,
-workflow files, staging subfolders and extra memory still need inventory; no deletion or
-claim of full reconciliation. R9 remains partial/paused; R8 full disk gate incomplete.
-
-Remaining inventory: 111,454 metadata rows. Review/Projects appears separate Django HR/payroll
-application; preserve separately. resolve_test is virtualenv/wheels, review/.cache Codex runtime.
-Brain/lane ignored evidence dirs are absent from expected sync-state paths; ignored caches of
-other worktrees are not automatically mirrored by the root checkout. Await 588 selected report/
-script files before deletion or claiming reconciliation complete. No source changes; R9 paused.
-
-Evidence export 083321: all 588 verified, scanner clean; 584 saved to shared .cache paths,
-4 differing adhoc logs/summaries kept as sync-conflict copies. Manifest in .cache/reconciliation.
-Brain historical final GREEN 17594/leg; MV2 focused867 pass followed by tool failures, still
-partial. Prepared strict hash/status-checked laptop updater: backup, checkpoint 5 known R8
-files, merge saved WIP FIRST, merge origin/main, existing sync. Object-only simulation passes;
-Windows execution and actual laptop receipt pending. No deletion or new development.
-
-LATEST user consolidation: one original laptop checkout C:/Users/NSDAA/CRYPTO, SAME existing
-Claude memory and prositesa/crypto GitHub. Retire scattered worktrees only after preservation.
-Tool scripts/consolidate_laptop.py --apply is ready: 14 tests + lint/format/types pass;
-actual Windows run/deletion pending. Uses existing sync lock; verified local private recovery
-archives, shared evidence, pending MV2/R9 patches, and only byte-proven review-copy deletion.
-No unrelated project deletion, new worktree or provider memory. All recovery is inside the
-canonical folder. Read HANDOFF and the resulting consolidation manifest before resuming work.
-
-Latest Copilot follow-up: old path absent; current sync shows two replacement worktrees.
-Use dynamic git worktree listing, not old names. Laptop main received c45f75e1. See latest
-HANDOFF/project note; physical one-folder consolidation is still not fully confirmed.
-
-Copilot follow-up fix ready: 180 tests pass. Linked sync now uses original cache/memory;
-consolidation handles current Copilot names, detached copies and long paths, and refuses
-unreadable inventory. Actual laptop run still pending; client worktree mode remains separate.
+LATEST 2026-10-19 (USER-REQUESTED PAUSE during R10): same original win-naji/main,
+Codex session 01a152f4-fc87-7002-8889-bb65035d810f, same chunk-B claim/shared memory.
+User is returning home and will reconnect. All helpers stopped, no long jobs running.
+R8/R9 COMPLETE, accepted receipts reused: R8 Docker21172/leg; R9 source0e51dc8c,
+Docker21636/leg and Linux142=130 genuine kills+12 proved equivalents/no kill credit.
+Prior RED/INFRA/native selector-gap receipts retained. Whole project incomplete.
+R10 DRAFT ONLY: raw evaluator gates, independent verifier, GateReport, canonical
+keyed input rows/consumption, GuardOrigin/activation/mapping facts, atomic virtual
+paper_guard_snapshot -> (GuardFacts,GuardOrigin), canonical full PaperAccount hash.
+Root just upgraded entry_case/family_case with explicit test GatePolicy/mappings/
+atomic origin; final fixture edits NOT tested. New gate/property/family/verifier tests
+are preserved. Static component checks passed except known unsorted ceiling imports;
+verifier last fixture edit had format only. FIRST verifier pytest58FAILED/1PASSED:
+_case attempts APPROVED with a CLOSED gate report; no R10 GREEN or acceptance.
+NEXT after resume: inspect actual evaluate_gates codes, finish real positive fixtures
+(including management/LIVE/additional mappings), run one baseline then focused tests.
+Verifier still needs global P5 withdrawal-True closure and continuous TradFi open
+horizon past preclose cutoff. retimed_entry_case NOT implemented, replay integration
+NOT created. Rebuild all raw metadata and own virtual guard/origin at replay UTC;
+keep original quality judgment times. Then contract/hash/determinism/mutation/gate.
+No valid current-generation withdrawal exception producer exists: ON fails closed;
+do not infer validity from latest read time. R11/SI1/MV2/Kraken debts remain explicit.
+Read latest docs/HANDOFF.md Now and .cache/p4-impl/R10/pause-checkpoint.json before
+resuming. Source/docs main; evidence/THIS existing memory sync-state. No new lane,
+checkout or provider memory. Router auto_deploy=false until explicit home/connected
+notice and normal deploy checks. No router payload/deploy or real-money activation.
+
+Shared by Claude, Codex and Gemini at the user's request (2026-10-18): use this existing
+index and linked notes, never a separate provider memory.
+
+User 2026-10-19: BIDIRECTIONAL, same files and same names. My updates are Claude's
+reference and Claude's updates are mine; all assistants read/update THIS existing index
+and its existing linked notes IN PLACE. Same original C:/Users/NSDAA/CRYPTO and same
+prositesa/crypto GitHub; no new provider memory or replacement files. Existing sync
+carries these notes under sync-state:claude-memory; do not assume access to chat internals.
+ Read CRYPTO/AGENTS.md and
+docs/HANDOFF.md first for current work; dated status below is historical if newer evidence
+supersedes it. Record handoffs in the existing HANDOFF and decisions in readme-answers.
+
+2026-10-18: sequential takeover of the SAME unfinished task and uncommitted edits in
+C:/Users/NSDAA/CRYPTO when the other assistant hits its usage limit. No separate checkout,
+worktree, branch or task lane for this continuation. Reuse completed checks. Codex finished
+Claude's SI0 prerequisite (saved green gate, 10/10 mutation cases killed, L-1 plan handoffs)
+and continues P4 R8; the exact latest stop belongs in the existing HANDOFF.
+
+2026-10-19 cloud continuation (Codex, linux-5ea07c8892b3): user explicitly confirms
+continuing through the existing GitHub/laptop sync using SAME shared memory, files and task,
+no new branch or memory. Always save exact progress/next steps before stopping; do not keep
+asking for permissions for authorized work. Existing laptop WIP 6a676d7 contained unfinished
+R8 beyond the old HANDOFF. Recovered it into main, kept SI0 evidence. R8 review found seven
+reproduced defects and fixes; focused suite now 72 passed, full cloud Linux gate in progress.
+Read docs/HANDOFF.md for latest exact state and results. Here /home/agent is read-only; the
+same synced memory lives at /workspace/shared/.claude/projects/-workspace-crypto/memory/
+using sync_state.Host(home=Path('/workspace/shared')); never change HOME.
+
+2026-10-19 LATEST: user PAUSED implementation pending actual laptop/GitHub reconciliation,
+including this existing memory. Await laptop export; published laptop WIP is only historical.
+R9 edits are partial/unverified and preserved; R8 full disk-dependent gate is INCOMPLETE.
+Read latest docs/HANDOFF.md before any implementation or automatic sync/merge.
+
+Laptop comparison batch 1: inspected 25 uploaded files. 16 PyPI metadata JSON files,
+5 global Claude config/backup/temp files, Git config/updater state, session marker and an
+.env of unresolved origin. No project source or shared-memory content in this batch.
+No uploads merged/deleted; development stays paused. See HANDOFF for exact classification.
+
+Laptop folder report: CRYPTO-brain/lane are linked Git worktrees of CRYPTO/.git, not
+independent disposable folders. Brain commit is already an ancestor of main; lane has
+MV2 code absent from main, preserved in WIP 7e9df54b (18 files). Main laptop remains
+f5e474cf with local R8 edits; synchronizer refuses integration while tracked edits exist.
+Await explicit file-copy collector ZIP and remaining ignored-folder inventory. Do not
+remove worktrees or overwrite main with old config. Development remains paused.
+
+2026-10-19 verified laptop export 082613: all 30 selected files match their saved GitHub
+WIP/state versions. Main has newer R8 fixes/docs; lane MV2 has 12 new files absent from
+main and 6 overlapping paths. No new laptop-only edits in this subset. Ignored plans,
+workflow files, staging subfolders and extra memory still need inventory; no deletion or
+claim of full reconciliation. R9 remains partial/paused; R8 full disk gate incomplete.
+
+Remaining inventory: 111,454 metadata rows. Review/Projects appears separate Django HR/payroll
+application; preserve separately. resolve_test is virtualenv/wheels, review/.cache Codex runtime.
+Brain/lane ignored evidence dirs are absent from expected sync-state paths; ignored caches of
+other worktrees are not automatically mirrored by the root checkout. Await 588 selected report/
+script files before deletion or claiming reconciliation complete. No source changes; R9 paused.
+
+Evidence export 083321: all 588 verified, scanner clean; 584 saved to shared .cache paths,
+4 differing adhoc logs/summaries kept as sync-conflict copies. Manifest in .cache/reconciliation.
+Brain historical final GREEN 17594/leg; MV2 focused867 pass followed by tool failures, still
+partial. Prepared strict hash/status-checked laptop updater: backup, checkpoint 5 known R8
+files, merge saved WIP FIRST, merge origin/main, existing sync. Object-only simulation passes;
+Windows execution and actual laptop receipt pending. No deletion or new development.
+
+LATEST user consolidation: one original laptop checkout C:/Users/NSDAA/CRYPTO, SAME existing
+Claude memory and prositesa/crypto GitHub. Retire scattered worktrees only after preservation.
+Tool scripts/consolidate_laptop.py --apply is ready: 14 tests + lint/format/types pass;
+actual Windows run/deletion pending. Uses existing sync lock; verified local private recovery
+archives, shared evidence, pending MV2/R9 patches, and only byte-proven review-copy deletion.
+No unrelated project deletion, new worktree or provider memory. All recovery is inside the
+canonical folder. Read HANDOFF and the resulting consolidation manifest before resuming work.
+
+Latest Copilot follow-up: old path absent; current sync shows two replacement worktrees.
+Use dynamic git worktree listing, not old names. Laptop main received c45f75e1. See latest
+HANDOFF/project note; physical one-folder consolidation is still not fully confirmed.
+
+Copilot follow-up fix ready: 180 tests pass. Linked sync now uses original cache/memory;
+consolidation handles current Copilot names, detached copies and long paths, and refuses
+unreadable inventory. Actual laptop run still pending; client worktree mode remains separate.

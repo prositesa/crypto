@@ -14,7 +14,16 @@ into tracked docs/spec/decision-quality-requirements-2026-10-19.md; readme-answe
 records authorization.908bb728 preserves request+boundaries+formatfix, not a claim
 that179features are coded. SAMEclaim read-onlyauditowners router_tests001–060,
 recorder_review061–120, venues_review121–180; eachowns auditrange.json/.md there.
-Root integrates duplicate mechanisms/exactrefs/conflicts/missingphaseacceptance.
+Audit COMPLETE all179:113PARTIAL/57planned/9specificmissing/0wholegroupaccepted.
+Root integrated allnumbered requirements+missingacceptance/sharedmechanisms/phase
+ownership in SAMEannex4ea86e33. Canonicalintegration-audit.json a895267b applies
+explicit9121e2c1 errata excluding28irrelevantKellyrefs/14rows, oldcd3bytes retained
+inhistoryandall3sourceaudits unchanged. Independentmergedreview CLOSED; exactADD
+geometry/equalitywording finalreadback.066openlossbudgetvsoldA7,086clusterCOUNT,
+095/147skill-DDattribution remain explicit newcontracts/nochosenthreshold. New
+quorum/Portfolio/semanticcritique/alternative gaps confirmed, notimplemented.
+Checkpoint9d281ed9 commitsmap+reviewed3fixture repairs; root4contractfixes4d18c809.
+Do not claim requirementdocs/audit implement179features; continueactualphasework.
 HardRiskveto/limits/sourcecriticalfailclosed/explicitLIVE andphasegates remain.
 Do not invent production constants from examples, fakecalibratedconfidence or a
 newexecutionbook forshadow/research postures; no real-moneyexperiment authorization.
@@ -81,13 +90,25 @@ inverse abs(Decimal) traps. Fixed exactFraction sums in intente68b736e/verdict9d
 and delta.copy_abs in evaluatorbac6; ceilingsccbf797a importorderonly. Six fulltyped
 construction/approval/overclose tests reviewed;197numeric+schemas+protectionPASS,
 rootstaticsPASS. P7display-only78e6b06012PASS; actualeconomics stay fixed+hashed.
-Directcontrols659142e725LinuxPASS. All now included final141. Checkpoint423c88f0
-published,20payload/memoryobjects exact atsync-state1418e2e. FullP4-R10/run0001
-started15:24UTC, pytestA/B stillrunning. Tools2newRufferrors102charengine_support
-import, fixed formatting7ec74c2d with EXACTsameAST; sixvaultmypy existingledgerdebt
-preserved. Follow-up wholegate required beforeacceptance. Catalogv579734df4 has
-same58compiled=56runnable+2provenequivalents/no killcredit and279pins; onlyformatted
-helperpin refreshed, oldv1–v4kept. NOprepare/mutantsrun. Fourfileignored runner
+Directcontrols659142e725LinuxPASS. All included final141. Checkpoint423c88f0
+published,20payload/memoryobjects exact atsync-state1418e2e;908bb728request+helper
+format pushed,20exact ate5567c99. FullP4-R10/run0001 RED24newfindings:2Ruff plus
+11newpytestcases/leg;21937PASS16FAIL115SKIP3knowncollect/leg. Sixvaultmypy and5old
+pytestfails/3collect remain unchangedledgerdebt. PreserveRED. Actual667hashes read
+insideBOTHlivegatecontainers exactlymatched original141snapshot, oldhelpera4dee0,
+noannex; gate-run0001-actual-snapshot-provenance.json. Summaryhead908atfinish is
+NOTcopiedtreeidentity. Format7ec helperASTequal; root4d18c809 makes2RiskInputs
+projectionsREQUIRED andfixtureexplicitunknowns, renamespurepermission_states and
+addsD3UTF8; independentASTreviewCLOSED,256LinuxPASS36.58s/667stable/statics4PASS.
+Separate3oldfixture repairs reviewed+committed9d281ed9: depthmin(book10s,raw5s),
+independent syntheticSBOXwireLIVEfacts+freshACTIVE (neverretagPAPER), missingdepth
+exactBOTHraw/publiccodes.128LinuxPASS7.61s/667stable/statics3PASS, all7oldfailedIDs
+covered. No gates/limits/numericaloracles weakened. Fullgate2 NOTRUNyet.
+V6catalog489a5e2958rows/279pins verified, nowhistorical: beforeanyrun primaryrubric
+found2realcontrolgaps (futurequalitynow+1 maskedbypositive-age-only selector;
+numeric-equalDecimalencodings retainedsametieorder). Router ownsONLYverify_gates+
+r10_gate_contracts narrowdirecttests; no prodchange, finalv7/focusedproof/reviewby
+recorder needed beforefreeze. NOprepare/baseline/mutantsrun. Fourfileignored runner
 1854c7c7/ce6680a6/e0be445d/cb6bc21a independentlyreviewedCLOSED after processgroup
 kill/drain, atomicreceipts, privatepyc andstrictwalkSTOP repairs. Root readsource;
 freezecanonical/fullgateactualimage/bundle before execution. Do not edit ANY
@@ -103,8 +124,13 @@ scopeonly, excludeTOP/flush/fullJSON. Independentsource/testreview CLOSED nobloc
 AuthorizedreadonlyARM model16runs220496exactmessages allvalid;15:25:48.481–54.998UTC,
 CPUmeanoverhead .94/1.25/1.06/.21percent (two pairs, notguarantee).256KiB callback
 baseline/observedp99~20.1–20.4ms; integrityONLY/no20msacceptance/livecause. Receipt
-ea0c3a8a; fullpath designbd353220 NOTIMPLEMENTED/NOTRUN, deferrednewaudit/R10.
-No staging/deploy. AutoTRUE/canonical11f frozen; hold sharedlock+auto beforestage.
+ea0c3a8a. Fullpath SHADOWharness260b73e9/tests67862f9c/helpera44b321e FROZEN;
+10LinuxfunctionalPASS2.698s receipt022ace25 afteroriginal9PASS/1unsuitablebytecode
+proofFAIL retained; fixedASTcomparisononly. Reusesexactacceptedreplay500c logic,
+observedSink+terminalconservation; outerCPUincludesreadback/tempcleanup, original
+innerCPUretained, original .7/20/120/120.05 intact. Root mustreadreviewbeforepacedrun.
+No10s/120s/native/staging/deploy. AutoTRUE/canonical11f frozen; holdsharedlock+auto
+beforestage. R11cache-onlydesign resumed, R11productNOTSTARTEDuntilR10acceptance.
 EVIDENCE .cache/kr-design/harden-scripts/router-resume-20261019/, R10/resume-20261019/
 and docs/HANDOFF.md. /data ext4 NVMe755GB available; on-disk reserve count unverified.
 Same existing memory/sync-state mapping only; preserve all earlier RED/INFRA/history.

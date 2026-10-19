@@ -18,7 +18,7 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.exchange_models import Side as OrderSide
 from trader_domain.guard_wire import CeilingKey, CeilingView, GuardFacts, encode
-from trader_domain.market_models import MAX_INT64
+from trader_domain.market_models import MAX_INT64, SessionType
 from trader_domain.market_quality import entry_gate_open
 from trader_domain.risk_book import (
     BookError,
@@ -61,7 +61,6 @@ from trader_domain.risk_inputs import (
     RiskInputs,
     best_bracket_table,
     liquidity_input_admissible,
-    session_at,
     venue_binding_code,
 )
 from trader_domain.risk_intent import (
@@ -387,6 +386,15 @@ class EvaluationPolicy:
             raise ValueError("a supplied closed-bar swing is a positive finite price")
         if self.open_move is not None and not _finite_ratio(self.open_move):
             raise ValueError("a supplied TradFi reopening move is finite and nonnegative")
+        # These unnamed brakes are a commutative multiset. Preserve duplicates and
+        # Decimal encodings, with a stable tie break for equal numeric values.
+        object.__setattr__(
+            self,
+            "downward_multipliers",
+            tuple(
+                sorted(self.downward_multipliers, key=lambda value: (Fraction(value), str(value)))
+            ),
+        )
 
 
 def derive_inputs(
@@ -926,28 +934,29 @@ class _GateRun:
             self.codes.add(RiskCode.SESSION_CLOSED)
             return
         now = Fraction(self.inputs.now_utc_ns, 1_000_000)
-        current = session_at(market.sessions, self.inputs.now_utc_ns // 1_000_000)
-        self.require(
-            current is not None
-            and not current.is_no_trading
-            and current.group is spec.session_group,
-            RiskCode.SESSION_CLOSED,
-        )
-        if current is not None:
-            covered_until = current.end_ms
-            for segment in market.sessions:
-                if segment.start_ms == covered_until and not segment.is_no_trading:
-                    covered_until = segment.end_ms
-            self.require(
-                covered_until - now > self.limits.tradfi_pre_close_cutoff_s * 1000,
-                RiskCode.SESSION_CLOSED,
-            )
+        horizon = now + self.limits.tradfi_pre_close_cutoff_s * 1000
+        covered_until = now
+        seen = False
         for segment in market.sessions:
-            if segment.is_no_trading and now <= segment.start_ms:
-                self.require(
-                    segment.start_ms - now > self.limits.tradfi_pre_close_cutoff_s * 1000,
-                    RiskCode.SESSION_CLOSED,
-                )
+            if segment.end_ms <= now or segment.start_ms > horizon:
+                continue
+            connected = segment.start_ms == covered_until if seen else segment.start_ms <= now
+            if (
+                not connected
+                or segment.group is not spec.session_group
+                or segment.session_type
+                not in {
+                    SessionType.PRE_MARKET,
+                    SessionType.REGULAR,
+                    SessionType.AFTER_MARKET,
+                    SessionType.OVERNIGHT,
+                }
+            ):
+                self.codes.add(RiskCode.SESSION_CLOSED)
+                return
+            seen = True
+            covered_until = Fraction(segment.end_ms)
+        self.require(seen and covered_until > horizon, RiskCode.SESSION_CLOSED)
 
     def liquidity(self) -> None:
         if self.intent.action is IntentAction.MOVE_PROTECTION:

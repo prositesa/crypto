@@ -238,3 +238,56 @@ def test_preclose_cutoff_has_a_real_open_session_positive_control(remaining_ms: 
         approved_case((intent, inputs, limits, state, derived, policy))
     else:
         assert report.codes == (RiskCode.SESSION_CLOSED,)
+
+
+@pytest.mark.parametrize(
+    ("kind", "expected_open"),
+    [
+        ("continuous", True),
+        ("unknown_current", False),
+        ("unknown_future", False),
+        ("overlap_future", False),
+        ("overlap_inside_long_current", False),
+        ("overlap_after_horizon", True),
+    ],
+)
+def test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff(
+    kind: str, *, expected_open: bool
+) -> None:
+    case = family_case(family_spec("XAU", ContractFamily.TRADIFI_PERPETUAL), price=D(100))
+    approved_case(case)
+    intent, inputs, limits, state, derived, policy = case
+    spec, market = inputs.instruments[0], inputs.markets[0]
+    now = inputs.now_utc_ns // NS_PER_MS
+    horizon = now + limits.tradfi_pre_close_cutoff_s * 1000
+    first = SessionSegment(
+        group=spec.session_group,
+        session_type=SessionType.UNKNOWN if kind == "unknown_current" else SessionType.REGULAR,
+        start_ms=now - 86_400_000,
+        end_ms=horizon + 10_000
+        if kind in {"overlap_after_horizon", "overlap_inside_long_current"}
+        else now + 900_000,
+    )
+    following = SessionSegment(
+        group=spec.session_group,
+        session_type=SessionType.UNKNOWN if kind == "unknown_future" else SessionType.REGULAR,
+        start_ms=now + 900_000
+        if kind == "overlap_inside_long_current"
+        else horizon + 1
+        if kind == "overlap_after_horizon"
+        else first.end_ms - (1 if kind == "overlap_future" else 0),
+        end_ms=horizon + 20_000
+        if kind in {"overlap_after_horizon", "overlap_inside_long_current"}
+        else horizon + 1,
+    )
+    market = market.model_copy(
+        update={"sessions": (first, following), "sessions_as_of_utc_ns": inputs.now_utc_ns}
+    )
+    changed = inputs.model_copy(update={"markets": (market,)})
+    report = evaluate_gates(intent, changed, limits, state, policy)
+    assert report.open is expected_open
+    if expected_open:
+        approved_case((intent, changed, limits, state, derived, policy))
+    else:
+        assert report.codes == (RiskCode.SESSION_CLOSED,)
+        assert evaluate(intent, changed, limits, state, derived, policy).approval is None

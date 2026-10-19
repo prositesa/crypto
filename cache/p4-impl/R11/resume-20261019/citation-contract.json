@@ -3,7 +3,7 @@
   "owner": "/root/venues_review",
   "date": "2026-10-19",
   "source_checkpoint": "cd8abee6a73d6bf667efe3bdf404350a05961188",
-  "status": "READONLY_CONTRACT_READY_WITH_THREE_ROOT_CHOICES",
+  "status": "ROOT_ADOPTED_ENVELOPE_BOUNDARY_V2_AND_APP_DEFERRED",
   "r11_accepted": false,
   "product_edits": 0,
   "test_edits": 0,
@@ -37,48 +37,196 @@
     "ceiling_set_sha256": {
       "type": "Sha256Hex | None; absent serialization when None only",
       "value": "original supplier CeilingView.sha256",
-      "never_substitute": ["sha256(encode(CeilingView))", "GuardFacts.ceiling_set_sha256", "RiskLimitSet.content_hash", "policy_hash"],
-      "refs": ["src/trader_domain/guard_wire.py:378", "src/trader_domain/risk_verdict.py:365", ".cache/p4-design/PLAN.md:1777"]
+      "never_substitute": [
+        "sha256(encode(CeilingView))",
+        "GuardFacts.ceiling_set_sha256",
+        "RiskLimitSet.content_hash",
+        "policy_hash"
+      ],
+      "refs": [
+        "src/trader_domain/guard_wire.py:378",
+        "src/trader_domain/risk_verdict.py:365",
+        ".cache/p4-design/PLAN.md:1777"
+      ]
     },
     "guard_facts_sha256": {
       "type": "Sha256Hex | None; absent serialization when None only",
       "value": "sha256(encode(original supplier GuardFacts)).hexdigest()",
-      "refs": ["src/trader_domain/guard_wire.py:817", "src/trader_domain/risk_evaluate.py:2742", "src/trader_domain/risk_verify.py:1635"]
+      "refs": [
+        "src/trader_domain/guard_wire.py:817",
+        "src/trader_domain/risk_evaluate.py:2742",
+        "src/trader_domain/risk_verify.py:1635"
+      ]
     },
     "facts_seq": {
       "type": "StrictInt >= 0 | None; preserve actual zero",
       "value": "original supplier GuardFacts.facts_seq",
       "not_acknowledgment": true,
-      "refs": ["src/trader_domain/guard_wire.py:559", "src/trader_domain/risk_verdict.py:367", "src/trader_domain/risk_ports.py:117"]
+      "refs": [
+        "src/trader_domain/guard_wire.py:559",
+        "src/trader_domain/risk_verdict.py:367",
+        "src/trader_domain/risk_ports.py:117"
+      ]
     },
     "decision_context_sha256": {
       "type": "Sha256Hex | None",
       "value": "exact independently retained strict-v2 context hash computed before record hash",
       "minimal_context_required": false,
-      "refs": ["src/trader_domain/risk_replay.py:414", "src/trader_domain/risk_replay.py:432", "src/trader_domain/risk_records.py:360"]
+      "refs": [
+        "src/trader_domain/risk_replay.py:414",
+        "src/trader_domain/risk_replay.py:432",
+        "src/trader_domain/risk_records.py:360"
+      ]
     }
   },
   "matrix": [
-    {"id":"ENTRY","sources":"C,G supplied and valid","refs":["C.sha256","H(G)","G.facts_seq","H2"],"payload":"entry only","require":"Exact original-policy wire and ApprovalProvenance agreement plus independent verify"},
-    {"id":"PROTECTION","sources":"C,G supplied and valid","refs":["C.sha256","H(G)","G.facts_seq","H2"],"payload":"protection only; no reservation","require":"Whole actual held position; same raw/provenance agreement"},
-    {"id":"MISSING_GUARD","sources":"C supplied; G absent","refs":["C.sha256",null,null,"H2 iff full dependencies"],"payload":"none","verdict":"Actual refusal; LIVE guard raw gate adds GUARD_UNAVAILABLE, virtual CALC_FAILURE"},
-    {"id":"MISSING_CEILING","sources":"C absent; G supplied","refs":[null,"H(G)","G.facts_seq","H2 iff full dependencies"],"payload":"none","verdict":"Actual refusal; guard sizing check uses LIVE GUARD_UNAVAILABLE / virtual CALC_FAILURE if reached; earlier codes retained","never":"Borrow G.ceiling_set_sha256"},
-    {"id":"MISSING_BOTH","sources":"C,G absent","refs":[null,null,null,"H2 iff full dependencies"],"payload":"none","verdict":"Actual refusal; no fabricated data"},
-    {"id":"C_G_CLAIM_MISMATCH","sources":"C.sha256 != G.ceiling_set_sha256","refs":["C.sha256","H(G)","G.facts_seq","H2"],"payload":"none","verdict":"CALC_FAILURE if _guard_inputs equality is reached; preserve complete actual refusal","preserve":"Both raw original wires and conflicting claim"},
-    {"id":"POLICY_SOURCE_MISMATCH_REJECTED","sources":"Original supplier wires differ from policy wire","refs":["Original C.sha256 or absent","Original H(G) or absent","Original G.facts_seq or absent","H2 iff complete"],"payload":"none","require":"Preserve original policy, raw wires and actual rejected replay; do not normalize"},
-    {"id":"EXECUTABLE_EVIDENCE_MISMATCH","sources":"Any supplied raw/policy/record/provenance mismatch","refs":"No valid executable evidence link","payload":"must not escape","require":"Builder raises evidence binding error; application owns operational failure response; no invented economic code"},
-    {"id":"DRY_PREVIEW","sources":"Real full sources when available","refs":"Complete original refs/H2 only as pure in-memory diagnostic values","payload":"none","side_effects":"No reservation, ID, audit append, context/scenario/state persistence"},
-    {"id":"MINIMAL_REDUCTION","sources":"No entry sources required","refs":[null,null,null,null],"payload":"none","require":"Current valid reducing verdict survives source/audit failures under INV-20; no forced context"},
-    {"id":"ENRICHED_REDUCTION","sources":"Optional already supplied snapshots only","refs":"Only actual representable original refs; full context optional","payload":"none","require":"Never wait for entry sources to enrich reduction"},
-    {"id":"MALFORMED_RAW_CLAIM","sources":"Wire-encodable bad ceiling hash or negative facts_seq","refs":"Root decision needed; never substitute zero/coerce","payload":"none","require":"Explicit fault retention; distinguish malformed from absent"}
+    {
+      "id": "ENTRY",
+      "sources": "C,G supplied and valid",
+      "refs": [
+        "C.sha256",
+        "H(G)",
+        "G.facts_seq",
+        "H2"
+      ],
+      "payload": "entry only",
+      "require": "Exact original-policy wire and ApprovalProvenance agreement plus independent verify"
+    },
+    {
+      "id": "PROTECTION",
+      "sources": "C,G supplied and valid",
+      "refs": [
+        "C.sha256",
+        "H(G)",
+        "G.facts_seq",
+        "H2"
+      ],
+      "payload": "protection only; no reservation",
+      "require": "Whole actual held position; same raw/provenance agreement"
+    },
+    {
+      "id": "MISSING_GUARD",
+      "sources": "C supplied; G absent",
+      "refs": [
+        "C.sha256",
+        null,
+        null,
+        "H2 iff full dependencies"
+      ],
+      "payload": "none",
+      "verdict": "Actual refusal; LIVE guard raw gate adds GUARD_UNAVAILABLE, virtual CALC_FAILURE"
+    },
+    {
+      "id": "MISSING_CEILING",
+      "sources": "C absent; G supplied",
+      "refs": [
+        null,
+        "H(G)",
+        "G.facts_seq",
+        "H2 iff full dependencies"
+      ],
+      "payload": "none",
+      "verdict": "Actual refusal; guard sizing check uses LIVE GUARD_UNAVAILABLE / virtual CALC_FAILURE if reached; earlier codes retained",
+      "never": "Borrow G.ceiling_set_sha256"
+    },
+    {
+      "id": "MISSING_BOTH",
+      "sources": "C,G absent",
+      "refs": [
+        null,
+        null,
+        null,
+        "H2 iff full dependencies"
+      ],
+      "payload": "none",
+      "verdict": "Actual refusal; no fabricated data"
+    },
+    {
+      "id": "C_G_CLAIM_MISMATCH",
+      "sources": "C.sha256 != G.ceiling_set_sha256",
+      "refs": [
+        "C.sha256",
+        "H(G)",
+        "G.facts_seq",
+        "H2"
+      ],
+      "payload": "none",
+      "verdict": "CALC_FAILURE if _guard_inputs equality is reached; preserve complete actual refusal",
+      "preserve": "Both raw original wires and conflicting claim"
+    },
+    {
+      "id": "POLICY_SOURCE_MISMATCH_REJECTED",
+      "sources": "Original supplier wires differ from policy wire",
+      "refs": [
+        "Original C.sha256 or absent",
+        "Original H(G) or absent",
+        "Original G.facts_seq or absent",
+        "H2 iff complete"
+      ],
+      "payload": "none",
+      "require": "Preserve original policy, raw wires and actual rejected replay; do not normalize"
+    },
+    {
+      "id": "EXECUTABLE_EVIDENCE_MISMATCH",
+      "sources": "Any supplied raw/policy/record/provenance mismatch",
+      "refs": "No valid executable evidence link",
+      "payload": "must not escape",
+      "require": "Builder raises evidence binding error; application owns operational failure response; no invented economic code"
+    },
+    {
+      "id": "DRY_PREVIEW",
+      "sources": "Real full sources when available",
+      "refs": "Complete original refs/H2 only as pure in-memory diagnostic values",
+      "payload": "none",
+      "side_effects": "No reservation, ID, audit append, context/scenario/state persistence"
+    },
+    {
+      "id": "MINIMAL_REDUCTION",
+      "sources": "No entry sources required",
+      "refs": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "payload": "none",
+      "require": "Current valid reducing verdict survives source/audit failures under INV-20; no forced context"
+    },
+    {
+      "id": "ENRICHED_REDUCTION",
+      "sources": "Optional already supplied snapshots only",
+      "refs": "Only actual representable original refs; full context optional",
+      "payload": "none",
+      "require": "Never wait for entry sources to enrich reduction"
+    },
+    {
+      "id": "MALFORMED_RAW_CLAIM",
+      "sources": "Wire-encodable bad ceiling hash or negative facts_seq",
+      "refs": "Each independently valid actual original reference; H(G) can remain while negative sequence or malformed ceiling ID is absent",
+      "payload": "none",
+      "require": "No pair/whole-context envelope rule; retain original malformed raw/fault evidence; no coercion/inference/placeholder; app/v2 blocks incomplete executable evidence",
+      "root_resolved_envelope": true
+    }
   ],
   "strict_v2": {
     "v1_unchanged": true,
     "exact_version": 2,
-    "proposed_original_fields": ["required nullable original supplier ceiling wire", "required nullable original supplier guard wire"],
-    "separate_from": ["policy.ceiling_wire", "policy.guard_wire"],
+    "proposed_original_fields": [
+      "required nullable original supplier ceiling wire",
+      "required nullable original supplier guard wire"
+    ],
+    "separate_from": [
+      "policy.ceiling_wire",
+      "policy.guard_wire"
+    ],
     "full_dependencies": "All current v1 typed intent/inputs/limits/pre_state/derived/policy/audit previous hash/time; no dummy reduced context",
-    "hash_order": ["full context payload plus original wires and exact audit coordinates", "H2", "record body citing H2 plus original refs", "record H", "outer atomic association"],
+    "hash_order": [
+      "full context payload plus original wires and exact audit coordinates",
+      "H2",
+      "record body citing H2 plus original refs",
+      "record H",
+      "outer atomic association"
+    ],
     "context_contains_record_hash": false,
     "replay": "Deserialize canonical stored bytes against independent expected H2; evaluate unchanged stored policy; preserve complete actual answer; build record from stored original source snapshots; compare complete answer/record; enforce extra agreement for executable results",
     "prior_reuse_claimed": false,
@@ -86,18 +234,92 @@
     "durable_store_or_producer_tokens_implemented": false
   },
   "important_existing_behavior": [
-    {"finding":"Policy hash binds full wire snapshot SHA, distinct from ceiling set ID","refs":["src/trader_domain/risk_evaluate.py:314","src/trader_domain/risk_evaluate.py:342"]},
-    {"finding":"Dry approved entry computes internal non-dry policy hash then returns public dry=True; protection also clears internal reservation_id","refs":["src/trader_domain/risk_evaluate.py:2653","src/trader_domain/risk_evaluate.py:2757","src/trader_domain/risk_evaluate.py:2767"],"implication":"No universal equality check between verdict.policy_hash and original captured policy.policy_hash"},
-    {"finding":"Public dry/rejected/reducing answers are not executable verifier candidates","refs":["src/trader_domain/risk_verify.py:2087","src/trader_domain/risk_ports.py:319"]},
-    {"finding":"Wire str/int fields do not impose Sha256Hex or nonnegative sequence; codec canonical shape is not semantic linkage/authentication","refs":["src/trader_domain/guard_wire.py:390","src/trader_domain/guard_wire.py:557","src/trader_domain/guard_wire.py:958"]},
-    {"finding":"Guard cost constants do not cover instrument fees, funding or every execution cost","refs":["src/trader_domain/guard_wire.py:378","src/trader_domain/risk_inputs.py:835","src/trader_domain/risk_evaluate.py:1621"]}
+    {
+      "finding": "Policy hash binds full wire snapshot SHA, distinct from ceiling set ID",
+      "refs": [
+        "src/trader_domain/risk_evaluate.py:314",
+        "src/trader_domain/risk_evaluate.py:342"
+      ]
+    },
+    {
+      "finding": "Dry approved entry computes internal non-dry policy hash then returns public dry=True; protection also clears internal reservation_id",
+      "refs": [
+        "src/trader_domain/risk_evaluate.py:2653",
+        "src/trader_domain/risk_evaluate.py:2757",
+        "src/trader_domain/risk_evaluate.py:2767"
+      ],
+      "implication": "No universal equality check between verdict.policy_hash and original captured policy.policy_hash"
+    },
+    {
+      "finding": "Public dry/rejected/reducing answers are not executable verifier candidates",
+      "refs": [
+        "src/trader_domain/risk_verify.py:2087",
+        "src/trader_domain/risk_ports.py:319"
+      ]
+    },
+    {
+      "finding": "Wire str/int fields do not impose Sha256Hex or nonnegative sequence; codec canonical shape is not semantic linkage/authentication",
+      "refs": [
+        "src/trader_domain/guard_wire.py:390",
+        "src/trader_domain/guard_wire.py:557",
+        "src/trader_domain/guard_wire.py:958"
+      ]
+    },
+    {
+      "finding": "Guard cost constants do not cover instrument fees, funding or every execution cost",
+      "refs": [
+        "src/trader_domain/guard_wire.py:378",
+        "src/trader_domain/risk_inputs.py:835",
+        "src/trader_domain/risk_evaluate.py:1621"
+      ]
+    }
   ],
   "root_choices": [
-    {"id":"MALFORMED_RETENTION","choice":"Strict-v2 raw diagnostic representation versus explicit pre-context collection fault","recommendation":"Explicit evidence-construction refusal and raw/fault retention through separately specified fault path until a typed fault-context schema is approved; normal absent/partial refs remain supported"},
-    {"id":"BUILDER_API","choice":"Additive strict builder name/placement and complete GateAnswer input","recommendation":"Leave old check_record invocation exact; new binding path takes actual original snapshots and complete answer/context link, not verdict alone"},
-    {"id":"PUBLICATION_ERROR","choice":"Evidence-builder mismatch error versus economic verdict construction","recommendation":"Reject executable evidence binding; application owns operational failure outcome; preserve actual rejected economic decisions without normalization or invented code"}
+    {
+      "id": "MALFORMED_RETENTION",
+      "choice": "Deferred strict-v2 diagnostic representation versus separately typed collection-fault context only; envelope independence already adopted",
+      "recommendation": "No additional envelope constraint; preserve malformed raw/fault evidence and independently valid original citations; decide context schema before v2 implementation"
+    },
+    {
+      "id": "BUILDER_API",
+      "choice": "Deferred strict-v2/application binding builder name/placement and complete GateAnswer input; small envelope slice need not implement this",
+      "recommendation": "Leave old check_record invocation exact; new binding path takes actual original snapshots and complete answer/context link, not verdict alone"
+    },
+    {
+      "id": "PUBLICATION_ERROR",
+      "choice": "Evidence-builder mismatch error versus economic verdict construction",
+      "recommendation": "Reject executable evidence binding; application owns operational failure outcome; preserve actual rejected economic decisions without normalization or invented code"
+    }
   ],
-  "future_acceptance_controls_not_run": ["Legacy omitted-field bytes/hash and v1 unchanged", "Every missing/partial matrix row", "Genuine entry/protection", "Foreign raw-policy-provenance hash/sequence/mark/bracket negatives", "Actual sequence zero preserved", "Dry side-effect spies", "Minimal reduction with entry sources bombed", "Fresh-process stored-only v2 dry/refusal replay", "Original and policy wire/ref/audit-coordinate/external-H2 mutation", "Unsupported version/noncanonical/cycle/nested forgery"],
+  "future_acceptance_controls_not_run": [
+    "Legacy omitted-field bytes/hash and v1 unchanged",
+    "Every missing/partial matrix row",
+    "Genuine entry/protection",
+    "Foreign raw-policy-provenance hash/sequence/mark/bracket negatives",
+    "Actual sequence zero preserved",
+    "Dry side-effect spies",
+    "Minimal reduction with entry sources bombed",
+    "Fresh-process stored-only v2 dry/refusal replay",
+    "Original and policy wire/ref/audit-coordinate/external-H2 mutation",
+    "Unsupported version/noncanonical/cycle/nested forgery"
+  ],
   "h1_accepted_limited_source_unchanged": true,
-  "r11_complete": false
+  "r11_complete": false,
+  "source_pins_rechecked_after_artifact_write": true,
+  "source_read_scope": "Relevant API bodies/codec/provenance and exact PLAN amendments; metadata/read searches of existing record/replay tests; no claim of exhaustive repository audit.",
+  "markdown_sha256": "50067c3726df37965863997bb293541019b972d7ff34488e5041cc5ddbf73c02",
+  "adopted_envelope_boundary": {
+    "fields_independently_optional": true,
+    "serialization": "Per-field exclude_if(value is None), preserving actual zero",
+    "hash_fields": "ceiling_set_sha256, guard_facts_sha256, decision_context_sha256: strict Sha256Hex",
+    "facts_seq": "StrictInt >=0 | None",
+    "pairing_required": false,
+    "whole_context_required": false,
+    "executable_completeness_checked_here": false,
+    "never": "Infer from verdict, substitute mismatched policy/guard ceiling claim, fabricate placeholder or zero",
+    "malformed_example": "Actual wire hash may remain while negative facts_seq is omitted; original malformed claim stays in raw/fault evidence",
+    "future_owner": "Application/strict-v2 must enforce executable raw/provenance completeness and equality",
+    "source_change_authorized_to_reviewer": false
+  },
+  "no_concrete_spec_blocker_to_adopted_envelope": true
 }

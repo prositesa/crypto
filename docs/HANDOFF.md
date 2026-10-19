@@ -59,9 +59,11 @@ commit. History stays in git; this file says only what is true now.
   Native architecture follow-up: 291 passed/one Windows pywin32 process-lock-closure
   failure (windows vault imports, not changed by R9); no clean full native claim.
   HYG-1 __all__ AugAssign issue fixed without changing the scanner. Full Docker is required.
-  Exact current step: commit this integrated R9 checkpoint, finish actual binding-cap
-  cases (book, stress/margin/CVaR, execution) in the three assigned new test files,
-  then run the pinned mutation catalogue and original full R9 Docker gate;
+  Integrated checkpoint 363b93a9 is explicitly pushed to main. Actual binding-cap
+  files are complete: book36, budget7, execution24 cases, focused lint/types pass.
+  Exact current step: checkpoint execution tests, prepare a fresh final mutation harness
+  (142 unique bundles, zero anchor/missing-target gaps), then execute it alongside the
+  original full P4-R9 Docker gate on frozen production/test source;
   fix genuine findings without changing ledger/scanners/product limits. Do not redo R8.
   Continue subsequent existing plan tasks after their gates, with small commits and sync.
   No autonomous real-money activation or secrets in chat; router changes use sync deploy.
@@ -122,8 +124,10 @@ commit. History stays in git; this file says only what is true now.
   available100 and undispatched same-pool margin25, entry sized100 and verifier rejected,
   instead of clipping to75. Root applied subtraction once in candidate.pool_available,
   filtering undispatched same-(segment,asset), exact Fraction FX before final downward USD
-  rounding. Ruff/mypy pass; affected execution controls pending. Prior258 source receipt
-  predates this narrow source change. No full gate has started while fixtures are changing.
+  rounding. Affected execution controls now pass: clipped.750, dispatched/different-pool
+  allow1.000. Full new execution file has24 covered cases including .005 joint LOT grid;
+  Ruff/mypy pass. Prior258 source receipt predates this narrow source change.
+  Source/tests now frozen for final mutation and full Docker snapshots; no full gate yet.
   Paper producer debt: SI1's coin golden A=21.80/X=19.80/K=2.00 does not match the published
   inverse formula and rounding (W=19.95151516, K=2.004 for the cited figures). Current paper
   facts require explicit virtual settlement x_pos_usd without inventing that producer. Resolve

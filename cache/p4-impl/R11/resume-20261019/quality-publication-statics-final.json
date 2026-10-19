@@ -1,0 +1,42 @@
+{
+  "status": "ACTUAL_STATIC_PASS_NO_RUNTIME",
+  "commands": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff check src/trader_domain/quality_publication.py src/trader/marketdata/publisher.py src/trader/marketdata/state.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff format --check src/trader_domain/quality_publication.py src/trader/marketdata/publisher.py src/trader/marketdata/state.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m mypy --strict --no-incremental src/trader_domain/quality_publication.py src/trader/marketdata/publisher.py src/trader/marketdata/state.py"
+  ],
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "d9829b",
+        "wall_time_seconds": 0.788009,
+        "exit_code": 0,
+        "original_token_count": 30,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "f80a81",
+        "wall_time_seconds": 0.773817,
+        "exit_code": 0,
+        "original_token_count": 31,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n3 files already formatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "8f3f46",
+        "wall_time_seconds": 2.7134833,
+        "exit_code": 0,
+        "original_token_count": 36,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 3 source files\r\n"
+      }
+    }
+  ],
+  "runtime_calls": 0,
+  "tests": 0
+}

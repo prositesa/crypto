@@ -1,0 +1,179 @@
+{
+  "status": "SOURCE_FROZEN_STATIC_PASS_RUNTIME_PENDING_ROOT",
+  "claim": "4ac102e6; root adoption b675 and sync complete before coding",
+  "sources": {
+    "src/trader_domain/quality_publication.py": {
+      "sha256": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
+      "bytes": 15438,
+      "preserved": ".cache/p4-impl/R11/resume-20261019/quality-publication-source-history/final-quality_publication.py-1626e31e"
+    },
+    "src/trader/marketdata/publisher.py": {
+      "sha256": "eb5575f1b5e1ab19cbe1d01de63c97b9e884cee7da3f6651d6f10f51d1abfcc7",
+      "bytes": 28110,
+      "preserved": ".cache/p4-impl/R11/resume-20261019/quality-publication-source-history/final-publisher.py-eb5575f1"
+    },
+    "src/trader/marketdata/state.py": {
+      "sha256": "adb14e67894757f4fac5c829625966ab1a8e7722d33a1a8ff89d86254b643eea",
+      "bytes": 39331,
+      "preserved": ".cache/p4-impl/R11/resume-20261019/quality-publication-source-history/final-state.py-adb14e67"
+    }
+  },
+  "root_adoption": {
+    "path": ".cache/p4-impl/R11/resume-20261019/quality-publication-root-adoption.json",
+    "sha256": "b67512d3c28fd4486b61a77df4009ff6517356367e0cf1116fc43818cbc7f859"
+  },
+  "compatibility_refinements": [
+    "No new public MarketViewImpl method; capture lives ONLY on actual store.",
+    "ContractRecord native original fields checked BEFORE native public model_validate(strict=True); no JSON serialization and no Decimal encoding normalization.",
+    "Private one-pointer legacy result capture preserves stored IS result identities while private provenance remains separately detached."
+  ],
+  "unchanged12_adopted_source_design_pins": {
+    "src/trader/marketdata/session.py": {
+      "expected": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+      "actual": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+      "exact": true
+    },
+    "src/trader/marketdata/reconcile.py": {
+      "expected": "b2535aada5415911df4da6cb285a18387cdf7a7292c4014e024fdff53f3c85a2",
+      "actual": "b2535aada5415911df4da6cb285a18387cdf7a7292c4014e024fdff53f3c85a2",
+      "exact": true
+    },
+    "src/trader/marketdata/loopmon.py": {
+      "expected": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+      "actual": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+      "exact": true
+    },
+    "src/trader/marketdata/universe.py": {
+      "expected": "6113a4b08077cd6b4afa4912b7708ced8a53faa814a13298168b2aa9ae682b2f",
+      "actual": "6113a4b08077cd6b4afa4912b7708ced8a53faa814a13298168b2aa9ae682b2f",
+      "exact": true
+    },
+    "src/trader_domain/market_quality.py": {
+      "expected": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "actual": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "exact": true
+    },
+    "src/trader_domain/market_models.py": {
+      "expected": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "actual": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "exact": true
+    },
+    "src/trader_domain/contract_family.py": {
+      "expected": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+      "actual": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+      "exact": true
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "expected": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "actual": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "exact": true
+    },
+    "src/trader_domain/clock.py": {
+      "expected": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+      "actual": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+      "exact": true
+    },
+    "src/trader_domain/market_ports.py": {
+      "expected": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "actual": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "exact": true
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "expected": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "actual": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "exact": true
+    },
+    ".cache/p4-impl/R11/resume-20261019/actual-source-owner-collector-api.json": {
+      "expected": "b1a9b01b80badaacccbb02201a4897eb7e8d882efcbb875a8a9488e56b74ecb3",
+      "actual": "b1a9b01b80badaacccbb02201a4897eb7e8d882efcbb875a8a9488e56b74ecb3",
+      "exact": true
+    }
+  },
+  "unchanged7_old_tests": {
+    "tests/unit/marketdata/test_publisher.py": {
+      "expected": "9207c59b35a3858164c11d1019a72c20f8832c94a45332f310b8727c94abde36",
+      "actual": "9207c59b35a3858164c11d1019a72c20f8832c94a45332f310b8727c94abde36",
+      "exact": true
+    },
+    "tests/unit/marketdata/test_view.py": {
+      "expected": "14164e1da33e85792343deee265545f9dd03dd6eedf4b0e99696ced213eb4d7c",
+      "actual": "14164e1da33e85792343deee265545f9dd03dd6eedf4b0e99696ced213eb4d7c",
+      "exact": true
+    },
+    "tests/unit/marketdata/test_state_listing.py": {
+      "expected": "99e2d2a3499c1a2cf5360763d4d4e91468374a909ef6f009fba37efa1363f415",
+      "actual": "99e2d2a3499c1a2cf5360763d4d4e91468374a909ef6f009fba37efa1363f415",
+      "exact": true
+    },
+    "tests/unit/marketdata/test_state_unproven.py": {
+      "expected": "2fbe8d1aa5d1b87c86bcebafc6c43c0af9c061d6dd60c4a3d75a3a6f0f3d252a",
+      "actual": "2fbe8d1aa5d1b87c86bcebafc6c43c0af9c061d6dd60c4a3d75a3a6f0f3d252a",
+      "exact": true
+    },
+    "tests/unit/marketdata/test_state_tops.py": {
+      "expected": "6e8b2d5d8e0463b826fa1cbfbfee214c87c79b8996301ed05dd1bfa7f5ebc60c",
+      "actual": "6e8b2d5d8e0463b826fa1cbfbfee214c87c79b8996301ed05dd1bfa7f5ebc60c",
+      "exact": true
+    },
+    "tests/unit/marketdata/test_state_marks.py": {
+      "expected": "dd7257b74816eb677f023f096b137dd4e11bd5d52103e97ce938c67aaf219194",
+      "actual": "dd7257b74816eb677f023f096b137dd4e11bd5d52103e97ce938c67aaf219194",
+      "exact": true
+    },
+    "tests/unit/marketdata/test_state_books.py": {
+      "expected": "01632ba7066a1539d14c0544f6a357d18cac88d74bea60a674b098195f51f097",
+      "actual": "01632ba7066a1539d14c0544f6a357d18cac88d74bea60a674b098195f51f097",
+      "exact": true
+    }
+  },
+  "qualified_function_read_proof": {
+    "publisher.py": {
+      "baseline_sha256": "5d2520cf38c430dceb486cbc8199192101129e91deb3b3d29c0932bf4ee947f2",
+      "current_sha256": "eb5575f1b5e1ab19cbe1d01de63c97b9e884cee7da3f6651d6f10f51d1abfcc7",
+      "baseline_qualified_function_count": 33,
+      "changed_old_functions": [
+        "VerdictPublisher._context",
+        "VerdictPublisher.run_pass"
+      ],
+      "unchanged_old_function_count": 31,
+      "new_functions": [],
+      "all_old_MarketViewImpl_functions_byte_exact": true
+    },
+    "state.py": {
+      "baseline_sha256": "8ae3c7ae43867d310667cb87a2a0bba6d7f649be6bfee6f1294d94e338e4c3c0",
+      "current_sha256": "adb14e67894757f4fac5c829625966ab1a8e7722d33a1a8ff89d86254b643eea",
+      "baseline_qualified_function_count": 49,
+      "changed_old_functions": [
+        "MarketStateStore.__init__",
+        "MarketStateStore._drop_from",
+        "MarketStateStore._forget",
+        "MarketStateStore.invalidate_all",
+        "MarketStateStore.mark_connection_down",
+        "MarketStateStore.publish_verdicts",
+        "MarketStateStore.set_listing",
+        "MarketStateStore.stored_global_verdict",
+        "MarketStateStore.stored_verdict"
+      ],
+      "unchanged_old_function_count": 40,
+      "new_functions": [
+        "MarketStateStore._begin_quality_pass",
+        "MarketStateStore._clear_quality_provenance",
+        "MarketStateStore._published_quality_values",
+        "MarketStateStore._remove_quality_row",
+        "MarketStateStore.capture_quality_pass",
+        "_QualityPassWriter.publish"
+      ],
+      "all_old_MarketViewImpl_functions_byte_exact": true
+    }
+  },
+  "statics": {
+    "path": ".cache/p4-impl/R11/resume-20261019/quality-publication-statics-final.json",
+    "sha256": "14f7741cff20dd6bb6bc0364532e1cc05eebaa7258ed4b95fee469d3c6376456",
+    "all3_exit0": true
+  },
+  "history": "First written and pre-static/native/identity versions retained as separate exact files in quality-publication-source-history; actual first static RED retained in quality-publication-statics-first.json.",
+  "source_read_fix": "First patch's disconnect-clear block landed at an ordinary top check; exact first bytes preserved, moved before first static invocation. No executed RED claim for that reader finding.",
+  "runtime_calls": 0,
+  "tests": 0,
+  "limitations": "Legacy structural association only. UTC judgment unavailable. No complete raw facts/hysteresis rollback/thread-safety/source-owner/ENTRY/currentness/latency or R11 acceptance. Reentrant controls during failing copy stay applied; writer does not restore old root."
+}

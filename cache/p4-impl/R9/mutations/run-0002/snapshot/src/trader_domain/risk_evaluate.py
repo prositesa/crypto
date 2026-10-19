@@ -1299,7 +1299,7 @@ class _EntryCase:
             )
         effective = effective_risk_fraction(
             requested=request,
-            kelly_cap=kelly,
+            kelly_cap=_ONE,
             per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade),
             multipliers=factors,
             reentry_cap=None if reentry is None else reentry.risk_fraction,

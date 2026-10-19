@@ -1,0 +1,57 @@
+--- a/src/trader/config/keys.py
++++ b/src/trader/config/keys.py
+@@ -192,7 +192,6 @@
+     ge: Decimal | None = None,
+     gt: Decimal | None = None,
+     le: Decimal | None = None,
+-    lt: Decimal | None = None,
+     cls: KeyClass = KeyClass.H,
+ ) -> Key[Decimal]:
+     """A strict ``Decimal`` key for money, quantities and hard limits (code rule: never a float).
+@@ -208,7 +207,7 @@
+         annotation=Annotated[
+             Decimal,
+             BeforeValidator(_decimal_from_text),
+-            Field(strict=True, ge=ge, gt=gt, le=le, lt=lt, allow_inf_nan=False),
++            Field(strict=True, ge=ge, gt=gt, le=le, allow_inf_nan=False),
+         ],
+         type_name="decimal",
+         default=with_default(default),
+@@ -2064,12 +2063,17 @@
+     default=3000,
+     reason="Plan amendment 8: the oldest guard snapshot an entry may cite",
+ )
+-RISK_GUARD_FENCE_MARGIN: Final = decimal_key(
+-    "risk.guard.fence_margin",
+-    default=Decimal("0.02"),
++RISK_GUARD_FENCE_MARGIN: Final[Key[Decimal]] = Key(
++    name="risk.guard.fence_margin",
++    cls=KeyClass.H,
++    annotation=Annotated[
++        Decimal,
++        BeforeValidator(_decimal_from_text),
++        Field(strict=True, ge=_ZERO, lt=_ONE, allow_inf_nan=False),
++    ],
++    type_name="decimal",
++    default=with_default(Decimal("0.02")),
+     source=_labelled("Plan amendment 8: the discount applied to every guard headroom figure"),
+-    ge=_ZERO,
+-    lt=_ONE,
+ )
+ RISK_GUARD_AUTHORITY_MARGIN_MS: Final = int_key(
+     "risk.guard.authority_margin_ms",
+--- a/tests/unit/risk/test_limit_set.py
++++ b/tests/unit/risk/test_limit_set.py
+@@ -213,9 +213,9 @@
+     assert changed.max_coin_collateral_fraction == Decimal(10)
+     assert changed.content_hash != baseline.content_hash
+     assert RiskLimitSet.from_record(changed.to_record()) == changed
+-    assert {name for name in LIMIT_KEYS if baseline.to_values()[name] != changed.to_values()[name]} == {
+-        key
+-    }
++    assert {
++        name for name in LIMIT_KEYS if baseline.to_values()[name] != changed.to_values()[name]
++    } == {key}
+     values = dict(LIMIT_VALUES)
+     del values[key]
+     with pytest.raises(ValueError, match=r"risk\.limits\.max_coin_collateral_fraction"):

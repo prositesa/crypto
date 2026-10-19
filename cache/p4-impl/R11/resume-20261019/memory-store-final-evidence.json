@@ -1,0 +1,216 @@
+{
+  "schema": "phase4-r11-atomic-memory-factory-final-focused-v1",
+  "code_checkpoint": "e0fe819a5d4cb18793de86dd52d516dda8827677",
+  "separate_spread_commit": "b0b55864",
+  "status": "BOUNDED_SOURCE_SLICE_IMPLEMENTED_AND_FOCUSED_PROOF_REVIEW_CLOSED",
+  "r11_phase_acceptance": false,
+  "root_source_test_and_raw_evidence_read": true,
+  "exact_source_test_pins": {
+    "src/trader/risk/memory_store.py": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd",
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader_domain/risk_reservations.py": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "tests/unit/risk/test_memory_store.py": "93039af14792f3103dc105b4b50c5c89a0213df63271e3c522a095431e96347d",
+    "tests/unit/risk/test_reservation_factory.py": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30",
+    "tests/unit/risk/test_inputs.py": "53fdfdda2feeac6de1e1a303d1da6e7a7e91ea810acf30a877437603839d1a48"
+  },
+  "linux": {
+    "unique_passed": 74,
+    "memory": 49,
+    "factory": 22,
+    "selected_spread": 3,
+    "pytest_seconds": "18.53",
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "all_canonical_inputs_unchanged": 904,
+    "actual_python": "3.14.8",
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "gate_examples": 500,
+    "private_initially_absent_pycache": true,
+    "exact_owned_cleanup_exit": 0
+  },
+  "windows": {
+    "mode": "ordered latest-per-node union of initial and affected-only repairs, not a fresh final whole suite",
+    "unique_passed": 73,
+    "explicit_infra": {
+      "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection": {
+        "path": ".cache/p4-impl/R11/resume-20261019/memory-store-diagnostic-8da36b8597fa4cd88a87183f32a95344/receipt.json",
+        "bytes": 9546,
+        "sha256": "b80d10a534654837f41ffd9b9c11f7fb162d863dd1dd7627bc2d653dc4d1f34b",
+        "status": "Windows initialization INFRA, no pass credit"
+      }
+    },
+    "whole_windows_green": false,
+    "three_existing_architecture_source_checks_passed": true,
+    "initial_and_intermediate_red_preserved": true,
+    "incomplete_180s_partial_pipe_gap_preserved": true
+  },
+  "independent_review_closed_no_bounded_blocker": true,
+  "scope_limits": [
+    "nondurable reserve-only memory; no measured producer/release authority",
+    "not complete engine/collector/source publication or transition authorization",
+    "no full opening-cash+fees joint-cap proof",
+    "no recheck replacement, general lifecycle/settlement/guard coverage",
+    "no durable P5/recovery, router deployment or LIVE permission",
+    "captured OKX raw-live refusal retained, positive contract-unit case explicitly modeled"
+  ],
+  "next_same_task": {
+    "source_read_contract": "router_tests cache only",
+    "opening_cash_hold_contract": "recorder_review cache only",
+    "independent_integration_review": "venues_review cache only"
+  },
+  "evidence": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/atomic-memory-contract.json",
+      "bytes": 20950,
+      "sha256": "e3e7d8df4c6ea23b93cc689479ad7271c064bbc5cb354a38805d5825a45f6cf4"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/atomic-memory-api.json",
+      "bytes": 22632,
+      "sha256": "262d5c20a5d1c74e73822870c081aa79fd5d83f94bad8c8a84b17a6bf8d903fd"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/reservation-factory-contract.json",
+      "bytes": 12873,
+      "sha256": "2fcd3f01dcd6395f245a13ae851a4e257ca3741119ae826e0409fb54b91d3314"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-author-final.json",
+      "bytes": 42054,
+      "sha256": "96e6d860c024f139f0378c8ca5d4ff2ac8533906b554494b9afb80c57272cb30"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/reservation-factory-final-freeze.json",
+      "bytes": 4563,
+      "sha256": "2f7cd2c56d78983c8eb701bd4a4c18f709890c4222c232dd7a95b6caa5d7836b"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-independent-review.json",
+      "bytes": 25365,
+      "sha256": "ab7d3310ff2083190fcca3096617bbfb235ffc0a806e4bf8e2e14cb95d3bc008"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-independent-review.md",
+      "bytes": 3247,
+      "sha256": "ab75a6a653a5a5a2802decbb1791f62168780b6a0291052b0d79a715f55aea73"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/factory-independent-review.json",
+      "bytes": 12056,
+      "sha256": "9677d095be8bfe060e762dd2adb087d7323b465afc01238dc508f325abde1dcf"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/factory-independent-review.md",
+      "bytes": 2655,
+      "sha256": "f668d1f068fcd9fc82e8d4c2d561465b9a73bdfebd66953585d59afeaf73cb5c"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-final-linux-pins.json",
+      "bytes": 868,
+      "sha256": "3deb77dcb442f6397a7bb6834f1e55b210d33c2a285a470e24f90ee2a701f146"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/check_memory_store.py",
+      "bytes": 13445,
+      "sha256": "dff07f54919eb1f43529906608e1d0bf937cec2e0a970bbedd72d19d6c67bf6a"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/check_memory_architecture.py",
+      "bytes": 3820,
+      "sha256": "c64b02803683e2c3a6b04e5037c697dfce6af9e87830811b9de6845f41a7c4f4"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/reconcile_memory_nodeids.py",
+      "bytes": 4525,
+      "sha256": "a105bb4bb3e54ae569f7a2ea9235f5f983de81eb71f6689bc6d1f7ff7e45a3ac"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-pytest-0acb01213e2d44778c9cee5b4462c19e/receipt.json",
+      "bytes": 109570,
+      "sha256": "48e1e8a0f25d523e0fea839f314d67d5f387b4eb4ef95002acdb162a887fa61e"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-pytest-b201c8fa41f54222bad124e61bdbd7fc/receipt.json",
+      "bytes": 48853,
+      "sha256": "0f1d67f18bd046de2f5597b7bd6ea477bf2ba7f86b082d0e914ea222e1a6db58"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-pytest-3e5ba18ec8e247bcb048a5376ddf20f9/receipt.json",
+      "bytes": 6118,
+      "sha256": "1aada5da950249b70c6a5823f974616fbee6cb806e3779b9f8eb77d96fccd2d0"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-pytest-2b57eeb84bc24c809c5a9b62e4c044af/timeout-evidence.json",
+      "bytes": 1339,
+      "sha256": "642722026457e70fb8bf92d7bb06fe496f321f7a024f6a135aaac2011aebbf65"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-diagnostic-8da36b8597fa4cd88a87183f32a95344/receipt.json",
+      "bytes": 9546,
+      "sha256": "b80d10a534654837f41ffd9b9c11f7fb162d863dd1dd7627bc2d653dc4d1f34b"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-repair-process-check.json",
+      "bytes": 840,
+      "sha256": "86c88b95e1d70a4b27a61313d290c8b3b2586404a85d06b9ca7b77daccd62bca"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/factory-windows-20261019T195217182422Z.json",
+      "bytes": 6839,
+      "sha256": "facdda90209b979c8bb745389c5a7dfed118d8ead3ac1e2e656316135d8812e1"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/factory-hostile-decimal-trace.json",
+      "bytes": 40017,
+      "sha256": "f4b1b282721138304d93263ab780081751426ea48bd4568b578fe7573b861346"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/factory-spread-before-20261019T200650283765Z.json",
+      "bytes": 6178,
+      "sha256": "aa148a93025173adac96d59ded2b42ed51714daff352d459f5e2364693f80741"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/factory-spread-after-20261019T200837587212Z.json",
+      "bytes": 2117,
+      "sha256": "20f80550ec6691ba898814c2cfb672a5779bf6a2716ddedd0b57513bab17c6fa"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/factory-final-statics-20261019T200749580140Z.json",
+      "bytes": 2324,
+      "sha256": "7da0a198f8eec8ade706401d47ddd3332426448aac51551c979015ccfb23c95b"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-linux-3b96964f348d42d4a4b5910d97238b60/receipt.json",
+      "bytes": 217958,
+      "sha256": "4cfdd543033401e8f0a0a844cac44fd0ad7a8a1a4fdcc297fae36e3a79cf8cc9"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-linux-3b96964f348d42d4a4b5910d97238b60/imports.json",
+      "bytes": 11920,
+      "sha256": "6a35205339a89162acb003dda7ca10d383ac1749efebcb0f0c6e7d65c3bb8af2"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-linux-3b96964f348d42d4a4b5910d97238b60/tests.xml",
+      "bytes": 11782,
+      "sha256": "c6ee62ea3f2d5b991176dfe8b26eb5f52896d31bd86f324753bc376000fc2c1a"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-linux-3b96964f348d42d4a4b5910d97238b60/run.log",
+      "bytes": 180,
+      "sha256": "cc36de724e22597acd5d158ef1d5ce79e541aefe26fbd75ae69e90621bc8c5c6"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-linux-3b96964f348d42d4a4b5910d97238b60/container.json",
+      "bytes": 375,
+      "sha256": "13d4b3eeb11a3f53e7c4b29fde847e06015e328ee09e2f9cf1bfc36355a8c610"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/memory-store-linux-3b96964f348d42d4a4b5910d97238b60/nodeid-reconciliation.json",
+      "bytes": 32472,
+      "sha256": "330721687847ac19082a97db80ae141b6b2a84969744949a232e8931bdc37f02"
+    }
+  ]
+}

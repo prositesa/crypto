@@ -107,7 +107,95 @@
     }
   },
   "Windows_scope": "Exactly affected11; no wholemodule or standalone diagnostic rerun. Disk before/after pins only; no additional runtime-origin proof claimed.",
-  "Linux": "PENDING_ROOT_OWNED_FOCUSED_RUN",
+  "Linux": {
+    "status": "ACTUAL_ONE_FOCUSED_LINUX_RUN_READBACK_CLOSED_NO_RERUN",
+    "folder": ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290",
+    "evidence": {
+      "receipt.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290/receipt.json",
+        "sha256": "a7763b8a281713c6540620b4eaf9e86c5c0992a41adfa54ed063c84a7e8decbb",
+        "bytes": 211289
+      },
+      "imports.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290/imports.json",
+        "sha256": "29bab125d6870e7bfb0f276aa5c9c5f601d4ee93d06413c634435f2417b75466",
+        "bytes": 4190
+      },
+      "tests.xml": {
+        "path": ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290/tests.xml",
+        "sha256": "48028abba66767cd5d324f8f4f177771f0ab5f3ce148a7555169909ae2f119e0",
+        "bytes": 2729
+      },
+      "run.log": {
+        "path": ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290/run.log",
+        "sha256": "0595bbdcdaaf2b9f6451983909a6abfbd1ae6ad06a5c39a1f73fee9c7a92d672",
+        "bytes": 99
+      },
+      "container.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290/container.json",
+        "sha256": "f6669d038d8d5fcfeb33f9dacd8664347d821953f57a8576ffe10c225f46e231",
+        "bytes": 375
+      },
+      "cleanup-inspect-b27bf78fe2e5.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290/cleanup-inspect-b27bf78fe2e5.json",
+        "sha256": "4e0cbf340e443ba3a181151eb1ed91614b7cde37c8f48b559e1a60dbe062c284",
+        "bytes": 18447
+      }
+    },
+    "counts": {
+      "tests": 16,
+      "pass": 16,
+      "failure": 0,
+      "error": 0,
+      "skip": 0,
+      "pytest_elapsed_s": "9.43"
+    },
+    "XML_collected_receipt_exact": true,
+    "nodeids": [
+      "tests/unit/risk/test_memory_store.py::test_real_sequential_boundary_publishes_typed_decimal_utilization[1000.5-.25-False]",
+      "tests/unit/risk/test_memory_store.py::test_real_sequential_boundary_publishes_typed_decimal_utilization[1000.25000001-1E-8-False]",
+      "tests/unit/risk/test_memory_store.py::test_real_sequential_boundary_publishes_typed_decimal_utilization[1000.5-.25-True]",
+      "tests/unit/risk/test_memory_store.py::test_scientific_text_forgery_is_not_repaired_as_a_typed_decimal[0E-8]",
+      "tests/unit/risk/test_memory_store.py::test_scientific_text_forgery_is_not_repaired_as_a_typed_decimal[1E-8]",
+      "tests/unit/risk/test_memory_store.py::test_scientific_text_forgery_is_not_repaired_as_a_typed_decimal[-0E-8]",
+      "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[extra]",
+      "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[enum-string]",
+      "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[nested-price-string]",
+      "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[bool-time]",
+      "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_strenum_json_key_normalization",
+      "tests/unit/risk/test_memory_store.py::test_public_snapshots_receipts_and_submitted_graphs_do_not_alias_storage",
+      "tests/unit/risk/test_memory_store.py::test_fraction_events_and_conflict_witnesses_are_detached_without_rounding[False]",
+      "tests/unit/risk/test_memory_store.py::test_fraction_events_and_conflict_witnesses_are_detached_without_rounding[True]",
+      "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+      "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark"
+    ],
+    "canonical905_before_after_exact": true,
+    "expected6_actual_imports_after_current_exact": true,
+    "actual_python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "platform": "linux",
+    "machine": "x86_64",
+    "uid": 1000,
+    "gid": 1000,
+    "executable": "/opt/venv/bin/python",
+    "pycache_prefix": "/tmp/memory-decimal-pycache",
+    "hypothesis": {
+      "max_examples": 500,
+      "derandomize": true,
+      "database_none": true,
+      "deadline_none": true
+    },
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "owned_container_id": "b27bf78fe2e56256bf3d3a9000422fc983c8f7412b1469fca13a33dbcc459fd5",
+    "owner_labels": {
+      "crypto.p4.memory-decimal.owner": "816204452baa47b79972bef40f585290",
+      "trader.linux-gate.key": "c4c2f8cdce5c"
+    },
+    "network_none": true,
+    "repo_readonly": true,
+    "cleanup_exit": 0,
+    "raw_inspect_ID_owner_image_bound": true,
+    "phase_acceptance": false
+  },
   "separate_existing_count_display_debt": {
     "refs": [
       "risk_book.py:1462-1471",
@@ -130,5 +218,5 @@
     "Git_sync_Docker_router_calls": 0,
     "cache_review_pair_only": true
   },
-  "markdown_sha256": "8b1fb69d22dc149e2e5ecceee0890b6a0a604dfcb3be7e3179c40ee48e3e699c"
+  "markdown_sha256": "14c05a499a25f88507b3a5afeeea5f8acdbe24c7413b13b8fcbee4d7cc680eb9"
 }

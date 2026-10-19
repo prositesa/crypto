@@ -1,0 +1,24 @@
+{
+  "schema": "r11-cash-publication-api-amendments-v1",
+  "owner": "/root/venues_review",
+  "status": "ROOT_ADOPTED_ADDITIVE_API_AND_ERROR_MAPPING_CLARIFICATIONS_NO_IMPLEMENTATION_AUTHORITY",
+  "base_json_sha256": "8ba8bc1312015a97bb58c0f3620ac0c24ff65b8798bc81ef7a77aad5bd52d41b",
+  "base_md_sha256": "9c9b6526e4c477595516a2625bd966e93582724d474986232f38540cd6cc92cf",
+  "original_pair_unchanged": true,
+  "root_claim": "d51f8906",
+  "V_signature": "approval_pool_requirement_usd(*, spec: InstrumentRiskSpec, quantity: Decimal, entry_price: Decimal, side: PositionDirection, mark_price: Decimal, last_price: Decimal | None, nonnegative_taker_fee_rate: Decimal, collateral_usd_price: Fraction) -> Fraction",
+  "V_I_change": "Only collateral_usd_price changes from proposed Decimal to required exact Fraction. Existing _Check._usd(pool.asset,Fraction(1)) already yields this selected-original rational. Context producer passes Fraction(actual original Decimal I) losslessly; no conversion back to Decimal or repeated index selection/ambient arithmetic.",
+  "validation_requirement": "Required explicit positive exact Fraction, validated original canonical numerator/denominator and strict non-bool integers before any normalizing clone; other required Decimal quantities/prices/fees and actual nullable last preserve existing branch requirements. No defaults/fallback/source authority from arithmetic arguments.",
+  "semantics_unchanged": [
+    "V factors its own exact existing quantity-level amount expression; must not call E/evaluator/cost_to_open or share E arithmetic.",
+    "Existing _pool retains original same-key raw last freshness and available-balance minus native initial-margin logic.",
+    "No financial formula, unit scale, quantum, gate, default collateral1 for coin or venue LIVE assumption changes."
+  ],
+  "root_mapping_errata": {
+    "raw_native_cash_shortfall": "Existing RISK.INSUFFICIENT_MARGIN; replace base narrative LIMIT_MARGIN_BUDGET suggestion.",
+    "financial_projection_change": "Nonexecutable SOURCE_CHANGED/unsupported epoch for future bounded recollection/refusal. No claim it is a stale-source RiskCode or a rejection replayed by v2.",
+    "final_engine_and_association": "Still unimplemented; baseline v2 approval cannot escape a failed supplemental cash fence."
+  },
+  "scope": "Cache-only amendment. No product/test execution or claim that proposed mandatory cash fence/source owner/runtime exists.",
+  "markdown_sha256": "d1b94b24b6ba6213641b52b91a164ee4b71ac8f25a0748abefbdf3a2caeb31fb"
+}

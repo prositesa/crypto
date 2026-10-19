@@ -18,12 +18,18 @@ FILES = (
 )
 ENGINE, FENCES, VERIFY, BOOK, MONEY, SIZING, VERDICT = FILES
 ENGINE_TESTS = [
-    "tests/unit/risk/test_engine_rules.py", "tests/unit/risk/test_engine_limit_properties.py",
+    "tests/unit/risk/test_engine_rules.py",
     "tests/unit/risk/test_families.py", "tests/unit/risk/test_verify_independence.py",
     "tests/unit/risk/test_engine_book_caps.py", "tests/unit/risk/test_engine_budget_caps.py",
     "tests/unit/risk/test_engine_execution_caps.py",
 ]
 FENCE_TESTS = ["tests/unit/risk/test_ceilings.py"]
+RULES = "tests/unit/risk/test_engine_rules.py"
+FAMILY = "tests/unit/risk/test_families.py"
+INDEPENDENT = "tests/unit/risk/test_verify_independence.py"
+BOOK_CAPS = "tests/unit/risk/test_engine_book_caps.py"
+BUDGET_CAPS = "tests/unit/risk/test_engine_budget_caps.py"
+EXECUTION_CAPS = "tests/unit/risk/test_engine_execution_caps.py"
 
 
 def sha(data: bytes) -> str:
@@ -260,6 +266,61 @@ def build(snapshot: Path) -> dict:
     add("R9-management-raw-stop", "Replace the raw management declaration with the rounded attachment", ENGINE,
         "self.stop = stop_toward_entry(self.raw_stop, side=self.side, tick=spec.tick)",
         "self.stop = stop_toward_entry(self.raw_stop, side=self.side, tick=spec.tick)\n        if self.management:\n            self.raw_stop = self.stop", scope="_instrument_context")
+
+    # Deterministic positive controls establish the intended cap before an inequality oracle
+    # may refuse arbitrary entries. The expensive full Hypothesis suite remains a gate check;
+    # focused survivors need broader review and never become kills by inference.
+    for item in mutants:
+        ident, path = item["id"], item["path"]
+        if ident.startswith("R9-M01-"):
+            label = ident.removeprefix("R9-M01-")
+            if label in {"underlying", "gross", "open-risk", "cluster", "family", "sector"}:
+                item["tests"] = [BOOK_CAPS]
+            elif label in {"position-stress", "total-stress", "margin", "cvar"}:
+                item["tests"] = [BUDGET_CAPS]
+            elif label in {"pool", "positions", "exchange-quantity", "stage", "volume", "depth", "impact"}:
+                item["tests"] = [EXECUTION_CAPS]
+            elif label in {"position", "net"}:
+                item["tests"] = [RULES + "::test_binding_notional_caps_clip_before_independent_verification"]
+            elif label == "collateral":
+                item["tests"] = [FAMILY]
+            elif label == "kelly":
+                item["tests"] = [RULES, "tests/unit/risk/test_engine_limit_properties.py::test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start"]
+            elif label.startswith("guard-") or label == "canary-count":
+                item["tests"] = FENCE_TESTS
+            else:
+                item["tests"] = [RULES, BUDGET_CAPS]
+        elif ident.startswith("R9-M02-") and path == BOOK:
+            item["tests"] = ["tests/unit/risk/test_book.py", BOOK_CAPS]
+        elif ident == "R9-M03-entry":
+            item["tests"] = [RULES + "::test_indep01_a_double_sizing_defect_is_caught_before_approval"]
+        elif ident == "R9-M03-management":
+            item["tests"] = [RULES, INDEPENDENT]
+            item["coverage_note"] = "A management injected-producer-defect control is needed if these focused tests survive."
+        elif ident == "R9-M04":
+            item["tests"] = [BOOK_CAPS, EXECUTION_CAPS]
+        elif ident == "R9-M05":
+            item["tests"] = [EXECUTION_CAPS]
+        elif ident == "R9-M08":
+            item["tests"] = ["tests/unit/risk/test_book.py"]
+        elif ident == "R9-M14":
+            item["tests"] = [RULES + "::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer", BUDGET_CAPS]
+        elif ident in {"R9-M15", "R9-M44", "R9-ADD-whole-risk"} or ident.startswith("R9-A9-"):
+            item["tests"] = [FAMILY]
+        elif ident == "R9-M16":
+            item["tests"] = [RULES, EXECUTION_CAPS]
+        elif ident == "R9-reduction-market-read":
+            item["tests"] = [RULES + "::test_protection_does_not_even_read_entry_fields"]
+        elif ident == "R9-first-code-only":
+            item["tests"] = [RULES + "::test_all_early_failures_are_reported_in_catalogue_order"]
+        elif ident.startswith("R9-M96") or ident in {"R9-M98", "R9-M101"}:
+            item["tests"] = [RULES + "::test_small_manual_entry_passes_full_chain_and_independent_verification"]
+        elif ident == "R9-M97":
+            item["tests"] = [FAMILY, BUDGET_CAPS]
+        elif ident in {"R9-management-raw-stop", "R9-G9-positive-X-credit"}:
+            item["tests"] = [FAMILY, RULES]
+        elif ident == "R9-Q24-reserve-in-G6":
+            item["tests"] = [INDEPENDENT + "::test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget"]
 
     ids = [item["id"] for item in mutants]
     if len(ids) != len(set(ids)):

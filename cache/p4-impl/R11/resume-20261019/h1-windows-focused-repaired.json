@@ -1,0 +1,96 @@
+{
+  "schema": "r11-h1-focused-windows-v2",
+  "status": "PASS_WINDOWS_ONLY_REPAIRED_CANDIDATE_LINUX_PENDING",
+  "scope": "New53-case reservation module and three-file statics only. Not full H1/R11 acceptance.",
+  "history": {
+    "old_candidate_receipt": "h1-focused-windows.json",
+    "old_linux": "Root separately retained first old-candidate50PASS Linux receipt.",
+    "actual_regression_red": "h1-witness-regression-red.json/.xml: 2failed1passed on old9fb source before repair",
+    "repair": "Every event conflict requires accepted_prefix_count including0. Spec conflicts permit neither field. Exact derived floor equality checked includingNone, with independent history range check."
+  },
+  "checks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff",
+        "cmd": "& .venv/Scripts/python.exe -I -m ruff check src/trader_domain/risk_reservations.py tests/unit/risk/test_reservations.py src/trader_domain/risk_ports.py",
+        "result": {
+          "chunk_id": "2dd59b",
+          "wall_time_seconds": 16.8065177,
+          "exit_code": 0,
+          "original_token_count": 30,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "format",
+        "cmd": "& .venv/Scripts/python.exe -I -m ruff format --check src/trader_domain/risk_reservations.py tests/unit/risk/test_reservations.py src/trader_domain/risk_ports.py",
+        "result": {
+          "chunk_id": "0886af",
+          "wall_time_seconds": 16.8022257,
+          "exit_code": 0,
+          "original_token_count": 31,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n3 files already formatted\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "mypy",
+        "cmd": "& .venv/Scripts/python.exe -I -m mypy --strict src/trader_domain/risk_reservations.py tests/unit/risk/test_reservations.py src/trader_domain/risk_ports.py",
+        "result": {
+          "chunk_id": "621196",
+          "wall_time_seconds": 17.4432382,
+          "exit_code": 0,
+          "original_token_count": 36,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 3 source files\r\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "pytest",
+        "cmd": "& .venv/Scripts/python.exe -I -m pytest tests/unit/risk/test_reservations.py -q --junitxml=.cache/p4-impl/R11/resume-20261019/h1-windows-focused-attempt-0002.xml",
+        "result": {
+          "chunk_id": "7f0109",
+          "wall_time_seconds": 18.5467009,
+          "exit_code": 0,
+          "original_token_count": 50,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n.....................................................                    [100%]\r\n53 passed in 0.50s\r\n"
+        }
+      }
+    }
+  ],
+  "inputs": {
+    "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "files": {
+      "src/trader_domain/risk_reservations.py": {
+        "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+        "bytes": 31052
+      },
+      "tests/unit/risk/test_reservations.py": {
+        "sha256": "811adddc9053e4851ba1dcb3eb52834bd7ddf5fe36735314a096346a2404aff9",
+        "bytes": 24403
+      },
+      "src/trader_domain/risk_ports.py": {
+        "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+        "bytes": 16271
+      },
+      ".cache/p4-impl/R11/resume-20261019/h1-windows-focused-attempt-0002.xml": {
+        "sha256": "29dd7f51a52b210e728d6d0621a6ab97f382b454388490be0f1224f85421554d",
+        "bytes": 8315
+      },
+      ".cache/p4-impl/R11/resume-20261019/h1-witness-regression-red.xml": {
+        "sha256": "6a79c914cd9a59ffb5e972b17bfcfcbe4d922aae0d25ea7e1a674c14208ba4cf",
+        "bytes": 3769
+      }
+    }
+  }
+}

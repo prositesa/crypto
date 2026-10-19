@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="0.594" timestamp="2026-10-19T20:36:58.498215+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_reservations" name="test_conflict_floor_is_revalidated_against_event_and_accepted_prefix[both]" time="0.004"><failure message="Failed: DID NOT RAISE ReservationInputError">forgery = 'both'
+
+    @pytest.mark.parametrize(
+        "forgery", ["floor", "prefix", "bool", "missing", "unbound", "both", "floor-only"]
+    )
+    def test_conflict_floor_is_revalidated_against_event_and_accepted_prefix(forgery: str) -&gt; None:
+        spec = _spec(quantity=D(10))
+        ledger = confirm_terminal(
+            _dispatched(spec),
+            spec.original.reservation_id,
+            _event(spec, ReservationEventKind.TERMINAL, "final", Fraction(4)),
+        ).ledger
+        ledger = apply_fill(
+            ledger,
+            spec.original.reservation_id,
+            _event(spec, ReservationEventKind.FILL, "late", Fraction(5)),
+        ).ledger
+        conflict = ledger.items[0].conflicts[0]
+        if forgery == "floor":
+            object.__setattr__(conflict, "witnessed_lower_bound", Fraction(6))
+        elif forgery == "prefix":
+            object.__setattr__(conflict, "accepted_prefix_count", len(ledger.items[0].events) + 1)
+        elif forgery == "bool":
+            object.__setattr__(conflict, "accepted_prefix_count", True)
+        elif forgery == "missing":
+            object.__setattr__(conflict, "accepted_prefix_count", None)
+        elif forgery == "both":
+            object.__setattr__(conflict, "accepted_prefix_count", None)
+            object.__setattr__(conflict, "witnessed_lower_bound", None)
+        elif forgery == "floor-only":
+            object.__setattr__(conflict, "witnessed_lower_bound", None)
+        else:
+            object.__setattr__(conflict, "accepted_prefix_count", 0)
+&gt;       with pytest.raises(ReservationInputError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ReservationInputError
+
+tests\unit\risk\test_reservations.py:419: Failed</failure></testcase><testcase classname="tests.unit.risk.test_reservations" name="test_conflict_floor_is_revalidated_against_event_and_accepted_prefix[floor-only]" time="0.002" /><testcase classname="tests.unit.risk.test_reservations" name="test_unbound_conflict_prefix_stays_untrusted_after_later_accepted_dispatch" time="0.002"><failure message="AssertionError: assert None == 0&#10; +  where None = ReservationConflict(reservation_id='rsv-1', code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;, even...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=None).accepted_prefix_count">def test_unbound_conflict_prefix_stays_untrusted_after_later_accepted_dispatch() -&gt; None:
+        spec = _spec(quantity=D(10))
+        ledger = apply_fill(
+            _reserved(spec),
+            spec.original.reservation_id,
+            _event(spec, ReservationEventKind.FILL, "before-binding", Fraction(5)),
+        ).ledger
+        conflict = ledger.items[0].conflicts[0]
+&gt;       assert conflict.accepted_prefix_count == 0
+E       AssertionError: assert None == 0
+E        +  where None = ReservationConflict(reservation_id='rsv-1', code=&lt;ReservationFaultCode.LIFECYCLE_CONFLICT: 'LIFECYCLE_CONFLICT'&gt;, even...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'), proposed_spec=None, witnessed_lower_bound=None, accepted_prefix_count=None).accepted_prefix_count
+
+tests\unit\risk\test_reservations.py:438: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,109 @@
+{
+  "snapshot": "split-work\\runtime\\report-counter-interval-2.json",
+  "snapshot_sha256": "7a6d002ee90099d19b14291610f2acc543e42c19ffb29a9d34de06c37f2059ec",
+  "scope": "live counter rates in two actual current-PID windows, not lag/24h acceptance",
+  "all_five_workers_two_nonzero_reports": true,
+  "live_lag_acceptance": "RED retained in full ledger; bounded snapshot alone not authoritative",
+  "reports": {
+    "binance": [
+      {
+        "at": "2026-10-19T14:52:41.462000+00:00",
+        "frames_per_s": 4042.0,
+        "kb_per_s": 818.3,
+        "paused": false,
+        "span_s": 600.0,
+        "top_rows": 61538,
+        "venue": "binance"
+      },
+      {
+        "at": "2026-10-19T15:02:41.481000+00:00",
+        "frames_per_s": 2899.0,
+        "kb_per_s": 586.9,
+        "paused": false,
+        "span_s": 600.0,
+        "top_rows": 66628,
+        "venue": "binance"
+      }
+    ],
+    "bybit": [
+      {
+        "at": "2026-10-19T14:52:43.587000+00:00",
+        "frames_per_s": 341.0,
+        "kb_per_s": 66.3,
+        "paused": false,
+        "span_s": 600.0,
+        "top_rows": 61432,
+        "venue": "bybit"
+      },
+      {
+        "at": "2026-10-19T15:02:43.604000+00:00",
+        "frames_per_s": 208.0,
+        "kb_per_s": 40.3,
+        "paused": false,
+        "span_s": 600.0,
+        "top_rows": 53196,
+        "venue": "bybit"
+      }
+    ],
+    "kraken-btc-eth": [
+      {
+        "at": "2026-10-19T14:52:47.861000+00:00",
+        "frames_per_s": 2708.0,
+        "kb_per_s": 336.2,
+        "paused": false,
+        "span_s": 600.0,
+        "top_rows": 8672,
+        "venue": "kraken"
+      },
+      {
+        "at": "2026-10-19T15:02:47.897000+00:00",
+        "frames_per_s": 1582.0,
+        "kb_per_s": 196.5,
+        "paused": false,
+        "span_s": 600.0,
+        "top_rows": 6858,
+        "venue": "kraken"
+      }
+    ],
+    "kraken-other": [
+      {
+        "at": "2026-10-19T14:52:49.877000+00:00",
+        "frames_per_s": 1758.0,
+        "kb_per_s": 215.1,
+        "paused": false,
+        "span_s": 600.0,
+        "top_rows": 35689,
+        "venue": "kraken"
+      },
+      {
+        "at": "2026-10-19T15:02:49.894000+00:00",
+        "frames_per_s": 1242.0,
+        "kb_per_s": 151.6,
+        "paused": false,
+        "span_s": 600.0,
+        "top_rows": 27659,
+        "venue": "kraken"
+      }
+    ],
+    "okx": [
+      {
+        "at": "2026-10-19T14:52:45.650000+00:00",
+        "frames_per_s": 305.0,
+        "kb_per_s": 55.1,
+        "paused": false,
+        "span_s": 600.0,
+        "top_rows": 47299,
+        "venue": "okx"
+      },
+      {
+        "at": "2026-10-19T15:02:45.663000+00:00",
+        "frames_per_s": 298.0,
+        "kb_per_s": 53.8,
+        "paused": false,
+        "span_s": 600.0,
+        "top_rows": 60889,
+        "venue": "okx"
+      }
+    ]
+  }
+}

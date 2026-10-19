@@ -1,0 +1,92 @@
+{
+  "valid": true,
+  "scope": "Read-only actual evaluator-versus-independent-verifier synthetic session diagnostic; unchanged positive fixtures",
+  "hashes": {
+    "src/trader_domain/risk_evaluate.py": "803bf18f98444bd8f080261a07064d8e2f8d9684d3cf7634503b9dab6b82d936",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "tests/unit/risk/test_verify_gates.py": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567"
+  },
+  "cases": [
+    {
+      "case": "continuous",
+      "evaluator_decision": "APPROVED_CLIPPED",
+      "evaluator_codes": [
+        "RISK.LIMIT_RISK_PER_TRADE",
+        "RISK.SIZE_CLIPPED"
+      ],
+      "verifier": true
+    },
+    {
+      "case": "missing_horizon",
+      "evaluator_decision": "REJECTED",
+      "evaluator_codes": [
+        "RISK.SESSION_CLOSED"
+      ],
+      "verifier": false
+    },
+    {
+      "case": "gap",
+      "evaluator_decision": "REJECTED",
+      "evaluator_codes": [
+        "RISK.SESSION_CLOSED"
+      ],
+      "verifier": false
+    },
+    {
+      "case": "overlap",
+      "evaluator_decision": "REJECTED",
+      "evaluator_codes": [
+        "RISK.SESSION_CLOSED"
+      ],
+      "verifier": false
+    },
+    {
+      "case": "wrong_group",
+      "evaluator_decision": "REJECTED",
+      "evaluator_codes": [
+        "RISK.CALC_FAILURE"
+      ],
+      "verifier": false
+    },
+    {
+      "case": "unknown_future",
+      "evaluator_decision": "REJECTED",
+      "evaluator_codes": [
+        "RISK.CALC_FAILURE"
+      ],
+      "verifier": false
+    },
+    {
+      "case": "closed_future",
+      "evaluator_decision": "REJECTED",
+      "evaluator_codes": [
+        "RISK.SESSION_CLOSED"
+      ],
+      "verifier": false
+    },
+    {
+      "case": "unknown_current",
+      "evaluator_decision": "REJECTED",
+      "evaluator_codes": [
+        "RISK.CALC_FAILURE"
+      ],
+      "verifier": false
+    },
+    {
+      "case": "closed_current",
+      "evaluator_decision": "REJECTED",
+      "evaluator_codes": [
+        "RISK.SESSION_CLOSED"
+      ],
+      "verifier": false
+    },
+    {
+      "case": "overlap_inside_long_current",
+      "evaluator_decision": "REJECTED",
+      "evaluator_codes": [
+        "RISK.CALC_FAILURE"
+      ],
+      "verifier": false
+    }
+  ]
+}

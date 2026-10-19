@@ -47,11 +47,17 @@ commit. History stays in git; this file says only what is true now.
   on all five changed fence/contract source/test files. This includes explicit virtual
   account guard facts (no live balance/latch/authority copying), pure GR-1 arithmetic,
   separate sealed management payload and optional policy_hash with legacy hash compatibility.
-  Entry/verifier work is still being completed. No R9 full gate or mutation acceptance
-  yet; R9 is NOT complete.
-  Exact current step: finish risk_evaluate entry/check_setting_change and independent
-  risk_verify, integrate virtual-account paper facts, then build entry/property/family
-  cases, kill required mutations and run the original R9 Docker gate. Do not redo R8.
+  Entry/verifier implementation and family coverage are now integrated. Latest combined
+  native snapshot: 233 passed, .cache/p4-impl/R9/focused-final.xml; ruff/mypy PASS on all
+  13 relevant source/test files. This is before the final verifier guard-leverage-map
+  audit fix, which still needs its affected regression. Full R9 gate and mutation
+  acceptance remain PENDING; R9 is NOT complete.
+  Native architecture follow-up: 291 passed/one Windows pywin32 process-lock-closure
+  failure (windows vault imports, not changed by R9); no clean full native claim.
+  HYG-1 __all__ AugAssign issue fixed without changing the scanner. Full Docker is required.
+  Exact current step: finish the verifier constraint audit, freeze/commit the integrated
+  R9 snapshot, run its original full Docker gate and the pinned mutation catalogue;
+  fix genuine findings without changing ledger/scanners/product limits. Do not redo R8.
   Continue subsequent existing plan tasks after their gates, with small commits and sync.
   No autonomous real-money activation or secrets in chat; router changes use sync deploy.
 
@@ -63,27 +69,39 @@ commit. History stays in git; this file says only what is true now.
   the existing background watch loop otherwise calls deploy --yes. Keep GitHub sync running;
   re-enable deployment only after his connected-at-home notification and the normal checks.
 
-- R9 active integration detail: contracts checkpoint 96e808ee explicitly pushed to main
+- R9 active integration detail: checkpoints 96e808ee (contracts/config) and 702bc008
+  (fences/management contracts) explicitly pushed to main
   (normal sync keeps dirty in-progress files in sync-wip and may defer main pushing).
   Prior component run: 90 passed, two verifier-fixture failures (safe-box wire encoded with
   the L0 encoder), fixed by using its own wire encoder. Root rules/property snapshot then
   had 26 passes; later stricter G7 tier validation invalidated the fixture's m_eff .005
-  against its actual synthetic tier MMR .010. Fixture corrected to .010; rerun pending.
-  Also fixed a temporary refactor variable error. New technical failure-collection tests
-  pass. Verifier is not accepted yet; broader integration and mutations pending.
+  against its actual synthetic tier MMR .010. Fixture corrected to .010 and integration
+  rerun passed. Also fixed a temporary refactor variable error. New failure-collection,
+  policy replay binding and INDEP01 injected-double-sizing tests pass.
   The derived method hash also exposed a
   computed float (ewma_lambda): hash explicit method fields, never relax canonical JSON.
-  Entry must bind quantised stress/matrix/clusters, not trust unmatched supplied book terms.
+  Entry and independent verifier now bind quantised stress/matrix/clusters, not unmatched
+  supplied book terms. LIVE consent uses ceiling hash, not changing working-limit hash;
+  newest real bracket is selected before its source tie-break. TradFi has explicit hashed
+  open_move, required rather than silently dropping an unknown reopening risk term.
   Widening MOVE_PROTECTION needs a separate sealed management approval, not a fabricated
   entry order and not permanent CALC_FAILURE. Separate contract is complete; its evaluator
-  and independent verifier paths are still being checked, including the full Kelly/brake/
-  authority budget without clipping the held quantity. Review also found actual-wallet
-  ADD liquidation, exact tiny funding rates, A9 inverse hedge delta and post-order G7 tier
-  coverage; authors have incorporated fixes that still need independent family regressions.
-  Internal same-task file ownership: entry helper edits risk_evaluate; verifier helper edits
-  risk_verify + its test; fence helper now owns test_families and independent family support;
-  root owns engine_rules/property/support, docs/memory/evidence and integration. Fence and
-  protection source files are stable for this checkpoint. No overlapping edits.
+  and independent verifier paths pass actual full-position cases with Kelly/brake/authority
+  budget, no quantity clipping/new reservation. Raw declared stop remains in risk/fences/
+  provenance; attachment may round only tighter. New side-aware contract cases pass.
+  27 family cases pass: inverse BTC/ETH long/short perpetual/delivery, ordinary crypto/
+  quarterly/TradFi, signed funding, A9 exact allowance/clipping/hedge/unrelated entry,
+  inverse hedge delta retained at zero combined collateral D, G7 post-order tier and
+  actual-wallet ADD. G7 feasible clipping now uses existing R/C LIMIT_LEVERAGE instead
+  of attempting an invalid approval with rejection-only LIMIT_LIQUIDATION_BUFFER.
+  Internal same-task ownership: entry source stable; its helper prepares pinned mutants
+  only under existing R9 cache. Verifier helper owns final audit fix in risk_verify/test;
+  family helper is read-only auditing now. Root owns contracts/tests/docs/memory/evidence
+  and integration. No concurrent same-file edits.
+  Final audit is batching guard leverage_in_force binding, current authority expiry margin,
+  positive funding interval count and payload family/margin identity in the verifier.
+  Q24 explicitly keeps coin K outside G6 trade risk and G10 fast cost; pending reservation
+  K belongs once in G9 account headroom (SI PLAN4.5 line596/GR1 G9), source fix underway.
   Paper producer debt: SI1's coin golden A=21.80/X=19.80/K=2.00 does not match the published
   inverse formula and rounding (W=19.95151516, K=2.004 for the cited figures). Current paper
   facts require explicit virtual settlement x_pos_usd without inventing that producer. Resolve

@@ -2274,24 +2274,34 @@
     }
   ],
   "classifier_reuse_boundary": {
-    "canonical_provenance": {
+    "historical_classifier_provenance": {
       "exact_function_sha256": {
         "classify": "c681218f7cb508fa22814fab4d62011dbfd2fca15effe804e3f5dc82e7cfba68",
         "parse_junit": "79aaeca6e830349565f8bdfe63a3943233a62860bfb180b52a43fb8f7a61372f"
       },
       "r9_runner_sha256": "04b3d5865ae0a1327e847f811358e381f14e91a421fdc1bde5269c84a37b8308"
     },
-    "canonical_provenance_source_is_in_unchanged_strict_inventory": true,
     "new_catalogue_intentionally_differs_from_old": true,
-    "retained_exact_bundle_classifier_sha256": "46e658571881bff56b1313c3c42747bb073d8fe91a25e81b27d0e3f828320a5a"
+    "provenance_source_is_ignored_cache_not_canonical_inventory": true,
+    "provenance_source_path": ".cache/p4-impl/R9/run_mutations.py",
+    "retained_exact_bundle_classifier_sha256": "46e658571881bff56b1313c3c42747bb073d8fe91a25e81b27d0e3f828320a5a",
+    "separately_verified_current_exact_function_sha256": {
+      "classify": "c681218f7cb508fa22814fab4d62011dbfd2fca15effe804e3f5dc82e7cfba68",
+      "parse_junit": "79aaeca6e830349565f8bdfe63a3943233a62860bfb180b52a43fb8f7a61372f"
+    },
+    "separately_verified_current_runner_sha256": "04b3d5865ae0a1327e847f811358e381f14e91a421fdc1bde5269c84a37b8308"
   },
-  "created_utc": "2026-10-19T16:52:40.698461+00:00",
+  "created_utc": "2026-10-19T16:54:42.964858+00:00",
   "current_commit": "665bbc6ea8aa0af16ac066dd7462afd41881238c",
   "current_loose_harness_sha256": {
     "r10_mutation_exec_common.py": "ce6680a69239ca2285c1a0934820f70de7daaa6de720ec4d263573275be405d4",
     "r10_mutation_pytest.py": "cb6bc21a2d3d53e3a3c4a267b39f55bcae1adc6d7df9507ad571e540ce77c2d5",
     "r10_mutations_inner.py": "e0be445df5232c9fcdfa78f13d404334c8811daf1794a2cef5d52e38d9d8f32d",
     "run_r10_mutations.py": "af9f4a3476a4ae276b369a600d24b522c13ca33d46cc30715ffde01334ba7001"
+  },
+  "evidence_precision_correction": {
+    "meaning": "R9 classifier provenance is ignoredcache, not canonical896inventory; currentignoredrunner and exactparse/classifyfunctions separately checked against immutablebundle2. Catalogue/mutation/source semantics unchanged.",
+    "preserved_initial_proof_sha256": "3d99c2cea070cebdb0843e73ed5bb95825cb3607eb1d379430d4ef69241c7b33"
   },
   "finalization_requirements": [
     "Independent catalogue/reuseproof readreview before root-only prepare/execution.",

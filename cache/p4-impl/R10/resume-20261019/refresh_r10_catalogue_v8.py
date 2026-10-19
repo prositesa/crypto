@@ -178,10 +178,24 @@ def main():
         if rel not in {"catalogue.json", "r9_classifier.py"}
     }
     assert all(bundle["harness_sha256"][rel] == digest for rel, digest in proof["current_loose_harness_sha256"].items()), "Harness drift invalidates reuse"
+    r9_path = ROOT / ".cache/p4-impl/R9/run_mutations.py"
+    r9_raw = r9_path.read_bytes()
+    assert sha(r9_raw) == bundle["classifier_provenance"]["r9_runner_sha256"]
+    r9_lines = r9_raw.decode("utf-8").splitlines(keepends=True)
+    r9_functions = {}
+    for name in ("parse_junit", "classify"):
+        nodes = [node for node in ast.parse(r9_raw).body if isinstance(node, ast.FunctionDef) and node.name == name]
+        assert len(nodes) == 1
+        node = nodes[0]
+        r9_functions[name] = sha("".join(r9_lines[node.lineno - 1:node.end_lineno]).encode("utf-8"))
+    assert r9_functions == bundle["classifier_provenance"]["exact_function_sha256"]
     proof["classifier_reuse_boundary"] = {
         "retained_exact_bundle_classifier_sha256": bundle["harness_sha256"]["r9_classifier.py"],
-        "canonical_provenance": bundle["classifier_provenance"],
-        "canonical_provenance_source_is_in_unchanged_strict_inventory": True,
+        "historical_classifier_provenance": bundle["classifier_provenance"],
+        "provenance_source_path": r9_path.relative_to(ROOT).as_posix(),
+        "provenance_source_is_ignored_cache_not_canonical_inventory": True,
+        "separately_verified_current_runner_sha256": sha(r9_raw),
+        "separately_verified_current_exact_function_sha256": r9_functions,
         "new_catalogue_intentionally_differs_from_old": True,
     }
     proof["image_id"] = bundle["image_id"]
@@ -189,6 +203,18 @@ def main():
     proof["source_read_limit"] = "AST ignores only comments/sourcecoordinates. Equality includes decorators/parameters/body/constants. Top-level imports+otherstatements and unchangedhelpers are compared separately; alltransitivefiles exact. No claimofnewexecution; historical XML/inventories/importhashes preserved."
     proof["finalization_requirements"] = ["Independent catalogue/reuseproof readreview before root-only prepare/execution.", "Rootmust select ONLY3unresolved IDs; same58catalogue remains for traceability, not a requesttorerun53.", "Run3new green selectorbaselines then3mutants under exactimage/profile and inspect actualunmasked primary failures; no automaticcredit.", "Finalwholegate and rootacceptance remain outstanding; noR10acceptance from53reuse or static58compile."]
     proof_path = BASE / "mutation-catalogue-v8-reuse-proof.json"
+    if proof_path.exists():
+        prior = proof_path.read_bytes()
+        if sha(prior) == "3d99c2cea070cebdb0843e73ed5bb95825cb3607eb1d379430d4ef69241c7b33":
+            history = BASE / "mutation-catalogue-v8-reuse-proof-initial-3d99c2ce.json"
+            if history.exists():
+                assert history.read_bytes() == prior
+            else:
+                history.write_bytes(prior)
+    proof["evidence_precision_correction"] = {
+        "preserved_initial_proof_sha256": "3d99c2cea070cebdb0843e73ed5bb95825cb3607eb1d379430d4ef69241c7b33",
+        "meaning": "R9 classifier provenance is ignoredcache, not canonical896inventory; currentignoredrunner and exactparse/classifyfunctions separately checked against immutablebundle2. Catalogue/mutation/source semantics unchanged.",
+    }
     proof_path.write_bytes(canonical(proof))
     md_path = BASE / "mutation-catalogue-v8-reuse-proof.md"
     md_path.write_text("""# R10 v8 source-read reuse proof
@@ -221,7 +247,16 @@ The same reviewed harness bytes and pinned image are retained as historical evid
         "scope_limit": "Metadata/selector/primary refresh and source-read inheritance only. Rootexecution/manualprimaryreview/finalwholegate remain outstanding.",
     }
     refresh_path = BASE / "mutation-catalogue-v8-refresh.json"
+    if refresh_path.exists():
+        prior = refresh_path.read_bytes()
+        if sha(prior) == "d3705cde0fa657f4f27eeac0ec66a59d0c8db3287da1745818990a91611cae33":
+            history = BASE / "mutation-catalogue-v8-refresh-initial-d3705cde.json"
+            if history.exists():
+                assert history.read_bytes() == prior
+            else:
+                history.write_bytes(prior)
     refresh_path.write_bytes(canonical(refresh))
+    assert r9_path.read_bytes() == r9_raw
     assert git("rev-parse", "HEAD").decode().strip() == HEAD
     assert not git("status", "--porcelain").strip()
     print(json.dumps({"status": refresh["status"], "outputs_sha256": {**refresh["outputs_sha256"], refresh_path.name: sha(refresh_path.read_bytes())}}, indent=2))

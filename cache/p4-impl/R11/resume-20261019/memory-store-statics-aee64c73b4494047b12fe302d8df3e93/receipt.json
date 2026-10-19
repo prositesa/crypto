@@ -1,0 +1,67 @@
+{
+  "mode": "statics",
+  "sources_before": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "cf97129785cf9b8ece73eabb2e6e3bfaa107a6f183e11b93962cb0eafa4fe30a",
+      "bytes": 29177
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "387aa2f01b426bad1bd3c285eac2c3ac9f1ee47b57c365c58218f52e1a744f99",
+      "bytes": 23005
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_memory_store.py"
+      ],
+      "exit_code": 0,
+      "stdout": "2 files reformatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_memory_store.py"
+      ],
+      "exit_code": 1,
+      "stdout": "deprecated-import: `typing.AsyncContextManager` is deprecated, use `contextlib.AbstractAsyncContextManager` instead\n  --> src\\trader\\risk\\memory_store.py:16:1\n   |\n14 | from threading import Lock\n15 | from types import MappingProxyType\n16 | from typing import AsyncContextManager, Literal\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n17 |\n18 | from pydantic import BaseModel, TypeAdapter\n   |\n\nunused-import: [*] `trader_domain.risk_records.plain` imported but unused\n  --> src\\trader\\risk\\memory_store.py:35:5\n   |\n33 |     RiskStateRecord,\n34 |     Sha256Hex,\n35 |     plain,\n   |     ^^^^^\n36 |     plain_object,\n37 |     verify_chain,\n   |\nhelp: Remove unused import: `trader_domain.risk_records.plain`\n   |\n34 |     Sha256Hex,\n   -     plain,\n35 |     plain_object,\n   |\n\nerror-suffix-on-exception-name: Exception name `InvalidCommit` should be named with an Error suffix\n  --> src\\trader\\risk\\memory_store.py:61:7\n   |\n61 | class InvalidCommit(RiskStoreError):\n   |       ^^^^^^^^^^^^^\n62 |     \"\"\"A proposed memory unit is malformed or inconsistent; nothing is published.\"\"\"\n   |\n\nerror-suffix-on-exception-name: Exception name `RequestConflict` should be named with an Error suffix\n  --> src\\trader\\risk\\memory_store.py:65:7\n   |\n65 | class RequestConflict(RiskStoreError):\n   |       ^^^^^^^^^^^^^^^\n66 |     \"\"\"An existing intent key was supplied with different original request bytes.\"\"\"\n   |\n\nunused-noqa: [*] Unused `noqa` directive (unused: `PLR0913`)\n   --> src\\trader\\risk\\memory_store.py:700:20\n    |\n699 |     @staticmethod\n700 |     def _prepare(  # noqa: PLR0913 - explicit original snapshot and request coordinates\n    |                    ^^^^^^^^^^^^^^^\n701 |         base: _Root,\n702 |         unit: PreparedDecision,\n    |\nhelp: Remove unused `noqa` directive\n    |\n699 |     @staticmethod\n    -     def _prepare(  # noqa: PLR0913 - explicit original snapshot and request coordinates\n700 +     def _prepare(\n701 |         base: _Root,\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\unit\\risk\\test_memory_store.py:88:5\n   |\n86 |     \"\"\"Explicit linear fixture projection using existing arithmetic, not a production factory.\"\"\"\n87 |     approval = answer.approval\n88 |     assert approval is not None and approval.entry_price is not None\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n89 |     assert approval.reservation_id is not None and approval.provenance is not None\n90 |     assert not case[1].instruments[0].is_inverse\n   |\nhelp: Break down assertion into multiple parts\n   |\n87 |     approval = answer.approval\n   -     assert approval is not None and approval.entry_price is not None\n88 +     assert approval is not None\n89 +     assert approval.entry_price is not None\n90 |     assert approval.reservation_id is not None and approval.provenance is not None\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\unit\\risk\\test_memory_store.py:89:5\n   |\n87 |     approval = answer.approval\n88 |     assert approval is not None and approval.entry_price is not None\n89 |     assert approval.reservation_id is not None and approval.provenance is not None\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n90 |     assert not case[1].instruments[0].is_inverse\n91 |     original = ReservationView(\n   |\nhelp: Break down assertion into multiple parts\n   |\n88 |     assert approval is not None and approval.entry_price is not None\n   -     assert approval.reservation_id is not None and approval.provenance is not None\n89 +     assert approval.reservation_id is not None\n90 +     assert approval.provenance is not None\n91 |     assert not case[1].instruments[0].is_inverse\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\risk\\test_memory_store.py:186:5\n    |\n184 |     answer = evaluate(*case)\n185 |     assert answer.verdict.effect is IntentEffect.RISK_REDUCING\n186 |     assert answer.approval is None and answer.protection_approval is None\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n187 |     final = check_record(\n188 |         case[0], answer.verdict, prev_hash=snapshot.stamp.audit_head, at_utc_ns=case[1].now_utc_ns\n    |\nhelp: Break down assertion into multiple parts\n    |\n185 |     assert answer.verdict.effect is IntentEffect.RISK_REDUCING\n    -     assert answer.approval is None and answer.protection_approval is None\n186 +     assert answer.approval is None\n187 +     assert answer.protection_approval is None\n188 |     final = check_record(\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\risk\\test_memory_store.py:226:5\n    |\n224 |     unit = _unit(repo, case)\n225 |     result = repo.commit(unit)\n226 |     assert isinstance(result, Committed) and not result.duplicate\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n227 |     assert result.receipt.before == unit.expected\n228 |     assert result.receipt.after.revision == 1\n    |\nhelp: Break down assertion into multiple parts\n    |\n225 |     result = repo.commit(unit)\n    -     assert isinstance(result, Committed) and not result.duplicate\n226 +     assert isinstance(result, Committed)\n227 +     assert not result.duplicate\n228 |     assert result.receipt.before == unit.expected\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\risk\\test_memory_store.py:233:5\n    |\n231 |     assert result.receipt.records == unit.records\n232 |     anchor = repo.load_context(unit.records[-1].record_hash)\n233 |     assert anchor is not None and unit.context is not None\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n234 |     decoded = DecisionContextV2.from_bytes(\n235 |         anchor.context_bytes, expected_context_hash=anchor.context_hash\n    |\nhelp: Break down assertion into multiple parts\n    |\n232 |     anchor = repo.load_context(unit.records[-1].record_hash)\n    -     assert anchor is not None and unit.context is not None\n233 +     assert anchor is not None\n234 +     assert unit.context is not None\n235 |     decoded = DecisionContextV2.from_bytes(\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\risk\\test_memory_store.py:257:5\n    |\n255 |     before = _snapshot(repo)\n256 |     retried = repo.commit(unit)\n257 |     assert isinstance(retried, Committed) and retried.duplicate\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n258 |     assert retried.receipt == first.receipt\n259 |     assert retried.receipt.after.audit_head != before.stamp.audit_head\n    |\nhelp: Break down assertion into multiple parts\n    |\n256 |     retried = repo.commit(unit)\n    -     assert isinstance(retried, Committed) and retried.duplicate\n257 +     assert isinstance(retried, Committed)\n258 +     assert retried.duplicate\n259 |     assert retried.receipt == first.receipt\n    |\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\risk\\test_memory_store.py:366:47\n    |\n364 |     final = unit.records[-1].model_copy(update={\"prev_hash\": first.record_hash}).sealed()\n365 |     before = _snapshot(repo)\n366 |     with pytest.raises(AuditWriteError, match=\"only the final|bijection\"):\n    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^\n367 |         repo.commit(replace(unit, records=(first, final)))\n368 |     assert _snapshot(repo) == before\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\risk\\test_memory_store.py:516:5\n    |\n514 |     receipt = repo.lookup(unit.request)\n515 |     assert receipt is not None\n516 |     assert receipt.after.revision == 1 and len(receipt.ledger_after.items) == 1\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n517 |     duplicate = repo.commit(unit)\n518 |     assert isinstance(duplicate, Committed) and duplicate.duplicate\n    |\nhelp: Break down assertion into multiple parts\n    |\n515 |     assert receipt is not None\n    -     assert receipt.after.revision == 1 and len(receipt.ledger_after.items) == 1\n516 +     assert receipt.after.revision == 1\n517 +     assert len(receipt.ledger_after.items) == 1\n518 |     duplicate = repo.commit(unit)\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\risk\\test_memory_store.py:518:5\n    |\n516 |     assert receipt.after.revision == 1 and len(receipt.ledger_after.items) == 1\n517 |     duplicate = repo.commit(unit)\n518 |     assert isinstance(duplicate, Committed) and duplicate.duplicate\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n519 |     assert duplicate.receipt == receipt\n    |\nhelp: Break down assertion into multiple parts\n    |\n517 |     duplicate = repo.commit(unit)\n    -     assert isinstance(duplicate, Committed) and duplicate.duplicate\n518 +     assert isinstance(duplicate, Committed)\n519 +     assert duplicate.duplicate\n520 |     assert duplicate.receipt == receipt\n    |\n\nFound 14 errors.\n[*] 10 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit_code": 1,
+      "stdout": "src\\trader\\risk\\memory_store.py:514: error: Item \"None\" of \"StopSpec | None\" has no attribute \"trigger_price\"  [union-attr]\nFound 1 error in 1 file (checked 1 source file)\n",
+      "stderr": ""
+    }
+  ],
+  "scope": "author focused only",
+  "sources_after": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "6ce6f21855e2c2966b5f1254d7b138031dba2895d8494fcd177d016caaabc67a",
+      "bytes": 29332
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "a29965e55b8e23056d3161c38fb25733878d0d94cf7dc62cb0ce52505f58d2f1",
+      "bytes": 23174
+    }
+  }
+}

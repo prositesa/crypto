@@ -23,7 +23,8 @@
     ".cache/p4-impl/R11/resume-20261019/actual-source-owner-collector-api.json": "b1a9b01b80badaacccbb02201a4897eb7e8d882efcbb875a8a9488e56b74ecb3",
     ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
     ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
-    ".cache/p4-impl/R11/resume-20261019/temporal-compiler-prerequisites-review.json": "6f27c974a21b6ef63e388296d24405f291af02e1955e15c0aaaee7ef6e79c2c1"
+    ".cache/p4-impl/R11/resume-20261019/temporal-compiler-prerequisites-review.json": "6f27c974a21b6ef63e388296d24405f291af02e1955e15c0aaaee7ef6e79c2c1",
+    "src/trader/marketdata/loopmon.py": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20"
   },
   "authority": "Current source + v4 source owner contract. Old application-design proposal is historical where superseded. Root decides new API/ordering; no partial compiler/profile authorizes ENTRY.",
   "books": [
@@ -339,7 +340,7 @@
       "refs": [
         "src/trader_domain/clock.py:200",
         "src/trader_domain/market_quality.py:1132-1136",
-        "src/trader/marketdata/lag.py:64-86",
+        "src/trader/marketdata/loopmon.py:64-86",
         "src/trader_domain/risk_inputs.py:1120"
       ]
     }
@@ -370,5 +371,10 @@
   "read_command_notes": [
     "One inventory-inspection output loop encountered AttributeError after printing all P rows when it reached a different metadata list; only read/format script failed, no product call or file mutation.",
     "One rg requested absent test_state_guard.py and reported it absent; guard functions were inspected in actual source, no inference from missing test file."
-  ]
+  ],
+  "reference_correction": {
+    "previous_json_sha256": "8820501d5fe4c536d5dc5b86c33d38e19cf0831e057a1a76a3573c8ea11e4f81",
+    "history": ".cache\\p4-impl\\R11\\resume-20261019\\state-producer-review-history\\8820501d",
+    "change": "SP06 LagMonitor module path lag.py -> actual loopmon.py, proven publisher import45 and actual loopmon64-86; no semantic change or runtime."
+  }
 }

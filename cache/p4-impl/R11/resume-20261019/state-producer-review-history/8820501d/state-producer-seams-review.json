@@ -1,0 +1,374 @@
+{
+  "status": "READ_ONLY_PREPARATORY_MAP_NOT_IMPLEMENTATION_OR_ACCEPTANCE",
+  "created_utc": "2026-10-19T22:58:23.195526+00:00",
+  "scope": "Actual source reads only; no product imports, calls, tests, clock measurement, Git, router or tracked modifications.",
+  "source_pins": {
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_sizing.py": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
+    "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_verify.py": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/risk_intent.py": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "src/trader/adapters/paper/__init__.py": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9",
+    "src/trader/marketdata/publisher.py": "5d2520cf38c430dceb486cbc8199192101129e91deb3b3d29c0932bf4ee947f2",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/clock.py": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+    "src/trader_domain/clock_plan.py": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+    "src/trader/risk/stage_a.py": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+    ".cache/p4-design/PLAN.md": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+    ".cache/p4-impl/R11/resume-20261019/actual-source-owner-collector-api.json": "b1a9b01b80badaacccbb02201a4897eb7e8d882efcbb875a8a9488e56b74ecb3",
+    ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+    ".cache/p4-impl/R11/resume-20261019/temporal-compiler-prerequisites-review.json": "6f27c974a21b6ef63e388296d24405f291af02e1955e15c0aaaee7ef6e79c2c1"
+  },
+  "authority": "Current source + v4 source owner contract. Old application-design proposal is historical where superseded. Root decides new API/ordering; no partial compiler/profile authorizes ENTRY.",
+  "books": [
+    {
+      "book": "LIVE",
+      "accounts": "Reconciled actual Phase5 account/fills/protection and original venue modes/permissions. AccountReader is only a protocol; adapters raw AccountSnapshot is not automatically RiskInputs AccountState.",
+      "guard": "Actual SBOX_CLIENT GuardFacts and CeilingSource with true seq/asof/consent. Apply mirror_guard only here; missing critical source closes increases.",
+      "state": "Own persisted venue + aggregate RiskState, own flows/outcomes/faults, actual restored baseline. No adapter/live authority or source completion invented.",
+      "reductions": "Valid reductions bypass entry collection/authority/cash/source assembly failures; existing minimal exits remain usable."
+    },
+    {
+      "book": "PAPER",
+      "accounts": "One private virtual ledger revision must produce BOTH AccountState and PaperAccount plus complete event history; implementation absent (PaperBroker is a stub).",
+      "guard": "paper_guard_snapshot(own PaperAccount, own mirrored/offline permitted CeilingView, own PaperSteps, permitted actual canary) gives paired facts/origin. No live latches/headroom/count/switch or authority registry.",
+      "state": "Own E_mark NavLedger for R8 and separate E_v flow-adjusted virtual guard ledgers. Durable declared PAPER requires real persistence/restore; no ephemeral snapshot promotion.",
+      "reductions": "Same reduction exemption; no copied LIVE emergency state or delayed reduction for missing entry sources."
+    },
+    {
+      "book": "SIMULATION/BACKTEST",
+      "accounts": "Own explicit scenario ledger/history and time-source lineage, not PAPER/LIVE balances. Proxy/LAB_ASSUMED only where current book rules allow.",
+      "guard": "Own virtual GR1 account, own steps/ceilings and permitted canary, with explicit unavailable canary inactive; twins canary from actual CIJ when integrated.",
+      "state": "Own RiskState and retained flow/history/Kelly. Separate scenario/twin lineage is not a new RiskBook enum. No fake zero accounts for missing holdings.",
+      "reductions": "Same pure effect distinction; missing future execution/settlement adapters do not justify current entry acceptance."
+    },
+    {
+      "book": "dry_run/feasibility",
+      "accounts": "Same complete source collection on copies for its actual book; true new EPHEMERAL fixture start explicit only.",
+      "guard": "Same selected source semantics, labeled actual pinned evidence. No LIVE guard substitution in virtual book.",
+      "state": "Prospective state changes may affect answer but no publication: no expiry, counters, histories, resume authorizations, IDs, served set or allocator side effects.",
+      "reductions": "Minimal reductions do not require constructing an entry context."
+    }
+  ],
+  "prelude_map": [
+    {
+      "ids": [
+        "P01",
+        "P02"
+      ],
+      "actual_api": "evaluate_trips(state, observation, policy)",
+      "required_actual_inputs": "Owned corrected T0, actual complete RiskObservation, actual configured RiskPolicy",
+      "book_scope": "Each actual stored (book,scope) state",
+      "invocation_rule": "Exactly once per proposed observation on copies. clock_usable=False returns unchanged; no host-clock progress. Defaults in existing DTOs are not source evidence.",
+      "refs": [
+        "risk_state.py:433-461",
+        "risk_state.py:817-828"
+      ]
+    },
+    {
+      "ids": [
+        "P03",
+        "P18"
+      ],
+      "actual_api": "evaluate_trips -> release_daily_latch / _pending_working",
+      "required_actual_inputs": "Same T0, original day, flow-adjusted E_mark NAV, estimated flag and pending working reset",
+      "book_scope": "VENUE daily trip; aggregate day metadata remains actual",
+      "invocation_rule": "Do not independently call day reset a second time. Actual day interval [day_key*DAY_NS,(day_key+1)*DAY_NS). Working orders have no TTL.",
+      "refs": [
+        "risk_state.py:830-834",
+        "risk_state.py:874-878",
+        "risk_state.py:900-935",
+        "risk_inputs.py:917-958"
+      ]
+    },
+    {
+      "ids": [
+        "P04"
+      ],
+      "actual_api": "evaluate_trips -> _consume_outcomes",
+      "required_actual_inputs": "Complete same-book original TradeOutcome records, original IDs/content, scoped venue and chronological watermark",
+      "book_scope": "VENUE filters venue outcomes; aggregate retains only its actual scope obligations",
+      "invocation_rule": "Owner validates immutable same-ID content, original close<=T0 and total order. Do not replay old wins or use other books/strategies to improve state.",
+      "refs": [
+        "risk_state.py:607-646",
+        "risk_inputs.py:1646-1683",
+        "risk_ports.py:210-216"
+      ]
+    },
+    {
+      "ids": [
+        "P05",
+        "P06"
+      ],
+      "actual_api": "evaluate_trips -> _consume_faults / _conditions",
+      "required_actual_inputs": "Owned FaultReport IDs/kinds/at times, true no_brain/exchange_fault/active_conditions",
+      "book_scope": "Actual state scope; global human fault command can be aggregate",
+      "invocation_rule": "Retained at>=T0-DAY_NS; counts use actual configured windows. No fabricated healthy observations or re-dated fault events.",
+      "refs": [
+        "risk_state.py:649-699",
+        "risk_state.py:433-451"
+      ]
+    },
+    {
+      "ids": [
+        "P07"
+      ],
+      "actual_api": "evaluate_trips -> _observe / _loss_conditions",
+      "required_actual_inputs": "equity_marked(...), its estimated venues, actual cash flows with IDs, authoritative closed equity",
+      "book_scope": "VENUE drawdown/streak/velocity; aggregate total-loss only",
+      "invocation_rule": "E_mark is marked margin balances, not guard E_v or sizing equity. Estimated equity does not create flatten/TOTAL_LOSS. No canceled aggregate loss/contagion rules.",
+      "refs": [
+        "risk_book.py:466-476",
+        "risk_state.py:702-756",
+        ".cache/p4-design/PLAN.md:1621"
+      ]
+    },
+    {
+      "ids": [
+        "P08"
+      ],
+      "actual_api": "evaluate_trips -> _outage_condition",
+      "required_actual_inputs": "Actual data_bad publication, positions_open, existing outage start, outage events and configured policy",
+      "book_scope": "Actual affected scope",
+      "invocation_rule": "First bad observation stamps its original T0 once. Repeated observations must not restart the outage timer or infer no outage from unavailable original quality time.",
+      "refs": [
+        "risk_state.py:743-748",
+        "risk_state.py:881-888"
+      ]
+    },
+    {
+      "ids": [
+        "P09"
+      ],
+      "actual_api": "evaluate_trips -> _automatic_resumes -> resume(SYSTEM)",
+      "required_actual_inputs": "Actual reconciled/positions-flat/brain-delay and condition state; original clean_since/started",
+      "book_scope": "Actual ENGINE trip, never GUARD or HUMAN-only",
+      "invocation_rule": "evaluate_trips already attempts this; do not call a second automatic loop. Preserve distinct started-vs-clean-since wait rules and branch membership at final time.",
+      "refs": [
+        "risk_state.py:789-814",
+        "risk_state.py:995-1036"
+      ]
+    },
+    {
+      "ids": [
+        "P10"
+      ],
+      "actual_api": "resume(HUMAN_SAFEBOX, ...)",
+      "required_actual_inputs": "Actual matching unconsumed HumanResume record, scope/kind/trip start, now and reconciliation",
+      "book_scope": "Book-local actual explicit resume command",
+      "invocation_rule": "Only when the real producer supplies a command and authorization. GR1 presently emits no human_resumes, so virtual HUMAN-only recovery is not implemented by paper_guard_snapshot alone.",
+      "refs": [
+        "risk_state.py:953-992",
+        "risk_state.py:1039-1095",
+        "risk_ceilings.py:1123"
+      ]
+    },
+    {
+      "ids": [
+        "P11"
+      ],
+      "actual_api": "restore_state / establish_restored",
+      "required_actual_inputs": "Actual saved record and verified same-book/scope history, clean reconciled baseline, correct day",
+      "book_scope": "Durable LIVE/PAPER and any declared durable book",
+      "invocation_rule": "Separate restore operation, not unconditional ENTRY prelude; memory EPHEMERAL cannot manufacture durable restore. Existing counters/trips/history must survive.",
+      "refs": [
+        "risk_state.py:1123-1154",
+        "risk_ports.py:122-129"
+      ]
+    },
+    {
+      "ids": [
+        "P12"
+      ],
+      "actual_api": "mirror_guard; record_guard_refusal",
+      "required_actual_inputs": "Original guard seq/asof/full wire, actual previous approved intent and cited classification/event ID",
+      "book_scope": "mirror_guard LIVE ONLY; refusal uses actual scope",
+      "invocation_rule": "Per-state guard mirroring is supported; no LIVE mirror on virtual books. Only invoke refusal processing for an actual source event, never because an ordinary RiskEngine rejection occurred. Same seq/different bytes is a fault.",
+      "refs": [
+        "risk_state.py:1196-1241",
+        "risk_state.py:1244-1309"
+      ]
+    },
+    {
+      "ids": [
+        "P13"
+      ],
+      "actual_api": "kelly_terms / kelly_start / kelly_cap",
+      "required_actual_inputs": "Same-book/version complete closed history, existing bucket, actual closed-equity-high event and configured terms",
+      "book_scope": "Per book + strategy version; pooled cap producer unresolved",
+      "invocation_rule": "No src caller of kelly_cap presently. StageB reads stored bucket or starts fallback pooled_cap=None. Mixed-version history is explicitly rejected by current public updater; no fabricated pooled strategy ID or favorable startup every decision.",
+      "refs": [
+        "risk_sizing.py:363-454",
+        "risk_state.py:343-345",
+        "risk_evaluate.py:1852-1864"
+      ]
+    },
+    {
+      "ids": [
+        "P14"
+      ],
+      "actual_api": "risk_reservations.expire",
+      "required_actual_inputs": "Owner-held never-dispatched H1, original valid_until and actual T0",
+      "book_scope": "Each book ledger, only if actual lifecycle operation is added",
+      "invocation_rule": "Current repository reserve-only commit does not call expiry. Dispatched/UNKNOWN/conflict holds never release by TTL. Compiler may not omit a positive hold based on time alone.",
+      "refs": [
+        "source-temporal-inventory.json:P14",
+        "src/trader_domain/risk_reservations.py"
+      ]
+    },
+    {
+      "ids": [
+        "P15"
+      ],
+      "actual_api": "paper_guard_snapshot / paper_guard_facts",
+      "required_actual_inputs": "Actual common private virtual ledger projected to PaperAccount, same original source as AccountState; own steps/ceilings/canary",
+      "book_scope": "PAPER/BACKTEST/SIMULATION and their own twins",
+      "invocation_rule": "Source publication uses PaperAccount.as_of_ns. Rest/HWM output changes must feed a real retained virtual source revision, not keep replaying a stale ledger into a new favorable timestamp. No LIVE state borrowing.",
+      "refs": [
+        "risk_ceilings.py:642-729",
+        "risk_ceilings.py:938-948",
+        "risk_ceilings.py:1010-1133"
+      ]
+    },
+    {
+      "ids": [
+        "P16",
+        "P17"
+      ],
+      "actual_api": "funding_times_within (conditional producer only)",
+      "required_actual_inputs": "Actual venue next funding/cadence and explicitly selected original hold horizon",
+      "book_scope": "Books whose actual policy producer invokes it",
+      "invocation_rule": "StageB consumes policy.funding_intervals; no current autonomous funding-horizon producer. Do not invent eight-hour cadence/horizon or certify noninvoked hypothetical branches.",
+      "refs": [
+        "source-temporal-inventory.json:P16-P17",
+        "src/trader_domain/risk_money.py:979-1001"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "SP01",
+      "severity": "implementation prerequisite",
+      "title": "Observation producer is absent",
+      "detail": "RiskObservation fields are caller supplied defaults today. Need owner-held E_mark, exact flow IDs, closed-equity valuation, recon/positions, outage/brain/fault records and same-book outcomes; neither AccountState alone nor a TRUE clock flag provides these.",
+      "refs": [
+        "risk_state.py:433-451",
+        "risk_book.py:466-476",
+        "risk_ports.py:210-216"
+      ]
+    },
+    {
+      "id": "SP02",
+      "severity": "finite root choice before prelude code",
+      "title": "Fix exact invocation/order and transition audit contract",
+      "detail": "A proposed order is ordinary trip observation once, LIVE guard mirror once, explicit authorized resume/refusal only if present, then bucket updates and full state record. Root must adopt actual sequence and same-time event ordering; record each real transition chain and commands outbox with final state/context under one existing root CAS. All heavy work outside final owner lock. No duplicate reset/resume loops.",
+      "refs": [
+        "risk_state.py:817-878",
+        "risk_state.py:1157-1173",
+        "memory_store.py:129-140",
+        "memory_store.py:232-237"
+      ]
+    },
+    {
+      "id": "SP03",
+      "severity": "producer missing, no new formula selected",
+      "title": "Book pooled Kelly cap has no honest producer yet",
+      "detail": "Public kelly_cap accepts only one book/version and caller-selected closed-high bool; StageB fallback ignores pooled cap if absent bucket. Need root decide actual pooled-evidence representation/algorithm using truthful original outcomes. Existing per-version helper can be wired first but cannot be called full pooled implementation.",
+      "refs": [
+        "risk_sizing.py:379-389",
+        "risk_sizing.py:412-454",
+        "risk_evaluate.py:1852-1864"
+      ]
+    },
+    {
+      "id": "SP04",
+      "severity": "implementation prerequisite",
+      "title": "Common virtual ledger, not matching hashes",
+      "detail": "GR1 pure arithmetic is real, but no owned common settlement/fill/fee/funding/flow ledger produces AccountState and PaperAccount. PaperPosition.x_pos and original isolated margin must come from real family settlement. E_v HWM/day/reference inputs are not RiskState E_mark HWM. PaperPendingEntry is dispatched only; H1 undispatched remains local reserve; no count-only coverage handoff.",
+      "refs": [
+        "risk_ceilings.py:557-605",
+        "risk_ceilings.py:609-639",
+        "risk_ceilings.py:642-729",
+        "src/trader/adapters/paper/__init__.py:1-6"
+      ]
+    },
+    {
+      "id": "SP05",
+      "severity": "producer missing, no cross-book fallback",
+      "title": "Virtual HUMAN-only resume evidence is absent",
+      "detail": "paper_guard_facts always emits empty human_resumes while core human resume requires an actual matching guard record. Preserve fail-closed trip; do not synthesize SYSTEM clearance or copy LIVE human evidence. Need explicit book-local authenticated control producer in future contract.",
+      "refs": [
+        "risk_ceilings.py:1123",
+        "risk_state.py:953-992"
+      ]
+    },
+    {
+      "id": "QP01",
+      "severity": "owned-history prerequisite",
+      "title": "Quality freeze must preserve hysteresis and proof side effects",
+      "detail": "Current publisher mutates _seen and hysteresis before publishing batch, then _passes/_shown/_last_global. A future rejected proposed evaluation cannot consume these histories; reset/forget/invalidation and ask_proof need actual same-owner/proposed semantics. Legacy structural batch slice does not claim rollback or new UTC authority.",
+      "refs": [
+        "publisher.py:298-350",
+        "publisher.py:359-398",
+        "publisher.py:493-500",
+        "market_quality.py:2443-2504",
+        "market_quality.py:2539-2574"
+      ]
+    },
+    {
+      "id": "QP02",
+      "severity": "currently unavailable original judgment UTC",
+      "title": "Do not re-stamp legacy M0 with later U",
+      "detail": "Legacy run_pass M0 at361 precedes callbacks/native UTC405; records contain as_of_mono_ns. Original judgment UTC is unavailable. New observed U/M1 convention requires separate adopted producer, and legacy split floors cannot be relabeled the new U+offset arithmetic.",
+      "refs": [
+        "publisher.py:361",
+        "publisher.py:400-417"
+      ]
+    },
+    {
+      "id": "SP06",
+      "severity": "source authority remains unimplemented",
+      "title": "Clock bridge does not come from signing usability",
+      "detail": "ClockOffsetState {OK,DEGRADED} -> venue clock_usable True, NO_TRADE False, missing unsupported None is root-supported future mapping, not implemented. LagMonitor usable/uncertainty_ms_of retains signing-usable NO_TRADE alarms; cannot feed this entry bit. Bare BarClock/CompiledClockPlan is arithmetic, not an owned lineage certificate.",
+      "refs": [
+        "src/trader_domain/clock.py:200",
+        "src/trader_domain/market_quality.py:1132-1136",
+        "src/trader/marketdata/lag.py:64-86",
+        "src/trader_domain/risk_inputs.py:1120"
+      ]
+    }
+  ],
+  "smallest_next_implementation": [
+    "Proceed separately with the root-authorized legacy immutable quality batch: exact original rows/legacy timing, judgment UTC None, no hysteresis rollback or source-authority claim.",
+    "After same-owner source hooks are adopted, build a finite detached per-book/scope prelude producer with exact original input association and actual invocation trace. Start by exercising current public state operations; do not introduce caller coverage flags.",
+    "Implement an owned common non-LIVE ledger and its two economic projections as a distinct tested slice, with original event IDs/settlement and separate E_mark/E_v histories. Do not ship a DTO-pair constructor as the missing ledger.",
+    "Complete missing Kelly pooled producer, virtual authorized resume, actual H1 lifecycle/coverage, complete 69-clause off-lock temporal compiler and final immutable evidence before governed ENTRY claims. Existing reserve-only/cash owner remains EPHEMERAL."
+  ],
+  "acceptance_to_add_not_run": [
+    "Independent full prelude test: exact midnight/clean timers/loss/fault boundaries, prospective dry-run unchanged, stale CAS leaves history/state/outbox unchanged, exact duplicate does not replay wins/resumes/flows.",
+    "Per-venue failure leaves other venue working values intact; aggregate market drawdown/streak/velocity and cross-venue contagion never return; total-loss/human global controls remain.",
+    "One virtual fill/partial/fee/funding/flow path independently reconciles AccountState and PaperAccount; exposure/H1/working coverage exactly once; own native pools/contract scales and declared stop cash outcomes.",
+    "Owned source alias and foreign book/source mutation refusal; virtual HWM basis separation, rest rebase retained once, original timestamps not renewed.",
+    "Quality failed proposed install does not advance clear-hold history or ask-proof state; same source original rows and complete publication association; legacy UTC remains unavailable."
+  ],
+  "verification": {
+    "tests_run": false,
+    "existing_tests_read_only": [
+      "tests/unit/risk/test_state.py:130-300",
+      "tests/unit/risk/test_sizing.py:199-389",
+      "tests/unit/risk/test_ceilings.py:424-652",
+      "tests/unit/risk/test_memory_store.py:362-781"
+    ],
+    "no_pass_claim": "Prior accepted gates are not rerun or broadened. This document is finite next-implementation preparation only."
+  },
+  "read_command_notes": [
+    "One inventory-inspection output loop encountered AttributeError after printing all P rows when it reached a different metadata list; only read/format script failed, no product call or file mutation.",
+    "One rg requested absent test_state_guard.py and reported it absent; guard functions were inspected in actual source, no inference from missing test file."
+  ]
+}

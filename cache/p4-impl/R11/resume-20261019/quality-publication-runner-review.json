@@ -1,0 +1,35 @@
+{
+  "status": "SOURCE_READ_CLOSED_NO_NEW_PROOF_BLOCKER_NO_EXECUTION",
+  "observed_utc": "2026-10-19T23:00:07.147665+00:00",
+  "pins": {
+    "prepare_quality_publication_runners.py": "87f796dd12da8c0c9b4b2505b5a54be19886ddb527f2b56b67db8d51ac42da72",
+    "check_quality_publication_windows.py": "6fa312df18701adf2aee81a28cea4f5911ae2cc0dfa1fe061d651314d1fc1788",
+    "check_quality_publication_linux.py": "c07fbdd1514bc5aef18baa796969859812a18fd8b27b8284c4b2b8343b406018",
+    "check_clock_plan_windows.py": "0c65d61c4ddebbc70f276658a25452c33606dfd6644e6df56dccaa7f8a4464ee",
+    "check_clock_plan_linux.py": "fd7f5e90ccf8ed727bc98cacb8637e46469dc0aa9a85e1c99ab24b47b471f5f0"
+  },
+  "scope": {
+    "windows": "3production+8unit modules,11watched external pins",
+    "linux": "3production+9test modules,12external pins;8unit modules+3exact architecture selectors;915trackedbase+2explicitnew=917"
+  },
+  "review": {
+    "windows_full_child_and_wrapper": true,
+    "generator_full": true,
+    "linux_full_and_finite_diff": true,
+    "windows_embedded_child_AST_value_exactly_previous_reviewed_clock_child": true,
+    "existing7unitmodules_have_no_Test_classes": true
+  },
+  "preserved": [
+    "Structured UUID-exclusive paths; -I/-B/private absent pycache prefix; actual module origins/bytehashes and native interpreter identity.",
+    "Hypothesis gate500 checked at actual collection, no premature test-module imports.",
+    "Finally identity plus raw stdout/stderr/timeout exceptions retained; Windows unique XML IDs == collected IDs.",
+    "Linux exact b04 image/no pull/networknone/ROrepo/UID1000 child assertion; same exact-ID+owner+image verification before cleanup, raw inspect retained.",
+    "External frozen pins and full canonical inventory before/after; proof incompleteness fails closed."
+  ],
+  "limits": [
+    "No source/test candidate or runtime acceptance is implied. Final pins must be supplied after actual source/test freeze.",
+    "Linux inherited complete flag compares counts only; actual exact XML/collection node-set reconciliation still requires independent proofreader as on prior accepted runs.",
+    "Windows node mapping expects module-level functions; selected7existing modules satisfy this, and future new test module must too or mapping must be adapted explicitly.",
+    "No tests/Docker/helper execution, Git/sync/router/source/test/docs/memory mutation."
+  ]
+}

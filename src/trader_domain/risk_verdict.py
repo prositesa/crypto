@@ -49,6 +49,8 @@ from trader_domain.risk_codes import CodeKind, RiskCode, code_kind
 from trader_domain.risk_intent import (
     MAX_TAKE_PROFITS,
     IntentEffect,
+    IntentOrigin,
+    AuthorityKind,
     MarginPreference,
     OrderKind,
     RiskBook,
@@ -277,6 +279,22 @@ def _aligned(value: Decimal, step: Decimal) -> bool:
 _ORDER_SIDES: Final = frozenset({Side.BUY, Side.SELL})
 
 
+class ApprovalProvenance(_Answer):
+    """Sealed Amendment 8 facts binding a dispatch to its independently checked snapshot."""
+
+    origin: IntentOrigin
+    reference_symbol: Symbol
+    authority_ref: _Reference | None
+    authority_kind: AuthorityKind | None
+    declared_stop: Positive
+    worst_entry_price: Positive
+    ceiling_set_sha256: Sha256Hex
+    guard_snapshot_sha256: Sha256Hex
+    guard_facts_seq: Annotated[StrictInt, Field(ge=0)]
+    mark_event_ms: Annotated[StrictInt, Field(ge=0)]
+    bracket_sha256: Sha256Hex
+
+
 class ApprovedOrderIntent(_Answer):
     """An approved entry, ready for Phase 5 (plan task R2, hand-off H5-01): frozen and sealed.
 
@@ -308,6 +326,7 @@ class ApprovedOrderIntent(_Answer):
     inputs_hash: Sha256Hex
     reservation_id: _Reference | None
     valid_until_utc_ns: _Time
+    provenance: ApprovalProvenance | None = None
     approval_hash: Annotated[StrictStr, Field(pattern=r"^(?:[0-9a-f]{64})?$")] = UNSEALED
 
     @model_validator(mode="after")

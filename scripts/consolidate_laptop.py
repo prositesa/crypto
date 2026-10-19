@@ -15,7 +15,6 @@ import os
 import shutil
 import subprocess
 import sys
-import time
 import zipfile
 from contextlib import suppress
 from pathlib import Path
@@ -315,10 +314,12 @@ def apply(repo: Path) -> None:
         ):
             if (gitdir / marker).exists():
                 raise RuntimeError("Existing Git operation must finish first")
-        stamp = time.strftime("%Y%m%d-%H%M%S")
+        # Recovery needs a unique run identifier, not a host-clock reading. Keep this
+        # bootstrap stdlib-only; existing timestamp-named recovery files stay in place.
+        run_id = os.urandom(8).hex()
         # 'secret' and ZIP are both excluded by the existing sync policy. These backups
         # can include private local settings; they must never be uploaded wholesale.
-        private = repo / ".cache/reconciliation/secret" / stamp
+        private = repo / ".cache/reconciliation/secret" / run_id
         private.mkdir(parents=True, exist_ok=False)
         git(repo, "fetch", "origin")
         # Publish dirty worktree snapshots before retiring any directory.
@@ -330,7 +331,7 @@ def apply(repo: Path) -> None:
             "pending": [],
             "review": {},
         }
-        target = repo / ".cache/reconciliation" / ("consolidation-" + stamp + ".json")
+        target = repo / ".cache/reconciliation" / ("consolidation-" + run_id + ".json")
         write_report(target, report)
         for source, branch in retirement_candidates(repo, home, ss, ctx):
             retired, pending = retire_worktree(repo, source, branch, private, ss, ctx)

@@ -1518,10 +1518,10 @@ def test_linked_checkout_sync_restores_only_original_cache_and_memory(world: Wor
     with contextlib.redirect_stdout(out):
         code = sync.main(["sync", "--repo", str(linked)], host=host)
     assert code == EXIT_OK, out.getvalue()
-    assert (laptop.path / ".cache/plan.md").read_text() == "shared plan\n"
+    assert (laptop.path / ".cache/plan.md").read_text(encoding="utf-8") == "shared plan\n"
     laptop_key = sync.MEMORY_KEY_RE.sub("-", str(laptop.path.resolve()))
     laptop_memory = laptop.home / ".claude/projects" / laptop_key / "memory"
-    assert (laptop_memory / "MEMORY.md").read_text() == "same shared memory\n"
+    assert (laptop_memory / "MEMORY.md").read_text(encoding="utf-8") == "same shared memory\n"
     linked_key = sync.MEMORY_KEY_RE.sub("-", str(linked.resolve()))
     assert not (laptop.home / ".claude/projects" / linked_key).exists()
     assert not (linked / ".cache").exists()

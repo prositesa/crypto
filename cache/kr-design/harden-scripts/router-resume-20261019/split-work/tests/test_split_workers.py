@@ -157,3 +157,13 @@ class SplitRestartTests(RestartRecorder):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("put back /data/recorder/xv_tops.py", result.stdout)
         self.wait_running(["recorder", "xv-binance", "xv-bybit", "xv-okx", "xv-kraken"])
+
+
+def load_tests(loader, tests, pattern):
+    # The original restart suite runs once as its own module; this module adds only new migration cases.
+    suite = unittest.TestSuite([loader.loadTestsFromTestCase(SplitWorkerTests)])
+    for name in ("test_legacy_unsplit_process_is_stopped_before_new_workers_start",
+                 "test_a_single_split_worker_and_stale_legacy_pid_are_recovered",
+                 "test_partial_split_start_failure_restores_legacy_source_and_start_script"):
+        suite.addTest(SplitRestartTests(name))
+    return suite

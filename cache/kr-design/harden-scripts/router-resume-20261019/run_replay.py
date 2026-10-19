@@ -11,16 +11,19 @@ ROOT=Path(__file__).resolve().parent
 def main() -> int:
     label=sys.argv[1]
     if not label.replace("-","").isalnum(): raise ValueError("invalid label")
+    venue=sys.argv[2] if len(sys.argv)>2 else "all"
+    if venue not in {"all","binance","bybit","okx","kraken"}: raise ValueError("invalid venue")
+    expected={"binance","bybit","okx","kraken"} if venue=="all" else {venue}
     dest=ROOT/"arm64-replay"/label
     dest.mkdir(parents=True,exist_ok=False)
-    command="/data/recorder/venv/bin/python -I -B /data/recorder/xv_replay.py --venue all"
+    command=f"/data/recorder/venv/bin/python -I -B /data/recorder/xv_replay.py --venue {venue}"
     argv=["ssh","-i",str(Path.home()/".ssh/trader_vps_ed25519"),"-o","BatchMode=yes",
           "-o","ConnectTimeout=10","-o","StrictHostKeyChecking=yes",
           "-o","ServerAliveInterval=15","-o","ServerAliveCountMax=3",
           "--","trader@172.31.0.2",command]
-    receipt={"command":argv,"started_utc":dt.datetime.now(dt.UTC).isoformat(),"results":[],"parse_errors":[]}
+    receipt={"command":argv,"expected_venues":sorted(expected),"started_utc":dt.datetime.now(dt.UTC).isoformat(),"results":[],"parse_errors":[]}
     (dest/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")
-    print("Started actual router replay:120s per venue;6000 Kraken/3000 other frames/s",flush=True)
+    print(f"Started actual router replay({venue}):120s per venue;6000 Kraken/3000 other frames/s",flush=True)
     with (dest/"stdout.jsonl").open("wb") as out,(dest/"stderr.log").open("wb") as err:
         proc=subprocess.Popen(argv,stdout=subprocess.PIPE,stderr=err)
         assert proc.stdout is not None
@@ -42,7 +45,7 @@ def main() -> int:
         code=proc.wait()
     receipt["exit"]=code
     receipt["finished_utc"]=dt.datetime.now(dt.UTC).isoformat()
-    receipt["complete"]=len(receipt["results"])==4 and {r["venue"] for r in receipt["results"]}=={"binance","bybit","okx","kraken"}
+    receipt["complete"]=len(receipt["results"])==len(expected) and {r["venue"] for r in receipt["results"]}==expected
     receipt["scoped_pipeline_pass"]=receipt["complete"] and not receipt["parse_errors"] and all(
         r["pipeline_pass"] and r["full_duration_arm64"] for r in receipt["results"])
     receipt["full_rc_kr4_acceptance"]="INCOMPLETE: live timing violations/24h and replay scope exclusions remain"

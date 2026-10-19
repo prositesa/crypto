@@ -1,0 +1,172 @@
+.....FF..........F............FF                                         [100%]
+================================== FAILURES ===================================
+_ test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence[750-2.498-750.1749] _
+
+available = '750', quantity = '2.498', sum_cash = '750.1749'
+
+    @pytest.mark.parametrize(
+        ("available", "quantity", "sum_cash"), [("750", "2.498", "750.1749"), ("1000.5", "5", "1000.5")]
+    )
+    def test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence(
+        available: str, quantity: str, sum_cash: str
+    ) -> None:
+>       first, first_answer = _produce(_boundary("BTC", D(available)))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_cash_requirement.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+coin = 'BTC', available = Decimal('750')
+
+    def _boundary(coin: str, available: Decimal) -> FamilyCase:
+        other = "ETH" if coin == "BTC" else "BTC"
+        case = family_case(
+            family_spec(coin, ContractFamily.CRYPTO_PERPETUAL),
+            price=D(100),
+            notional=D(500),
+            extra_specs=(family_spec(other, ContractFamily.CRYPTO_PERPETUAL),),
+            prices={other: D(100)},
+            pools=(make_pool(available_balance=available),),
+        )
+>       intent = TradeIntent.model_validate(
+            {**plain_object(case[0]), "strategy_version_id": f"cash_{coin}@v1.2#00000001"}
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E       strategy_version_id
+E         Value error, not a valid strategy version id [type=value_error, input_value='cash_BTC@v1.2#00000001', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\test_cash_requirement.py:181: ValidationError
+_ test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence[1000.5-5-1000.5] _
+
+available = '1000.5', quantity = '5', sum_cash = '1000.5'
+
+    @pytest.mark.parametrize(
+        ("available", "quantity", "sum_cash"), [("750", "2.498", "750.1749"), ("1000.5", "5", "1000.5")]
+    )
+    def test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence(
+        available: str, quantity: str, sum_cash: str
+    ) -> None:
+>       first, first_answer = _produce(_boundary("BTC", D(available)))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_cash_requirement.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+coin = 'BTC', available = Decimal('1000.5')
+
+    def _boundary(coin: str, available: Decimal) -> FamilyCase:
+        other = "ETH" if coin == "BTC" else "BTC"
+        case = family_case(
+            family_spec(coin, ContractFamily.CRYPTO_PERPETUAL),
+            price=D(100),
+            notional=D(500),
+            extra_specs=(family_spec(other, ContractFamily.CRYPTO_PERPETUAL),),
+            prices={other: D(100)},
+            pools=(make_pool(available_balance=available),),
+        )
+>       intent = TradeIntent.model_validate(
+            {**plain_object(case[0]), "strategy_version_id": f"cash_{coin}@v1.2#00000001"}
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E       strategy_version_id
+E         Value error, not a valid strategy version id [type=value_error, input_value='cash_BTC@v1.2#00000001', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\test_cash_requirement.py:181: ValidationError
+_ test_requirement_rejects_tampered_derived_values_and_nested_identity[collateral_usd_price] _
+
+field = 'collateral_usd_price'
+
+    @pytest.mark.parametrize(
+        "field",
+        [
+            "e_usd",
+            "v_usd",
+            "native_amount",
+            "collateral_usd_price",
+            "financial_projection",
+            "reservation_spec",
+            "paying_pool",
+        ],
+    )
+    def test_requirement_rejects_tampered_derived_values_and_nested_identity(field: str) -> None:
+        requirement, _ = _produce(_fees(_case()))
+        changed: Any
+        if field in {"e_usd", "v_usd"}:
+            changed = Fraction(0)
+        elif field in {"native_amount", "collateral_usd_price"}:
+            changed = D(1)
+        elif field == "financial_projection":
+            changed = b"{}"
+        elif field == "reservation_spec":
+            spec = requirement.reservation_spec
+            changed = replace(spec, original=spec.original.model_copy(update={"margin": D(1)}))
+        else:
+            changed = replace(requirement.paying_pool, asset="BTC")
+>       with pytest.raises(ValueError, match="stored originals"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\risk\test_cash_requirement.py:335: Failed
+______ test_checked_dto_detaches_caller_fraction_and_nested_spec[direct] ______
+
+construction = 'direct'
+
+    @pytest.mark.parametrize("construction", ["direct", "replace"])
+    def test_checked_dto_detaches_caller_fraction_and_nested_spec(construction: str) -> None:
+        original, _ = _produce(_fees(_case()))
+        caller_fraction = Fraction(original.e_usd.numerator, original.e_usd.denominator)
+        caller_spec = ReservationSpec(
+            original.reservation_spec.original.model_copy(), original.reservation_spec.scope
+        )
+        values: dict[str, Any] = {
+            field.name: getattr(original, field.name) for field in fields(original)
+        }
+        values.update(e_usd=caller_fraction, reservation_spec=caller_spec)
+        checked = (
+            OpeningCashRequirement(**values)
+            if construction == "direct"
+            else replace(original, e_usd=caller_fraction, reservation_spec=caller_spec)
+        )
+        expected_e, expected_margin = original.e_usd, original.reservation_spec.original.margin
+        object.__setattr__(caller_fraction, "_numerator", 0)
+        object.__setattr__(caller_spec.original, "margin", D(1))
+>       assert caller_fraction == 0
+E       assert Fraction(0, 20) == 0
+
+tests\unit\risk\test_cash_requirement.py:408: AssertionError
+_____ test_checked_dto_detaches_caller_fraction_and_nested_spec[replace] ______
+
+construction = 'replace'
+
+    @pytest.mark.parametrize("construction", ["direct", "replace"])
+    def test_checked_dto_detaches_caller_fraction_and_nested_spec(construction: str) -> None:
+        original, _ = _produce(_fees(_case()))
+        caller_fraction = Fraction(original.e_usd.numerator, original.e_usd.denominator)
+        caller_spec = ReservationSpec(
+            original.reservation_spec.original.model_copy(), original.reservation_spec.scope
+        )
+        values: dict[str, Any] = {
+            field.name: getattr(original, field.name) for field in fields(original)
+        }
+        values.update(e_usd=caller_fraction, reservation_spec=caller_spec)
+        checked = (
+            OpeningCashRequirement(**values)
+            if construction == "direct"
+            else replace(original, e_usd=caller_fraction, reservation_spec=caller_spec)
+        )
+        expected_e, expected_margin = original.e_usd, original.reservation_spec.original.margin
+        object.__setattr__(caller_fraction, "_numerator", 0)
+        object.__setattr__(caller_spec.original, "margin", D(1))
+>       assert caller_fraction == 0
+E       assert Fraction(0, 20) == 0
+
+tests\unit\risk\test_cash_requirement.py:408: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_cash_requirement.py::test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence[750-2.498-750.1749]
+FAILED tests/unit/risk/test_cash_requirement.py::test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence[1000.5-5-1000.5]
+FAILED tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[collateral_usd_price]
+FAILED tests/unit/risk/test_cash_requirement.py::test_checked_dto_detaches_caller_fraction_and_nested_spec[direct]
+FAILED tests/unit/risk/test_cash_requirement.py::test_checked_dto_detaches_caller_fraction_and_nested_spec[replace]
+5 failed, 27 passed in 13.37s

@@ -1,0 +1,25 @@
+complex-structure: `test_new_boundary_revalidates_original_complete_shapes_before_copy` is too complex (15 > 12)
+   --> tests\unit\clock\test_offset_bracket.py:400:5
+    |
+398 |     ],
+399 | )
+400 | def test_new_boundary_revalidates_original_complete_shapes_before_copy(forgery: str) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+401 |     view = _view(_sample())
+402 |     if forgery == "policy_bool":
+    |
+
+too-many-branches: Too many branches (15 > 12)
+   --> tests\unit\clock\test_offset_bracket.py:400:5
+    |
+398 |     ],
+399 | )
+400 | def test_new_boundary_revalidates_original_complete_shapes_before_copy(forgery: str) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+401 |     view = _view(_sample())
+402 |     if forgery == "policy_bool":
+    |
+
+Found 2 errors.
+
+STDERR

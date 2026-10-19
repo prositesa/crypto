@@ -1,0 +1,277 @@
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\clock\test_offset_bracket.py:42:101
+   |
+40 |     values = {"max_sample_age_s": 2, "resync_interval_s": 1, "drift_bound_ppm": 0}
+41 |     values.update(policy)
+42 |     return ClockOffsetSnapshot(policy=ClockOffsetPolicy(**values), samples=samples, invalidated=False)
+   |                                                                                                     ^^
+
+line-too-long: Line too long (128 > 100)
+  --> tests\unit\clock\test_offset_bracket.py:45:101
+   |
+45 | def _bracket(view: ClockOffsetSnapshot, first: int = MONO, last: int = MONO + 1, *, utc: int = UTC) -> OffsetBracketObservation:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+46 |     return view.project_bracket(host_utc_ns=utc, monotonic_before_ns=first, monotonic_after_ns=last)
+   |
+
+line-too-long: Line too long (108 > 100)
+  --> tests\unit\clock\test_offset_bracket.py:49:101
+   |
+49 | def _rational_interval(policy: ClockOffsetPolicy, sample: OffsetSample, utc: int) -> tuple[int, int] | None:
+   |                                                                                                     ^^^^^^^^
+50 |     """Generic rational half-space intersection, not the implementation's p branches."""
+51 |     low, high = Fraction(0), Fraction(policy.max_sample_age_s * NS_PER_S)
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\clock\test_offset_bracket.py:63:101
+   |
+61 |             return None
+62 |     first, last = math.ceil(low), math.floor(high)
+63 |     return None if first > last else (sample.anchor_mono_ns + first, sample.anchor_mono_ns + last + 1)
+   |                                                                                                     ^^
+
+line-too-long: Line too long (111 > 100)
+  --> tests\unit\clock\test_offset_bracket.py:76:101
+   |
+74 | @pytest.mark.parametrize("ppm", [0, 1, Q - 1, Q, Q + 1, 2 * Q + 3])
+75 | @pytest.mark.parametrize("delta", [-W - 1, -W, -W + 1, -1, 0, 1, W - 1, W, W + 1, NS_PER_S + W + 1])
+76 | def test_signed_interval_matches_fraction_oracle_and_original_boundary_predicate(ppm: int, delta: int) -> None:
+   |                                                                                                     ^^^^^^^^^^^
+77 |     assert PPM_DIVISOR == Q
+78 |     assert WALL_CLOCK_ALLOWANCE_NS == W
+   |
+
+line-too-long: Line too long (147 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:111:101
+    |
+109 | … -> ClockOffsetSnapshot:
+110 | …- 10 * NS_PER_MS)
+111 | …R_MS, utc=UTC - NS_PER_S - 15 * NS_PER_MS, mono=MONO - NS_PER_S + 15 * NS_PER_MS + shift)
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 | …
+    |
+
+line-too-long: Line too long (155 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:140:101
+    |
+140 | …, False), (15 * NS_PER_MS + 1, True), (-10 * NS_PER_MS, False), (-10 * NS_PER_MS - 1, True)])
+    |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+141 | …joint(shift: int, stable: bool) -> None:
+142 | …hift), MONO + 5 * NS_PER_MS, MONO + 25 * NS_PER_MS)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:141:101
+    |
+140 | @pytest.mark.parametrize(("shift", "stable"), [(15 * NS_PER_MS, False), (15 * NS_PER_MS + 1, True), (-10 * NS_PER_MS, False), (-10 * …
+141 | def test_better_competitor_touching_closed_endpoint_is_not_disjoint(shift: int, stable: bool) -> None:
+    |                                                                                                     ^^
+142 |     result = _bracket(_interior_view(competitor_rtt=5, shift=shift), MONO + 5 * NS_PER_MS, MONO + 25 * NS_PER_MS)
+143 |     assert result.selection_stable is stable
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:142:101
+    |
+140 | @pytest.mark.parametrize(("shift", "stable"), [(15 * NS_PER_MS, False), (15 * NS_PER_MS + 1, True), (-10 * NS_PER_MS, False), (-10 * …
+141 | def test_better_competitor_touching_closed_endpoint_is_not_disjoint(shift: int, stable: bool) -> None:
+142 |     result = _bracket(_interior_view(competitor_rtt=5, shift=shift), MONO + 5 * NS_PER_MS, MONO + 25 * NS_PER_MS)
+    |                                                                                                     ^^^^^^^^^^^^^
+143 |     assert result.selection_stable is stable
+144 |     assert result.selected_sample_index == (0 if stable else None)
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:168:101
+    |
+166 | @pytest.mark.parametrize("delta", [-1, 0, 1])
+167 | @pytest.mark.parametrize("sign", [-1, 1])
+168 | def test_health_exact_ns_edges_keep_actual_reasons_states_and_signing(kind: str, delta: int, sign: int) -> None:
+    |                                                                                                     ^^^^^^^^^^^^
+169 |     offset, uncertainty = 0, 0
+170 |     policy: dict[str, Any] = {}
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:179:101
+    |
+177 |     elif kind == "unresolved":
+178 |         offset, uncertainty = sign * 499 * NS_PER_MS, NS_PER_MS + delta
+179 |         reasons = (OffsetReason.OFFSET_NEAR_ALARM,) if delta < 0 else (OffsetReason.OFFSET_UNRESOLVED,)
+    |                                                                                                     ^^^
+180 |     else:
+181 |         policy["offset_alarm_ms"] = 2000
+    |
+
+line-too-long: Line too long (199 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:183:101
+    |
+181 | …
+182 | …
+183 | …d == "elevated" else ((OffsetReason.UNCERTAINTY_ELEVATED,) if delta < 0 else (OffsetReason.UNCERTAINTY_TOO_LARGE,))
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+184 | …y), MONO, MONO)
+185 | …
+    |
+
+line-too-long: Line too long (147 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:186:101
+    |
+184 | …inty=uncertainty), **policy), MONO, MONO)
+185 | …
+186 | …ffsetReason.OFFSET_UNRESOLVED, OffsetReason.UNCERTAINTY_TOO_LARGE} for reason in reasons)
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+187 | …te.NO_TRADE if no_trade else ClockOffsetState.DEGRADED if reasons else ClockOffsetState.OK)
+188 | …ffsetReason.UNCERTAINTY_TOO_LARGE not in reasons)
+    |
+
+line-too-long: Line too long (149 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:187:101
+    |
+185 | …
+186 | …fsetReason.OFFSET_UNRESOLVED, OffsetReason.UNCERTAINTY_TOO_LARGE} for reason in reasons)
+187 | …e.NO_TRADE if no_trade else ClockOffsetState.DEGRADED if reasons else ClockOffsetState.OK)
+    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+188 | …fsetReason.UNCERTAINTY_TOO_LARGE not in reasons)
+189 | …
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:188:101
+    |
+186 |     no_trade = any(reason in {OffsetReason.OFFSET_ALARM, OffsetReason.OFFSET_UNRESOLVED, OffsetReason.UNCERTAINTY_TOO_LARGE} for reas…
+187 |     assert result.before.estimate.state is (ClockOffsetState.NO_TRADE if no_trade else ClockOffsetState.DEGRADED if reasons else Cloc…
+188 |     assert result.before.estimate.usable_for_signing is (OffsetReason.UNCERTAINTY_TOO_LARGE not in reasons)
+    |                                                                                                     ^^^^^^^
+189 |     assert result.selection_stable
+190 |     assert result.state_reasons_stable
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:208:101
+    |
+206 |     assert result.before.estimate.state is result.after.estimate.state is ClockOffsetState.NO_TRADE
+207 |     assert result.before.estimate.reasons == (OffsetReason.OFFSET_ALARM,)
+208 |     assert result.after.estimate.reasons == (OffsetReason.OFFSET_ALARM, OffsetReason.UNCERTAINTY_ELEVATED)
+    |                                                                                                     ^^^^^^
+209 |     assert result.selection_stable
+210 |     assert not result.state_reasons_stable
+    |
+
+line-too-long: Line too long (136 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:219:101
+    |
+217 | …
+218 | …
+219 | …eason.OFFSET_ALARM, OffsetReason.UNCERTAINTY_TOO_LARGE, OffsetReason.RESYNC_OVERDUE)
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+220 | …
+221 | …ing
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:229:101
+    |
+227 |     assert result.state_reasons_stable
+228 |     assert result.uncertainty_bounds_ns == (NS_PER_MS - 1, NS_PER_MS + 1)
+229 |     assert tuple(math.ceil(Fraction(value, NS_PER_MS)) for value in result.uncertainty_bounds_ns) == (1, 2)
+    |                                                                                                     ^^^^^^^
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:233:101
+    |
+232 | @pytest.mark.parametrize("invalidated", [False, True])
+233 | def test_empty_or_invalidated_gets_no_positive_selected_sample_witness(*, invalidated: bool) -> None:
+    |                                                                                                     ^
+234 |     view = ClockOffsetSnapshot(policy=ClockOffsetPolicy(), samples=(), invalidated=invalidated)
+235 |     result = _bracket(view)
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:236:101
+    |
+234 |     view = ClockOffsetSnapshot(policy=ClockOffsetPolicy(), samples=(), invalidated=invalidated)
+235 |     result = _bracket(view)
+236 |     assert result.before.estimate.reasons == ((OffsetReason.INVALIDATED,) if invalidated else (OffsetReason.NO_SAMPLE,))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+237 |     assert result.before.selected_sample is result.after.selected_sample is None
+238 |     assert result.sample_usable_intervals_ns == ()
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:250:101
+    |
+248 |     stepped = _sample(utc=UTC + NS_PER_S)
+249 |     result = _bracket(_view(stale, stepped, max_sample_age_s=1))
+250 |     assert result.before.estimate.reasons == (OffsetReason.SAMPLES_STALE, OffsetReason.CLOCK_STEPPED)
+    |                                                                                                     ^
+251 |     negative = _bracket(_view(_sample()), -2, -1)
+252 |     assert negative.before.estimate.reasons == (OffsetReason.CLOCK_STEPPED,)
+    |
+
+line-too-long: Line too long (276 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:309:101
+    |
+309 | …n", "extra", "private", "policy_type", "samples_list", "sample_type", "sample_bound", "invalidated_int", "invalidated_samples", "sample_bool", "sample_missing", "snapshot_missing"])
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+310 | …
+311 | …
+    |
+
+complex-structure: `test_new_boundary_revalidates_original_complete_shapes_before_copy` is too complex (15 > 12)
+   --> tests\unit\clock\test_offset_bracket.py:310:5
+    |
+309 | @pytest.mark.parametrize("forgery", ["policy_bool", "policy_float", "degraded_decimal", "unknown", "extra", "private", "policy_type",…
+310 | def test_new_boundary_revalidates_original_complete_shapes_before_copy(forgery: str) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+311 |     view = _view(_sample())
+312 |     if forgery == "policy_bool":
+    |
+
+too-many-branches: Too many branches (15 > 12)
+   --> tests\unit\clock\test_offset_bracket.py:310:5
+    |
+309 | @pytest.mark.parametrize("forgery", ["policy_bool", "policy_float", "degraded_decimal", "unknown", "extra", "private", "policy_type",…
+310 | def test_new_boundary_revalidates_original_complete_shapes_before_copy(forgery: str) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+311 |     view = _view(_sample())
+312 |     if forgery == "policy_bool":
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:350:101
+    |
+348 |     original: Any = object()
+349 |     with pytest.raises(ValueError, match="exact ClockOffsetSnapshot"):
+350 |         ClockOffsetSnapshot.project_bracket(original, host_utc_ns=UTC, monotonic_before_ns=MONO, monotonic_after_ns=MONO)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (123 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:373:101
+    |
+371 |     with pytest.raises(FrozenInstanceError):
+372 |         result.selection_stable = False  # type: ignore[misc]
+373 |     assert all(field.default is MISSING and field.default_factory is MISSING for field in fields(OffsetBracketObservation))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (117 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:376:101
+    |
+376 | def test_projection_never_reads_hidden_clock_and_uses_current_u_plus_offset(monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+377 |     class NoRead:
+378 |         def now_utc_ns(self) -> int:
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\clock\test_offset_bracket.py:399:101
+    |
+397 |     assert result.before.estimate.offset_ns == 7
+398 |     assert result.before.host_utc_ns + result.before.estimate.offset_ns == UTC + W + 7
+399 |     assert result.before.host_utc_ns + result.before.estimate.offset_ns != view.samples[0].anchor_utc_ns + 7
+    |                                                                                                     ^^^^^^^^
+
+Found 29 errors (1 fixed, 28 remaining).
+
+STDERR

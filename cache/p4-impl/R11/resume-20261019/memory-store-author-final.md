@@ -1,0 +1,11 @@
+# Memory repository author evidence
+
+Frozen source `5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd`; test `93039af14792f3103dc105b4b50c5c89a0213df63271e3c522a095431e96347d`.
+
+This is the first reserve-only nondurable repository slice. It reconstructs the actual H1 reserve transition and compares the full installed spec with the verified pure producer, binds the full-v2 answer/local scope/base reservations, preserves scoped audit updates, and publishes one private root after the root/book/head/idempotency CAS. Exact retries return the original receipt before CAS. Minimal safety reductions retain the no-entry-lease/no-analytical-context path. The store never grants durable restoration or dispatch/source authority.
+
+Actual author Windows history is retained, including initial **42 FAIL/1 PASS**, the incomplete180s repair attempt with its partial-pipe evidence gap, and later **8 FAIL/39 PASS**. All eight latter failures plus the independent foreign-verdict negative pass in the final targeted **9 PASS/2.37s** invocation. The earlier targeted genuine-entry diagnostic passed **1/0.95s**. Ruff/format and strict mypy for both files pass at final pins. These are separate scoped runs; no final whole-module Windows GREEN is claimed.
+
+The real async safety case is **Windows INFRA/unverified**: the faulthandler trace stops in socket.accept/_fallback_socketpair/Proactor loop initialization before its coroutine starts. Its complete partial logs are retained in `memory-store-diagnostic-8da36b8597fa4cd88a87183f32a95344`; root verified the exact owned command ended. The source/test async path remains unchanged for Linux. The initial actual failed fixture/copy candidates and all raw XML/logs remain at their original paths.
+
+Each bounded author invocation watches eight named source/test inputs, and its completed receipt reports stable bytes and actual gate500/import paths. This does not claim the all-canonical inventory proof. Root owns the authoritative joint Linux run, independent review, architecture checks and phase acceptance. Engine composition, collector budgets/source tokens, transition authority, recheck replacement, lifecycle, cash/fee holds and durable P5 remain outside this slice.

@@ -1,0 +1,67 @@
+{
+  "pins": {
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "tests/unit/risk/test_reservation_factory.py": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30",
+    "tests/unit/risk/test_inputs.py": "53fdfdda2feeac6de1e1a303d1da6e7a7e91ea810acf30a877437603839d1a48"
+  },
+  "after": {
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "tests/unit/risk/test_reservation_factory.py": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30",
+    "tests/unit/risk/test_inputs.py": "53fdfdda2feeac6de1e1a303d1da6e7a7e91ea810acf30a877437603839d1a48"
+  },
+  "stable": true,
+  "runs": [
+    {
+      "label": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/reservations.py",
+        "src/trader_domain/risk_inputs.py",
+        "tests/unit/risk/test_reservation_factory.py",
+        "tests/unit/risk/test_inputs.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/risk/reservations.py",
+        "src/trader_domain/risk_inputs.py",
+        "tests/unit/risk/test_reservation_factory.py",
+        "tests/unit/risk/test_inputs.py"
+      ],
+      "exit_code": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/risk/reservations.py",
+        "src/trader_domain/risk_inputs.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ]
+}

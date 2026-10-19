@@ -1,0 +1,981 @@
+{
+  "scope": "R11 reserve-only nondurable MemoryRiskRepository author evidence; not complete R11/engine/Phase5 or authoritative Linux acceptance",
+  "frozen": [
+    {
+      "path": "src\\trader\\risk\\memory_store.py",
+      "bytes": 30704,
+      "sha256": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd"
+    },
+    {
+      "path": "tests\\unit\\risk\\test_memory_store.py",
+      "bytes": 31095,
+      "sha256": "93039af14792f3103dc105b4b50c5c89a0213df63271e3c522a095431e96347d"
+    }
+  ],
+  "runs": {
+    "memory-store-pytest-0acb01213e2d44778c9cee5b4462c19e": {
+      "receipt": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-0acb01213e2d44778c9cee5b4462c19e\\receipt.json",
+        "bytes": 109570,
+        "sha256": "48e1e8a0f25d523e0fea839f314d67d5f387b4eb4ef95002acdb162a887fa61e"
+      },
+      "watched_unchanged": true,
+      "commands": [
+        {
+          "exit_code": 1,
+          "error": null
+        }
+      ],
+      "source_pins": {
+        "src/trader/risk/memory_store.py": {
+          "sha256": "53d5a7c48d32f3923fa19baaf95b9f8a7f8a6a9cc5c036b82a3acd967f5c8404",
+          "bytes": 30803
+        },
+        "tests/unit/risk/test_memory_store.py": {
+          "sha256": "74dae4f8aaccda2f0bb5512e6046fe3f4587c293bbdaacb0f150743eb527ec97",
+          "bytes": 28367
+        },
+        "src/trader/risk/reservations.py": {
+          "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+          "bytes": 5473
+        },
+        "src/trader_domain/risk_replay.py": {
+          "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+          "bytes": 29594
+        },
+        "src/trader_domain/risk_reservations.py": {
+          "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+          "bytes": 31052
+        },
+        "src/trader_domain/risk_ports.py": {
+          "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+          "bytes": 16271
+        },
+        "src/trader_domain/risk_records.py": {
+          "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+          "bytes": 20760
+        },
+        "src/trader_domain/risk_verdict.py": {
+          "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+          "bytes": 29630
+        }
+      },
+      "xml": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-0acb01213e2d44778c9cee5b4462c19e\\tests.xml",
+        "bytes": 111102,
+        "sha256": "f9be2fe2d547137b49faffc145f8dd8181790d77e476730f4797e328f21a458b"
+      },
+      "counts": {
+        "tests": 43,
+        "failures": 42,
+        "errors": 0,
+        "skips": 0
+      },
+      "cases": [
+        {
+          "name": "test_real_rejected_nondry_answer_commits_without_inventing_a_hold",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_actual_approved_dry_run_cannot_publish_any_component",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_real_protection_widening_requires_context_but_never_an_entry_spec",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_executable_increase_cannot_ignore_native_pending_or_conflict_hold[False]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_executable_increase_cannot_ignore_native_pending_or_conflict_hold[True]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[reduction]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[rejection]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[protection]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_entry_payload_cannot_omit_its_reservation_spec",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_genuine_entry_commits_one_complete_unit_and_independent_context_anchor",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_original_request_retry_precedes_stale_cas_and_never_renews_result",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_valid_changed_content_under_same_deterministic_key_is_direct_conflict",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[entry_price]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[stop_price]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[direction]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[quantity]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[ttl]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_self_consistent_genuine_context_for_wrong_local_state_is_refused",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_same_identity_but_wrong_margin_cannot_replace_full_factory_spec",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_full_base_reservations_are_bound_without_omitting_undispatched_hold",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_arbitrary_ledger_overwrite_is_not_a_reserve_transition",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch[intermediate-check]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch[orphan-state]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_scope_updates_have_matching_records_and_preserve_sibling_history",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_public_snapshots_receipts_and_submitted_graphs_do_not_alias_storage",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_fraction_events_and_conflict_witnesses_are_detached_without_rounding[False]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_fraction_events_and_conflict_witnesses_are_detached_without_rounding[True]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_original_forged_fraction_is_refused_before_any_normalizing_clone[unreduced]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_original_forged_fraction_is_refused_before_any_normalizing_clone[bool]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_original_forged_fraction_is_refused_before_any_normalizing_clone[zero]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_original_forged_fraction_is_refused_before_any_normalizing_clone[oversized]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_original_forged_fraction_is_refused_before_any_normalizing_clone[witness]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_ordinary_minimal_answer_cannot_belong_to_another_intent",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_failure_in_return_copy_before_publication_leaves_every_component_unchanged",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_lost_response_after_actual_publication_recovers_exactly_one_original_commit",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock[False]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock[True]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_unchanged",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_valid_shape_wrong_independent_context_reference_cannot_publish[context_hash]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_valid_shape_wrong_independent_context_reference_cannot_publish[release_sha256]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_valid_shape_wrong_independent_context_reference_cannot_publish[record_hash]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_memory_status_is_honest_and_book_queries_require_the_actual_enum",
+          "outcome": "PASS"
+        }
+      ],
+      "runtime": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-0acb01213e2d44778c9cee5b4462c19e\\runtime.json",
+        "bytes": 1985,
+        "sha256": "f941eaf4fe56f8d9630808574e06ab1d9bbce5e5130ee214ec99b326232fa15e"
+      },
+      "runtime_values": {
+        "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "HYPOTHESIS_PROFILE": "gate",
+        "actual_max_examples": 500,
+        "imports": {
+          "trader.risk.memory_store": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py",
+            "sha256": "53d5a7c48d32f3923fa19baaf95b9f8a7f8a6a9cc5c036b82a3acd967f5c8404"
+          },
+          "trader.risk.reservations": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\reservations.py",
+            "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a"
+          },
+          "trader_domain.risk_replay": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_replay.py",
+            "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04"
+          },
+          "trader_domain.risk_reservations": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_reservations.py",
+            "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f"
+          },
+          "trader_domain.risk_ports": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_ports.py",
+            "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+          },
+          "trader_domain.risk_records": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_records.py",
+            "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+          },
+          "trader_domain.risk_verdict": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_verdict.py",
+            "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+          },
+          "tests.unit.risk.test_memory_store": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\risk\\test_memory_store.py",
+            "sha256": "74dae4f8aaccda2f0bb5512e6046fe3f4587c293bbdaacb0f150743eb527ec97"
+          }
+        }
+      }
+    },
+    "memory-store-pytest-1ccb1bfce47c422298b972e207d5ce99": {
+      "receipt": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-1ccb1bfce47c422298b972e207d5ce99\\receipt.json",
+        "bytes": 5512,
+        "sha256": "08d1d13a59130c31dc6bfd017651b24314f5b545dd34c87ce073e17c76571125"
+      },
+      "watched_unchanged": true,
+      "commands": [
+        {
+          "exit_code": 0,
+          "error": null
+        }
+      ],
+      "source_pins": {
+        "src/trader/risk/memory_store.py": {
+          "sha256": "80ebba690ca4ca46777330c237c78b617a5636737e927685ffe0159d95e13607",
+          "bytes": 30690
+        },
+        "tests/unit/risk/test_memory_store.py": {
+          "sha256": "3005a3e8fd1e4db7a607671b4ae3c97672c13feb1f84c15f8c53c2c947d2c3b7",
+          "bytes": 30634
+        },
+        "src/trader/risk/reservations.py": {
+          "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+          "bytes": 5473
+        },
+        "src/trader_domain/risk_replay.py": {
+          "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+          "bytes": 29594
+        },
+        "src/trader_domain/risk_reservations.py": {
+          "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+          "bytes": 31052
+        },
+        "src/trader_domain/risk_ports.py": {
+          "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+          "bytes": 16271
+        },
+        "src/trader_domain/risk_records.py": {
+          "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+          "bytes": 20760
+        },
+        "src/trader_domain/risk_verdict.py": {
+          "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+          "bytes": 29630
+        }
+      },
+      "xml": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-1ccb1bfce47c422298b972e207d5ce99\\tests.xml",
+        "bytes": 394,
+        "sha256": "81bd6b13b446b0428a0b9828a266897287d9b860a5063525e58d66b491c98aaa"
+      },
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "cases": [
+        {
+          "name": "test_genuine_entry_commits_one_complete_unit_and_independent_context_anchor",
+          "outcome": "PASS"
+        }
+      ],
+      "runtime": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-1ccb1bfce47c422298b972e207d5ce99\\runtime.json",
+        "bytes": 1985,
+        "sha256": "268d0888300c8d78d05ac266300329e62dd73b336c7251d3dcba53206afec594"
+      },
+      "runtime_values": {
+        "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "HYPOTHESIS_PROFILE": "gate",
+        "actual_max_examples": 500,
+        "imports": {
+          "trader.risk.memory_store": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py",
+            "sha256": "80ebba690ca4ca46777330c237c78b617a5636737e927685ffe0159d95e13607"
+          },
+          "trader.risk.reservations": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\reservations.py",
+            "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a"
+          },
+          "trader_domain.risk_replay": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_replay.py",
+            "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04"
+          },
+          "trader_domain.risk_reservations": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_reservations.py",
+            "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f"
+          },
+          "trader_domain.risk_ports": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_ports.py",
+            "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+          },
+          "trader_domain.risk_records": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_records.py",
+            "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+          },
+          "trader_domain.risk_verdict": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_verdict.py",
+            "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+          },
+          "tests.unit.risk.test_memory_store": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\risk\\test_memory_store.py",
+            "sha256": "3005a3e8fd1e4db7a607671b4ae3c97672c13feb1f84c15f8c53c2c947d2c3b7"
+          }
+        }
+      }
+    },
+    "memory-store-diagnostic-8da36b8597fa4cd88a87183f32a95344": {
+      "receipt": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-diagnostic-8da36b8597fa4cd88a87183f32a95344\\receipt.json",
+        "bytes": 9546,
+        "sha256": "b80d10a534654837f41ffd9b9c11f7fb162d863dd1dd7627bc2d653dc4d1f34b"
+      },
+      "watched_unchanged": true,
+      "commands": [
+        {
+          "exit_code": null,
+          "error": "INFRA timeout"
+        }
+      ],
+      "source_pins": {
+        "src/trader/risk/memory_store.py": {
+          "sha256": "80ebba690ca4ca46777330c237c78b617a5636737e927685ffe0159d95e13607",
+          "bytes": 30690
+        },
+        "tests/unit/risk/test_memory_store.py": {
+          "sha256": "3005a3e8fd1e4db7a607671b4ae3c97672c13feb1f84c15f8c53c2c947d2c3b7",
+          "bytes": 30634
+        },
+        "src/trader/risk/reservations.py": {
+          "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+          "bytes": 5473
+        },
+        "src/trader_domain/risk_replay.py": {
+          "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+          "bytes": 29594
+        },
+        "src/trader_domain/risk_reservations.py": {
+          "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+          "bytes": 31052
+        },
+        "src/trader_domain/risk_ports.py": {
+          "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+          "bytes": 16271
+        },
+        "src/trader_domain/risk_records.py": {
+          "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+          "bytes": 20760
+        },
+        "src/trader_domain/risk_verdict.py": {
+          "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+          "bytes": 29630
+        }
+      }
+    },
+    "memory-store-pytest-b201c8fa41f54222bad124e61bdbd7fc": {
+      "receipt": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-b201c8fa41f54222bad124e61bdbd7fc\\receipt.json",
+        "bytes": 48853,
+        "sha256": "0f1d67f18bd046de2f5597b7bd6ea477bf2ba7f86b082d0e914ea222e1a6db58"
+      },
+      "watched_unchanged": true,
+      "commands": [
+        {
+          "exit_code": 1,
+          "error": null
+        }
+      ],
+      "source_pins": {
+        "src/trader/risk/memory_store.py": {
+          "sha256": "80ebba690ca4ca46777330c237c78b617a5636737e927685ffe0159d95e13607",
+          "bytes": 30690
+        },
+        "tests/unit/risk/test_memory_store.py": {
+          "sha256": "3005a3e8fd1e4db7a607671b4ae3c97672c13feb1f84c15f8c53c2c947d2c3b7",
+          "bytes": 30634
+        },
+        "src/trader/risk/reservations.py": {
+          "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+          "bytes": 5473
+        },
+        "src/trader_domain/risk_replay.py": {
+          "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+          "bytes": 29594
+        },
+        "src/trader_domain/risk_reservations.py": {
+          "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+          "bytes": 31052
+        },
+        "src/trader_domain/risk_ports.py": {
+          "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+          "bytes": 16271
+        },
+        "src/trader_domain/risk_records.py": {
+          "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+          "bytes": 20760
+        },
+        "src/trader_domain/risk_verdict.py": {
+          "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+          "bytes": 29630
+        }
+      },
+      "xml": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-b201c8fa41f54222bad124e61bdbd7fc\\tests.xml",
+        "bytes": 50279,
+        "sha256": "13dacbacc29d2230eabaebde39168681318bbaf7f9e9cc9301f32c77847930a4"
+      },
+      "counts": {
+        "tests": 47,
+        "failures": 8,
+        "errors": 0,
+        "skips": 0
+      },
+      "cases": [
+        {
+          "name": "test_real_rejected_nondry_answer_commits_without_inventing_a_hold",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_actual_approved_dry_run_cannot_publish_any_component",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_real_protection_widening_requires_context_but_never_an_entry_spec",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_executable_increase_cannot_ignore_native_pending_or_conflict_hold[False]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_executable_increase_cannot_ignore_native_pending_or_conflict_hold[True]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_executable_increase_refuses_nonterminating_native_projection",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[reduction]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[rejection]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[protection]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_entry_payload_cannot_omit_its_reservation_spec",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_request_retry_precedes_stale_cas_and_never_renews_result",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_valid_changed_content_under_same_deterministic_key_is_direct_conflict",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[extra]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[enum-string]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[nested-price-string]",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[bool-time]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_public_wire_copy_rejects_strenum_json_key_normalization",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[entry_price]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[stop_price]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[direction]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[quantity]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[ttl]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_self_consistent_genuine_context_for_wrong_local_state_is_refused",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_same_identity_but_wrong_margin_cannot_replace_full_factory_spec",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_full_base_reservations_are_bound_without_omitting_undispatched_hold",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_arbitrary_ledger_overwrite_is_not_a_reserve_transition",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch[intermediate-check]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch[orphan-state]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_scope_updates_have_matching_records_and_preserve_sibling_history",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_public_snapshots_receipts_and_submitted_graphs_do_not_alias_storage",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_fraction_events_and_conflict_witnesses_are_detached_without_rounding[False]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_fraction_events_and_conflict_witnesses_are_detached_without_rounding[True]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_forged_fraction_is_refused_before_any_normalizing_clone[unreduced]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_forged_fraction_is_refused_before_any_normalizing_clone[bool]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_forged_fraction_is_refused_before_any_normalizing_clone[zero]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_forged_fraction_is_refused_before_any_normalizing_clone[oversized]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_forged_fraction_is_refused_before_any_normalizing_clone[witness]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_ordinary_minimal_answer_cannot_belong_to_another_intent",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_failure_in_return_copy_before_publication_leaves_every_component_unchanged",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_lost_response_after_actual_publication_recovers_exactly_one_original_commit",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock[False]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock[True]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_unchanged",
+          "outcome": "FAIL"
+        },
+        {
+          "name": "test_valid_shape_wrong_independent_context_reference_cannot_publish[context_hash]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_valid_shape_wrong_independent_context_reference_cannot_publish[release_sha256]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_valid_shape_wrong_independent_context_reference_cannot_publish[record_hash]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_memory_status_is_honest_and_book_queries_require_the_actual_enum",
+          "outcome": "PASS"
+        }
+      ],
+      "runtime": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-b201c8fa41f54222bad124e61bdbd7fc\\runtime.json",
+        "bytes": 1985,
+        "sha256": "268d0888300c8d78d05ac266300329e62dd73b336c7251d3dcba53206afec594"
+      },
+      "runtime_values": {
+        "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "HYPOTHESIS_PROFILE": "gate",
+        "actual_max_examples": 500,
+        "imports": {
+          "trader.risk.memory_store": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py",
+            "sha256": "80ebba690ca4ca46777330c237c78b617a5636737e927685ffe0159d95e13607"
+          },
+          "trader.risk.reservations": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\reservations.py",
+            "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a"
+          },
+          "trader_domain.risk_replay": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_replay.py",
+            "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04"
+          },
+          "trader_domain.risk_reservations": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_reservations.py",
+            "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f"
+          },
+          "trader_domain.risk_ports": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_ports.py",
+            "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+          },
+          "trader_domain.risk_records": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_records.py",
+            "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+          },
+          "trader_domain.risk_verdict": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_verdict.py",
+            "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+          },
+          "tests.unit.risk.test_memory_store": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\risk\\test_memory_store.py",
+            "sha256": "3005a3e8fd1e4db7a607671b4ae3c97672c13feb1f84c15f8c53c2c947d2c3b7"
+          }
+        }
+      }
+    },
+    "memory-store-pytest-3e5ba18ec8e247bcb048a5376ddf20f9": {
+      "receipt": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-3e5ba18ec8e247bcb048a5376ddf20f9\\receipt.json",
+        "bytes": 6118,
+        "sha256": "1aada5da950249b70c6a5823f974616fbee6cb806e3779b9f8eb77d96fccd2d0"
+      },
+      "watched_unchanged": true,
+      "commands": [
+        {
+          "exit_code": 0,
+          "error": null
+        }
+      ],
+      "source_pins": {
+        "src/trader/risk/memory_store.py": {
+          "sha256": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd",
+          "bytes": 30704
+        },
+        "tests/unit/risk/test_memory_store.py": {
+          "sha256": "93039af14792f3103dc105b4b50c5c89a0213df63271e3c522a095431e96347d",
+          "bytes": 31095
+        },
+        "src/trader/risk/reservations.py": {
+          "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+          "bytes": 5473
+        },
+        "src/trader_domain/risk_replay.py": {
+          "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+          "bytes": 29594
+        },
+        "src/trader_domain/risk_reservations.py": {
+          "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+          "bytes": 31052
+        },
+        "src/trader_domain/risk_ports.py": {
+          "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+          "bytes": 16271
+        },
+        "src/trader_domain/risk_records.py": {
+          "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+          "bytes": 20760
+        },
+        "src/trader_domain/risk_verdict.py": {
+          "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+          "bytes": 29630
+        }
+      },
+      "xml": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-3e5ba18ec8e247bcb048a5376ddf20f9\\tests.xml",
+        "bytes": 1598,
+        "sha256": "1a15a35e8bf404a6402f9656dca51f66d1e94a49046822372b3b412c65df4642"
+      },
+      "counts": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "cases": [
+        {
+          "name": "test_real_rejected_nondry_answer_commits_without_inventing_a_hold",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[reduction]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[rejection]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_request_retry_precedes_stale_cas_and_never_renews_result",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[enum-string]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[nested-price-string]",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_full_base_reservations_are_bound_without_omitting_undispatched_hold",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_unchanged",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_ordinary_minimal_answer_cannot_belong_to_another_intent",
+          "outcome": "PASS"
+        }
+      ],
+      "runtime": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-3e5ba18ec8e247bcb048a5376ddf20f9\\runtime.json",
+        "bytes": 1985,
+        "sha256": "3a0f36a7b6f8a211975d830805e77c9d91be372bd75745f43ef20b1951d32685"
+      },
+      "runtime_values": {
+        "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "HYPOTHESIS_PROFILE": "gate",
+        "actual_max_examples": 500,
+        "imports": {
+          "trader.risk.memory_store": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py",
+            "sha256": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd"
+          },
+          "trader.risk.reservations": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\reservations.py",
+            "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a"
+          },
+          "trader_domain.risk_replay": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_replay.py",
+            "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04"
+          },
+          "trader_domain.risk_reservations": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_reservations.py",
+            "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f"
+          },
+          "trader_domain.risk_ports": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_ports.py",
+            "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+          },
+          "trader_domain.risk_records": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_records.py",
+            "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+          },
+          "trader_domain.risk_verdict": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_verdict.py",
+            "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+          },
+          "tests.unit.risk.test_memory_store": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\risk\\test_memory_store.py",
+            "sha256": "93039af14792f3103dc105b4b50c5c89a0213df63271e3c522a095431e96347d"
+          }
+        }
+      }
+    },
+    "memory-store-statics-c51171db2fa346fc9536b4053aad45fd": {
+      "receipt": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-statics-c51171db2fa346fc9536b4053aad45fd\\receipt.json",
+        "bytes": 3789,
+        "sha256": "8224834605e527ae699eca67bef8423ebf413819121d3bec983b0958c382f0c4"
+      },
+      "watched_unchanged": true,
+      "commands": [
+        {
+          "exit_code": 0,
+          "error": null
+        },
+        {
+          "exit_code": 0,
+          "error": null
+        },
+        {
+          "exit_code": 0,
+          "error": null
+        }
+      ],
+      "source_pins": {
+        "src/trader/risk/memory_store.py": {
+          "sha256": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd",
+          "bytes": 30704
+        },
+        "tests/unit/risk/test_memory_store.py": {
+          "sha256": "93039af14792f3103dc105b4b50c5c89a0213df63271e3c522a095431e96347d",
+          "bytes": 31095
+        },
+        "src/trader/risk/reservations.py": {
+          "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+          "bytes": 5473
+        },
+        "src/trader_domain/risk_replay.py": {
+          "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+          "bytes": 29594
+        },
+        "src/trader_domain/risk_reservations.py": {
+          "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+          "bytes": 31052
+        },
+        "src/trader_domain/risk_ports.py": {
+          "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+          "bytes": 16271
+        },
+        "src/trader_domain/risk_records.py": {
+          "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+          "bytes": 20760
+        },
+        "src/trader_domain/risk_verdict.py": {
+          "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+          "bytes": 29630
+        }
+      }
+    }
+  },
+  "historical_timeout": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-2b57eeb84bc24c809c5a9b62e4c044af\\timeout-evidence.json",
+    "bytes": 1339,
+    "sha256": "642722026457e70fb8bf92d7bb06fe496f321f7a024f6a135aaac2011aebbf65"
+  },
+  "history": {
+    "source_read_2de": "Exact original preserved at memory-store-history/read-review-2de00; plain_object was already wrapped at that freeze. Other source-read findings were not executed RED claims.",
+    "initial_actual_red": "42 FAIL/1 PASS on initial Windows run. The dominant TradeIntent PriceText copy bug, CLOSE fixture shape and nonterminating projection assumption were repaired without domain edits.",
+    "timeout_gap": "180s repair attempt has candidate snapshots and exact timeout evidence but no captured partial pipes/XML/runtime. Kept INCOMPLETE; no coverage credit. Root separately checked exact command UUID cessation.",
+    "second_actual_red": "8 FAIL/39 PASS on 80eb source; legacy verdict wire projection, serializer warning rejection and same-key hold fixture corrected. All 8 failed IDs plus independent foreign-verdict negative pass in the final targeted9 run. No full final Windows rerun claimed."
+  },
+  "windows_async_infra": {
+    "case": "test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+    "cause_observed": "Faulthandler20: socket.accept -> _fallback_socketpair -> ProactorEventLoop._make_self_pipe -> asyncio.run initialization, before coroutine starts",
+    "outcome": "UNVERIFIED on Windows; diagnostic timed out at60s, not source failure or GREEN",
+    "genuine_approved_fixture": "The explicit APPROVED assertion runs in _close before asyncio.run; the lease/commit coroutine still needs Linux completion"
+  },
+  "reviewed_guards": [
+    "Original canonical intent retry before CAS returns original detached receipt/TTL; conflicting content cannot overwrite",
+    "All original H1 native Fraction/work-bound graph validation precedes reconstruction; no rounding/pickle/private validators",
+    "Scoped state-record/update bijection and sealed final check use existing verdict.to_record wire semantics",
+    "Executable fullv2 binds actual merged local scope state, complete base reservation projection, answer and full installed producer spec",
+    "Pure preparation/public-return copying before tiny lock; explicit root/book/head/duplicate recheck and one private-root assignment",
+    "Minimal valid reductions require neither full analytical context nor entry admission lease/projection",
+    "Explicit nondurable/UNRESTORED status; no fabricated durable RESTORED history"
+  ],
+  "remaining": [
+    "Root authoritative joint Linux run incl unchanged real async path and factory module pending",
+    "Root architecture checks and independent final read review pending",
+    "Full engine collection/budgets/source value tokens/state transition authorization/recheck replacement/lifecycle/durable persistence/opening cash+fee holds remain out of this slice",
+    "All8 watched author files were stable in each completed/diagnostic invocation; this is not the whole canonical inventory proof, which belongs to root Linux helper"
+  ]
+}

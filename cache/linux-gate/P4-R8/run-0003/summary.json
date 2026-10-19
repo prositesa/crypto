@@ -1,0 +1,73 @@
+{
+ "label": "P4-R8",
+ "run": "run-0003",
+ "head": "0399298c39fab6ea7a95ad9a362d5878db4897ab",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-19T07:25:59.079059+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 133204,
+   "durations": {
+    "snapshot": 5.3,
+    "install": 2.4,
+    "ruff-check": 0.0,
+    "ruff-format": 0.0,
+    "mypy": 0.8,
+    "lint-imports": 0.4,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-19T07:25:58.636901+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 662416,
+   "durations": {
+    "snapshot": 5.6,
+    "install": 2.4,
+    "pytest-B": 944.5
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-19T07:25:59.345410+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 664640,
+   "durations": {
+    "snapshot": 6.0,
+    "install": 2.4,
+    "pytest-A": 948.6
+   }
+  }
+ },
+ "counts": {
+  "pytest-B": {
+   "collect": 3,
+   "failed": 5,
+   "passed": 21172,
+   "skipped": 115
+  },
+  "pytest-A": {
+   "collect": 3,
+   "failed": 5,
+   "passed": 21172,
+   "skipped": 115
+  }
+ },
+ "verdict": "GREEN",
+ "findings": [],
+ "notes": [
+  "owner order not checked: 'P4-R8' is not a task label (L<n>)"
+ ]
+}

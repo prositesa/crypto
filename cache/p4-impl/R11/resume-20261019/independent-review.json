@@ -1,8 +1,8 @@
 {
   "schema": "r11-application-independent-design-read-review-v1",
   "reviewer": "/root/recorder_review",
-  "written_utc": "2026-10-19T16:52:44.550463+00:00",
-  "status": "COHERENT_DESIGN_DIRECTION_EXPLICIT_CONTRACT_DECISIONS_REQUIRED_BEFORE_CODING",
+  "written_utc": "2026-10-19T16:56:48.898315+00:00",
+  "status": "ROOT_PROVISIONAL_SAFE_SCOPE_SUPPORTED_ACYCLIC_V2_SUPPORTED_EXACT_CONTRACTS_STILL_REQUIRED",
   "design": {
     "md_sha256": "61132b5a3cba190499490726609a7cdde1accb557384eb784b9aa3b438b3acc6",
     "json_sha256": "d2d450a99ef2c8eebb6924430b9642feb2e9901df91dd0ef76b8cde4939bef6e",
@@ -26,7 +26,8 @@
       ],
       "finding": "Current dispatched flag skips local fence charge, but aggregate guard pending count/time/sequence does not acknowledge a particular reservation or remaining risk/gap charge.",
       "smallest_safe_resolution": "Keep local possible commitment; close further increases while coverage unresolved unless a separately reviewed exact correlation/overlay contract exists. Preserve reductions. Do not mutate cited wire facts or mislabel transmitted reservations.",
-      "control": "Dispatch before guard update; newer unrelated pending count; UNKNOWN past TTL; partial fill; prove no released headroom/omitted commitment."
+      "control": "Dispatch before guard update; newer unrelated pending count; UNKNOWN past TTL; partial fill; prove no released headroom/omitted commitment.",
+      "root_provisional_choice": "Refuse new increases while any dispatched/UNKNOWN commitment lacks correlated per-order coverage; reductions continue. Aggregate facts sequence/count never prove it."
     },
     {
       "id": "R11-C2",
@@ -41,7 +42,8 @@
       ],
       "finding": "Scope-state storage key cannot serve as the sole admission CAS key when caps and reservations compete across venues. Per-instance asyncio locks cannot establish shared/cross-process ownership.",
       "smallest_safe_resolution": "One admission owner/book revision across venue scopes plus actual shared-chain lock/head CAS. All relevant lifecycle/reduction publishers increment dependencies; short chain lock never encloses collection/dispatch.",
-      "control": "Different venues/two engine instances and cross-book shared chain writer; stalled entry collection cannot block a valid reduction."
+      "control": "Different venues/two engine instances and cross-book shared chain writer; stalled entry collection cannot block a valid reduction.",
+      "root_provisional_choice": "Book-wide admission revision/CAS across venue scopes and shared audit-head CAS/lock across books."
     },
     {
       "id": "R11-C3",
@@ -68,8 +70,8 @@
         "src/trader_domain/risk_verdict.py:365",
         "src/trader_domain/risk_replay.py:432"
       ],
-      "finding": "PLAN names three check-record guard fields; current legacy record/verdict lacks them. The proposed context association needs an explicit approved compatibility mapping.",
-      "smallest_safe_resolution": "New versioned anchored association explicitly names original ceiling_set_sha256/guard_facts_sha256/facts_seq with complete record/context/approval/release/book/scope binding; preserve legacy sealed bytes.",
+      "finding": "Actual schemas support an acyclic v2 design; exact optional/unknown citation, payload-kind, chain-anchor and version-preservation invariants remain to be specified and tested.",
+      "smallest_safe_resolution": "Root proposed optional original guard citations and decision_context_sha256 on RiskCheckRecord, defaultNone excluded, plus distinct Contextv2. This directly implements PLAN1777 without changing old default wire bytes or adding a second record kind.",
       "control": "Alter each citation/record coordinate/scope/release/context hash and reject; mutable self-hash lookup cannot establish expected hash."
     }
   ],
@@ -96,10 +98,9 @@
     "atomic_payload": [
       "expected book revision/audit head",
       "producer value-bound read tokens",
-      "ordered transition/check records",
+      "ordered transition/check records including original guard citations and context SHA",
       "original context bytes/hash when representable",
-      "anchored association and guard citations",
-      "exact answer and full request/idempotency linkage",
+      "exact answer and request/idempotency linkage",
       "state/reservation/event-ID deltas",
       "scenario references",
       "post-commit owner outbox"
@@ -171,6 +172,49 @@
     "sync_operations": 0,
     "cache_review_files_written": 2
   },
-  "next": "Root settles four narrow contracts after R10 acceptance; then explicit ownership/implementation authorization. No implementation or runtime acceptance from this review.",
-  "review_md_sha256": "bab02f90176743458269b5430ac0e8a8171e1932ef5f5ca40f0d7938f86baba9"
+  "next": "After R10 acceptance root finalizes v2, commit outcomes and read-token contracts, then assigns implementation. Provisional choices are design only; no implementation/runtime acceptance.",
+  "review_md_sha256": "7c23ea39b7274ccb255cdcd8ebad7a82761fb8b050154ea657ff93fe13103668",
+  "v2_schema_assessment": {
+    "status": "STRUCTURALLY_SUPPORTED_NOT_IMPLEMENTED_OR_TESTED",
+    "root_provisional_proposal": true,
+    "actual_sources": {
+      "record_body": "src/trader_domain/risk_records.py:358",
+      "record_json": "src/trader_domain/risk_records.py:387",
+      "current_record": "src/trader_domain/risk_records.py:404",
+      "legacy_check_builder": "src/trader_domain/risk_verdict.py:668",
+      "approval_provenance": "src/trader_domain/risk_verdict.py:365",
+      "v1_exact_version": "src/trader_domain/risk_replay.py:56",
+      "v1_payload": "src/trader_domain/risk_replay.py:414",
+      "v1_external_hash": "src/trader_domain/risk_replay.py:487"
+    },
+    "optional_record_fields": [
+      "ceiling_set_sha256",
+      "guard_facts_sha256",
+      "facts_seq",
+      "decision_context_sha256"
+    ],
+    "old_byte_condition": "All defaultNone fields excluded in model_dump/body and to_json; old check_record defaults keep old shape. New readers support old records; no forward-reader compatibility claim.",
+    "version_condition": "Keep exact version1 schema/constant/capture/read/replay; separate strict v2 model and dispatch.",
+    "construction_order": [
+      "Frozen originals plus independently verified answer",
+      "Audit prev_hash/time, actual citations, expected payload kind/hash, immutable release",
+      "Canonical Contextv2 bytes and H",
+      "Cited check record referencing H",
+      "Final record hash"
+    ],
+    "forbidden_cycle": "Context and approval must not include final resulting record hash.",
+    "anchor_direction": "Verified anchored chain record -> expected H -> strict blob read -> actual replay/payload comparison -> full cited record byte comparison.",
+    "expected_payload": "Tagged ENTRY/PROTECTION/NONE with actual sealed hash or honest absence.",
+    "unknown_sources": "Rejected contexts need truthful partial citations; no synthetic complete triplet or unknown sequence0. Actual mismatches remain visible.",
+    "commit_unit": "Record/context/exact answer/state/reservations in one commit; index does not replace chain anchoring.",
+    "minimum_future_checks": [
+      "Old defaultNone bytes/v1 strict roundtrip unchanged",
+      "Each added field changes record hash",
+      "Actual v2 replay exact anchored record/payload",
+      "Wrong citation/payload/release/book/scope/coordinate/H rejected",
+      "No final record hash inside context or missingH executable complete-context commit",
+      "No fabricated full context for emergency/minimal refusal"
+    ],
+    "checks_run": 0
+  }
 }

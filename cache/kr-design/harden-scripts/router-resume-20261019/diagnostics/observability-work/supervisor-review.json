@@ -1,14 +1,14 @@
 {
-  "schema": "local-paced-supervisor-independent-review-v1",
-  "reviewed_utc": "2026-10-19T17:01:02.835578+00:00",
+  "schema": "local-paced-supervisor-independent-review-v2",
+  "reviewed_utc": "2026-10-19T17:08:26.669457+00:00",
   "reviewer": "/root/venues_review",
-  "status": "INITIAL_BLOCKING_READ_REVIEW_C87_TWO_NARROW_ITEMS_PENDING",
+  "status": "CLOSED_NO_SOURCE_BLOCKER_FOR_EXPLICIT_LOCAL_2X120_RUNTIME_PREFLIGHT_REQUIRED",
   "scope": "Read-only source review for LOCAL sequential2x120 readiness only. No prepare/import of supervisor/test/daemon/benchmark/router/deploy execution. No product/source/test edits. Root gate3/mutations concurrent; benchmark must wait.",
   "reviewed_supervisor": {
     "path": "run_paced_pipeline.py",
-    "sha256": "c87bc46ce1662ac30d12ff4549d62efc69973d54e1a1d8b6fd5bf0714dca0a85",
-    "lines": 495,
-    "source_read_complete": true
+    "sha256": "e2bc58631aefa020650beac70d13ae19bbb475278a60afc9f0c6f84b7e3156c9",
+    "lines": 633,
+    "original_c87_complete_source_and_e2_delta_read": true
   },
   "preserved_core": {
     "xv_observed_replay.py": "260b73e9ec296bfbd1d541aa587bcfebb9147fc7062c5b5bfe3166de1273d654",
@@ -33,24 +33,24 @@
   "findings": [
     {
       "id": "LOCAL-NPIPE-AUTHORITY",
-      "severity": "BLOCK_EXECUTE_UNTIL_NARROW_LOCAL_ENDPOINT_VALIDATION",
-      "file_line": "run_paced_pipeline.py:315",
-      "actual": "startswith(npipe:// or unix://) constrains scheme only. It accepts npipe:////other-host/pipe/docker_engine and unix://host/path or relativeunixspellings at this source guard.",
-      "why": "A named-pipe client path can explicitly name a remoteServerName; a scheme prefix alone does not prove LOCAL. The npipe issue is an inference from actualguard plus officialWindows named-pipe namespace, not a remote connection experiment.",
-      "minimal_fix": "Pure validator accepts standard local npipe:////./pipe/<single safe nonempty pipename>, preserving DockerDesktopLinuxEngine/localcustomnames; rejects otherauthorities, userinfo, escapes, backslash/query/fragment. Unix requires absolute localpath and emptyauthority. Retain explicit --host binding/clearedDOCKER env.",
-      "required_control": "Pure validstandardlocal+remoteUNC+remoteauthority+relative/escaped/userinfo/query/fragment rejects. No daemoncalls or pipeline10 rerun."
+      "status": "CLOSED_SOURCE_AND_PURE_CONTROL_PROOF",
+      "refs": [
+        "run_paced_pipeline.py:167",
+        "run_paced_pipeline.py:392"
+      ],
+      "closure": "Exactliteral localdot npipe server with one safe nonempty ASCII pipe name; Unixabsolute emptyauthority safesegments. No normalization permitsalias/remote/userinfo/escape/backslash/query/fragment/dotsegments. 4purecontrols include original remoteUNC trigger, standardDocker/Desktop localnames, remoteauthority and ambiguousnegativeforms. Explicit--host persists and conflictingDocker env cleared. Scope is localtransportnamespace, not daemonphysicaltrust."
     },
     {
       "id": "MEASURED-CONTAINER-PYTHON",
-      "severity": "REQUIRED_IDENTITY_EVIDENCE_BEFORE_CAPACITY_CLAIM",
-      "file_lines": [
-        "run_paced_pipeline.py:430",
-        "run_paced_pipeline.py:436",
-        ".cache/recorder/xv_replay.py:304"
+      "status": "CLOSED_DESIGN_GAP_ACTUAL_PREFLIGHT_EXECUTION_STILL_REQUIRED",
+      "refs": [
+        "run_paced_pipeline.py:59",
+        "run_paced_pipeline.py:185",
+        "run_paced_pipeline.py:468",
+        "run_paced_pipeline.py:572",
+        "run_paced_pipeline.py:574"
       ],
-      "actual": "Supervisor pins manifestdigest and records actual localimageID. Existing replayresult host includes only system/machine; no measuredsys.version/version_info/executable/implementation. KnownPython3.14.8 imagecontents are an inference, not a measuredfield in thisreceipt.",
-      "minimal_fix": "Bounded identity-only same pinnedimage/localendpoint preflight records actual sys.version/version_info/sys.executable/implementation/system/machine and validates expectedCPython3.14.8/Linux beforearmcreation. Use pullnever/networknone/RO plus uniqueownname/label, sameboundedcommandandownercleanup; no source/vendor install or core/hotpath edit.",
-      "required_control": "Pure identityvalidator mismatches failclosed; actualidentitypreflight executes only under explicit --execute afterrootcapacityschedule, no daemoncallsnow."
+      "closure": "Source nowrequires actual bounded15s sameimage identitycontainer BEFORE either arm; CPythonfinal3.14.8 fullversiontuple/executable/implementation/cachetag, Linuxmachine matched inspectedimageOS/arch, real17.2 moduleorigins and3sourcehash/bytes matched currentpinned52vendor inventory. Wrong/missing identity failsclosed. SameRO3mounts/networknone/pullnever/readonly/tmpfs64MiB; uniquename/priorabsence/ownnoncecleanup withfreshabsence required. Separateprocess has noXVproduction/frame/socket/pipeline; measurementcoldstart remains perarm. This is a futuremandatory runtimefield, not a presentmeasuredidentityclaim."
     }
   ],
   "positive_read_findings": [
@@ -120,5 +120,47 @@
       "supports": "ExplicitDockerhostselectsdaemonendpoint; Unixsocket path/SSH/TCP distinction."
     }
   ],
-  "next": "Authorauthorized narrowcache-onlyfix byroot. Preserve thisc87initialreview; independentlyread finaldelta/purecontrols/readiness. Noowncode/runs."
+  "next": "Rootmay explicitly run theunchanged LOCAL2x120 plan after scheduling; require actualidentitypreflight/cleanup and alloriginalperarmchecks, retainallRED. Author/reviewer do notexecute autonomously.",
+  "reviewed_input_sha256": {
+    "run_paced_pipeline.py": "e2bc58631aefa020650beac70d13ae19bbb475278a60afc9f0c6f84b7e3156c9",
+    "paced_supervisor_controls.py": "c3537aa27b4064d587bf35c1d1a398b322695f33a6142d392628b0cb85610427",
+    "paced-supervisor-controls-20261019T170515406681Z.json": "57c6de36aa0e9144bf911ed7c3cf27eebb14ed791e0c53d1f21bf04c193cda91",
+    "paced-supervisor-readiness.json": "987c83b20288fb4f3756b19ae6ea299dac6a6c4902b83115996f1fca7c78c56c",
+    "paced-supervisor-readiness.md": "945870e6a83e25406b1e1f4b3f7985eae27958a2033a8bf771e62c8758c7dd98",
+    "xv_observed_replay.py": "260b73e9ec296bfbd1d541aa587bcfebb9147fc7062c5b5bfe3166de1273d654",
+    "test_xv_observed_replay.py": "67862f9cf95f82e40a536de4395c83a323206a398464d185cf5ee43f6df6dd7f",
+    "run_whole_pipeline_checks.py": "a44b321e5bdfe3b79a037901a61769a5fef53902185662f89caaa6ce25db9a38",
+    "whole-pipeline-controls-20261019T160508349577Z.json": "022ace257b07e8de488ef2451145b08b6acf105dd4857317f32c2ff0d7b02973",
+    "supervisor-history/c87bc46c/run_paced_pipeline.py": "c87bc46ce1662ac30d12ff4549d62efc69973d54e1a1d8b6fd5bf0714dca0a85",
+    "supervisor-review-initial-c87bc46c.json": "c9dd6621945d7c7860bc93a292ffc9b374e8e56de2c5e27c9c98399598b54275",
+    "supervisor-review-initial-c87bc46c.md": "64ae790eae7777be5b72fc4fd80ebe34d7fc3a32528d7fc442d0c950f2a4dfb3"
+  },
+  "original_review_preserved": {
+    "json": "supervisor-review-initial-c87bc46c.json",
+    "md": "supervisor-review-initial-c87bc46c.md",
+    "status": "Initialtwoitemfinding retained byteexact; not retroactively relabelledPASS."
+  },
+  "new_pure_controls": {
+    "source_sha256": "c3537aa27b4064d587bf35c1d1a398b322695f33a6142d392628b0cb85610427",
+    "receipt_sha256": "57c6de36aa0e9144bf911ed7c3cf27eebb14ed791e0c53d1f21bf04c193cda91",
+    "result": "4PASS0fail/error/skip; Popenmock0calls",
+    "host": "WindowsPython3.14.6 purestring/JSON/argvprotocol controls, not Linuxidentity",
+    "synthetic_identity_explicit": true,
+    "rerun_by_reviewer": false,
+    "scope_limit": "Actualdaemon/process/owner/drain/runtime branches not executed bythesecontrols; sourceinspected only."
+  },
+  "delta_scope": {
+    "new": "re import; narrowendpointvalidator; actualidentityprogram/purevalidator; identityownname; sharedsamecontainerprefix; identitypreflight beforearms; richerimageID/OS/arch inspect; identityCPUexclusion disclosure.",
+    "unchanged": "Frozen260bcore/6786tests/a44bhelper/02210PASS receipt, production11f/observed187/replay500/frame00b/model581; originalperformancepredicates3000/120/360000/.7/20/120.05; outputbounds/timeout/ownerchecks/retainedRED/noautretry/semanticAB comparisons.",
+    "no_other_source_blocker_found": true
+  },
+  "local_readiness_verdict": "Ready for root-scheduled explicit LOCALtwoarm execution only after competinggate/mutation load ends. Runtimeimage/identitychecks must actuallyPASS with provenownedcleanup beforemeasurement. Core10PASSreuse notnewcapacitycredit.",
+  "not_claimed": [
+    "No actualruntimePython3.14.8 or imageID measured bythisreview.",
+    "No supervisorprepare/Dockercontext/image/container/identity/benchmark/router/deploy call.",
+    "No newfunctional/wholepipeline10rerun or nativeperformanceclaim.",
+    "No runtimecleanupfault-injection proof; source+pureprotocolonly.",
+    "No statisticaloverheadguarantee/transport/TLS/queuebursts/NVMe/history/live24h60day acceptance.",
+    "R10/fullphase/productiondeployment acceptance is outofscope."
+  ]
 }

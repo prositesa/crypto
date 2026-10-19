@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.387" timestamp="2026-10-19T16:29:37.023441+00:00" hostname="8b70fe422777"><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores[policy]" time="0.086"><failure message="Failed: DID NOT RAISE ValidationError">tests/unit/risk/test_r10_mutation_controls.py:422: in test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores
+    with pytest.raises(ValidationError, match="exactly the declared method keys"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores[derived]" time="0.085"><failure message="Failed: DID NOT RAISE ValidationError">tests/unit/risk/test_r10_mutation_controls.py:422: in test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores
+    with pytest.raises(ValidationError, match="exactly the declared method keys"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError</failure></testcase></testsuite></testsuites>

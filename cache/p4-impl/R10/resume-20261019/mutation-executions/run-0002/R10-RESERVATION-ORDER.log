@@ -1,0 +1,28 @@
+.......F....F.....F                                                      [100%]
+=================================== FAILURES ===================================
+_ test_approved_two_account_permutations_preserve_complete_audit_and_prior[reservations] _
+tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior
+    assert content_hash(inputs) == content_hash(case[1])
+E   AssertionError: assert 'ef07fec807fb2bc52d36b372a28c5d6af209904a8c8e0e83d726a54513b7a984' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'
+E     
+E     - 99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1
+E     + ef07fec807fb2bc52d36b372a28c5d6af209904a8c8e0e83d726a54513b7a984
+_ test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined] _
+tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior
+    assert content_hash(inputs) == content_hash(case[1])
+E   AssertionError: assert 'ef07fec807fb2bc52d36b372a28c5d6af209904a8c8e0e83d726a54513b7a984' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'
+E     
+E     - 99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1
+E     + ef07fec807fb2bc52d36b372a28c5d6af209904a8c8e0e83d726a54513b7a984
+_ test_semantic_collection_order_preserves_approval_audit_and_prior_identity[reservations] _
+tests/unit/risk/test_r10_gate_contracts.py:550: in test_semantic_collection_order_preserves_approval_audit_and_prior_identity
+    assert content_hash(inputs) == content_hash(case[1])
+E   AssertionError: assert 'f18bc2e7a24f2ea9f84c350b1c587a1bae23cc7342d06b40e06e47a6d2e56b20' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'
+E     
+E     - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00
+E     + f18bc2e7a24f2ea9f84c350b1c587a1bae23cc7342d06b40e06e47a6d2e56b20
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[reservations]
+FAILED tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]
+FAILED tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity[reservations]
+3 failed, 16 passed in 3.09s

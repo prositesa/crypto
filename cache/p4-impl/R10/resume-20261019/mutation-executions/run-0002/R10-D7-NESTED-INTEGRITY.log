@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity _
+tests/unit/risk/test_r10_replay_context.py:327: in test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity
+    with pytest.raises(ValueError, match=r"scenario hash|context hash"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_replay_context.py::test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity
+1 failed in 0.24s

@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step ___
+tests/unit/risk/test_r10_numeric_context.py:167: in test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step
+    pytest.raises(ValidationError, match="close more than the entry"),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_numeric_context.py::test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step
+1 failed in 0.17s

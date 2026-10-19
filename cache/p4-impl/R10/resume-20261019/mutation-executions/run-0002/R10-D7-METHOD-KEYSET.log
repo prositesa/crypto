@@ -1,0 +1,16 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores[policy] _
+tests/unit/risk/test_r10_mutation_controls.py:422: in test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores
+    with pytest.raises(ValidationError, match="exactly the declared method keys"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_ test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores[derived] _
+tests/unit/risk/test_r10_mutation_controls.py:422: in test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores
+    with pytest.raises(ValidationError, match="exactly the declared method keys"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_mutation_controls.py::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores[policy]
+FAILED tests/unit/risk/test_r10_mutation_controls.py::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores[derived]
+2 failed in 0.42s

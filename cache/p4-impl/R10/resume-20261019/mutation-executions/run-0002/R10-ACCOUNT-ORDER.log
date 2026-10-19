@@ -1,0 +1,36 @@
+FF..........FF                                                           [100%]
+=================================== FAILURES ===================================
+_ test_approved_two_account_permutations_preserve_complete_audit_and_prior[accounts] _
+tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior
+    assert content_hash(inputs) == content_hash(case[1])
+E   AssertionError: assert 'b4159bfcfd1a877f9faa888a498b1fb99ff6eb70e896e3928f76a5b30d492b36' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'
+E     
+E     - 99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1
+E     + b4159bfcfd1a877f9faa888a498b1fb99ff6eb70e896e3928f76a5b30d492b36
+_ test_approved_two_account_permutations_preserve_complete_audit_and_prior[venue_operating] _
+tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior
+    assert content_hash(inputs) == content_hash(case[1])
+E   AssertionError: assert 'dedf0951da4e42c07b869aaa5e2f8ef97a300f6243414e2e874115dda5453ffa' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'
+E     
+E     - 99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1
+E     + dedf0951da4e42c07b869aaa5e2f8ef97a300f6243414e2e874115dda5453ffa
+_ test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined] _
+tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior
+    assert content_hash(inputs) == content_hash(case[1])
+E   AssertionError: assert '87206c048eb7d3a9f6d49ffebd6952838b95af53eecde63128caa1291bbae1d0' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'
+E     
+E     - 99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1
+E     + 87206c048eb7d3a9f6d49ffebd6952838b95af53eecde63128caa1291bbae1d0
+_ test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections _
+tests/unit/risk/test_r10_gate_contracts.py:596: in test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections
+    assert content_hash(permuted) == content_hash(inputs)
+E   AssertionError: assert '9f35901426d767255cbb9a16996ae248a95bec4dd4aae526f7e1dc66ae9ac577' == 'd3938429dcd8c0e86f01937bf320901e095ec903f1c0da2d7ef1886812b6071d'
+E     
+E     - d3938429dcd8c0e86f01937bf320901e095ec903f1c0da2d7ef1886812b6071d
+E     + 9f35901426d767255cbb9a16996ae248a95bec4dd4aae526f7e1dc66ae9ac577
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[accounts]
+FAILED tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[venue_operating]
+FAILED tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]
+FAILED tests/unit/risk/test_r10_gate_contracts.py::test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections
+4 failed, 10 passed in 2.66s

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.156" timestamp="2026-10-19T16:29:42.586474+00:00" hostname="8b70fe422777"><testcase classname="tests.unit.risk.test_r10_numeric_context" name="test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step" time="0.003"><failure message="Failed: DID NOT RAISE ValidationError">tests/unit/risk/test_r10_numeric_context.py:167: in test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step
+    pytest.raises(ValidationError, match="close more than the entry"),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError</failure></testcase></testsuite></testsuites>

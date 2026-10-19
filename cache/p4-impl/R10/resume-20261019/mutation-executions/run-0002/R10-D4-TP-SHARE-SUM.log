@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it _
+tests/unit/risk/test_r10_numeric_context.py:145: in test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it
+    pytest.raises(ValidationError, match="close more than the position"),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_numeric_context.py::test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it
+1 failed in 0.17s

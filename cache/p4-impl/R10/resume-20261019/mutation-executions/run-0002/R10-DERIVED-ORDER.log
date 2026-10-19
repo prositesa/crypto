@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record _
+tests/unit/risk/test_r10_gate_contracts.py:685: in test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record
+    assert derived.derived_hash == case[4].derived_hash
+E   AssertionError: assert 'cf78458450830df00ffd742bb5a8a3b54e1222bd84cd93595bc222d52f1088c0' == '519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db'
+E     
+E     - 519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db
+E     + cf78458450830df00ffd742bb5a8a3b54e1222bd84cd93595bc222d52f1088c0
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_gate_contracts.py::test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record
+1 failed in 0.30s

@@ -196,6 +196,11 @@ NAME_TABLE: dict[str, dict[str, str]] = {
 # The 1000x units: (venue, symbol) -> coins per quoted price unit, for a name like ("binance", "1000PEPEUSDT"): 1000.
 # None of the 13 has one on any venue today, so the table is empty and every multiplier is 1.
 MULTIPLIERS: dict[tuple[str, str], int] = {}
+KRAKEN_WORKERS = {
+    "kraken-btc-eth": ("PF_XBTUSD", "PF_ETHUSD"),
+    "kraken-other": tuple(names["kraken"] for coin, names in NAME_TABLE.items() if coin not in ("BTC", "ETH")),
+}
+WORKERS = ("binance", "bybit", "okx", *KRAKEN_WORKERS)
 
 STOPPING = threading.Event()  # set at shutdown: a gzip in the worker thread stops and keeps the plain file
 # Plain day files found beside their own .gz. A new run whose wall clock starts behind the last rollover (a power
@@ -783,6 +788,46 @@ def compact(message: dict) -> str:
     return json.dumps(message, separators=(",", ":"))
 
 
+class WorkerSink(Sink):
+    """A Kraken worker owns only its book symbols and, for majors, the USD index.
+
+    Every venue-wide gap is expanded to these individual symbols, including disk reserve,
+    silence and clean stop. A worker's disconnect must never invalidate the other worker.
+    """
+
+    def __init__(self, files, worker: str, guard=None):
+        super().__init__(files, guard=guard)
+        self.worker = worker
+        self.products = frozenset(KRAKEN_WORKERS[worker])
+        self.scope = tuple(sorted(self.products | ({KRAKEN_USDT_INDEX} if worker == "kraken-btc-eth" else set())))
+
+    def top(self, venue, symbol, state, exchange_ts, rt_ns):
+        if venue != "kraken" or symbol not in self.products:
+            raise ValueError("a split worker cannot publish another worker's book")
+        return super().top(venue, symbol, state, exchange_ts, rt_ns)
+
+    def index(self, venue, symbol, value, exchange_ts, rt_ns):
+        if self.worker != "kraken-btc-eth" or venue != "kraken" or symbol != KRAKEN_USDT_INDEX:
+            raise ValueError("only kraken-btc-eth owns the USDT index")
+        return super().index(venue, symbol, value, exchange_ts, rt_ns)
+
+    def open_gap(self, venue, symbol, from_ms, why):
+        if venue != "kraken" or (symbol is not None and symbol not in self.scope):
+            raise ValueError("a split worker cannot invalidate another worker's data")
+        for owned in self.scope if symbol is None else (symbol,):
+            super().open_gap(venue, owned, from_ms, why)
+
+    def _reserve_pause(self, venue):
+        for symbol in self.scope:
+            self.gaps.setdefault((venue, symbol), (self.guard.paused_from, "disk_reserve"))
+        for key in [key for key in self.pending if key[0] == venue]:
+            del self.pending[key]
+
+    def _gap_row(self, scope, gap, to_ms, rt_ns):
+        for symbol in self.scope if scope[1] is None else (scope[1],):
+            super()._gap_row((scope[0], symbol), gap, to_ms, rt_ns)
+
+
 class BinanceFeed:
     venue = "binance"
     ping_text = None
@@ -1182,13 +1227,17 @@ async def keepalive(ws, feed) -> None:
             await ws.send(feed.ping_text)
 
 
-async def run_venue(venue: str, check, sink: Sink, stop: asyncio.Event, start_from_ms: int) -> None:
+async def run_venue(venue: str, check, sink: Sink, stop: asyncio.Event, start_from_ms: int,
+                    worker: str | None = None) -> None:
     symbols = await check.accepted(venue, stop)
+    if worker is not None:
+        symbols = [symbol for symbol in symbols if symbol in KRAKEN_WORKERS[worker]]
     if not symbols:
         if not stop.is_set():
             log.error("%s: no name passed the price check; this venue is not recorded until the next start", venue)
         return
-    feed = FEEDS[venue](symbols)
+    feed = (KrakenFeed(symbols, index_symbol=KRAKEN_USDT_INDEX if worker == "kraken-btc-eth" else None)
+            if worker is not None else FEEDS[venue](symbols))
     counts = COUNTS.setdefault(venue, [0, 0])
     sink.open_gap(venue, None, start_from_ms, "start")
     backoff = RECONNECT_FIRST_S
@@ -1256,7 +1305,8 @@ async def flusher(sink: Sink, stop: asyncio.Event) -> None:
         await asyncio.sleep(FLUSH_EVERY_S)
 
 
-async def maintenance(files: DayFile, sink: Sink, venue: str, stop: asyncio.Event) -> None:
+async def maintenance(files: DayFile, sink: Sink, venue: str, stop: asyncio.Event,
+                      worker: str | None = None) -> None:
     """The gzip of finished days and their 1 s summaries every minute; the traffic line and the silent check every
     10 minutes. Nothing is deleted."""
     reported = time.monotonic()
@@ -1264,7 +1314,7 @@ async def maintenance(files: DayFile, sink: Sink, venue: str, stop: asyncio.Even
     while not stop.is_set():
         current = files.day or utc_day(now_ms())
         try:
-            await asyncio.to_thread(maintain, files.folder, current, summary_folder(venue), sink.guard)
+            await asyncio.to_thread(maintain, files.folder, current, summary_folder(worker or venue), sink.guard)
         except OSError as exc:
             log.error("maintenance: %s: %s", type(exc).__name__, exc)
         if time.monotonic() - reported >= REPORT_EVERY_S:
@@ -1374,22 +1424,40 @@ def report_crash(task: asyncio.Task) -> None:
         log.error("task %s ended: %s: %s", task.get_name(), type(exc).__name__, exc)
 
 
-async def main(venue: str) -> None:
+def take_legacy_guard():
+    """SH compatibility gate: old unsplit EX cannot coexist; never rewrite the legacy pid line."""
+    handle = open(ROOT / lock_name("kraken"), "a+", encoding="ascii")  # noqa: SIM115 - lifetime lock
+    try:
+        fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        return None
+    return handle
+
+
+async def main(venue: str, worker: str | None = None) -> None:
     """One venue's recorder: its lock, folder, log, guard, sink, the venue task, the flusher, maintenance and lag rows."""
-    setup_logging(venue)
-    lock = take_lock(ROOT / lock_name(venue))
+    owner = worker or venue
+    setup_logging(owner)
+    lock = take_lock(ROOT / lock_name(owner))
     if lock is None:
-        log.error("another xv tops recorder holds %s; exiting", ROOT / lock_name(venue))
+        log.error("another xv tops recorder holds %s; exiting", ROOT / lock_name(owner))
+        return
+    legacy_guard = take_legacy_guard() if worker is not None else None
+    if worker is not None and legacy_guard is None:
+        lock.close()
+        log.error("legacy unsplit Kraken recorder holds its exclusive gate; worker %s refused", worker)
         return
     stop = asyncio.Event()
     guard = ReserveGuard()
-    files = DayFile(venue_folder(venue), guard)
+    files = DayFile(venue_folder(owner), guard, **({"worker": worker} if worker is not None else {}))
     start_from = await asyncio.to_thread(last_record_ms, files.folder) or now_ms()
-    sink = Sink(files, guard=guard)
+    sink = WorkerSink(files, worker, guard=guard) if worker is not None else Sink(files, guard=guard)
     check = NameCheck()
-    tasks = [asyncio.create_task(run_venue(venue, check, sink, stop, start_from), name=venue),
+    options = {"worker": worker} if worker is not None else {}
+    tasks = [asyncio.create_task(run_venue(venue, check, sink, stop, start_from, **options), name=owner),
              asyncio.create_task(flusher(sink, stop), name="flusher"),
-             asyncio.create_task(maintenance(files, sink, venue, stop), name="maintenance"),
+             asyncio.create_task(maintenance(files, sink, venue, stop, **options), name="maintenance"),
              asyncio.create_task(lag_reporter(sink, venue, stop), name="lag")]
     for task in tasks:
         task.add_done_callback(report_crash)
@@ -1404,9 +1472,14 @@ async def main(venue: str) -> None:
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         loop.add_signal_handler(sig, shutdown)
-    log.info("xv tops recorder started (pid %d, venue %s, %d coins)", os.getpid(), venue, len(NAME_TABLE))
+    log.info("xv tops recorder started (pid %d, venue %s, worker %s, %d coins)", os.getpid(), venue, owner,
+             len(KRAKEN_WORKERS[worker]) if worker is not None else len(NAME_TABLE))
     await asyncio.gather(*tasks, return_exceptions=True)
-    await finish(sink, lock)
+    try:
+        await finish(sink, lock)
+    finally:
+        if legacy_guard is not None:
+            legacy_guard.close()
 
 
 async def finish(sink: Sink, lock) -> None:
@@ -1425,7 +1498,8 @@ async def finish(sink: Sink, lock) -> None:
 # The command line and --selftest (offline; the router deploy's self-check, kr PLAN LA-KR7)
 # ---------------------------------------------------------------------------------------------------------------
 
-USAGE = ("usage: xv_tops.py --venue binance|bybit|okx|kraken   record one venue (flock /data/tape/.xv-<venue>.lock)\n"
+USAGE = ("usage: xv_tops.py --venue binance|bybit|okx           record one venue\n"
+         "       xv_tops.py --worker kraken-btc-eth|kraken-other   record a Kraken partition\n"
          "       xv_tops.py --selftest                         offline self-test: no network, no lock, nothing under /data")
 
 
@@ -1433,7 +1507,10 @@ def cli(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if args == ["--selftest"]:
         return selftest()
-    if len(args) == 2 and args[0] == "--venue" and args[1] in VENUES:
+    if len(args) == 2 and args[0] == "--worker" and args[1] in KRAKEN_WORKERS:
+        asyncio.run(main("kraken", worker=args[1]))
+        return 0
+    if len(args) == 2 and args[0] == "--venue" and args[1] in VENUES and args[1] != "kraken":
         asyncio.run(main(args[1]))
         return 0
     print(USAGE, file=sys.stderr)

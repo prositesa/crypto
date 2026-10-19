@@ -1,0 +1,1170 @@
+{
+  "schema": 1,
+  "seconds": 120,
+  "aggregate_rate": 6000,
+  "aggregate_required": 720000,
+  "epoch_ns": 219409243900242,
+  "deadline_ns": 219529243900242,
+  "clock": "shared host perf_counter_ns",
+  "ready": {
+    "kraken-btc-eth": {
+      "kind": "ready",
+      "worker": "kraken-btc-eth",
+      "pid": 12861,
+      "frames_required": 375069,
+      "index_sha256": "db28b46b87abcd0d794ace775cf627c6dd31cc29dd451bb2393f329da18dedd7"
+    },
+    "kraken-other": {
+      "kind": "ready",
+      "worker": "kraken-other",
+      "pid": 12862,
+      "frames_required": 344931,
+      "index_sha256": "e678c5ea0295f800cdf976601b67c4bb787324e400e65ee0b35726dcefeb795b"
+    }
+  },
+  "workers": {
+    "kraken-btc-eth": {
+      "worker": "kraken-btc-eth",
+      "pid": 12861,
+      "seconds": 120,
+      "epoch_ns": 219409243900242,
+      "deadline_ns": 219529243900242,
+      "started_ns": 219409244770360,
+      "completed_ns": 219529242420766,
+      "frames_required": 375069,
+      "received": 375069,
+      "decoded": 375069,
+      "handled": 375069,
+      "production_count": 375069,
+      "index_sha256": "db28b46b87abcd0d794ace775cf627c6dd31cc29dd451bb2393f329da18dedd7",
+      "expected_index_sha256": "db28b46b87abcd0d794ace775cf627c6dd31cc29dd451bb2393f329da18dedd7",
+      "connections": 1,
+      "outgoing_mismatch": false,
+      "cpu_s": 30.03,
+      "cpu_cores": 0.25025000000000003,
+      "task_errors": [],
+      "decode_errors": 0,
+      "handler_errors": 0,
+      "semantic_errors": 0,
+      "recorded_symbols": [
+        "PF_ETHUSD",
+        "PF_XBTUSD"
+      ],
+      "missing_symbols": [],
+      "foreign_symbols": [],
+      "top_rows": 2137,
+      "index_rows": 1,
+      "foreign_worker_rows": 0,
+      "unexpected_gaps": [],
+      "lag_rows": [
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.698,
+          "loop_max_ms": 67.43,
+          "frames": 31146,
+          "cpu_s": 2.58,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 4770512.193,
+              "p99": 4778273.644
+            },
+            "PF_XBTUSD": {
+              "p50": 4768773.528,
+              "p99": 4778278.907
+            }
+          },
+          "rt_ns": 1792417691098956656,
+          "worker": "kraken-btc-eth"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.659,
+          "loop_max_ms": 20.093,
+          "frames": 31048,
+          "cpu_s": 2.46,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 4780815.933,
+              "p99": 4788625.632
+            },
+            "PF_XBTUSD": {
+              "p50": 4778618.718,
+              "p99": 4788630.032
+            }
+          },
+          "rt_ns": 1792417701104635750,
+          "worker": "kraken-btc-eth"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.68,
+          "loop_max_ms": 25.253,
+          "frames": 31194,
+          "cpu_s": 2.49,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 4790509.854,
+              "p99": 4798977.659
+            },
+            "PF_XBTUSD": {
+              "p50": 4788612.893,
+              "p99": 4798983.674
+            }
+          },
+          "rt_ns": 1792417711104773319,
+          "worker": "kraken-btc-eth"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.632,
+          "loop_max_ms": 18.975,
+          "frames": 31329,
+          "cpu_s": 2.5,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 4800296.899,
+              "p99": 4809329.221
+            },
+            "PF_XBTUSD": {
+              "p50": 4797764.471,
+              "p99": 4809335.007
+            }
+          },
+          "rt_ns": 1792417721107302387,
+          "worker": "kraken-btc-eth"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.643,
+          "loop_max_ms": 16.241,
+          "frames": 31313,
+          "cpu_s": 2.5,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 4809991.432,
+              "p99": 4819681.829
+            },
+            "PF_XBTUSD": {
+              "p50": 4807727.223,
+              "p99": 4819686.156
+            }
+          },
+          "rt_ns": 1792417731116137252,
+          "worker": "kraken-btc-eth"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.603,
+          "loop_max_ms": 20.33,
+          "frames": 31601,
+          "cpu_s": 2.52,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 4819785.008,
+              "p99": 4830033.634
+            },
+            "PF_XBTUSD": {
+              "p50": 4817950.621,
+              "p99": 4830037.694
+            }
+          },
+          "rt_ns": 1792417741116414434,
+          "worker": "kraken-btc-eth"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.637,
+          "loop_max_ms": 17.056,
+          "frames": 31446,
+          "cpu_s": 2.51,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 4830118.297,
+              "p99": 4837831.082
+            },
+            "PF_XBTUSD": {
+              "p50": 4828302.156,
+              "p99": 4837832.277
+            }
+          },
+          "rt_ns": 1792417751125384244,
+          "worker": "kraken-btc-eth"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.589,
+          "loop_max_ms": 19.874,
+          "frames": 31380,
+          "cpu_s": 2.51,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 4840412.618,
+              "p99": 4848149.678
+            },
+            "PF_XBTUSD": {
+              "p50": 4838650.148,
+              "p99": 4848154.906
+            }
+          },
+          "rt_ns": 1792417761128572147,
+          "worker": "kraken-btc-eth"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.635,
+          "loop_max_ms": 19.544,
+          "frames": 31181,
+          "cpu_s": 2.5,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 4850728.932,
+              "p99": 4858501.178
+            },
+            "PF_XBTUSD": {
+              "p50": 4848517.285,
+              "p99": 4858506.311
+            }
+          },
+          "rt_ns": 1792417771135321417,
+          "worker": "kraken-btc-eth"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.771,
+          "loop_max_ms": 16.855,
+          "frames": 31064,
+          "cpu_s": 2.47,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 4860625.348,
+              "p99": 4868852.911
+            },
+            "PF_XBTUSD": {
+              "p50": 4858616.477,
+              "p99": 4868858.302
+            }
+          },
+          "rt_ns": 1792417781136127807,
+          "worker": "kraken-btc-eth"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.657,
+          "loop_max_ms": 16.363,
+          "frames": 31256,
+          "cpu_s": 2.52,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 4870436.478,
+              "p99": 4879205.673
+            },
+            "PF_XBTUSD": {
+              "p50": 4868814.396,
+              "p99": 4879211.004
+            }
+          },
+          "rt_ns": 1792417791146213727,
+          "worker": "kraken-btc-eth"
+        }
+      ],
+      "lag_windows": [
+        {
+          "window": 0,
+          "samples": 921,
+          "p99_ms": 1.709174,
+          "max_ms": 67.534395
+        },
+        {
+          "window": 1,
+          "samples": 927,
+          "p99_ms": 1.699215,
+          "max_ms": 20.094596
+        },
+        {
+          "window": 2,
+          "samples": 928,
+          "p99_ms": 1.680535,
+          "max_ms": 25.257069
+        },
+        {
+          "window": 3,
+          "samples": 928,
+          "p99_ms": 1.643122,
+          "max_ms": 18.976686
+        },
+        {
+          "window": 4,
+          "samples": 928,
+          "p99_ms": 1.642922,
+          "max_ms": 16.240191
+        },
+        {
+          "window": 5,
+          "samples": 927,
+          "p99_ms": 1.643722,
+          "max_ms": 20.33418
+        },
+        {
+          "window": 6,
+          "samples": 930,
+          "p99_ms": 1.687535,
+          "max_ms": 15.586904
+        },
+        {
+          "window": 7,
+          "samples": 930,
+          "p99_ms": 1.591963,
+          "max_ms": 19.880077
+        },
+        {
+          "window": 8,
+          "samples": 928,
+          "p99_ms": 1.566255,
+          "max_ms": 19.534014
+        },
+        {
+          "window": 9,
+          "samples": 930,
+          "p99_ms": 1.669388,
+          "max_ms": 18.417757
+        },
+        {
+          "window": 10,
+          "samples": 931,
+          "p99_ms": 1.657949,
+          "max_ms": 16.831731
+        },
+        {
+          "window": 11,
+          "samples": 928,
+          "p99_ms": 1.660108,
+          "max_ms": 19.251417
+        },
+        {
+          "window": 12,
+          "samples": 1,
+          "p99_ms": 0.973475,
+          "max_ms": 0.973475
+        }
+      ],
+      "loop_p99_ms": 1.771,
+      "terminal_sample_after_interval_and_delivery": true,
+      "full_duration_arm64": true,
+      "storage_device": 19,
+      "temporary_root": "/tmp/xv-split-replay-kraken-btc-eth-iur4zxok",
+      "transport_options": {
+        "open_timeout": 20,
+        "close_timeout": 5,
+        "max_size": 4194304,
+        "ping_interval": 20,
+        "ping_timeout": 20,
+        "compression": null
+      },
+      "reserve_guard_reads": "/data/tape",
+      "problems": [],
+      "pipeline_pass": true
+    },
+    "kraken-other": {
+      "worker": "kraken-other",
+      "pid": 12862,
+      "seconds": 120,
+      "epoch_ns": 219409243900242,
+      "deadline_ns": 219529243900242,
+      "started_ns": 219409244856586,
+      "completed_ns": 219529244145377,
+      "frames_required": 344931,
+      "received": 344931,
+      "decoded": 344931,
+      "handled": 344931,
+      "production_count": 344931,
+      "index_sha256": "e678c5ea0295f800cdf976601b67c4bb787324e400e65ee0b35726dcefeb795b",
+      "expected_index_sha256": "e678c5ea0295f800cdf976601b67c4bb787324e400e65ee0b35726dcefeb795b",
+      "connections": 1,
+      "outgoing_mismatch": false,
+      "cpu_s": 29.67,
+      "cpu_cores": 0.24725000000000003,
+      "task_errors": [],
+      "decode_errors": 0,
+      "handler_errors": 0,
+      "semantic_errors": 0,
+      "recorded_symbols": [
+        "PF_ADAUSD",
+        "PF_BNBUSD",
+        "PF_DOGEUSD",
+        "PF_HYPEUSD",
+        "PF_LINKUSD",
+        "PF_NEARUSD",
+        "PF_SOLUSD",
+        "PF_STRKUSD",
+        "PF_TAOUSD",
+        "PF_XRPUSD",
+        "PF_ZECUSD"
+      ],
+      "missing_symbols": [],
+      "foreign_symbols": [],
+      "top_rows": 7860,
+      "index_rows": 0,
+      "foreign_worker_rows": 0,
+      "unexpected_gaps": [],
+      "lag_rows": [
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.695,
+          "loop_max_ms": 74.035,
+          "frames": 28918,
+          "cpu_s": 2.56,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 4773060.803,
+              "p99": 4778313.203
+            },
+            "PF_BNBUSD": {
+              "p50": 4772149.459,
+              "p99": 4778276.165
+            },
+            "PF_DOGEUSD": {
+              "p50": 4770549.477,
+              "p99": 4778312.854
+            },
+            "PF_HYPEUSD": {
+              "p50": 4769203.334,
+              "p99": 4776628.691
+            },
+            "PF_LINKUSD": {
+              "p50": 4771186.058,
+              "p99": 4778315.512
+            },
+            "PF_NEARUSD": {
+              "p50": 4771811.091,
+              "p99": 4778385.11
+            },
+            "PF_SOLUSD": {
+              "p50": 4773087.41,
+              "p99": 4778328.207
+            },
+            "PF_STRKUSD": {
+              "p50": 4769894.686,
+              "p99": 4778724.795
+            },
+            "PF_TAOUSD": {
+              "p50": 4770596.725,
+              "p99": 4778313.571
+            },
+            "PF_XRPUSD": {
+              "p50": 4770534.73,
+              "p99": 4779190.785
+            },
+            "PF_ZECUSD": {
+              "p50": 4770496.211,
+              "p99": 4778298.916
+            }
+          },
+          "rt_ns": 1792417691098409128,
+          "worker": "kraken-other"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.657,
+          "loop_max_ms": 33.135,
+          "frames": 28981,
+          "cpu_s": 2.49,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 4783411.775,
+              "p99": 4788665.188
+            },
+            "PF_BNBUSD": {
+              "p50": 4782393.812,
+              "p99": 4788629.0
+            },
+            "PF_DOGEUSD": {
+              "p50": 4780894.79,
+              "p99": 4788665.273
+            },
+            "PF_HYPEUSD": {
+              "p50": 4779009.747,
+              "p99": 4786981.209
+            },
+            "PF_LINKUSD": {
+              "p50": 4781458.785,
+              "p99": 4788667.957
+            },
+            "PF_NEARUSD": {
+              "p50": 4781578.918,
+              "p99": 4788735.365
+            },
+            "PF_SOLUSD": {
+              "p50": 4783439.872,
+              "p99": 4788680.137
+            },
+            "PF_STRKUSD": {
+              "p50": 4778353.001,
+              "p99": 4789077.489
+            },
+            "PF_TAOUSD": {
+              "p50": 4780900.592,
+              "p99": 4788664.779
+            },
+            "PF_XRPUSD": {
+              "p50": 4780863.605,
+              "p99": 4789542.209
+            },
+            "PF_ZECUSD": {
+              "p50": 4780553.656,
+              "p99": 4788650.785
+            }
+          },
+          "rt_ns": 1792417701103901596,
+          "worker": "kraken-other"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.663,
+          "loop_max_ms": 38.825,
+          "frames": 28812,
+          "cpu_s": 2.45,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 4793127.114,
+              "p99": 4799016.807
+            },
+            "PF_BNBUSD": {
+              "p50": 4792603.439,
+              "p99": 4798980.896
+            },
+            "PF_DOGEUSD": {
+              "p50": 4791205.617,
+              "p99": 4799016.438
+            },
+            "PF_HYPEUSD": {
+              "p50": 4789353.467,
+              "p99": 4797333.539
+            },
+            "PF_LINKUSD": {
+              "p50": 4791256.223,
+              "p99": 4799574.889
+            },
+            "PF_NEARUSD": {
+              "p50": 4791331.625,
+              "p99": 4799087.984
+            },
+            "PF_SOLUSD": {
+              "p50": 4793784.886,
+              "p99": 4799031.656
+            },
+            "PF_STRKUSD": {
+              "p50": 4788356.847,
+              "p99": 4799428.706
+            },
+            "PF_TAOUSD": {
+              "p50": 4791200.614,
+              "p99": 4799017.192
+            },
+            "PF_XRPUSD": {
+              "p50": 4791171.19,
+              "p99": 4799893.91
+            },
+            "PF_ZECUSD": {
+              "p50": 4790642.351,
+              "p99": 4799002.694
+            }
+          },
+          "rt_ns": 1792417711107997064,
+          "worker": "kraken-other"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.668,
+          "loop_max_ms": 34.237,
+          "frames": 28697,
+          "cpu_s": 2.46,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 4802637.319,
+              "p99": 4809368.931
+            },
+            "PF_BNBUSD": {
+              "p50": 4802825.403,
+              "p99": 4809332.975
+            },
+            "PF_DOGEUSD": {
+              "p50": 4801524.599,
+              "p99": 4809368.456
+            },
+            "PF_HYPEUSD": {
+              "p50": 4799687.452,
+              "p99": 4807685.54
+            },
+            "PF_LINKUSD": {
+              "p50": 4801601.409,
+              "p99": 4809372.337
+            },
+            "PF_NEARUSD": {
+              "p50": 4801669.294,
+              "p99": 4809440.291
+            },
+            "PF_SOLUSD": {
+              "p50": 4803333.095,
+              "p99": 4809383.501
+            },
+            "PF_STRKUSD": {
+              "p50": 4798680.798,
+              "p99": 4809781.036
+            },
+            "PF_TAOUSD": {
+              "p50": 4801495.757,
+              "p99": 4809369.202
+            },
+            "PF_XRPUSD": {
+              "p50": 4799445.261,
+              "p99": 4810246.273
+            },
+            "PF_ZECUSD": {
+              "p50": 4800276.284,
+              "p99": 4809354.859
+            }
+          },
+          "rt_ns": 1792417721115496047,
+          "worker": "kraken-other"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.609,
+          "loop_max_ms": 35.72,
+          "frames": 28754,
+          "cpu_s": 2.48,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 4812618.466,
+              "p99": 4819720.913
+            },
+            "PF_BNBUSD": {
+              "p50": 4812809.167,
+              "p99": 4819732.74
+            },
+            "PF_DOGEUSD": {
+              "p50": 4811876.583,
+              "p99": 4819721.502
+            },
+            "PF_HYPEUSD": {
+              "p50": 4809297.955,
+              "p99": 4818037.088
+            },
+            "PF_LINKUSD": {
+              "p50": 4811935.708,
+              "p99": 4820279.33
+            },
+            "PF_NEARUSD": {
+              "p50": 4812011.695,
+              "p99": 4819791.899
+            },
+            "PF_SOLUSD": {
+              "p50": 4812615.449,
+              "p99": 4819735.426
+            },
+            "PF_STRKUSD": {
+              "p50": 4809032.831,
+              "p99": 4820133.11
+            },
+            "PF_TAOUSD": {
+              "p50": 4810057.875,
+              "p99": 4819721.261
+            },
+            "PF_XRPUSD": {
+              "p50": 4809793.091,
+              "p99": 4820598.002
+            },
+            "PF_ZECUSD": {
+              "p50": 4810063.772,
+              "p99": 4819707.116
+            }
+          },
+          "rt_ns": 1792417731122930284,
+          "worker": "kraken-other"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.624,
+          "loop_max_ms": 33.045,
+          "frames": 28392,
+          "cpu_s": 2.43,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 4822397.798,
+              "p99": 4830073.062
+            },
+            "PF_BNBUSD": {
+              "p50": 4822233.881,
+              "p99": 4830084.528
+            },
+            "PF_DOGEUSD": {
+              "p50": 4822223.468,
+              "p99": 4830073.313
+            },
+            "PF_HYPEUSD": {
+              "p50": 4819386.138,
+              "p99": 4828390.043
+            },
+            "PF_LINKUSD": {
+              "p50": 4822268.245,
+              "p99": 4830076.032
+            },
+            "PF_NEARUSD": {
+              "p50": 4822279.895,
+              "p99": 4830142.761
+            },
+            "PF_SOLUSD": {
+              "p50": 4822809.111,
+              "p99": 4830088.325
+            },
+            "PF_STRKUSD": {
+              "p50": 4819132.827,
+              "p99": 4830484.521
+            },
+            "PF_TAOUSD": {
+              "p50": 4820386.529,
+              "p99": 4830072.987
+            },
+            "PF_XRPUSD": {
+              "p50": 4819796.681,
+              "p99": 4830949.187
+            },
+            "PF_ZECUSD": {
+              "p50": 4820257.886,
+              "p99": 4830058.88
+            }
+          },
+          "rt_ns": 1792417741124013659,
+          "worker": "kraken-other"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.7,
+          "loop_max_ms": 35.215,
+          "frames": 28620,
+          "cpu_s": 2.44,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 4832622.076,
+              "p99": 4840387.943
+            },
+            "PF_BNBUSD": {
+              "p50": 4831917.958,
+              "p99": 4840385.685
+            },
+            "PF_DOGEUSD": {
+              "p50": 4831320.164,
+              "p99": 4840378.415
+            },
+            "PF_HYPEUSD": {
+              "p50": 4829736.894,
+              "p99": 4838742.044
+            },
+            "PF_LINKUSD": {
+              "p50": 4832013.927,
+              "p99": 4840982.848
+            },
+            "PF_NEARUSD": {
+              "p50": 4832611.893,
+              "p99": 4840496.563
+            },
+            "PF_SOLUSD": {
+              "p50": 4832639.668,
+              "p99": 4840391.297
+            },
+            "PF_STRKUSD": {
+              "p50": 4829484.004,
+              "p99": 4840836.604
+            },
+            "PF_TAOUSD": {
+              "p50": 4830709.665,
+              "p99": 4840387.794
+            },
+            "PF_XRPUSD": {
+              "p50": 4830148.676,
+              "p99": 4841302.284
+            },
+            "PF_ZECUSD": {
+              "p50": 4830416.645,
+              "p99": 4840388.668
+            }
+          },
+          "rt_ns": 1792417751133881928,
+          "worker": "kraken-other"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.614,
+          "loop_max_ms": 35.638,
+          "frames": 28635,
+          "cpu_s": 2.43,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 4842953.911,
+              "p99": 4848189.222
+            },
+            "PF_BNBUSD": {
+              "p50": 4842055.52,
+              "p99": 4848152.075
+            },
+            "PF_DOGEUSD": {
+              "p50": 4840465.473,
+              "p99": 4848188.66
+            },
+            "PF_HYPEUSD": {
+              "p50": 4839079.101,
+              "p99": 4846505.25
+            },
+            "PF_LINKUSD": {
+              "p50": 4841656.729,
+              "p99": 4848191.519
+            },
+            "PF_NEARUSD": {
+              "p50": 4842156.985,
+              "p99": 4848259.446
+            },
+            "PF_SOLUSD": {
+              "p50": 4842976.139,
+              "p99": 4848203.838
+            },
+            "PF_STRKUSD": {
+              "p50": 4839775.284,
+              "p99": 4848601.104
+            },
+            "PF_TAOUSD": {
+              "p50": 4840472.771,
+              "p99": 4848189.592
+            },
+            "PF_XRPUSD": {
+              "p50": 4840399.078,
+              "p99": 4849065.917
+            },
+            "PF_ZECUSD": {
+              "p50": 4840387.147,
+              "p99": 4848175.215
+            }
+          },
+          "rt_ns": 1792417761138189273,
+          "worker": "kraken-other"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.765,
+          "loop_max_ms": 36.097,
+          "frames": 28859,
+          "cpu_s": 2.47,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 4853288.0,
+              "p99": 4858541.056
+            },
+            "PF_BNBUSD": {
+              "p50": 4852274.699,
+              "p99": 4858503.953
+            },
+            "PF_DOGEUSD": {
+              "p50": 4850775.068,
+              "p99": 4858541.235
+            },
+            "PF_HYPEUSD": {
+              "p50": 4849408.951,
+              "p99": 4856857.985
+            },
+            "PF_LINKUSD": {
+              "p50": 4851414.168,
+              "p99": 4858543.903
+            },
+            "PF_NEARUSD": {
+              "p50": 4851969.104,
+              "p99": 4858611.761
+            },
+            "PF_SOLUSD": {
+              "p50": 4853315.833,
+              "p99": 4858556.023
+            },
+            "PF_STRKUSD": {
+              "p50": 4849785.933,
+              "p99": 4858953.176
+            },
+            "PF_TAOUSD": {
+              "p50": 4850824.308,
+              "p99": 4858540.976
+            },
+            "PF_XRPUSD": {
+              "p50": 4850746.776,
+              "p99": 4859417.852
+            },
+            "PF_ZECUSD": {
+              "p50": 4850495.903,
+              "p99": 4858526.537
+            }
+          },
+          "rt_ns": 1792417771143776581,
+          "worker": "kraken-other"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.665,
+          "loop_max_ms": 30.044,
+          "frames": 28936,
+          "cpu_s": 2.47,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 4863606.592,
+              "p99": 4868893.153
+            },
+            "PF_BNBUSD": {
+              "p50": 4862507.107,
+              "p99": 4868856.344
+            },
+            "PF_DOGEUSD": {
+              "p50": 4861103.658,
+              "p99": 4868892.75
+            },
+            "PF_HYPEUSD": {
+              "p50": 4859237.432,
+              "p99": 4867209.467
+            },
+            "PF_LINKUSD": {
+              "p50": 4861179.37,
+              "p99": 4869450.834
+            },
+            "PF_NEARUSD": {
+              "p50": 4861709.066,
+              "p99": 4868964.288
+            },
+            "PF_SOLUSD": {
+              "p50": 4863661.359,
+              "p99": 4868907.906
+            },
+            "PF_STRKUSD": {
+              "p50": 4858257.504,
+              "p99": 4869304.594
+            },
+            "PF_TAOUSD": {
+              "p50": 4861126.506,
+              "p99": 4868893.535
+            },
+            "PF_XRPUSD": {
+              "p50": 4861072.575,
+              "p99": 4869769.472
+            },
+            "PF_ZECUSD": {
+              "p50": 4860618.103,
+              "p99": 4868879.195
+            }
+          },
+          "rt_ns": 1792417781146819044,
+          "worker": "kraken-other"
+        },
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.782,
+          "loop_max_ms": 35.078,
+          "frames": 28789,
+          "cpu_s": 2.51,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 4872934.675,
+              "p99": 4879245.265
+            },
+            "PF_BNBUSD": {
+              "p50": 4872832.172,
+              "p99": 4879208.106
+            },
+            "PF_DOGEUSD": {
+              "p50": 4871418.79,
+              "p99": 4879245.106
+            },
+            "PF_HYPEUSD": {
+              "p50": 4869580.687,
+              "p99": 4877561.819
+            },
+            "PF_LINKUSD": {
+              "p50": 4871479.353,
+              "p99": 4879247.819
+            },
+            "PF_NEARUSD": {
+              "p50": 4871552.927,
+              "p99": 4879319.133
+            },
+            "PF_SOLUSD": {
+              "p50": 4873416.067,
+              "p99": 4879260.301
+            },
+            "PF_STRKUSD": {
+              "p50": 4868557.422,
+              "p99": 4879657.313
+            },
+            "PF_TAOUSD": {
+              "p50": 4871417.145,
+              "p99": 4879245.6
+            },
+            "PF_XRPUSD": {
+              "p50": 4870124.269,
+              "p99": 4880123.536
+            },
+            "PF_ZECUSD": {
+              "p50": 4870618.432,
+              "p99": 4879230.989
+            }
+          },
+          "rt_ns": 1792417791152559937,
+          "worker": "kraken-other"
+        }
+      ],
+      "lag_windows": [
+        {
+          "window": 0,
+          "samples": 916,
+          "p99_ms": 1.693881,
+          "max_ms": 74.146562
+        },
+        {
+          "window": 1,
+          "samples": 924,
+          "p99_ms": 1.637468,
+          "max_ms": 33.127292
+        },
+        {
+          "window": 2,
+          "samples": 923,
+          "p99_ms": 1.744441,
+          "max_ms": 38.830667
+        },
+        {
+          "window": 3,
+          "samples": 922,
+          "p99_ms": 1.712108,
+          "max_ms": 34.244709
+        },
+        {
+          "window": 4,
+          "samples": 923,
+          "p99_ms": 1.740521,
+          "max_ms": 33.572528
+        },
+        {
+          "window": 5,
+          "samples": 925,
+          "p99_ms": 1.578323,
+          "max_ms": 33.003053
+        },
+        {
+          "window": 6,
+          "samples": 922,
+          "p99_ms": 1.637548,
+          "max_ms": 35.726841
+        },
+        {
+          "window": 7,
+          "samples": 926,
+          "p99_ms": 1.614882,
+          "max_ms": 35.628842
+        },
+        {
+          "window": 8,
+          "samples": 921,
+          "p99_ms": 1.79688,
+          "max_ms": 36.085865
+        },
+        {
+          "window": 9,
+          "samples": 924,
+          "p99_ms": 1.664508,
+          "max_ms": 34.408121
+        },
+        {
+          "window": 10,
+          "samples": 922,
+          "p99_ms": 1.787347,
+          "max_ms": 34.716651
+        },
+        {
+          "window": 11,
+          "samples": 923,
+          "p99_ms": 1.612388,
+          "max_ms": 37.176455
+        },
+        {
+          "window": 12,
+          "samples": 1,
+          "p99_ms": 0.778023,
+          "max_ms": 0.778023
+        }
+      ],
+      "loop_p99_ms": 1.79688,
+      "terminal_sample_after_interval_and_delivery": true,
+      "full_duration_arm64": true,
+      "storage_device": 19,
+      "temporary_root": "/tmp/xv-split-replay-kraken-other-wz__n88q",
+      "transport_options": {
+        "open_timeout": 20,
+        "close_timeout": 5,
+        "max_size": 4194304,
+        "ping_interval": 20,
+        "ping_timeout": 20,
+        "compression": null
+      },
+      "reserve_guard_reads": "/data/tape",
+      "problems": [],
+      "pipeline_pass": true
+    }
+  },
+  "errors": [],
+  "child_exit_codes": {
+    "kraken-btc-eth": 0,
+    "kraken-other": 0
+  },
+  "routing": {
+    "cycle_length": 15528,
+    "cycle_route_sha256": "a1923ab83a6a159a88c229651e642168d32e64a2f9433c1f988bb3c79b6aef76",
+    "algorithm": "global index i selects original clip[i%cycle]; due=epoch+(i+1)/6000; owner(product), non-product controls=majors",
+    "products": {
+      "kraken-btc-eth": [
+        "PF_XBTUSD",
+        "PF_ETHUSD"
+      ],
+      "kraken-other": [
+        "PF_ZECUSD",
+        "PF_SOLUSD",
+        "PF_XRPUSD",
+        "PF_NEARUSD",
+        "PF_HYPEUSD",
+        "PF_DOGEUSD",
+        "PF_STRKUSD",
+        "PF_LINKUSD",
+        "PF_BNBUSD",
+        "PF_TAOUSD",
+        "PF_ADAUSD"
+      ]
+    },
+    "indices_sha256": {
+      "kraken-btc-eth": "db28b46b87abcd0d794ace775cf627c6dd31cc29dd451bb2393f329da18dedd7",
+      "kraken-other": "e678c5ea0295f800cdf976601b67c4bb787324e400e65ee0b35726dcefeb795b"
+    },
+    "counts": {
+      "kraken-btc-eth": 375069,
+      "kraken-other": 344931
+    },
+    "index_hash_format": "SHA256 of concatenated unsigned big-endian uint64 original global indices"
+  },
+  "aggregate_received": 720000,
+  "aggregate_cpu_s": 59.7,
+  "aggregate_cpu_cores": 0.4975,
+  "source_sha256": "99d986e02fecef0dcc49c4fed6473d4c6035b452059a637bbda32a2f0a290b2a",
+  "bundle_sha256": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f",
+  "limitations": [
+    "In-memory receive replay excludes network and WebSocket framing; report is a production pipeline capacity measurement.",
+    "Temporary output is on the tempfile filesystem, not necessarily production NVMe; production storage latency is not established by this replay.",
+    "Captured quiet-market 10s frame mix is repeated at cascade message rates; an actual cascade can have different message sizes and book depth.",
+    "Fresh capture covers all13 NAME_TABLE symbols each venue; full RC-KR4 acceptance also requires live first-day lag and nonzero data.",
+    "in-memory receive transport; WS framing/network excluded",
+    "temporary output device; production storage throughput/durability excluded",
+    "captured quiet-market13-product mix repeated unmodified; different cascade mix/depth not established",
+    "read-only offline name admission; startup REST/locks not exercised;24h live lag/first-day checks remain"
+  ],
+  "problems": [],
+  "pipeline_pass": true,
+  "rc_kr4_acceptance": "INCOMPLETE: pipeline scope and production first-day/24h requirements remain"
+}

@@ -337,3 +337,17 @@ permits. Keep the original CRYPTO/main, existing shared memory and claim; publis
 checkpoints and precise unfinished handoffs. Existing phase gates and explicit GO LIVE
 requirements remain. A24h router observation cannot be claimed complete before it exists;
 continue independent authorized build work while that elapsed-time evidence accumulates.
+
+## 2026-10-19 — Reaffirm router-only Linux runtime and no Windows installer
+
+The user asked why the final step still said Windows installer and reaffirmed that the
+server runs on the home router. This repeats the adopted2026-10-15 Linux amendment:
+all product services, persistent runtime state and the web portal run in the CCR2116
+container. The laptop carries the canonical development/test/sync checkout and GitHub
+mirrors for preservation; it is not a runtime dependency or second product server.
+Phase20 is Linux service deployment, updates and the same ten-step setup wizard, with
+no Windows installer. Correct misleading active roadmap labels and the deployment
+document's historical Windows heading; preserve the original master-prompt quotation
+and existing document filenames/identifiers. Unfinished code is still built/tested in
+the canonical checkout and deployed only after its required checks; do not claim the
+whole unfinished product is already installed on the router.

@@ -1,0 +1,145 @@
+{
+  "status": "FINITE_UNADOPTED_PREREQUISITE_API_ROOT_DIRECTION_A_NO_CODE",
+  "root_direction": "Root explicitly chose prerequisite ONLY. Existing repository remains captured-budget component; actual app ENTRY awaits mandatory SAMEcommit full actual source/temporal integration. No optional bypass flag or parallel commit.",
+  "ownership_proposal": {
+    "sources": [
+      "src/trader_domain/clock.py",
+      "src/trader/risk/memory_store.py"
+    ],
+    "tests": [
+      "NEW focused source-prerequisite test module(s), exact author/path assigned only by root claim"
+    ],
+    "not_owned_or_changed": [
+      "ClockSync",
+      "MarketHub/HubParts",
+      "adapter/ctl",
+      "risk inputs/v1/v2",
+      "quality publication",
+      "StageA/cash",
+      "old tests"
+    ]
+  },
+  "exact_api": [
+    {
+      "owner": "ClockOffsetEstimator",
+      "signature": "def probe_once(self, source: TimeSource) -> OffsetSample",
+      "body": [
+        "start = self._probe_start()",
+        "server_time_ms = source.server_time_ms()",
+        "return self._probe_finish(start, server_time_ms)"
+      ],
+      "rule": "Actual existing validation/read order; no record/invalidate/estimate/snapshot mutation or new calibration formula."
+    },
+    {
+      "owner": "ClockOffsetEstimator",
+      "signature": "async def probe_once_async(self, source: AsyncTimeSource) -> OffsetSample",
+      "body": [
+        "start = self._probe_start()",
+        "server_time_ms = await source.server_time_ms()",
+        "return self._probe_finish(start, server_time_ms)"
+      ],
+      "rule": "Source result/error/cancellation passes through exact old helpers. No sample installed before/after await. Existing measure_once/measure_round methods unchanged."
+    },
+    {
+      "owner": "MemoryRiskRepository",
+      "signature": "def _capture_root(self) -> _Root",
+      "body": [
+        "with self._publication:",
+        "    return self._root"
+      ],
+      "rule": "One exact existing private threading.Lock; no graph work/callbacks/time/provider/model/codec under capture lock."
+    }
+  ],
+  "exact_callsite_changes": [
+    {
+      "method": "read",
+      "before": "root = self._root",
+      "after": "root = self._capture_root()",
+      "outside": "Exact RiskBook validation precedes capture; book lookup and all state/ledger/cash copies follow release."
+    },
+    {
+      "method": "lookup",
+      "before": "receipt = self._find(self._root, key, content)",
+      "after": "root = self._capture_root(); receipt = self._find(root, key, content)",
+      "outside": "Request normalization and key/content construction precede capture. Full byte comparison and receipt detachment follow release."
+    },
+    {
+      "method": "load_context",
+      "before": "value = self._root.contexts.get(key)",
+      "after": "root = self._capture_root(); value = root.contexts.get(key)",
+      "outside": "Hash validation precedes capture; context lookup/AnchoredDecision construction follow release."
+    },
+    {
+      "method": "commit",
+      "before": "base = self._root",
+      "after": "base = self._capture_root()",
+      "outside": "Existing request validation first; duplicate lookup/copy, expected stamp, all heavy preparation follow release. Existing final publication lock/CAS/duplicate race and one pointer swap unchanged."
+    }
+  ],
+  "preserve": [
+    "No constructor/config/default/model/result/record/receipt/TTL/reservation/cash/economic behavior change.",
+    "Same exact committed duplicate before any new source/time read, original result not refreshed.",
+    "No new entry lease on reduction; no await/sleep/network while repository publication lock held.",
+    "All current clock definitions/function bytes preserved; add only two methods. Preserve current probe start mono->UTC and finish UTC->mono order and every old threshold/rounding/failure.",
+    "No direct change to ClockSync; old async measure_once still installs as before, so this prerequisite alone does not change real runtime producer ownership."
+  ],
+  "failure_and_race_scope": [
+    "Probe source failure, rejected sample or CancelledError installs nothing and is not converted to a successful/accepted sample. No blanket catch/exception masking.",
+    "A concurrent external caller can still mutate a shared estimator; new probe method itself does not mutate it. Do not promise unchanged state against unrelated external writers.",
+    "Root capture linearizes when actual _root is read while same private publication lock is held; copies may complete after later publications and still describe that captured historical root.",
+    "Reentrant source/model/copy hooks must run outside capture lock and must not be blocked by it. No model or full request-content comparison under lock.",
+    "Later writer can replace root after capture; existing finalCAS remains the only publication decision. This is not a long source lease or natural-expiry check.",
+    "No new error recovery/retries/budgets. Constructor initial assignment is pre-publication and unchanged."
+  ],
+  "focused_proofs": [
+    {
+      "id": "P1",
+      "oracle": "New sync probe actual sample EXACT equals old measure_once with independently initialized equivalent scripted Clock/TimeSource; new snapshot/sample tuple unchanged, old method installs once."
+    },
+    {
+      "id": "P2",
+      "oracle": "New async probe actual native read/source order exact; no sample installed while await is suspended, after success, on cancellation or actual source failure."
+    },
+    {
+      "id": "P3",
+      "oracle": "Existing invalid-server-time, negative RTT and actual stepped-clock conditions preserve exact SampleRejectedError reason; original sample/invalidation state unchanged by new method."
+    },
+    {
+      "id": "P4",
+      "oracle": "Existing estimate/corrected/signing/round behavior and current function bytes unchanged; do not introduce an owner helper merely calling mutating measure then rollback."
+    },
+    {
+      "id": "R1",
+      "oracle": "Hold actual repository _publication from one controlled thread; each read/lookup/load_context/initial commit root capture waits. Release then each uses actual captured root."
+    },
+    {
+      "id": "R2",
+      "oracle": "Actual successful repository commit plus exact duplicate and minimal approved reduction remain genuine positives; no money/limits/TTL/result changes."
+    },
+    {
+      "id": "R3",
+      "oracle": "A spy/reentrant detachment hook observes _publication released during state/ledger/receipt/context copies; nested read/lookup completes without deadlock. No implementation-mirroring fake lock success."
+    },
+    {
+      "id": "R4",
+      "oracle": "Change root between captured base/heavy preparation and finalCAS: exact existing Stale/concurrent-duplicate behavior, no partial H1/cash/audit mutation."
+    },
+    {
+      "id": "R5",
+      "oracle": "Public detached result mutation never changes private root; use existing meaningful alias controls only where new capture seam matters."
+    }
+  ],
+  "explicit_remaining_hooks": [
+    "A real private authoritative clock snapshot in actual repository root is NOT added by this slice.",
+    "Actual ClockSync record/invalidate installs, HubParts alias, Binance adapter initialization/refusal callbacks and admin wiring remain mutable external paths. Do not label a wrapper of them authoritative.",
+    "Future owner may use new noninstall probes then actual root CAS to install candidate; invalidation must not be dropped on an unrelated Stale result. All governed writers must share the actual root/lock.",
+    "Current legacy quality capture has judgment_utc_ns=None and does not supply original exchange-corrected risk quality time.",
+    "Actual common virtual ledger, full collector/prelude transcript, complete69 temporal clauses and bounded final observed evidence association remain absent.",
+    "Before any actual ENTRY engine is wired, SAMEcommit novel increases must require actual private full source/preparation association with no raw PreparedDecision/optional flag escape; exact old committed recovery and valid safety reductions remain distinct."
+  ],
+  "baseline_rule": "Pin actual current files at implementation claim. Current clock40f7 has all accepted prior additions; prove ALL preexisting current qualified function bytes/full AST after only two new methods removed, not merely an old65 subset.",
+  "product_edits": 0,
+  "runtime_calls": 0,
+  "tests": 0,
+  "source_pins": {}
+}

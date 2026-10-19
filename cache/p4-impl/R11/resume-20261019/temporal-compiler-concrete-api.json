@@ -1,0 +1,476 @@
+{
+  "status": "READ_ONLY_CONCRETE_FULL69_API_PROPOSAL_NOT_ADOPTED_NOT_IMPLEMENTED",
+  "created_utc": "2026-10-19T23:20:08.739071+00:00",
+  "scope": "No product calls/tests/source edits. Reuses accepted prior69 map and state-producer map, does not repeat accepted runtime checks.",
+  "read_pins": {
+    "src/trader_domain/clock_plan.py": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_verify.py": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/risk_sizing.py": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader/risk/stage_a.py": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "src/trader_domain/quality_publication.py": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
+    "src/trader/marketdata/publisher.py": "eb5575f1b5e1ab19cbe1d01de63c97b9e884cee7da3f6651d6f10f51d1abfcc7",
+    "src/trader/marketdata/state.py": "adb14e67894757f4fac5c829625966ab1a8e7722d33a1a8ff89d86254b643eea",
+    ".cache\\p4-impl\\R11\\resume-20261019\\source-read-contract.json": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+    ".cache\\p4-impl\\R11\\resume-20261019\\source-temporal-inventory.json": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
+    ".cache\\p4-impl\\R11\\resume-20261019\\temporal-compiler-prerequisites-review.json": "6f27c974a21b6ef63e388296d24405f291af02e1955e15c0aaaee7ef6e79c2c1",
+    ".cache\\p4-impl\\R11\\resume-20261019\\state-producer-seams-review.json": "6b09c0beedaee16baec3833cd0ebdb9ebd6b5147172658bc2ef5a7cf7aa2a3d5"
+  },
+  "coverage": {
+    "rows": 69,
+    "T": 38,
+    "A": 4,
+    "P": 18,
+    "K": 9,
+    "P_already_inside_69": true,
+    "ids": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "K01",
+      "K02",
+      "K03",
+      "K04",
+      "K05",
+      "K06",
+      "K07",
+      "K08",
+      "K09",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12",
+      "P13",
+      "P14",
+      "P15",
+      "P16",
+      "P17",
+      "P18",
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T05",
+      "T06",
+      "T07",
+      "T08",
+      "T09",
+      "T10",
+      "T11",
+      "T12",
+      "T13",
+      "T14",
+      "T15",
+      "T16",
+      "T17",
+      "T18",
+      "T19",
+      "T20",
+      "T21",
+      "T22",
+      "T23",
+      "T24",
+      "T25",
+      "T26",
+      "T27",
+      "T28",
+      "T29",
+      "T30",
+      "T31",
+      "T32",
+      "T33",
+      "T34",
+      "T35",
+      "T36",
+      "T37",
+      "T38"
+    ]
+  },
+  "concrete_api_proposal": {
+    "preparation": "Future internal compile_owned_admission_time(actual private owner capture, actual accepted StageACapture, actual anchored V2/fullanswer, actual internally produced prelude transcript) -> private CompiledAdmissionTime, off-lock. No optional coverage mask/profile/complete flag, no clock/source calls, no schema change to RiskInputs/V1/V2. Exact source/type naming waits root owner API.",
+    "minimal_plan_fields": [
+      "An actual private source/root/operation association, not public hashes or claimed row coverage.",
+      "Accepted privately rebuilt CompiledClockPlan with dependency derived from actual consuming producers.",
+      "Native integer UTC lower inclusive and upper exclusive, with unbounded endpoint representation only when actual predicates are unbounded.",
+      "Native integer conservative-BarClock Z lower inclusive and upper exclusive for actual consumption; individual mixed forms remain separate if not reducible.",
+      "Original T0 and all original output expiries folded into UTC component; no final-value prebuilt evidence.",
+      "Immutable off-lock diagnostic operation/row expansion, never walked inside final lock."
+    ],
+    "final": "Future owner holds SAME real _publication lock/root, first checks actual predecessor/CAS, then native final M0/U/M1 read and unchanged check_clock_plan. On match check T in UTC component and actual Z=Tms-ceil(u_after/MS) in compiled BarClock component. Only actual nonreducible mixed scalar guards may add checks. Build bounded actual immutable evidence from those read scalars before one root swap; failures never publish half state/audit/H1/cash.",
+    "explicit_not_authority": "A public plan or raw DTO remains arithmetic, not source ownership. Existing memory commit has no mandatory full source/certificate path yet; no new ENTRY path/profile may consume only StageB constraints."
+  },
+  "mixed_clock_resolution": {
+    "root_text": "source-read-contract.json clock_amendment.root_bar_clock_choice explicitly consumes u_at_monotonic_after upperceil FROM THE START; integer_checks.corrected_point requires ALL ACTUAL mixed clauses.",
+    "older_observation": "clock_amendment.preparation.CompleteOwnedTemporalCertificate.existing_bridge_choice discusses conditional u(m) endpoint extrema; it explicitly does not establish all kernels have that form.",
+    "actual_source": "candles.py266-289 and risk_stats.py388-412/621-639/675-691 consume one BarClock now/uncertainty scalar pair, not an implicit family over every monotonic point.",
+    "narrow_pending_root_choice": "Use single actual conservative Z for these actual consumers. Earlier parent message proposing automatic X_low/X_high guards and old6f clause_families.mixed_bars generalized beyond the later actual upper-ceil choice; treat that generalization as CONDITIONAL, not selected new restriction.",
+    "two_extrema_only_if": "If a genuine separate consumer depends on variable u(m) across bracket, full selection first proves monotonicity, then u_min/u_max yield Zlow/Zhigh and require relevant extrema. Never silently add counterfactual Zhigh condition to a single upper-bound BarClock consumer.",
+    "initial_join": "Standalone StageACapture validates supplied arithmetic only. Future owner must prove its original BarClock.now==T0//MS and uncertainty==ceil(initial_after_uncertainty/MS), actually consumed before derive, not repaired after."
+  },
+  "clause_families": [
+    {
+      "name": "required_age",
+      "ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T12",
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17",
+        "T18",
+        "T19",
+        "T20",
+        "T21",
+        "T23",
+        "T24",
+        "T25",
+        "T26",
+        "T27"
+      ],
+      "operands": "Every actual asof a and actual configured inclusive maximum A from the pinned69 map; expand actual scope/accounts/candidate+held+working+H1 keys, actual price/fee/mapping/funding/depth branches.",
+      "scalar_clause": "For required true 0<=T-a<=A: a<=T<a+A+1. Intersect EVERY actually consumed bound, e.g depth has two distinct ages and funding evaluator/verifier bounds need not equal.",
+      "precision": "T01 is helper-family inventory, not one sample replacing all calls. Binance entry cost row requires LAST_PRICE age even when protection uses MARK_PRICE. T15/T16 original quality UTC is unavailable in current legacy publication; do not substitute later raw host U. Coin price rank is static max(asof), lower index tie (risk_book295-312), then apply selected age; do not invent time-dependent filtering of losing coin candidates.",
+      "current_arithmetic": "Computable from full original typed six dependencies if required originals actually exist; source/time authenticity is not supplied by the DTO."
+    },
+    {
+      "name": "optional_age_component",
+      "ids": [
+        "T22"
+      ],
+      "operands": "Actual impact presence/asof and actual optional cap branch at original T0.",
+      "scalar_clause": "Connected component of freshness truth containing T0: true [a,a+A+1); false-future (-inf,a); false-stale [a+A+1,+inf). Absence is a bound source value, not a fresh zero.",
+      "precision": "An ignored future sample can become active at a. Do not treat all ignored optionals as unbounded forever.",
+      "current_arithmetic": "Actual branch can be read/recomputed outside lock from validated originals."
+    },
+    {
+      "name": "bracket_selector",
+      "ids": [
+        "T11"
+      ],
+      "operands": "All same-key tables, original source/admissibility/asof, original book and configured age; actual chosen table identity.",
+      "scalar_clause": "Preserve independent verifier freshness-membership components for all candidates that could beat selected; selected table stays eligible and no better eligible table enters. Bind evaluator best_bracket_table static rank separately.",
+      "precision": "Current risk_inputs806-827 selects among admissible tables by source/time without freshness filtering; independent verifier risk_verify815-843 filters freshness first. Do not collapse these two algorithms into one helper or assume selected age alone proves their agreement. Synthetic-paper exemption is literal book/source branch.",
+      "current_arithmetic": "Both literal selections and truth components are available from actual typed tables."
+    },
+    {
+      "name": "lower_threshold",
+      "ids": [
+        "T28",
+        "T30"
+      ],
+      "operands": "onboard_ms, configured cooldown hours; actual venue drawdown_rest_until_ns (nullable).",
+      "scalar_clause": "T>=onboard_ms*MS+hours*3600*NS_PER_S on actual entry new-listing branch; T>=rest_until when present.",
+      "precision": "No fake verifier new-listing predicate. Guard-rest expiry does not itself publish new guard state or clear its separate latch.",
+      "current_arithmetic": "Available; mutable source/latches still require owner governance."
+    },
+    {
+      "name": "request_authority_output_expiry",
+      "ids": [
+        "T29",
+        "T31",
+        "T32",
+        "T36"
+      ],
+      "operands": "Original intent creation/TTL, actual AI authority/registered expiry+margin, actual delivery cutoff, ORIGINAL answer/spec expiries and evaluated T0.",
+      "scalar_clause": "T29 [created,created+ttl+1); authority T<authority_until-margin, delivery T<delivery_ms*MS-min_delivery_s*NS_PER_S; output publication T>=T0 AND T<every actual original valid_until.",
+      "precision": "Fixed original created<authorityUntil-margin checked separately. No reseal or TTL renewal; no demand full counterfactual later answer/hash equality. A historical duplicate receipt is not fresh dispatch permission.",
+      "current_arithmetic": "Original bytes/anchors and expiry are present in genuine V2/factory output."
+    },
+    {
+      "name": "session_run_and_two_brakes",
+      "ids": [
+        "T33",
+        "T34"
+      ],
+      "operands": "Actual full matching group/type segments, current selected run, true preclose and brake windows; evaluator and independent verifier edge constructions.",
+      "scalar_clause": "Coverage uses exact rational T/MS and exact continuous eligible run; connected interval must exclude gaps/UNKNOWN/wrong group and strict preclose boundary. A floor-ms near-edge branch has [(edge_ms-W_ms)*MS,(edge_ms+W_ms+1)*MS), with union/complement component containing T0.",
+      "precision": "Keep BOTH literal edge sets: sizing and verifier do not construct them identically. Never use hull over a gap or replace rational coverage by a floored time.",
+      "current_arithmetic": "Available from actual original schedule; source publication/updates are separate."
+    },
+    {
+      "name": "same_instrument_loss_clip",
+      "ids": [
+        "T35"
+      ],
+      "operands": "Complete same-key outcomes, actual last nonloss reset and each relevant close, quantity/risk minima and configured W.",
+      "scalar_clause": "Sizing branch T-close<W has strict upper close+W; independent verifier also requires close<=T. Preserve actual relevant memberships and minima after reset, not only the most recent loss timestamp.",
+      "precision": "Root owner must validate event identity/content and original close chronology. No future close or replayed old win may manufacture evidence.",
+      "current_arithmetic": "Available from full original history; no actual OutcomeReader ingestion/owner yet."
+    },
+    {
+      "name": "fixed_fresh_path_and_funding_count",
+      "ids": [
+        "T37",
+        "T38"
+      ],
+      "operands": "Actual public evaluate call with prior=None, original policy.funding_intervals and rates.",
+      "scalar_clause": "T37 no prior-reuse operation on actual fresh V2 path. T38 is original static count; sample ages remain T26/T27.",
+      "precision": "risk_replay38 evaluate_stored is an alias for public risk_evaluate.evaluate, not a new updater. P16/P17 may be declared noninvoked ONLY by the closed actual coordinator call path, never by a caller bool.",
+      "current_arithmetic": "Exact fixed current pure callgraph is inspectable; no full application coordinator exists."
+    },
+    {
+      "name": "stage_a_actual_scalar",
+      "ids": [
+        "A01",
+        "A02",
+        "A03",
+        "A04"
+      ],
+      "operands": "Accepted complete StageACapture plus actual initial selected clock/read association, native BarClock X=T0//MS and uncertainty=ceil(u_at_after/MS) consumed FROM THE START; original full method/series/decision map/completeness.",
+      "scalar_clause": "For the single actually consumed conservative BarClock define Z=Tpub//MS-ceil(u_after/MS). Shape closure requires Z>=max actual close; each genuine fresh-last consumer ending at open O/frame L requires O+L-1<=Z<O+2L-1. Intersect actual kernel/selection truth components including H1/D1 fallback eligibility.",
+      "precision": "Do not give shape-only kernels an invented fresh-last upper bound. Actual BarClock kernels take one pair (now_ms,uncertainty_ms), not hypothetical u(m) for every m. Before/after two-extrema enforcement is conditional on a real variable-u consumer or explicit later adoption, not silently stronger than root_bar_clock_choice.",
+      "current_arithmetic": "Originals/full typed derive association is accepted and real; upper-ceil OWNED initial bridge is still absent. Full kernel branch enumeration can be computed outside lock using those actual originals, not a claimed list of covered IDs."
+    },
+    {
+      "name": "selected_clock",
+      "ids": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ],
+      "operands": "Actual original snapshot/selection/read and CompiledClockPlan, exact dependency mode derived from actual consumers, all <=64 samples, real owner invalidation/source publications.",
+      "scalar_clause": "Reuse check_clock_plan unchanged: original selected covers final closed bracket, every better rival disjoint, signed p<Q/=Q/>Q usable intervals, exact health ordered-reason component, actual usable-set dependence. Native float thresholds are lazy on actually consumed branches only. Corrected T=actual middle U+selected offset.",
+      "precision": "check tuple is six native scalars T,u_before,u_after,Tms,ceil(u_after/MS),membership-stable. No anchored projection, host fallback, chronology guard inside old clock kernel, or generic guessed ppm cap. Full admission output adds its own Tpub>=T0. Clock signing/lag usability is not entry state.",
+      "current_arithmetic": "Pure clock plan now accepted and first focused gates passed; actual estimator/read/source hook/private ownership remains missing. K01/K08 are original source operations/value governance, not replaceable by an interval."
+    },
+    {
+      "name": "prelude_P01",
+      "ids": [
+        "P01"
+      ],
+      "actual_operation": "evaluate_trips",
+      "scalar_clause": "Actual RiskObservation.clock_usable fixed from selected entry state; False means no state progress.",
+      "precision": "Boolean governs which operation happened; not permission flag supplied by compiler caller.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P02",
+      "ids": [
+        "P02"
+      ],
+      "actual_operation": "state temporal operations",
+      "scalar_clause": "T>=before.last_observed_ns; original actual call times remain fixed metadata.",
+      "precision": "Bind every actually invoked operation, not only final state.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P03",
+      "ids": [
+        "P03"
+      ],
+      "actual_operation": "evaluate_trips -> release_daily_latch",
+      "scalar_clause": "Resulting day component [day_key*DAY_NS,(day_key+1)*DAY_NS).",
+      "precision": "DAY_NS=SECONDS_PER_DAY*NS_PER_S, not NS_PER_S; reset only from actual operation.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P04",
+      "ids": [
+        "P04"
+      ],
+      "actual_operation": "evaluate_trips -> consume outcomes",
+      "scalar_clause": "Unseen relevant close<=T; chronology/watermark and actual dedup are value constraints.",
+      "precision": "Need real same-book event content and identity source.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P05",
+      "ids": [
+        "P05"
+      ],
+      "actual_operation": "evaluate_trips -> consume faults",
+      "scalar_clause": "No future reports; retained at>=T-DAY_NS leaves at+DAY_NS+1.",
+      "precision": "Actual incident IDs and malformed reset history remain bound.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P06",
+      "ids": [
+        "P06"
+      ],
+      "actual_operation": "evaluate_trips -> fault/outage counts",
+      "scalar_clause": "Each inclusive member at>=T-W leaves at+W+1.",
+      "precision": "Bind exact actual kind sets/window/count conditions.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P07",
+      "ids": [
+        "P07"
+      ],
+      "actual_operation": "evaluate_trips -> equity-point/loss conditions",
+      "scalar_clause": "Point membership at>=T-W leaves at+W+1, with actual peak branch.",
+      "precision": "Venue loss rules only; no canceled aggregate drawdown/streak/velocity/contagion.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P08",
+      "ids": [
+        "P08"
+      ],
+      "actual_operation": "evaluate_trips -> outage condition",
+      "scalar_clause": "T>=outage_started+configuredDuration*N where active; new start=T0 fixed original.",
+      "precision": "Do not restart outage on repeated read; real data_bad and positions source required.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P09",
+      "ids": [
+        "P09"
+      ],
+      "actual_operation": "evaluate_trips -> actual SYSTEM resumes; explicit resume",
+      "scalar_clause": "T>=started and T>=actualSelectedSince+actualWait*N. Daily case uses actual day transition.",
+      "precision": "Do not duplicate automatic loop; GUARD/human cases do not use SYSTEM shortcut.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P10",
+      "ids": [
+        "P10"
+      ],
+      "actual_operation": "explicit HUMAN_SAFEBOX resume",
+      "scalar_clause": "trip.started<=record.at is fixed; T>=record.at and actual matching unconsumed scope/kind.",
+      "precision": "No invented HumanResume TTL. NonLIVE GR1 currently supplies empty resumes.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P11",
+      "ids": [
+        "P11"
+      ],
+      "actual_operation": "restore_state / establish_restored (separate operation)",
+      "scalar_clause": "Actual real reconciled baseline and lastObserved/day interval when actually restored.",
+      "precision": "Not an unconditional ENTRY prelude and not evidence that memory became durable.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P12",
+      "ids": [
+        "P12"
+      ],
+      "actual_operation": "LIVE mirror_guard; actual guard refusal",
+      "scalar_clause": "T>=max(guard.asof,lastObserved); retained disagreement leaves event.at+DAY+1; seq/asof/content monotone.",
+      "precision": "LIVE-only mirror; actual independently classified cited refusal event, not ordinary engine rejection.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P13",
+      "ids": [
+        "P13"
+      ],
+      "actual_operation": "kelly_cap or actual fallback kelly_start",
+      "scalar_clause": "T>=lastStep; step-up branch threshold lastStep+period*N, with actual closed-high/last-win.",
+      "precision": "Public updater accepts one book/version; no pooled producer from relabeled mixed history. StageB fallback only constructs original lastStep=T0.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P14",
+      "ids": [
+        "P14"
+      ],
+      "actual_operation": "risk_reservations.expire only if actually invoked",
+      "scalar_clause": "Eligible never-dispatched expiry at T>=originalTTL; all other liability stays.",
+      "precision": "Current reserve-only repository has no expiry call; cannot drop H1/cash/UNKNOWN by timestamp.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P15",
+      "ids": [
+        "P15"
+      ],
+      "actual_operation": "paper_guard_snapshot real own-ledger publication",
+      "scalar_clause": "Rest<=actual PaperAccount.as_of can reset or exhausted budget can create rest=asof+duration.",
+      "precision": "Source operation anchored at its real asof, not silently rerun/restamped at Tpub; common ledger producer missing.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P16",
+      "ids": [
+        "P16"
+      ],
+      "actual_operation": "funding_times_within only if actually invoked",
+      "scalar_clause": "Require next>=actualstart; n=0 if end<next else floor((end-next)/cadence)+1.",
+      "precision": "No currently chosen automatic horizon/cadence; static T38 is actual StageB path.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P17",
+      "ids": [
+        "P17"
+      ],
+      "actual_operation": "actual moving funding horizon only if selected by real producer",
+      "scalar_clause": "For chosen H,F,C,start=floor(T/MS): n0 start<F-H; n>=1 F+(n-1)C-H<=start<F+nC-H; 0<=start<=F.",
+      "precision": "This conditional formula is not an adopted holding horizon or current invocation.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    },
+    {
+      "name": "prelude_P18",
+      "ids": [
+        "P18"
+      ],
+      "actual_operation": "working/reset/lifecycle operation",
+      "scalar_clause": "No independent WorkingEntry TTL. Actual state reset/day operations P03; H1 actual lifecycle P14.",
+      "precision": "WORKING/UNKNOWN remain counted; current raw ReservationView TTL is not release authority.",
+      "current_arithmetic": "Pure public domain functions exist; full producer/invocation pipeline is NOT implemented. Exact noninvocation can only derive from a closed actual coordinator path, not an optional compiler profile."
+    }
+  ],
+  "actual_compile_now_vs_seams": {
+    "can_compute_now": [
+      "Exact source-bound UTC freshness, expiries, continuous-session and economic-branch truth components from full typed originals.",
+      "Static source selectors plus independent verifier freshness selector, actual full StageA kernel/quality/fallback predicates from original captures.",
+      "Accepted signed whole-bracket selected-clock/health math with bounded64 original sample rows.",
+      "Pure P operation branch math IF actual original arguments/results exist; no future source reader installed by such arithmetic."
+    ],
+    "cannot_honestly_supply_now": [
+      "Legacy quality batch original judgment UTC (alwaysNone); it does not produce RiskInputs original UTC stamps.",
+      "Actual shared root clock estimator/read hooks/governed publications and initial upper-ceil StageA lineage.",
+      "Actual full RiskObservation flow/closed equity/outcomes/fault source and fixed complete prelude operation order/transcript.",
+      "Common own virtual settlement ledger producing both AccountState and PaperAccount, pooled Kelly and virtual authenticated HUMAN resume.",
+      "Mandatory same-path source/certificate integration into current commit, full immutable actual evidence and durable restoration/H1 lifecycle/dispatch coverage."
+    ],
+    "noninvocation_rule": "For the current pure risk_evaluate.evaluate (risk_replay alias evaluate_stored) callgraph, most P operations are actually absent and static funding count is real. That proves only this pure path, NOT that future full R11 entry coordinator may omit them. A future empty/partial operation tuple from a caller is no proof. Once actual coordinator code is fixed, derive operation/nonoperation slots internally from that code path and typed call/result values, then account all69."
+  },
+  "smallest_next_implementation_recommendation": [
+    "Root actual same-owner clock/source hooks can proceed as separately claimed producer work; this map invents no alternate owner.",
+    "After root fixes actual complete prelude/producer pipeline, implement the off-lock full compiler over its privately owned capture. If interval/kernel arithmetic is implemented first as a tested component, label it arithmetic only and expose no partial admission certificate/profile to commit.",
+    "Root must settle single-consumed-upper versus hypothetical full-family mixed interpretation explicitly before source tests. Current actual BarClock supports the narrower single-upper reading."
+  ],
+  "verification": {
+    "product_calls": 0,
+    "tests_run": 0,
+    "source_edits": 0,
+    "no_acceptance_claim": "Design-only finite proposal; not full69 compiler, source authority, durability, R11 or live acceptance."
+  }
+}

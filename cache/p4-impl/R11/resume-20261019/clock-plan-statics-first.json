@@ -1,0 +1,39 @@
+{
+  "commands": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff check src/trader_domain/clock.py src/trader_domain/clock_plan.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff format --check src/trader_domain/clock.py src/trader_domain/clock_plan.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m mypy --strict --no-incremental src/trader_domain/clock.py src/trader_domain/clock_plan.py"
+  ],
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "868e78",
+        "wall_time_seconds": 0.7304889,
+        "exit_code": 1,
+        "original_token_count": 611,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nboolean-type-hint-positional-argument: Boolean-typed positional argument in function definition\n   --> src\\trader_domain\\clock_plan.py:111:74\n    |\n110 | def _keep_uncertainty(\n111 |     interval: tuple[int, int], initial: int, drift: int, threshold: int, truth: bool\n    |                                                                          ^^^^^\n112 | ) -> tuple[int, int]:\n113 |     \"\"\"Intersect one actually consumed uncertainty branch, including zero drift.\"\"\"\n    |\n\nline-too-long: Line too long (104 > 100)\n   --> src\\trader_domain\\clock_plan.py:136:101\n    |\n134 |         threshold = alarm - offset\n135 |         interval = _keep_uncertainty(\n136 |             interval, sample.uncertainty_ns, policy.drift_bound_ppm, threshold, uncertainty >= threshold\n    |                                                                                                     ^^^^\n137 |         )\n138 |     # No alarm-near float product is needed: its fixed label already came from\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> src\\trader_domain\\clock_plan.py:150:101\n    |\n148 |         elevated = int(cap * policy.degraded_fraction)\n149 |         interval = _keep_uncertainty(\n150 |             interval, sample.uncertainty_ns, policy.drift_bound_ppm, elevated, uncertainty >= elevated\n    |                                                                                                     ^^\n151 |         )\n152 |     resync = policy.resync_interval_s * NS_PER_S\n    |\n\nprivate-member-access: Private member accessed: `_operands`\n   --> src\\trader_domain\\clock_plan.py:296:14\n    |\n294 |     if last < first:\n295 |         return ClockMismatch.READ_ORDER_CHANGED\n296 |     values = plan._operands\n    |              ^^^^^^^^^^^^^^\n297 |     chosen = values.samples[values.selected]\n298 |     if not _covers(_usable_interval(chosen, values, utc), first, last):\n    |\n\nline-too-long: Line too long (101 > 100)\n   --> src\\trader_domain\\clock_plan.py:316:101\n    |\n314 |     maximum = chosen.uncertainty_ns + age_last * values.drift_ppm // values.ppm_divisor\n315 |     corrected = utc + chosen.offset_ns\n316 |     return corrected, minimum, maximum, corrected // NS_PER_MS, _ceil_div(maximum, NS_PER_MS), stable\n    |                                                                                                     ^\n\nFound 5 errors.\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "86307e",
+        "wall_time_seconds": 0.722518,
+        "exit_code": 1,
+        "original_token_count": 587,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nunformatted: File would be reformatted\n   --> src\\trader_domain\\clock_plan.py:136:22\n    |\n135 |         interval = _keep_uncertainty(\n    -             interval, sample.uncertainty_ns, policy.drift_bound_ppm, threshold, uncertainty >= threshold\n136 +             interval,\n137 +             sample.uncertainty_ns,\n138 +             policy.drift_bound_ppm,\n139 +             threshold,\n140 +             uncertainty >= threshold,\n141 |         )\n--------------------------------------------------------------------------------\n153 |         interval = _keep_uncertainty(\n    -             interval, sample.uncertainty_ns, policy.drift_bound_ppm, elevated, uncertainty >= elevated\n154 +             interval,\n155 +             sample.uncertainty_ns,\n156 +             policy.drift_bound_ppm,\n157 +             elevated,\n158 +             uncertainty >= elevated,\n159 |         )\n--------------------------------------------------------------------------------\n276 |\n    - def _membership(\n    -     values: _ClockPlanOperands, utc: int, first: int, last: int\n    - ) -> tuple[bool, bool]:\n277 + def _membership(values: _ClockPlanOperands, utc: int, first: int, last: int) -> tuple[bool, bool]:\n278 |     \"\"\"Only scalar membership arithmetic; no projection or model access.\"\"\"\n--------------------------------------------------------------------------------\n311 |     age_first, age_last = first - chosen.anchor_mono_ns, last - chosen.anchor_mono_ns\n    -     if not (\n    -         values.health_age_interval[0] <= age_first <= age_last < values.health_age_interval[1]\n    -     ):\n312 +     if not (values.health_age_interval[0] <= age_first <= age_last < values.health_age_interval[1]):\n313 |         return ClockMismatch.HEALTH_COMPONENT_CHANGED\n--------------------------------------------------------------------------------\n319 |     corrected = utc + chosen.offset_ns\n    -     return corrected, minimum, maximum, corrected // NS_PER_MS, _ceil_div(maximum, NS_PER_MS), stable\n320 +     return (\n321 +         corrected,\n322 +         minimum,\n323 +         maximum,\n324 +         corrected // NS_PER_MS,\n325 +         _ceil_div(maximum, NS_PER_MS),\n326 +         stable,\n327 +     )\n    |\n\n1 file would be reformatted, 1 file already formatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "be696e",
+        "wall_time_seconds": 2.3486988,
+        "exit_code": 0,
+        "original_token_count": 36,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 2 source files\r\n"
+      }
+    }
+  ]
+}

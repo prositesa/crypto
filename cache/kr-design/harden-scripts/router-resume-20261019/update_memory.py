@@ -104,11 +104,14 @@ Separate3oldfixture repairs reviewed+committed9d281ed9: depthmin(book10s,raw5s),
 independent syntheticSBOXwireLIVEfacts+freshACTIVE (neverretagPAPER), missingdepth
 exactBOTHraw/publiccodes.128LinuxPASS7.61s/667stable/statics3PASS, all7oldfailedIDs
 covered. No gates/limits/numericaloracles weakened. Fullgate2 NOTRUNyet.
-V6catalog489a5e2958rows/279pins verified, nowhistorical: beforeanyrun primaryrubric
-found2realcontrolgaps (futurequalitynow+1 maskedbypositive-age-only selector;
-numeric-equalDecimalencodings retainedsametieorder). Router ownsONLYverify_gates+
-r10_gate_contracts narrowdirecttests; no prodchange, finalv7/focusedproof/reviewby
-recorder needed beforefreeze. NOprepare/baseline/mutantsrun. Fourfileignored runner
+V6catalog489a5e2958rows/279pins nowhistorical: primaryrubric found2realcontrolgaps
+BEFOREanyrun. FinalTESTonly verify_gates43d65738/contracts8009951d addunmasked
+resealedfuturequalitynow+1 andapproved.576 opposite.8/.80ties/min50/57.6USD.
+Bothfullmodules120LinuxPASS20.80s/667stable, statics2PASS; independentfinalreview
+CLOSED71e33ab9. Tie-only difference publicretainedencodingnormalform, notfinancial
+outputchange. Finalv7catalog99fec7bb SAME58rows/56runnable+2eq/279pins; only2test
+pins/selectorschanged, no prod/localmutationedits. Checkpointfreeze/wholegate2 and
+immutablebundle execution NEXT; NOprepare/baseline/mutantsrun yet. Fourfileignored runner
 1854c7c7/ce6680a6/e0be445d/cb6bc21a independentlyreviewedCLOSED after processgroup
 kill/drain, atomicreceipts, privatepyc andstrictwalkSTOP repairs. Root readsource;
 freezecanonical/fullgateactualimage/bundle before execution. Do not edit ANY

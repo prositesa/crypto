@@ -1,14 +1,973 @@
 {
   "schema": "r10-primary-oracle-rubric-v6",
   "status": "MANUAL_REVIEW_RUBRIC_NOT_ACCEPTANCE",
-  "draft": true,
+  "draft": false,
   "owner": "/root/router_tests; same canonical R10 claim",
   "catalogue_path": ".cache/p4-impl/R10/resume-20261019/r10-mutation-catalogue-design-v6.json",
   "catalogue_sha256": "489a5e29abc80606a616b4aae2609d0cbdea49f27e306cbfbc76213afff37059",
   "execution_count": 0,
   "new_test_count": 0,
   "source_edit_count": 0,
-  "rows": [],
+  "rows": [
+    {
+      "id": "R10-M30-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._quality",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "1b6b1ab99470fa1856bf27bad643dee0c7d1878c32f483c1ba5c5f15f92653f2",
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state"
+      ],
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "oracle_mode": "independent_raw_verifier",
+      "required_behavioral_failure": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "catalogue_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False.",
+      "target_case_and_review_note": "All seven adverse raw states with forged gate_open=True and empty codes; negative independent False must be contradicted.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M31-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._quality",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "2703dc7674c4d23e5ee7b5e1aa2d38ad01e756cf1c5c844e035c0d44f8bf0a39",
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state"
+      ],
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "oracle_mode": "independent_raw_verifier",
+      "required_behavioral_failure": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "catalogue_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False.",
+      "target_case_and_review_note": "UNKNOWN raw symbol state specifically; other unchanged adverse-state cases remain in inventory.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M32-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.quality",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "a0292846342c50618505b9a1bc8359582868cd0f4e1cf72d15bd07ec0bd178aa",
+      "tests": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "Raw GateReport.open must fail at quality age 3000000001 ns, independently of late sizing/verifier failure.",
+      "target_case_and_review_note": "symbol/global quality age3_000_000_001 must close raw report even though approval TTL is longer; age0 and exact3_000_000_000 stay approved.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M32-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._quality",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "e30aed85b8a7d874dcdd3f8462ede35d2537bc3dc9be383ed3b881810cfffe9a",
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl"
+      ],
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "oracle_mode": "independent_raw_verifier",
+      "required_behavioral_failure": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "catalogue_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False.",
+      "target_case_and_review_note": "extra_age=+1 gives total3_000_000_001, independently refused after valid seal; -1 and0 are positive boundaries.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M33-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.quality",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "0c6307a3660cf39b19b8decc11324def11d24fc6be722e2d0d59fdbb5501b85a",
+      "tests": [
+        "tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "Exact MISSING_ORDER_BOOK gate code must remain; generic later LIQUIDITY_UNKNOWN/CALC_FAILURE is not a kill oracle.",
+      "target_case_and_review_note": "Exact raw codes must remain (MISSING_ORDER_BOOK, LIQUIDITY_UNKNOWN). Losing only MISSING_ORDER_BOOK is a genuine raw-gate failure; generic liquidity rejection alone is not.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M33-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._quality",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "53e0b15df6dc3dec7a1a2b66975f3cf436cdd7792c20ecb691773c10fc998a29",
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_unjudged_book_requires_a_fresh_depth_sample"
+      ],
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "oracle_mode": "independent_raw_verifier",
+      "required_behavioral_failure": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "catalogue_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False.",
+      "target_case_and_review_note": "depth_kind=old is the discriminating case: raw external-depth maximum5s+1 is within the separate economic10s age budget. Missing/future depth can be blocked independently and do not alone isolate this edit.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M34-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._quality",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "8f2cbdaec56c171e316a903f7ccc97a5f8962c1623fb70cf46ab83d89cb6eecf",
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_global_state_closes_a_resealed_open_report"
+      ],
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "oracle_mode": "independent_raw_verifier",
+      "required_behavioral_failure": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "catalogue_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False.",
+      "target_case_and_review_note": "Global FAIL/UNKNOWN raw state after resealing open report; no unrelated local fault substituted.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M35-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.quality",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "ae50788fbe0941b77934f393d154133ecad9f3319f6fe7ff6b0a6119928dcbdd",
+      "tests": [
+        "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "Literal four-code set must match GateReport and public refusal; rejection alone is insufficient.",
+      "target_case_and_review_note": "Literal symbol STALE_MARKET_DATA/MISSING_ORDER_BOOK/INVALID_PRICE plus global ABNORMAL_LATENCY set must all survive raw report and public rejection.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M35-GLOBAL-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.quality",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "3e9be62b70eb2b35d389492e96509fc0e3da9319068f8e0e1ea3442140c1c322",
+      "tests": [
+        "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "The measured ABNORMAL_LATENCY code must survive verbatim alongside three symbol codes.",
+      "target_case_and_review_note": "The ABNORMAL_LATENCY from measured global latency must survive beside the three symbol codes.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M36-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.run",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "21da998238641474a9b3897d697a2ab563cfab6f98195ea5eb95e36ea2efcda8",
+      "tests": [
+        "tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "Captured Saturday must produce SESSION_CLOSED at the raw gate after a real open positive control.",
+      "target_case_and_review_note": "Real captured Saturday NO_TRADING segments on trading XAU must yield raw SESSION_CLOSED after open-family positive.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M37-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "evaluate",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "fdcc6f24ff39d1c5aa74eeb2c305640035f13f04df193e3a737a3efc6430b733",
+      "tests": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard"
+      ],
+      "valid_positive_precondition": "Intent and held target are well formed and the action is genuinely risk-reducing. The deliberately poisoned NaN/unavailable entry-only facts are fault injection, not claimed valid entry facts; protective target/side/tightening remains valid.",
+      "oracle_mode": "protective_inverse_contract",
+      "required_behavioral_failure": "The public reduction effect/APPROVED/empty reasons/no reservation or entry approval assertions must fail after the mutant reads or gates on irrelevant entry facts. Escaped construction/Decimal errors are not assertion kills.",
+      "catalogue_primary_oracle": "Actual REDUCE/CLOSE/tightening remain APPROVED with poisoned entry fields and absent limits/derived/guard.",
+      "target_case_and_review_note": "Actual REDUCE/CLOSE/tightening remain APPROVED with poisoned entry fields and absent limits/derived/guard.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M43-SCHEMA",
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": "RiskInputs",
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "mutant_source_sha256": "1487ae37bdb60eeb525a6d6bdb3af523cdf0cf58fccd758f925fbc04377ea829",
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs"
+      ],
+      "valid_positive_precondition": "The flat owned case first passes approved_case. Existing execution target_ref remains a real identifier, not a forbidden economic benchmark.",
+      "oracle_mode": "schema_boundary",
+      "required_behavioral_failure": "A forbidden property name becomes present in complete model schema or a forbidden display-only extra is admitted. Direct forbidden-name assertion is primary; a later changed hash without direct schema evidence is insufficient.",
+      "catalogue_primary_oracle": "Pinned complete record changes because a forbidden input enters its input hash; additionally require a direct schema-name oracle before P7 closure.",
+      "target_case_and_review_note": "Pinned complete record changes because a forbidden input enters its input hash; additionally require a direct schema-name oracle before P7 closure.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M90-CODES",
+      "path": "src/trader_domain/risk_codes.py",
+      "scope": "catalogue_order",
+      "base_source_sha256": "91dc0a6ba7b930a4439284601d765784c129d77bd43561fa43f066115f7ead9f",
+      "mutant_source_sha256": "92126608d674f4e7d6e30e1703b1fc3473d1cfb3f99bb9b15867d9e01912230c",
+      "tests": [
+        "tests/unit/risk/test_reason_codes.py::test_c5_the_order_is_deterministic"
+      ],
+      "valid_positive_precondition": "Pure deterministic input is the complete known enum catalogue plus repeated/shuffled entries, the explicit two-code ordering and empty case; no financial fixture is needed.",
+      "oracle_mode": "literal_catalogue_order",
+      "required_behavioral_failure": "The direct tuple(every) or explicit LIMIT_LEVERAGE-before-SIZE_CLIPPED equality must fail. Baseline must preserve enum catalogue indices. Do not claim this fixed-environment mutant was exercised under extra hash seeds not actually run.",
+      "catalogue_primary_oracle": "Literal complete catalogue sequence must be preserved; also execute multi-code failures under seeds 0/1/4242 without -I.",
+      "target_case_and_review_note": "Literal complete catalogue sequence must be preserved; also execute multi-code failures under seeds 0/1/4242 without -I.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M91-CLOCK",
+      "path": "src/trader_domain/risk_verdict.py",
+      "scope": "check_record",
+      "base_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "mutant_source_sha256": "0c875a45822331c2dc756cda3bacdc18f60abfcbde95c508b0fcb9fafaeb3fa9",
+      "tests": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "valid_positive_precondition": "The fixed literal entry_case first actually approves through real gates and independent verifier. Fixed EVALUATION_UTC_NS, RECORD_UTC_NS, PREVIOUS_HASH, engine version and literal4015-byte fixture are independent expected values.",
+      "oracle_mode": "literal_full_record",
+      "required_behavioral_failure": "Require a literal expected provenance/body hash or final full-byte equality assertion to fail after a valid approved case. A malformed timestamp/hash shape, escaped float conversion error or failing import does not qualify.",
+      "catalogue_primary_oracle": "A valid but host-dependent timestamp changes literal full record bytes; architecture scanner remains an additional control.",
+      "target_case_and_review_note": "A valid but host-dependent timestamp changes literal full record bytes; architecture scanner remains an additional control.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M91-UUID",
+      "path": "src/trader_domain/risk_verdict.py",
+      "scope": "check_record",
+      "base_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "mutant_source_sha256": "dd8d748cf83f1f66e5fa87c3feef398a43b59f7af39ce4929714aaa67d1d2847",
+      "tests": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "valid_positive_precondition": "The fixed literal entry_case first actually approves through real gates and independent verifier. Fixed EVALUATION_UTC_NS, RECORD_UTC_NS, PREVIOUS_HASH, engine version and literal4015-byte fixture are independent expected values.",
+      "oracle_mode": "literal_full_record",
+      "required_behavioral_failure": "Require a literal expected provenance/body hash or final full-byte equality assertion to fail after a valid approved case. A malformed timestamp/hash shape, escaped float conversion error or failing import does not qualify.",
+      "catalogue_primary_oracle": "A well-shaped but random 64-hex previous hash changes literal record bytes; no malformed-shape or import-error kill credit.",
+      "target_case_and_review_note": "A well-shaped but random 64-hex previous hash changes literal record bytes; no malformed-shape or import-error kill credit.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M92-RECORD",
+      "path": "src/trader_domain/risk_verdict.py",
+      "scope": "check_record",
+      "base_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "mutant_source_sha256": "8f5cceb7b4db9e60275dc74524edeaada08f2c9d3e5f049069fbba8704ab751d",
+      "tests": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "valid_positive_precondition": "The fixed literal entry_case first actually approves through real gates and independent verifier. Fixed EVALUATION_UTC_NS, RECORD_UTC_NS, PREVIOUS_HASH, engine version and literal4015-byte fixture are independent expected values.",
+      "oracle_mode": "literal_full_record",
+      "required_behavioral_failure": "Require a literal expected provenance/body hash or final full-byte equality assertion to fail after a valid approved case. A malformed timestamp/hash shape, escaped float conversion error or failing import does not qualify.",
+      "catalogue_primary_oracle": "Pinned standalone full text must detect missing fields even though the chain can be resealed around the shortened object.",
+      "target_case_and_review_note": "Pinned standalone full text must detect missing fields even though the chain can be resealed around the shortened object.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-M93-MONEY",
+      "path": "src/trader_domain/risk_records.py",
+      "scope": "plain",
+      "base_source_sha256": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
+      "mutant_source_sha256": "264e66e254cc1003253b7fbe38eb60ccb5c8f1122623c5c1ea9ab706f2427650",
+      "tests": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "valid_positive_precondition": "The fixed literal entry_case first actually approves through real gates and independent verifier. Fixed EVALUATION_UTC_NS, RECORD_UTC_NS, PREVIOUS_HASH, engine version and literal4015-byte fixture are independent expected values.",
+      "oracle_mode": "literal_full_record",
+      "required_behavioral_failure": "Require a literal expected provenance/body hash or final full-byte equality assertion to fail after a valid approved case. A malformed timestamp/hash shape, escaped float conversion error or failing import does not qualify.",
+      "catalogue_primary_oracle": "Full literal monetary text and hashes must match; review runtime failures separately from assertion kills.",
+      "target_case_and_review_note": "Full literal monetary text and hashes must match; review runtime failures separately from assertion kills.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-HELD-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._quality",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "bf3d0b438d1009311343a65834b36e8f27f7903712f1f7be89e86e23159d3e7f",
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_another_held_instruments_quality_is_checked_after_resealing"
+      ],
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "oracle_mode": "independent_raw_verifier",
+      "required_behavioral_failure": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "catalogue_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False.",
+      "target_case_and_review_note": "Only actual held ETH quality becomes STALE; BTC candidate stays healthy, approved baseline guard was genuine.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-HELD-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.__init__",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "c27af6c4d3aa571a169fb053ce7f68c6439acb2e8048fac41513a6d980a5058c",
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "Need a direct evaluator GateReport assertion with healthy candidate and stale held key; verifier-only test does not exercise this edit.",
+      "target_case_and_review_note": "_refused must show exactly STALE_MARKET_DATA on raw report before stale prior/sizing; candidate FRESH and original OWN guard/source identity unchanged.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-DELIVERY-CLOCK-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.instrument",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "6e55bcb4852c90cdbb38337c79702c605c694579da91cba6e98100c7a08ca439",
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "Boundary test uses injected now; do not execute a host-clock mutant while real wall time is within its accidental equivalent region.",
+      "target_case_and_review_note": "Injected cutoff values172_800_001/172_800_000/172_799_999ms, hostile host400days ahead; outside approves, equality/below exact DELIVERY_TOO_CLOSE; host clock call list stays empty.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-FUTURE-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.fresh",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "398e00a59989aa863667e05e5634cc5619c4f7bdd19c9ed947835bc9d16f8ad5",
+      "tests": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "Age -1 ns is rejected while zero and exact upper boundary pass.",
+      "target_case_and_review_note": "age=-1 for raw symbol/global rejects; age0 and exact upper bound admit. Direct report.open is primary.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-FUTURE-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._fresh",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "e8cbe44bf075824a839d79e14b007955337665c092e7472c287a1c7286cf44fa",
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl"
+      ],
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "oracle_mode": "independent_raw_verifier",
+      "required_behavioral_failure": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "catalogue_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False.",
+      "target_case_and_review_note": "V6 COVERAGE GAP: selected ages are3_000_000_000+(-1,0,1), all positive; no actual future raw quality. Honest expected survivor, no kill expectation.",
+      "review_state": "COVERAGE_GAP_EXPECT_SURVIVOR",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-QUALITY-EQUALITY-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.fresh",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "a9a6d317f8fe292336a469c76e1bc54405d1ecc2872a2d669a662cecd4640675",
+      "tests": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "The exact 3000000000 ns positive must remain approved.",
+      "target_case_and_review_note": "age=3_000_000_000 positive must remain open/executable for both symbol/global.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-SESSION-EQUALITY-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.sessions",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "d2657de72c5376bb19a910215f3a43408cb9a5c05040e7cfd35068cdf24ca1ac",
+      "tests": [
+        "tests/unit/risk/test_engine_family_gates.py::test_preclose_cutoff_has_a_real_open_session_positive_control",
+        "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "At exact cutoff equality raw SESSION_CLOSED remains, with a strictly outside positive.",
+      "target_case_and_review_note": "At horizon equality and one ns after, _refused raw SESSION_CLOSED; strictly before/outside cutoff genuinely approves.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-SESSION-GAP-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.sessions",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "6068cea6b10518a44dd4f3377ae044e4c2c18a79dba8f26aeb18c07421fbecd8",
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "Gap within the relevant horizon must fail even when final segment extends beyond cutoff.",
+      "target_case_and_review_note": "One-ms gap inside cutoff horizon must yield exact raw SESSION_CLOSED while continuous own-group horizon approves. Homogeneous wrong-group negative is schema-valid extra control.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-SESSION-UNKNOWN-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.sessions",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "3bd5daf287510dcedc314ae2486fad1bcff363ae3b44a9e6ceaf089608e6e02d",
+      "tests": [
+        "tests/unit/risk/test_engine_family_gates.py::test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "Explicit UNKNOWN segment is closed; AST compilation alone cannot validate enum member availability.",
+      "target_case_and_review_note": "UNKNOWN current/future segment is closed while genuinely known contiguous segments pass; do not count missing enum AttributeError.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-SESSION-EQUALITY-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._session",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "c588e72411e92b0ac36e63202436d3246bbfa93c2db658d12b7da50d63402d57",
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality"
+      ],
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "oracle_mode": "independent_raw_verifier",
+      "required_behavioral_failure": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "catalogue_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False.",
+      "target_case_and_review_note": "At exact cutoff equality raw verifier False despite valid adjusted executable deadline; offset999_999ns before equality remains allowed.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-VIRTUAL-DAILY-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._guard",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "af7e79ddeabc211a4637299b52dd787efe7a9e781be1a66dd52e3f7247e1f553",
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom"
+      ],
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "oracle_mode": "independent_raw_verifier",
+      "required_behavioral_failure": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "catalogue_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False.",
+      "target_case_and_review_note": "flag=daily_latch veto survives positive recovered own daily headroom; unrelated virtual blockers remain additional cases.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-VIRTUAL-TOTAL-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._guard",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "813a46f609b38b88f0d0300b3e103090fd870dbb7ffa0a16659e8ed6d01ffc1e",
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_virtual_global_guard_blockers_apply_to_the_same_virtual_book"
+      ],
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "oracle_mode": "independent_raw_verifier",
+      "required_behavioral_failure": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "catalogue_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False.",
+      "target_case_and_review_note": "flag=total_latch veto applies within same virtual book; valid healthy baseline and halt companion retained.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-INTEGRITY-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._instrument",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "488338192e65dc49612f7dd5b01ecd9dd29daa7f46740f66381cbf77073ae90b",
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_enabled_integrity_requires_its_own_current_unflagged_fact"
+      ],
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "oracle_mode": "independent_raw_verifier",
+      "required_behavioral_failure": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "catalogue_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False.",
+      "target_case_and_review_note": "Enabled integrity must independently refuse missing/flagged fact; present unflagged case remains valid.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-SOURCE-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.guard",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "c012e5c5c33da20a64e7f98ad228747c7d915bd268870832c3cae39d67cabdbc",
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "A source mismatch needs a raw GateReport assertion, independent of later legacy fence refusal.",
+      "target_case_and_review_note": "Wrong origin.book/source only is negative metadata fault after true producer positive; primary raw CALC_FAILURE is deliberately the exact expected code, not late fallback.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-CANARY-UNAVAILABLE-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.guard",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "89e46c8573af6b619291e7a0e0a27f788f05533ca62bfe588c285b039a040650",
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "Hash binding alone does not prove source-aware active-canary veto.",
+      "target_case_and_review_note": "Inactive UNAVAILABLE and genuine active SBOX_LAST/CIJ positives approve, then metadata-only UNAVAILABLE+active guard must raw GUARD_BLOCKED.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-CANARY-PAUSE-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.guard",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "8155f56043b35404abdf210fce8920c550eda657ec1d597d551a305b9be7f990",
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "Need active known canary evidence venue vs another started venue, with TRADE_AT_CAP positive.",
+      "target_case_and_review_note": "TRADE_AT_CAP with foreign evidence and PAUSE with own evidence approve; PAUSE with foreign evidence must raw GUARD_BLOCKED for both genuine sources.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-P5-GLOBAL-E",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.system",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "b42a415cd45d3bb12ab198f50dde48936f6585caad5bbb78b0703fa3f450e444",
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local",
+        "tests/unit/risk/test_r10_mutation_controls.py::test_p5_unknown_permission_is_still_a_local_candidate_veto"
+      ],
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "oracle_mode": "direct_gate_report",
+      "required_behavioral_failure": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "catalogue_primary_oracle": "The verifier has a foreign P5 test; evaluator needs a direct raw-report proof at a different candidate venue.",
+      "target_case_and_review_note": "Foreign BYBIT/OKX True must globally raw WITHDRAWAL_PERMISSION_DETECTED despite local outage; foreign False/None approve; own None still locally vetoes.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-P5-GLOBAL-V",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._operating",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "e24abbfe886df8f67cea1908b07adcd6f40077d06c7f3372b91d210eb885d112",
+      "tests": [
+        "tests/unit/risk/test_verify_gates.py::test_foreign_p5_withdrawal_detection_is_a_global_raw_veto"
+      ],
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "oracle_mode": "independent_raw_verifier",
+      "required_behavioral_failure": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "catalogue_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False.",
+      "target_case_and_review_note": "Foreign permissionTrue must independent False; False/None and unrelated foreign outage remain allowed.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-POLICY-GATES-HASH",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "EvaluationPolicy.policy_hash",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "64360e5e594d8c8bd93ddf544520dd3fb42c77f47a9358db0ec37e5b3c378bac",
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+      ],
+      "valid_positive_precondition": "_approved_case constructs actual BTC/ETH/XRP owned economics and asserts executable approval plus independent verification before the policy-only change.",
+      "oracle_mode": "policy_hash_and_prior_identity",
+      "required_behavioral_failure": "The changed.policy_hash inequality is the primary direct assertion, followed by prior invalidation/independent rejection. Do not substitute an unrelated newly closed gate or late CALC_FAILURE for hash-binding loss.",
+      "catalogue_primary_oracle": "Changed policy must change hash and invalidate prior approval; compare complete answer and record.",
+      "target_case_and_review_note": "All8 explicit gate-policy settings change policy hash and prevent prior reuse; direct hash inequality before any newly closed policy gate.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-POLICY-ORIGIN-HASH",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "EvaluationPolicy.policy_hash",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "68883c7110e28ddf56a142c40d1d77575a17840b3e038d5c2b66507b56b361de",
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_guard_source_and_virtual_identity_metadata_are_policy_bound"
+      ],
+      "valid_positive_precondition": "_approved_case constructs actual BTC/ETH/XRP owned economics and asserts executable approval plus independent verification before the policy-only change.",
+      "oracle_mode": "policy_hash_and_prior_identity",
+      "required_behavioral_failure": "The changed.policy_hash inequality is the primary direct assertion, followed by prior invalidation/independent rejection. Do not substitute an unrelated newly closed gate or late CALC_FAILURE for hash-binding loss.",
+      "catalogue_primary_oracle": "Changed policy must change hash and invalidate prior approval; compare complete answer and record.",
+      "target_case_and_review_note": "book/source/virtual_account_hash/canary_source/canary_other_venues metadata all bind policy hash; do not treat forged negative metadata as a legitimate positive source.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-BRAKE-DEDUP",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "EvaluationPolicy.__post_init__",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "803fbd45dbc8d759205ad9b42d25a54e35b08f5cd8ca103b02d833c41fe0facc",
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+      ],
+      "valid_positive_precondition": "Use actual _approved_case economics. The independent Fraction product72/125 yields .576 base units at100 reference price=57.6USD, above the captured50USD minimum; deduplicated product gives18/25=.72. Both retained-multiplier answers must actually approve/verify.",
+      "oracle_mode": "multiplicity_or_retained_encoding_normal_form",
+      "required_behavioral_failure": "For dedup: actual approved quantity must differ from72/125 or multiplicity is lost. For tie: require public retained Decimal-encoding tuple permutation invariance, not an implementation sort algorithm or a policy-hash change when canonical Decimal encoding erases it.",
+      "catalogue_primary_oracle": "Independent Fraction oracle requires 72/125 vs deduplicated 18/25 and actual approved min-notional-valid quantity.",
+      "target_case_and_review_note": "Exact approved72/125 versus omitted-duplicate18/25; duplicate decimal.8/.80 are numerically equal and both retained.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-BRAKE-TIE",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "EvaluationPolicy.__post_init__",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "cc7ae6c8420c570b6bf9ba363a54abf7fac9d27f74ee5ab1170071332af6eab5",
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors"
+      ],
+      "valid_positive_precondition": "Use actual _approved_case economics. The independent Fraction product72/125 yields .576 base units at100 reference price=57.6USD, above the captured50USD minimum; deduplicated product gives18/25=.72. Both retained-multiplier answers must actually approve/verify.",
+      "oracle_mode": "multiplicity_or_retained_encoding_normal_form",
+      "required_behavioral_failure": "For dedup: actual approved quantity must differ from72/125 or multiplicity is lost. For tie: require public retained Decimal-encoding tuple permutation invariance, not an implementation sort algorithm or a policy-hash change when canonical Decimal encoding erases it.",
+      "catalogue_primary_oracle": "Equivalent encodings in different insertion order preserve duplicate count and policy hash.",
+      "target_case_and_review_note": "V6 COVERAGE GAP: selected(.5,.8,duplicate)→(.8,.5,duplicate) keeps equal .5/.50 relative order; stable numeric-only sort can survive. No policyhash-only or invented tie kill.",
+      "review_state": "COVERAGE_GAP_EXPECT_SURVIVOR",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-INPUT-ORDER",
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": "RiskInputs._canonical_rows",
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "mutant_source_sha256": "153facd5c03bf5e1b468fc160a6acfacee907277ea4cd13d0bf629bce93c7c6f",
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "valid_positive_precondition": "_approved_case and true _multi_account_case are genuinely approved/verified before permutations, with authentic guard+origin identities fixed. Distinct venues/segments, held keys and two historical reservation intent IDs stay independent of the candidate.",
+      "oracle_mode": "semantic_keyed_collection_permutation",
+      "required_behavioral_failure": "Require direct content_hash/canonical tuple normalization or full approved verdict+approval+sealed-record fingerprint/prior object identity mismatch under a semantic permutation. Schema-invalid fixtures and a mere rich structural case without actual economics cannot substitute for the selected true two-account positive.",
+      "catalogue_primary_oracle": "At least three genuine instruments permute; full verdict/approval/record bytes and prior object identity must match.",
+      "target_case_and_review_note": "Reverse instruments/markets/fees/mappings plus true multi-account equivalents; content hash and complete audit/prior remain invariant.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-POSITION-ORDER",
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": "AccountState._canonical_rows",
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "mutant_source_sha256": "57c32eeb7724f7e395d8487582a1d92180da3ae6f28e3f9f84d1eedd2ff8fc6d",
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_nested_account_order_preserves_economic_result_and_authentic_guard",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "valid_positive_precondition": "_approved_case and true _multi_account_case are genuinely approved/verified before permutations, with authentic guard+origin identities fixed. Distinct venues/segments, held keys and two historical reservation intent IDs stay independent of the candidate.",
+      "oracle_mode": "semantic_keyed_collection_permutation",
+      "required_behavioral_failure": "Require direct content_hash/canonical tuple normalization or full approved verdict+approval+sealed-record fingerprint/prior object identity mismatch under a semantic permutation. Schema-invalid fixtures and a mere rich structural case without actual economics cannot substitute for the selected true two-account positive.",
+      "catalogue_primary_oracle": "Two held symbols independently permute while authentic guard bytes stay fixed; compare whole verified answer and record.",
+      "target_case_and_review_note": "Reverse own pools/positions with actual held exposure and true multi-account positive; keep producer guard object unchanged.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-ACCOUNT-ORDER",
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": "RiskInputs._canonical_rows",
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "mutant_source_sha256": "36f627c234e1c60a98ee7f14fffe2d8b4d6da03edbfa9c80f19530015f6f9938",
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "valid_positive_precondition": "_approved_case and true _multi_account_case are genuinely approved/verified before permutations, with authentic guard+origin identities fixed. Distinct venues/segments, held keys and two historical reservation intent IDs stay independent of the candidate.",
+      "oracle_mode": "semantic_keyed_collection_permutation",
+      "required_behavioral_failure": "Require direct content_hash/canonical tuple normalization or full approved verdict+approval+sealed-record fingerprint/prior object identity mismatch under a semantic permutation. Schema-invalid fixtures and a mere rich structural case without actual economics cannot substitute for the selected true two-account positive.",
+      "catalogue_primary_oracle": "Two-account structural normalized/hash oracle must preserve distinct venue keys. This does not substitute for the still-missing approved multi-account economic fixture.",
+      "target_case_and_review_note": "True two-account approved permutations ARE now selected in addition to rich normalization. Historical catalogue phrase saying missing economic fixture is superseded by actual current selected test.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-RESERVATION-ORDER",
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": "RiskInputs._canonical_rows",
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "mutant_source_sha256": "ef63e8cd1079c850f7e758645b2374e61d284f18dd3ff3f16138831362939ecb",
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "valid_positive_precondition": "_approved_case and true _multi_account_case are genuinely approved/verified before permutations, with authentic guard+origin identities fixed. Distinct venues/segments, held keys and two historical reservation intent IDs stay independent of the candidate.",
+      "oracle_mode": "semantic_keyed_collection_permutation",
+      "required_behavioral_failure": "Require direct content_hash/canonical tuple normalization or full approved verdict+approval+sealed-record fingerprint/prior object identity mismatch under a semantic permutation. Schema-invalid fixtures and a mere rich structural case without actual economics cannot substitute for the selected true two-account positive.",
+      "catalogue_primary_oracle": "Two distinct historical intents/reservations are independent of candidate; full record and prior reuse must match.",
+      "target_case_and_review_note": "Two historical reservation and intent identities remain distinct/from candidate; reorder must not alter full approved result or prior reuse.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-DERIVED-ORDER",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "DerivedInputs.derived_hash",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "97017802df9b723131ddb320553d67588651de4752df0707501d9dc1733a4d16",
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record"
+      ],
+      "valid_positive_precondition": "Actual approved fixed3-instrument case with existing stored DerivedInputs. Reverse only keyed stored instruments plus semantically keyed maps; no statistics recomputation supplies the oracle.",
+      "oracle_mode": "stored_derived_permutation",
+      "required_behavioral_failure": "The direct derived_hash equality or complete canonical verdict/approval/record/prior identity equality must fail. A failed derive/import or different economics is not a kill.",
+      "catalogue_primary_oracle": "Stored derived permutation keeps complete approved audit; no statistics recomputation supplies the oracle.",
+      "target_case_and_review_note": "Stored instruments reverse; exact derived_hash and full fingerprint/prior invariant without rerunning derive.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-D7-EXTERNAL-HASH",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext.from_bytes",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "5682cbe495f5517c2c6c7b8ea3e0fd56dfb711c716f8ec47d3ed689b7f7aef0e",
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "oracle_mode": "stored_context_integrity",
+      "required_behavioral_failure": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "catalogue_primary_oracle": "A valid different envelope must be refused against the original external hash, even if its internal hash is correct.",
+      "target_case_and_review_note": "bad=external_hash: valid canonical bytes with wrong expected external reference must fail, even though internal hash is valid.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-D7-INTERNAL-HASH",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext._hash_matches",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "f6cc61bd9835f15f4f6cc0c5c4e6da7db1bedf58c2a9ad4cbe3cc5cf7131b2bc",
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "oracle_mode": "stored_context_integrity",
+      "required_behavioral_failure": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "catalogue_primary_oracle": "Changing only stored audit time with an old hash must fail even when the external reference still matches the old hash.",
+      "target_case_and_review_note": "bad=hash: payload audit time+1 with old internal/external hash must fail.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-D7-CANONICAL-BYTES",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext.from_bytes",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "711a47df8618371a8df73ac38b5e76f49e5989978d19915ad47f873cd5c4bab0",
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "oracle_mode": "stored_context_integrity",
+      "required_behavioral_failure": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "catalogue_primary_oracle": "Whitespace-prefixed otherwise valid strict JSON must fail; the hash alone does not enforce canonical envelope bytes.",
+      "target_case_and_review_note": "bad=whitespace: prefix otherwise valid envelope with one space; require rejection, not merely hash equality.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-D7-NESTED-INTEGRITY",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext.to_bytes",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "79e134acac3f2decf0e4fc4695d123bb9032e773a010dba0127a433aeb740f31",
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity"
+      ],
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "oracle_mode": "stored_context_integrity",
+      "required_behavioral_failure": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "catalogue_primary_oracle": "Mutating a nested sigma must make to_bytes raise before reuse of the sealed reference; replay remains a separate check.",
+      "target_case_and_review_note": "Nested BTC sigma mutation must make to_bytes raise scenario/context hash before serializing stale seal; replay separate rejection remains.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-D7-PRESTATE",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext.replay",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "73cc09e5a792823cf56757533a0c0568a0e83f3b99d08f49ea0407d9d66a2e90",
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state"
+      ],
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "oracle_mode": "stored_context_integrity",
+      "required_behavioral_failure": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "catalogue_primary_oracle": "Stored later resume state must still size .8 rather than the unbraked old-state quantity1; compare complete original record.",
+      "target_case_and_review_note": "Later resume multiplier.8 must produce.8 versus original1 quantity; exact original record equality and changed-state record inequality.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-D7-READINGS",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "_Instrument.of",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "441fdd35002048bd5404f0313ec4247a97ca2a52a0fb5e025a8f2a6b664033ec",
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them"
+      ],
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "oracle_mode": "stored_context_integrity",
+      "required_behavioral_failure": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "catalogue_primary_oracle": "Original readings+1 changes context hash and must restore exactly despite unchanged legacy derived_hash.",
+      "target_case_and_review_note": "changed=readings: metadata+1 leaves legacy derived_hash unchanged but context hash must change and restored InstrumentDerived must equal original metadata.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-D7-SCENARIO-REFERENCE",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "_Derived.restore",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "c3f5abd3a59d2b7ca46add109c2540744eb5231936343e0425576f35c6e8d230",
+      "tests": [
+        "tests/unit/risk/test_r10_replay_context.py::test_even_rehashed_structurally_invalid_contexts_fail_closed"
+      ],
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "oracle_mode": "stored_context_integrity",
+      "required_behavioral_failure": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "catalogue_primary_oracle": "A rehashed envelope with a wrong scenario_set_hash must fail, rather than replacing the cited reference with a new computed one.",
+      "target_case_and_review_note": "bad=scenario_hash in rehashed envelope must fail; do not silently replace cited scenario hash with recomputed one.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-D7-METHOD-KEYSET",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "_Method.restore",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "6572c3b4252fe75265a3c6003f354eb97d48e6190673c2ff36a9571f6a6182b1",
+      "tests": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores"
+      ],
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "oracle_mode": "stored_context_integrity",
+      "required_behavioral_failure": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "catalogue_primary_oracle": "Current unknown risk.inv key is also rejected by the downstream factory; need a non-risk namespace extra to isolate this exact keyset guard.",
+      "target_case_and_review_note": "policy/derived ui.benchmark extra is ignored successfully by registry factory; correctly rehashed codec must reject exact-method-keyset violation, isolating codec rather than downstream factory.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-D4-TP-SHARE-SUM",
+      "path": "src/trader_domain/risk_intent.py",
+      "scope": "ProtectionSpec._within_the_position",
+      "base_source_sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+      "mutant_source_sha256": "dcddd4bc44aa761fd3a43b2a2edf0045486ad79078dddc44940c39dcaea2e119",
+      "tests": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it"
+      ],
+      "valid_positive_precondition": "Independent exact Fraction oracle proves total1+1/10**28 under ROUND_DOWN precision6. Valid1-sum three-target construction/approval and hostile-context replay are the existing separate full numeric positive cases in the gate, deliberately not extra selectors here.",
+      "oracle_mode": "exact_constructor_overclose",
+      "required_behavioral_failure": "The constructor must stop raising its exact overclose ValidationError (pytest DID NOT RAISE) because Decimal rounding hides one tiny step. Do not count escaped Inexact/Rounded/other validation errors or add broad hostile-positive selectors that change classifier scope.",
+      "catalogue_primary_oracle": "Literal Fraction sum is 1+1/10**28. Under ROUND_DOWN the Decimal-sum revert silently admits it; the direct constructor must still raise ValidationError. Full hostile-context approved positives are separately pinned by the current six-case numeric control.",
+      "target_case_and_review_note": "Fraction total1+1e-28; make_intent must raise close-more-than-position under ROUND_DOWN. Only this direct constructor selector is selected.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-D4-TP-QUANTITY-SUM",
+      "path": "src/trader_domain/risk_verdict.py",
+      "scope": "ApprovedOrderIntent._alignment_problems",
+      "base_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "mutant_source_sha256": "1eaefc301fd6e0a7c25e18ff08a61e4330851d3fccf9a6371bfbae5873046fc8",
+      "tests": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step"
+      ],
+      "valid_positive_precondition": "Independent exact Fraction oracle proves total1+1/10**28 under ROUND_DOWN precision6. Valid1-sum three-target construction/approval and hostile-context replay are the existing separate full numeric positive cases in the gate, deliberately not extra selectors here.",
+      "oracle_mode": "exact_constructor_overclose",
+      "required_behavioral_failure": "The constructor must stop raising its exact overclose ValidationError (pytest DID NOT RAISE) because Decimal rounding hides one tiny step. Do not count escaped Inexact/Rounded/other validation errors or add broad hostile-positive selectors that change classifier scope.",
+      "catalogue_primary_oracle": "A validated 1e-28 grid closes one exact grid step beyond quantity1; ROUND_DOWN must not conceal it from the approved-order constructor.",
+      "target_case_and_review_note": "Exact1e-28 quantity grid and total1+1e-28; make_approval must raise close-more-than-entry, not silently round.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-D4-INVERSE-ABS",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._caps",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "8ebcac695b93bf6eaff17ed65f50d6966788d40688724659971595c2235b212f",
+      "tests": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_full_stored_construction_and_approval_ignore_hostile_decimal_context"
+      ],
+      "valid_positive_precondition": "Original high-price inverse perpetual/delivery and linear multi-target cases approve before hostile context; serialize exact originals once, reconstruct under precision6 with Inexact/Rounded traps and no recomputed helper division.",
+      "oracle_mode": "full_numeric_replay_positive",
+      "required_behavioral_failure": "For inverse cases a caught ambient abs rounding fault may produce noapproval and fail the explicit actual.answer.approval assertion, or complete answer/record equality. Escaped Decimal exceptions are not kills; linear cases stay in the complete selected4-case inventory.",
+      "catalogue_primary_oracle": "High-price inverse perpetual/delivery stored reconstruction under precision6/Inexact+Rounded traps must still produce the original complete approved answer and record. Do not count an escaped runtime exception as a kill.",
+      "target_case_and_review_note": "Discriminating inverse_perpetual/inverse_delivery cases under hostile traps; all4 complete cases retained.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    },
+    {
+      "id": "R10-D2-CLUSTER-MEMBERS",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._statistics_context",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "437bc1db3db346d64a03a3be94b16b27930562ebb790c1bde0a41ff7c0a5db9b",
+      "tests": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "valid_positive_precondition": "True owned two-account _multi_account_case first fully approves. Reversing members of the non-singleton BTC/ETH cluster preserves policy hash, derived hash, guard/source and real economic exposure.",
+      "oracle_mode": "positive_semantic_cluster_contract",
+      "required_behavioral_failure": "The same-semantic permutation must still approve and independently verify with identical full fingerprint/prior identity. A caught STATS_UNAVAILABLE causing the explicit valid-approval assertion to fail is the intended regression; an escaped validation/startup failure is not.",
+      "catalogue_primary_oracle": "True owned two-account economics must remain fully approved under reversal of members within the non-singleton BTC/ETH cluster, with identical policy hash, complete audit and prior reuse; a late STATS_UNAVAILABLE is a regression. This is not the existing serializer-order mutation.",
+      "target_case_and_review_note": "cluster_members/combined permutations reverse members within genuine non-singleton cluster; hashes/guard unchanged, full approval+audit+prior must persist.",
+      "review_state": "PROSPECTIVE_ORACLE_ONLY_NOT_RUN",
+      "kill_credit": null
+    }
+  ],
   "equivalents_without_execution_or_kill_credit": [
     {
       "id": "R10-SESSION-NS-E",
@@ -277,7 +1236,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_r10_gate_contracts.py"
     },
     "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior": {
       "path": "tests/unit/risk/test_r10_gate_contracts.py",
@@ -322,7 +1282,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_r10_gate_contracts.py"
     },
     "tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors": {
       "path": "tests/unit/risk/test_r10_gate_contracts.py",
@@ -363,7 +1324,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_r10_gate_contracts.py"
     },
     "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior": {
       "path": "tests/unit/risk/test_r10_gate_contracts.py",
@@ -392,7 +1354,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_r10_gate_contracts.py"
     },
     "tests/unit/risk/test_r10_gate_contracts.py::test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record": {
       "path": "tests/unit/risk/test_r10_gate_contracts.py",
@@ -419,7 +1382,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_r10_gate_contracts.py"
     },
     "tests/unit/risk/test_r10_gate_contracts.py::test_guard_source_and_virtual_identity_metadata_are_policy_bound": {
       "path": "tests/unit/risk/test_r10_gate_contracts.py",
@@ -448,7 +1412,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_r10_gate_contracts.py"
     },
     "tests/unit/risk/test_r10_gate_contracts.py::test_nested_account_order_preserves_economic_result_and_authentic_guard": {
       "path": "tests/unit/risk/test_r10_gate_contracts.py",
@@ -477,7 +1442,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_r10_gate_contracts.py"
     },
     "tests/unit/risk/test_r10_gate_contracts.py::test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections": {
       "path": "tests/unit/risk/test_r10_gate_contracts.py",
@@ -508,7 +1474,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_r10_gate_contracts.py"
     },
     "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity": {
       "path": "tests/unit/risk/test_r10_gate_contracts.py",
@@ -533,7 +1500,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_r10_gate_contracts.py"
     },
     "tests/unit/risk/test_r10_mutation_controls.py::test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing": {
       "path": "tests/unit/risk/test_r10_mutation_controls.py",
@@ -1075,7 +2043,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_verify_gates.py"
     },
     "tests/unit/risk/test_verify_gates.py::test_enabled_integrity_requires_its_own_current_unflagged_fact": {
       "path": "tests/unit/risk/test_verify_gates.py",
@@ -1100,7 +2069,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_verify_gates.py"
     },
     "tests/unit/risk/test_verify_gates.py::test_foreign_p5_withdrawal_detection_is_a_global_raw_veto": {
       "path": "tests/unit/risk/test_verify_gates.py",
@@ -1122,7 +2092,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_verify_gates.py"
     },
     "tests/unit/risk/test_verify_gates.py::test_raw_global_state_closes_a_resealed_open_report": {
       "path": "tests/unit/risk/test_verify_gates.py",
@@ -1143,7 +2114,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_verify_gates.py"
     },
     "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl": {
       "path": "tests/unit/risk/test_verify_gates.py",
@@ -1164,7 +2136,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_verify_gates.py"
     },
     "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state": {
       "path": "tests/unit/risk/test_verify_gates.py",
@@ -1185,7 +2158,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_verify_gates.py"
     },
     "tests/unit/risk/test_verify_gates.py::test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality": {
       "path": "tests/unit/risk/test_verify_gates.py",
@@ -1206,7 +2180,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_verify_gates.py"
     },
     "tests/unit/risk/test_verify_gates.py::test_unjudged_book_requires_a_fresh_depth_sample": {
       "path": "tests/unit/risk/test_verify_gates.py",
@@ -1235,7 +2210,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_verify_gates.py"
     },
     "tests/unit/risk/test_verify_gates.py::test_virtual_global_guard_blockers_apply_to_the_same_virtual_book": {
       "path": "tests/unit/risk/test_verify_gates.py",
@@ -1260,7 +2236,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_verify_gates.py"
     },
     "tests/unit/risk/test_verify_gates.py::test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom": {
       "path": "tests/unit/risk/test_verify_gates.py",
@@ -1289,7 +2266,8 @@
         }
       ],
       "expected_raises": [],
-      "selector_unmodified_all_parameter_cases_required": true
+      "selector_unmodified_all_parameter_cases_required": true,
+      "historical_bytes_path": ".cache/p4-impl/R10/resume-20261019/control-gap-history/v6-tests/test_verify_gates.py"
     }
   },
   "positive_and_direct_gate_helpers": {
@@ -1523,5 +2501,11 @@
   "supporting_positive_scope": [
     "Some direct negative constructor/codec selectors deliberately do not include the independent full positive pipeline selector. Their valid positives are the existing full numeric4-case and D7 full-context roundtrip tests in the authoritative gate; do not pretend those extra cases were selected in a mutant run.",
     "The pinned reason-order selector runs in the runners fixed environment/seed. It does not alone prove this mutant under all0/1/4242 D3 seeds; require only the actual run evidence and retain broader D3 proof separately."
-  ]
+  ],
+  "historical_scope": "V6 exact pinned tests before the authorized two coverage repairs. Original source/selector registry retained; future-quality and tie gaps are explicit. No actual mutant result is claimed.",
+  "coverage_gaps": [
+    "R10-FUTURE-V",
+    "R10-BRAKE-TIE"
+  ],
+  "acceptance": false
 }

@@ -1,7 +1,7 @@
 {
   "schema": "r11-h1-pure-ledger-contract-v1",
   "owner": "/root/recorder_review",
-  "status": "PROPOSED_EXACT_LIMITED_CONTRACT_AWAITING_ROOT_APPROVAL_NO_CODE",
+  "status": "APPROVED_LIMITED_IMPLEMENTATION_WINDOWS_FOCUSED_PASS_LINUX_AND_PEER_PENDING",
   "written_utc": "2026-10-19T17:16:17.260650+00:00",
   "root_claim_checkpoint": "ff3dceae",
   "r10_acceptance": "Root accepted665bbc6e after fullgate3/targeted/peer closure; not rerun by this contract.",
@@ -10,8 +10,8 @@
     "src/trader_domain/risk_reservations.py",
     "tests/unit/risk/test_reservations.py"
   ],
-  "current_files_absent": true,
-  "implementation_authorized": false,
+  "current_files_absent": false,
+  "implementation_authorized": true,
   "authoritative_refs": [
     ".cache/p4-design/PLAN.md:1123",
     ".cache/p4-design/PLAN.md:1133",
@@ -66,6 +66,14 @@
       "coverage_pending_ids": "tuple[Reference,...]",
       "conflict_ids": "tuple[Reference,...]",
       "blocks_new_increases": "bool"
+    },
+    "ReservationConflict": {
+      "reservation_id": "Reference",
+      "code": "ReservationFaultCode",
+      "event": "ReservationEvent|None exactly one event/spec",
+      "proposed_spec": "ReservationSpec|None",
+      "witnessed_lower_bound": "Fraction|None, credible supported bound only",
+      "accepted_prefix_count": "strict bounded int|None, exact accepted prefix supporting floor"
     }
   },
   "functions": [
@@ -106,7 +114,7 @@
     "N": "Fraction(original.quantity)",
     "S": "sum unique accepted fill deltas",
     "T": "max accepted terminal cumulative lower bound or0",
-    "known_filled_units": "max(S,T), monotone and<=N",
+    "known_filled_units": "max(S,T,credible witnessed floors), monotone and<=N; not exhaustive/reconciled balance",
     "unfilled_units": "N-known_filled before terminal;0 after consistent terminal",
     "retained_units": "N before terminal or in quarantine; q after consistent final cumulative q;0 only undispatched expiry or consistent final0",
     "retained_margin": "original full margin when retained_units>0; no emitted view at0"
@@ -115,14 +123,15 @@
     "key": "Within item(kind,event_id)",
     "duplicate": "Exact same complete fact no-op at any phase, same immutable ledger/revision.",
     "different_content": "Typed conflict; preserve originals/facts and quarantine affected item UNKNOWN with full N/full original margin; blocks increases.",
-    "malformed_or_unbound": "ReservationInputError, immutable input unchanged; application must fail closed.",
+    "malformed_or_unbound": "Malformed structure/foreign original identity raises unchanged; well-formed unbound lifecycle facts conflict/full-hold without inventing an accepted binding.",
     "terminal": "First final q below already known fills, later different final cumulative, S>finalq, or positive late fill after final0 faults; lower reports never shrink known lower bound.",
     "late_fill_ids": "While S<=T, record unique delta without adding T again; known=max(S,T), retained quantity unchanged.",
-    "tombstones": "No age deletion; duplicate prior event cannot reopen/charge twice; a genuinely contradictory new event can re-hold original commitment and fault."
+    "tombstones": "No age deletion; duplicate prior event cannot reopen/charge twice; a genuinely contradictory new event can re-hold original commitment and fault.",
+    "witness_floor": "Only same already-fixed binding and <=N candidate: new fill=S+delta; same accepted fillID=S-old+max(old,new); terminal=event cumulative; exact prefix revalidation; foreign/unbound/impossible=>None."
   },
   "projection": {
     "original": "Never mutate original snapshot/identity/economic fields/trade_ref includingNone.",
-    "view": "New existing ReservationView with retained exactquantity, full originalmargin and actual possible-send dispatchedflag; all other fields original.",
+    "view": "New existing ReservationView: retained exact quantity, original full margin, dispatched reflects accepted pre-send binding only; false never proves no possible write. Unbound conflicts block separately.",
     "zero": "No view, never invalid zero Positive fields.",
     "arithmetic": "Exact Fraction; context-independent exact Decimal conversion; reject nonterminating fractional projection.",
     "valuation": "No fee/funding/margin proration or invented residual-cost protocol.",
@@ -173,13 +182,32 @@
     "src/trader_domain/risk_verdict.py": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7"
   },
   "activity": {
-    "product_edits": 0,
-    "test_edits": 0,
-    "tests_run": 0,
+    "owned_product_files": 1,
+    "owned_test_files": 1,
+    "new_focused_pytest_invocations": 1,
+    "collected_test_cases_passed": 50,
     "router_calls": 0,
     "sync_operations": 0,
-    "cache_design_files": 2
+    "commits": 0,
+    "full_gate_runs": 0
   },
-  "next": "Root reads and approves exact limited contract first. Await explicit source/test implementation authorization.",
-  "contract_md_sha256": "73ee6009a86252d60c48b54a5e208cb9fcf960fedbd4d2d43092999dda2270cd"
+  "next": "Independent peer exact-source read and root-authorized focused Linux runner. Do not treat projection as R11 enforcement or admit with pending coverage.",
+  "contract_md_sha256": "3b0703f329da2aba4b339e339628c904382021e52523a34427057d2dcd564260",
+  "author_history": {
+    "original_md_sha256": "73ee6009a86252d60c48b54a5e208cb9fcf960fedbd4d2d43092999dda2270cd",
+    "original_json_sha256": "1561b7e596de5842c543d3c98d3b8fff5a16e5439939ea63680c6f3d0d13024a",
+    "decision": "Root approved exact limited contract then authorized the two previously absent files; root separately approved narrow supported conflict lower-bound refinement. No whole-H1/R11 acceptance."
+  },
+  "updated_utc": "2026-10-19T17:35:46.970017+00:00",
+  "focused_verification": {
+    "receipt": "h1-focused-windows.json",
+    "pytest": "50 PASS in0.57s actual Windows CPython3.14.6; no Linux claim",
+    "statics": "Ruffcheck/formatcheck/strictmypy three files PASS including root ports",
+    "first_static_red": "h1-statics-attempt-0001.json preserved"
+  },
+  "frozen_implementation_sha256": {
+    "src/trader_domain/risk_reservations.py": "9fb7af33a48ef66495be2479aed02d13b602fb4ec391b61b17d1ed5a00f32e76",
+    "tests/unit/risk/test_reservations.py": "a9a4ec814f239c6e05201a3d8d7609affcf7721d4980ea5aaa6993e738addc1d",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+  }
 }

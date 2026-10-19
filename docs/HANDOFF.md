@@ -32,6 +32,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- R10 FIXTURE CHECKPOINT during router replay wait, SAME claim: three TEST files only
+  repaired explicit synthetic instrument freshness, open TradFi positive schedule and
+  chronological overlap, real management GateReport, synthetic LIVE source/consent
+  adversarial reseal, coherent100k coin-wallet account and atomic virtual guard/origin.
+  No production gates/limits/assertions weakened; economic K>4000 True/False control
+  retained. Latest42/42 independence+family PASS; unchanged verifier-gate45/45 receipt
+  reused (same _case body and file since that pass). Ruff/format/strict mypy PASS.
+  Old5FAIL/1FAIL receipts kept. Evidence .cache/p4-impl/R10/resume-20261019/fixture-final-summary.json.
+  R10 still NOT accepted: independent global withdrawal/continuous TradFi horizon,
+  retimed fixture+replay, determinism/contracts, mutations and full Docker remain.
+  Router is still priority; original full replay finished3 scopedPASS plus preserved
+  OKX harness-only RED, corrected OKX-only120s run-0002 now RUNNING (root shell60981).
+  Split production candidate still shadow-only and under independent review/tests.
+
 - ROUTER PERFORMANCE FOLLOW-UP, SAME claim 2026-10-19: replay plain JSON and script
   DEPLOYED through synchronizer; all11 remote SHA256 match, final dry-run empty. Source
   script508c5879/frame00b256ff, both independently byte-proven on immutable origin/sync-state

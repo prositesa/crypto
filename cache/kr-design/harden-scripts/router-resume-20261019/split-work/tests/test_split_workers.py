@@ -148,6 +148,23 @@ class SplitWorkerTests(unittest.TestCase):
             path.write_text(json.dumps({"rt_ns": 1200 * MS}) + "\n")
             self.assertEqual(asyncio.run(xv.start_record_ms(owner)), 1200)
 
+    def test_only_major_worker_maintains_legacy_finished_days_and_summaries(self):
+        for worker in xv.KRAKEN_WORKERS:
+            async def run():
+                stop = asyncio.Event()
+                calls = []
+                async def run_thread(fn, *args):
+                    calls.append((fn, args))
+                    stop.set()
+                files = types.SimpleNamespace(folder=xv.venue_folder(worker), day="2026-10-19")
+                sink = types.SimpleNamespace(guard=None)
+                with mock.patch.object(xv.asyncio, "to_thread", run_thread):
+                    await xv.maintenance(files, sink, "kraken", stop, worker=worker)
+                expected = [worker, "kraken"] if worker == "kraken-btc-eth" else [worker]
+                self.assertEqual([args[0] for fn, args in calls], [xv.venue_folder(owner) for owner in expected])
+                self.assertEqual([args[2] for fn, args in calls], [xv.summary_folder(owner) for owner in expected])
+            asyncio.run(run())
+
     def test_run_venue_subscription_owns_only_its_partition_and_one_index(self):
         for worker in xv.KRAKEN_WORKERS:
             async def run():

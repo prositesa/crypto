@@ -209,7 +209,8 @@ def worker_layout() -> dict:
     """Offline ownership/reader contract. Legacy Kraken history remains an immutable read input."""
     return {"schema": 1, "split_row_field": "worker", "legacy_kraken_history": {
                 "raw": str(venue_folder("kraken")), "summary": str(summary_folder("kraken")),
-                "log": str(log_path("kraken")), "active_writer": False},
+                "log": str(log_path("kraken")), "active_writer": False,
+                "finished_day_maintainer": "kraken-btc-eth"},
             "workers": [{"worker": owner, "venue": "kraken" if owner in KRAKEN_WORKERS else owner,
                          "products": list(KRAKEN_WORKERS[owner]) if owner in KRAKEN_WORKERS else
                                      [names[owner] for names in NAME_TABLE.values()],
@@ -1335,6 +1336,10 @@ async def maintenance(files: DayFile, sink: Sink, venue: str, stop: asyncio.Even
         current = files.day or utc_day(now_ms())
         try:
             await asyncio.to_thread(maintain, files.folder, current, summary_folder(worker or venue), sink.guard)
+            if worker == "kraken-btc-eth":
+                # Only this worker owns legacy finished-day gzip/summary work. Its lifetime SH gate
+                # excludes the old EX writer; the other split worker never maintains these paths.
+                await asyncio.to_thread(maintain, venue_folder("kraken"), current, summary_folder("kraken"), sink.guard)
         except OSError as exc:
             log.error("maintenance: %s: %s", type(exc).__name__, exc)
         if time.monotonic() - reported >= REPORT_EVERY_S:

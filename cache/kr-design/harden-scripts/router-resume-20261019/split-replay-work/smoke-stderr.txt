@@ -1,0 +1,25 @@
+C:\Users\NSDAA\CRYPTO\.cache\kr-design\harden-scripts\router-resume-20261019\split-replay-work\xv_split_replay.py:355: RuntimeWarning: coroutine 'replay_worker' was never awaited
+  report.send({"kind": "error", "worker": worker, "type": type(exc).__name__, "text": str(exc)})
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\NSDAA\CRYPTO\.cache\kr-design\harden-scripts\router-resume-20261019\split-replay-work\xv_split_replay.py:355: RuntimeWarning: coroutine 'replay_worker' was never awaited
+  report.send({"kind": "error", "worker": worker, "type": type(exc).__name__, "text": str(exc)})
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+Exception ignored while calling deallocator <function BaseEventLoop.__del__ at 0x0000020CC86DEC40>:
+Traceback (most recent call last):
+  File "C:\Python314\Lib\asyncio\base_events.py", line 760, in __del__
+Exception ignored while calling deallocator <function BaseEventLoop.__del__ at 0x0000019E56D8EC40>:
+Traceback (most recent call last):
+  File "C:\Python314\Lib\asyncio\base_events.py", line 760, in __del__
+    self.close()
+  File "C:\Python314\Lib\asyncio\proactor_events.py", line 696, in close
+    self.close()
+  File "C:\Python314\Lib\asyncio\proactor_events.py", line 696, in close
+    self._close_self_pipe()
+  File "C:\Python314\Lib\asyncio\proactor_events.py", line 777, in _close_self_pipe
+    self._close_self_pipe()
+  File "C:\Python314\Lib\asyncio\proactor_events.py", line 777, in _close_self_pipe
+    self._ssock.close()
+AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'
+    self._ssock.close()
+AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'
+split replay: FAIL ValueError: kraken-btc-eth: wrong readiness/routing proof: {'kind': 'error', 'worker': 'kraken-btc-eth', 'type': 'RuntimeError', 'text': 'offline split replay refused network or live lock'}

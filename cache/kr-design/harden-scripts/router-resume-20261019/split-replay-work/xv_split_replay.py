@@ -23,7 +23,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
-SOURCE_SHA256 = "a70fc77c41fd64c0e189665477c5c6ddee4de206c9a8fef358acc03775e382dd"
+SOURCE_SHA256 = "20593f3ede69aa165392a12fd659b8823e5eead4ad025e01980c287c25cfafb6"
 BUNDLE_SHA256 = "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f"
 RATE = 6000
 MAJORS = "kraken-btc-eth"
@@ -122,7 +122,7 @@ def plan(bundle, groups, seconds):
     if any(not values for values in indices.values()):
         raise ValueError("interval does not exercise both workers")
     hashes = {w: digest(b"".join(struct.pack(">Q", i) for i in values)) for w, values in indices.items()}
-    return {"target": count, "routes": routes, "indices": indices, "index_sha256": hashes,
+    return {"target": count, "routes": routes, "indices": indices, "index_sha256": hashes, "groups": groups,
             "route_sha256": digest(json.dumps(routes, separators=(",", ":")).encode())}
 
 
@@ -347,9 +347,14 @@ async def replay_worker(xv, bundle, worker, seconds, channel, control, supplied_
 
 def child(production, frames, worker, seconds, report, control):
     try:
-        sys.addaudithook(deny_network)
-        xv, bundle = load_production(Path(production)), load_bundle(Path(frames))
-        value = asyncio.run(replay_worker(xv, bundle, worker, seconds, report, control))
+        # Windows asyncio creates a loopback wakeup socket during loop construction.
+        # Create that runtime primitive before the deny hook; all production loading,
+        # readiness, transport replacement and replay execute with network denied.
+        with asyncio.Runner() as runner:
+            runner.get_loop()
+            sys.addaudithook(deny_network)
+            xv, bundle = load_production(Path(production)), load_bundle(Path(frames))
+            value = runner.run(replay_worker(xv, bundle, worker, seconds, report, control))
         report.send({"kind": "result", "worker": worker, "result": value})
     except BaseException as exc:
         report.send({"kind": "error", "worker": worker, "type": type(exc).__name__, "text": str(exc)})
@@ -364,8 +369,10 @@ def assess_group(result, route):
     if set(records) != set(WORKERS) or result.get("errors"):
         return ["missing worker or child failure"]
     for worker, record in records.items():
-        if record["problems"] or not record["pipeline_pass"]:
+        if assess_worker(record) or record["problems"] or not record["pipeline_pass"]:
             failures.append(f"{worker}: worker failed")
+        if record["worker"] != worker or set(record["recorded_symbols"]) != set(route["groups"][worker]):
+            failures.append("worker identity or expected product partition mismatch")
         if record["epoch_ns"] != result["epoch_ns"] or record["deadline_ns"] != result["deadline_ns"]:
             failures.append("worker common-clock interval mismatch")
         if record["frames_required"] != len(route["indices"][worker]) or record["index_sha256"] != route["index_sha256"][worker]:
@@ -399,7 +406,7 @@ def run_group(production, frames, seconds=120):
             if not channel.poll(30):
                 raise RuntimeError(f"{worker}: readiness timeout")
             message = channel.recv()
-            if message.get("kind") != "ready" or message.get("worker") != worker or message["index_sha256"] != route["index_sha256"][worker]:
+            if message.get("kind") != "ready" or message.get("worker") != worker or message["index_sha256"] != route["index_sha256"][worker] or message["frames_required"] != len(route["indices"][worker]):
                 raise ValueError(f"{worker}: wrong readiness/routing proof: {message}")
             ready[worker] = message
         epoch_ns = time.perf_counter_ns() + 500_000_000

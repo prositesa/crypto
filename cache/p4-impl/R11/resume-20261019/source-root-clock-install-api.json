@@ -1,0 +1,140 @@
+{
+  "status": "PREPARATORY_UNADOPTED_SOURCE_ONLY_NO_RUNTIME",
+  "scope": "Concrete authoritative clock/root prerequisite plus exact missing ClockSync wiring; no generic version framework or partial ENTRY certificate.",
+  "actual_findings": [
+    {
+      "ref": "src/trader_domain/clock.py:958-978",
+      "fact": "estimate reads mono then host UTC and calls pure _project_offset. It does not prune/mutate held samples."
+    },
+    {
+      "ref": "src/trader_domain/clock.py:857-889",
+      "fact": "record/invalidate mutate deque/control. measure_once_async calls record before returning; a later owner callback is too late."
+    },
+    {
+      "ref": "src/trader_domain/clock.py:922-954",
+      "fact": "_probe_start/_probe_finish already implement exact existing read order/server/RTT/wall-step validation. They need no sample mutation."
+    },
+    {
+      "ref": "src/trader/marketdata/session.py:186-203,548,605-636,1156-1169",
+      "fact": "HubParts receives a mutable estimator alias. Hub/ClockSync estimate and legacy exchange-time readers use that alias."
+    },
+    {
+      "ref": "src/trader/adapters/binance/adapter.py:338,419; src/trader/admin/ctl/market_real_wiring.py:321",
+      "fact": "Other actual code invalidates/measures external estimator aliases. The alias is not a private risk source root."
+    },
+    {
+      "ref": "src/trader/risk/memory_store.py:915-1003",
+      "fact": "Final commit uses _publication; read/lookup/load_context/initial commit pointer capture do not. The private root currently contains only book/audit/receipt/context values."
+    },
+    {
+      "ref": "src/trader/marketdata/state.py:actual capture_quality_pass; src/trader_domain/quality_publication.py:LegacyQualityTime",
+      "fact": "New store-only quality capture is a strict structural diagnostic graph; its corrected judgment UTC is None. It cannot yet supply risk quality source freshness/owner authority."
+    }
+  ],
+  "probe_api": {
+    "methods": [
+      "ClockOffsetEstimator.probe_once(self, source:TimeSource)->OffsetSample",
+      "ClockOffsetEstimator.probe_once_async(self, source:AsyncTimeSource)->OffsetSample"
+    ],
+    "body": "Use exact existing _probe_start, actual source.server_time_ms call/await, then exact _probe_finish and return sample; NO record, invalidate, estimate or other installation.",
+    "preservation": "Only additive methods; preserve old65 qualified function bytes/full old AST. Old measure_once/measure_round behavior remains unchanged.",
+    "errors": "Propagate existing TimeSourceError/SampleRejectedError and cancellation, install nothing. Preserve existing read order and all numeric rules; no new cap/threshold.",
+    "ownership": "The application clock controller privately constructs its prober with explicit original policy and the actual configured clock/time producer. Never reuse the caller-visible HubParts estimator as authoritative state. The prober deque is never the risk source of truth.",
+    "note": "This adds a genuine probe-without-install operation; it is not a new offset formula or an entry grant."
+  },
+  "root_capture_api": {
+    "method": "MemoryRiskRepository._capture_root(self)->_Root",
+    "body": "with self._publication: return self._root",
+    "callers": "read, lookup, load_context, initial commit base capture; all later reads traverse/copy the captured immutable root OUTSIDE lock. Validate book/hash/request input outside lock. Existing final duplicate/book/head CAS remains SAME _publication.",
+    "no_callbacks": "No providers/model validation/serialization/deep copies/clock reads under capture lock.",
+    "duplicate": "Exact committed original request is found/copied before any new clock/source read. A source update cannot renew its original TTL/receipt.",
+    "limitation": "Locked pointer captures alone do not bind a caller PreparedDecision to actual sources or close temporal expiry."
+  },
+  "proposed_clock_root": {
+    "private_type": "_OwnedClock",
+    "fields": {
+      "source": "VenueId explicitly configured; actual concrete first producer is Binance public time",
+      "snapshot": "strict detached ClockOffsetSnapshot; privately owned, never returned by alias"
+    },
+    "root_change": "Add one required _OwnedClock child to the actual MemoryRiskRepository._Root; constructor takes explicit policy/source configuration, no imported mutable estimator history and no invented defaults.",
+    "public_view": "ClockSourceView(source:VenueId,snapshot:ClockOffsetSnapshot), detached inspection only; no public seq/hash/capability is accepted back as source authority.",
+    "initialization": "Start with explicit empty snapshot. Do not load old adapter/HubParts samples or label them restored. Memory remains nondurable; actual durable accounts remain UNRESTORED.",
+    "policy": "First slice has immutable configured source/policy. Source/policy replacement unsupported until it has its own governed publication; do not silently install a candidate built under another policy.",
+    "future_priority": "Actual multi-venue/day-source priority remains full composition work; one configured clock prerequisite is not a Binance-only usable ENTRY profile."
+  },
+  "candidate_install": {
+    "private_operation": "The configured controller captures actual _Root via _capture_root, performs probe_without_install off-lock, strictly detaches sample, computes the next owned snapshot with existing sample_count retention and invalidated=False, and prebuilds candidate root/public receipt off-lock.",
+    "proposed_typed_result": "ClockInstalled(detached ClockSourceView) | ClockInstallStale; named nonfinancial publication outcome, not GateAnswer.",
+    "first_cas": "Under SAME _publication compare latest is actual captured base root; if exact, swap ONE prebuilt root containing unchanged book/audit/receipt/context values plus new owned clock. Otherwise STALE, install nothing.",
+    "conservative_scope": "Strict whole-root CAS is simplest first implementation: a book/audit update during a probe may discard that candidate. Do not automatically rebase or invent retries/budgets. A later optimization can compare owned clock child and construct a bounded shell from latest, with lost-update tests.",
+    "concurrent_decision": "Every existing _prepare-created _Root must retain its base owned-clock child. Its existing whole-root CAS then fails if any clock/control publication occurred during heavy preparation.",
+    "final_caution": "A caller can supply an old context with a current AdmissionStamp today; clock-root CAS alone does NOT close that pre-capture value-binding hole. A private full actual collector/preparation association remains mandatory before current ENTRY."
+  },
+  "invalidation": {
+    "requirement": "A valid actual invalidation cannot be discarded because an unrelated book committed. Returning STALE and keeping old authoritative samples after a known step is unsafe.",
+    "concrete_install": "With configured policy/source immutable, prepare a detached empty invalidated=True _OwnedClock and return object outside lock. Under SAME _publication capture latest root, construct ONE bounded immutable _Root shell using latest financial/audit/context references and the prepared invalidated clock leaf, then one pointer swap.",
+    "allowed_bounded_work": "Exactly the constant-size private shell construction/field binding before swap, no model/codec/projection/provider callback. An allocation failure before swap must be surfaced as source-owner operational failure; never report invalidation completed.",
+    "aba": "Even repeated invalidation of an already empty clock produces a new actual root/clock child; old preparations never regain predecessor identity.",
+    "local_order": "Owner invalidation first, then ClockSync local lag/counters/scheduling mirrors; mirror failure does not restore old root. A separate source-owner readiness closure is needed if installing invalidation itself fails."
+  },
+  "clock_sync_contract": {
+    "controller": "Concrete _OwnedClockController privately bound to ONE repository, source/policy and actual prober; not selected by an evaluation request.",
+    "reads": "Its estimate method captures owned root then projects detached/owned snapshot with the same original estimate mono-then-UTC reads outside lock. Never read mutable external-estimator samples as authoritative.",
+    "probe": "Actual ClockSync._probe must call noninstall probe then owner candidate install. Installed versus stale samples must be distinguished honestly in counters/result; no old measure_once_async path in the owned composition.",
+    "round_debt": "ClockSync._round currently calls mutating measure_round_async. It must be rewired to explicit actual probes/install outcomes while preserving existing sample_count, abort, failure/backoff rules. Do not count an owner-STALE sample as installed/fresh or fabricate a RoundReport acceptance. Exact counter/result shape is a genuine root decision before that source claim.",
+    "invalidation": "ClockSync.invalidate and actual hub/power/clock-refused control producers must call the owner invalidation before local mirrors. Post-notification after an external mutation is insufficient.",
+    "alias_rule": "HubParts mutable estimator may remain a labeled legacy diagnostic object, but it cannot be the authoritative source for the new owned path; external record/invalidate cannot alter owned snapshot. Actual code must choose ONE owned reader/installer path, with no caller optional owner flag.",
+    "required_wiring_files": [
+      "src/trader/marketdata/clock_sync.py",
+      "src/trader/marketdata/session.py",
+      "actual adapter/on_clock_refused composition hooks where they govern the same source"
+    ],
+    "note": "Legacy Phase3 quality remains UTC-unmapped. Replacing its estimator callback alone does not make it a usable risk quality source."
+  },
+  "mandatory_entry_boundary": {
+    "forbidden": [
+      "require_sources=False flag",
+      "commit_owned/commit_clock alternate admission method",
+      "caller seq/hash/freshness/coverage booleans as authority",
+      "clock-only certificate accepted as complete",
+      "legacy external estimator fallback when owned source absent"
+    ],
+    "same_path": "Future novel executable ENTRY/protection increases must pass the SAME MemoryRiskRepository.commit path with actual privately owned full sources/quality/StageA/prelude/temporal association. Valid minimal reductions keep their bypass; exact committed retry remains historical recovery.",
+    "current_unsolved": "Current raw PreparedDecision carries only captured budget/context and no full actual governing association. Neither locked capture nor owned clock alone turns it into final/current admission.",
+    "options_for_root": [
+      "Prerequisite-only next claim: implement noninstall probe + locked root captures and/or owned clock install. Continue labeling repository captured-budget-only and DO NOT wire/advertise an actual ENTRY engine until the mandatory full same-path association exists.",
+      "If introducing an actual admission owner now, migrate SAME commit to a typed nonexecuting SourceUnavailable for every unsupported novel increase, no partial H1/cash/audit publication. This necessarily migrates prior fresh-positive repository fixtures; do not smuggle an optional escape around it."
+    ],
+    "adoption": "No option is adopted here. A root choice is required before a claim changes current public commit behavior; source/temporal support remains explicitly absent."
+  },
+  "smallest_next_claim": {
+    "recommended_prerequisite_files": [
+      "src/trader_domain/clock.py (add only two noninstall methods)",
+      "src/trader/risk/memory_store.py (actual short-lock pointer captures, preserve captured-budget scope)",
+      "NEW focused probe/root-capture tests"
+    ],
+    "rationale": "These two concrete changes remove actual install-before-owner and unsynchronized-capture seams without pretending to implement the missing collector or changing economics. They enable the bounded private owned-clock root/install claim described above.",
+    "next_clock_owner_files": [
+      "src/trader/risk/memory_store.py",
+      "NEW src/trader/risk/source_clock.py",
+      "src/trader/marketdata/clock_sync.py",
+      "src/trader/marketdata/session.py",
+      "focused ownership/candidate/invalidation/cancellation/alias tests"
+    ],
+    "no_code": "Proposed ownership only. No product edits/tests/Git/router actions performed for this draft."
+  },
+  "proof_cases": [
+    "Additive probe returns exact same actual sample/read order and errors as old measure_once but leaves deque/invalidated/snapshot unchanged, including cancellation.",
+    "External HubParts/adapter estimator record/invalidate after owned initialization cannot alter owned root.",
+    "Pause source probe await, commit another book: strict root CAS returns STALE with no lost financial/audit data and no false installed sample.",
+    "Pause probe, invalidate owner, resume: stale result cannot clear invalidation or resurrect old samples.",
+    "Repeated invalidation and A->B->A owned clock replacement invalidate original private predecessor.",
+    "read/lookup/load_context and initial commit capture wait behind the SAME publication lock; deep copies/model/projection callbacks run only after release.",
+    "Invalidation races book commit: actual invalidated child retained with latest financial state, never dropped under a generic STALE result.",
+    "Known control invalidation followed by lag/counter mirror exception leaves owner invalidated, not old snapshot.",
+    "Fail any preparation/return-copy/root allocation before swap: no partial financial/clock publication; distinguish actual invalidation failure from success.",
+    "Duplicate committed request after source/head updates returns original receipt/TTL before fresh time/source reads; minimal reduction does not wait for clock probing/entry lease.",
+    "No quality judgmentUTC manufactured from final store-only structural batch, and no clock-only owner success treated as full ENTRY."
+  ],
+  "source_pins": {}
+}

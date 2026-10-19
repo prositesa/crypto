@@ -1,0 +1,192 @@
+{
+  "schema": "r11-reservation-factory-contract-v1",
+  "status": "CACHE_ONLY_PROPOSED_FACTORY_API_ROOT_ADOPTED_NATIVE_INITIAL_MARGIN_NO_IMPLEMENTATION",
+  "owner": "/root/recorder_review",
+  "claim": "Same canonical C:/Users/NSDAA/CRYPTO/main; root claim c1ade325, root owns sync/commits.",
+  "api": {
+    "signature": "reservation_spec_from_context(context: DecisionContextV2) -> ReservationSpec",
+    "proposed_source": "src/trader/risk/reservations.py",
+    "proposed_tests": "tests/unit/risk/test_reservation_factory.py",
+    "source_authorization": "NOT YET: requires separate root message.",
+    "purpose": "ENTRY-only pure producer using a fresh strict context snapshot and existing cited_record actual-evaluation/binding/verifier boundary; no approval-alone shortcut, no copied evaluator."
+  },
+  "root_decisions": {
+    "margin": "Exact native initial margin via existing family-aware primitives; NEVER cost_to_open substituted into ReservationView.margin.",
+    "cash": "Separate opening-cash+entry-fee joint-cap coverage remains UNPROVEN debt, not a proven financial defect merely from differing formulas.",
+    "no_activation": "No LIVE, complete R11, durable/application/dispatch authority."
+  },
+  "admission": {
+    "requires": [
+      "Fresh strict typed/canonical internal ContextV2 snapshot; map only that same snapshot after cited_record validates it.",
+      "Actual non-dry approved/clipped entry payload; no protection payload; original policy dry_run=False.",
+      "Nonempty typed reservation_id already fixed before evaluation and equal in original policy/verdict/approval.",
+      "Original key/spec, complete answer, current provenance, source wires and independent verification remain exact."
+    ],
+    "refusal": "Existing ValueError-family evidence/input/arithmetic error, no new economic reason or fallback result.",
+    "safety": "Valid reductions/minimal exits/dry/refused/protection paths bypass this ENTRY-only factory and must not collect entry dependencies for it."
+  },
+  "field_sources": {
+    "reservation_id": "Existing approval ID == verdict ID == original policy ID; no allocation or post-context retrofit.",
+    "identity": "Exact book/intent_id/ContractVenue/symbol key from approved original; no bare-symbol matching.",
+    "trade_ref": "Original intent.NEW_TRADE->None; actual trd_ unchanged, including ADD. No invented trade identity.",
+    "direction": "BUY->PositionDirection.LONG; SELL->SHORT.",
+    "quantity": "Approval native quantity == verdict approved_quantity; ADD increment only, never whole held+increment or base-converted contract quantity.",
+    "entry_price": "approval.entry_price == provenance.worst_entry_price; original MARKET may become protected LIMIT; no current mark/last substitution.",
+    "stop_price": "provenance.declared_stop == original intent stop, NOT tighter attached rounded stop.",
+    "margin_asset": "Exact approved/original-spec native collateral asset.",
+    "margin": "Native initial margin formula below; no opening loss/entry fee/exit fee/funding inserted.",
+    "valid_until_utc_ns": "Exact approved/verdict TTL bound to original inputs.now+policy.verdict_max_age; no new clock or renewal.",
+    "dispatched": "False; no H1 accepted dispatch binding created. False is not proof no possible write.",
+    "scope": "RiskScope.of_venue(venue_of(approval.venue)); no duplicate aggregate reservation."
+  },
+  "margin": {
+    "primitive": "risk_money.initial_margin at actual approved P/L, existing upward MONEY_QUANTUM only.",
+    "variables": "q native approved quantity; P approved provenance-bound worst price; L selected leverage; CS/CV original same-key spec.",
+    "BASE": "ceil_money(q*P/L), contract_size=None.",
+    "CONTRACT_INVERSE": "ceil_money(q*CS/(P*L)) in coin, q remains contracts.",
+    "CONTRACT_LINEAR": "exact q_base=q*CV then initial_margin(q_base,P,L,contract_size=None); stored q remains contracts.",
+    "conversion": "No ambient Decimal arithmetic. Existing contract_linear_notional exact product/unit-price identity may implement exact q_base if labeled conversion; otherwise narrow exact helper requires review. Never derive native margin by dividing rounded USD verdict notional.",
+    "unknown": "No CV/CS default or rounding native quantity to fit; invalid/unrepresentable/overflow refuses."
+  },
+  "cash_boundary": {
+    "initial_margin_consumers": [
+      "PLAN G9g margin+2*f_v*N",
+      "risk_book reservation margin metrics",
+      "existing undispatched pool subtraction"
+    ],
+    "separate_current_cost": "risk_book cap candidate uses leverage1 pool opening cost plus entry fee; Binance assumed-price/open-loss rules differ from native initial margin. Non-Binance uses a stated notional+fee assumption, not a cost_to_open row.",
+    "short_evidence": "Existing FAQ order9253.30,last9258.99,mark9259.84,q1/L20: initial462.665 vs SHORT cost470.18392425; arithmetic evidence only, not an approved factory fixture.",
+    "fee_distinction": "Pool uses nonnegative original taker fee; G9g separately uses ceiling.f_v. No fee is part of initial margin.",
+    "minimum_next_contract": "Separate source-bound native opening-cash hold with same book/reservation/approved-context identity and actual pool(ContractVenue,asset); atomic lifetime/consumption with reservation. Root must choose exact existing cost/fee basis and prove genuine joint-cap control before acceptance.",
+    "not_proven": "Current single margin DTO does not itself prove whole opening-cash+fee holds; no claim a financial cap is currently broken solely because formulas differ."
+  },
+  "gaps": [
+    "Factory is absent; H1 validates original shape/lifecycle, not derivation from actual approval economics.",
+    "ApprovedOrderIntent lacks margin amount/trade_ref; original spec and intent are indispensable.",
+    "Full economic association at future atomic consumer must compare produced spec, not only IDs; arbitrary same-ID ReservationSpec remains constructible data.",
+    "Opening-cash/entry-fee reservation schema/policy/real joint-cap acceptance remains unsettled.",
+    "Trade-ID later association, replacement handoff, fills/settlement and dispatched correlated guard coverage remain separate debt."
+  ],
+  "authoritative_refs": [
+    "src/trader_domain/risk_inputs.py:936",
+    "src/trader_domain/risk_verdict.py:356",
+    "src/trader_domain/risk_verdict.py:380",
+    "src/trader_domain/risk_evaluate.py:1446",
+    "src/trader_domain/risk_evaluate.py:1931",
+    "src/trader_domain/risk_evaluate.py:1990",
+    "src/trader_domain/risk_evaluate.py:2082",
+    "src/trader_domain/risk_evaluate.py:2635",
+    "src/trader_domain/risk_evaluate.py:2698",
+    "src/trader_domain/risk_verify.py:1335",
+    "src/trader_domain/risk_verify.py:1408",
+    "src/trader_domain/risk_verify.py:1445",
+    "src/trader_domain/risk_money.py:332",
+    "src/trader_domain/risk_money.py:818",
+    "src/trader_domain/risk_money.py:836",
+    "src/trader_domain/risk_book.py:633",
+    "src/trader_domain/risk_book.py:784",
+    "src/trader_domain/risk_book.py:1196",
+    ".cache/p4-design/PLAN.md:1678"
+  ],
+  "focused_tests_needed": [
+    "Genuine actual-evaluator+independent-verifier positive with explicit pre-evaluation reservation ID and all original bindings; all output fields and independent Fraction/ceil-money margin oracle.",
+    "ENTRY/clipped/ADD, NEW->None, long/short, aggregate judging/one venue owner, same bare symbol across venue segments.",
+    "BASE/inverseCS/linearCV!=1 exact native mapping; highprice/tinyunits/hostile Decimal; reuse accepted R9 arithmetic instead of broad reruns.",
+    "Raw declared stop differs from attached rounded tick; original MARKET->approved bounded LIMIT; selected leverage/TTL exact.",
+    "No fallback ID or reservation from dry/rejected/reducing/protection; current provenance/source/spec and nested-copy/validly resealed inconsistent data reject.",
+    "Future economic consumer rejects same-ID changed qty/margin/price/stop; not credited to standalone factory.",
+    "Separate real two-entry opening-cash+fee joint-cap negative and positive boundary is future cash-hold acceptance debt."
+  ],
+  "existing_test_evidence_read_only": [
+    "tests/unit/risk/test_risk_math_golden.py:988",
+    "tests/unit/risk/test_risk_math_golden.py:1103",
+    "tests/unit/risk/test_book.py:1023",
+    "tests/unit/risk/test_book.py:1213",
+    "tests/unit/risk/test_r9_contracts.py:198",
+    "tests/unit/risk/test_engine_rules.py:378",
+    "tests/unit/risk/test_reservations.py:43",
+    "tests/unit/risk/test_r11_context_v2.py:113"
+  ],
+  "read_pins": {
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "bytes": 122095
+    },
+    "src/trader_domain/risk_verify.py": {
+      "sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "bytes": 94362
+    },
+    "src/trader_domain/risk_money.py": {
+      "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+      "bytes": 48542
+    },
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "bytes": 61847
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "bytes": 81370
+    },
+    "src/trader_domain/risk_intent.py": {
+      "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+      "bytes": 35314
+    },
+    "src/trader_domain/risk_verdict.py": {
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "bytes": 29630
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "tests/unit/risk/test_reservations.py": {
+      "sha256": "811adddc9053e4851ba1dcb3eb52834bd7ddf5fe36735314a096346a2404aff9",
+      "bytes": 24403
+    },
+    "tests/unit/risk/input_support.py": {
+      "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "bytes": 19471
+    },
+    "tests/unit/risk/test_book.py": {
+      "sha256": "9646502507c7e30b96c0157ffdd648dfc44e7fa3bb0e91fbb196ef4cd7d2f05a",
+      "bytes": 51009
+    },
+    "tests/unit/risk/test_risk_math_golden.py": {
+      "sha256": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02",
+      "bytes": 80458
+    },
+    "tests/unit/risk/test_r9_contracts.py": {
+      "sha256": "8d565a3b6ee59a07bdfbc7f7b7b39ee014719385ce5f831a28434fdef45b5bee",
+      "bytes": 9870
+    },
+    "tests/unit/risk/test_engine_rules.py": {
+      "sha256": "8abf89e07bb3a958a52093b67c7902c936b4192f55bee7d0a1bbc3c67e1e9057",
+      "bytes": 19196
+    },
+    "tests/unit/risk/test_r11_context_v2.py": {
+      "sha256": "b18d94cbe658b1de30ade6d626100b4b61f4f59ff9fb79d2c51bf8437e8e4ebf",
+      "bytes": 24373
+    },
+    ".cache/p4-design/PLAN.md": {
+      "sha256": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+      "bytes": 133671
+    }
+  },
+  "activity": {
+    "tracked_edits": 0,
+    "test_execution": 0,
+    "git_operations": 0,
+    "sync_operations": 0,
+    "router_calls": 0,
+    "memory_edits": 0,
+    "owned_cache_artifacts": 2
+  },
+  "next": "Root reads/adopts exact contract then separately authorizes source ownership; cache-only task does not start coding.",
+  "read_pins_stable_on_write": true,
+  "contract_md_sha256": "0a261759ca542aec206169f113253436174ca720b7789c5cbb42a618ca0d573b"
+}

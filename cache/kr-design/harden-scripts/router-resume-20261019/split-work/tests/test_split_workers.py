@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE / "stub"))
 sys.path.insert(0, str(HERE.parent))
 import xv_tops as xv
 from tests.test_xv_tops import FakeFiles, FakeSocket, FakeVenue, FixedCheck, MS, SOL_SNAPSHOT, top
-from tests.test_restart_recorder import RestartRecorder, FAKE_XV, ALL
+from tests.test_restart_recorder import RestartRecorder, FAKE_XV, FOREIGN, ALL
 
 
 class SplitWorkerTests(unittest.TestCase):
@@ -132,6 +132,22 @@ class SplitWorkerTests(unittest.TestCase):
                 self.assertEqual(xv.cli(["--layout"]), 0)
             self.assertEqual(json.loads(printer.call_args.args[0]), layout)
 
+    def test_migration_and_rollback_forward_gap_start_uses_latest_preserved_history(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(xv, "ROOT", Path(folder)), mock.patch.object(xv, "now_ms", return_value=999999):
+            owner = "kraken-btc-eth"
+            self.assertEqual(asyncio.run(xv.start_record_ms(owner)), 999999)
+            legacy = xv.venue_folder("kraken")
+            legacy.mkdir(parents=True)
+            (legacy / "2026-10-19.jsonl").write_text(json.dumps({"rt_ns": 1000 * MS}) + "\n")
+            self.assertEqual(asyncio.run(xv.start_record_ms(owner)), 1000)
+            own = xv.venue_folder(owner)
+            own.mkdir(parents=True)
+            path = own / "2026-10-19.jsonl"
+            path.write_text(json.dumps({"rt_ns": 800 * MS}) + "\n")
+            self.assertEqual(asyncio.run(xv.start_record_ms(owner)), 1000)
+            path.write_text(json.dumps({"rt_ns": 1200 * MS}) + "\n")
+            self.assertEqual(asyncio.run(xv.start_record_ms(owner)), 1200)
+
     def test_run_venue_subscription_owns_only_its_partition_and_one_index(self):
         for worker in xv.KRAKEN_WORKERS:
             async def run():
@@ -152,7 +168,7 @@ class SplitWorkerTests(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("START_SCRIPT_TEST") == "1", "isolated /data tmpfs only")
 class SplitRestartTests(RestartRecorder):
     def test_legacy_unsplit_process_is_stopped_before_new_workers_start(self):
-        proc = subprocess.Popen([sys.executable, "-I", "/data/recorder/xv_tops.py", "--venue", "kraken"])
+        proc = subprocess.Popen([sys.executable, "-I", "/data/recorder/xv_tops.py", "--venue", "kraken"], stdout=subprocess.PIPE, text=True)
         self.foreign.append(proc)
         self.wait_running(["xv-kraken"])
         result = self.restart()
@@ -161,7 +177,7 @@ class SplitRestartTests(RestartRecorder):
         self.wait_running(ALL)
 
     def test_a_single_split_worker_and_stale_legacy_pid_are_recovered(self):
-        proc = subprocess.Popen([sys.executable, "-I", "/data/recorder/xv_tops.py", "--worker", "kraken-other"])
+        proc = subprocess.Popen([sys.executable, "-I", "/data/recorder/xv_tops.py", "--worker", "kraken-other"], stdout=subprocess.PIPE, text=True)
         self.foreign.append(proc)
         self.wait_running(["xv-kraken-other"])
         Path("/data/tape/.xv-kraken.lock").write_text("99999999\n")
@@ -182,12 +198,27 @@ class SplitRestartTests(RestartRecorder):
         self.assertIn("put back /data/recorder/xv_tops.py", result.stdout)
         self.wait_running(["recorder", "xv-binance", "xv-bybit", "xv-okx", "xv-kraken"])
 
+    def test_recognized_shared_gate_holder_without_own_pid_lock_refuses_every_stop(self):
+        before = self.start()
+        code = FOREIGN.replace('lock = open(sys.argv[1], "a")', 'lock = open("/data/tape/.xv-kraken.lock", "a")')
+        code = code.replace("fcntl.LOCK_EX", "fcntl.LOCK_SH")
+        Path("/data/recorder/xv_tops.py").write_text(code)
+        proc = subprocess.Popen([sys.executable, "-I", "/data/recorder/xv_tops.py", "--worker", "kraken-other"],
+                                stdout=subprocess.PIPE, text=True)
+        self.foreign.append(proc)
+        self.assertEqual(proc.stdout.readline().strip(), "held")
+        result = self.restart()
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertNotIn("SIGTERM", result.stdout)
+        self.assertEqual(self.running(), before)
+
 
 def load_tests(loader, tests, pattern):
     # The original restart suite runs once as its own module; this module adds only new migration cases.
     suite = unittest.TestSuite([loader.loadTestsFromTestCase(SplitWorkerTests)])
     for name in ("test_legacy_unsplit_process_is_stopped_before_new_workers_start",
                  "test_a_single_split_worker_and_stale_legacy_pid_are_recovered",
-                 "test_partial_split_start_failure_restores_legacy_source_and_start_script"):
+                 "test_partial_split_start_failure_restores_legacy_source_and_start_script",
+                 "test_recognized_shared_gate_holder_without_own_pid_lock_refuses_every_stop"):
         suite.addTest(SplitRestartTests(name))
     return suite

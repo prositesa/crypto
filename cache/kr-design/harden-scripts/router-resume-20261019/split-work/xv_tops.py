@@ -1452,6 +1452,15 @@ def take_legacy_guard():
     return handle
 
 
+async def start_record_ms(owner: str) -> int:
+    """Latest preserved history, including rollback-to-legacy between two split runs."""
+    points = [await asyncio.to_thread(last_record_ms, venue_folder(owner))]
+    if owner in KRAKEN_WORKERS:
+        points.append(await asyncio.to_thread(last_record_ms, venue_folder("kraken")))
+    available = [point for point in points if point is not None]
+    return max(available) if available else now_ms()
+
+
 async def main(venue: str, worker: str | None = None) -> None:
     """One venue's recorder: its lock, folder, log, guard, sink, the venue task, the flusher, maintenance and lag rows."""
     owner = worker or venue
@@ -1478,11 +1487,7 @@ async def main(venue: str, worker: str | None = None) -> None:
     stop = asyncio.Event()
     guard = ReserveGuard()
     files = DayFile(venue_folder(owner), guard, **({"worker": worker} if worker is not None else {}))
-    start_from = await asyncio.to_thread(last_record_ms, files.folder)
-    if start_from is None and worker is not None:
-        # First migration: bridge from the final unsplit record without rewriting old history.
-        start_from = await asyncio.to_thread(last_record_ms, venue_folder("kraken"))
-    start_from = start_from or now_ms()
+    start_from = await start_record_ms(owner)
     sink = WorkerSink(files, worker, guard=guard) if worker is not None else Sink(files, guard=guard)
     check = NameCheck()
     options = {"worker": worker} if worker is not None else {}

@@ -10,6 +10,13 @@ metadata:
 
 ## Latest verified state: transcript reconciliation, 2026-10-19
 
+- Loose-file follow-up: 16 unchanged PyPI metadata JSON files now collected INSIDE canonical
+  .cache/linux-lock/pypi-metadata/ under original filenames (research only, locks unchanged).
+  aup.txt is Anthropic Usage Policy text, retained at .cache/ai-tools/aup.txt. Global Claude/
+  Git config is not this project's memory; .env is sensitive/unresolved and was not imported.
+  No laptop originals moved/deleted here. All new project artifacts must stay in CRYPTO.
+
+
 - Latest Copilot fix: source clean in both generated copies, but umbrella contains >43k
   ignored cache files and long-path warnings. New sync contexts redirect to original
   checkout for cache/memory; WIP remains preserved. Existing consolidation discovers current

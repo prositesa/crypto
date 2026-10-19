@@ -1,0 +1,39 @@
+{
+ "status": "shadow_candidate_tests_pass_independent_final_review_and_router_acceptance_pending",
+ "production_files_changed": false,
+ "sources": {
+  "xv_tops.py": "99d986e02fecef0dcc49c4fed6473d4c6035b452059a637bbda32a2f0a290b2a",
+  "start-recorder.sh": "10c11650d449c2c45570f05c20aa7766dd6ada3d33fbd0ab317e98024e4cf12a",
+  "restart-recorder.sh": "22ac23259f3775fbe209c556aeeee58bd922402068c717f2009f3ecdbce267ee"
+ },
+ "changed_tests_and_fixture": {
+  "tests/test_xv_tops_rev.py": "b004f274ff0b5cef9898d87434419818efb31ab755c8ba5f39e802ec49ff145c",
+  "tests/test_start_recorder.py": "a285f90e9fa631437541c2dbc4c9ce1a2bb8db315bcffd5ea053a397870b234a",
+  "tests/test_restart_recorder.py": "9b32e2b778c298b15032527b3d7f6fd1070bb055cba4614b626564eddb3f1a49",
+  "tests/test_split_workers.py": "d05ca4d68f506bdf4019e58e5325900cce51c83b935538ef3c4f8d484038557b",
+  "tests/test_ready_queue.py": "0ba6f939ed5f5ff6354de33f1abae559ef8c83a435cac4548e3fb1b8b317bca8",
+  "test-inputs/ready-burst-frames.json": "73c13931324762688f9dcacfc1d8984ca6f78080924cbbd6be120d9a14e23d1e"
+ },
+ "linux_image": "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+ "isolation": "Docker --rm --network none --pull=never; split-work mounted /src:ro; tmpfs /tmp; behavior leg additionally tmpfs /data and START_SCRIPT_TEST=1. cp -r /src /tmp/w; unchanged test-inputs/tape_recorder.py copied only into temporary clone's root for existing source-routing tests.",
+ "checks": [
+  {"modules": "unittest discover -s tests -t . -p test_xv_tops*.py", "result": "89 PASS", "seconds": 2.547, "exit": 0, "scope": "final source including cooperative yield; includes actual offline source selftest"},
+  {"modules": "unittest discover -s tests -t . -p test_ready_queue.py", "result": "1 PASS covering 8 positive/negative subcases", "seconds": 0.044, "exit": 0, "scope": "final deterministic eager-queue fairness/no-loss and counter restoration"},
+  {"modules": "unittest discover -s tests -t . -p test_split_workers.py without START_SCRIPT_TEST", "result": "12 PASS; 4 behavior cases intentionally skipped", "seconds": 0.055, "exit": 0, "scope": "partition, gap, metadata, actual flock, refusal-before-log, history, maintenance, cancelled-thread shutdown"},
+  {"modules": "unittest discover -s tests -t . -p test_start_recorder.py START_SCRIPT_TEST=1", "result": "9 PASS; no skips", "seconds": 57.897, "exit": 0},
+  {"modules": "unittest discover -s tests -t . -p test_restart_recorder.py START_SCRIPT_TEST=1", "result": "11 PASS; no skips", "seconds": 126.034, "exit": 0},
+  {"modules": "unittest discover -s tests -t . -p test_split_workers.py START_SCRIPT_TEST=1", "result": "15 PASS; no skips", "seconds": 59.985, "exit": 0, "scope": "11 then-present functional plus 4 migration behaviors; later added cancelled-thread proof passed in focused functional leg; helper/starter unchanged"}
+ ],
+ "expected_source_selftest": "SELFTEST: PASS (17 of 17 checks passed; no network was used)",
+ "known_intermediate_failures": [
+  "First new metadata-summary assertion treated summary_lines strings as dicts; test fixed to parse actual return type.",
+  "First migration test cleanup Popen.stdout=None raised AttributeError after successful behavior; fixtures fixed to stdout=PIPE.",
+  "Changed starter's old four-worker count/slice expectations were updated to five-worker contract; final changed module passed."
+ ],
+ "pending": [
+  "Independent final source/test review closure.",
+  "Root controlled staging through sync_state.py deploy, mandatory final staged-file test leg and router selfchecks.",
+  "Simultaneous 120-second split-group replay, aggregate 6000 frames/s, with exact routing/counts, each worker CPU<=0.7 and p99<=20ms; aggregate CPU retained.",
+  "New source paced replay and live lag/first-day acceptance; retained original failures remain explicit; no evidence-clock start."
+ ]
+}

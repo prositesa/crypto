@@ -1,0 +1,743 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: C:\Users\NSDAA\CRYPTO
+configfile: pyproject.toml
+plugins: anyio-4.15.1, hypothesis-6.168.5, cov-7.1.0
+collected 49 items / 2 deselected / 47 selected
+
+tests\unit\risk\test_memory_store.py F.....FF..F..FF.........F.......... [ 74%]
+.......F....                                                             [100%]
+
+================================== FAILURES ===================================
+______ test_real_rejected_nondry_answer_commits_without_inventing_a_hold ______
+
+    def test_real_rejected_nondry_answer_commits_without_inventing_a_hold() -> None:
+        case = _case()
+        approved_case(case)
+        rejected = (*case[:5], replace(case[5], downward_multipliers=(D(0),)))
+        repo = _repo(rejected)
+        unit = _ordinary(repo, rejected)
+        assert unit.answer.verdict.decision is VerdictDecision.REJECTED
+        assert not unit.answer.verdict.dry_run
+        assert unit.answer.approval is None
+>       result = repo.commit(unit)
+                 ^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:255: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:697: in commit
+    candidate, returned = self._prepare(base, unit, request, key, content, expected)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:732: in _prepare
+    records = _audit(unit.records, request, expected, content, answer, book)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+proposed = (RiskCheckRecord(record_kind=<RecordKind.RISK_CHECK: 'RISK_CHECK'>, prev_hash='000000000000000000000000000000000000000...it HUMAN policy)']}}, ceiling_set_sha256=None, guard_facts_sha256=None, facts_seq=None, decision_context_sha256=None),)
+request = EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_...one, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000))
+expected = AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000')
+content = b'{"action":"ENTER_LONG","authority_kind":null,"authority_ref":null,"authority_scope":null,"authority_valid_until_utc_...ime_in_force":"GTC","timeframe":"1h","trade_ref":"NEW","trigger_ref":"opp_01JC0000000000000000000000","venue":"USD_M"}'
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_4KQBMG7VSVV557K7P0NY4JMR3G', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+book = _Book(revision=0, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, v...=False, working_reset_pending=False),), ledger=ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=0, items=()))
+
+    def _audit(
+        proposed: tuple[AuditItem, ...],
+        request: EvaluationRequest,
+        expected: AdmissionStamp,
+        content: bytes,
+        answer: GateAnswer,
+        book: _Book,
+    ) -> tuple[AuditItem, ...]:
+        try:
+            _tuple(proposed)
+            records = tuple(_record(record) for record in proposed)
+            if not records or type(records[-1]) is not RiskCheckRecord:
+                raise AuditWriteError("a decision batch ends in its check record")
+            verify_chain(records, start=expected.audit_head)
+            scopes = {
+                state.scope.kind.value
+                if state.scope.venue is None
+                else f"{state.scope.kind.value}:{state.scope.venue.value}"
+                for state in book.states
+            }
+            for record in records[:-1]:
+                if isinstance(record, RiskCheckRecord):
+                    raise AuditWriteError("only the final record is a decision check")
+                if isinstance(record, RiskStateRecord):
+                    if record.book is not request.intent.book:
+                        raise AuditWriteError("state record belongs to another book")
+                else:
+                    event = record.event
+                    if (
+                        not isinstance(event, KillSwitchEngaged | KillSwitchReleased)
+                        or event.book is not request.intent.book
+                        or event.scope not in scopes
+                    ):
+                        raise AuditWriteError("unsupported or foreign scoped state event")
+            final = records[-1]
+            rebuilt = check_record(
+                request.intent,
+                answer.verdict,
+                prev_hash=final.prev_hash,
+                at_utc_ns=final.at_utc_ns,
+                ceiling_set_sha256=final.ceiling_set_sha256,
+                guard_facts_sha256=final.guard_facts_sha256,
+                facts_seq=final.facts_seq,
+                decision_context_sha256=final.decision_context_sha256,
+            )
+            if (
+                canonical_bytes(final.intent) != content
+                or final.book is not request.intent.book
+                or final.intent_id != request.intent.intent_id
+                or canonical_bytes(final.verdict) != canonical_bytes(plain_object(answer.verdict))
+                or final.to_json() != rebuilt.to_json()
+            ):
+>               raise AuditWriteError("final record differs from request or answer")
+E               trader_domain.risk_ports.AuditWriteError: final record differs from request or answer
+
+src\trader\risk\memory_store.py:432: AuditWriteError
+____ test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[reduction] ____
+
+mode = 'reduction'
+
+    @pytest.mark.parametrize("mode", ["reduction", "rejection", "protection"])
+    def test_nonentry_answer_cannot_attach_even_a_valid_entry_spec(mode: str) -> None:
+        entry = _case()
+        entry_repo = _repo(entry)
+        spec = _unit(entry_repo, entry).reservation_spec
+        assert spec is not None
+        if mode == "reduction":
+            case = _close_case()
+        elif mode == "rejection":
+            case = (*entry[:5], replace(entry[5], downward_multipliers=(D(0),)))
+        else:
+            case = management_case()
+        repo = _repo(case)
+        unit = _ordinary(repo, case, full_context=mode == "protection")
+        before = _snapshot(repo)
+        with pytest.raises(InvalidCommit, match="exactly one reservation"):
+>           repo.commit(replace(unit, reservation_spec=spec))
+
+tests\unit\risk\test_memory_store.py:346: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:697: in commit
+    candidate, returned = self._prepare(base, unit, request, key, content, expected)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:732: in _prepare
+    records = _audit(unit.records, request, expected, content, answer, book)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+proposed = (RiskCheckRecord(record_kind=<RecordKind.RISK_CHECK: 'RISK_CHECK'>, prev_hash='000000000000000000000000000000000000000...servation_id': None}, ceiling_set_sha256=None, guard_facts_sha256=None, facts_seq=None, decision_context_sha256=None),)
+request = EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_...=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1791619200000000000))
+expected = AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000')
+content = b'{"action":"CLOSE","authority_kind":"PLAN","authority_ref":"dec_01JA0000000000000000000000","authority_scope":{"clust...ame":null,"trade_ref":"trd_01JA0000000000000000000000","trigger_ref":"opp_01JC0000000000000000000000","venue":"USD_M"}'
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_8M6D4NK0PJKQ1B07KAV1EQQZ1D', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...ne, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, protection_approval=None)
+book = _Book(revision=0, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, v...=False, working_reset_pending=False),), ledger=ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=0, items=()))
+
+    def _audit(
+        proposed: tuple[AuditItem, ...],
+        request: EvaluationRequest,
+        expected: AdmissionStamp,
+        content: bytes,
+        answer: GateAnswer,
+        book: _Book,
+    ) -> tuple[AuditItem, ...]:
+        try:
+            _tuple(proposed)
+            records = tuple(_record(record) for record in proposed)
+            if not records or type(records[-1]) is not RiskCheckRecord:
+                raise AuditWriteError("a decision batch ends in its check record")
+            verify_chain(records, start=expected.audit_head)
+            scopes = {
+                state.scope.kind.value
+                if state.scope.venue is None
+                else f"{state.scope.kind.value}:{state.scope.venue.value}"
+                for state in book.states
+            }
+            for record in records[:-1]:
+                if isinstance(record, RiskCheckRecord):
+                    raise AuditWriteError("only the final record is a decision check")
+                if isinstance(record, RiskStateRecord):
+                    if record.book is not request.intent.book:
+                        raise AuditWriteError("state record belongs to another book")
+                else:
+                    event = record.event
+                    if (
+                        not isinstance(event, KillSwitchEngaged | KillSwitchReleased)
+                        or event.book is not request.intent.book
+                        or event.scope not in scopes
+                    ):
+                        raise AuditWriteError("unsupported or foreign scoped state event")
+            final = records[-1]
+            rebuilt = check_record(
+                request.intent,
+                answer.verdict,
+                prev_hash=final.prev_hash,
+                at_utc_ns=final.at_utc_ns,
+                ceiling_set_sha256=final.ceiling_set_sha256,
+                guard_facts_sha256=final.guard_facts_sha256,
+                facts_seq=final.facts_seq,
+                decision_context_sha256=final.decision_context_sha256,
+            )
+            if (
+                canonical_bytes(final.intent) != content
+                or final.book is not request.intent.book
+                or final.intent_id != request.intent.intent_id
+                or canonical_bytes(final.verdict) != canonical_bytes(plain_object(answer.verdict))
+                or final.to_json() != rebuilt.to_json()
+            ):
+>               raise AuditWriteError("final record differs from request or answer")
+E               trader_domain.risk_ports.AuditWriteError: final record differs from request or answer
+
+src\trader\risk\memory_store.py:432: AuditWriteError
+____ test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[rejection] ____
+
+mode = 'rejection'
+
+    @pytest.mark.parametrize("mode", ["reduction", "rejection", "protection"])
+    def test_nonentry_answer_cannot_attach_even_a_valid_entry_spec(mode: str) -> None:
+        entry = _case()
+        entry_repo = _repo(entry)
+        spec = _unit(entry_repo, entry).reservation_spec
+        assert spec is not None
+        if mode == "reduction":
+            case = _close_case()
+        elif mode == "rejection":
+            case = (*entry[:5], replace(entry[5], downward_multipliers=(D(0),)))
+        else:
+            case = management_case()
+        repo = _repo(case)
+        unit = _ordinary(repo, case, full_context=mode == "protection")
+        before = _snapshot(repo)
+        with pytest.raises(InvalidCommit, match="exactly one reservation"):
+>           repo.commit(replace(unit, reservation_spec=spec))
+
+tests\unit\risk\test_memory_store.py:346: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:697: in commit
+    candidate, returned = self._prepare(base, unit, request, key, content, expected)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:732: in _prepare
+    records = _audit(unit.records, request, expected, content, answer, book)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+proposed = (RiskCheckRecord(record_kind=<RecordKind.RISK_CHECK: 'RISK_CHECK'>, prev_hash='000000000000000000000000000000000000000...it HUMAN policy)']}}, ceiling_set_sha256=None, guard_facts_sha256=None, facts_seq=None, decision_context_sha256=None),)
+request = EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_...one, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000))
+expected = AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000')
+content = b'{"action":"ENTER_LONG","authority_kind":null,"authority_ref":null,"authority_scope":null,"authority_valid_until_utc_...ime_in_force":"GTC","timeframe":"1h","trade_ref":"NEW","trigger_ref":"opp_01JC0000000000000000000000","venue":"USD_M"}'
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_4KQBMG7VSVV557K7P0NY4JMR3G', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None)
+book = _Book(revision=0, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, v...=False, working_reset_pending=False),), ledger=ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=0, items=()))
+
+    def _audit(
+        proposed: tuple[AuditItem, ...],
+        request: EvaluationRequest,
+        expected: AdmissionStamp,
+        content: bytes,
+        answer: GateAnswer,
+        book: _Book,
+    ) -> tuple[AuditItem, ...]:
+        try:
+            _tuple(proposed)
+            records = tuple(_record(record) for record in proposed)
+            if not records or type(records[-1]) is not RiskCheckRecord:
+                raise AuditWriteError("a decision batch ends in its check record")
+            verify_chain(records, start=expected.audit_head)
+            scopes = {
+                state.scope.kind.value
+                if state.scope.venue is None
+                else f"{state.scope.kind.value}:{state.scope.venue.value}"
+                for state in book.states
+            }
+            for record in records[:-1]:
+                if isinstance(record, RiskCheckRecord):
+                    raise AuditWriteError("only the final record is a decision check")
+                if isinstance(record, RiskStateRecord):
+                    if record.book is not request.intent.book:
+                        raise AuditWriteError("state record belongs to another book")
+                else:
+                    event = record.event
+                    if (
+                        not isinstance(event, KillSwitchEngaged | KillSwitchReleased)
+                        or event.book is not request.intent.book
+                        or event.scope not in scopes
+                    ):
+                        raise AuditWriteError("unsupported or foreign scoped state event")
+            final = records[-1]
+            rebuilt = check_record(
+                request.intent,
+                answer.verdict,
+                prev_hash=final.prev_hash,
+                at_utc_ns=final.at_utc_ns,
+                ceiling_set_sha256=final.ceiling_set_sha256,
+                guard_facts_sha256=final.guard_facts_sha256,
+                facts_seq=final.facts_seq,
+                decision_context_sha256=final.decision_context_sha256,
+            )
+            if (
+                canonical_bytes(final.intent) != content
+                or final.book is not request.intent.book
+                or final.intent_id != request.intent.intent_id
+                or canonical_bytes(final.verdict) != canonical_bytes(plain_object(answer.verdict))
+                or final.to_json() != rebuilt.to_json()
+            ):
+>               raise AuditWriteError("final record differs from request or answer")
+E               trader_domain.risk_ports.AuditWriteError: final record differs from request or answer
+
+src\trader\risk\memory_store.py:432: AuditWriteError
+___ test_original_request_retry_precedes_stale_cas_and_never_renews_result ____
+
+    def test_original_request_retry_precedes_stale_cas_and_never_renews_result() -> None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        first = repo.commit(unit)
+        assert isinstance(first, Committed)
+        second_case = _close_case(identity=2)
+>       assert isinstance(repo.commit(_close(repo, second_case)), Committed)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:395: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:697: in commit
+    candidate, returned = self._prepare(base, unit, request, key, content, expected)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:732: in _prepare
+    records = _audit(unit.records, request, expected, content, answer, book)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+proposed = (RiskCheckRecord(record_kind=<RecordKind.RISK_CHECK: 'RISK_CHECK'>, prev_hash='a9b409dacf53d9caf43e0ffee222470c62b619b...servation_id': None}, ceiling_set_sha256=None, guard_facts_sha256=None, facts_seq=None, decision_context_sha256=None),)
+request = EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_...=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1791619200000000000))
+expected = AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=1, audit_head='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2')
+content = b'{"action":"CLOSE","authority_kind":"PLAN","authority_ref":"dec_01JA0000000000000000000000","authority_scope":{"clust...ame":null,"trade_ref":"trd_01JA0000000000000000000000","trigger_ref":"opp_01JC0000000000000000000000","venue":"USD_M"}'
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_PYP568KBHXKP7B88W4M2KY56D9', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...ne, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, protection_approval=None)
+book = _Book(revision=1, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, v...d.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=None, conflicts=()),)))
+
+    def _audit(
+        proposed: tuple[AuditItem, ...],
+        request: EvaluationRequest,
+        expected: AdmissionStamp,
+        content: bytes,
+        answer: GateAnswer,
+        book: _Book,
+    ) -> tuple[AuditItem, ...]:
+        try:
+            _tuple(proposed)
+            records = tuple(_record(record) for record in proposed)
+            if not records or type(records[-1]) is not RiskCheckRecord:
+                raise AuditWriteError("a decision batch ends in its check record")
+            verify_chain(records, start=expected.audit_head)
+            scopes = {
+                state.scope.kind.value
+                if state.scope.venue is None
+                else f"{state.scope.kind.value}:{state.scope.venue.value}"
+                for state in book.states
+            }
+            for record in records[:-1]:
+                if isinstance(record, RiskCheckRecord):
+                    raise AuditWriteError("only the final record is a decision check")
+                if isinstance(record, RiskStateRecord):
+                    if record.book is not request.intent.book:
+                        raise AuditWriteError("state record belongs to another book")
+                else:
+                    event = record.event
+                    if (
+                        not isinstance(event, KillSwitchEngaged | KillSwitchReleased)
+                        or event.book is not request.intent.book
+                        or event.scope not in scopes
+                    ):
+                        raise AuditWriteError("unsupported or foreign scoped state event")
+            final = records[-1]
+            rebuilt = check_record(
+                request.intent,
+                answer.verdict,
+                prev_hash=final.prev_hash,
+                at_utc_ns=final.at_utc_ns,
+                ceiling_set_sha256=final.ceiling_set_sha256,
+                guard_facts_sha256=final.guard_facts_sha256,
+                facts_seq=final.facts_seq,
+                decision_context_sha256=final.decision_context_sha256,
+            )
+            if (
+                canonical_bytes(final.intent) != content
+                or final.book is not request.intent.book
+                or final.intent_id != request.intent.intent_id
+                or canonical_bytes(final.verdict) != canonical_bytes(plain_object(answer.verdict))
+                or final.to_json() != rebuilt.to_json()
+            ):
+>               raise AuditWriteError("final record differs from request or answer")
+E               trader_domain.risk_ports.AuditWriteError: final record differs from request or answer
+
+src\trader\risk\memory_store.py:432: AuditWriteError
+_ test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[enum-string] _
+
+forgery = 'enum-string'
+
+    @pytest.mark.parametrize("forgery", ["extra", "enum-string", "nested-price-string", "bool-time"])
+    def test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra(forgery: str) -> None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        intent = unit.request.intent
+        if forgery == "extra":
+            vars(intent)["unregistered_field"] = 1
+        elif forgery == "enum-string":
+            object.__setattr__(intent, "book", "PAPER")
+        elif forgery == "bool-time":
+            object.__setattr__(intent, "created_utc_ns", True)
+        else:
+            assert intent.protection is not None
+            assert intent.protection.stop is not None
+            object.__setattr__(intent.protection.stop, "trigger_price", "99")
+        before = _snapshot(repo)
+        with pytest.raises(InvalidCommit, match="domain fields"):
+>           repo.commit(unit)
+
+tests\unit\risk\test_memory_store.py:441: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:686: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:331: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:207: in _model
+    copied = kind.model_validate_json(value.model_dump_json())
+                                      ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = TradeIntent(book='PAPER', origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000001', decisio...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+indent = None, ensure_ascii = False, include = None, exclude = None
+context = None, by_alias = None, exclude_unset = False, exclude_defaults = False
+exclude_none = False, exclude_computed_fields = False, round_trip = False
+warnings = True, fallback = None, serialize_as_any = False
+polymorphic_serialization = None
+
+    def model_dump_json(
+        self,
+        *,
+        indent: int | None = None,
+        ensure_ascii: bool = False,
+        include: IncEx | None = None,
+        exclude: IncEx | None = None,
+        context: Any | None = None,
+        by_alias: bool | None = None,
+        exclude_unset: bool = False,
+        exclude_defaults: bool = False,
+        exclude_none: bool = False,
+        exclude_computed_fields: bool = False,
+        round_trip: bool = False,
+        warnings: bool | Literal['none', 'warn', 'error'] = True,
+        fallback: Callable[[Any], Any] | None = None,
+        serialize_as_any: bool = False,
+        polymorphic_serialization: bool | None = None,
+    ) -> str:
+        """!!! abstract "Usage Documentation"
+            [`model_dump_json`](../concepts/serialization.md#json-mode)
+    
+        Generates a JSON representation of the model using Pydantic's `to_json` method.
+    
+        Args:
+            indent: Indentation to use in the JSON output. If None is passed, the output will be compact.
+            ensure_ascii: If `True`, the output is guaranteed to have all incoming non-ASCII characters escaped.
+                If `False` (the default), these characters will be output as-is.
+            include: Field(s) to include in the JSON output.
+            exclude: Field(s) to exclude from the JSON output.
+            context: Additional context to pass to the serializer.
+            by_alias: Whether to serialize using field aliases.
+            exclude_unset: Whether to exclude fields that have not been explicitly set.
+            exclude_defaults: Whether to exclude fields that are set to their default value.
+            exclude_none: Whether to exclude fields that have a value of `None`.
+            exclude_computed_fields: Whether to exclude computed fields.
+                While this can be useful for round-tripping, it is usually recommended to use the dedicated
+                `round_trip` parameter instead.
+            round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].
+            warnings: How to handle serialization errors. False/"none" ignores them, True/"warn" logs errors,
+                "error" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].
+            fallback: A function to call when an unknown value is encountered. If not provided,
+                a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.
+            serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.
+            polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.
+    
+        Returns:
+            A JSON string representation of the model.
+        """
+>       return self.__pydantic_serializer__.to_json(
+            self,
+            indent=indent,
+            ensure_ascii=ensure_ascii,
+            include=include,
+            exclude=exclude,
+            context=context,
+            by_alias=by_alias,
+            exclude_unset=exclude_unset,
+            exclude_defaults=exclude_defaults,
+            exclude_none=exclude_none,
+            exclude_computed_fields=exclude_computed_fields,
+            round_trip=round_trip,
+            warnings=warnings,
+            fallback=fallback,
+            serialize_as_any=serialize_as_any,
+            polymorphic_serialization=polymorphic_serialization,
+        ).decode()
+E       UserWarning: Pydantic serializer warnings:
+E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='book', input_value='PAPER', input_type=str])
+
+.venv\Lib\site-packages\pydantic\main.py:542: UserWarning
+_ test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[nested-price-string] _
+
+forgery = 'nested-price-string'
+
+    @pytest.mark.parametrize("forgery", ["extra", "enum-string", "nested-price-string", "bool-time"])
+    def test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra(forgery: str) -> None:
+        case = _case()
+        repo = _repo(case)
+        unit = _unit(repo, case)
+        intent = unit.request.intent
+        if forgery == "extra":
+            vars(intent)["unregistered_field"] = 1
+        elif forgery == "enum-string":
+            object.__setattr__(intent, "book", "PAPER")
+        elif forgery == "bool-time":
+            object.__setattr__(intent, "created_utc_ns", True)
+        else:
+            assert intent.protection is not None
+            assert intent.protection.stop is not None
+            object.__setattr__(intent.protection.stop, "trigger_price", "99")
+        before = _snapshot(repo)
+        with pytest.raises(InvalidCommit, match="domain fields"):
+>           repo.commit(unit)
+
+tests\unit\risk\test_memory_store.py:441: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:686: in commit
+    request, key, content = _request(unit.request)
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:331: in _request
+    intent = _model(TradeIntent, value.intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:207: in _model
+    copied = kind.model_validate_json(value.model_dump_json())
+                                      ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+indent = None, ensure_ascii = False, include = None, exclude = None
+context = None, by_alias = None, exclude_unset = False, exclude_defaults = False
+exclude_none = False, exclude_computed_fields = False, round_trip = False
+warnings = True, fallback = None, serialize_as_any = False
+polymorphic_serialization = None
+
+    def model_dump_json(
+        self,
+        *,
+        indent: int | None = None,
+        ensure_ascii: bool = False,
+        include: IncEx | None = None,
+        exclude: IncEx | None = None,
+        context: Any | None = None,
+        by_alias: bool | None = None,
+        exclude_unset: bool = False,
+        exclude_defaults: bool = False,
+        exclude_none: bool = False,
+        exclude_computed_fields: bool = False,
+        round_trip: bool = False,
+        warnings: bool | Literal['none', 'warn', 'error'] = True,
+        fallback: Callable[[Any], Any] | None = None,
+        serialize_as_any: bool = False,
+        polymorphic_serialization: bool | None = None,
+    ) -> str:
+        """!!! abstract "Usage Documentation"
+            [`model_dump_json`](../concepts/serialization.md#json-mode)
+    
+        Generates a JSON representation of the model using Pydantic's `to_json` method.
+    
+        Args:
+            indent: Indentation to use in the JSON output. If None is passed, the output will be compact.
+            ensure_ascii: If `True`, the output is guaranteed to have all incoming non-ASCII characters escaped.
+                If `False` (the default), these characters will be output as-is.
+            include: Field(s) to include in the JSON output.
+            exclude: Field(s) to exclude from the JSON output.
+            context: Additional context to pass to the serializer.
+            by_alias: Whether to serialize using field aliases.
+            exclude_unset: Whether to exclude fields that have not been explicitly set.
+            exclude_defaults: Whether to exclude fields that are set to their default value.
+            exclude_none: Whether to exclude fields that have a value of `None`.
+            exclude_computed_fields: Whether to exclude computed fields.
+                While this can be useful for round-tripping, it is usually recommended to use the dedicated
+                `round_trip` parameter instead.
+            round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].
+            warnings: How to handle serialization errors. False/"none" ignores them, True/"warn" logs errors,
+                "error" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].
+            fallback: A function to call when an unknown value is encountered. If not provided,
+                a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.
+            serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.
+            polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.
+    
+        Returns:
+            A JSON string representation of the model.
+        """
+>       return self.__pydantic_serializer__.to_json(
+            self,
+            indent=indent,
+            ensure_ascii=ensure_ascii,
+            include=include,
+            exclude=exclude,
+            context=context,
+            by_alias=by_alias,
+            exclude_unset=exclude_unset,
+            exclude_defaults=exclude_defaults,
+            exclude_none=exclude_none,
+            exclude_computed_fields=exclude_computed_fields,
+            round_trip=round_trip,
+            warnings=warnings,
+            fallback=fallback,
+            serialize_as_any=serialize_as_any,
+            polymorphic_serialization=polymorphic_serialization,
+        ).decode()
+E       UserWarning: Pydantic serializer warnings:
+E         PydanticSerializationUnexpectedValue(Expected `decimal` - serialized value may not be as expected [field_name='trigger_price', input_value='99', input_type=str])
+
+.venv\Lib\site-packages\pydantic\main.py:542: UserWarning
+__ test_full_base_reservations_are_bound_without_omitting_undispatched_hold ___
+
+    def test_full_base_reservations_are_bound_without_omitting_undispatched_hold() -> None:
+        case = _case()
+        old = make_reservation(
+            reservation_id="old-hold",
+            intent_id=make_intent().intent_id,
+            quantity=D(".01"),
+            entry_price=D(100),
+            stop_price=D(99),
+            margin=D(1),
+            trade_ref=None,
+        )
+        ledger = reserve(empty_ledger(case[0].book), ReservationSpec(old, case[3].scope)).ledger
+        repo = _repo(case, ledger)
+        omitted = _unit(repo, case)  # independently approved but omits this real repository hold
+        with pytest.raises(InvalidCommit, match="complete base book reservations"):
+            repo.commit(omitted)
+        corrected = (
+            case[0],
+            case[1].model_copy(update={"reservations": reservation_views(ledger).views}),
+            *case[2:],
+        )
+>       unit = _unit(repo, corrected)
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_memory_store.py:96: in _unit
+    answer = approved_case(case)
+             ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2...e3ef5365bde8ca92b1d73cbf51779dd7', canary_source=<CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None)))
+
+    def approved_case(case: FamilyCase) -> GateAnswer:
+        """Prove every gate and the full verifier-backed positive control are open."""
+        intent, inputs, limits, state, _, policy = case
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+>       assert report.open, report.codes
+               ^^^^^^^^^^^
+E       AssertionError: (<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>,)
+
+tests\unit\risk\gate_support.py:51: AssertionError
+_ test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_unchanged _
+
+    def test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_unchanged() -> None:
+        paper, backtest = _close_case(), _close_case(RiskBook.BACKTEST)
+        repo = MemoryRiskRepository(
+            states=(paper[3], backtest[3]),
+            ledgers=(empty_ledger(RiskBook.PAPER), empty_ledger(RiskBook.BACKTEST)),
+        )
+        first, second = _close(repo, paper), _close(repo, backtest)
+>       assert isinstance(repo.commit(first), Committed)
+                          ^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:758: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:697: in commit
+    candidate, returned = self._prepare(base, unit, request, key, content, expected)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:732: in _prepare
+    records = _audit(unit.records, request, expected, content, answer, book)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+proposed = (RiskCheckRecord(record_kind=<RecordKind.RISK_CHECK: 'RISK_CHECK'>, prev_hash='000000000000000000000000000000000000000...servation_id': None}, ceiling_set_sha256=None, guard_facts_sha256=None, facts_seq=None, decision_context_sha256=None),)
+request = EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_...=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1791619200000000000))
+expected = AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000')
+content = b'{"action":"CLOSE","authority_kind":"PLAN","authority_ref":"dec_01JA0000000000000000000000","authority_scope":{"clust...ame":null,"trade_ref":"trd_01JA0000000000000000000000","trigger_ref":"opp_01JC0000000000000000000000","venue":"USD_M"}'
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_8M6D4NK0PJKQ1B07KAV1EQQZ1D', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...ne, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, protection_approval=None)
+book = _Book(revision=0, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, v...=False, working_reset_pending=False),), ledger=ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=0, items=()))
+
+    def _audit(
+        proposed: tuple[AuditItem, ...],
+        request: EvaluationRequest,
+        expected: AdmissionStamp,
+        content: bytes,
+        answer: GateAnswer,
+        book: _Book,
+    ) -> tuple[AuditItem, ...]:
+        try:
+            _tuple(proposed)
+            records = tuple(_record(record) for record in proposed)
+            if not records or type(records[-1]) is not RiskCheckRecord:
+                raise AuditWriteError("a decision batch ends in its check record")
+            verify_chain(records, start=expected.audit_head)
+            scopes = {
+                state.scope.kind.value
+                if state.scope.venue is None
+                else f"{state.scope.kind.value}:{state.scope.venue.value}"
+                for state in book.states
+            }
+            for record in records[:-1]:
+                if isinstance(record, RiskCheckRecord):
+                    raise AuditWriteError("only the final record is a decision check")
+                if isinstance(record, RiskStateRecord):
+                    if record.book is not request.intent.book:
+                        raise AuditWriteError("state record belongs to another book")
+                else:
+                    event = record.event
+                    if (
+                        not isinstance(event, KillSwitchEngaged | KillSwitchReleased)
+                        or event.book is not request.intent.book
+                        or event.scope not in scopes
+                    ):
+                        raise AuditWriteError("unsupported or foreign scoped state event")
+            final = records[-1]
+            rebuilt = check_record(
+                request.intent,
+                answer.verdict,
+                prev_hash=final.prev_hash,
+                at_utc_ns=final.at_utc_ns,
+                ceiling_set_sha256=final.ceiling_set_sha256,
+                guard_facts_sha256=final.guard_facts_sha256,
+                facts_seq=final.facts_seq,
+                decision_context_sha256=final.decision_context_sha256,
+            )
+            if (
+                canonical_bytes(final.intent) != content
+                or final.book is not request.intent.book
+                or final.intent_id != request.intent.intent_id
+                or canonical_bytes(final.verdict) != canonical_bytes(plain_object(answer.verdict))
+                or final.to_json() != rebuilt.to_json()
+            ):
+>               raise AuditWriteError("final record differs from request or answer")
+E               trader_domain.risk_ports.AuditWriteError: final record differs from request or answer
+
+src\trader\risk\memory_store.py:432: AuditWriteError
+- generated xml file: C:\Users\NSDAA\CRYPTO\.cache\p4-impl\R11\resume-20261019\memory-store-pytest-b201c8fa41f54222bad124e61bdbd7fc\tests.xml -
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_memory_store.py::test_real_rejected_nondry_answer_commits_without_inventing_a_hold
+FAILED tests/unit/risk/test_memory_store.py::test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[reduction]
+FAILED tests/unit/risk/test_memory_store.py::test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[rejection]
+FAILED tests/unit/risk/test_memory_store.py::test_original_request_retry_precedes_stale_cas_and_never_renews_result
+FAILED tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[enum-string]
+FAILED tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[nested-price-string]
+FAILED tests/unit/risk/test_memory_store.py::test_full_base_reservations_are_bound_without_omitting_undispatched_hold
+FAILED tests/unit/risk/test_memory_store.py::test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_unchanged
+================= 8 failed, 39 passed, 2 deselected in 9.85s ==================

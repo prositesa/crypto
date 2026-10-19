@@ -1,0 +1,1218 @@
+{
+  "scope": "Exact original fixture, prepared canonical bytes +3 external anchors outside hostile; trace only records Decimal exceptions without changing arithmetic",
+  "context_hash": "ce60d02aededffa4861f1f6d822737eca9381db46751604dbc29a034cfc52a9a",
+  "release_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "context_bytes_sha256": "f58791b551ed8f0894c53c3f12bef0a8d12bb8e5da99086ce8a0fcd70149ba69",
+  "record_bytes_sha256": "9fccc3078cab17af9284a12a0c89f4ce35ac44d911af0ca7accd3db8c351b608",
+  "context": {
+    "prec": 2,
+    "Emin": -1,
+    "Emax": 1,
+    "all_traps": true
+  },
+  "expected": {
+    "verdict": {
+      "intent_id": "ti_NJ61ZT21R0GPAQ04Y8N35WDY62",
+      "book": "PAPER",
+      "venue": "OKX_SWAP",
+      "effect": "RISK_INCREASING",
+      "decision": "APPROVED",
+      "reason_codes": [],
+      "binding_constraint": null,
+      "approved_quantity": "100.00",
+      "approved_notional_usd": "100.00000000",
+      "approved_notional_fraction": "0.010000000000",
+      "effective_leverage": 1,
+      "margin_type": "ISOLATED",
+      "margin_asset": "USDT",
+      "max_loss_fraction": "0.000100000000",
+      "worst_case_loss_r": "1.000000000000",
+      "risk_reward_net": null,
+      "liq_price_estimate": null,
+      "liq_distance_fraction": null,
+      "liq_required_fraction": "0.08",
+      "cvar_contribution_fraction": null,
+      "utilization": [
+        {
+          "code": "RISK.LIMIT_POSITION_NOTIONAL",
+          "used": "100.00000000",
+          "limit": "2500.00000000",
+          "headroom_after": "2400.00000000",
+          "binding_scope": "VENUE"
+        },
+        {
+          "code": "RISK.LIMIT_UNDERLYING",
+          "used": "100.00000000",
+          "limit": "2500.00000000",
+          "headroom_after": "2400.00000000",
+          "binding_scope": "VENUE"
+        },
+        {
+          "code": "RISK.LIMIT_FAMILY",
+          "used": "1.00000000",
+          "limit": "150.00000000",
+          "headroom_after": "149.00000000",
+          "binding_scope": "VENUE"
+        },
+        {
+          "code": "RISK.LIMIT_ACCOUNT_EXPOSURE",
+          "used": "100.00000000",
+          "limit": "15000.00000000",
+          "headroom_after": "14900.00000000",
+          "binding_scope": "VENUE"
+        },
+        {
+          "code": "RISK.LIMIT_ACCOUNT_EXPOSURE",
+          "used": "100.00000000",
+          "limit": "10000.00000000",
+          "headroom_after": "9900.00000000",
+          "binding_scope": "VENUE"
+        },
+        {
+          "code": "RISK.LIMIT_OPEN_RISK",
+          "used": "1.00000000",
+          "limit": "150.00000000",
+          "headroom_after": "149.00000000",
+          "binding_scope": "VENUE"
+        },
+        {
+          "code": "RISK.LIMIT_CORRELATION",
+          "used": "1.00000000",
+          "limit": "100.00000000",
+          "headroom_after": "99.00000000",
+          "binding_scope": "VENUE"
+        },
+        {
+          "code": "RISK.LIMIT_STRESS_LOSS",
+          "used": "30.00000000",
+          "limit": "300.00000000",
+          "headroom_after": "270.00000000",
+          "binding_scope": "VENUE"
+        },
+        {
+          "code": "RISK.LIMIT_STRESS_LOSS",
+          "used": "30.00000000",
+          "limit": "1200.00000000",
+          "headroom_after": "1170.00000000",
+          "binding_scope": "VENUE"
+        },
+        {
+          "code": "RISK.LIMIT_MARGIN_BUDGET",
+          "used": "100.00000000",
+          "limit": "6000.00000000",
+          "headroom_after": "5900.00000000",
+          "binding_scope": "VENUE"
+        },
+        {
+          "code": "RISK.INSUFFICIENT_MARGIN",
+          "used": "100.00000000",
+          "limit": "10000.00000000",
+          "headroom_after": "9900.00000000",
+          "binding_scope": "VENUE"
+        },
+        {
+          "code": "RISK.LIMIT_OPEN_POSITIONS",
+          "used": "100.00000000",
+          "limit": "6",
+          "headroom_after": "-94.00000000",
+          "binding_scope": "VENUE"
+        }
+      ],
+      "limit_set_hash": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+      "limit_set_status": "REGISTRY_DEFAULT",
+      "valid_until_utc_ns": 1791619206000000000,
+      "inputs_hash": "479b4572527640dc9fcaee38582e1aadb5437e3b331ff70236e2c143a2316d1a",
+      "derived_hash": "32c6e504e5157680f69a7a5a43d44285db5807f1b0ba9cddf949fb9c227599f9",
+      "engine_version": "p4-r10",
+      "dry_run": false,
+      "reservation_id": "rsv-factory-positive",
+      "binding_scope": "VENUE",
+      "policy_hash": "eedb6c9c32c2df113be87149452b4c07cdcaaab02eae594cc98484440d565d37",
+      "gates": {
+        "codes": [],
+        "notes": [
+          "guard facts: PAPER",
+          "guard facts: PAPER (sbox unavailable)",
+          "market integrity: INACTIVE (explicit HUMAN policy)"
+        ]
+      }
+    },
+    "approval": {
+      "intent_id": "ti_NJ61ZT21R0GPAQ04Y8N35WDY62",
+      "verdict_hash": "645b9bce3b224f10479804fe805ed7d4fa9b67d2684f836d0c54003f7f39c386",
+      "book": "PAPER",
+      "symbol": "BTC-USDT-SWAP",
+      "venue": "OKX_SWAP",
+      "family": "CRYPTO_PERPETUAL",
+      "side": "BUY",
+      "quantity": "100.00",
+      "quantity_step": "0.01",
+      "order_kind": "LIMIT",
+      "entry_price": "100",
+      "price_tick": "0.1",
+      "time_in_force": "GTC",
+      "stop": {
+        "order_type": "STOP_MARKET",
+        "trigger_price": "99.0",
+        "working_type": "MARK_PRICE",
+        "close_position": true,
+        "quantity": null
+      },
+      "take_profits": [],
+      "reduce_only": false,
+      "target_leverage": 1,
+      "target_margin_type": "ISOLATED",
+      "margin_asset": "USDT",
+      "preconditions": [
+        "FLAT_FOR_MARGIN_TYPE_CHANGE"
+      ],
+      "limit_set_hash": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+      "inputs_hash": "479b4572527640dc9fcaee38582e1aadb5437e3b331ff70236e2c143a2316d1a",
+      "reservation_id": "rsv-factory-positive",
+      "valid_until_utc_ns": 1791619206000000000,
+      "provenance": {
+        "origin": "MANUAL",
+        "reference_symbol": "BTCUSDT",
+        "authority_ref": null,
+        "authority_kind": null,
+        "declared_stop": "99.00",
+        "worst_entry_price": "100",
+        "ceiling_set_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "guard_snapshot_sha256": "6c5d3ded89c7b35795cb73430a85255ded5f8e9d7c2b487e3193f5581dc561d7",
+        "guard_facts_seq": 1,
+        "mark_event_ms": 1791619201000,
+        "bracket_sha256": "986034560a696220f87811fc782037b08d8c3f5f6432af7cc0d25cd448c6b74a"
+      },
+      "approval_hash": "d166faf0db840de7077f4b834c628ec0bbc7ec376937bb80aa9dcb1b6d7edec8"
+    }
+  },
+  "actual": {
+    "verdict": {
+      "intent_id": "ti_NJ61ZT21R0GPAQ04Y8N35WDY62",
+      "book": "PAPER",
+      "venue": "OKX_SWAP",
+      "effect": "RISK_INCREASING",
+      "decision": "REJECTED",
+      "reason_codes": [
+        "RISK.CALC_FAILURE"
+      ],
+      "binding_constraint": null,
+      "approved_quantity": null,
+      "approved_notional_usd": null,
+      "approved_notional_fraction": null,
+      "effective_leverage": null,
+      "margin_type": null,
+      "margin_asset": null,
+      "max_loss_fraction": null,
+      "worst_case_loss_r": null,
+      "risk_reward_net": null,
+      "liq_price_estimate": null,
+      "liq_distance_fraction": null,
+      "liq_required_fraction": null,
+      "cvar_contribution_fraction": null,
+      "utilization": [],
+      "limit_set_hash": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+      "limit_set_status": "REGISTRY_DEFAULT",
+      "valid_until_utc_ns": null,
+      "inputs_hash": "479b4572527640dc9fcaee38582e1aadb5437e3b331ff70236e2c143a2316d1a",
+      "derived_hash": "32c6e504e5157680f69a7a5a43d44285db5807f1b0ba9cddf949fb9c227599f9",
+      "engine_version": "p4-r10",
+      "dry_run": false,
+      "reservation_id": null,
+      "binding_scope": null,
+      "policy_hash": "eedb6c9c32c2df113be87149452b4c07cdcaaab02eae594cc98484440d565d37",
+      "gates": {
+        "codes": [
+          "RISK.CALC_FAILURE"
+        ],
+        "notes": [
+          "gate inputs or policy: INVALID"
+        ]
+      }
+    },
+    "approval": null
+  },
+  "factory_error": {
+    "type": "ValueError",
+    "message": "v2 actual complete answer differs from its expected answer"
+  },
+  "decimal_exceptions": [
+    {
+      "type": "Overflow",
+      "message": "[<class 'decimal.Overflow'>, <class 'decimal.Inexact'>, <class 'decimal.Rounded'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_inputs.py",
+      "function": "spread_above",
+      "line": 1321,
+      "stack": [
+        {
+          "file": "<string>",
+          "line": 1,
+          "function": "<module>"
+        },
+        {
+          "file": "<string>",
+          "line": 25,
+          "function": "<module>"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 583,
+          "function": "evaluate"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 601,
+          "function": "_evaluate_increasing"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 1122,
+          "function": "evaluate_gates"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 1099,
+          "function": "run"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 988,
+          "function": "liquidity"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_inputs.py",
+          "line": 1321,
+          "function": "spread_above"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "Overflow",
+      "message": "[<class 'decimal.Overflow'>, <class 'decimal.Inexact'>, <class 'decimal.Rounded'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+      "function": "liquidity",
+      "line": 988,
+      "stack": [
+        {
+          "file": "<string>",
+          "line": 1,
+          "function": "<module>"
+        },
+        {
+          "file": "<string>",
+          "line": 25,
+          "function": "<module>"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 583,
+          "function": "evaluate"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 601,
+          "function": "_evaluate_increasing"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 1122,
+          "function": "evaluate_gates"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 1099,
+          "function": "run"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 988,
+          "function": "liquidity"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "Overflow",
+      "message": "[<class 'decimal.Overflow'>, <class 'decimal.Inexact'>, <class 'decimal.Rounded'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+      "function": "run",
+      "line": 1099,
+      "stack": [
+        {
+          "file": "<string>",
+          "line": 1,
+          "function": "<module>"
+        },
+        {
+          "file": "<string>",
+          "line": 25,
+          "function": "<module>"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 583,
+          "function": "evaluate"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 601,
+          "function": "_evaluate_increasing"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 1122,
+          "function": "evaluate_gates"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 1099,
+          "function": "run"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "Overflow",
+      "message": "[<class 'decimal.Overflow'>, <class 'decimal.Inexact'>, <class 'decimal.Rounded'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+      "function": "evaluate_gates",
+      "line": 1122,
+      "stack": [
+        {
+          "file": "<string>",
+          "line": 1,
+          "function": "<module>"
+        },
+        {
+          "file": "<string>",
+          "line": 25,
+          "function": "<module>"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 583,
+          "function": "evaluate"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 601,
+          "function": "_evaluate_increasing"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+          "line": 1122,
+          "function": "evaluate_gates"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    },
+    {
+      "type": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]",
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "function": "_decimal_from",
+      "line": 850,
+      "stack": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 969,
+          "function": "decode"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 910,
+          "function": "_record_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 949,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 936,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 922,
+          "function": "_union_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 955,
+          "function": "_build"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 895,
+          "function": "_scalar_from"
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+          "line": 850,
+          "function": "_decimal_from"
+        }
+      ],
+      "locals": {}
+    }
+  ],
+  "pins": {
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/unit/risk/test_reservation_factory.py": "4595ea84b20777111e7dcab0f2a6cfd4f30ff0e1d00df53779fe826d127ae382",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_money.py": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+    "src/trader_domain/venue_liquidation.py": "8716fcb0b9384a834d19384393bf00492a50c20e31627c5453b9f11bd6fb090b"
+  }
+}

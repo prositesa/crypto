@@ -16,7 +16,7 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "ssh: connect to host 172.31.0.2 port 22: Connection timed out",
+  "detail": "not checked by the hook",
   "reachable": false
  },
  "skipped": [
@@ -7876,9 +7876,19 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 303204,
+   "path": "cache/p4-impl/R9/mutations/run-0002/results.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 0,
    "path": "cache/p4-impl/R9/mutations/run-0002/snapshot/.cache/hypothesis/",
    "reason": "excluded directory"
+  },
+  {
+   "bytes": 97966,
+   "path": "cache/p4-impl/R9/mutations/run-0002/snapshot/src/trader_domain/risk_evaluate.py",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 7258,

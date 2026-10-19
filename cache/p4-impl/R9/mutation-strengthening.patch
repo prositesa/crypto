@@ -2,7 +2,7 @@ diff --git a/tests/unit/risk/test_engine_budget_controls.py b/tests/unit/risk/te
 new file mode 100644
 --- /dev/null
 +++ b/tests/unit/risk/test_engine_budget_controls.py
-@@ -0,0 +1,256 @@
+@@ -0,0 +1,289 @@
 +"""Deterministic R9 budget controls that isolate caps hidden by cold-start defaults.
 +
 +Price 100, raw stop 99, zero fees/funding/slippage: one quantity unit loses one
@@ -24,24 +24,31 @@ new file mode 100644
 +from trader_domain.guard_wire import CeilingKey
 +from trader_domain.risk_codes import RiskCode
 +from trader_domain.risk_evaluate import evaluate
++from trader_domain.risk_inputs import TradeOutcome
 +from trader_domain.risk_sizing import kelly_start, kelly_terms
 +from trader_domain.risk_state import KellyBucket
 +from trader_domain.risk_verdict import VerdictDecision
 +
 +D = Decimal
++SAVED_CAP = D(".005")
++REQUEST_NOTIONAL = D(200)
 +
 +
-+def _case(*, saved_kelly_cap: Decimal = D(".005"), notional: Decimal = D(200)) -> FamilyCase:
++def _case(
++    *, saved_kelly_cap: Decimal = SAVED_CAP, notional: Decimal = REQUEST_NOTIONAL
++) -> FamilyCase:
 +    case = family_case(
 +        family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL),
 +        price=D(100),
 +        notional=notional,
 +    )
 +    intent, inputs, limits, state, derived, policy = case
-+    previous = make_limits({
-+        "risk.limits.initial_risk_fraction": saved_kelly_cap,
-+        "risk.limits.probe_risk_fraction": min(D(".0001"), saved_kelly_cap),
-+    })
++    previous = make_limits(
++        {
++            "risk.limits.initial_risk_fraction": saved_kelly_cap,
++            "risk.limits.probe_risk_fraction": min(D(".0001"), saved_kelly_cap),
++        }
++    )
 +    saved = kelly_start(
 +        kelly_terms(previous, policy.method),
 +        at_utc_ns=inputs.now_utc_ns - 1,
@@ -71,7 +78,9 @@ new file mode 100644
 +    assert Fraction(quantity) * 30 < 500  # Position stress, even at L=1.
 +
 +
-+def _assert_quantity(case: FamilyCase, quantity: Decimal, *, clipped: bool, binding: RiskCode) -> None:
++def _assert_quantity(
++    case: FamilyCase, quantity: Decimal, *, clipped: bool, binding: RiskCode
++) -> None:
 +    answer = evaluate(*case)
 +    assert answer.approval is not None, answer.verdict.reason_codes
 +    assert answer.approval.quantity == quantity
@@ -88,24 +97,29 @@ new file mode 100644
 +@pytest.mark.parametrize("cap", ["hard", "working", "kelly"])
 +@pytest.mark.parametrize("notional", [D(150), D("150.1"), D(200)])
 +def test_each_current_budget_binds_below_the_other_independent_caps(
-+    cap: str, notional: Decimal,
++    cap: str,
++    notional: Decimal,
 +) -> None:
 +    # A current Kelly cap of .00015 can legitimately survive a later, higher hard
 +    # limit. Conversely a previous .005 Kelly bucket survives a hard tightening.
 +    case = _case(saved_kelly_cap=D(".00015") if cap == "kelly" else D(".005"), notional=notional)
 +    intent, inputs, limits, state, derived, policy = case
 +    if cap == "hard":
-+        limits = make_limits({
-+            "risk.limits.probe_risk_fraction": D(".0001"),
-+            "risk.limits.initial_risk_fraction": D(".00015"),
-+            "risk.limits.max_risk_per_trade_fraction": D(".00015"),
-+        })
++        limits = make_limits(
++            {
++                "risk.limits.probe_risk_fraction": D(".0001"),
++                "risk.limits.initial_risk_fraction": D(".00015"),
++                "risk.limits.max_risk_per_trade_fraction": D(".00015"),
++            }
++        )
 +        assert state.working.risk_per_trade == D(".005")
 +        assert state.kelly[0].state.cap == D(".005")
 +    elif cap == "working":
-+        state = state.model_copy(update={
-+            "working": state.working.model_copy(update={"risk_per_trade": D(".00015")}),
-+        })
++        state = state.model_copy(
++            update={
++                "working": state.working.model_copy(update={"risk_per_trade": D(".00015")}),
++            }
++        )
 +        assert limits.max_risk_per_trade_fraction == D(".005")
 +        assert state.kelly[0].state.cap == D(".005")
 +    else:
@@ -127,7 +141,8 @@ new file mode 100644
 +    ],
 +)
 +def test_downward_factors_multiply_once_and_zero_vetoes(
-+    factors: tuple[Decimal, ...], expected: Decimal,
++    factors: tuple[Decimal, ...],
++    expected: Decimal,
 +) -> None:
 +    intent, inputs, limits, state, derived, policy = _case()
 +    policy = replace(policy, downward_multipliers=factors)
@@ -146,35 +161,43 @@ new file mode 100644
 +
 +@pytest.mark.parametrize(("remaining", "expected"), [(0, D(2)), (1, D(1))])
 +def test_resume_multiplier_is_applied_only_while_its_counter_remains(
-+    remaining: int, expected: Decimal,
++    remaining: int,
++    expected: Decimal,
 +) -> None:
 +    intent, inputs, limits, state, derived, policy = _case()
 +    state = state.model_copy(update={"resume_remaining": remaining, "resume_multiplier": D(".5")})
 +    _assert_quantity(
-+        (intent, inputs, limits, state, derived, policy), expected,
-+        clipped=remaining > 0, binding=RiskCode.LIMIT_RISK_PER_TRADE,
++        (intent, inputs, limits, state, derived, policy),
++        expected,
++        clipped=remaining > 0,
++        binding=RiskCode.LIMIT_RISK_PER_TRADE,
 +    )
 +
 +
 +@pytest.mark.parametrize(("losses", "expected"), [(4, D(2)), (5, D(1)), (6, D(1))])
 +def test_loss_streak_brake_includes_the_exact_trigger_count(
-+    losses: int, expected: Decimal,
++    losses: int,
++    expected: Decimal,
 +) -> None:
 +    intent, inputs, limits, state, derived, policy = _case()
 +    assert policy.method.brake_streak_losses == 5
 +    assert policy.method.brake_streak_multiplier == D(".5")
 +    state = state.model_copy(update={"consecutive_losses": losses})
 +    _assert_quantity(
-+        (intent, inputs, limits, state, derived, policy), expected,
-+        clipped=losses >= 5, binding=RiskCode.LIMIT_RISK_PER_TRADE,
++        (intent, inputs, limits, state, derived, policy),
++        expected,
++        clipped=losses >= 5,
++        binding=RiskCode.LIMIT_RISK_PER_TRADE,
 +    )
 +
 +
 +@pytest.mark.parametrize(
-+    ("sigma", "expected"), [(D(".005"), D(2)), (D(".01"), D(1)), (D(".04"), D(".5"))],
++    ("sigma", "expected"),
++    [(D(".005"), D(2)), (D(".01"), D(1)), (D(".04"), D(".5"))],
 +)
 +def test_volatility_brake_uses_the_ratio_and_its_explicit_floor(
-+    sigma: Decimal, expected: Decimal,
++    sigma: Decimal,
++    expected: Decimal,
 +) -> None:
 +    intent, inputs, limits, state, derived, policy = _case()
 +    assert limits.vol_multiplier_floor == D(".25")
@@ -191,13 +214,17 @@ new file mode 100644
 +        scenario_set_hash=scenarios.scenario_set_hash,
 +    )
 +    _assert_quantity(
-+        (intent, inputs, limits, state, derived, policy), expected,
-+        clipped=sigma > D(".005"), binding=RiskCode.LIMIT_RISK_PER_TRADE,
++        (intent, inputs, limits, state, derived, policy),
++        expected,
++        clipped=sigma > D(".005"),
++        binding=RiskCode.LIMIT_RISK_PER_TRADE,
 +    )
-+    assert Fraction(expected) == 2 * max(Fraction(".25"), min(Fraction(1), Fraction(".005") / Fraction(sigma)))
++    assert Fraction(expected) == 2 * max(
++        Fraction(".25"), min(Fraction(1), Fraction(".005") / Fraction(sigma))
++    )
 +
 +
-+def _loss(case: FamilyCase, *, quantity: Decimal, risk: Decimal, age: int):
++def _loss(case: FamilyCase, *, quantity: Decimal, risk: Decimal, age: int) -> TradeOutcome:
 +    intent, inputs, _, _, _, _ = case
 +    return make_outcome(
 +        symbol=intent.symbol,
@@ -212,7 +239,9 @@ new file mode 100644
 +
 +
 +@pytest.mark.parametrize("cap", ["risk", "quantity"])
-+@pytest.mark.parametrize("edge", ["one-nanosecond-inside", "exact-window", "one-nanosecond-outside"])
++@pytest.mark.parametrize(
++    "edge", ["one-nanosecond-inside", "exact-window", "one-nanosecond-outside"]
++)
 +def test_reentry_caps_are_independent_and_the_window_end_is_excluded(cap: str, edge: str) -> None:
 +    case = _case()
 +    intent, inputs, limits, state, derived, policy = case
@@ -248,15 +277,18 @@ new file mode 100644
 +    case = _case()
 +    intent, inputs, limits, state, derived, policy = case
 +    loss = _loss(case, quantity=D("1.5"), risk=D(".00015"), age=2)
-+    breakeven = loss.model_copy(update={
-+        "trade_ref": f"trd_{ULID_B}",
-+        "closed_utc_ns": inputs.now_utc_ns - 1,
-+        "r_net": D(0),
-+        "pnl_net": D(0),
-+    })
++    breakeven = loss.model_copy(
++        update={
++            "trade_ref": f"trd_{ULID_B}",
++            "closed_utc_ns": inputs.now_utc_ns - 1,
++            "r_net": D(0),
++            "pnl_net": D(0),
++        }
++    )
 +    inputs = inputs.model_copy(update={"outcomes": (loss, breakeven)})
 +    _assert_quantity(
-+        (intent, inputs, limits, state, derived, policy), D(2),
-+        clipped=False, binding=RiskCode.INV_LOSS_CHASING,
++        (intent, inputs, limits, state, derived, policy),
++        D(2),
++        clipped=False,
++        binding=RiskCode.INV_LOSS_CHASING,
 +    )
-

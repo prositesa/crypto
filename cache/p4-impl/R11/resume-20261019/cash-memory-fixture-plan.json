@@ -1,0 +1,117 @@
+{
+  "status": "READ_ONLY_PREPARATORY_NOT_IMPLEMENTED_NOT_RUN",
+  "refs": {
+    "seed_positive": "tests/unit/risk/test_memory_store.py:521",
+    "fee_fixture": "tests/unit/risk/test_memory_store.py:811",
+    "typed_codec": "tests/unit/risk/test_memory_store.py:871",
+    "string_negatives": "tests/unit/risk/test_memory_store.py:913",
+    "context_binding": "src/trader/risk/memory_store.py:530",
+    "single_root_publication": "src/trader/risk/memory_store.py:684"
+  },
+  "read_pins": {
+    "src/trader/risk/memory_store.py": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+    "tests/unit/risk/test_memory_store.py": "f35228c7c8679259059b3cc4c1c6ae97bd00a54303a348644418d9f829fd5b4c",
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    "tests/unit/risk/test_cash_requirement.py": "79da98d3816f9394a37b0e3c0cd8d19e5e57867f4a0a9e9e8ac82f1233558632"
+  },
+  "migration": [
+    {
+      "name": "owned positive",
+      "rule": "Replace successful injected-ledger tail with actual BTC commit, then ETH actual approved/verified V2 at current audit head/state with complete retained first spec. Both contexts contain identical complete BTC/ETH financial arrays, prices100, raw A<=wallet10000, per-key fees, original BookTerms and release. Only candidate IDs/local reservations/audit coordinates differ."
+    },
+    {
+      "name": "monetary codec",
+      "cases": [
+        {
+          "A": "1000.25",
+          "BTC_fee": "0",
+          "ETH_fee": "0.0005",
+          "BTC_q": "5",
+          "ETH_q": "5",
+          "BTC_H": "500",
+          "ETH_H": "500.25",
+          "pool_headroom": "0"
+        },
+        {
+          "A": "1000.25000001",
+          "BTC_fee": "0",
+          "ETH_fee": "0.0005",
+          "BTC_q": "5",
+          "ETH_q": "5",
+          "BTC_H": "500",
+          "ETH_H": "500.25",
+          "pool_headroom": "0.00000001"
+        }
+      ],
+      "rule": "These exact asymmetric original fee rows occur in BOTH full contexts. Native IM remains500 each. Assert actual INSUFFICIENT_MARGIN monetary headroom, not known-bad OPEN_POSITIONS quantity-scaled display. Negativezero changes only actual monetary zero and retains complete canonical answer/verification equality."
+    },
+    {
+      "name": "old both-fee tiny",
+      "rule": "Preserve A1000.25000001 with BOTH fees0.0005 as future cash refusal:500.25+500.25=1000.5>A. Do not silently relabel former positive. Current baseline may approve after deducting only firstIM500."
+    },
+    {
+      "name": "scientific strings",
+      "rule": "Use genuine funded monetary zero/tiny prepared answer. Raw strings0E-8/1E-8/-0E-8 remain strict-copy failures; no parser widening or changing a financial answer."
+    }
+  ],
+  "controls": [
+    {
+      "id": "750",
+      "oracle": "first BTCq5H500.25 committed; second actual ETHq2.498H249.9249; sum750.1749>750, old500+249.9249<=750",
+      "expect": "INSUFFICIENT_MARGIN nonpublication, no payload/record/counterfeit seal; every root component unchanged."
+    },
+    {
+      "id": "1000.5 equality",
+      "oracle": "both fees0.0005,q5+q5;500.25+500.25=1000.5",
+      "expect": "second atomic commit, two owner proofs, no double IM deduction."
+    },
+    {
+      "id": "unknown seed",
+      "oracle": "arbitrary positive seed, second full correct baseline reservation projection and actual approval",
+      "expect": "SOURCE_CHANGED because owner lacks original producer proof; omitted projection independently retains existing complete-base failure."
+    },
+    {
+      "id": "epoch",
+      "oracle": "actual first commit then actual independently approved second context with fresh fee timestamp, favorable available increase<=wallet, or changed explicit release",
+      "expect": "SOURCE_CHANGED despite favorable update; no silent repricing/replacing retained H."
+    },
+    {
+      "id": "duplicate",
+      "oracle": "exact original retry after successful publication, stale stamp or concurrently prepared refusal",
+      "expect": "original detached receipt duplicateTrue, no second charge; changed original content retains RequestConflict."
+    },
+    {
+      "id": "safety",
+      "oracle": "actual minimal CLOSE with unknown/uncovered positive seed and unavailable entry evidence",
+      "expect": "reduction continues without cash dependencies; dry run still no publication and real rejected nonentry keeps current semantics."
+    },
+    {
+      "id": "aliases",
+      "oracle": "mutate submitted originals/Fraction and returned cash snapshot/receipt views",
+      "expect": "private cash proofs unaffected; no authority from caller class/hash refs. Exact public view shape pending API."
+    },
+    {
+      "id": "same-book CAS",
+      "oracle": "different or identical requests prepared against one root/head/bookrevision",
+      "expect": "one publication; different loser Stale with no leak; identical committed result wins prepared refusal."
+    },
+    {
+      "id": "cross-book CAS",
+      "oracle": "PAPER prepared then sibling book changes shared audit head while PAPER revision unchanged",
+      "expect": "Stale/no publication; preserve sibling cash/root and global audit history."
+    }
+  ],
+  "refusal_assertions": [
+    "whole private-root identity/equality",
+    "all book revisions/states/ledgers/cash",
+    "audit head/record bytes",
+    "receipt/context indexes",
+    "failed request lookup and final record association absent"
+  ],
+  "unresolved": [
+    "Root adoption of exact carrier: router proposal CashBudgetRejected with existing INSUFFICIENT_MARGIN code only for shortage; SOURCE_CHANGED no invented economic code. No executable answer, audit/root/receipt insertion. Both prepared success and refusal pass final duplicate/root/book/head CAS.",
+    "Exact _Book owner proof and detached snapshot/receipt view fields, with PreparedDecision unchanged and no optional bypass.",
+    "No new lifecycle: positive retained hold keeps full original H; authoritative coverage/reconciliation/expiry integration remains separate."
+  ],
+  "execution": "No source/test edits, evaluation/import/test runs, Git/sync/router actions. One cache-write command exceeded cmd length before execution; repeated safely via apply_patch."
+}

@@ -21,7 +21,9 @@
         "-                 _exact(moved), spec.tick, TickRounding.DOWN if self.sign > 0 else TickRounding.UP",
         "+                 _exact(moved), spec.tick, TickRounding.DOWN if self.sign >= 0 else TickRounding.UP"
       ],
-      "credited_as_killed": false
+      "credited_as_killed": false,
+      "validated_against_current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "affected_original_function_unchanged": true
     },
     {
       "id": "R9-M02-020",
@@ -41,7 +43,9 @@
         "-         _require(new_move > 0 and new_cost >= 0)",
         "+         _require(new_move >= 0 and new_cost >= 0)"
       ],
-      "credited_as_killed": false
+      "credited_as_killed": false,
+      "validated_against_current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "affected_original_function_unchanged": true
     },
     {
       "id": "R9-M02-042",
@@ -60,7 +64,9 @@
         "-             liquidity.depth.ask_notional if self.sign > 0 else liquidity.depth.bid_notional",
         "+             liquidity.depth.ask_notional if self.sign >= 0 else liquidity.depth.bid_notional"
       ],
-      "credited_as_killed": false
+      "credited_as_killed": false,
+      "validated_against_current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "affected_original_function_unchanged": true
     },
     {
       "id": "R9-M02-044",
@@ -82,7 +88,9 @@
         "-                 and self.sign * (Fraction(self.stop) - Fraction(estimate.price)) > 0",
         "+                 and self.sign * (Fraction(self.stop) - Fraction(estimate.price)) >= 0"
       ],
-      "credited_as_killed": false
+      "credited_as_killed": false,
+      "validated_against_current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "affected_original_function_unchanged": true
     },
     {
       "id": "R9-M02-071",
@@ -101,7 +109,9 @@
         "-     count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room > 0 else 0",
         "+     count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room >= 0 else 0"
       ],
-      "credited_as_killed": false
+      "credited_as_killed": false,
+      "validated_against_current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "affected_original_function_unchanged": true
     },
     {
       "id": "R9-M02-072",
@@ -119,7 +129,9 @@
         "-     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
         "+     against = (net >= 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)"
       ],
-      "credited_as_killed": false
+      "credited_as_killed": false,
+      "validated_against_current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "affected_original_function_unchanged": true
     },
     {
       "id": "R9-M02-073",
@@ -137,7 +149,9 @@
         "-     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
         "+     against = (net > 0 >= candidate.unit.delta) or (net < 0 < candidate.unit.delta)"
       ],
-      "credited_as_killed": false
+      "credited_as_killed": false,
+      "validated_against_current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "affected_original_function_unchanged": true
     },
     {
       "id": "R9-M02-074",
@@ -155,7 +169,9 @@
         "-     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
         "+     against = (net > 0 > candidate.unit.delta) or (net <= 0 < candidate.unit.delta)"
       ],
-      "credited_as_killed": false
+      "credited_as_killed": false,
+      "validated_against_current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "affected_original_function_unchanged": true
     },
     {
       "id": "R9-M02-075",
@@ -173,7 +189,9 @@
         "-     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
         "+     against = (net > 0 > candidate.unit.delta) or (net < 0 <= candidate.unit.delta)"
       ],
-      "credited_as_killed": false
+      "credited_as_killed": false,
+      "validated_against_current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "affected_original_function_unchanged": true
     },
     {
       "id": "R9-M02-076",
@@ -192,7 +210,9 @@
         "-     count = math.floor(room / Fraction(unit) / Fraction(candidate.step)) if room > 0 else 0",
         "+     count = math.floor(room / Fraction(unit) / Fraction(candidate.step)) if room >= 0 else 0"
       ],
-      "credited_as_killed": false
+      "credited_as_killed": false,
+      "validated_against_current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "affected_original_function_unchanged": true
     }
   ],
   "explicit_non_equivalents": [

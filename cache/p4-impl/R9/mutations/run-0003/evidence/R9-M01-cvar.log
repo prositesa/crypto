@@ -1,0 +1,22 @@
+.....FF                                                                  [100%]
+================================== FAILURES ===================================
+_ test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved0] _
+tests\unit\risk\test_engine_budget_caps.py:249: in test_historical_cvar_binds_exactly_and_counts_undispatched_reservations
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_CVAR)
+tests\unit\risk\test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+_ test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved1] _
+tests\unit\risk\test_engine_budget_caps.py:249: in test_historical_cvar_binds_exactly_and_counts_undispatched_reservations
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_CVAR)
+tests\unit\risk\test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved0]
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved1]
+2 failed, 5 passed in 0.89s

@@ -1,0 +1,22 @@
+...............FF.......                                                 [100%]
+================================== FAILURES ===================================
+_________ test_depth_cap_uses_only_the_side_that_will_be_taken[LONG] __________
+tests\unit\risk\test_engine_execution_caps.py:337: in test_depth_cap_uses_only_the_side_that_will_be_taken
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_________ test_depth_cap_uses_only_the_side_that_will_be_taken[SHORT] _________
+tests\unit\risk\test_engine_execution_caps.py:337: in test_depth_cap_uses_only_the_side_that_will_be_taken
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_depth_cap_uses_only_the_side_that_will_be_taken[LONG]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_depth_cap_uses_only_the_side_that_will_be_taken[SHORT]
+2 failed, 22 passed in 0.94s

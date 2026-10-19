@@ -1,0 +1,1559 @@
+{
+  "schema": 1,
+  "scope": "Read-only mapping; test readiness and proofs are not credited mutation kills. Current production includes the parent enum-identity correction since run0002, so preserve both old/current hashes and prepare fresh exact mutations.",
+  "summary": {
+    "run0002_survivors": 55,
+    "counterexamples_ready": 43,
+    "proved_equivalents_for_parent_audit": 12,
+    "unmapped_ids": [],
+    "new_mutation_rerun_pending": true
+  },
+  "test_files_sha256": {
+    "tests/unit/risk/test_engine_boundaries.py": "cd29ab8e41559b98f286d06848ca1701689bb5a7206d2758aaae076a4232024f",
+    "tests/unit/risk/test_engine_budget_controls.py": "3d2e2c2197c9f11dc52822a359714745ff883438443ad6d5b77b769c8958df24",
+    "tests/unit/risk/test_engine_mutation_guards.py": "5353c8d378efe7f15080a7c33b798dde2936a26b144bb20d19c7a16ff54a4380",
+    "tests/unit/risk/test_engine_final_controls.py": "6ad6fbd2fc89fcbb95d15b8f99a8c4b5f1013d523792220cf9336eedb08bda0f"
+  },
+  "rows": [
+    {
+      "id": "R9-M01-hard-risk",
+      "historical_status": "survived",
+      "description": "Drop the hard-risk sizing budget",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "eba92e2cf217122f84723ffa12fe00735ebe57f2529c1994e2fb17d9e33761aa",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_engine_budget_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_budget_controls.py::test_each_current_budget_binds_below_the_other_independent_caps"
+      ],
+      "parameters_of_interest": {
+        "cap": [
+          "hard",
+          "working"
+        ],
+        "notional": "200"
+      },
+      "mechanism": "Saved legitimate Kelly .005 leaves only tightened hard/working .00015 active; request200 must clip to1.5."
+    },
+    {
+      "id": "R9-M01-working-risk",
+      "historical_status": "survived",
+      "description": "Drop the working-risk sizing budget",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "59997203df6d1866ea025ca3b7928140dfcdbeabc72454ff7ba5fb89820a6d1e",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_engine_budget_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_budget_controls.py::test_each_current_budget_binds_below_the_other_independent_caps"
+      ],
+      "parameters_of_interest": {
+        "cap": [
+          "hard",
+          "working"
+        ],
+        "notional": "200"
+      },
+      "mechanism": "Saved legitimate Kelly .005 leaves only tightened hard/working .00015 active; request200 must clip to1.5."
+    },
+    {
+      "id": "R9-M01-reentry-risk",
+      "historical_status": "survived",
+      "description": "Drop the reentry-risk sizing budget",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "9f161c6944c412ca24e69c6116951664bf993b577409bdd68fb59ed1610c9a88",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_engine_budget_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_budget_controls.py::test_reentry_caps_are_independent_and_the_window_end_is_excluded"
+      ],
+      "parameters_of_interest": {
+        "cap": [
+          "risk",
+          "quantity"
+        ],
+        "edge": "one-nanosecond-inside"
+      },
+      "mechanism": "Recent real loss isolates prior risk from prior quantity; one bound permits1.5 while the other stays slack."
+    },
+    {
+      "id": "R9-M01-reentry-quantity",
+      "historical_status": "survived",
+      "description": "Drop the previous-loss quantity ceiling",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "8aaf1e993d795e76f8996848a5344748b0ba1844d703db0c32476a2808b17b15",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_engine_budget_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_budget_controls.py::test_reentry_caps_are_independent_and_the_window_end_is_excluded"
+      ],
+      "parameters_of_interest": {
+        "cap": [
+          "risk",
+          "quantity"
+        ],
+        "edge": "one-nanosecond-inside"
+      },
+      "mechanism": "Recent real loss isolates prior risk from prior quantity; one bound permits1.5 while the other stays slack."
+    },
+    {
+      "id": "R9-M01-guard-drawdown",
+      "historical_status": "survived",
+      "description": "Drop the drawdown guard monetary headroom",
+      "source_path": "src/trader_domain/risk_ceilings.py",
+      "run0002_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "current_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "mutant_source_sha256": "96f8d02be822831ee5c0646bfb1a0dc7241e23aef7bb593e9f317f70dbc35c29",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_ceilings.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary"
+      ],
+      "parameters_of_interest": {
+        "cap": [
+          "drawdown",
+          "fast-venue"
+        ],
+        "request_notional": "98.1"
+      },
+      "mechanism": "Only selected monetary headroom is1.3174, others100. With .98 discount quantity.980 is exact."
+    },
+    {
+      "id": "R9-M01-guard-fast-venue",
+      "historical_status": "survived",
+      "description": "Drop the fast-venue guard monetary headroom",
+      "source_path": "src/trader_domain/risk_ceilings.py",
+      "run0002_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "current_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "mutant_source_sha256": "f02526456eaf15552cc06b91b2deb9ac58f8b66248fb8e9d1638fac0a8b8dceb",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_ceilings.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary"
+      ],
+      "parameters_of_interest": {
+        "cap": [
+          "drawdown",
+          "fast-venue"
+        ],
+        "request_notional": "98.1"
+      },
+      "mechanism": "Only selected monetary headroom is1.3174, others100. With .98 discount quantity.980 is exact."
+    },
+    {
+      "id": "R9-M02-001",
+      "historical_status": "survived",
+      "description": "_state_codes: change >= to > at source line 657",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "712b05a3cd209f4584d8c8d09bb54775414ef54ccebac0ac8f1e139ad36d6c90",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason"
+      ],
+      "parameters_of_interest": {
+        "edge": 0
+      },
+      "mechanism": "Exact rational HWM/day boundary requires specific closed-state code; a later CALC_FAILURE is insufficient."
+    },
+    {
+      "id": "R9-M02-002",
+      "historical_status": "survived",
+      "description": "_state_codes: change >= to > at source line 653",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "e8264b7f9c4fbeb3c99c520e1dd6f53f29afd294e65a3111f7389a31586c7bc9",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason"
+      ],
+      "parameters_of_interest": {
+        "edge": 0
+      },
+      "mechanism": "Exact rational HWM/day boundary requires specific closed-state code; a later CALC_FAILURE is insufficient."
+    },
+    {
+      "id": "R9-M02-003",
+      "historical_status": "survived",
+      "description": "_geometry_codes: change <= to < at source line 737",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "4233ad035d6cf954e8a6e00a938144e3000860f381aad4c58148e431dc84cbbf",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_stop_and_take_profit_equalities_are_reported_with_other_early_failures"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Equality violation is batched with stale intent, exposing an omitted geometry code before duplicate downstream checks."
+    },
+    {
+      "id": "R9-M02-004",
+      "historical_status": "survived",
+      "description": "_geometry_codes: change <= to < at source line 739",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "3a55f5088fb03b59f1eda7c1b1f8f731cade383e6007787a7bdd3a0bda7dbacc",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_stop_and_take_profit_equalities_are_reported_with_other_early_failures"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Equality violation is batched with stale intent, exposing an omitted geometry code before duplicate downstream checks."
+    },
+    {
+      "id": "R9-M02-005",
+      "historical_status": "survived",
+      "description": "_geometry_codes: change <= to < at source line 742",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "52034177cdb396994be1560c87f8b3c434738982fac5864685120b0bf857d9cd",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_stop_and_take_profit_equalities_are_reported_with_other_early_failures"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Equality violation is batched with stale intent, exposing an omitted geometry code before duplicate downstream checks."
+    },
+    {
+      "id": "R9-M02-006",
+      "historical_status": "survived",
+      "description": "_geometry_codes: change <= to < at source line 750",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "fb715deecbb08bf4ac66fb67815c5ffc6683783ef99c473f97f248a732a897ed",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Entries95 and105 at mark100 exactly match inclusive .95/1.05 endpoints."
+    },
+    {
+      "id": "R9-M02-007",
+      "historical_status": "survived",
+      "description": "_geometry_codes: change <= to < at source line 750",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "6babd409c447a80dd10021c04484592086446066ff6e92447243468a0986750f",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Entries95 and105 at mark100 exactly match inclusive .95/1.05 endpoints."
+    },
+    {
+      "id": "R9-M02-008",
+      "historical_status": "survived",
+      "description": "check_setting_change: change <= to < at source line 2349",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "7d0e08719edffdf32d86547726d51ddcca6366e6413afe25bddfb38933fd60c3",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_flat_setting_leverage_range_includes_one_and_its_exact_maximum"
+      ],
+      "parameters_of_interest": {
+        "leverage": 1
+      },
+      "mechanism": "Leverage1 is admissible on a flat known isolated symbol."
+    },
+    {
+      "id": "R9-M02-011",
+      "historical_status": "survived",
+      "description": "_instrument_context: change <= to < at source line 849",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "99ce53cb45aefbd8920ad0dae2699ce2785016220363dee8d0f6d25d28c96172",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit"
+      ],
+      "parameters_of_interest": {
+        "field": "mark",
+        "offset": 0
+      },
+      "mechanism": "Mark at max age is allowed; one nanosecond older refuses."
+    },
+    {
+      "id": "R9-M02-012",
+      "historical_status": "survived",
+      "description": "_instrument_context: change > to >= at source line 854",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "29d848ad7f2f60d3c8e957de078e755cf5263e04644eb0e9138621467d92864e",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Raw99.995 snaps to100; equality with mark/entry needs exact stop code, not later sanity/verifier refusal."
+    },
+    {
+      "id": "R9-M02-013",
+      "historical_status": "survived",
+      "description": "_instrument_context: change > to >= at source line 874",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "c1248fd455dfd6e634e513ebb611cfc05f1e84f11d40be1a567887fc19e77801",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Raw99.995 snaps to100; equality with mark/entry needs exact stop code, not later sanity/verifier refusal."
+    },
+    {
+      "id": "R9-M02-014",
+      "historical_status": "survived",
+      "description": "_instrument_context: change > to >= at source line 871",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "3fe36c694824c2f536fa2307021989233b326976bf659d604164a0d9c7932659",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "proved_equivalent_pending_parent_audit",
+      "required_selectors": [],
+      "proof": {
+        "id": "R9-M02-014",
+        "classification": "equivalent_on_valid_input_domain",
+        "proof_kind": "sign_partition",
+        "path": "src/trader_domain/risk_evaluate.py",
+        "source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+        "mutant_source_sha256": "3fe36c694824c2f536fa2307021989233b326976bf659d604164a0d9c7932659",
+        "domain": "All inputs reaching _instrument_context; self.sign is assigned by _sign.",
+        "argument": "_sign returns exactly integer +1 for LONG and -1 otherwise. It can never return zero, so >0 and >=0 choose the same tick-rounding branch.",
+        "precondition_references": [
+          "risk_evaluate._sign",
+          "risk_evaluate._EntryCase._instrument_context"
+        ],
+        "changed_lines": [
+          "-                 _exact(moved), spec.tick, TickRounding.DOWN if self.sign > 0 else TickRounding.UP",
+          "+                 _exact(moved), spec.tick, TickRounding.DOWN if self.sign >= 0 else TickRounding.UP"
+        ],
+        "credited_as_killed": false,
+        "validated_against_current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+        "affected_original_function_unchanged": true
+      },
+      "proof_file": ".cache\\p4-impl\\R9\\mutation-equivalences.json"
+    },
+    {
+      "id": "R9-M02-016",
+      "historical_status": "survived",
+      "description": "_cost_context: change <= to < at source line 1033",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "20948cc9cc84f11a0ce1a99ff0bf769b59d598f12ec518d04031fbcead26d79c",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit"
+      ],
+      "parameters_of_interest": {
+        "field": "funding",
+        "offset": 0
+      },
+      "mechanism": "Funding at maximum guard age is allowed."
+    },
+    {
+      "id": "R9-M02-017",
+      "historical_status": "survived",
+      "description": "_cost_context: change >= to > at source line 1040",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "c44e80a255040f2a96fca8d2adc37ab4aad5f95e03847bcafec0175ed98c9672",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_one_funding_interval_is_valid_and_covers_the_next_payment"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "One adverse1% print plus1% stop gives exact2USD/100 notional and quantity1."
+    },
+    {
+      "id": "R9-M02-018",
+      "historical_status": "survived",
+      "description": "_add_risk_quantity: change <= to < at source line 1119",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "9c96f65bbc4405a43b8b3141e57ef9e06221128be77a67211e0819147778c2bc",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_zero_effective_budget_refuses_an_add_even_with_locked_old_profit"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Budget0, old move-2, new move+1, zero costs: original zero-room branch returns exact SIZE_BELOW_MINIMUM; < branch enters later CALC_FAILURE."
+    },
+    {
+      "id": "R9-M02-020",
+      "historical_status": "survived",
+      "description": "_add_risk_quantity: change > to >= at source line 1117",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "6729b22321169b10c3ecd8bb8f0863992d2d00faad9b320ef445b9a931554293",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "proved_equivalent_pending_parent_audit",
+      "required_selectors": [],
+      "proof": {
+        "id": "R9-M02-020",
+        "classification": "equivalent_on_valid_input_domain",
+        "proof_kind": "unreachable_zero_movement",
+        "path": "src/trader_domain/risk_evaluate.py",
+        "source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+        "mutant_source_sha256": "6729b22321169b10c3ecd8bb8f0863992d2d00faad9b320ef445b9a931554293",
+        "domain": "Validated ADD inputs that reach _add_risk_quantity, positive contract units and entry/stop prices, nonnegative slippage.",
+        "argument": "_instrument_context has already required side*(P-S_att)>0. Attachment tightens the raw stop, so side*(P-S_raw)>0. Adverse slippage cannot lower this signed loss. Linear new_move is that positive loss times positive scale; inverse new_move is positive CS*side*(1-S_exit/P). The changed equality new_move=0 is unreachable.",
+        "precondition_references": [
+          "risk_evaluate._EntryCase._instrument_context",
+          "risk_evaluate._EntryCase._add_risk_terms",
+          "risk_money.stop_toward_entry"
+        ],
+        "changed_lines": [
+          "-         _require(new_move > 0 and new_cost >= 0)",
+          "+         _require(new_move >= 0 and new_cost >= 0)"
+        ],
+        "credited_as_killed": false,
+        "validated_against_current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+        "affected_original_function_unchanged": true
+      },
+      "proof_file": ".cache\\p4-impl\\R9\\mutation-equivalences.json"
+    },
+    {
+      "id": "R9-M02-023",
+      "historical_status": "survived",
+      "description": "_guard_inputs: change <= to < at source line 1150",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "3017542887c05b24d5cb3ba05fff1a537e0035acf0782a346cd20ab1fe74edd3",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_guard_and_leverage_read_age_include_zero_and_maximum"
+      ],
+      "parameters_of_interest": {
+        "part": [
+          "guard",
+          "bound"
+        ],
+        "age": 3000000000
+      },
+      "mechanism": "Guard/bound at exact3e9 ns is allowed; one ns older refuses."
+    },
+    {
+      "id": "R9-M02-026",
+      "historical_status": "survived",
+      "description": "_guard_inputs: change <= to < at source line 1157",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "d2be5dfda8bf6062814d6bbcd65f48dbbe1869dcbf24eb4ee8ca528aac84bad0",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_guard_and_leverage_read_age_include_zero_and_maximum"
+      ],
+      "parameters_of_interest": {
+        "part": [
+          "guard",
+          "bound"
+        ],
+        "age": 3000000000
+      },
+      "mechanism": "Guard/bound at exact3e9 ns is allowed; one ns older refuses."
+    },
+    {
+      "id": "R9-M02-027",
+      "historical_status": "survived",
+      "description": "_guard_inputs: change < to <= at source line 1206",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "172d616fb94f9b6b65d2184bfc08d0928a6ed18b125416ffd470dabf755a4b4b",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "proved_equivalent_pending_parent_audit",
+      "required_selectors": [],
+      "proof": {
+        "domain": "Public evaluate path after _early_codes validates created<=now.",
+        "argument": "Unchanged now<deadline plus created<=now implies created<deadline; relaxing only the created comparison cannot change result."
+      },
+      "proof_file": "tests/unit/risk/test_engine_mutation_guards.py module documentation"
+    },
+    {
+      "id": "R9-M02-028",
+      "historical_status": "survived",
+      "description": "_guard_inputs: change < to <= at source line 1208",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "759f92a45f9e0894e011335acaa630fe364e23d8caab5a1e615ec2f41b9fd5ad",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_registered_authority_now_must_precede_deadline_by_one_nanosecond"
+      ],
+      "parameters_of_interest": {
+        "delta": 0
+      },
+      "mechanism": "now==expiry-margin refuses real registered authority; one ns before is positive control."
+    },
+    {
+      "id": "R9-M02-029",
+      "historical_status": "survived",
+      "description": "_caps: change < to <= at source line 1517",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "aadc36114dde081c9fc5b8b97e472415efc424a847d2a1d4a7ed6f34a506d42e",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Equal later LOT/book cap cannot replace already clipping pool/position attribution."
+    },
+    {
+      "id": "R9-M02-031",
+      "historical_status": "survived",
+      "description": "_caps: change < to <= at source line 1519",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "66d3918e7bd13e51fee89b760b2f182645fb193511f4ea552e1c058e72b60cbf",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_budget_controls.py::test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped"
+      ],
+      "parameters_of_interest": {
+        "previous_quantity": "1.500"
+      },
+      "mechanism": "Prior quantity1.500 equals working-risk quantity1.5 and must preserve LIMIT_RISK_PER_TRADE."
+    },
+    {
+      "id": "R9-M02-032",
+      "historical_status": "survived",
+      "description": "_caps: change > to >= at source line 1530",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "9d0554d2d355cf1c5399c88456f924d7c39519c97b388dbea7c87b4a4471e9c0",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_a9_zero_measured_collateral_does_not_activate_its_separate_allowance"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "D_c0 and independent allowance.10USD cannot constrain an ordinary100USD entry."
+    },
+    {
+      "id": "R9-M02-033",
+      "historical_status": "survived",
+      "description": "_caps: change < to <= at source line 1535",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "d9fd576e199d00a7ee1b071b7a1ab223b70ee3396601ea7287ea43b366e64766",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "D5000/allowance5100/pool100 give equal quantity.001; first pool attribution remains."
+    },
+    {
+      "id": "R9-M02-034",
+      "historical_status": "survived",
+      "description": "_caps: change < to <= at source line 1512",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "c75fd62bacfe3985db7a29316d580b13b83ee8493008154f85250857b7a2ef8a",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Equal later LOT/book cap cannot replace already clipping pool/position attribution."
+    },
+    {
+      "id": "R9-M02-036",
+      "historical_status": "survived",
+      "description": "_liquidity_quantity: change <= to < at source line 1589",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "c952d8010ca8125ce8f9c3aaf27d33115d1ad319871ac710bb255de5f570d36a",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit"
+      ],
+      "parameters_of_interest": {
+        "field": "impact",
+        "offset": 0
+      },
+      "mechanism": "Impact at exact max age still clips.800; one ns stale is ignored and permits1."
+    },
+    {
+      "id": "R9-M02-037",
+      "historical_status": "survived",
+      "description": "_liquidity_quantity: change > to >= at source line 1594",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "f04c0f45731f7bf60f6c968e28d16dac55825d534f6e993d25bdde541ff3abf4",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_zero_measured_impact_does_not_divide_by_zero_or_restrict_the_order"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Valid NotNegative impact0 must skip impact sizing, not divide by0."
+    },
+    {
+      "id": "R9-M02-039",
+      "historical_status": "survived",
+      "description": "_liquidity_quantity: change <= to < at source line 1569",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "2c9ae5a76b07ecc81dc480be6ad45d7f81b0f10ba5e54a0e26f4d220d3f1be2d",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit"
+      ],
+      "parameters_of_interest": {
+        "field": [
+          "volume",
+          "depth"
+        ],
+        "offset": 0
+      },
+      "mechanism": "Measured volume/depth at max age still clips.750; one ns beyond rejects."
+    },
+    {
+      "id": "R9-M02-041",
+      "historical_status": "survived",
+      "description": "_liquidity_quantity: change <= to < at source line 1572",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "0f3435640248c8976ddc1f4cd3a2f63af9a440e75279b4f0a242f6cbffa53030",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit"
+      ],
+      "parameters_of_interest": {
+        "field": [
+          "volume",
+          "depth"
+        ],
+        "offset": 0
+      },
+      "mechanism": "Measured volume/depth at max age still clips.750; one ns beyond rejects."
+    },
+    {
+      "id": "R9-M02-042",
+      "historical_status": "survived",
+      "description": "_liquidity_quantity: change > to >= at source line 1581",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "996b585e01561d86ca72f1b8ea342c3244b58e137f5ed2f1dcd65dd7c06b4a6d",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "proved_equivalent_pending_parent_audit",
+      "required_selectors": [],
+      "proof": {
+        "id": "R9-M02-042",
+        "classification": "equivalent_on_valid_input_domain",
+        "proof_kind": "sign_partition",
+        "path": "src/trader_domain/risk_evaluate.py",
+        "source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+        "mutant_source_sha256": "996b585e01561d86ca72f1b8ea342c3244b58e137f5ed2f1dcd65dd7c06b4a6d",
+        "domain": "All inputs reaching _liquidity_quantity; self.sign is assigned by _sign.",
+        "argument": "_sign returns exactly +1 or -1. Zero cannot occur, so >0 and >=0 select the same depth side.",
+        "precondition_references": [
+          "risk_evaluate._sign",
+          "risk_evaluate._EntryCase._liquidity_quantity"
+        ],
+        "changed_lines": [
+          "-             liquidity.depth.ask_notional if self.sign > 0 else liquidity.depth.bid_notional",
+          "+             liquidity.depth.ask_notional if self.sign >= 0 else liquidity.depth.bid_notional"
+        ],
+        "credited_as_killed": false,
+        "validated_against_current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+        "affected_original_function_unchanged": true
+      },
+      "proof_file": ".cache\\p4-impl\\R9\\mutation-equivalences.json"
+    },
+    {
+      "id": "R9-M02-043",
+      "historical_status": "survived",
+      "description": "_liquidation: change <= to < at source line 1640",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "59a40ab94db609ccf04532891b399b9a55522a8bc308f28a45c2be8608d2da9a",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size"
+      ],
+      "parameters_of_interest": {
+        "required": ".1959",
+        "quantity": "1",
+        "leverage": 5
+      },
+      "mechanism": "Tier max5 and20USD margin require L5/q1. LP80.41 gives exactdistance.1959; requirement.1960 forces q.8/L4."
+    },
+    {
+      "id": "R9-M02-044",
+      "historical_status": "survived",
+      "description": "_liquidation: change > to >= at source line 1698",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "98590bd6e7267d06215f6899df482a3cb243a80c6811705fcbaa628d97102f3d",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "proved_equivalent_pending_parent_audit",
+      "required_selectors": [],
+      "proof": {
+        "id": "R9-M02-044",
+        "classification": "equivalent_on_valid_input_domain",
+        "proof_kind": "dominated_conjunct",
+        "path": "src/trader_domain/risk_evaluate.py",
+        "source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+        "mutant_source_sha256": "98590bd6e7267d06215f6899df482a3cb243a80c6811705fcbaa628d97102f3d",
+        "domain": "Validated limits with BufferRatio>1, positive prices, stop_toward_entry attachment, reached positive-price liquidation branch.",
+        "argument": "The changed predicate differs only when LP equals the attached stop. Then actual downward-rounded distance is at most d_att. Attachment gives d_att<=d_raw; adverse stop slippage plus upward rounding gives d_slip>=d_raw>0. Requirement is at least (B+1)*d_slip, with validated B>1, hence requirement>d_att. The later distance>=requirement conjunct is false in both versions. If the raw stop is not loss-side to the reference, stop_distance_fraction already raises before this conjunction.",
+        "precondition_references": [
+          "risk_limits.BufferRatio",
+          "risk_sizing.stop_distance_fraction",
+          "risk_sizing.liquidation_requirement",
+          "risk_money.stop_toward_entry",
+          "risk_evaluate._EntryCase._liquidation"
+        ],
+        "changed_lines": [
+          "-                 and self.sign * (Fraction(self.stop) - Fraction(estimate.price)) > 0",
+          "+                 and self.sign * (Fraction(self.stop) - Fraction(estimate.price)) >= 0"
+        ],
+        "credited_as_killed": false,
+        "validated_against_current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+        "affected_original_function_unchanged": true
+      },
+      "proof_file": ".cache\\p4-impl\\R9\\mutation-equivalences.json"
+    },
+    {
+      "id": "R9-M02-045",
+      "historical_status": "survived",
+      "description": "_liquidation: change >= to > at source line 1700",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "c77c5b49ae5e6188f424c3bc01d7270e54fb00fa1033415fb90d062b06207d15",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size"
+      ],
+      "parameters_of_interest": {
+        "required": ".1959",
+        "quantity": "1",
+        "leverage": 5
+      },
+      "mechanism": "Tier max5 and20USD margin require L5/q1. LP80.41 gives exactdistance.1959; requirement.1960 forces q.8/L4."
+    },
+    {
+      "id": "R9-M02-047",
+      "historical_status": "survived",
+      "description": "_fence_leverage: change <= to < at source line 1889",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "599619cd3c86825411397a8c1eecf2d92266e700e1af63fe91f5a0714574d3c8",
+      "old_anchor_matches_current_source": 0,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap"
+      ],
+      "parameters_of_interest": {
+        "maintenance": ".006",
+        "quantity": ".980"
+      },
+      "mechanism": "Boundbasis196 atq.980/L1 equals tier2floor; tier max1 equality is also active."
+    },
+    {
+      "id": "R9-M02-048",
+      "historical_status": "survived",
+      "description": "_fence_leverage: change <= to < at source line 1886",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "fd2b6b369d32711132863ecfa9a37d55ab89cfb2a832dac98c3040d381662770",
+      "old_anchor_matches_current_source": 0,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap"
+      ],
+      "parameters_of_interest": {
+        "maintenance": ".006",
+        "quantity": ".980"
+      },
+      "mechanism": "Boundbasis196 atq.980/L1 equals tier2floor; tier max1 equality is also active."
+    },
+    {
+      "id": "R9-M02-059",
+      "historical_status": "survived",
+      "description": "_management_size: change <= to < at source line 2005",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "cb0cf7475d482a6f330e628a7b9f72dbdb991cd867fcfc2e048afc74f4536ac3",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Heldq1/L1 exactly matches5USD post-brake budget and top1; management paying-pool unit cost0 is reached."
+    },
+    {
+      "id": "R9-M02-061",
+      "historical_status": "survived",
+      "description": "_management_size: change <= to < at source line 2009",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "aab2069690c6b4d75c6a10e48ae63367b10c86f30495c42ca0bc5c16e33cb3aa",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Heldq1/L1 exactly matches5USD post-brake budget and top1; management paying-pool unit cost0 is reached."
+    },
+    {
+      "id": "R9-M02-063",
+      "historical_status": "survived",
+      "description": "fence_leverage: change >= to > at source line 384",
+      "source_path": "src/trader_domain/risk_ceilings.py",
+      "run0002_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "current_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "mutant_source_sha256": "e6d5dfcd8d1c1155bcd9537dd4df9f726ae2f636fe0f4fe2e92919a7d4136834",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_ceilings.py"
+      ],
+      "classification": "proved_equivalent_pending_parent_audit",
+      "required_selectors": [],
+      "proof": {
+        "domain": "Validated m_eff>0 and finite bound operands.",
+        "argument": "Only buffered1 differs. Both bound0 and floor((1-1)/(1+m_eff)) equal0, so returned maximum/allowed are identical."
+      },
+      "proof_file": "tests/unit/risk/test_engine_mutation_guards.py module documentation"
+    },
+    {
+      "id": "R9-M02-067",
+      "historical_status": "survived",
+      "description": "fence_headroom: change <= to < at source line 474",
+      "source_path": "src/trader_domain/risk_ceilings.py",
+      "run0002_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "current_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "mutant_source_sha256": "96c8d6361c38045583a7c375258cf25b51a57b53111669927f4e2cc1c6904806",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_ceilings.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality"
+      ],
+      "parameters_of_interest": {
+        "cap": [
+          "fast-venue",
+          "fast-total"
+        ]
+      },
+      "mechanism": "Fast monetary headroom equals loss exactly; inclusive comparison must permit."
+    },
+    {
+      "id": "R9-M02-068",
+      "historical_status": "survived",
+      "description": "fence_headroom: change <= to < at source line 476",
+      "source_path": "src/trader_domain/risk_ceilings.py",
+      "run0002_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "current_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "mutant_source_sha256": "fc3bca785871b58f8fe6800c5084666cc27105563c651d345ac8368129154e10",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_ceilings.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_mutation_guards.py::test_guard_position_and_canary_counts_allow_the_last_slot_only"
+      ],
+      "parameters_of_interest": {
+        "canary": true
+      },
+      "mechanism": "One candidate exactly fills final canary slot, next candidate refuses."
+    },
+    {
+      "id": "R9-M02-070",
+      "historical_status": "survived",
+      "description": "_room: change <= to < at source line 1307",
+      "source_path": "src/trader_domain/risk_book.py",
+      "run0002_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "988ad6f36f857d850b848d13f622cdb86e5772981c3e54f33962cc7cb92d645f",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_book.py",
+        "tests/unit/risk/test_engine_book_caps.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Heldq1/L1 exactly matches5USD post-brake budget and top1; management paying-pool unit cost0 is reached."
+    },
+    {
+      "id": "R9-M02-071",
+      "historical_status": "survived",
+      "description": "_room: change > to >= at source line 1310",
+      "source_path": "src/trader_domain/risk_book.py",
+      "run0002_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "a2d24a9e517ada93063dc63cf99c998bbded492ecceb08a74d0959a7412c51d0",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_book.py",
+        "tests/unit/risk/test_engine_book_caps.py"
+      ],
+      "classification": "proved_equivalent_pending_parent_audit",
+      "required_selectors": [],
+      "proof": {
+        "id": "R9-M02-071",
+        "classification": "equivalent_on_valid_input_domain",
+        "proof_kind": "zero_room_floor",
+        "path": "src/trader_domain/risk_book.py",
+        "source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "mutant_source_sha256": "a2d24a9e517ada93063dc63cf99c998bbded492ecceb08a74d0959a7412c51d0",
+        "domain": "Finite _room operands, with positive unit_use after its early return and positive step from CapCandidate.",
+        "argument": "The changed branch differs only at room=0. floor(0/unit_use/step)=0 for the strictly positive denominator, exactly the original else value. All CapHeadroom fields therefore match.",
+        "precondition_references": [
+          "risk_book.CapCandidate.__post_init__",
+          "risk_book._room"
+        ],
+        "changed_lines": [
+          "-     count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room > 0 else 0",
+          "+     count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room >= 0 else 0"
+        ],
+        "credited_as_killed": false,
+        "validated_against_current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "affected_original_function_unchanged": true
+      },
+      "proof_file": ".cache\\p4-impl\\R9\\mutation-equivalences.json"
+    },
+    {
+      "id": "R9-M02-072",
+      "historical_status": "survived",
+      "description": "_net_room: change > to >= at source line 1324",
+      "source_path": "src/trader_domain/risk_book.py",
+      "run0002_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "f0d1f597962bab375eb848ce65fa0a0f42c99a9d188f83fe85f10f818d247489",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_book.py",
+        "tests/unit/risk/test_engine_book_caps.py"
+      ],
+      "classification": "proved_equivalent_pending_parent_audit",
+      "required_selectors": [],
+      "proof": {
+        "id": "R9-M02-072",
+        "classification": "equivalent_on_valid_input_domain",
+        "proof_kind": "zero_net_room_identity",
+        "path": "src/trader_domain/risk_book.py",
+        "source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "mutant_source_sha256": "f0d1f597962bab375eb848ce65fa0a0f42c99a9d188f83fe85f10f818d247489",
+        "domain": "Finite _net_room operands with nonzero candidate delta after its early return.",
+        "argument": "The changed direction predicate differs only at net=0 and negative candidate delta. Both branch amounts are limit+abs(0)=limit-abs(0)=limit. No direction flag is returned; all remaining operations and fields are identical.",
+        "precondition_references": [
+          "risk_book._net_room"
+        ],
+        "changed_lines": [
+          "-     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
+          "+     against = (net >= 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)"
+        ],
+        "credited_as_killed": false,
+        "validated_against_current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "affected_original_function_unchanged": true
+      },
+      "proof_file": ".cache\\p4-impl\\R9\\mutation-equivalences.json"
+    },
+    {
+      "id": "R9-M02-073",
+      "historical_status": "survived",
+      "description": "_net_room: change > to >= at source line 1324",
+      "source_path": "src/trader_domain/risk_book.py",
+      "run0002_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "cd753d5aad1cbd84a5022e304303b61202801fd67a5bd3a98393c5f5cd9d3603",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_book.py",
+        "tests/unit/risk/test_engine_book_caps.py"
+      ],
+      "classification": "proved_equivalent_pending_parent_audit",
+      "required_selectors": [],
+      "proof": {
+        "id": "R9-M02-073",
+        "classification": "equivalent_on_valid_input_domain",
+        "proof_kind": "zero_delta_early_return",
+        "path": "src/trader_domain/risk_book.py",
+        "source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "mutant_source_sha256": "cd753d5aad1cbd84a5022e304303b61202801fd67a5bd3a98393c5f5cd9d3603",
+        "domain": "Finite _net_room operands.",
+        "argument": "The changed predicate differs only at candidate.unit.delta=0, but unit=abs(delta)=0 returns a complete CapHeadroom before this predicate is evaluated.",
+        "precondition_references": [
+          "risk_book._net_room"
+        ],
+        "changed_lines": [
+          "-     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
+          "+     against = (net > 0 >= candidate.unit.delta) or (net < 0 < candidate.unit.delta)"
+        ],
+        "credited_as_killed": false,
+        "validated_against_current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "affected_original_function_unchanged": true
+      },
+      "proof_file": ".cache\\p4-impl\\R9\\mutation-equivalences.json"
+    },
+    {
+      "id": "R9-M02-074",
+      "historical_status": "survived",
+      "description": "_net_room: change < to <= at source line 1324",
+      "source_path": "src/trader_domain/risk_book.py",
+      "run0002_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "e7878554201076931d4c01e7a949d2852679bc572ca8a025e1b216f644ab3aa0",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_book.py",
+        "tests/unit/risk/test_engine_book_caps.py"
+      ],
+      "classification": "proved_equivalent_pending_parent_audit",
+      "required_selectors": [],
+      "proof": {
+        "id": "R9-M02-074",
+        "classification": "equivalent_on_valid_input_domain",
+        "proof_kind": "zero_net_room_identity",
+        "path": "src/trader_domain/risk_book.py",
+        "source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "mutant_source_sha256": "e7878554201076931d4c01e7a949d2852679bc572ca8a025e1b216f644ab3aa0",
+        "domain": "Finite _net_room operands with nonzero candidate delta after its early return.",
+        "argument": "The changed direction predicate differs only at net=0 and positive candidate delta. Both branch amounts are limit+abs(0)=limit-abs(0)=limit, and no direction flag is returned. All fields match.",
+        "precondition_references": [
+          "risk_book._net_room"
+        ],
+        "changed_lines": [
+          "-     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
+          "+     against = (net > 0 > candidate.unit.delta) or (net <= 0 < candidate.unit.delta)"
+        ],
+        "credited_as_killed": false,
+        "validated_against_current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "affected_original_function_unchanged": true
+      },
+      "proof_file": ".cache\\p4-impl\\R9\\mutation-equivalences.json"
+    },
+    {
+      "id": "R9-M02-075",
+      "historical_status": "survived",
+      "description": "_net_room: change < to <= at source line 1324",
+      "source_path": "src/trader_domain/risk_book.py",
+      "run0002_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "a078bd1aae5c696fc6a8851509f7be80370d086669e30f10b45cef5759d911bd",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_book.py",
+        "tests/unit/risk/test_engine_book_caps.py"
+      ],
+      "classification": "proved_equivalent_pending_parent_audit",
+      "required_selectors": [],
+      "proof": {
+        "id": "R9-M02-075",
+        "classification": "equivalent_on_valid_input_domain",
+        "proof_kind": "zero_delta_early_return",
+        "path": "src/trader_domain/risk_book.py",
+        "source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "mutant_source_sha256": "a078bd1aae5c696fc6a8851509f7be80370d086669e30f10b45cef5759d911bd",
+        "domain": "Finite _net_room operands.",
+        "argument": "The changed predicate differs only at candidate.unit.delta=0, but unit=abs(delta)=0 causes the earlier return before the comparison.",
+        "precondition_references": [
+          "risk_book._net_room"
+        ],
+        "changed_lines": [
+          "-     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
+          "+     against = (net > 0 > candidate.unit.delta) or (net < 0 <= candidate.unit.delta)"
+        ],
+        "credited_as_killed": false,
+        "validated_against_current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "affected_original_function_unchanged": true
+      },
+      "proof_file": ".cache\\p4-impl\\R9\\mutation-equivalences.json"
+    },
+    {
+      "id": "R9-M02-076",
+      "historical_status": "survived",
+      "description": "_net_room: change > to >= at source line 1326",
+      "source_path": "src/trader_domain/risk_book.py",
+      "run0002_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "54712b147300041509145118812424b421550dda93e9d56c79b74cc362b4dde1",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_book.py",
+        "tests/unit/risk/test_engine_book_caps.py"
+      ],
+      "classification": "proved_equivalent_pending_parent_audit",
+      "required_selectors": [],
+      "proof": {
+        "id": "R9-M02-076",
+        "classification": "equivalent_on_valid_input_domain",
+        "proof_kind": "zero_room_floor",
+        "path": "src/trader_domain/risk_book.py",
+        "source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "mutant_source_sha256": "54712b147300041509145118812424b421550dda93e9d56c79b74cc362b4dde1",
+        "domain": "Finite _net_room operands with positive unit=abs(delta) after its early return, and positive validated candidate.step.",
+        "argument": "The changed branch differs only at room=0. The mutated floor(0/unit/candidate.step)=0 equals the original else value exactly. All fields match.",
+        "precondition_references": [
+          "risk_book.CapCandidate.__post_init__",
+          "risk_book._net_room"
+        ],
+        "changed_lines": [
+          "-     count = math.floor(room / Fraction(unit) / Fraction(candidate.step)) if room > 0 else 0",
+          "+     count = math.floor(room / Fraction(unit) / Fraction(candidate.step)) if room >= 0 else 0"
+        ],
+        "credited_as_killed": false,
+        "validated_against_current_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "affected_original_function_unchanged": true
+      },
+      "proof_file": ".cache\\p4-impl\\R9\\mutation-equivalences.json"
+    },
+    {
+      "id": "R9-M03-management",
+      "historical_status": "survived",
+      "description": "Remove independent verifier from management",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "e409d5c240622bc445082a07e7f91c06ef810cd332777e67006900de4472f052",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_verify_independence.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_final_controls.py::test_management_verifier_catches_an_injected_producer_that_forgets_a_brake"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Real delegating lost-brake producer constructs valid management approval; independent verifier must reject2USD loss against.25USD."
+    },
+    {
+      "id": "R9-M44",
+      "historical_status": "survived",
+      "description": "Permit a losing ADD before sizing",
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "run0002_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "current_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "mutant_source_sha256": "8a97a94fe938ec84fb23a7f2b17dba0231ec1003a429cf0e4a94e7e9f0e33488",
+      "old_anchor_matches_current_source": 1,
+      "historical_selectors": [
+        "tests/unit/risk/test_families.py"
+      ],
+      "classification": "counterexample_ready_rerun_pending",
+      "required_selectors": [
+        "tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason"
+      ],
+      "parameters_of_interest": {},
+      "mechanism": "Held-loss, adverse-add-price and combined-loss raw cases require INV_NO_MARTINGALE, not later CALC_FAILURE."
+    }
+  ],
+  "additional_infrastructure_case": {
+    "id": "R9-M02-051",
+    "historical_status": "infrastructure_error",
+    "classification": "deterministic_counterexample_ready",
+    "required_selectors": [
+      "tests/unit/risk/test_engine_boundaries.py::test_quantity_search_never_revisits_a_candidate_at_one_leverage"
+    ],
+    "selector_must_be_exclusive": true
+  },
+  "M070_reachability_evidence": ".cache\\p4-impl\\R9\\m070-reachability.json",
+  "new_selector_requirements": [
+    "Boundary file must be selected for risk_book M070, not only evaluator mutants.",
+    "Mutation guard file must be selected for risk_ceilings M067/M068.",
+    "Final controls file must be selected for M03-management and M44.",
+    "M051 must select ONLY its progress node; earlier generic evaluations otherwise hang."
+  ]
+}

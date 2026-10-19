@@ -1,0 +1,13 @@
+F......                                                                  [100%]
+================================== FAILURES ===================================
+_________ test_position_stress_clips_at_the_lowest_feasible_leverage __________
+tests\unit\risk\test_engine_budget_caps.py:137: in test_position_stress_clips_at_the_lowest_feasible_leverage
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_STRESS_LOSS)
+tests\unit\risk\test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_position_stress_clips_at_the_lowest_feasible_leverage
+1 failed, 6 passed in 0.63s

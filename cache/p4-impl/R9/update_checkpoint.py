@@ -16,8 +16,10 @@ byte-exact restoration/canonical unchanged. No R9 acceptance; both receipts kept
 Reviewed lint/enum fixes and126 new boundary/guard/budget/final-control cases
 are applied and pass focused pytest/Ruff/strict mypy. Global Ruff/format pass.
 RUNNING: full Docker P4-R9/run-0002, session2051, on0e51dc8c. Source/tests
-FROZEN again. Mutation selectors/proofs updated and NEW pinned snapshot being
-prepared for residual review. Read HANDOFF/verification.json; no R9 acceptance.
+FROZEN again. Mutation run-0003, session35988, is RUNNING ALL142 identities
+after validated selector updates, no anchor gaps. Read HANDOFF/verification.json;
+no R9 acceptance. Twelve comparisons have reviewed equivalence proofs and are
+still executed; never credit equivalent survivors as assertion kills.
 R10 debt proved through virtual PaperAccount producer: own persisted latches/
 drawdown rest need virtual gates; regression-only cache patch saved for R10.
 Code is main, THIS memory/evidence is sync-state; unfinished edits in sync-wip.
@@ -55,11 +57,18 @@ else:
     data['authoritative_gate_history'] = [prior_gate]
     data['authoritative_gate'] = {'status':'RUNNING','run':'.cache/linux-gate/P4-R9/run-0002',
         'head':'0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a','shell_session':2051}
-    data['mutations'] = {'status':'NEEDS_REVIEW','run':'.cache/p4-impl/R9/mutations/run-0002',
+    prior_mutations = {'status':'NEEDS_REVIEW','run':'.cache/p4-impl/R9/mutations/run-0002',
         'unique_bundles':142,'acceptance_complete':False,'summary':result['summary'],
         'snapshot_sources_restored':result['snapshot_sources_restored'],
         'canonical_sources_unchanged_during_run':result['canonical_sources_unchanged_during_run'],
         'non_killed':[item['id'] for item in result['results'] if item['status'] != 'killed']}
+    data['mutation_history'] = [prior_mutations]
+    current = json.loads((review / 'mutations/run-0003/results.json').read_text(encoding='utf-8'))
+    data['mutations'] = {'status':current['status'],'run':'.cache/p4-impl/R9/mutations/run-0003',
+        'unique_bundles':142,'acceptance_complete':False,'shell_session':35988,
+        'selection':'ALL142; same literal edits/IDs, new base snapshot after enum fix and126 new cases',
+        'observed_done':len(current['results']),
+        'equivalence_proofs':['mutation-equivalences.json','guard-mutation-equivalences.json']}
     data['current_delta'] = 'Reviewed lint/enum fixes and126 new boundary/control tests pass focused checks. Committed0e51dc8c, confirmed remote main. Full RED retained. New full Docker run0002 is running; production/tests frozen.'
     data['next_step'] = 'Finish new selectors/equivalence matrix; prepare pinned mutation snapshot; rerun genuine residuals and wait for existing full Docker run0002. Never alter ledger/scanners/product bounds to pass.'
     data['integration_checkpoint'] = '0e51dc8c'

@@ -1,0 +1,147 @@
+{
+  "status": "FINAL_FINITE_PROPOSAL_FOR_ROOT_ADOPTION_NO_PRODUCT_EDITS",
+  "scope": "Legacy structural full-pass association and single-pointer publication only. No new clock reads, UTC conversion, facts-freeze evaluator, hysteresis transaction, source owner or ENTRY authority.",
+  "ownership": {
+    "router_tests": [
+      "src/trader_domain/quality_publication.py (NEW)",
+      "src/trader/marketdata/publisher.py",
+      "src/trader/marketdata/state.py"
+    ],
+    "recorder_review": [
+      "tests/unit/marketdata/test_quality_publication.py (NEW)"
+    ],
+    "unchanged": [
+      "session.py",
+      "all old tests",
+      "clock.py/clock_plan.py",
+      "StageA/cash/memory/risk inputs/v1/v2"
+    ]
+  },
+  "types": [
+    {
+      "name": "LegacyQualityTime",
+      "kind": "frozen slots kw_only dataclass; every field required",
+      "fields": {
+        "evaluation_mono_ns": "int; EXACT original run_pass361 M0",
+        "later_host_utc_ns": "int; EXACT existing context405 read before its current floor",
+        "estimate": "OffsetEstimate | None; detached original callback result",
+        "exchange_now_ms": "int | None; EXACT current split-floor legacy value",
+        "present_ms": "int; EXACT current legacy value"
+      },
+      "properties": {
+        "judgment_utc_ns": "-> None, always; no constructor override"
+      },
+      "validation": "Exact native ints (no bool), optional exact types, exact detached OffsetEstimate native graph; exchange_now_ms/present_ms agree with EXISTING split-floor semantics and existing usable_for_signing only for this legacy calculation. No invented numeric range or entry-health claim."
+    },
+    {
+      "name": "QualityPassRow",
+      "kind": "frozen slots kw_only dataclass; every field required",
+      "fields": {
+        "snapshot": "SymbolSnapshot; complete actual _Work snapshot incl original ContractRecord",
+        "admission": "Admission; actual _Work value",
+        "requirements": "SymbolRequirements; actual _Work value",
+        "inputs": "tuple[InputVerdict,...]; actual SHOWN _Work inputs, not claimed raw-fact snapshot",
+        "provisional": "SymbolVerdict; actual provisional value passed into global calculation",
+        "final": "SymbolVerdict; actual final value INCLUDING excluded rows"
+      },
+      "validation": "Exact declared types and complete original graphs before any reconstruction; native scalars/enums/tuple keys; no reordering, omitted nullable source times or default repair. This is structural data, not proof of producer authenticity."
+    },
+    {
+      "name": "QualityPassPublication",
+      "kind": "frozen slots kw_only dataclass; every field required",
+      "fields": {
+        "time": "LegacyQualityTime",
+        "rows": "tuple[QualityPassRow,...]; ALL producing _Work rows in original listing order, including EXCLUDED",
+        "global_verdict": "GlobalVerdict; actual pass result"
+      },
+      "validation": "Unique bare symbols as actual state storage keys, unique instrument keys; every row's record/symbol/family/session binding and all verdict times equal original evaluation_mono_ns. Reconstruct actual aggregate_symbol for both provisional and final with actual row admission/inputs/requirements/global and compare full typed outputs; reconstruct aggregate_global from its actual shown inputs/connections/clock_state and compare. No raw breadth/hysteresis/clock producer re-evaluation. Stored legacy rows are exactly nonexcluded final rows, no excluded/unknown key backfill."
+    },
+    {
+      "name": "QualityPublicationStatus",
+      "kind": "StrEnum",
+      "members": {
+        "ASSOCIATED": "ASSOCIATED",
+        "INVALIDATED_DURING_PASS": "INVALIDATED_DURING_PASS"
+      },
+      "scope": "Private writer outcome, not an entry/source-authentication flag. PassResult API unchanged."
+    }
+  ],
+  "copy_boundary": {
+    "policy": "Validate ORIGINAL complete dataclass/model fields and exact scalar/container/enum types BEFORE constructors/public model validation could repair missing/defaulted/extra fields. Reject absent fields predictably ValueError/TypeError.",
+    "models": "ContractRecord: compare actual declared original field names before public reconstruction, including optional default fields; reject erased/extra fields without repairing. Existing cached_property/private internals are nonauthoritative caches and must not become source fields. Preserve Decimal encoding and all declared original values. SymbolVerdict.book_judged missing-slot fails even though class default is False. Exact native enum/bool/int/tuple shapes at new boundary; no blanket isinstance normalization.",
+    "dataclasses": "Recursively rebuild exact known dataclasses/tuples; reuse only immutable native scalar/enum/Decimal values safely, no shared mutable models/maps/dataclass objects.",
+    "publication_storage": "Build detached private publication and separate legacy read graph BEFORE pointer swap; old frozen legacy readers must not expose mutable aliases to the private new provenance.",
+    "outward": "capture_quality_pass makes a fresh detached publication each call; reflected caller mutation cannot alter source inputs, current private publication or another result. A frozen dataclass alone is insufficient."
+  },
+  "methods": [
+    {
+      "owner": "MarketStateStore private producer seam",
+      "signature": "_begin_quality_pass() -> _QualityPassWriter; _QualityPassWriter.publish(publication: QualityPassPublication) -> QualityPublicationStatus",
+      "behavior": "Publisher captures writer BEFORE its original M0 clock read. Writer retains ACTUAL private _PublishedQuality.control predecessor by identity, not a caller sequence/hash/boolean. Validate/copy all graphs and prebuild both candidate shells BEFORE comparing control after all potentially reentrant copying. Same predecessor: install associated shell; changed: preserve existing legacy publication outputs but install publication=None and return INVALIDATED_DURING_PASS. Every success installs ONE pointer. Private helper never authenticates producer/source/ENTRY; direct DTO remains structural only."
+    },
+    {
+      "owner": "MarketStateStore",
+      "signature": "publish_verdicts(verdicts: Mapping[str, SymbolVerdict], global_verdict: GlobalVerdict) -> None",
+      "behavior": "PRESERVE existing signature and legal partial/direct/unknown-symbol use and own-symbol-key check. Publish one legacy map/global pointer with publication=None ALWAYS; cannot upgrade a direct legacy call to complete provenance even if its keys happen to cover the listing."
+    },
+    {
+      "owner": "MarketStateStore",
+      "signature": "capture_quality_pass() -> QualityPassPublication | None",
+      "behavior": "Read one stored pointer then return detached complete structural batch or None. No clock read, no age renewal, no UNKNOWN fallback, no latest-listing backfill and no authority claim. Staleness is left visible in original times."
+    },
+    {
+      "owner": "MarketViewImpl",
+      "signature": "capture_quality_pass() -> QualityPassPublication | None",
+      "behavior": "Concrete additive facade delegates to store; no MarketView Protocol/session.py change. Does not use verdict()/global_verdict() fallback that stamps new UNKNOWN."
+    }
+  ],
+  "publisher_delta": [
+    "Capture internal writer = store._begin_quality_pass() before the existing M0 read, without invoking a clock/provider. Its retained private predecessor detects synchronous reentrant controls; this is not an externally supplied token.",
+    "Retain EXACT existing run_pass clock sequence: clock.monotonic_ns once at current361, estimate callback at401, clock.now_utc_ns once at405. No read_bracket/no extra clock/provider callback.",
+    "At405 assign raw host_utc_ns then perform the exact existing //MS. Add that raw scalar to private _Context; do not infer original judgment UTC or selection snapshot.",
+    "Retain actual rows during existing loops: original _Work snapshot/admission/requirements/shown inputs, actual provisional, actual final even when excluded. Preserve original ordering and global calculation over ALL provisional rows.",
+    "At the existing successful store publication site, build LegacyQualityTime+QualityPassPublication and call writer.publish rather than publish_verdicts. PassResult signature/content unchanged.",
+    "Preserve current evaluation/hysteresis order, _passes/_shown/_last_global behavior and ask_proof callback placement/semantics. No reset/replay/hysteresis working-copy algorithm."
+  ],
+  "state_delta": {
+    "pointer": "ONE private _PublishedQuality pointer contains a private control leaf (plain identity object), legacy map/global and private detached publication. Capture/replace it once. Fresh control leaf on every governing invalidation or direct/pass publication. No separate control-pointer swap. Entire store remains existing single-owner synchronous/not-thread-safe contract.",
+    "disconnect": "Any valid mark_connection_down call clears complete provenance, INCLUDING affected==(), unrelated/relevant-no-data links. Keep existing legacy affected-symbol removal and global behavior, using copy-on-write legacy map in the new shell.",
+    "invalidate_all": "Clear publication and preserve existing clearing of legacy symbol/global verdicts, market epoch and counters.",
+    "listing_changes": "Any actual added/removed/changed ContractRecord clears complete provenance. Same symbol changed record invalidates even where legacy verdict remains. Preserve current legacy update/removal behavior. An equal-record listing refresh never refreshes the original batch time or adds rows.",
+    "no_partial_repair": "Any path that edits/removes a legacy published row must invalidate full provenance; never splice a remaining subset into a complete old batch. _forget/_drop_from use one helper to replace legacy map and clear provenance.",
+    "ordinary_ticks": "Do not clear merely for normal top/mark messages. This is a captured quality pass with actual original times, not a current whole-market snapshot.",
+    "public_read_limit": "Two separate legacy getter calls can span publications under unsupported concurrency; capture_quality_pass is the coherent batch operation. This slice adds no cross-thread same-lock/source-owner guarantee.",
+    "control_events": "Fresh private control identity on ANY valid disconnect even affected==(), invalidate_all, actual listing add/remove/changed record, direct legacy replacement and every successful full-pass replacement (even same values). A nested complete pass/direct replacement invalidates outer pending writer; A->B->A cannot restore identity. Equal-record listing refresh and ordinary top/mark ticks do not renew original judgment time.",
+    "reentrant": "After potentially reentrant estimate/watched/candles/books/proof/resume callbacks or custom structural-copy hooks, writer checks actual retained control identity. Changed predecessor never resurrects complete provenance; legacy outputs remain as the old successful run_pass would publish, with capture_quality_pass=None. No generic generation authority and no cross-thread guarantee."
+  },
+  "failure_semantics": [
+    "DTO validation/copy/construction failure BEFORE publication leaves current _PublishedQuality pointer unchanged; no half symbol/global/provenance batch. Private control comparison happens AFTER all those fallible/reentrant operations, immediately before one chosen prebuilt shell swap.",
+    "This first slice does NOT roll back already consumed _seen/_hysteresis, ask_proof request effects, stats pruning or other legacy producer collaborators. They remain actual single-owner legacy effects. Do not call it pure prepare, transactional history, frozen facts or retry-safe rejected install.",
+    "run_pass legacy later result/memo failure may occur AFTER store publication as before. Then the completed structural publication exists even if run_pass raises later; do not label it unpublished or manufacture a second pass. This slice makes no all-pass transaction claim.",
+    "No source authenticity or self-contained quality recalculation from raw facts is claimed by copied shown inputs/verdicts. Actual tracker/book/lag/rtt/proof/resume sources remain outside this association.",
+    "No corrected UTC interval is emitted. Without original contemporaneous mapping/health/clock-source proof, the only honest original exchange-corrected judgment UTC is None.",
+    "Future actual source-owner lock, native clock prospective convention, complete collector/preludes/69 compiler and mandatory current ENTRY commit remain separate unresolved work.",
+    "Reentrant listing/disconnect/invalidate/direct or nested-pass publication during calculation/copy changes private predecessor. Outer pass may still publish its historical legacy outputs for compatibility, but complete capture remains None; cannot resurrect source provenance. This is an explicit INVALIDATED_DURING_PASS outcome, not an exception relabel."
+  ],
+  "focused_proofs": [
+    "Genuine full actual publisher pass: capture includes ALL universe rows and actual excluded provisional/final, matches global and nonexcluded legacy outputs.",
+    "Exact clock spy proves same monotonic/estimate/host callback order/count and exact negative/fractional-offset split-floor legacy values; judgment_utc_ns always None.",
+    "Delay estimate or step host UTC between M0 and U: retain both exact raw originals, do not create original corrected UTC, do not renew M0.",
+    "Legacy direct publish can remain partial or unknown-symbol-compatible but capture_quality_pass is None.",
+    "New capture remains old original time after equal-record listing refresh; add/remove/same-symbol changed record invalidates complete provenance immediately.",
+    "Disconnect with affected rows, unrelated link and relevant-no-data all clear complete provenance; legacy output removal behavior remains exact.",
+    "invalidate_all clears both batch and existing legacy rows/global.",
+    "Late caller reflective mutation of source graph or one returned capture does not alter stored private batch or separate outward result.",
+    "Invalid row-key/time/aggregation/type/missing/default/extra graph rejects before single pointer swap and leaves prior batch intact.",
+    "Injected run_pass failures distinguish before-store versus after-store behavior; history/proof effects are preserved, not falsely rolled back.",
+    "Legacy MarketView verdict/global stale UNKNOWN fallback never replaces/renews captured batch; new capture performs no clock reads.",
+    "No fake ENTRY/producer-authority flag/correctedUTC conversion/clock-bracket/new semantic limit added.",
+    "Synchronous estimate/books/ask_proof callback reenters disconnect (incl empty), listing A->B->A, invalidate_all, direct legacy publish or nested full pass: outer legacy output compatibility retained but complete provenance is None. Equal-record listing refresh alone neither invalidates nor renews original time."
+  ],
+  "read_rationale": {
+    "deferred_prospective": "Freezing before a new bracket is NOT a three-line clock edit: actual window pruning, activity decay, resync counts, listing age, resume repair and proof requests depend on the eventual mono and mutate their own state. Hysteresis/shown/seen/last-global/pass counters are also mutable. Implementing that honestly requires a separate complete facts/history/request transaction contract.",
+    "not_claimed_listing": "Retain actual complete original snapshots/ContractRecords and their order, not an actual Listing object/fetched time/source-age that current _Work never retained.",
+    "not_authentication": "The new factory/DTO validation proves internal structure and copies; a caller can construct equal DTOs. Future owner must retain actual configured producer lineage under its real publication root."
+  },
+  "source_pins": {}
+}

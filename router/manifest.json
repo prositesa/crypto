@@ -246,6 +246,27 @@
     "--selftest"
    ],
    "restart": null
+  },
+  {
+   "name": "xv_split_replay",
+   "src": "cache/recorder/xv_split_replay.py",
+   "dst": "/data/recorder/xv_split_replay.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_split_replay_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/data/recorder/xv_split_replay.py",
+    "--selftest"
+   ],
+   "restart": null
   }
  ],
  "format": 1,

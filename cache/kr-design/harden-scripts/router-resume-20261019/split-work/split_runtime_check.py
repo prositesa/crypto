@@ -162,6 +162,11 @@ for worker in WORKERS:
 result['legacy']={'current':stat(TAPE/'xv/kraken'/(day+'.jsonl')),
                   'raw_folder':str(TAPE/'xv/kraken'),'summary_folder':str(TAPE/'xv-1s/kraken'),
                   'finished_day_maintainer':'kraken-btc-eth'}
+kr_starts=[r['started_at_ns_approx'] for r in result['processes'].values()
+           if any(w in r['roles'] for w in ('kraken-btc-eth','kraken-other'))]
+legacy_current=result['legacy']['current']
+result['legacy']['current_raw_mtime_precedes_workers']=(legacy_current['mtime_ns']<=min(kr_starts)
+    if legacy_current['exists'] and len(kr_starts)==2 else None)
 print(json.dumps(result,sort_keys=True))
 '''
 
@@ -206,6 +211,8 @@ def evaluate(snapshot: dict, baseline: dict | None, require_interval: bool = Fal
             problems.append(f"{worker}: new process has unflagged loop p99 above20ms")
     if snapshot["inspection_errors"]:
         problems.append("target process inspection incomplete")
+    if snapshot["legacy"].get("current_raw_mtime_precedes_workers") is False:
+        problems.append("legacy current raw file was modified after split workers started")
     interval = {"available": baseline is not None, "growth": {}, "cpu": {}, "legacy_quiet": "unverified"}
     if baseline is not None:
         if baseline.get("schema") == 1 and "legacy" in baseline:
@@ -213,7 +220,9 @@ def evaluate(snapshot: dict, baseline: dict | None, require_interval: bool = Fal
         else:
             before_legacy = baseline.get("tapes", {}).get("xv/kraken", {})
         after_legacy = snapshot["legacy"]["current"]
-        comparable = before_legacy.get("exists") and after_legacy.get("exists") and baseline.get("day") == snapshot["day"]
+        previous_roles = [role for row in baseline.get("processes", {}).values() for role in row.get("roles", [])]
+        post_cutover_baseline = all(previous_roles.count(w) == 1 for w in ("kraken-btc-eth", "kraken-other")) and "legacy-kraken" not in previous_roles
+        comparable = post_cutover_baseline and before_legacy.get("exists") and after_legacy.get("exists") and baseline.get("day") == snapshot["day"]
         if comparable:
             interval["legacy_quiet"] = (before_legacy.get("bytes"), before_legacy.get("mtime_ns")) == (after_legacy.get("bytes"), after_legacy.get("mtime_ns"))
             if not interval["legacy_quiet"]:

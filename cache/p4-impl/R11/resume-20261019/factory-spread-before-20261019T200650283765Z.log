@@ -1,0 +1,89 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_ test_spread_uses_explicit_context_with_hostile_exponent_and_traps[comparison] _
+
+operation = 'comparison'
+
+    @pytest.mark.parametrize("operation", ["comparison", "display"])
+    def test_spread_uses_explicit_context_with_hostile_exponent_and_traps(operation: str) -> None:
+        top = TopSample(best_bid=Decimal("9992.5"), best_ask=Decimal("10007.5"), as_of_utc_ns=0)
+        bid, ask = Fraction(top.best_bid), Fraction(top.best_ask)
+        oracle = (ask - bid) * 20_000 / (ask + bid)
+        assert oracle == 15
+        limits = (
+            Decimal("14.999999999999999999999999999999"),
+            Decimal(15),
+            Decimal("15.000000000000000000000000000001"),
+        )
+        hostile = Context(prec=2, Emin=-1, Emax=1)
+        for signal in hostile.traps:
+            hostile.traps[signal] = True
+        with localcontext(hostile):
+            if operation == "display":
+                assert Fraction(top.spread_bps) == oracle
+            else:
+                for limit in limits:
+>                   assert top.spread_above(limit) is (oracle > Fraction(limit))
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_inputs.py:685: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = TopSample(best_bid=Decimal('9992.5'), best_ask=Decimal('10007.5'), as_of_utc_ns=0)
+limit_bps = Decimal('14.999999999999999999999999999999')
+
+    def spread_above(self, limit_bps: Decimal) -> bool:
+        """True when the spread is wider than ``limit_bps`` basis points of the mid, exactly.
+    
+        ``(ask - bid) / mid x 10000 > limit`` is compared as ``20000 x (ask - bid) > limit x
+        (ask + bid)``, without a rounded quotient.
+        """
+        ask, bid = self.best_ask, self.best_bid
+>       width = _ARITHMETIC.multiply(_TWO * _BPS, _ARITHMETIC.subtract(ask, bid))
+                                     ^^^^^^^^^^^
+E       decimal.Overflow: [<class 'decimal.Overflow'>, <class 'decimal.Inexact'>, <class 'decimal.Rounded'>]
+
+src\trader_domain\risk_inputs.py:1321: Overflow
+_ test_spread_uses_explicit_context_with_hostile_exponent_and_traps[display] __
+
+operation = 'display'
+
+    @pytest.mark.parametrize("operation", ["comparison", "display"])
+    def test_spread_uses_explicit_context_with_hostile_exponent_and_traps(operation: str) -> None:
+        top = TopSample(best_bid=Decimal("9992.5"), best_ask=Decimal("10007.5"), as_of_utc_ns=0)
+        bid, ask = Fraction(top.best_bid), Fraction(top.best_ask)
+        oracle = (ask - bid) * 20_000 / (ask + bid)
+        assert oracle == 15
+        limits = (
+            Decimal("14.999999999999999999999999999999"),
+            Decimal(15),
+            Decimal("15.000000000000000000000000000001"),
+        )
+        hostile = Context(prec=2, Emin=-1, Emax=1)
+        for signal in hostile.traps:
+            hostile.traps[signal] = True
+        with localcontext(hostile):
+            if operation == "display":
+>               assert Fraction(top.spread_bps) == oracle
+                                ^^^^^^^^^^^^^^
+
+tests\unit\risk\test_inputs.py:682: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = TopSample(best_bid=Decimal('9992.5'), best_ask=Decimal('10007.5'), as_of_utc_ns=0)
+
+    @property
+    def spread_bps(self) -> Decimal:
+        """The spread in basis points of the mid price, rounded at 160 digits (for display)."""
+        return _ARITHMETIC.divide(
+>           _ARITHMETIC.multiply(_TWO * _BPS, _ARITHMETIC.subtract(self.best_ask, self.best_bid)),
+                                 ^^^^^^^^^^^
+            _ARITHMETIC.add(self.best_ask, self.best_bid),
+        )
+E       decimal.Overflow: [<class 'decimal.Overflow'>, <class 'decimal.Inexact'>, <class 'decimal.Rounded'>]
+
+src\trader_domain\risk_inputs.py:1310: Overflow
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_inputs.py::test_spread_uses_explicit_context_with_hostile_exponent_and_traps[comparison]
+FAILED tests/unit/risk/test_inputs.py::test_spread_uses_explicit_context_with_hostile_exponent_and_traps[display]
+2 failed in 1.03s

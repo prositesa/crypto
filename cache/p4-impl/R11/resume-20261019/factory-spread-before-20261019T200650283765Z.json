@@ -1,0 +1,31 @@
+{
+  "scope": "New2 direct spread controls BEFORE authorized two-expression repair; expected actual RED",
+  "pins": {
+    "src/trader_domain/risk_inputs.py": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+    "tests/unit/risk/test_inputs.py": "53fdfdda2feeac6de1e1a303d1da6e7a7e91ea810acf30a877437603839d1a48",
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/unit/risk/test_reservation_factory.py": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30"
+  },
+  "after": {
+    "src/trader_domain/risk_inputs.py": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+    "tests/unit/risk/test_inputs.py": "53fdfdda2feeac6de1e1a303d1da6e7a7e91ea810acf30a877437603839d1a48",
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/unit/risk/test_reservation_factory.py": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30"
+  },
+  "stable": true,
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "pytest",
+    "tests/unit/risk/test_inputs.py::test_spread_uses_explicit_context_with_hostile_exponent_and_traps",
+    "-q",
+    "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\factory-tmp-20261019T200650283765Z",
+    "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\factory-spread-before-20261019T200650283765Z.xml"
+  ],
+  "exit_code": 1,
+  "elapsed_s": 2.3664391999918735,
+  "stdout": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_ test_spread_uses_explicit_context_with_hostile_exponent_and_traps[comparison] _\n\noperation = 'comparison'\n\n    @pytest.mark.parametrize(\"operation\", [\"comparison\", \"display\"])\n    def test_spread_uses_explicit_context_with_hostile_exponent_and_traps(operation: str) -> None:\n        top = TopSample(best_bid=Decimal(\"9992.5\"), best_ask=Decimal(\"10007.5\"), as_of_utc_ns=0)\n        bid, ask = Fraction(top.best_bid), Fraction(top.best_ask)\n        oracle = (ask - bid) * 20_000 / (ask + bid)\n        assert oracle == 15\n        limits = (\n            Decimal(\"14.999999999999999999999999999999\"),\n            Decimal(15),\n            Decimal(\"15.000000000000000000000000000001\"),\n        )\n        hostile = Context(prec=2, Emin=-1, Emax=1)\n        for signal in hostile.traps:\n            hostile.traps[signal] = True\n        with localcontext(hostile):\n            if operation == \"display\":\n                assert Fraction(top.spread_bps) == oracle\n            else:\n                for limit in limits:\n>                   assert top.spread_above(limit) is (oracle > Fraction(limit))\n                           ^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\unit\\risk\\test_inputs.py:685: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = TopSample(best_bid=Decimal('9992.5'), best_ask=Decimal('10007.5'), as_of_utc_ns=0)\nlimit_bps = Decimal('14.999999999999999999999999999999')\n\n    def spread_above(self, limit_bps: Decimal) -> bool:\n        \"\"\"True when the spread is wider than ``limit_bps`` basis points of the mid, exactly.\n    \n        ``(ask - bid) / mid x 10000 > limit`` is compared as ``20000 x (ask - bid) > limit x\n        (ask + bid)``, without a rounded quotient.\n        \"\"\"\n        ask, bid = self.best_ask, self.best_bid\n>       width = _ARITHMETIC.multiply(_TWO * _BPS, _ARITHMETIC.subtract(ask, bid))\n                                     ^^^^^^^^^^^\nE       decimal.Overflow: [<class 'decimal.Overflow'>, <class 'decimal.Inexact'>, <class 'decimal.Rounded'>]\n\nsrc\\trader_domain\\risk_inputs.py:1321: Overflow\n_ test_spread_uses_explicit_context_with_hostile_exponent_and_traps[display] __\n\noperation = 'display'\n\n    @pytest.mark.parametrize(\"operation\", [\"comparison\", \"display\"])\n    def test_spread_uses_explicit_context_with_hostile_exponent_and_traps(operation: str) -> None:\n        top = TopSample(best_bid=Decimal(\"9992.5\"), best_ask=Decimal(\"10007.5\"), as_of_utc_ns=0)\n        bid, ask = Fraction(top.best_bid), Fraction(top.best_ask)\n        oracle = (ask - bid) * 20_000 / (ask + bid)\n        assert oracle == 15\n        limits = (\n            Decimal(\"14.999999999999999999999999999999\"),\n            Decimal(15),\n            Decimal(\"15.000000000000000000000000000001\"),\n        )\n        hostile = Context(prec=2, Emin=-1, Emax=1)\n        for signal in hostile.traps:\n            hostile.traps[signal] = True\n        with localcontext(hostile):\n            if operation == \"display\":\n>               assert Fraction(top.spread_bps) == oracle\n                                ^^^^^^^^^^^^^^\n\ntests\\unit\\risk\\test_inputs.py:682: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = TopSample(best_bid=Decimal('9992.5'), best_ask=Decimal('10007.5'), as_of_utc_ns=0)\n\n    @property\n    def spread_bps(self) -> Decimal:\n        \"\"\"The spread in basis points of the mid price, rounded at 160 digits (for display).\"\"\"\n        return _ARITHMETIC.divide(\n>           _ARITHMETIC.multiply(_TWO * _BPS, _ARITHMETIC.subtract(self.best_ask, self.best_bid)),\n                                 ^^^^^^^^^^^\n            _ARITHMETIC.add(self.best_ask, self.best_bid),\n        )\nE       decimal.Overflow: [<class 'decimal.Overflow'>, <class 'decimal.Inexact'>, <class 'decimal.Rounded'>]\n\nsrc\\trader_domain\\risk_inputs.py:1310: Overflow\n=========================== short test summary info ===========================\nFAILED tests/unit/risk/test_inputs.py::test_spread_uses_explicit_context_with_hostile_exponent_and_traps[comparison]\nFAILED tests/unit/risk/test_inputs.py::test_spread_uses_explicit_context_with_hostile_exponent_and_traps[display]\n2 failed in 1.03s\n",
+  "stderr": "",
+  "history": ".cache\\p4-impl\\R11\\resume-20261019\\factory-history\\spread-before-20261019T200650283765Z"
+}

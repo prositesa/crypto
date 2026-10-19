@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.014" timestamp="2026-10-19T23:06:51.421504+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_inputs" name="test_spread_uses_explicit_context_with_hostile_exponent_and_traps[comparison]" time="0.002"><failure message="decimal.Overflow: [&lt;class 'decimal.Overflow'&gt;, &lt;class 'decimal.Inexact'&gt;, &lt;class 'decimal.Rounded'&gt;]">operation = 'comparison'
+
+    @pytest.mark.parametrize("operation", ["comparison", "display"])
+    def test_spread_uses_explicit_context_with_hostile_exponent_and_traps(operation: str) -&gt; None:
+        top = TopSample(best_bid=Decimal("9992.5"), best_ask=Decimal("10007.5"), as_of_utc_ns=0)
+        bid, ask = Fraction(top.best_bid), Fraction(top.best_ask)
+        oracle = (ask - bid) * 20_000 / (ask + bid)
+        assert oracle == 15
+        limits = (
+            Decimal("14.999999999999999999999999999999"),
+            Decimal(15),
+            Decimal("15.000000000000000000000000000001"),
+        )
+        hostile = Context(prec=2, Emin=-1, Emax=1)
+        for signal in hostile.traps:
+            hostile.traps[signal] = True
+        with localcontext(hostile):
+            if operation == "display":
+                assert Fraction(top.spread_bps) == oracle
+            else:
+                for limit in limits:
+&gt;                   assert top.spread_above(limit) is (oracle &gt; Fraction(limit))
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_inputs.py:685: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = TopSample(best_bid=Decimal('9992.5'), best_ask=Decimal('10007.5'), as_of_utc_ns=0)
+limit_bps = Decimal('14.999999999999999999999999999999')
+
+    def spread_above(self, limit_bps: Decimal) -&gt; bool:
+        """True when the spread is wider than ``limit_bps`` basis points of the mid, exactly.
+    
+        ``(ask - bid) / mid x 10000 &gt; limit`` is compared as ``20000 x (ask - bid) &gt; limit x
+        (ask + bid)``, without a rounded quotient.
+        """
+        ask, bid = self.best_ask, self.best_bid
+&gt;       width = _ARITHMETIC.multiply(_TWO * _BPS, _ARITHMETIC.subtract(ask, bid))
+                                     ^^^^^^^^^^^
+E       decimal.Overflow: [&lt;class 'decimal.Overflow'&gt;, &lt;class 'decimal.Inexact'&gt;, &lt;class 'decimal.Rounded'&gt;]
+
+src\trader_domain\risk_inputs.py:1321: Overflow</failure></testcase><testcase classname="tests.unit.risk.test_inputs" name="test_spread_uses_explicit_context_with_hostile_exponent_and_traps[display]" time="0.001"><failure message="decimal.Overflow: [&lt;class 'decimal.Overflow'&gt;, &lt;class 'decimal.Inexact'&gt;, &lt;class 'decimal.Rounded'&gt;]">operation = 'display'
+
+    @pytest.mark.parametrize("operation", ["comparison", "display"])
+    def test_spread_uses_explicit_context_with_hostile_exponent_and_traps(operation: str) -&gt; None:
+        top = TopSample(best_bid=Decimal("9992.5"), best_ask=Decimal("10007.5"), as_of_utc_ns=0)
+        bid, ask = Fraction(top.best_bid), Fraction(top.best_ask)
+        oracle = (ask - bid) * 20_000 / (ask + bid)
+        assert oracle == 15
+        limits = (
+            Decimal("14.999999999999999999999999999999"),
+            Decimal(15),
+            Decimal("15.000000000000000000000000000001"),
+        )
+        hostile = Context(prec=2, Emin=-1, Emax=1)
+        for signal in hostile.traps:
+            hostile.traps[signal] = True
+        with localcontext(hostile):
+            if operation == "display":
+&gt;               assert Fraction(top.spread_bps) == oracle
+                                ^^^^^^^^^^^^^^
+
+tests\unit\risk\test_inputs.py:682: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = TopSample(best_bid=Decimal('9992.5'), best_ask=Decimal('10007.5'), as_of_utc_ns=0)
+
+    @property
+    def spread_bps(self) -&gt; Decimal:
+        """The spread in basis points of the mid price, rounded at 160 digits (for display)."""
+        return _ARITHMETIC.divide(
+&gt;           _ARITHMETIC.multiply(_TWO * _BPS, _ARITHMETIC.subtract(self.best_ask, self.best_bid)),
+                                 ^^^^^^^^^^^
+            _ARITHMETIC.add(self.best_ask, self.best_bid),
+        )
+E       decimal.Overflow: [&lt;class 'decimal.Overflow'&gt;, &lt;class 'decimal.Inexact'&gt;, &lt;class 'decimal.Rounded'&gt;]
+
+src\trader_domain\risk_inputs.py:1310: Overflow</failure></testcase></testsuite></testsuites>

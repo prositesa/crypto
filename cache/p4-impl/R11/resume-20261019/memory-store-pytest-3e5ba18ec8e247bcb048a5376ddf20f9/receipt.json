@@ -1,0 +1,103 @@
+{
+  "mode": "pytest",
+  "sources_before": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd",
+      "bytes": 30704
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "93039af14792f3103dc105b4b50c5c89a0213df63271e3c522a095431e96347d",
+      "bytes": 31095
+    },
+    "src/trader/risk/reservations.py": {
+      "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+      "bytes": 5473
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/risk_verdict.py": {
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "bytes": 29630
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import sys,json,pathlib,hashlib,platform,os\nsys.path[:0]=['src','.']\nimport pytest\ncode=pytest.main(sys.argv[2:])\nfrom hypothesis import settings\nnames=['trader.risk.memory_store','trader.risk.reservations','trader_domain.risk_replay','trader_domain.risk_reservations','trader_domain.risk_ports','trader_domain.risk_records','trader_domain.risk_verdict','tests.unit.risk.test_memory_store']\nproof={}\nfor name in names:\n    module=sys.modules.get(name)\n    path=getattr(module,'__file__',None)\n    proof[name]=None if path is None else {'path':str(pathlib.Path(path).resolve()),'sha256':hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()}\npathlib.Path(sys.argv[1]).write_text(json.dumps({'python':sys.version,'platform':platform.platform(),'executable':sys.executable,'HYPOTHESIS_PROFILE':os.environ.get('HYPOTHESIS_PROFILE'),'actual_max_examples':settings.default.max_examples,'imports':proof},indent=2)+'\\n',encoding='utf-8')\nraise SystemExit(code)\n",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-3e5ba18ec8e247bcb048a5376ddf20f9\\runtime.json",
+        "tests/unit/risk/test_memory_store.py::test_real_rejected_nondry_answer_commits_without_inventing_a_hold",
+        "tests/unit/risk/test_memory_store.py::test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[reduction]",
+        "tests/unit/risk/test_memory_store.py::test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[rejection]",
+        "tests/unit/risk/test_memory_store.py::test_original_request_retry_precedes_stale_cas_and_never_renews_result",
+        "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[enum-string]",
+        "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[nested-price-string]",
+        "tests/unit/risk/test_memory_store.py::test_full_base_reservations_are_bound_without_omitting_undispatched_hold",
+        "tests/unit/risk/test_memory_store.py::test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_unchanged",
+        "tests/unit/risk/test_memory_store.py::test_ordinary_minimal_answer_cannot_belong_to_another_intent",
+        "--basetemp",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-3e5ba18ec8e247bcb048a5376ddf20f9\\tmp",
+        "--junitxml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-3e5ba18ec8e247bcb048a5376ddf20f9\\tests.xml"
+      ],
+      "exit_code": 0,
+      "stdout": "============================= test session starts =============================\nplatform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0\nrootdir: C:\\Users\\NSDAA\\CRYPTO\nconfigfile: pyproject.toml\nplugins: anyio-4.15.1, hypothesis-6.168.5, cov-7.1.0\ncollected 9 items\n\ntests\\unit\\risk\\test_memory_store.py .........                           [100%]\n\n- generated xml file: C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-3e5ba18ec8e247bcb048a5376ddf20f9\\tests.xml -\n============================== 9 passed in 2.37s ==============================\n",
+      "stderr": ""
+    }
+  ],
+  "scope": "author focused only",
+  "sources_after": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd",
+      "bytes": 30704
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "93039af14792f3103dc105b4b50c5c89a0213df63271e3c522a095431e96347d",
+      "bytes": 31095
+    },
+    "src/trader/risk/reservations.py": {
+      "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+      "bytes": 5473
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/risk_verdict.py": {
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "bytes": 29630
+    }
+  },
+  "watched_unchanged": true
+}

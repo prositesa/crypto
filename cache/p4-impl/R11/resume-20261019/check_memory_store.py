@@ -1,5 +1,5 @@
 """Phase4 focused R11 memory-store/reserve-only atomic repository and factory proof only; no phase acceptance.
-Run only after root review and final four-source/two-test external hash freeze.
+Run only after root review and final five-source/three-test-module external hash freeze.
 """
 from __future__ import annotations
 import argparse
@@ -15,10 +15,11 @@ ROOT = Path(__file__).resolve().parents[4]
 HERE = Path(__file__).resolve().parent
 IMAGE = "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
 LABEL = "crypto.p4.memory-store.owner"
-PRODUCTION = {'trader.risk.memory_store': 'src/trader/risk/memory_store.py', 'trader.risk.reservations': 'src/trader/risk/reservations.py', 'trader_domain.risk_replay': 'src/trader_domain/risk_replay.py', 'trader_domain.risk_reservations': 'src/trader_domain/risk_reservations.py'}
-TESTS = ('tests/unit/risk/test_memory_store.py', 'tests/unit/risk/test_reservation_factory.py')
-NEW_FILES = frozenset({'src/trader/risk/memory_store.py', 'src/trader/risk/reservations.py', *TESTS})
-PINNED_FILES = tuple(PRODUCTION.values()) + TESTS
+PRODUCTION = {'trader.risk.memory_store': 'src/trader/risk/memory_store.py', 'trader.risk.reservations': 'src/trader/risk/reservations.py', 'trader_domain.risk_replay': 'src/trader_domain/risk_replay.py', 'trader_domain.risk_reservations': 'src/trader_domain/risk_reservations.py', 'trader_domain.risk_inputs': 'src/trader_domain/risk_inputs.py'}
+TEST_MODULES = ('tests/unit/risk/test_memory_store.py', 'tests/unit/risk/test_reservation_factory.py', 'tests/unit/risk/test_inputs.py')
+TESTS = (*TEST_MODULES[:2], 'tests/unit/risk/test_inputs.py::test_the_spread_of_the_captured_touch_is_exact_and_the_comparison_has_no_rounding', 'tests/unit/risk/test_inputs.py::test_spread_uses_explicit_context_with_hostile_exponent_and_traps')
+NEW_FILES = frozenset({'src/trader/risk/memory_store.py', 'src/trader/risk/reservations.py', *TEST_MODULES[:2]})
+PINNED_FILES = tuple(PRODUCTION.values()) + TEST_MODULES
 
 
 
@@ -97,13 +98,13 @@ def linux(expected: dict[str, str], folder: Path, owner_run_id: str, log: object
 import hashlib,importlib,json,platform,sys
 from pathlib import Path
 sys.path[:0]=['/repo/src','/repo']
-expected=json.loads(sys.argv[1]);tests=json.loads(sys.argv[2])
+expected=json.loads(sys.argv[1]);tests=json.loads(sys.argv[2]);test_modules={node.split('::')[0] for node in tests}
 assert platform.python_version()=='3.14.8' and sys.platform=='linux'
 assert Path(sys.executable).resolve()==Path('/opt/venv/bin/python').resolve()
 assert sys.dont_write_bytecode and sys.pycache_prefix=='/tmp/memory-store-pycache'
 assert not Path(sys.pycache_prefix).exists()
 proof={'python':sys.version,'platform':sys.platform,'machine':platform.machine(),'executable':sys.executable,'pycache_prefix':sys.pycache_prefix,'production':{},'collected':[],'test_modules':{}}
-for name,path in [('trader.risk.memory_store', 'src/trader/risk/memory_store.py'), ('trader.risk.reservations', 'src/trader/risk/reservations.py'), ('trader_domain.risk_replay', 'src/trader_domain/risk_replay.py'), ('trader_domain.risk_reservations', 'src/trader_domain/risk_reservations.py')]:
+for name,path in [('trader.risk.memory_store', 'src/trader/risk/memory_store.py'), ('trader.risk.reservations', 'src/trader/risk/reservations.py'), ('trader_domain.risk_replay', 'src/trader_domain/risk_replay.py'), ('trader_domain.risk_reservations', 'src/trader_domain/risk_reservations.py'), ('trader_domain.risk_inputs', 'src/trader_domain/risk_inputs.py')]:
     module=importlib.import_module(name);actual=Path(module.__file__).resolve()
     assert actual==Path('/repo')/path
     digest=hashlib.sha256(actual.read_bytes()).hexdigest();assert digest==expected[path]
@@ -117,11 +118,11 @@ class Proof:
         proof['hypothesis']={'max_examples':active.max_examples,'derandomize':active.derandomize,'database_none':active.database is None,'deadline_none':active.deadline is None}
         for item in session.items:
             path=Path(item.module.__file__).resolve();relative=path.relative_to('/repo').as_posix()
-            assert relative in tests
+            assert relative in test_modules
             digest=hashlib.sha256(path.read_bytes()).hexdigest();assert digest==expected[relative]
             proof['test_modules'][relative]={'path':str(path),'sha256':digest}
             proof['collected'].append(item.nodeid)
-        assert set(proof['test_modules'])==set(tests) and proof['collected']
+        assert set(proof['test_modules'])==test_modules and proof['collected']
 code=pytest.main(['-q','-p','no:cacheprovider','--basetemp=/tmp/memory-store-pytest','--junitxml=/evidence/tests.xml',*tests],plugins=[Proof()])
 proof['pytest_exit']=int(code)
 proof['source_hashes_after']={p:hashlib.sha256((Path('/repo')/p).read_bytes()).hexdigest() for p in expected}
@@ -140,7 +141,7 @@ raise SystemExit(code)
                IMAGE, "/opt/venv/bin/python", "-I", "-B", "-X",
                "pycache_prefix=/tmp/memory-store-pycache", "-c", child, json.dumps(expected), json.dumps(TESTS)]
     write_new(folder / "request.json", {"command": command, "owner_run_id": owner_run_id,
-              "image": IMAGE, "scope": "Phase4 focused R11 memory-store/factory invariants;904inputs; no full gate or phase acceptance"})
+              "image": IMAGE, "scope": "Phase4 focused R11 memory-store/factory plus selected spread regressions;904inputs; no full gate or phase acceptance"})
     try:
         created = captured(command)
     except subprocess.TimeoutExpired:
@@ -184,7 +185,7 @@ raise SystemExit(code)
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pins", required=True, help="reviewed JSON object of exactly4source+2test SHA256s")
+    parser.add_argument("--pins", required=True, help="reviewed JSON object of exactly5source+3test-module SHA256s")
     args = parser.parse_args()
     pin_path = Path(args.pins).resolve(strict=True)
     if not pin_path.is_relative_to(ROOT) or pin_path.is_symlink() or not pin_path.is_file():
@@ -192,7 +193,7 @@ def main() -> int:
     pin_bytes = pin_path.read_bytes()
     expected = json.loads(pin_bytes)
     if not isinstance(expected, dict) or set(expected) != set(PINNED_FILES):
-        raise RuntimeError("exact4source+2test freeze pins required")
+        raise RuntimeError("exact5source+3test-module freeze pins required")
     if not all(isinstance(value,str) and re.fullmatch(r"[0-9a-f]{64}",value) for value in expected.values()):
         raise RuntimeError("invalid frozen SHA256")
     before = inventory()
@@ -215,7 +216,7 @@ def main() -> int:
         after = None;pins_unchanged = False
         error = {"type":type(exc).__name__,"message":str(exc)}
     complete = bool(result.get("complete")) and error is None and before==after and pins_unchanged
-    receipt = {"schema":"phase4-memory-store-focused-v1","scope":"Phase4 focused R11 memory-store/factory plus reserve-only atomic publication only; no phase acceptance",
+    receipt = {"schema":"phase4-memory-store-focused-v1","scope":"Phase4 focused R11 memory-store/factory plus selected spread regressions and reserve-only atomic publication only; no phase acceptance",
                "started_utc":started,"finished_utc":datetime.now(timezone.utc).isoformat(),
                "helper_sha256":sha(Path(__file__).read_bytes()),"expected":expected,"tests":TESTS,
                "pins_file_sha256":sha(pin_bytes),"pins_file_unchanged":pins_unchanged,

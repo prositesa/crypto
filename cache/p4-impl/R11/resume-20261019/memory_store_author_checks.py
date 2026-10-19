@@ -56,10 +56,16 @@ raise SystemExit(code)
     result = {"mode": mode, "sources_before": sources, "commands": [], "scope": "author focused only"}
     env = dict(os.environ, HYPOTHESIS_PROFILE="gate", PYTHONDONTWRITEBYTECODE="1")
     for index, argv in enumerate(commands):
-        run = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", timeout=180)
-        (out / f"command-{index}.stdout.txt").write_text(run.stdout, encoding="utf-8")
-        (out / f"command-{index}.stderr.txt").write_text(run.stderr, encoding="utf-8")
-        result["commands"].append({"argv": argv, "exit_code": run.returncode, "stdout": run.stdout, "stderr": run.stderr})
+        try:
+            run = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", timeout=180)
+            entry = {"argv": argv, "exit_code": run.returncode, "stdout": run.stdout, "stderr": run.stderr}
+        except subprocess.TimeoutExpired as exc:
+            stdout = exc.stdout or b""
+            stderr = exc.stderr or b""
+            entry = {"argv": argv, "exit_code": None, "error": "INFRA timeout", "stdout": stdout.decode("utf-8") if isinstance(stdout, bytes) else stdout, "stderr": stderr.decode("utf-8") if isinstance(stderr, bytes) else stderr}
+        (out / f"command-{index}.stdout.txt").write_text(entry["stdout"], encoding="utf-8")
+        (out / f"command-{index}.stderr.txt").write_text(entry["stderr"], encoding="utf-8")
+        result["commands"].append(entry)
     result["sources_after"] = {name: {"sha256": hashlib.sha256((ROOT/name).read_bytes()).hexdigest(), "bytes": (ROOT/name).stat().st_size} for name in WATCHED}
     result["watched_unchanged"] = result["sources_before"] == result["sources_after"]
     (out / "receipt.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

@@ -1,0 +1,29 @@
+{
+  "scope": "Only2 prior OKX failed cases plus new actual raw-live refusal; modeled TRADING positive explicitly declared",
+  "pins": {
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/unit/risk/test_reservation_factory.py": "ed0a917b24888701b599ee86c2d72658fe94a318ee899fdcea1df1941091db8a"
+  },
+  "after": {
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/unit/risk/test_reservation_factory.py": "ed0a917b24888701b599ee86c2d72658fe94a318ee899fdcea1df1941091db8a"
+  },
+  "stable": true,
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "pytest",
+    "tests/unit/risk/test_reservation_factory.py::test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract]",
+    "tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context",
+    "tests/unit/risk/test_reservation_factory.py::test_actual_captured_okx_raw_live_remains_refused_without_status_normalization",
+    "-q",
+    "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\factory-tmp-20261019T195801248369Z",
+    "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\factory-okx-affected-20261019T195801248369Z.xml"
+  ],
+  "exit_code": 1,
+  "elapsed_s": 2.24413469999854,
+  "stdout": "FF.                                                                      [100%]\n================================== FAILURES ===================================\n_ test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract] _\n\nunit = 'linear-contract'\n\n    @pytest.mark.parametrize(\"unit\", [\"base\", \"inverse\", \"linear-contract\"])\n    def test_genuine_family_units_keep_native_quantity_and_independent_initial_margin(\n        unit: str,\n    ) -> None:\n        case = _case(unit=unit)\n        context, answer = _bundle(case)\n        approval = answer.approval\n>       assert approval is not None, answer.verdict.reason_codes\nE       AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)\nE       assert None is not None\n\ntests\\unit\\risk\\test_reservation_factory.py:242: AssertionError\n_ test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context _\n\n    def test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context() -> None:\n        context, answer = _bundle(_case(unit=\"linear-contract\"))\n>       assert answer.approval is not None\nE       AssertionError: assert None is not None\nE        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_NJ61ZT21R0GPAQ04Y8N35WDY62', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval\n\ntests\\unit\\risk\\test_reservation_factory.py:396: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/risk/test_reservation_factory.py::test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract]\nFAILED tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context\n2 failed, 1 passed in 0.92s\n",
+  "stderr": "",
+  "history": ".cache\\p4-impl\\R11\\resume-20261019\\factory-history\\okx-affected-20261019T195801248369Z"
+}

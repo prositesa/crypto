@@ -1,11 +1,11 @@
 # Source prerequisite independent review
 
-Recommend adopting a97e0dd4 / 0fe8d197 for the exact two-source prerequisite. All13 pins match and currentclock has67 qualified functions. No design blocker; source and runtime are not yet reviewed.
+**Prerequisite source/test/helper read closed, no blocker before focused runtime.** Design9d36368a/b8a2a75d is preserved in review-history/design-9d36368a.
 
-The two probes can safely reuse the existing start/source/finish sequence and return its sample. They must never call mutating measure_once then rollback. Preserve source exceptions/cancellation and exact clockread/RTT/step/quantization rules. The operation itself does not install; unrelated external/source callback writes are not undone or isolated.
+Full source deltas4991e63c/e08e883a and both complete initial tests plus final e189c2e2/fe694336 differences were read. Independent metadata analysis proves all67old clock function bytes and old clock AST unchanged after removing only the2additions; repository AST reverses exactly through4capture replacements and helper removal. Final publication/CAS and entire remaining commit tail are byte-identical.
 
-The four repository observations can use the exact existing publicationLock solely to capture_root. Request/hash/book validation stays before it; lookups/full-content comparison/model/graph copies stay afterrelease. Current finalCAS contains no recursive reader/capture call and must remain unchanged. A later publication may occur while a detached result is built; that result describes the captured historical root.
+The probes perform actual old reads/validation without installing or undoing external writes. Root capture uses only the SAME existing Lock/pointer; all validation, full comparisons, copies and preparation remain outside. No recursive capture was introduced under finalCAS.
 
-Meaningful new tests should use the actualLock plus Event handshakes, bounded/cleaned threads and genuine reentrant copies outside thelock. Avoid fake-lock or timing-only evidence. Preserve real commit/duplicate/minimalreduction/stale-race behavior without weakening economicfixtures orlimits.
+Tests use an independent integer oracle, actual coroutine suspension/cancellation and exact errors, real Lock/Event ordering and real reentrant copies. Genuine winner-root identity and every configured book snapshot remain unchanged after loser/duplicate; safety reductions and original duplicate behavior are tested without fabricated approvals or relaxed limits. Actual source3statics and final test3statics arePASS; earlier test staticRED is retained.
 
-This closes neither actualsourceowner/currentness nor completeENTRY integration. ClockSync/adapter/admin writers, authoritative clock leaf, corrected qualityUTC, common virtualledger, completecollector/preludes/69clauses remain absent. No product/test/Docker/Git/router/source mutation was performed.
+Focused helpers/readers preserve exact Windows infrastructure deselection versus Linux coverage and the919canonical freeze made before first runtime. Actual runtime proof is pending. No product or test execution was performed by this reviewer, and no complete sourceowner/ENTRY/R11 acceptance is implied.

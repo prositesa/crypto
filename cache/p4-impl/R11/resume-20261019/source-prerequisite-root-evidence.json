@@ -1,0 +1,52 @@
+{
+  "utc": "2026-10-19T23:35:39.727549+00:00",
+  "scope": "Actual noninstall probes and short locked root capture; no source owner, ENTRY or full R11 acceptance",
+  "linux": {
+    "folder": "source-prerequisite-linux-9da22d2f3e9942b08f78b29a555ed0f9",
+    "tests": 102,
+    "by_module": {
+      "tests/unit/clock/test_probe_candidates.py": 26,
+      "tests/unit/risk/test_memory_store.py": 55,
+      "tests/unit/risk/test_memory_publication_capture.py": 18,
+      "tests/architecture/test_tripwires.py": 3
+    },
+    "all919_before_after_current_exact": true,
+    "all6_actual_origins_exact": true,
+    "owned_container": "c92e711374944a65e69bfd6517712920199eb8399d194d6becd7bbdbe5d0f5b8",
+    "actual_raw_cleanup_verified": true
+  },
+  "windows": {
+    "folder": "source-prerequisite-windows-b610eea29f3c49e2b8abde2fcd4a499f",
+    "tests": 98,
+    "all5_actual_origins_and_pins_exact": true,
+    "command_exit0": true,
+    "exact_known_infrastructure_deselection": "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+    "unique_fresh_paths": true
+  },
+  "linux_equals_windows_selected_plus_exact_known_debt_and3_architecture": true,
+  "expected": {
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader/risk/memory_store.py": "e08e883a20f46c59265c6a7e3a74f5297f6fd8f52d2b49a912e9f423f150b1e1",
+    "tests/unit/clock/test_probe_candidates.py": "e189c2e2d0dba29fa7f7289e8e8f1db367f4660b18a141292c3d818865681a86",
+    "tests/unit/risk/test_memory_publication_capture.py": "fe6943363a4ef22ddcda0cb2c6584cf18fee93cf481a348a561987e823070cd5",
+    "tests/unit/risk/test_memory_store.py": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+  },
+  "proof_sha256": {
+    "source-prerequisite-linux-9da22d2f3e9942b08f78b29a555ed0f9/receipt.json": "4109179b1094ff9a34876b306499ca7e3135b984b12dae54c3ff0459b8e07142",
+    "source-prerequisite-linux-9da22d2f3e9942b08f78b29a555ed0f9/imports.json": "e45f074a0b7751b5f75de89e51451284ea5b032b1f32656c0ae41560e50c3d42",
+    "source-prerequisite-linux-9da22d2f3e9942b08f78b29a555ed0f9/tests.xml": "6cb03e00f549e2fc507f512af7a02adb55bdbba8c31c50193340f226b260f69c",
+    "source-prerequisite-linux-9da22d2f3e9942b08f78b29a555ed0f9/container.json": "8dd4fda83439ba60da158c7286ebf4c16964dde4e9f3ce3ec470bac297f39947",
+    "source-prerequisite-linux-9da22d2f3e9942b08f78b29a555ed0f9/run.log": "e0d7afac1bfea706211fe4daae3e387c10e06ee8619991d4f5f0a58e5194ab42",
+    "source-prerequisite-linux-9da22d2f3e9942b08f78b29a555ed0f9/cleanup-inspect-c92e71137494.json": "2e4d6553bf52a6ba35abf2dfe231e09beb357ef5b79e2160223a3ae638e5b987",
+    "source-prerequisite-windows-b610eea29f3c49e2b8abde2fcd4a499f/receipt.json": "e5befd8b441f3e84d005eb5a38093501db694821265da6253e8ba2d33be8deca",
+    "source-prerequisite-windows-b610eea29f3c49e2b8abde2fcd4a499f/identity.json": "1cd53dd0f1b348d9d6020e98b0815ba712f1634ff0aaee8d9e6e50744361f0fd",
+    "source-prerequisite-windows-b610eea29f3c49e2b8abde2fcd4a499f/collection.json": "e4695b7f7538b8d0eb6da46e71156103c38dd0e8fd80b6e2be03ee6c5d7a6993",
+    "source-prerequisite-windows-b610eea29f3c49e2b8abde2fcd4a499f/tests.xml": "4e15929fe526176d1a9a991a3e304896651d3b2a0a0c2bd073894d34b0f09708",
+    "source-prerequisite-windows-b610eea29f3c49e2b8abde2fcd4a499f/stdout.txt": "6356e1abf6591a7ab93e33f511e409b867298f74e58fa43ae854561ed5d23d0a",
+    "source-prerequisite-windows-b610eea29f3c49e2b8abde2fcd4a499f/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source-prerequisite-windows-b610eea29f3c49e2b8abde2fcd4a499f/child.py": "29351c6b35c75735014dad453e13951f78ae3c5a509a8a810c2e45221a7fb84a"
+  },
+  "phase_acceptance": false,
+  "source_owner_or_entry_authority": false
+}

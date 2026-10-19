@@ -1,171 +1,77 @@
 {
-  "status": "FINITE_DESIGN_READ_CLOSED_RECOMMEND_ADOPTION_NO_CODE_OR_RUNTIME_CLEARANCE",
-  "observed_utc": "2026-10-19T23:22:04.133616+00:00",
-  "api_sha256": {
+  "status": "PRERUNTIME_SOURCE_TEST_AND_HELPER_READ_CLOSED_NO_BLOCKER",
+  "observed_utc": "2026-10-19T23:34:24.412342+00:00",
+  "preserved_design_review": ".cache\\p4-impl\\R11\\resume-20261019\\source-prerequisite-review-history\\design-9d36368a",
+  "adopted_api": {
     "json": "a97e0dd4dc1679881d02e1b136fce480451330b3f29e7cf13efc4b4c07dd969a",
-    "md": "0fe8d197e424a6dd858cf7a0eb09ac3e175319e887a315b3551a01d222eb6e90"
+    "md": "0fe8d197e424a6dd858cf7a0eb09ac3e175319e887a315b3551a01d222eb6e90",
+    "root_adoption": "54d7f38e2ce15655ffc1cdb650d7cb426be04da0537cbb1732e62b58aa8e0eda"
   },
-  "source_pins_exact": 13,
   "blocking_findings": [],
-  "adopted_scope_to_preserve": {
-    "sources": [
-      "src/trader_domain/clock.py",
-      "src/trader/risk/memory_store.py"
-    ],
-    "root_chosen_new_tests": [
-      "tests/unit/clock/test_probe_candidates.py",
-      "tests/unit/risk/test_memory_publication_capture.py"
-    ],
-    "new_clock_api": "probe_once/probe_once_async, exact old_probe_start/source/_probe_finish only, noinstall",
-    "new_repo_api": "private_capture_root SAMEpublicationLock aroundreturnself._root;read/lookup/load_context/initialcommit useonlyit",
-    "no_changes": [
-      "All67preexisting qualified clock functions and oldmoduleAST except twoadded methods.",
-      "Old mutating measurement/round/ClockSync remain unchanged.",
-      "FinalrepositoryCAS/duplicate/publication block and old financial/result/record/TTL behavior unchanged."
+  "current_source_test_pins": {
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader/risk/memory_store.py": "e08e883a20f46c59265c6a7e3a74f5297f6fd8f52d2b49a912e9f423f150b1e1",
+    "tests/unit/clock/test_probe_candidates.py": "e189c2e2d0dba29fa7f7289e8e8f1db367f4660b18a141292c3d818865681a86",
+    "tests/unit/risk/test_memory_publication_capture.py": "fe6943363a4ef22ddcda0cb2c6584cf18fee93cf481a348a561987e823070cd5"
+  },
+  "source_full_delta_read": {
+    "clock": "Exactly two noninstalling public methods. Both use existing start/source/finish helpers and never record, invalidate, measure, estimate or roll back. Actual source failures and cancellation propagate.",
+    "repository": "Private capture takes only existing publication Lock and returns one root pointer. Four public/initial captures delegate after input validation; lookups, content comparison, model/cash/ledger/receipt copies and preparation remain outside lock.",
+    "independent_metadata_proof": {
+      "all67_old_clock_function_bytes_exact": true,
+      "whole_old_clock_AST_exact_after_only_two_new_methods_removed": true,
+      "whole_old_repository_AST_exact_after_four_capture_reversals_and_helper_removal": true,
+      "final_publication_with_and_entire_remaining_commit_tail_byte_exact": true
+    },
+    "boundary": "No callback or model work added under Lock; current finalCAS never recursively calls capture. Historical detached results remain valid descriptions of captured roots, not a source lease."
+  },
+  "test_full_read": {
+    "initial_probe": "5a1171475c4f70f29bca0c87ab6dd41479a0db27cfc1f7aa8648a2712f4994e7",
+    "initial_capture": "be4abfd7a6ad36fc8160d7595a8d801b832c9dfe18c19cdbec3a1980c4cafc65",
+    "all_final_deltas_read": true,
+    "meaningful_controls": [
+      "Independent integer midpoint/quantization oracle and old measure parity, proving only old method installs.",
+      "Exact native read/source order, actual coroutine checkpoint suspension and thrown cancellation/source errors; no event-loop/network claim.",
+      "Held and invalidated states and external mutations survive noninstall probe; both sync and async finish errors retain exact old rejection reasons.",
+      "Same actual Lock with Event-gated acquisition, not a simulated successful lock or scheduler timing alone.",
+      "Real off-lock model/ledger/receipt/context/preparation hooks test acquire(False) before genuine nested reads, avoiding a deadlock in the bad-under-lock variant.",
+      "Genuine successful commit/duplicate/minimal reduction and competing publication cases; no fake financial approvals or wider limits.",
+      "Actual winner-root identity and all configured book snapshots remain exact after loser/duplicate, proving no partial audit/H1/cash change."
     ]
   },
-  "read_analysis": [
-    "Existing measure_once871\u2013882 andasync884\u2013890 install viarecord. Newprobes must never delegate tothose thenrollback; literaloldhelper sequence is sound and preserves actualreadorder/source/error/quantization/RTT/wallstep semantics.",
-    "Newasync probe hasonly sourceawait; success/failure/rejection/cancellation installs nothing. External source callbacks or otherwriters may mutate shared estimator; newmethod doesnot undo or claim isolation of those effects.",
-    "Existing repository root capturesread919/lookup933/load_context942/initialcommit970 are outside finalCAS. Replacingonly these with short_capture_root locks linearizespointer observation without holding publicationLock across any traversal/copy/fullcontentcomparison/model/provider.",
-    "Current finalCAS981\u2013994 takes SAME nonreentrantLock directly and contains no call to_capture_root/publicreader. Keep thatblock unchanged toavoid recursive lockdeadlock. Future callers mustnot invoke privatecapture while already holdinglock.",
-    "Detached result canfinish afterlater publication and stillhonestly describe capturedhistoricalroot. Thisis not a freshsourcelease, naturalexpiry proof or updated receipt.",
-    "No authoritativeclock leaf or producerhook isinstalled. Allactual ClockSync/adapter/admin/sourcewriter migration, correctedqualityUTC/commonvirtualledger/fullcollector and complete69/prelude join remainexplicit prerequisites beforeactualENTRY."
-  ],
-  "meaningful_test_requirements": [
-    "Use independent equivalent scripted clocks/sources fornewprobe vsoldmeasure sample parity; showoldinstalls once/newdoesnot.",
-    "Logexact mono/UTC/source/UTC/mono order andtest suspendedawait/cancellation/sourcefailure/rejectedserver/negativeRTT/wallstep withoutrecord orrollback.",
-    "Use actual repositorypublicationLock andEvent-gated arrival atcapture seam; avoid timing-only scheduling assumptions or substitute fake-lock success. Bound andcleanup allcontrolledthreads evenonassertionfailure.",
-    "Reentrant detachment hooks mustcall actualread/lookup aftercapture release withoutdeadlock; capture lock hasno callbacks/model/full-contentwork.",
-    "Genuine commit, originalduplicate/minimalapprovedreduction, stale/concurrentduplicate races and meaningful alias checks atnewcaptureboundary. Noeconomicfixtureorlimitrelaxation."
-  ],
-  "current_clock_qualified_function_count": 67,
-  "current_clock_qualified_functions": [
-    "utc_datetime_from_ns",
-    "ns_from_utc_datetime",
-    "Clock.now_utc_ns",
-    "Clock.now_utc",
-    "Clock.monotonic_ns",
-    "ClockBracketRead.__post_init__",
-    "SystemClock.now_utc_ns",
-    "SystemClock.now_utc",
-    "SystemClock.monotonic_ns",
-    "SystemClock.read_bracket",
-    "ManualClock.__init__",
-    "ManualClock.now_utc_ns",
-    "ManualClock.now_utc",
-    "ManualClock.monotonic_ns",
-    "ManualClock.advance_ns",
-    "ManualClock.step_utc_ns",
-    "TimeSourceError.__init__",
-    "SampleRejectedError.__init__",
-    "TimeSource.server_time_ms",
-    "AsyncTimeSource.server_time_ms",
-    "ClockOffsetPolicy._age_covers_resync",
-    "OffsetSample.__post_init__",
-    "OffsetEstimate.max_abs_offset_ns",
-    "OffsetEstimate.usable_for_signing",
-    "_detached_offset_sample",
-    "ClockOffsetSnapshot.__post_init__",
-    "ClockOffsetSnapshot.project",
-    "ClockOffsetSnapshot.project_bracket",
-    "_bracket_snapshot",
-    "_offset_ceil_div",
-    "_sample_usable_interval",
-    "_interval_covers",
-    "_interval_disjoint",
-    "_bracket_selected_index",
-    "_project_offset_bracket",
-    "_offset_allowance_ns",
-    "_sample_cause",
-    "_estimate_without_sample",
-    "_estimate_from",
-    "_project_offset",
-    "_RoundCounts.__init__",
-    "_RoundCounts.note_success",
-    "_RoundCounts.note_failure",
-    "_RoundCounts.report",
-    "ClockOffsetEstimator.__init__",
-    "ClockOffsetEstimator.policy",
-    "ClockOffsetEstimator.samples",
-    "ClockOffsetEstimator.snapshot",
-    "ClockOffsetEstimator.record",
-    "ClockOffsetEstimator.invalidate",
-    "ClockOffsetEstimator.measure_once",
-    "ClockOffsetEstimator.measure_once_async",
-    "ClockOffsetEstimator.measure_round",
-    "ClockOffsetEstimator.measure_round_async",
-    "ClockOffsetEstimator._probe_start",
-    "ClockOffsetEstimator._probe_finish",
-    "ClockOffsetEstimator._allowance_ns",
-    "ClockOffsetEstimator.estimate",
-    "ClockOffsetEstimator.corrected_utc_ns",
-    "ClockOffsetEstimator.signing_timestamp_ms",
-    "FakeTimeSource.__init__",
-    "FakeTimeSource.server_now_ns",
-    "FakeTimeSource.true_offset_ns",
-    "FakeTimeSource.host_sleeps",
-    "FakeTimeSource.server_time_ms",
-    "FakeAsyncTimeSource.__init__",
-    "FakeAsyncTimeSource.server_time_ms"
-  ],
-  "source_pins": {
-    "src/trader_domain/clock.py": {
-      "sha256": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
-      "bytes": 46907
+  "actual_statics_read": {
+    "source": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\source-prerequisite-statics-final.json",
+      "sha256": "56e7f0f52b505ef60c0af33a54701872434ff5726382f1057f05e87f732acd5b",
+      "first_three_exit0": true,
+      "source_repairs": 0
     },
-    "src/trader/risk/memory_store.py": {
-      "sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
-      "bytes": 41357
-    },
-    "src/trader/marketdata/clock_sync.py": {
-      "sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
-      "bytes": 9240
-    },
-    "src/trader/marketdata/session.py": {
-      "sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
-      "bytes": 54348
-    },
-    "src/trader/adapters/binance/adapter.py": {
-      "sha256": "03bcb79b31c270ae6a1cd9762cc9c2d11daf3f9f2cea7c6bfb7bff3aec859dc8",
-      "bytes": 33969
-    },
-    "src/trader/admin/ctl/market_real_wiring.py": {
-      "sha256": "0f2600ebea1f323bd2b765315797667d856e8b0e1aa1b4b6f4da2b771d3f8590",
-      "bytes": 15351
-    },
-    "src/trader_domain/quality_publication.py": {
-      "sha256": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
-      "bytes": 15438
-    },
-    "src/trader/marketdata/publisher.py": {
-      "sha256": "eb5575f1b5e1ab19cbe1d01de63c97b9e884cee7da3f6651d6f10f51d1abfcc7",
-      "bytes": 28110
-    },
-    "src/trader/marketdata/state.py": {
-      "sha256": "adb14e67894757f4fac5c829625966ab1a8e7722d33a1a8ff89d86254b643eea",
-      "bytes": 39331
-    },
-    "src/trader_domain/clock_plan.py": {
-      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
-      "bytes": 12752
-    },
-    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
-      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
-      "bytes": 45101
-    },
-    ".cache/p4-impl/R11/resume-20261019/quality-publication-root-adoption.json": {
-      "sha256": "b67512d3c28fd4486b61a77df4009ff6517356367e0cf1116fc43818cbc7f859",
-      "bytes": 6636
-    },
-    ".cache/p4-impl/R11/resume-20261019/quality-publication-compatibility-amendment.json": {
-      "sha256": "70bcfe475b52240f44680008fc3fe2db073ff99fe123cf9779de0b098feb1e73",
-      "bytes": 4873
+    "tests": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\source-prerequisite-test-statics-final-20261019T233123991130Z.json",
+      "sha256": "d0d5fa19bc97aebb6332d195f08936b4c9db1a900e3a12aefd8b32346b2ff738",
+      "final_three_exit0": true,
+      "four_watched_pins_stable": true,
+      "first_static_RED_retained": "Initial actual test static findings and first5a/be bytes remain in author history; no runtime RED inferred."
     }
   },
-  "pending": [
-    "Actualsource/test author freeze andindependentdelta read.",
-    "Actualfocusedruntimeproof onlyafterrootauthorization; reviewerhasrunno product/test/Docker/network/Git/sync/router/HF/memory work."
-  ],
-  "acceptance_limit": "Prerequisite ONLY. Currentrawrepository remains capturedbudget component; no optional require_sources flag/parallelcommit or claimactualowner/ENTRY/fullR11."
+  "focused_runtime_preparation": {
+    "canonical_freeze": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\source-prerequisite-canonical-freeze.json",
+      "sha256": "54f44646c6cdde45b5d0e59e054317399ce6886776a6584d144e65017eaa3b94",
+      "entries": 919,
+      "root_generated_before_first_Windows": true
+    },
+    "external_six_pins": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\source-prerequisite-linux-pins.json",
+      "sha256": "560da089a009b7ca3e0d3a618a9f154a494e09201a4a0d970a0b7cf5f023245e"
+    },
+    "runner_scope": "New two modules+affected old memory55; Windows exactly one established Proactor debt deselected and actually recorded; Linux all55 plus exact3architecture. No unrelated suite rerun.",
+    "reader": "Final6011 requires Linux before/after/current equals the pre-Windows canonical freeze, exact actual selected/deselected sets, all origins and owned cleanup."
+  },
+  "runtime_status": "Pending root execution/proof. Reviewer performed metadata/AST/JSON/source reads only; no product calls/imports/tests/Docker/Git/sync/router/HF/shared-memory changes.",
+  "remaining_debt": [
+    "No actual authoritative clock root/ClockSync/adapter/admin source writer migration.",
+    "No corrected original legacy quality UTC, common virtual ledger, full collector/prelude/69 clause integration or final current-source publication evidence.",
+    "No owner/ENTRY/runtime/durable/fullR11 acceptance. Current repository remains captured-budget component with unchanged rawcommit contract."
+  ]
 }

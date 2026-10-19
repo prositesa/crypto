@@ -1,7 +1,7 @@
 # Source prerequisite runner review
 
-Full generator, finite runner/reader differences and expanded child programs read. Windows2ee32855, Linuxaf234379 and reader34337391 have no new proof blocker. No execution.
+Full generator, expanded children and finite deltas are clear: Windows2ee32855/Linuxaf234379, final reader6011cf1f. Initial343reader/e618review history is preserved. The final reader adds only equality of Linux before-hashes to the actual canonical919freeze generated before first Windows. Freezer a7242df5 writes the expected plain mapping and sixpins after verifying only the two allowed source changes/new tests.
 
-The actual deselection hook records precisely the one established Windows Proactor debt; Linux requires no deselection. The proofreader compares full unique XML/collection sets: Linux equals Windows selected plus that exact debt and3architecture controls. It checks oldmemory55Linux/54Windows and gives no Windows PASS credit for the excluded node.
+Actual pytest_deselected evidence requires precisely one known Windows Proactor debt; Linux requires none. Exact unique XML/collection comparison proves Linux equals all Windows selected plus that debt and3architecture controls, oldmemory55/54. No excluded Windows PASS credit or unrelated old-suite rerun.
 
-The scope is only new probe/capture tests and affected old memory tests, with5Windows/6Linux origins and919watched inputs. Inherited interpreter/image/pin/gate500/freshcache, ROrepo/networknone, exclusive paths, error retention and exact-owner cleanup are preserved. Source/test freeze and actual runtime evidence remain separate.
+Isolation, exact image/owner cleanup, external pins/origins, fresh caches, gate500 and failure retention remain inherited. No execution was performed; actual runtime proof remains pending.

@@ -416,3 +416,11 @@ Keep using the SAME existing Claude project memory in
 `.codex` do not authorize a separate project memory, provider-specific notes, checkout
 or renamed replacement handoff. Do not relocate or delete app-global configuration.
 This reaffirms the existing shared-memory decision and does not cancel ongoing work.
+
+## 2026-10-19 — Continue the same work until the usage limit
+
+User: "كمل الى ان يفصل علينا الحد الاستهلاك حقك". Continue the SAME unfinished
+project and current claim autonomously, reusing completed code/checks and advancing
+the existing phases. Commit and sync meaningful checkpoints, keep the SAME Claude
+memory/HANDOFF current before any interruption, and leave the exact next step.
+This changes no risk limit, phase gate, router deployment or LIVE authorization.

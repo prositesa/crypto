@@ -43,6 +43,7 @@ def projected_quality(
     record: ContractRecord | None = None,
     states: Mapping[InputKind, DataState] | None = None,
     global_state: GlobalState = GlobalState.OK,
+    global_override: GlobalVerdict | None = None,
     admission: Admission = Admission.SCORED,
     provisional: bool = False,
     book_judged: bool = True,
@@ -58,7 +59,7 @@ def projected_quality(
     """
     chosen = make_record() if record is None else record
     wanted = {} if states is None else states
-    feed = global_verdict(global_state)
+    feed = global_verdict(global_state) if global_override is None else global_override
     inputs = [
         verdict(kind, wanted.get(kind, DataState.FRESH))
         for kind in SYMBOL_KINDS

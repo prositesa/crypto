@@ -88,7 +88,7 @@ def test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard(
     side: PositionDirection,
     reduce_percent: int,
 ) -> None:
-    _, inputs, limits, state, _, policy = gate_case()
+    _, inputs, _limits, state, _, policy = gate_case()
     long = side is PositionDirection.LONG
     old_stop, tightened_stop = (D(81000), "81518.60") if long else (D(84000), "83000")
     held = make_position(direction=side, stop_price=old_stop)

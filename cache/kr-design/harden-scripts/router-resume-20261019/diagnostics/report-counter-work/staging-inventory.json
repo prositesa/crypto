@@ -1,0 +1,120 @@
+{
+  "focused_checks_after_root_staging": [
+    "C:/Python314/python.exe -I -B .cache/sync-router/docker_replay_unittest.py",
+    "C:/Python314/python.exe -I -B .cache/sync-router/docker_split_replay_unittest.py"
+  ],
+  "focused_controls": {
+    "test_xv_replay.py": {
+      "bytes": 9767,
+      "path": ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\report-counter-work\\harness\\test_xv_replay.py",
+      "sha256": "bf1878577f0ef2c48ddf659a499ce2df408620fb1b48ec3af44c0ee44a7e864f",
+      "test_class_ast_unchanged_after_normalizing_only_frame_path": true,
+      "test_methods": 10
+    },
+    "test_xv_split_replay.py": {
+      "bytes": 13267,
+      "path": ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\report-counter-work\\harness\\test_xv_split_replay.py",
+      "sha256": "1c27026bcb6c664203210c3e95fc186b5eb283ed3d281c6384350b40f5c96c5c",
+      "test_class_ast_unchanged_after_normalizing_only_frame_path": true,
+      "test_methods": 13
+    }
+  },
+  "frame_bundle_unchanged_sha256": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f",
+  "harness_pin_only_proofs": {
+    "xv_replay.py": {
+      "new_sha256": "500c869ff85cc09b2b12a67e298313e22831fbeef09c7c7f338409c6a089c634",
+      "old_sha256": "360e280587c9e7540540766560e90f5f527350ca1ecd5c6f970a40344416878b",
+      "only_source_sha_pin_changed": true
+    },
+    "xv_split_replay.py": {
+      "new_sha256": "a4550e2bf0d12fde53c083bcb12e075f653945bc763d44f226fe3bd201093a61",
+      "old_sha256": "3999a859f1ec3ad8ee6b9e249b5201f573a5498e94f90691ced33547d78758d3",
+      "only_source_sha_pin_changed": true
+    }
+  },
+  "mandatory_source_test": "C:/Python314/python.exe -I ../sync-router/docker_unittest.py (cwd .cache/recorder); includes new test_report_counter automatically",
+  "new_production_sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+  "old_production_sha256": "87ed3190102123f274ac01da09b30b684f5547de73307fc0ddb9d8e6055e4d03",
+  "preserved_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\harness-work\\test_xv_replay.py": {
+      "bytes": 9972,
+      "sha256": "a676d36aa0d36bb5532e1f747de716a1a6aba8ee5efc751587204ee0b7d1bd8a"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\split-replay-work\\test_xv_split_replay.py": {
+      "bytes": 13271,
+      "sha256": "84a4e1962f59842766a7530f99245cfda57c380a06c1fd98c37ff488dcaaf987"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder\\xv_replay.py": {
+      "bytes": 18983,
+      "sha256": "360e280587c9e7540540766560e90f5f527350ca1ecd5c6f970a40344416878b"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder\\xv_split_replay.py": {
+      "bytes": 27743,
+      "sha256": "3999a859f1ec3ad8ee6b9e249b5201f573a5498e94f90691ced33547d78758d3"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder\\xv_tops.py": {
+      "bytes": 93610,
+      "sha256": "87ed3190102123f274ac01da09b30b684f5547de73307fc0ddb9d8e6055e4d03"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\docker_replay_unittest.py": {
+      "bytes": 2104,
+      "sha256": "9c2b9a1d685dcd91b40d59169a4544d3024de98cd800d47b4cf3b7f9969c0b70"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\docker_split_replay_unittest.py": {
+      "bytes": 2617,
+      "sha256": "b8dbb390ce75f00d8361091a22d2f24989aa3a1844e5286c6281646fd3c96cdb"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\docker_unittest.py": {
+      "bytes": 1305,
+      "sha256": "3e981bf8579a9b0cf212d443b7c4b6837041a86d3e07dc1d2126a8a47fe280c0"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\manifest.json": {
+      "bytes": 6039,
+      "sha256": "5801a9aa075ed7283c8f0b726e10c30a5e5be0712e7850480b6dae45ee96328a"
+    }
+  },
+  "prior_checks_reused": [
+    "candidate.json:2PASS0.046s",
+    "baseline-negative.json:old87 second report2\u21920 instead of2\u21923"
+  ],
+  "schema": 1,
+  "scope": "Shadow preparation only. Canonical recorder, wrappers and manifest unchanged. Focused test class ASTs match after normalizing only the frame-file expression; predicates/control algorithms retained. Only source pin or local mount/test/provenance paths adapt. Original frames are referenced without duplicating bundle. No performance waiver/native benchmark rerun inferred.",
+  "staging": [
+    {
+      "bytes": 93632,
+      "canonical_target": ".cache\\recorder\\xv_tops.py",
+      "sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+      "shadow": ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\report-counter-work\\xv_tops.py"
+    },
+    {
+      "bytes": 18983,
+      "canonical_target": ".cache\\recorder\\xv_replay.py",
+      "sha256": "500c869ff85cc09b2b12a67e298313e22831fbeef09c7c7f338409c6a089c634",
+      "shadow": ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\report-counter-work\\harness\\xv_replay.py"
+    },
+    {
+      "bytes": 27743,
+      "canonical_target": ".cache\\recorder\\xv_split_replay.py",
+      "sha256": "a4550e2bf0d12fde53c083bcb12e075f653945bc763d44f226fe3bd201093a61",
+      "shadow": ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\report-counter-work\\harness\\xv_split_replay.py"
+    },
+    {
+      "bytes": 4824,
+      "canonical_target": ".cache\\recorder\\tests\\test_report_counter.py",
+      "sha256": "1bccb5374436d07ce113acae1ce1901a7fe5924d551cef3142f60b1d9d66fa18",
+      "shadow": ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\report-counter-work\\tests\\test_report_counter.py"
+    },
+    {
+      "bytes": 2467,
+      "canonical_target": ".cache\\sync-router\\docker_replay_unittest.py",
+      "sha256": "732fdc465bd53362d5813cb03854c536460b7b3d28d6635ca9a1cc23463ca58a",
+      "shadow": ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\report-counter-work\\docker_replay_unittest.py"
+    },
+    {
+      "bytes": 2760,
+      "canonical_target": ".cache\\sync-router\\docker_split_replay_unittest.py",
+      "sha256": "6b8cf9cfbd71f77cacfd497f0949158cbb911547779bfde5e80cd6d44b7e9e5c",
+      "shadow": ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\report-counter-work\\docker_split_replay_unittest.py"
+    }
+  ]
+}

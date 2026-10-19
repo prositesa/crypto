@@ -1,0 +1,15 @@
+{
+  "test": "tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive",
+  "instrumentation": "sys.setprofile observes function-call arguments; no monkeypatch or arithmetic replacement",
+  "observed_zero_unit_calls": [
+    {
+      "code": "RISK.INSUFFICIENT_MARGIN",
+      "key": "pool.available_balance",
+      "used": "0",
+      "limit": "10000",
+      "unit_use": "0",
+      "step": "0.001"
+    }
+  ],
+  "risk_book_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e"
+}

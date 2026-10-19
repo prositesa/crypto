@@ -1,0 +1,96 @@
+{
+  "checked_at": "2026-10-19T12:39:30.074533+00:00",
+  "runtime": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+  "scope": "entry_case positive baseline and existing independent-verifier _case constructor only",
+  "hashes_before": {
+    "src/trader_domain/risk_ceilings.py": "eb0c09bb31c96a30da7cfd2646827fa3f674594fb523ee0b5eb87786f0c50102",
+    "src/trader_domain/risk_evaluate.py": "803bf18f98444bd8f080261a07064d8e2f8d9684d3cf7634503b9dab6b82d936",
+    "src/trader_domain/risk_inputs.py": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2",
+    "src/trader_domain/risk_verdict.py": "1eaefc301fd6e0a7c25e18ff08a61e4330851d3fccf9a6371bfbae5873046fc8",
+    "src/trader_domain/risk_verify.py": "3d227559ab9a984ed9c1aa310b67824aef9af87f7f5a4d9e73934cb0997af616",
+    "tests/unit/risk/engine_support.py": "a4dee0b9645144420d9470fbb75a2d860f04723fda0b1b36eb52935826335d1d",
+    "tests/unit/risk/family_support.py": "03f67d26dd5129f04541bd486d733f6359c9c797d363cc7f983dc2cb08207e19",
+    "tests/unit/risk/input_support.py": "a365ac8aed592c61da5ddb01532cfcab6b7d4f34070af16dfa90819127ea7d24",
+    "tests/unit/risk/test_verify_gates.py": "2d29e3b6c0d5655f973d1f240ccdc2b976f5c55915527a12dc6e3d70c0218788",
+    "tests/unit/risk/test_verify_independence.py": "90e2cffa522a999aabe178011e01bf289363dd49ed22f3350a8d57e237358446"
+  },
+  "entry": {
+    "facts": {
+      "book": "PAPER",
+      "now_utc_ns": 1791619201000000000,
+      "instrument_as_of_utc_ns": 1791619140000000000,
+      "instrument_age_ns": 61000000000,
+      "instrument_policy_max_age_ns": 120000000000,
+      "guard_as_of_ns": 1791619201000000000,
+      "guard_origin_source": "VIRTUAL_ACCOUNT",
+      "guard_origin_book": "PAPER",
+      "mapping_count": 1
+    },
+    "gates": {
+      "open": true,
+      "codes": [],
+      "notes": [
+        "guard facts: PAPER",
+        "guard facts: PAPER (sbox unavailable)",
+        "market integrity: INACTIVE (explicit HUMAN policy)"
+      ]
+    },
+    "failed_require_checks": [],
+    "decision": "APPROVED",
+    "reason_codes": [],
+    "has_approval": true,
+    "approved_quantity": "0.001",
+    "independent_verify": true
+  },
+  "verifier_fixture": {
+    "facts": {
+      "book": "PAPER",
+      "now_utc_ns": 1791619201000000000,
+      "instrument_as_of_utc_ns": 1791619140000000000,
+      "instrument_age_ns": 61000000000,
+      "instrument_policy_max_age_ns": 10000000000,
+      "guard_as_of_ns": 1791619201000000000,
+      "guard_origin_source": "VIRTUAL_ACCOUNT",
+      "guard_origin_book": "PAPER",
+      "mapping_count": 1
+    },
+    "gates": {
+      "open": false,
+      "codes": [
+        "RISK.CALC_FAILURE"
+      ],
+      "notes": [
+        "guard facts: PAPER",
+        "guard facts: PAPER (sbox unavailable)",
+        "market integrity: INACTIVE (explicit HUMAN policy)"
+      ]
+    },
+    "failed_require_checks": [
+      {
+        "gate_method": "instrument",
+        "source_line": 825,
+        "code": "RISK.CALC_FAILURE"
+      }
+    ],
+    "exception": {
+      "type": "ValidationError",
+      "text": "1 validation error for RiskVerdict\n  Value error, the verdict retains every raw gate refusal; an approval requires open raw gates [type=value_error, input_value={'intent_id': 'ti_J02WC31...plicit HUMAN policy)'))}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\baseline_diagnostic.py\", line 97, in <module>\n    case = verifier_fixture._case()\n  File \"C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\risk\\test_verify_independence.py\", line 281, in _case\n    verdict = make_verdict(\n        intent_id=intent.intent_id,\n    ...<9 lines>...\n        gates=evaluate_gates(intent, inputs, limits, current, policy),\n    )\n  File \"C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\risk\\support.py\", line 212, in make_verdict\n    return RiskVerdict(**verdict_fields(**overrides))\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py\", line 263, in __init__\n    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)\npydantic_core._pydantic_core.ValidationError: 1 validation error for RiskVerdict\n  Value error, the verdict retains every raw gate refusal; an approval requires open raw gates [type=value_error, input_value={'intent_id': 'ti_J02WC31...plicit HUMAN policy)'))}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error\n"
+    }
+  },
+  "hashes_after": {
+    "src/trader_domain/risk_ceilings.py": "eb0c09bb31c96a30da7cfd2646827fa3f674594fb523ee0b5eb87786f0c50102",
+    "src/trader_domain/risk_evaluate.py": "803bf18f98444bd8f080261a07064d8e2f8d9684d3cf7634503b9dab6b82d936",
+    "src/trader_domain/risk_inputs.py": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2",
+    "src/trader_domain/risk_verdict.py": "1eaefc301fd6e0a7c25e18ff08a61e4330851d3fccf9a6371bfbae5873046fc8",
+    "src/trader_domain/risk_verify.py": "3d227559ab9a984ed9c1aa310b67824aef9af87f7f5a4d9e73934cb0997af616",
+    "tests/unit/risk/engine_support.py": "a4dee0b9645144420d9470fbb75a2d860f04723fda0b1b36eb52935826335d1d",
+    "tests/unit/risk/family_support.py": "03f67d26dd5129f04541bd486d733f6359c9c797d363cc7f983dc2cb08207e19",
+    "tests/unit/risk/input_support.py": "a365ac8aed592c61da5ddb01532cfcab6b7d4f34070af16dfa90819127ea7d24",
+    "tests/unit/risk/test_verify_gates.py": "2d29e3b6c0d5655f973d1f240ccdc2b976f5c55915527a12dc6e3d70c0218788",
+    "tests/unit/risk/test_verify_independence.py": "90e2cffa522a999aabe178011e01bf289363dd49ed22f3350a8d57e237358446"
+  },
+  "source_files_unchanged": true,
+  "diagnostic_sha256": "b0079f91af89acad455c8599c4338804d6b8478fd45115f3cb92b56308dec2a3"
+}

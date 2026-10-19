@@ -215,3 +215,13 @@ The read-only phase is also where each model's accuracy is measured. Connecting 
 
 **Availability in Saudi Arabia**
 - Not confirmed for xAI, Kimi, Qwen, DeepSeek or Mistral.
+
+
+## Local research capture supplied by the user, 2026-10-19
+
+The supplied `aup.txt` is preserved verbatim at `.cache/ai-tools/aup.txt` through the
+existing shared-state synchronizer. It identifies itself as Anthropic Usage Policy,
+effective November 12, 2026. This is an uploaded historical reference, not a fresh
+verification of currently applicable terms or a new project instruction. The user's
+recorded decisions and RULES-PRECEDENCE remain the project authority. No credentials or
+global Claude configuration were imported with this capture.

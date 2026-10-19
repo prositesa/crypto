@@ -76,6 +76,13 @@ or relax the store/ledger/product limits to pass. No new routine approval questi
 
 All assistants use the EXISTING project memory, not a new provider-specific memory file.
 
+Loose-file follow-up, user 2026-10-19: project research, evidence, exports and unfinished
+work belong INSIDE the original CRYPTO folder, at their existing logical paths and names.
+Do not scatter them under the user profile. App-global Claude/Git configuration is not
+project source or memory; do not relocate it or import credential-bearing .env files as
+part of project cleanup. Continue using the EXISTING shared memory mapping above.
+
+
 User 2026-10-19, Copilot follow-up: sync invoked from a LINKED WORKTREE must resolve
 back to the original shared checkout before choosing cache, memory, branch and state
 paths. Publish unfinished worktree edits as WIP as before, but never restore another full

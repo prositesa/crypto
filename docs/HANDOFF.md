@@ -23,6 +23,22 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- Uploaded loose-file batch follow-up: inspected all 26 attachments, compared hashes to
+  batch 1. The 16 PyPI JSON files are byte-identical metadata, no source/unique progress;
+  user now asks all related research inside canonical folder, so preserved ORIGINAL
+  filenames at .cache/linux-lock/pypi-metadata/. New aup.txt is an Anthropic Usage Policy
+  capture (effective 2026-11-12), scanner clean, preserved at .cache/ai-tools/aup.txt and
+  linked from existing provider research. All 17 copied files rehashed and scanner clean.
+  No dependency/lock version changes. Global .claude.json changed since batch 1 but is
+  still app-global settings for 3 projects (including CRYPTO), NOT shared project memory;
+  4 Claude backup/temp files, Git config/updater and session marker are app-global state.
+  .env matches the earlier sensitive upload of unresolved provenance; never imported or
+  published. No global settings moved/deleted or new provider memory created. Project
+  research/evidence stays inside original CRYPTO under the existing sync-state mapping.
+  Cloud files/GitHub publication can be verified here; physical laptop originals have not
+  been moved/deleted by this session. Canonical memory remains the EXISTING Claude notes.
+
+
 - Copilot consolidation FIX READY, uploaded dynamic report verified: both current copies
   are clean, no commits outside main; prewarm has no listed ignored files, umbrella has
   >43k .cache files and long-path warnings. Older inventory was NOT complete, so no

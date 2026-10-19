@@ -158,6 +158,9 @@ def test_input_freshness_includes_the_exact_age_limit(field: str, offset: int) -
     age_limit = (
         policy.max_guard_age_ns if field == "funding" else policy.book_terms.max_price_age_ns
     )
+    if field == "depth":
+        assert policy.gate_policy is not None
+        age_limit = min(age_limit, policy.gate_policy.depth_snapshot_max_age_ns)
     at = NOW_UTC_NS - age_limit - offset
     expected_quantity = D(1)
     if field == "mark":

@@ -213,11 +213,13 @@ def test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing()
     )
     inputs = inputs.model_copy(update={"markets": (market,)})
     report = evaluate_gates(intent, inputs, limits, state, policy)
-    # Merely observing a later LIQUIDITY_UNKNOWN would not detect M33.
-    assert report.codes == (RiskCode.MISSING_ORDER_BOOK,)
+    # Both independent raw checks close: merely observing LIQUIDITY_UNKNOWN
+    # without the unjudged-book MISSING_ORDER_BOOK would not detect M33.
+    expected = (RiskCode.MISSING_ORDER_BOOK, RiskCode.LIQUIDITY_UNKNOWN)
+    assert report.codes == expected
     answer = evaluate(intent, inputs, limits, state, derived, policy)
     assert answer.verdict.decision is VerdictDecision.REJECTED
-    assert answer.verdict.reason_codes == (RiskCode.MISSING_ORDER_BOOK,)
+    assert answer.verdict.reason_codes == expected
 
 
 @pytest.mark.parametrize("field", ["gate_policy", "guard_origin"])

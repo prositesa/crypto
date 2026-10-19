@@ -139,6 +139,44 @@ def test_raw_quality_age_is_inclusive_and_not_the_approval_ttl(
     assert _verified(_resealed(case, inputs=inputs)) is expected
 
 
+@pytest.mark.parametrize("subject", ["symbol", "global"])
+def test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals(
+    subject: str,
+) -> None:
+    case = _case()
+    assert _verified(case)
+    now = case[1].now_utc_ns
+    market = case[1].markets[0]
+    depth = market.liquidity.depth
+    assert depth is not None
+    assert depth.as_of_utc_ns <= now
+    if subject == "symbol":
+        quality = market.quality.model_copy(update={"as_of_utc_ns": now + 1})
+        inputs = case[1].model_copy(
+            update={"markets": (market.model_copy(update={"quality": quality}),)}
+        )
+    else:
+        inputs = case[1].model_copy(
+            update={
+                "global_quality": case[1].global_quality.model_copy(
+                    update={"as_of_utc_ns": now + 1}
+                )
+            }
+        )
+    # Only raw quality is future-dated: the independent economic depth checks
+    # must not mask the raw gate's lower age bound.
+    assert inputs.markets[0].liquidity.depth is depth
+    resealed = _resealed(case, inputs=inputs)
+    answer = resealed[-1]
+    assert answer.approval is not None
+    answer.approval.verify()
+    assert answer.approval.inputs_hash == canonical_sha256(inputs.model_dump())
+    assert answer.approval.verdict_hash == answer.verdict.verdict_hash
+    assert answer.verdict.gates is not None
+    assert answer.verdict.gates.open
+    assert not _verified(resealed)
+
+
 @pytest.mark.parametrize("depth_kind", ["missing", "old", "future"])
 def test_unjudged_book_requires_a_fresh_depth_sample(depth_kind: str) -> None:
     case = _case()

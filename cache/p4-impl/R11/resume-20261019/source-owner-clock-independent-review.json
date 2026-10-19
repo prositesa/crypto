@@ -1,0 +1,75 @@
+{
+  "status": "CLOSED_FINITE_DESIGN_ONLY_NO_CONCRETE_BLOCKER",
+  "reviewer": "/root/recorder_review",
+  "amendment_sha256": "393af978728ce4946bc498887c367fc2a4cfd6e5d6442fa5094010edc486b725",
+  "read_pins": {
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": "9625d48dbfa3a4e6a74663356cabaf5b8654ce3763fe9958ecdb326c84ba826e",
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.md": "b3786af44a939c4d692b08738c20753b500e60b741ecee65878a9a0b46792db1",
+    ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
+    ".cache/p4-impl/R11/resume-20261019/clock-bracket-api.json": "88e3cc751f80466faaa3a9707a670aa5a866cd69ee8b2ddbc576a49f8cfa4c5c",
+    ".cache/p4-impl/R11/resume-20261019/clock-bracket-api.md": "790a181a577ca7c18e726e467231e03afae821ab231e3ca8cbee2b225e4a303d",
+    ".cache/p4-impl/R11/resume-20261019/clock-bracket-root-adoption.json": "2aacedea5bc4955ccc84348e546a89ad97848a05b56b97a0572853fd8b57b461",
+    ".cache/p4-impl/R11/resume-20261019/clock-bracket-source-freeze.json": "b4f64adc36e30195a9b23cbca040dc0d096b384c54c934fb70115b3936946432",
+    "src/trader_domain/clock.py": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04"
+  },
+  "pin_mismatches": {},
+  "v3_original_history_byte_equality": {
+    "json": true,
+    "markdown": true
+  },
+  "actual_clock_refs": {
+    "def project_bracket(": 452,
+    "def _sample_usable_interval(": 521,
+    "def _project_offset_bracket(": 583,
+    "def corrected_utc_ns(": 947
+  },
+  "checks": [
+    {
+      "item": "all drift regimes",
+      "conclusion": "For c=Q-p, maximum c*a over ordered ages occurs at a1 when c>=0 and a0 when c<0. At p=Q this is0<=Q(B+W), exactly the required zero-coefficient case. First(Q+p) constraint uses a0. Together with0<=a0<=a1<=A these are the complete original integer skew/age predicates. Better competitors use exact signed divisions and full closed-bracket disjointness, including interior-only better slots."
+    },
+    {
+      "item": "U+offset",
+      "conclusion": "Current host U plus actual selected original offset remains authoritative arithmetic. v3 anchored candidate is superseded only upon adoption; no U0+elapsed or reconstructed anchor substitution. clock-bracket-root-adoption decisions preserve this, as actual corrected_utc_ns still does."
+    },
+    {
+      "item": "linearization",
+      "conclusion": "Conditional middle-U linearization is coherent only because exact duplicate/CAS precede the compound read and every governing writer and every public root capture share the same lock through validation, actual evidence binding and single swap. Failure before swap publishes nothing; later response or dispatch expiry does not renew original commitment."
+    },
+    {
+      "item": "actual immutable evidence",
+      "conclusion": "Proposal explicitly allows only actual post-read scalar private/public leaves, one constant-size PublicationLink and root/result shells after checks before swap. Heavy graphs/copies are prebuilt outside. This avoids fabricated pre-stamped observations, mutable placeholders, post-swap logs and an outer check-then-call lock."
+    },
+    {
+      "item": "complete compiler and mixed clocks",
+      "conclusion": "StageA original CoinSeries/decisionbars/timeframe/actualBarClock/RiskMethod and complete derive_inputs equality remain required outside unchangedV2. Clock entry producer rule is still missing. Selected signing usability alone cannot grant entry; endpoint bar checks apply only to independently proved monotone clauses. Every unsupported clause/source closes increases; no StageB-only or partial-profile certificate."
+    },
+    {
+      "item": "18 conditional operations",
+      "conclusion": "All P01-P18 IDs/phases/expressions/references exactly match current temporal inventory:18rows,0diff. Actual invocation OR noninvocation must be associated. This list does not authorize executing cancelled aggregate-trip policy or inventing TTL/working/funding/restore operations."
+    },
+    {
+      "item": "owner and source authority",
+      "conclusion": "Owner-issued references/full values and same-root publication remain mandatory across books/venues; public hashes/sequences are not authority and ABA stays stale. Ordinary price observations remain selected originals, while permission/quality/disconnect controls require actual governing hooks. No exchange simultaneity or unobserved external-event guarantee."
+    }
+  ],
+  "nonblocking_historical_note": "The393 amendment text still says bracket runtime validation pending. Newer parent completed183Windows/319Linux supersedes that historical status; this review reruns neither and does not convert their arithmetic coverage into complete owner/compiler authority.",
+  "implementation_obligations": [
+    "Concrete trusted composition-owned mono/UTC/mono primitive and registered governing producer hooks",
+    "Exact complete actual clock-health/BarClock/StageA/prelude temporal compiler and value associations",
+    "Concrete mandatory prepare/install and companion evidence read/return API with race,allocation/error/lost-response controls",
+    "Explicit future lock latency proof:64row arity does not bound integer bit complexity or wall time; no invented p/bitwidth cap",
+    "Dispatch recheck, lifecycle, durable/P5/emergency integration remain incomplete"
+  ],
+  "validation": {
+    "source_reads_only": true,
+    "product_calls": 0,
+    "runtime_tests": 0,
+    "source_test_original_contract_HF_memory_git_router_edits": 0,
+    "outputs": "this new ignored-cache review pair only"
+  }
+}

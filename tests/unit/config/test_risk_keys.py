@@ -96,6 +96,7 @@ RISK_LIMIT_DEFAULTS: Final[Mapping[str, object]] = MappingProxyType(
         "risk.limits.max_underlying_notional_fraction": D("0.25"),
         "risk.limits.max_gross_exposure_fraction": D("1.5"),
         "risk.limits.max_net_exposure_fraction": D("1.0"),
+        "risk.limits.max_coin_collateral_fraction": D("1.0"),
         "risk.limits.max_open_risk_fraction": D("0.015"),
         "risk.limits.max_cluster_risk_fraction": D("0.010"),
         "risk.limits.max_sector_risk_fraction": D("0.0075"),
@@ -203,6 +204,9 @@ OTHER_DEFAULTS: Final[Mapping[str, object]] = MappingProxyType(
         "recon.account_max_age_ms": 10_000,
         "exec.risk.max_verdict_age_ms": 5000,  # moved unchanged from the deferred table
         "exec.intent.ttl_s": 60,  # moved unchanged from the deferred table
+        "risk.guard.facts_max_age_ms": 3000,  # plan amendment 8
+        "risk.guard.fence_margin": D("0.02"),
+        "risk.guard.authority_margin_ms": 2000,
     }
 )
 PHASE_4_DEFAULTS: Final[Mapping[str, object]] = MappingProxyType(
@@ -235,9 +239,9 @@ def json_of(key: AnyKey, value: object) -> str:
 
 # --- the table and the registry -------------------------------------------------------------------
 def test_the_table_names_exactly_the_phase_4_keys_once_each() -> None:
-    assert len(RISK_LIMIT_DEFAULTS) == 57
+    assert len(RISK_LIMIT_DEFAULTS) == 58
     assert len(RISK_INV_DEFAULTS) == 45
-    assert len(PHASE_4_DEFAULTS) == 110
+    assert len(PHASE_4_DEFAULTS) == 114
     names = [key.name for key in k.PHASE_4_KEYS]
     assert len(names) == len(set(names))
     assert set(names) == set(PHASE_4_DEFAULTS)
@@ -347,6 +351,23 @@ def test_k3_a_human_row_changes_a_hard_limit() -> None:
     assert settings.version_of(key) == 1
 
 
+@pytest.mark.parametrize("key", k.RISK_GUARD_KEYS, ids=lambda key: key.name)
+def test_guard_fence_policy_is_human_owned_with_no_ai_access(key: AnyKey) -> None:
+    rule = REGISTRY.rule_for(key.name)
+    assert rule is not None
+    assert (key.cls, rule.ai_reach, rule.human_rows_only) == (KeyClass.H, AiReach.NEVER, True)
+    assert rule.read_tools == frozenset()
+    assert rule.write_tool is None
+    text = json_of(key, key.default.value)
+    for actor in (SYSTEM, GOVERNOR):
+        assert refused([row(key, text, actor=actor)]).kinds == {IssueKind.CLASS_VIOLATION}
+    assert accepted([row(key, text)]).version_of(key) == 1
+    with pytest.raises(ConfigError):
+        REGISTRY.check_ai_read(key.name, tool="get_risk_limits")
+    with pytest.raises(ConfigError):
+        REGISTRY.check_ai_write(key.name, tool="set_risk_limits", role="RISK_GOVERNOR")
+
+
 @pytest.mark.parametrize("name", sorted(RISK_INV_DEFAULTS))
 def test_a_method_constant_takes_no_row_from_anyone(name: str) -> None:
     key = REGISTRY.resolve(name)
@@ -385,6 +406,14 @@ _SHARE: Final = (
 _EXPOSURE: Final = (
     ['"125"', '"0.01"', '"1.5"'],
     ['"0"', '"125.0001"', '"-1"', "1.5", '"NaN"', "Infinity"],
+)
+_COIN_COLLATERAL: Final = (
+    ['"0.0000001"', '"1.0"', '"10"'],
+    ['"0"', '"-0.1"', '"10.0000001"', '"NaN"', '"Infinity"', "1", "true"],
+)
+_FENCE_MARGIN: Final = (
+    ['"0"', '"0.02"', '"0.999999999"'],
+    ['"-0.0000001"', '"1"', '"1.01"', '"NaN"', "0.02", "true"],
 )
 _KELLY: Final = (['"0.5"', '"0.0001"'], ['"0.5001"', '"0"', '"1"', "0.25", '"NaN"'])
 _BUFFER: Final = (['"1.0001"', '"10"'], ['"1"', '"1.0"', '"0.5"', "3", '"NaN"'])
@@ -470,6 +499,7 @@ _POSITIVE_INT_NAMES: Final = (
     "risk.inv.trip.ai_window_s", "risk.inv.trip.engine_window_s",
     "data.max_age_ms.depth_snapshot", "data.max_age_ms.instrument_spec",
     "recon.account_max_age_ms", "exec.risk.max_verdict_age_ms", "exec.intent.ttl_s",
+    "risk.guard.facts_max_age_ms",
 )  # fmt: skip
 RANGES: Final[Mapping[str, tuple[list[str], list[str]]]] = MappingProxyType(
     {
@@ -479,6 +509,12 @@ RANGES: Final[Mapping[str, tuple[list[str], list[str]]]] = MappingProxyType(
         **dict.fromkeys(_LEVERAGE_NAMES, _LEVERAGE),
         **dict.fromkeys(_POSITIVE_INT_NAMES, _POSITIVE_INT),
         "risk.limits.kelly_fraction": _KELLY,
+        "risk.limits.max_coin_collateral_fraction": _COIN_COLLATERAL,
+        "risk.guard.fence_margin": _FENCE_MARGIN,
+        "risk.guard.authority_margin_ms": (
+            ["0", "2000", str(k.MAX_SAFE_INT)],
+            ["-1", "true", "1.0", '"2000"', str(k.MAX_SAFE_INT + 1)],
+        ),
         "risk.limits.min_liq_buffer_ratio": _BUFFER,
         "paper.fee.taker_rate": _FEE,
         "paper.fee.maker_rate": _FEE,

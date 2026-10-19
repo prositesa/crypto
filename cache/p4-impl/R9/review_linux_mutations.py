@@ -34,6 +34,7 @@ PINS = {
 EQUIVALENTS = {f"R9-M02-{n:03}" for n in (14, 20, 27, 42, 44, 63, 71, 72, 73, 74, 75, 76)}
 M035_NODE = "tests/unit/risk/test_engine_execution_caps.py::test_fresh_measured_impact_can_only_lower_the_order_size"
 M051_NODE = "tests/unit/risk/test_engine_boundaries.py::test_quantity_search_never_revisits_a_candidate_at_one_leverage"
+OLD_M035_JUNIT_SHA256 = "2816b5a511eb6772c20225b83bb947f24c51db1c839aa6864052bb59c5508987"
 IDENTITY = (
     "id",
     "path",
@@ -360,7 +361,9 @@ def run_review(review: Review) -> dict:
     old_parsed = junit(old_xml) if old_xml is not None else {}
     r.check(
         "historical M035 assertion receipt preserved",
-        old_m035.get("status") == "killed"
+        old_xml is not None
+        and sha(old_xml) == OLD_M035_JUNIT_SHA256
+        and old_m035.get("status") == "killed"
         and old_m035.get("exit") == 1
         and old_parsed.get("errors") == 0
         and any(

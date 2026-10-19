@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 141
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol",
+   "kind": "failed",
+   "fingerprint": "12ae3387f60694a739a73fac20bcb6907f2c50e69183234632af834e0b707596",
+   "lines": [
+    "E   AssertionError: assert Decimal('0') == None",
+    "E    +  where Decimal('0') = CapHeadroom(code=<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, key='risk.limits.max_open_positions', used=Decimal('6'), limit=Decimal('6'), unit_use=Decimal('0'), max_quantity=Decimal('0')).max_quantity"
+   ]
+  }
+ ],
+ "skips": {}
+}

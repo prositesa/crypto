@@ -1,0 +1,82 @@
+...FFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+___ test_losing_add_reports_the_actual_no_martingale_reason[held-loss-LONG] ____
+tests/unit/risk/test_engine_final_controls.py:198: in test_losing_add_reports_the_actual_no_martingale_reason
+    assert answer.verdict.reason_codes == (RiskCode.INV_NO_MARTINGALE,)
+E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+___ test_losing_add_reports_the_actual_no_martingale_reason[held-loss-SHORT] ___
+tests/unit/risk/test_engine_final_controls.py:198: in test_losing_add_reports_the_actual_no_martingale_reason
+    assert answer.verdict.reason_codes == (RiskCode.INV_NO_MARTINGALE,)
+E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+_ test_losing_add_reports_the_actual_no_martingale_reason[adverse-add-price-LONG] _
+tests/unit/risk/test_engine_final_controls.py:198: in test_losing_add_reports_the_actual_no_martingale_reason
+    assert answer.verdict.reason_codes == (RiskCode.INV_NO_MARTINGALE,)
+E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+_ test_losing_add_reports_the_actual_no_martingale_reason[adverse-add-price-SHORT] _
+tests/unit/risk/test_engine_final_controls.py:198: in test_losing_add_reports_the_actual_no_martingale_reason
+    assert answer.verdict.reason_codes == (RiskCode.INV_NO_MARTINGALE,)
+E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+_ test_losing_add_reports_the_actual_no_martingale_reason[combined-loss-LONG] __
+tests/unit/risk/test_engine_final_controls.py:198: in test_losing_add_reports_the_actual_no_martingale_reason
+    assert answer.verdict.reason_codes == (RiskCode.INV_NO_MARTINGALE,)
+E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+_ test_losing_add_reports_the_actual_no_martingale_reason[combined-loss-SHORT] _
+tests/unit/risk/test_engine_final_controls.py:198: in test_losing_add_reports_the_actual_no_martingale_reason
+    assert answer.verdict.reason_codes == (RiskCode.INV_NO_MARTINGALE,)
+E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[held-loss-LONG]
+FAILED tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[held-loss-SHORT]
+FAILED tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[adverse-add-price-LONG]
+FAILED tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[adverse-add-price-SHORT]
+FAILED tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[combined-loss-LONG]
+FAILED tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[combined-loss-SHORT]
+6 failed, 3 passed in 0.33s

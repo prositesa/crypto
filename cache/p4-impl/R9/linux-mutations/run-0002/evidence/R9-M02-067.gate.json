@@ -1,0 +1,75 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 6,
+  "passed": 67
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-fast-venue]",
+   "kind": "failed",
+   "fingerprint": "95e8c5ad5b896384a3b5e305186ef816a1b2c49ad5186504ed3ee5f9f8989840",
+   "lines": [
+    "E   AssertionError: assert Decimal('0.979') == Decimal('0.980')",
+    "E    +  where Decimal('0.979') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='69c53e767887732bf13bcebf2d3db47023f190ec1996ec5158a27a6bcccc3c80', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.979'), quantity_step=Decimal(",
+    "E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='69c53e767887732bf13bcebf2d3db47023f190ec1996ec5158a27a6bcccc3c80', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.979'), quantity_step=Decimal('0.001'), order_k",
+    "E    +  and   Decimal('0.980') = D('.980')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-fast-total]",
+   "kind": "failed",
+   "fingerprint": "42ba3c2692f7d32e4886bc7ca311ec7f4b2b21a7bbb30b996ef78ec3942f0b44",
+   "lines": [
+    "E   AssertionError: assert Decimal('0.979') == Decimal('0.980')",
+    "E    +  where Decimal('0.979') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b9962947ec84bba9a5e44896e4a5a346c7c528a7b4664d27b16dba76d361620f', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.979'), quantity_step=Decimal(",
+    "E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b9962947ec84bba9a5e44896e4a5a346c7c528a7b4664d27b16dba76d361620f', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.979'), quantity_step=Decimal('0.001'), order_k",
+    "E    +  and   Decimal('0.980') = D('.980')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-fast-venue]",
+   "kind": "failed",
+   "fingerprint": "77238ce2300ded11537f2f3b7c240f774c2d7703eb01b2e084f385a1ba4cb827",
+   "lines": [
+    "E   AssertionError: assert Decimal('0.979') == Decimal('0.980')",
+    "E    +  where Decimal('0.979') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='ce87e058e7f38cc8f6d37e5d6eaba293e8e687b9f772be362adea8b4f8ce3c59', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.979'), quantity_step=Decimal(",
+    "E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='ce87e058e7f38cc8f6d37e5d6eaba293e8e687b9f772be362adea8b4f8ce3c59', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.979'), quantity_step=Decimal('0.001'), order_k",
+    "E    +  and   Decimal('0.980') = D('.980')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-fast-total]",
+   "kind": "failed",
+   "fingerprint": "52396d9193b05907042cb36559e9a577aba2fdc98ea8fa157110c4095dde5ccb",
+   "lines": [
+    "E   AssertionError: assert Decimal('0.979') == Decimal('0.980')",
+    "E    +  where Decimal('0.979') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='ca012bb88bc3df25e124c6e5f4db04a62424c786250467d3b445a2a8964c76b6', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.979'), quantity_step=Decimal(",
+    "E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='ca012bb88bc3df25e124c6e5f4db04a62424c786250467d3b445a2a8964c76b6', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.979'), quantity_step=Decimal('0.001'), order_k",
+    "E    +  and   Decimal('0.980') = D('.980')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[fast-venue]",
+   "kind": "failed",
+   "fingerprint": "423da680733efa9b5833fc070e47dc9fe3bfb5180525fa62da4a83453c16a332",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('1.29105200'), positions_remaining=10, canary_positions_remaining=10).allowed",
+    "E    +    where FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('1.29105200'), positions_remaining=10, canary_positions_remaining=10) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('1.291052'), next_funding_usd=Decimal('0'), daily_usd=Decimal('100'), drawdown_usd=Decimal('100'), total_usd=Decimal('100'), fast_venue_usd=Decimal('1.3174'), "
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[fast-total]",
+   "kind": "failed",
+   "fingerprint": "a8aac2523032c2a79168ecb611990a5d4828562892abd155f9671da0ec2e02f4",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('1.29105200'), positions_remaining=10, canary_positions_remaining=10).allowed",
+    "E    +    where FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('1.29105200'), positions_remaining=10, canary_positions_remaining=10) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('1.291052'), next_funding_usd=Decimal('0'), daily_usd=Decimal('100'), drawdown_usd=Decimal('100'), total_usd=Decimal('100'), fast_venue_usd=Decimal('100'), fas"
+   ]
+  }
+ ],
+ "skips": {}
+}

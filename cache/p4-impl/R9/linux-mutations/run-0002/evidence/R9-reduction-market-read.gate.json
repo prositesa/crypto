@@ -1,0 +1,18 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_protection_does_not_even_read_entry_fields",
+   "kind": "failed",
+   "fingerprint": "465a2e3e164b1b2def4c8789da81b67c3bb03a80bb864cfa1ce35c6983dbe674",
+   "lines": [
+    "E   AssertionError: assert 'markets' not in {'markets', 'live_authorization', 'global_quality', 'operating', 'reservations', 'instruments', 'outcomes', 'fees', 'brackets'}"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.230" timestamp="2026-10-19T10:16:22.990591+00:00" hostname="891d79960e27"><testcase classname="tests.unit.risk.test_engine_rules" name="test_protection_does_not_even_read_entry_fields" time="0.002"><failure message="AssertionError: assert 'markets' not in {'markets', 'live_authorization', 'global_quality', 'operating', 'reservations', 'instruments', 'outcomes', 'fees', 'brackets'}">tests/unit/risk/test_engine_rules.py:95: in test_protection_does_not_even_read_entry_fields
+    evaluate(intent, inputs, None, None, None, None).verdict.decision
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_evaluate.py:500: in evaluate
+    _ = inputs.markets
+        ^^^^^^^^^^^^^^
+tests/unit/risk/test_engine_rules.py:80: in guarded
+    assert name not in {
+E   AssertionError: assert 'markets' not in {'markets', 'live_authorization', 'global_quality', 'operating', 'reservations', 'instruments', 'outcomes', 'fees', 'brackets'}</failure></testcase></testsuite></testsuites>

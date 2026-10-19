@@ -18,9 +18,10 @@ Mutation run-0002 completed142:86killed/55survived/1infra (M02-051 hang),
 byte-exact restoration/canonical unchanged. No R9 acceptance; both receipts kept.
 Reviewed lint/enum fixes and126 new boundary/guard/budget/final-control cases
 are applied and pass focused pytest/Ruff/strict mypy. Global Ruff/format pass.
-RUNNING: full Docker P4-R9/run-0002, session2051, on0e51dc8c. Source/tests
-FROZEN again. Mutation run-0003, session35988, is RUNNING ALL142 identities
-after validated selector updates, no anchor gaps. Read HANDOFF/verification.json;
+Full Docker P4-R9/run-0002 is GREEN on0e51dc8c: each leg21636passed/5 ledger
+failures/3 ledger collection errors/115 ledger skips, no new findings. Source/tests
+remain FROZEN for Linux mutations. Native run-0003 FINISHED ALL142 after selector
+updates,129kills/13survivors; no anchor gaps. Read HANDOFF/verification.json;
 no R9 acceptance. Twelve comparisons have reviewed equivalence proofs and are
 still executed; never credit equivalent survivors as assertion kills. PLAN340
 requires Linux-native mutation legB: Windows runs are focused evidence only.

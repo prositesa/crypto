@@ -1,0 +1,107 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 6,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[held-loss-LONG]",
+   "kind": "failed",
+   "fingerprint": "a9fb35f9c2b3b1ff35ae0125f051e5abc7f79265e82cad026babe5e8bb3984c4",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[held-loss-SHORT]",
+   "kind": "failed",
+   "fingerprint": "a9fb35f9c2b3b1ff35ae0125f051e5abc7f79265e82cad026babe5e8bb3984c4",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[adverse-add-price-LONG]",
+   "kind": "failed",
+   "fingerprint": "a9fb35f9c2b3b1ff35ae0125f051e5abc7f79265e82cad026babe5e8bb3984c4",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[adverse-add-price-SHORT]",
+   "kind": "failed",
+   "fingerprint": "a9fb35f9c2b3b1ff35ae0125f051e5abc7f79265e82cad026babe5e8bb3984c4",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[combined-loss-LONG]",
+   "kind": "failed",
+   "fingerprint": "a9fb35f9c2b3b1ff35ae0125f051e5abc7f79265e82cad026babe5e8bb3984c4",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[combined-loss-SHORT]",
+   "kind": "failed",
+   "fingerprint": "a9fb35f9c2b3b1ff35ae0125f051e5abc7f79265e82cad026babe5e8bb3984c4",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

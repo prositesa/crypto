@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "kind": "independent read-only review attestation of the Linux mutation evidence validator",
+  "reviewer": "Codex subagent /root/docker_gate_audit, same canonical task and checkout",
+  "source_checkpoint": "0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a",
+  "validator_path": ".cache/p4-impl/R9/review_linux_mutations.py",
+  "validator_sha256": "85a680f12766f3a9950394e85b502cf8c2418fb832c8360d3d6599d12095cbb7",
+  "status": "VALIDATOR_SCHEMA_REVIEWED_FINAL_EXECUTION_RECEIPTS_PENDING",
+  "no_remaining_schema_blocker_found": true,
+  "mutation_acceptance_complete": false,
+  "r9_acceptance_complete": false,
+  "acceptance_limitation": "This attests the reviewed validator predicates and partial actual receipts only. It grants neither Linux mutation acceptance nor R9 acceptance. Full finished Linux results, per-case proofs, final source restoration, summary and host receipt must all pass the validator; the separate full authoritative Docker gate must also be combined by root.",
+  "reviewed_execution": {
+    "run_dir": ".cache/p4-impl/R9/linux-mutations/run-0002",
+    "bundle_dir": ".cache/p4-impl/R9/linux-mutation-bundles/bundle-0003",
+    "first_read_only_in_memory_review": {
+      "executed_count": 71,
+      "required_count": 142,
+      "observed_summary": {
+        "killed": 68,
+        "survived": 3
+      },
+      "returned_status": "INCOMPLETE",
+      "equivalents_credited_as_kills": 0
+    },
+    "updated_validator_read_only_in_memory_review": {
+      "executed_count": 85,
+      "required_count": 142,
+      "returned_status": "INCOMPLETE",
+      "unexpected_failed_checks": [],
+      "actual_installed_pin_and_extra_checks": "both passed on actual Linux runtime receipts"
+    },
+    "expected_partial_failures": [
+      "not all142 IDs finished",
+      "execution status still running",
+      "final source restoration not yet emitted",
+      "snapshot-proof.json absent",
+      "linux-summary.json absent",
+      "host-receipt.json absent"
+    ],
+    "these_counts_are_historical_partial_observations_not_a_final_receipt": true
+  },
+  "reviewed_predicates": [
+    {
+      "area": "fixed source and literal identities",
+      "coverage": "Exactly142 unique IDs, original paths/old/new/base-source/mutant-source/bundle hashes; final catalogue differs from native3 only in M035 selector; all792 canonical source/test/config inputs have exact inventory and bytes; every current literal anchor and reconstructed mutant/bundle hash is independently checked."
+    },
+    {
+      "area": "path translation and output integrity",
+      "coverage": "PurePosixPath /evidence references reject traversal and paths outside the mount; resolved host paths remain under the chosen run. Immutable bundle/run paths are scoped to dedicated project cache. Output is restricted to REVIEW parent and linux-mutation-review[-name].json, with an additional already-read-input-path prohibition."
+    },
+    {
+      "area": "runtime and import evidence",
+      "coverage": "Pinned image ID, offline network-none uid1000 mount request; source/harness read-only, evidence-only writable host bind and private scratch. Every baseline/mutant requires Linux Python3.14.8 x86_64 /opt/venv interpreter, environment honored without -I, UTF8 mode1, PYTHONHASHSEED1, LC_ALL C, TZ UTC, Hypothesis existing gate500/derandomized/no database/no deadline, and all7 mutated modules imported from the private snapshot."
+    },
+    {
+      "area": "locked installed dependencies",
+      "coverage": "Runtime source/image locks agree with pinned hashes, offline editable/no-deps install, pip check and lock verify have exact command/zero exit/logs. Actual pip-list JSON is parsed with unique normalized package names; every dev-lock version is required and only the image-manifest-pinned pip plus exact editable project/version/location /work may be extra."
+    },
+    {
+      "area": "baseline and assertion-only classification",
+      "coverage": "Unmutated baseline must pass before each selector set. JUnit is reparsed and agrees with receipts and gate reporter. Exact selector identity, complete/skipped test inventory hashes, counts and skip reasons remain unchanged. Non-equivalent mutations require exit1, positive assertion-only failures and zero errors. Timeouts/runtime/setup/collection/missing/inventory gaps cannot become kills."
+    },
+    {
+      "area": "12 reviewed equivalences",
+      "coverage": "Exactly the pinned12 old/current literal source identities, proof domains/arguments/preconditions and no-kill-credit markers are required. Their observed Linux results must survive cleanly. They are never inferred equivalent merely because they survived, and never credited as assertion kills."
+    },
+    {
+      "area": "M035 historical native gap and corrected Linux closure",
+      "coverage": "Native3 remains pinned at129 killed/13 survived, including M035 plus the12 equivalents. Its selector gap is retained, not rewritten and not allowed to block an identical current Linux mutation whose corrected exact impact node genuinely kills it. Historical run2 M035 assertion receipt is preserved. Final Linux acceptance requires130 actual kills/12 reviewed equivalent survivors and a current M035 kill on the exact corrected node."
+    },
+    {
+      "area": "full execution, restoration and stable evidence",
+      "coverage": "Requires all142 results exactly once, intact per-mutant restoration, all792 canonical before/after and private restoration proof, final complete Linux summary and successful non-timeout host/container receipt. Inputs are rehashed at end of review; changing/missing/malformed evidence stays INCOMPLETE. A validator exception is caught into INCOMPLETE, never ACCEPTED."
+    }
+  ],
+  "equivalent_ids": [
+    "R9-M02-014",
+    "R9-M02-020",
+    "R9-M02-027",
+    "R9-M02-042",
+    "R9-M02-044",
+    "R9-M02-063",
+    "R9-M02-071",
+    "R9-M02-072",
+    "R9-M02-073",
+    "R9-M02-074",
+    "R9-M02-075",
+    "R9-M02-076"
+  ],
+  "equivalents_credited_as_kills": 0,
+  "findings": [
+    {
+      "id": "IR-01",
+      "status": "FIXED_AND_INDEPENDENTLY_REVIEWED",
+      "original_gap": "installed-packages.log was existence-checked but its package JSON/versions were not compared with dependency locks. A malformed or mismatched listing could pass that individual predicate despite image/lock corroboration.",
+      "fix": "Parse nonempty pip-list JSON; reject malformed/duplicate normalized names; match every requirements-dev.lock exact version; allow only pinned image pip and exact editable project/version/location extras.",
+      "validation": "Inspected changed predicates and reran only the read-only in-memory validator on partial actual receipts. Both new package predicates passed; acceptance remained INCOMPLETE for unfinished execution."
+    },
+    {
+      "id": "IR-02",
+      "status": "FIXED_AND_INDEPENDENTLY_REVIEWED",
+      "original_gap": "--output allowed arbitrary sibling R9 JSON and could overwrite a pinned proof/catalogue after reading it; default invocation was safe and no corruption was observed.",
+      "fix": "Resolve path, require exact REVIEW parent and review-specific filename regex, then prohibit any already-read evidence path.",
+      "validation": "Inspected corrected CLI restrictions and input-path collision guard. No destructive invocation was attempted."
+    }
+  ],
+  "writes_and_checks": {
+    "canonical_source_test_edits": 0,
+    "running_bundle_edits": 0,
+    "receipt_edits": 0,
+    "tests_or_docker_started_by_this_review": false,
+    "broader_checks_rerun_for_this_attestation": false,
+    "only_this_new_cache_attestation_written": true
+  },
+  "parent_report_not_independently_reexecuted": {
+    "full_gate": "Parent reported P4-R9/run-0002 GREEN,21636 passed per leg; this attestation does not recompute or combine that gate acceptance."
+  }
+}

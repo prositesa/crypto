@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 71
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_gap_budget_includes_exact_margin_plus_fee_boundary",
+   "kind": "failed",
+   "fingerprint": "84c6e145f83e91b32c34dce4b49d694d5f91a77422ccd971d29fdeb4ea1a29f3",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = FenceGapResult(allowed=False, exposure_usd=Decimal('98.11760000'), budget_usd=Decimal('98.11760000')).allowed"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves",
+   "kind": "failed",
+   "fingerprint": "8b4a28fb18d8f34ebfe5f52195a9833f9ee4507cf9a6abd5cb914ec249889598",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = FenceGapResult(allowed=False, exposure_usd=Decimal('20.24000000'), budget_usd=Decimal('20.24000000')).allowed"
+   ]
+  }
+ ],
+ "skips": {}
+}

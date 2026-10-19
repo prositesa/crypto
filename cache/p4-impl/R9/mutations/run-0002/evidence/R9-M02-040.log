@@ -1,0 +1,944 @@
+.............FFF...F.FFF....FF..FFF.....FFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FF [ 44%]
+FFFFFFFFFF..........F...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 88%]
+FFFFFFFF.FFFFFFFFFF                                                      [100%]
+================================== FAILURES ===================================
+___ test_small_manual_entry_passes_full_chain_and_independent_verification ____
+tests\unit\risk\test_engine_rules.py:148: in test_small_manual_entry_passes_full_chain_and_independent_verification
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').decision
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+______ test_market_entry_is_converted_to_a_priced_provenance_bound_limit ______
+tests\unit\risk\test_engine_rules.py:173: in test_market_entry_is_converted_to_a_priced_provenance_bound_limit
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).approval
+_____________ test_dry_run_has_no_dispatch_payload_or_reservation _____________
+tests\unit\risk\test_engine_rules.py:186: in test_dry_run_has_no_dispatch_payload_or_reservation
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='3fe9057fbe1179f47240a8925dc0e04bd4da23b219a158a7840a1a6710f8d999').decision
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='3fe9057fbe1179f47240a8925dc0e04bd4da23b219a158a7840a1a6710f8d999') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='3fe9057fbe1179f47240a8925dc0e04bd4da23b219a158a7840a1a6710f8d999'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_________ test_a_duplicate_approval_never_bypasses_current_state_trip _________
+tests\unit\risk\test_engine_rules.py:223: in test_a_duplicate_approval_never_bypasses_current_state_trip
+    assert prior.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).approval
+_ test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[100-1] _
+tests\unit\risk\test_engine_rules.py:249: in test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b795fd1509b3f3d6167479bdde5adb75737dd129c697442fa8ac951a51b94cc2'), approval=None, protection_approval=None).approval
+_ test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2] __
+tests\unit\risk\test_engine_rules.py:249: in test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a849511cd841d7c4cc29d59852837407271d7302c7fbf8d531553ab449292a24'), approval=None, protection_approval=None).approval
+_ test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3] __
+tests\unit\risk\test_engine_rules.py:249: in test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8ec217a9affd62565286b6b97c6504c2ec4c076053c5e2c768eec5561ec911d4'), approval=None, protection_approval=None).approval
+______________ test_changed_policy_cannot_reuse_an_old_approval _______________
+tests\unit\risk\test_engine_rules.py:315: in test_changed_policy_cannot_reuse_an_old_approval
+    assert prior.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).approval
+____ test_widened_protection_keeps_the_whole_position_and_creates_no_entry ____
+tests\unit\risk\test_engine_rules.py:326: in test_widened_protection_keeps_the_whole_position_and_creates_no_entry
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8').decision
+E    +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+______________ test_management_dry_run_has_no_executable_payload ______________
+tests\unit\risk\test_engine_rules.py:353: in test_management_dry_run_has_no_executable_payload
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='af07322cc85c35e0cfbfdadda6d4a03762abc34cb846e9a830ae706c4783805d').decision
+E    +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='af07322cc85c35e0cfbfdadda6d4a03762abc34cb846e9a830ae706c4783805d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='af07322cc85c35e0cfbfdadda6d4a03762abc34cb846e9a830ae706c4783805d'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+________ test_indep01_a_double_sizing_defect_is_caught_before_approval ________
+tests\unit\risk\test_engine_rules.py:374: in test_indep01_a_double_sizing_defect_is_caught_before_approval
+    assert answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
+E   AssertionError: assert (<RiskCode.LI...TY_UNKNOWN'>,) == (<RiskCode.CA...LC_FAILURE'>,)
+E     
+E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>
+E     Use -v to get more diff
+_ test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter _
+tests\unit\risk\test_engine_rules.py:394: in test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter
+    assert answer.protection_approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8'), approval=None, protection_approval=None).protection_approval
+_ test_binding_notional_caps_clip_before_independent_verification[max_position_notional_fraction-RISK.LIMIT_POSITION_NOTIONAL] _
+tests\unit\risk\test_engine_rules.py:471: in test_binding_notional_caps_clip_before_independent_verification
+    assert answer.verdict.decision is VerdictDecision.APPROVED_CLIPPED
+E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').decision
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> = VerdictDecision.APPROVED_CLIPPED
+_ test_binding_notional_caps_clip_before_independent_verification[max_net_exposure_fraction-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_rules.py:471: in test_binding_notional_caps_clip_before_independent_verification
+    assert answer.verdict.decision is VerdictDecision.APPROVED_CLIPPED
+E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').decision
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> = VerdictDecision.APPROVED_CLIPPED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988').decision
+E    +    where RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988') = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_DELIVERY] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b').decision
+E    +    where RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b') = GateAnswer(verdict=RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_PERPETUAL] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c').decision
+E    +    where RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c') = GateAnswer(verdict=RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_DELIVERY] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c').decision
+E    +    where RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c') = GateAnswer(verdict=RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_PERPETUAL] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988').decision
+E    +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988') = GateAnswer(verdict=RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_DELIVERY] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b').decision
+E    +    where RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b') = GateAnswer(verdict=RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_PERPETUAL] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c').decision
+E    +    where RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c') = GateAnswer(verdict=RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_DELIVERY] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c').decision
+E    +    where RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c') = GateAnswer(verdict=RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_ordinary_families_size_base_units_at_the_declared_limit[LONG-CRYPTO_PERPETUAL] _
+tests\unit\risk\test_families.py:76: in test_ordinary_families_size_base_units_at_the_declared_limit
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').decision
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_ordinary_families_size_base_units_at_the_declared_limit[LONG-QUARTERLY_DELIVERY] _
+tests\unit\risk\test_families.py:76: in test_ordinary_families_size_base_units_at_the_declared_limit
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_RJ56Y4XM51RHDN3MQ342YGR5RQ', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='b6cdf33e31801e94ec25ac7cb3c6dcf8132d2335798f8955078bc34c634f23d7').decision
+E    +    where RiskVerdict(intent_id='ti_RJ56Y4XM51RHDN3MQ342YGR5RQ', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='b6cdf33e31801e94ec25ac7cb3c6dcf8132d2335798f8955078bc34c634f23d7') = GateAnswer(verdict=RiskVerdict(intent_id='ti_RJ56Y4XM51RHDN3MQ342YGR5RQ', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b6cdf33e31801e94ec25ac7cb3c6dcf8132d2335798f8955078bc34c634f23d7'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_ordinary_families_size_base_units_at_the_declared_limit[LONG-TRADIFI_PERPETUAL] _
+tests\unit\risk\test_families.py:76: in test_ordinary_families_size_base_units_at_the_declared_limit
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_P45YW8TV4QDGRC6958Z5XT69V7', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cce84d7f65d069f6f7e9b41085a96e299abb889a087616cbf6fe72b02ac945aa').decision
+E    +    where RiskVerdict(intent_id='ti_P45YW8TV4QDGRC6958Z5XT69V7', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cce84d7f65d069f6f7e9b41085a96e299abb889a087616cbf6fe72b02ac945aa') = GateAnswer(verdict=RiskVerdict(intent_id='ti_P45YW8TV4QDGRC6958Z5XT69V7', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cce84d7f65d069f6f7e9b41085a96e299abb889a087616cbf6fe72b02ac945aa'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_ordinary_families_size_base_units_at_the_declared_limit[SHORT-CRYPTO_PERPETUAL] _
+tests\unit\risk\test_families.py:76: in test_ordinary_families_size_base_units_at_the_declared_limit
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').decision
+E    +    where RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_ordinary_families_size_base_units_at_the_declared_limit[SHORT-QUARTERLY_DELIVERY] _
+tests\unit\risk\test_families.py:76: in test_ordinary_families_size_base_units_at_the_declared_limit
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_8NBFBGBPW8HJ4XQ0ENWFN6GENF', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='b6cdf33e31801e94ec25ac7cb3c6dcf8132d2335798f8955078bc34c634f23d7').decision
+E    +    where RiskVerdict(intent_id='ti_8NBFBGBPW8HJ4XQ0ENWFN6GENF', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='b6cdf33e31801e94ec25ac7cb3c6dcf8132d2335798f8955078bc34c634f23d7') = GateAnswer(verdict=RiskVerdict(intent_id='ti_8NBFBGBPW8HJ4XQ0ENWFN6GENF', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b6cdf33e31801e94ec25ac7cb3c6dcf8132d2335798f8955078bc34c634f23d7'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_ordinary_families_size_base_units_at_the_declared_limit[SHORT-TRADIFI_PERPETUAL] _
+tests\unit\risk\test_families.py:76: in test_ordinary_families_size_base_units_at_the_declared_limit
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_7Q32FJA10P8ZGB0RW9Y47BFFMX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cce84d7f65d069f6f7e9b41085a96e299abb889a087616cbf6fe72b02ac945aa').decision
+E    +    where RiskVerdict(intent_id='ti_7Q32FJA10P8ZGB0RW9Y47BFFMX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cce84d7f65d069f6f7e9b41085a96e299abb889a087616cbf6fe72b02ac945aa') = GateAnswer(verdict=RiskVerdict(intent_id='ti_7Q32FJA10P8ZGB0RW9Y47BFFMX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cce84d7f65d069f6f7e9b41085a96e299abb889a087616cbf6fe72b02ac945aa'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+___ test_short_inverse_funding_uses_larger_adverse_rate_in_usd[BTC-100000] ____
+tests\unit\risk\test_families.py:99: in test_short_inverse_funding_uses_larger_adverse_rate_in_usd
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='8fd242b18d4d3217f8f647e7a05ed8dbde9efb5e318c19c5e58ea00b13f086e4').decision
+E    +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='8fd242b18d4d3217f8f647e7a05ed8dbde9efb5e318c19c5e58ea00b13f086e4') = GateAnswer(verdict=RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8fd242b18d4d3217f8f647e7a05ed8dbde9efb5e318c19c5e58ea00b13f086e4'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+____ test_short_inverse_funding_uses_larger_adverse_rate_in_usd[ETH-2500] _____
+tests\unit\risk\test_families.py:99: in test_short_inverse_funding_uses_larger_adverse_rate_in_usd
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='5b77e3c4574bd14faec0433e795abef70936c55885973fd1228eb960153e9d84').decision
+E    +    where RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='5b77e3c4574bd14faec0433e795abef70936c55885973fd1228eb960153e9d84') = GateAnswer(verdict=RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='5b77e3c4574bd14faec0433e795abef70936c55885973fd1228eb960153e9d84'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+___ test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price0] ____
+tests\unit\risk\test_families.py:112: in test_inverse_usd_loss_is_not_converted_again_at_the_coin_index
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).approval
+___ test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price1] ____
+tests\unit\risk\test_families.py:112: in test_inverse_usd_loss_is_not_converted_again_at_the_coin_index
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).approval
+_ test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1000-.010-False] _
+tests\unit\risk\test_families.py:154: in test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True] _
+tests\unit\risk\test_families.py:154: in test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge _
+tests\unit\risk\test_families.py:173: in test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+    assert rejected.verdict.reason_codes == (RiskCode.LIMIT_COIN_COLLATERAL,)
+E   AssertionError: assert (<RiskCode.LI...TY_UNKNOWN'>,) == (<RiskCode.LI...COLLATERAL'>,)
+E     
+E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>
+E     Use -v to get more diff
+__ test_a9_coin_wallet_does_not_consume_unrelated_eth_cluster_or_stress_caps __
+tests\unit\risk\test_families.py:199: in test_a9_coin_wallet_does_not_consume_unrelated_eth_cluster_or_stress_caps
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='0f508c1c798fb8793c728e30c20874415a565d5fe66d3103281dffdcb5b9388e').decision
+E    +    where RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='0f508c1c798fb8793c728e30c20874415a565d5fe66d3103281dffdcb5b9388e') = GateAnswer(verdict=RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='0f508c1c798fb8793c728e30c20874415a565d5fe66d3103281dffdcb5b9388e'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps _
+tests\unit\risk\test_families.py:237: in test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_ACCOUNT_EXPOSURE,)
+E   AssertionError: assert (<RiskCode.LI...TY_UNKNOWN'>,) == (<RiskCode.LI...T_EXPOSURE'>,)
+E     
+E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>
+E     Use -v to get more diff
+_ test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance _
+tests\unit\risk\test_families.py:286: in test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99bbd7aaca6ac8929ba8eb9819977366e862e7924088451ae63d0ead0dd5d1cf'), approval=None, protection_approval=None).approval
+_ test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier _
+tests\unit\risk\test_families.py:297: in test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99bbd7aaca6ac8929ba8eb9819977366e862e7924088451ae63d0ead0dd5d1cf'), approval=None, protection_approval=None).approval
+_ test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False] _
+tests\unit\risk\test_families.py:369: in test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_LIQUIDATION_BUFFER,)
+E   AssertionError: assert (<RiskCode.LI...TY_UNKNOWN'>,) == (<RiskCode.LI...ION_BUFFER'>,)
+E     
+E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>
+E     Use -v to get more diff
+_ test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[5-True] _
+tests\unit\risk\test_families.py:363: in test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='3845be8e9efc49bb2286bd4ecdc5d085faa659d97847d0f05ca90a5e740468d9'), approval=None, protection_approval=None).approval
+__ test_add_whole_trade_stop_risk_consumes_the_same_effective_budget[200-1] ___
+tests\unit\risk\test_families.py:401: in test_add_whole_trade_stop_risk_consumes_the_same_effective_budget
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='6ba121864c29f0be9233a01fecb0feac2ba515b46fcfed97ec4a06713695e100'), approval=None, protection_approval=None).approval
+_ test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False] _
+tests\unit\risk\test_families.py:486: in test_g9_widening_credits_old_stop_loss_but_never_old_profit
+    assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E   AssertionError: assert (<RiskCode.LI...TY_UNKNOWN'>,) == (<RiskCode.CE...G_HEADROOM'>,)
+E     
+E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+E     Use -v to get more diff
+_ test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-3-True] _
+tests\unit\risk\test_families.py:481: in test_g9_widening_credits_old_stop_loss_but_never_old_profit
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='3bc8f06ced759e567433e842776651770ae700850e57c47354a89126a89675c0'), approval=None, protection_approval=None).protection_approval
+_ test_g9_widening_credits_old_stop_loss_but_never_old_profit[99--1.2574-1.1-True] _
+tests\unit\risk\test_families.py:481: in test_g9_widening_credits_old_stop_loss_but_never_old_profit
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='186c9a17c9ff22b9d2ab0cff2ed04daea79eeffe42779845155103b8913e5ff0'), approval=None, protection_approval=None).protection_approval
+_____ test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print _____
+tests\unit\risk\test_families.py:529: in test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print
+    assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E   AssertionError: assert (<RiskCode.LI...TY_UNKNOWN'>,) == (<RiskCode.CE...G_HEADROOM'>,)
+E     
+E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+E     Use -v to get more diff
+_ test_inverse_non_round_held_entry_does_not_block_an_unrelated_ordinary_entry _
+tests\unit\risk\test_families.py:569: in test_inverse_non_round_held_entry_does_not_block_an_unrelated_ordinary_entry
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='ed5da68eba05785ede3035da02e83cecd4fc33796ff39e4577223c8176b64d72').decision
+E    +    where RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='ed5da68eba05785ede3035da02e83cecd4fc33796ff39e4577223c8176b64d72') = GateAnswer(verdict=RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='ed5da68eba05785ede3035da02e83cecd4fc33796ff39e4577223c8176b64d72'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity0] _
+tests\unit\risk\test_families.py:623: in test_inverse_non_round_held_delta_per_unit_allows_whole_position_management
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8e102389c43ff389c4e6c85c0fa6220f7e1e00912a4f1f151030c9b3f4a574e5'), approval=None, protection_approval=None).protection_approval
+_ test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity1] _
+tests\unit\risk\test_families.py:623: in test_inverse_non_round_held_delta_per_unit_allows_whole_position_management
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='bc7de79d4b5855e619383c4aebd467ddea68d268aac827dcb80008b6133ae327'), approval=None, protection_approval=None).protection_approval
+___ test_inverse_collateral_delta_uses_every_published_low_stop_once[none] ____
+tests\unit\risk\test_families.py:693: in test_inverse_collateral_delta_uses_every_published_low_stop_once
+    assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E   AssertionError: assert (<RiskCode.LI...TY_UNKNOWN'>,) == (<RiskCode.CE...G_HEADROOM'>,)
+E     
+E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+E     Use -v to get more diff
+__ test_inverse_collateral_delta_uses_every_published_low_stop_once[working] __
+tests\unit\risk\test_families.py:696: in test_inverse_collateral_delta_uses_every_published_low_stop_once
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f0cc947db9c02744cc08eba3aeee64672806ca277111e7c1e2ca9c707f2f4fb8'), approval=None, protection_approval=None).approval
+_ test_inverse_collateral_delta_uses_every_published_low_stop_once[dispatched] _
+tests\unit\risk\test_families.py:696: in test_inverse_collateral_delta_uses_every_published_low_stop_once
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f0cc947db9c02744cc08eba3aeee64672806ca277111e7c1e2ca9c707f2f4fb8'), approval=None, protection_approval=None).approval
+_ test_inverse_collateral_delta_uses_every_published_low_stop_once[uncovered] _
+tests\unit\risk\test_families.py:696: in test_inverse_collateral_delta_uses_every_published_low_stop_once
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='266c1d3c8ef351e912fbce198edb9f1b0a2ee40ce9ae3271afc172bc9675bb9d'), approval=None, protection_approval=None).approval
+_ test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget __
+tests\unit\risk\test_verify_independence.py:876: in test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget
+    assert (evaluated.approval is not None) is expected
+E   AssertionError: assert (None is not None) is True
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='6f01503a21072cc3fa6cd828e280915843e5db486d2f98be83e4fe3b78525b7f'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-underlying-RISK.LIMIT_UNDERLYING] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-open-RISK.LIMIT_OPEN_RISK] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-cluster-RISK.LIMIT_CORRELATION] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-sector-RISK.LIMIT_SECTOR] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-family-RISK.LIMIT_FAMILY] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-underlying-RISK.LIMIT_UNDERLYING] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-open-RISK.LIMIT_OPEN_RISK] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-cluster-RISK.LIMIT_CORRELATION] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-sector-RISK.LIMIT_SECTOR] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-family-RISK.LIMIT_FAMILY] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-underlying-RISK.LIMIT_UNDERLYING] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-open-RISK.LIMIT_OPEN_RISK] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-cluster-RISK.LIMIT_CORRELATION] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-sector-RISK.LIMIT_SECTOR] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-family-RISK.LIMIT_FAMILY] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-underlying-RISK.LIMIT_UNDERLYING] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-open-RISK.LIMIT_OPEN_RISK] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-cluster-RISK.LIMIT_CORRELATION] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-sector-RISK.LIMIT_SECTOR] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-family-RISK.LIMIT_FAMILY] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-underlying-RISK.LIMIT_UNDERLYING] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-open-RISK.LIMIT_OPEN_RISK] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-cluster-RISK.LIMIT_CORRELATION] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-sector-RISK.LIMIT_SECTOR] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-family-RISK.LIMIT_FAMILY] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-underlying-RISK.LIMIT_UNDERLYING] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-open-RISK.LIMIT_OPEN_RISK] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-cluster-RISK.LIMIT_CORRELATION] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-sector-RISK.LIMIT_SECTOR] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-family-RISK.LIMIT_FAMILY] _
+tests\unit\risk\test_engine_book_caps.py:141: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval
+_________ test_position_stress_clips_at_the_lowest_feasible_leverage __________
+tests\unit\risk\test_engine_budget_caps.py:137: in test_position_stress_clips_at_the_lowest_feasible_leverage
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_STRESS_LOSS)
+tests\unit\risk\test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+_ test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved0] _
+tests\unit\risk\test_engine_budget_caps.py:164: in test_total_stress_reservations_consume_the_leverage_free_book_budget
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_STRESS_LOSS)
+tests\unit\risk\test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+_ test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved1] _
+tests\unit\risk\test_engine_budget_caps.py:164: in test_total_stress_reservations_consume_the_leverage_free_book_budget
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_STRESS_LOSS)
+tests\unit\risk\test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+_ test_margin_utilization_without_a_reservation_chooses_the_minimal_integer_leverage _
+tests\unit\risk\test_engine_budget_caps.py:195: in test_margin_utilization_without_a_reservation_chooses_the_minimal_integer_leverage
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').decision
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+____ test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack ____
+tests\unit\risk\test_engine_budget_caps.py:212: in test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_MARGIN_BUDGET)
+tests\unit\risk\test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+_ test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved0] _
+tests\unit\risk\test_engine_budget_caps.py:249: in test_historical_cvar_binds_exactly_and_counts_undispatched_reservations
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_CVAR)
+tests\unit\risk\test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+_ test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved1] _
+tests\unit\risk\test_engine_budget_caps.py:249: in test_historical_cvar_binds_exactly_and_counts_undispatched_reservations
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_CVAR)
+tests\unit\risk\test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+___ test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750] ___
+tests\unit\risk\test_engine_execution_caps.py:106: in test_only_the_paying_pool_available_balance_can_fund_the_order
+    _assert_quantity(case, quantity, None if available == "100" else RiskCode.INSUFFICIENT_MARGIN)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+__ test_only_the_paying_pool_available_balance_can_fund_the_order[100-1.000] __
+tests\unit\risk\test_engine_execution_caps.py:106: in test_only_the_paying_pool_available_balance_can_fund_the_order
+    _assert_quantity(case, quantity, None if available == "100" else RiskCode.INSUFFICIENT_MARGIN)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+______ test_an_empty_paying_pool_rejects_despite_other_available_equity _______
+tests\unit\risk\test_engine_execution_caps.py:119: in test_an_empty_paying_pool_rejects_despite_other_available_equity
+    assert answer.verdict.reason_codes == (RiskCode.INSUFFICIENT_MARGIN,)
+E   AssertionError: assert (<RiskCode.LI...TY_UNKNOWN'>,) == (<RiskCode.IN...ENT_MARGIN'>,)
+E     
+E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+E     Use -v to get more diff
+_ test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[undispatched] _
+tests\unit\risk\test_engine_execution_caps.py:153: in test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+_ test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[dispatched] _
+tests\unit\risk\test_engine_execution_caps.py:153: in test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+_ test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[other_pool] _
+tests\unit\risk\test_engine_execution_caps.py:153: in test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+_ test_one_position_limit_counts_held_working_and_undispatched_symbols[none] __
+tests\unit\risk\test_engine_execution_caps.py:200: in test_one_position_limit_counts_held_working_and_undispatched_symbols
+    _assert_quantity(case, "1", None)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+_ test_one_position_limit_counts_held_working_and_undispatched_symbols[held] __
+tests\unit\risk\test_engine_execution_caps.py:208: in test_one_position_limit_counts_held_working_and_undispatched_symbols
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E   AssertionError: assert (<RiskCode.LI...TY_UNKNOWN'>,) == (<RiskCode.LI..._POSITIONS'>,)
+E     
+E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>
+E     Use -v to get more diff
+_ test_one_position_limit_counts_held_working_and_undispatched_symbols[working] _
+tests\unit\risk\test_engine_execution_caps.py:208: in test_one_position_limit_counts_held_working_and_undispatched_symbols
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E   AssertionError: assert (<RiskCode.LI...TY_UNKNOWN'>,) == (<RiskCode.LI..._POSITIONS'>,)
+E     
+E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>
+E     Use -v to get more diff
+_ test_one_position_limit_counts_held_working_and_undispatched_symbols[reserved] _
+tests\unit\risk\test_engine_execution_caps.py:208: in test_one_position_limit_counts_held_working_and_undispatched_symbols
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E   AssertionError: assert (<RiskCode.LI...TY_UNKNOWN'>,) == (<RiskCode.LI..._POSITIONS'>,)
+E     
+E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>
+E     Use -v to get more diff
+_ test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-10000-1] _
+tests\unit\risk\test_engine_execution_caps.py:286: in test_controlled_live_uses_the_smaller_capital_base_for_the_request
+    _assert_quantity(case, expected, None)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<Contrac...licy_hash='f06bd77920cf64a57f2a64a1f463eed2f52483015bdb028674184002771aaad9'), approval=None, protection_approval=None).approval
+_ test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-25000-2.5] _
+tests\unit\risk\test_engine_execution_caps.py:286: in test_controlled_live_uses_the_smaller_capital_base_for_the_request
+    _assert_quantity(case, expected, None)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<Contrac...licy_hash='89451defc1b63dbd5be4c3ac8b5e3c003c364855cd0ac91c4ff39f2af7660a06'), approval=None, protection_approval=None).approval
+_ test_controlled_live_uses_the_smaller_capital_base_for_the_request[FULL-10000-10] _
+tests\unit\risk\test_engine_execution_caps.py:286: in test_controlled_live_uses_the_smaller_capital_base_for_the_request
+    _assert_quantity(case, expected, None)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<Contrac...licy_hash='c8ae90e9847f583c9b72309c0abb7be2961fec93848f2edf3562b5260e4643f0'), approval=None, protection_approval=None).approval
+___________ test_volume_cap_clips_at_the_exact_measured_quote_share ___________
+tests\unit\risk\test_engine_execution_caps.py:311: in test_volume_cap_clips_at_the_exact_measured_quote_share
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_________ test_depth_cap_uses_only_the_side_that_will_be_taken[LONG] __________
+tests\unit\risk\test_engine_execution_caps.py:337: in test_depth_cap_uses_only_the_side_that_will_be_taken
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_________ test_depth_cap_uses_only_the_side_that_will_be_taken[SHORT] _________
+tests\unit\risk\test_engine_execution_caps.py:337: in test_depth_cap_uses_only_the_side_that_will_be_taken
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+__________ test_fresh_measured_impact_can_only_lower_the_order_size ___________
+tests\unit\risk\test_engine_execution_caps.py:354: in test_fresh_measured_impact_can_only_lower_the_order_size
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[False] _
+tests\unit\risk\test_engine_execution_caps.py:375: in test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision
+    _assert_quantity(case, ".750", RiskCode.INSUFFICIENT_MARGIN if pool_binds else None)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[True] _
+tests\unit\risk\test_engine_execution_caps.py:375: in test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision
+    _assert_quantity(case, ".750", RiskCode.INSUFFICIENT_MARGIN if pool_binds else None)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[LIMIT-.750-.500-.001-.001-.750] _
+tests\unit\risk\test_engine_execution_caps.py:418: in test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed
+    answer = _assert_quantity(case, expected, RiskCode.LIMIT_POSITION_NOTIONAL)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.750-.600-.001-.001-.600] _
+tests\unit\risk\test_engine_execution_caps.py:418: in test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed
+    answer = _assert_quantity(case, expected, RiskCode.LIMIT_POSITION_NOTIONAL)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.600-.750-.001-.001-.600] _
+tests\unit\risk\test_engine_execution_caps.py:418: in test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed
+    answer = _assert_quantity(case, expected, RiskCode.LIMIT_POSITION_NOTIONAL)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.753-.752-.003-.002-.750] _
+tests\unit\risk\test_engine_execution_caps.py:418: in test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed
+    answer = _assert_quantity(case, expected, RiskCode.LIMIT_POSITION_NOTIONAL)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_rules.py::test_small_manual_entry_passes_full_chain_and_independent_verification
+FAILED tests/unit/risk/test_engine_rules.py::test_market_entry_is_converted_to_a_priced_provenance_bound_limit
+FAILED tests/unit/risk/test_engine_rules.py::test_dry_run_has_no_dispatch_payload_or_reservation
+FAILED tests/unit/risk/test_engine_rules.py::test_a_duplicate_approval_never_bypasses_current_state_trip
+FAILED tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[100-1]
+FAILED tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]
+FAILED tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]
+FAILED tests/unit/risk/test_engine_rules.py::test_changed_policy_cannot_reuse_an_old_approval
+FAILED tests/unit/risk/test_engine_rules.py::test_widened_protection_keeps_the_whole_position_and_creates_no_entry
+FAILED tests/unit/risk/test_engine_rules.py::test_management_dry_run_has_no_executable_payload
+FAILED tests/unit/risk/test_engine_rules.py::test_indep01_a_double_sizing_defect_is_caught_before_approval
+FAILED tests/unit/risk/test_engine_rules.py::test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter
+FAILED tests/unit/risk/test_engine_rules.py::test_binding_notional_caps_clip_before_independent_verification[max_position_notional_fraction-RISK.LIMIT_POSITION_NOTIONAL]
+FAILED tests/unit/risk/test_engine_rules.py::test_binding_notional_caps_clip_before_independent_verification[max_net_exposure_fraction-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_DELIVERY]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_PERPETUAL]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_DELIVERY]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_PERPETUAL]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_DELIVERY]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_PERPETUAL]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_DELIVERY]
+FAILED tests/unit/risk/test_families.py::test_ordinary_families_size_base_units_at_the_declared_limit[LONG-CRYPTO_PERPETUAL]
+FAILED tests/unit/risk/test_families.py::test_ordinary_families_size_base_units_at_the_declared_limit[LONG-QUARTERLY_DELIVERY]
+FAILED tests/unit/risk/test_families.py::test_ordinary_families_size_base_units_at_the_declared_limit[LONG-TRADIFI_PERPETUAL]
+FAILED tests/unit/risk/test_families.py::test_ordinary_families_size_base_units_at_the_declared_limit[SHORT-CRYPTO_PERPETUAL]
+FAILED tests/unit/risk/test_families.py::test_ordinary_families_size_base_units_at_the_declared_limit[SHORT-QUARTERLY_DELIVERY]
+FAILED tests/unit/risk/test_families.py::test_ordinary_families_size_base_units_at_the_declared_limit[SHORT-TRADIFI_PERPETUAL]
+FAILED tests/unit/risk/test_families.py::test_short_inverse_funding_uses_larger_adverse_rate_in_usd[BTC-100000]
+FAILED tests/unit/risk/test_families.py::test_short_inverse_funding_uses_larger_adverse_rate_in_usd[ETH-2500]
+FAILED tests/unit/risk/test_families.py::test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price0]
+FAILED tests/unit/risk/test_families.py::test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price1]
+FAILED tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1000-.010-False]
+FAILED tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True]
+FAILED tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+FAILED tests/unit/risk/test_families.py::test_a9_coin_wallet_does_not_consume_unrelated_eth_cluster_or_stress_caps
+FAILED tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps
+FAILED tests/unit/risk/test_families.py::test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance
+FAILED tests/unit/risk/test_families.py::test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier
+FAILED tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]
+FAILED tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[5-True]
+FAILED tests/unit/risk/test_families.py::test_add_whole_trade_stop_risk_consumes_the_same_effective_budget[200-1]
+FAILED tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False]
+FAILED tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-3-True]
+FAILED tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[99--1.2574-1.1-True]
+FAILED tests/unit/risk/test_families.py::test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print
+FAILED tests/unit/risk/test_families.py::test_inverse_non_round_held_entry_does_not_block_an_unrelated_ordinary_entry
+FAILED tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity0]
+FAILED tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity1]
+FAILED tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[none]
+FAILED tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[working]
+FAILED tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[dispatched]
+FAILED tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[uncovered]
+FAILED tests/unit/risk/test_verify_independence.py::test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-underlying-RISK.LIMIT_UNDERLYING]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-open-RISK.LIMIT_OPEN_RISK]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-cluster-RISK.LIMIT_CORRELATION]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-sector-RISK.LIMIT_SECTOR]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-family-RISK.LIMIT_FAMILY]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-underlying-RISK.LIMIT_UNDERLYING]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-open-RISK.LIMIT_OPEN_RISK]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-cluster-RISK.LIMIT_CORRELATION]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-sector-RISK.LIMIT_SECTOR]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-family-RISK.LIMIT_FAMILY]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-underlying-RISK.LIMIT_UNDERLYING]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-open-RISK.LIMIT_OPEN_RISK]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-cluster-RISK.LIMIT_CORRELATION]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-sector-RISK.LIMIT_SECTOR]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-family-RISK.LIMIT_FAMILY]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-underlying-RISK.LIMIT_UNDERLYING]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-open-RISK.LIMIT_OPEN_RISK]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-cluster-RISK.LIMIT_CORRELATION]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-sector-RISK.LIMIT_SECTOR]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-family-RISK.LIMIT_FAMILY]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-underlying-RISK.LIMIT_UNDERLYING]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-open-RISK.LIMIT_OPEN_RISK]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-cluster-RISK.LIMIT_CORRELATION]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-sector-RISK.LIMIT_SECTOR]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-family-RISK.LIMIT_FAMILY]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-underlying-RISK.LIMIT_UNDERLYING]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-open-RISK.LIMIT_OPEN_RISK]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-cluster-RISK.LIMIT_CORRELATION]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-sector-RISK.LIMIT_SECTOR]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-family-RISK.LIMIT_FAMILY]
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_position_stress_clips_at_the_lowest_feasible_leverage
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved0]
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved1]
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_margin_utilization_without_a_reservation_chooses_the_minimal_integer_leverage
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved0]
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved1]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_only_the_paying_pool_available_balance_can_fund_the_order[100-1.000]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_an_empty_paying_pool_rejects_despite_other_available_equity
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[undispatched]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[dispatched]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[other_pool]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[none]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[held]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[working]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[reserved]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-10000-1]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-25000-2.5]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[FULL-10000-10]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_volume_cap_clips_at_the_exact_measured_quote_share
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_depth_cap_uses_only_the_side_that_will_be_taken[LONG]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_depth_cap_uses_only_the_side_that_will_be_taken[SHORT]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_fresh_measured_impact_can_only_lower_the_order_size
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[False]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[True]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[LIMIT-.750-.500-.001-.001-.750]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.750-.600-.001-.001-.600]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.600-.750-.001-.001-.600]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.753-.752-.003-.002-.750]
+120 failed, 43 passed in 7.04s

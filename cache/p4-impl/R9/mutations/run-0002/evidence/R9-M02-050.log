@@ -1,0 +1,54 @@
+..............................................................F.F....... [ 44%]
+.....................................................................F.. [ 88%]
+..FFF..............                                                      [100%]
+================================== FAILURES ===================================
+_ test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge _
+tests\unit\risk\test_families.py:173: in test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+    assert rejected.verdict.reason_codes == (RiskCode.LIMIT_COIN_COLLATERAL,)
+E   AssertionError: assert (<RiskCode.SI...OW_MINIMUM'>,) == (<RiskCode.LI...COLLATERAL'>,)
+E     
+E     At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>
+E     Use -v to get more diff
+_ test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps _
+tests\unit\risk\test_families.py:237: in test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_ACCOUNT_EXPOSURE,)
+E   AssertionError: assert (<RiskCode.SI...OW_MINIMUM'>,) == (<RiskCode.LI...T_EXPOSURE'>,)
+E     
+E     At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>
+E     Use -v to get more diff
+______ test_an_empty_paying_pool_rejects_despite_other_available_equity _______
+tests\unit\risk\test_engine_execution_caps.py:119: in test_an_empty_paying_pool_rejects_despite_other_available_equity
+    assert answer.verdict.reason_codes == (RiskCode.INSUFFICIENT_MARGIN,)
+E   AssertionError: assert (<RiskCode.SI...OW_MINIMUM'>,) == (<RiskCode.IN...ENT_MARGIN'>,)
+E     
+E     At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+E     Use -v to get more diff
+_ test_one_position_limit_counts_held_working_and_undispatched_symbols[held] __
+tests\unit\risk\test_engine_execution_caps.py:208: in test_one_position_limit_counts_held_working_and_undispatched_symbols
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E   AssertionError: assert (<RiskCode.SI...OW_MINIMUM'>,) == (<RiskCode.LI..._POSITIONS'>,)
+E     
+E     At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>
+E     Use -v to get more diff
+_ test_one_position_limit_counts_held_working_and_undispatched_symbols[working] _
+tests\unit\risk\test_engine_execution_caps.py:208: in test_one_position_limit_counts_held_working_and_undispatched_symbols
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E   AssertionError: assert (<RiskCode.SI...OW_MINIMUM'>,) == (<RiskCode.LI..._POSITIONS'>,)
+E     
+E     At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>
+E     Use -v to get more diff
+_ test_one_position_limit_counts_held_working_and_undispatched_symbols[reserved] _
+tests\unit\risk\test_engine_execution_caps.py:208: in test_one_position_limit_counts_held_working_and_undispatched_symbols
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E   AssertionError: assert (<RiskCode.SI...OW_MINIMUM'>,) == (<RiskCode.LI..._POSITIONS'>,)
+E     
+E     At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+FAILED tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_an_empty_paying_pool_rejects_despite_other_available_equity
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[held]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[working]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[reserved]
+6 failed, 157 passed in 4.12s

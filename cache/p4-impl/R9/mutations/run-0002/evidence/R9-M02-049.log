@@ -1,0 +1,19 @@
+.................................................................FF..... [ 44%]
+........................................................................ [ 88%]
+...................                                                      [100%]
+================================== FAILURES ===================================
+_ test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance _
+tests\unit\risk\test_families.py:286: in test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99bbd7aaca6ac8929ba8eb9819977366e862e7924088451ae63d0ead0dd5d1cf'), approval=None, protection_approval=None).approval
+_ test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier _
+tests\unit\risk\test_families.py:297: in test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99bbd7aaca6ac8929ba8eb9819977366e862e7924088451ae63d0ead0dd5d1cf'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_families.py::test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance
+FAILED tests/unit/risk/test_families.py::test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier
+2 failed, 161 passed in 3.98s

@@ -32,6 +32,36 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- ROUTER SPLIT STAGED, SAME Codex win-naji/main successor claim, 2026-10-19:
+  independent final source review CLOSED, hashes xv99d986e0/start10c11650/restart22ac2325.
+  Required Kraken BTC+ETH/other11 split and cooperative recv yield every64 are staged
+  locally ONLY; router still original five processes until synchronizer deployment.
+  Own locks and SH legacy gate, disjoint files/summaries, single FX owner, scoped gaps,
+  own/legacy max-tail continuity, majors-only legacy maintenance and executor-join before
+  lock release verified. Linux actual behavior9starter+11restart+4migration PASS;
+  retained89XV+12functional+8fairness subcases PASS. Mandatory final canonical recorder
+  wrapper216 run=196PASS/20behavior-skips; source-pin-only baseline harness819951b2
+  staged and10focused wrapper checks PASS. Simultaneous split harnessdd7c89c9 staged:
+  11focused behavior checks and two-process720frame smoke PASS in pinned offline Linux;
+  final staged11-check wrapper PASS. Real installed-runtime/native120s proof still needed.
+  Windows event-loop socketpair hang retained as INFRA. auto_deploy=false; temporary starter.restart=null
+  until new xv selfcheck/final restart succeeds. Tape source remains untouched, generic
+  four-file rollback retained, unrelated tape.prev age3471s>1800 verified13:23:31UTC.
+  Original arm64 replay run-0001 retained RED (OKX ACK audit); narrow corrected OKX-only
+  run-0002 PASS360000/120.000298s,0.242749core,p991.439135ms. Three original scoped passes
+  reused without relabelling the RED run. All11 then-deployed SHA256 matched.
+  Original LIVE baseline now Binance75 unflagged>20ms+9flagged/max118.473ms; Kraken3
+  unflagged/max28.646ms. Old failures remain. No RC-KR4 acceptance/60-day clock start.
+  Exact NEXT: finish staged harness tests/review, publish then sync deploy dependent
+  helper/start/xv followed by pinned harnesses; verify six processes and13 disjoint books,
+  native simultaneous720k/120s+other-three paced replays and fresh live lag/growth.
+  Restore normal restart metadata after bootstrap; retain24h acceptance debt explicitly.
+  Evidence .cache/kr-design/harden-scripts/router-resume-20261019/{split-work,tests,
+  diagnostics,pre-split,split-replay-work}; reader union contract in split-work/DESIGN.md:
+  Kraken readers need legacy+both worker raw/summary folders, original timestamps and
+  symbol gaps/worker provenance. Current src/tests/docs have no such implemented reader;
+  KR10/future Lab integration must adopt this contract. R10 checkpoint below unchanged.
+
 - R10 FIXTURE CHECKPOINT during router replay wait, SAME claim: three TEST files only
   repaired explicit synthetic instrument freshness, open TradFi positive schedule and
   chronological overlap, real management GateReport, synthetic LIVE source/consent

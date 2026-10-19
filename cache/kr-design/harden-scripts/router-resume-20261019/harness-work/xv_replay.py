@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import gzip
 import hashlib
 import importlib.util
 import json
@@ -24,7 +25,7 @@ from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 SOURCE_SHA256 = "46b6253f9fb9d96ce8c0cb5a1af0280675322e27ec53c104973e24ba2f3a3859"
-BUNDLE_SHA256 = "4c1c2e9e38be0312fa6377a789156980927a3b98cd402badacc67a83ab9331df"
+BUNDLE_SHA256 = "dfca72ce17749d046877624c2f3ea9bc73a4a61baacc8e6d1872b5d316ebe172"
 RATES = {"binance": 3000, "bybit": 3000, "okx": 3000, "kraken": 6000}
 
 
@@ -36,23 +37,29 @@ def load_bundle(path: Path) -> dict:
     data = path.read_bytes()
     if digest(data) != BUNDLE_SHA256:
         raise ValueError("captured frame bundle SHA256 differs from reviewed bundle")
-    bundle = json.loads(data)
-    if bundle.get("schema") != 1 or set(bundle.get("venues", {})) != set(RATES):
+    bundle = json.loads(gzip.decompress(data))
+    if bundle.get("schema") != 2 or set(bundle.get("venues", {})) != set(RATES):
         raise ValueError("wrong capture bundle schema or venues")
     for venue, entry in bundle["venues"].items():
         if not entry["frames"] or len(entry["source"]["sha256"]) != 64:
             raise ValueError(f"{venue}: missing original source provenance or frames")
-        previous = None
+        previous = {}
+        coverage = set()
         for frame in entry["frames"]:
             if digest(frame["raw"].encode()) != frame["sha256"]:
                 raise ValueError(f"{venue}: a captured frame changed")
             message = json.loads(frame["raw"])
             if venue == "kraken":
-                if previous is None and message.get("feed") != "book_snapshot":
-                    raise ValueError("Kraken cycle must start with captured snapshot")
-                if previous is not None and message.get("seq") != previous + 1:
-                    raise ValueError("Kraken capture has a missing sequence")
-                previous = message["seq"]
+                product = message.get("product_id")
+                if message.get("feed") == "book_snapshot":
+                    previous[product] = message["seq"]
+                    coverage.add(product)
+                elif message.get("feed") == "book":
+                    if product not in previous or message.get("seq") != previous[product] + 1:
+                        raise ValueError("Kraken capture has a missing snapshot or sequence")
+                    previous[product] = message["seq"]
+        if venue == "kraken" and coverage != {names[venue] for names in bundle["capture"]["name_table"].values()}:
+            raise ValueError("Kraken lacks captured initial snapshots for all13 symbols")
     return bundle
 
 
@@ -85,11 +92,16 @@ class ReplaySocket:
         self.target = max(1, math.ceil(rate * duration))
         self.count = 0
         self.sent = 0
+        self.sent_texts = []
+        self.connections = 0
         self.start = None
         self.finished = asyncio.Event()
         self.response = SimpleNamespace(headers={})
 
     async def __aenter__(self):
+        self.connections += 1
+        if self.connections > 1:
+            raise RuntimeError("offline replay unexpectedly reconnected")
         self.start = time.perf_counter()
         return self
 
@@ -98,6 +110,7 @@ class ReplaySocket:
 
     async def send(self, text):
         self.sent += 1  # subscribe/keepalive messages terminate here, never leave this process
+        self.sent_texts.append(text)
 
     async def recv(self):
         if self.count >= self.target:
@@ -138,7 +151,38 @@ def assess(result: dict) -> list[str]:
         problems.append("a production task failed")
     if result["resubscribe_messages"]:
         problems.append("replay unexpectedly requested book resynchronization")
+    if result.get("connections", 1) != 1:
+        problems.append("replay unexpectedly reconnected")
+    if result.get("handler_errors") or result.get("semantic_errors") or result.get("decode_errors"):
+        problems.append("a captured frame was dropped or rejected")
+    if result.get("unexpected_gap_rows"):
+        problems.append("unexpected production gap rows")
+    if result.get("missing_symbols"):
+        problems.append("production did not publish every expected symbol")
     return problems
+
+
+def expected_symbol(venue, message):
+    if venue == "binance" and isinstance(message.get("data"), dict) and message["data"].get("e") == "bookTicker":
+        return message["data"].get("s")
+    if venue == "bybit" and str(message.get("topic", "")).startswith("orderbook.1."):
+        return message.get("data", {}).get("s")
+    if venue == "okx" and message.get("arg", {}).get("channel") == "bbo-tbt":
+        return message["arg"].get("instId")
+    if venue == "kraken" and message.get("feed") in ("book_snapshot", "book"):
+        return message.get("product_id")
+    return None
+
+
+async def full_interval_lag(finished: asyncio.Event, samples: list, clock=time.perf_counter):
+    """Same 10ms-sleeper definition as production, including a final sample after delivery ends."""
+    while True:
+        before = clock()
+        await asyncio.sleep(0.01)
+        after = clock()
+        samples.append((after, max(0.0, after - before - 0.01) * 1000))
+        if finished.is_set():
+            return
 
 
 async def replay(xv, bundle: dict, venue: str, duration: float) -> dict:
@@ -146,6 +190,44 @@ async def replay(xv, bundle: dict, venue: str, duration: float) -> dict:
     wire = ReplaySocket(frames, RATES[venue], duration)
     stop = asyncio.Event()
     old_connect, old_urlopen, old_root, old_disabled = xv.websockets.connect, xv.urllib.request.urlopen, xv.ROOT, xv.log.disabled
+    old_feed, old_decode = xv.FEEDS[venue], xv.decode
+    audit = {"decoded": 0, "decode_errors": 0, "handler_errors": 0, "semantic_errors": 0, "handled": 0}
+    def decode(raw):
+        message = old_decode(raw)
+        audit["decoded"] += 1
+        if message is None and raw != "pong":
+            audit["decode_errors"] += 1
+        return message
+    class AuditedFeed:
+        def __init__(self, symbols):
+            self.original = old_feed(symbols)
+        def __getattr__(self, key):
+            return getattr(self.original, key)
+        def handle(self, message, rt_ns, sink):
+            symbol = expected_symbol(venue, message)
+            before = sink.top_calls.get(symbol, 0)
+            try:
+                outgoing = self.original.handle(message, rt_ns, sink)
+            except BaseException:
+                audit["handler_errors"] += 1
+                raise
+            audit["handled"] += 1
+            if symbol is not None:
+                if venue == "kraken":
+                    book = self.original.books.get(symbol)
+                    if book is None or book.seq != message.get("seq"):
+                        audit["semantic_errors"] += 1
+                elif sink.top_calls.get(symbol, 0) == before:
+                    audit["semantic_errors"] += 1
+            return outgoing
+    class AuditedSink(xv.Sink):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.top_calls = {}
+        def top(self, own_venue, symbol, state, exchange_ts, rt_ns):
+            self.top_calls[symbol] = self.top_calls.get(symbol, 0) + 1
+            return super().top(own_venue, symbol, state, exchange_ts, rt_ns)
+    xv.FEEDS[venue], xv.decode = AuditedFeed, decode
     xv.websockets.connect = lambda *args, **kwargs: wire
     xv.urllib.request.urlopen = network_refused
     xv.log.disabled = True
@@ -155,11 +237,13 @@ async def replay(xv, bundle: dict, venue: str, duration: float) -> dict:
         # benchmark output lives on /tmp. A small /tmp filesystem must not fake a tape pause.
         guard = xv.ReserveGuard(path_of=lambda: old_root)
         files = xv.DayFile(xv.venue_folder(venue), guard)
-        sink = xv.Sink(files, guard=guard)
+        sink = AuditedSink(files, guard=guard)
         symbols = [names[venue] for names in xv.NAME_TABLE.values()]
         tasks = []
+        lag_samples = []
         cpu_start = xv.cpu_seconds()
         try:
+            sampler = asyncio.create_task(full_interval_lag(wire.finished, lag_samples))
             # Initialize lag accounting before run_venue can deliver its first frame.
             tasks.append(asyncio.create_task(xv.lag_reporter(sink, venue, stop,
                          every_s=min(10.0, max(0.02, duration / 2)))))
@@ -168,6 +252,7 @@ async def replay(xv, bundle: dict, venue: str, duration: float) -> dict:
             tasks.append(asyncio.create_task(xv.run_venue(venue, OfflineNames(symbols), sink, stop, xv.now_ms())))
             await asyncio.wait_for(wire.finished.wait(), timeout=duration * 2 + 10)
             elapsed = time.perf_counter() - wire.start
+            await sampler  # includes the terminal partial interval; never silently discard a slow tail
         finally:
             stop.set()
             for task in tasks:
@@ -177,10 +262,16 @@ async def replay(xv, bundle: dict, venue: str, duration: float) -> dict:
             await asyncio.get_running_loop().shutdown_default_executor()
             cpu = xv.cpu_seconds() - cpu_start
             xv.websockets.connect, xv.urllib.request.urlopen, xv.ROOT, xv.log.disabled = old_connect, old_urlopen, old_root, old_disabled
+            xv.FEEDS[venue], xv.decode = old_feed, old_decode
         rows = []
         for path in files.folder.glob("*.jsonl"):
             rows.extend(json.loads(line) for line in path.read_text().splitlines())
         lag = [row for row in rows if row.get("lag") == venue]
+        sample_windows = {}
+        for stamp, delay in lag_samples:
+            sample_windows.setdefault(int(max(0, stamp - wire.start) / 10), []).append(delay)
+        measured_windows = [{"window": key, "samples": len(values), "p99_ms": xv.percentile(values, 99), "max_ms": max(values)}
+                            for key, values in sorted(sample_windows.items())]
         errors = [f"{type(item).__name__}: {item}" for item in task_results
                   if isinstance(item, BaseException) and not isinstance(item, asyncio.CancelledError)]
         processed = sum(row["frames"] for row in lag) + xv.LAG_FRAMES.get(venue, 0)
@@ -188,18 +279,29 @@ async def replay(xv, bundle: dict, venue: str, duration: float) -> dict:
                   "frames_required": wire.target, "frames_processed": processed,
                   "elapsed_s": round(elapsed, 6), "measured_frames_s": round(processed / elapsed, 3),
                   "cpu_s": round(cpu, 6), "cpu_cores": round(cpu / elapsed, 6),
-                  "loop_windows": len(lag), "loop_p99_ms": max((row["loop_p99_ms"] for row in lag), default=None),
+                  "loop_windows": len(measured_windows), "loop_p99_ms": max((row["p99_ms"] for row in measured_windows), default=None),
+                  "full_interval_lag_windows": measured_windows, "lag_terminal_sample_after_delivery": lag_samples[-1][0] >= wire.start + elapsed,
                   "lag_rows": lag, "top_rows": sum("bid" in row for row in rows),
                   "recorded_symbols": sorted({row["symbol"] for row in rows if "bid" in row}),
-                  "task_errors": errors, "resubscribe_messages": max(0, wire.sent - len(xv.FEEDS[venue](symbols).subscribe_messages())),
+                  "task_errors": errors, "resubscribe_messages": 0, "connections": wire.connections,
+                  "unexpected_gap_rows": [row for row in rows if "gap" in row and row.get("why") != "start"],
+                  "missing_symbols": sorted(set(symbols) - set(sink.top_calls)) if duration == 120 else [],
+                  "handler_errors": audit["handler_errors"], "semantic_errors": audit["semantic_errors"], "decode_errors": audit["decode_errors"],
+                  "decoded_frames": audit["decoded"], "handled_frames": audit["handled"],
                   "production_sha256": SOURCE_SHA256, "bundle_sha256": BUNDLE_SHA256,
-                  "scope": "captured_subset_pipeline; in-memory receive transport",
+                  "scope": "all13_captured_pipeline; in-memory receive transport",
                   "reserve_guard_reads": str(old_root),
+                  "temporary_output_filesystem": {"path": scratch, "device": files.folder.stat().st_dev},
                   "host": {"system": platform.system(), "machine": platform.machine()},
-                  "limits": bundle["limitations"], "rc_kr4_acceptance": "INCOMPLETE: transport/full-depth coverage and first-day live acceptance remain"}
-        # Application keepalives are expected for >20-second Bybit/OKX runs, not resubscriptions.
-        if venue in ("bybit", "okx"):
-            result["resubscribe_messages"] = 0
+                  "limits": bundle["limitations"], "rc_kr4_acceptance": "INCOMPLETE: transport/storage exclusions and first-day live acceptance remain"}
+        expected_subscriptions = old_feed(symbols).subscribe_messages()
+        expected_ping = old_feed(symbols).ping_text
+        if wire.sent_texts[:len(expected_subscriptions)] != expected_subscriptions:
+            result["resubscribe_messages"] += 1
+        result["resubscribe_messages"] += sum(text != expected_ping or expected_ping is None
+                                               for text in wire.sent_texts[len(expected_subscriptions):])
+        if audit["decoded"] != processed:
+            result["semantic_errors"] += 1
         result["problems"] = assess(result)
         result["pipeline_pass"] = not result["problems"]
         result["full_duration_arm64"] = duration == 120 and platform.system() == "Linux" and platform.machine() in ("aarch64", "arm64")
@@ -223,7 +325,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--venue", choices=[*RATES, "all"], default="all")
     parser.add_argument("--seconds", type=float, default=120)
-    parser.add_argument("--frames", type=Path, default=HERE / "xv_replay_frames.json")
+    parser.add_argument("--frames", type=Path, default=HERE / "xv_replay_frames.json.gz")
     parser.add_argument("--production", type=Path, default=HERE / "xv_tops.py")
     parser.add_argument("--selftest", action="store_true")
     parser.add_argument("--frames-selftest", action="store_true")

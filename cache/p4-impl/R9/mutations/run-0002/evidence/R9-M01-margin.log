@@ -1,0 +1,22 @@
+...FF..                                                                  [100%]
+================================== FAILURES ===================================
+_ test_margin_utilization_without_a_reservation_chooses_the_minimal_integer_leverage _
+tests\unit\risk\test_engine_budget_caps.py:195: in test_margin_utilization_without_a_reservation_chooses_the_minimal_integer_leverage
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').decision
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+____ test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack ____
+tests\unit\risk\test_engine_budget_caps.py:212: in test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_MARGIN_BUDGET)
+tests\unit\risk\test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_margin_utilization_without_a_reservation_chooses_the_minimal_integer_leverage
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack
+2 failed, 5 passed in 0.68s

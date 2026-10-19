@@ -1,0 +1,28 @@
+.......FFF..............                                                 [100%]
+================================== FAILURES ===================================
+_ test_one_position_limit_counts_held_working_and_undispatched_symbols[held] __
+tests\unit\risk\test_engine_execution_caps.py:208: in test_one_position_limit_counts_held_working_and_undispatched_symbols
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E   AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.LI..._POSITIONS'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>
+E     Use -v to get more diff
+_ test_one_position_limit_counts_held_working_and_undispatched_symbols[working] _
+tests\unit\risk\test_engine_execution_caps.py:208: in test_one_position_limit_counts_held_working_and_undispatched_symbols
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E   AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.LI..._POSITIONS'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>
+E     Use -v to get more diff
+_ test_one_position_limit_counts_held_working_and_undispatched_symbols[reserved] _
+tests\unit\risk\test_engine_execution_caps.py:208: in test_one_position_limit_counts_held_working_and_undispatched_symbols
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_OPEN_POSITIONS,)
+E   AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.LI..._POSITIONS'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[held]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[working]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols[reserved]
+3 failed, 21 passed in 1.42s

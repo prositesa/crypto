@@ -2,23 +2,19 @@
 - [Continue without asking](feedback_continue-without-asking.md) — sequential handoff in the same checkout; reuse completed work and saved checks, continue at the first unfinished step; chain phases without needless questions
 - [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
 
-LATEST 2026-10-19 (ACTIVE sequential R9 continuation): same original win-naji
-checkout/main/session and shared memory. R8 native Docker GREEN reused. R9 code
-checkpoints 96e808ee,702bc008,3577a92e pushed; THIS memory and router manifest were
-verified byte-identical on origin/sync-state. Router auto_deploy=false until user
-explicitly says home/connected; code/cache/memory sync continues.
-Latest focused integration after the four audit corrections: 258 passed,
-focused-after-review.xml +15 source/test hashes; Ruff/mypy PASS on13 files. Fixed
-RK46 whole ADD risk, signed-X/G9 split loss/funding increments, non-terminating
-inverse money and published K baseline;13 new family regressions pass.
-Current next: actual binding fixtures for book caps, budget caps and execution caps
-in three assigned test files, then142 pinned mutants and full R9 Docker gate.
-New paying-pool defect: undispatched same-pool margin was ignored by evaluator
-but caught by verifier; root applied exact Fraction subtraction, targeted controls
-pending. Prior258 receipt predates that change. R9 NOT DONE; no mutation/full gate
-acceptance claimed. Native architecture291 pass/1 Windows pywin32 lock-closure
-failure. SI1 coin golden/virtual settlement producer and R11 integration debt stay
-explicit. Read latest HANDOFF and reuse completed R8 evidence.
+LATEST 2026-10-19 (ACTIVE sequential R9 continuation): original win-naji/main,
+same Codex session/shared memory. R8 native Docker GREEN reused. R9 source/tests
+checkpoint c997e462 explicitly pushed (earlier363b93a9 integrated the engine).
+Native focused258 plus separate binding-caps67 after pool reservation fix pass;
+Ruff/strict mypy pass. RK46 whole ADD, G9 signed-X split increments, non-round
+inverse delta, complete K baseline and pool reservation clipping fixed/covered.
+RUNNING: authoritative Docker P4-R9/run-0001 (tools, pytest-A/B; shell16727) and
+142 pinned mutants in .cache/p4-impl/R9/mutations/run-0002 (shell94721). No final
+GREEN/mutation acceptance yet. Source/tests FROZEN until results preserved.
+Read HANDOFF and the existing R9 verification.json for exact commands/next step.
+Code is main, THIS memory/evidence is sync-state; unfinished edits in sync-wip.
+Router auto_deploy=false until user explicitly says home/connected. No deployment
+or live activation. SI1 virtual settlement and R11 integration debts remain explicit.
 
 Shared by Claude, Codex and Gemini at the user's request (2026-10-18): use this existing
 index and linked notes, never a separate provider memory.

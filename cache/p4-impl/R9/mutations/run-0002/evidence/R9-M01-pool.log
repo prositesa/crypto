@@ -1,0 +1,39 @@
+F.FF...............F....                                                 [100%]
+================================== FAILURES ===================================
+___ test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750] ___
+tests\unit\risk\test_engine_execution_caps.py:106: in test_only_the_paying_pool_available_balance_can_fund_the_order
+    _assert_quantity(case, quantity, None if available == "100" else RiskCode.INSUFFICIENT_MARGIN)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+______ test_an_empty_paying_pool_rejects_despite_other_available_equity _______
+tests\unit\risk\test_engine_execution_caps.py:119: in test_an_empty_paying_pool_rejects_despite_other_available_equity
+    assert answer.verdict.reason_codes == (RiskCode.INSUFFICIENT_MARGIN,)
+E   AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.IN...ENT_MARGIN'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+E     Use -v to get more diff
+_ test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[undispatched] _
+tests\unit\risk\test_engine_execution_caps.py:153: in test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+_ test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[True] _
+tests\unit\risk\test_engine_execution_caps.py:375: in test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision
+    _assert_quantity(case, ".750", RiskCode.INSUFFICIENT_MARGIN if pool_binds else None)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_an_empty_paying_pool_rejects_despite_other_available_equity
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[undispatched]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[True]
+4 failed, 20 passed in 1.39s

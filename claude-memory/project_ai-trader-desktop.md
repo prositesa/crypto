@@ -10,30 +10,30 @@ metadata:
 
 ## Latest verified state: sequential R9 continuation, 2026-10-19
 
-- Same original win-naji/main/Codex session/shared memory; full sequential build
-  through usage with all checkpoints on GitHub. R8 native Docker GREEN reused.
-  R9 checkpoints96e808ee,702bc008,3577a92e pushed; memory and router manifest were
-  byte-verified against origin/sync-state. Auto router deploy remains false until
-  user says home/connected. No new checkout/lane/provider memory or trading activation.
-- Latest focused receipt AFTER audit corrections:258 passed, focused-after-review.xml
-  and15 pinned source/test hashes under .cache/p4-impl/R9; Ruff/mypy PASS13 files.
-  R9 has independent Fraction P1/P2/P4, INDEP01,40 family cases including13 new
-  counterexamples, separate sealed management payload and raw/rounded stop contract.
-  RK46 budgets whole weighted-entry ADD; G9 uses published old loss max(0,-X),
-  clamps loss and funding increases separately; inverse monetary fractions round
-  outward; K baseline includes published working/dispatched/uncovered liquidation.
-- No full R9 Docker or mutant acceptance yet.142 pinned unique mutant bundles are
-  prepared, not executed; inactive ordinary caps need actual binding fixtures.
-  Entry helper owns test_engine_book_caps + cache mutant runner; verifier helper
-  owns test_engine_budget_caps; family helper owns test_engine_execution_caps.
-  Production frozen except root's newly found paying-pool reservation fix:
-  subtract own undispatched same-(segment,asset) margin via exact Fraction FX,
-  final downward USD headroom rounding. Targeted pool controls pending;258 receipt
-  predates this narrow change. Keep source/cache/WIP synced and do not mark DONE.
-- Native architecture291 pass/1 Windows pywin32 lock-closure failure, not full
-  acceptance. Test_inputs Windows socketpair hang was stopped. SI1 coin golden/
-  virtual x_pos producer and R11 persistence/KS11/Kraken debt remain explicit.
-  Never weaken a ledger/scanner/product limit to pass. Exact next step in HANDOFF.
+- Same original win-naji/main/Codex session and existing shared memory. User wants
+  full sequential build through usage and all work on GitHub. Checkpoints363b93a9
+  (R9 engine/verifier) and c997e462 (execution caps) explicitly pushed; earlier
+  contracts/fences checkpoints96e808ee,702bc008,3577a92e retained. R8 Docker GREEN
+  accepted/reused. Router auto_deploy=false until user confirms home connection.
+- Native focused258 after audit corrections, then67 actual binding-cap cases after
+  the pool fix, all passed; Ruff/strict mypy pass. Covers Fraction P1/P2/P4, INDEP01,
+  whole ADD budget, separate sealed management, raw stop, G9 signed-X/independent
+  loss-funding clamps, non-round inverse money, published K baseline, pool margin
+  reservations, book/stress/CVaR/liquidity/LOT/MARKET/count/controlled-base boundaries.
+- Both long verifications RUNNING on source/test checkpoint c997e462, sources frozen:
+  Docker .cache/linux-gate/P4-R9/run-0001, shell16727, command
+  C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-R9;
+  mutations .cache/p4-impl/R9/mutations/run-0002, shell94721, command
+  .venv/Scripts/python.exe -I .cache/p4-impl/R9/run_mutations.py run --run-dir
+  C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R9/mutations/run-0002.
+ 142 unique bundles; no final verdict/acceptance claimed yet. Next: inspect results,
+  preserve all RED/survivor/runtime evidence, fix genuine defects without changing
+  ledger/scanners/limits, then finish R9 gate/mutations before R10. Existing cache
+  harness is disposable test input, no Git checkout/memory/credential copy.
+- Same code main, evidence and memory sync-state, dirty work sync-wip. No production
+  router deployment/trading activation. Native architecture291 pass/1 Windows
+  pywin32 lock-closure failure; full Docker required. SI1 coin golden/virtual x_pos
+  producer and R11 persistence/KS11/Kraken debt remain explicit in HANDOFF.
 ## Previous verified receipt: laptop Docker completion, 2026-10-19
 
 - User resumed pending Docker work in the SAME original CRYPTO/main, Codex desktop

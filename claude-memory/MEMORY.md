@@ -45,3 +45,9 @@ WIP/state versions. Main has newer R8 fixes/docs; lane MV2 has 12 new files abse
 main and 6 overlapping paths. No new laptop-only edits in this subset. Ignored plans,
 workflow files, staging subfolders and extra memory still need inventory; no deletion or
 claim of full reconciliation. R9 remains partial/paused; R8 full disk gate incomplete.
+
+Remaining inventory: 111,454 metadata rows. Review/Projects appears separate Django HR/payroll
+application; preserve separately. resolve_test is virtualenv/wheels, review/.cache Codex runtime.
+Brain/lane ignored evidence dirs are absent from expected sync-state paths; ignored caches of
+other worktrees are not automatically mirrored by the root checkout. Await 588 selected report/
+script files before deletion or claiming reconciliation complete. No source changes; R9 paused.

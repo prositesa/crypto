@@ -2,7 +2,7 @@ diff --git a/tests/unit/risk/test_engine_boundaries.py b/tests/unit/risk/test_en
 new file mode 100644
 --- /dev/null
 +++ b/tests/unit/risk/test_engine_boundaries.py
-@@ -0,0 +1,387 @@
+@@ -0,0 +1,418 @@
 +"""Exact R9 boundaries: independent raw fixtures, inclusive limits and refusal batches.
 +
 +Drafted against mutation run-0002. Cases exercise the public evaluator; they
@@ -71,7 +71,7 @@ new file mode 100644
 +            "stop": {"trigger_price": stop, "working_type": "MARK_PRICE"},
 +            "take_profits": []
 +            if tp is None
-+            else [{"trigger_price": tp, "fraction_of_position": ".5"}],
++            else [{"trigger_price": tp, "fraction_of_position": "0.5"}],
 +            "trailing": None,
 +        },
 +    )
@@ -302,7 +302,7 @@ new file mode 100644
 +def test_exact_minimum_quantity_and_notional_are_admissible(minimum: str) -> None:
 +    spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
 +    if minimum == "lot":
-+        spec = spec.model_copy(update={"min_qty": D(".5"), "min_notional": None})
++        spec = spec.model_copy(update={"min_qty": D(".5"), "min_notional": D(25)})
 +    elif minimum == "market":
 +        spec = spec.model_copy(update={"market_min_qty": D(".5")})
 +    case = family_case(spec, price=D(100), notional=D("50.1") if minimum == "market" else D(50))
@@ -390,3 +390,34 @@ new file mode 100644
 +    assert answer.protection_approval.held_quantity == D(1)
 +    assert answer.protection_approval.held_leverage == 1
 +    assert verify_approval(intent, inputs, limits, state, derived, policy, answer)
++
++
++def test_zero_effective_budget_refuses_an_add_even_with_locked_old_profit() -> None:
++    spec = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
++    held = make_position(
++        quantity=D(1),
++        entry_price=D(100),
++        stop_price=D(102),
++        leverage=1,
++        isolated_wallet=D(100),
++        liquidation_price=D(".5"),
++    )
++    case = family_case(spec, price=D(103), positions=(held,))
++    case = _intent(
++        case,
++        action="ADD",
++        trade_ref=TRADE_ID,
++        leg=1,
++        protection={
++            "stop": {"trigger_price": "102", "working_type": "MARK_PRICE"},
++            "take_profits": [],
++            "trailing": None,
++        },
++    )
++    intent, inputs, limits, state, derived, policy = case
++    policy = replace(policy, downward_multipliers=(D(0),))
++    # Room=budget-old_cost=0, old movement=-2, new movement=+1, costs=0.
++    # The explicit zero-room branch must refuse rather than spend old profit.
++    answer = evaluate(intent, inputs, limits, state, derived, policy)
++    assert answer.verdict.reason_codes == (RiskCode.SIZE_BELOW_MINIMUM,)
++    assert answer.approval is None

@@ -1,0 +1,353 @@
+........................................FF...................F.......... [ 44%]
+....................................FFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFF..F. [ 88%]
+.........FFFF.FFFFF                                                      [100%]
+================================== FAILURES ===================================
+_ test_binding_notional_caps_clip_before_independent_verification[max_position_notional_fraction-RISK.LIMIT_POSITION_NOTIONAL] _
+tests\unit\risk\test_engine_rules.py:472: in test_binding_notional_caps_clip_before_independent_verification
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...8ca1c42'), approval_hash='59dcc247d252ed2af416c9563f49c00ecd983934998b21e5268f74989a314e9b'), protection_approval=None).verdict
+_ test_binding_notional_caps_clip_before_independent_verification[max_net_exposure_fraction-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_rules.py:472: in test_binding_notional_caps_clip_before_independent_verification
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...8ca1c42'), approval_hash='802de98b39f3262391b9cfca4fbba2338af6d4179b98ec915c9ee328c324859e'), protection_approval=None).verdict
+_ test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True] _
+tests\unit\risk\test_families.py:161: in test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above
+    assert answer.verdict.binding_constraint is RiskCode.LIMIT_COIN_COLLATERAL
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='28fd70b8faa9b6018eb98f09311642024518d491da09d1a7ccee0d3de4265cb1'), protection_approval=None).verdict
+E    +  and   <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'> = RiskCode.LIMIT_COIN_COLLATERAL
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-underlying-RISK.LIMIT_UNDERLYING] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='595952319cd1be6e134f24025af39df536c065e4ae62819f06fe085a93389569'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='485f4bffdb2c81184909602a4beb0e9f8319008e99ef299986d48ceb4be36070'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-open-RISK.LIMIT_OPEN_RISK] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='d8da12c5fea5a50e504a47f2365180c9fc1aa74e12559a52757c4d9caba23837'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-cluster-RISK.LIMIT_CORRELATION] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='dd8ccf3399a6da059f0dfcd54624d2f9281d8af91845c96cfdc9daccf7758b7a'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-sector-RISK.LIMIT_SECTOR] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='b33c1646ede246ee0d1ab4558354f9838d0eee378674a7f87ad7b4d19b549308'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-family-RISK.LIMIT_FAMILY] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='2bd5fa79472042cde31e582699818c837f748667284a751624fcf97c88de3f28'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-underlying-RISK.LIMIT_UNDERLYING] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='fdbf1a6c77f1567b7c1ba88e45715f2d1014e5f61173c8e5ffe7f88d9f3e44e2'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='712736d880d19d314dd9880a266e42ee84be898af1b22650d2cf9f467f354b16'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-open-RISK.LIMIT_OPEN_RISK] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='a7b71089ec20789caa81b66e2415d2841b58f96e5cf2127f3816ac490b3a5d9b'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-cluster-RISK.LIMIT_CORRELATION] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='52b91e6497995f3bc2b8a544e070fdedf6b6b6eff8a00d693d9f9452f4a11d78'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-sector-RISK.LIMIT_SECTOR] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='d0f8c0faf0322f4faa7445c52bba234379d5ecf18ee0436296cabd156555237c'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-family-RISK.LIMIT_FAMILY] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='99767137141ba0ee67254998eb7e75a11baf8f977386f32e18544256cf8a4f82'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-underlying-RISK.LIMIT_UNDERLYING] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='d4fc72abc9b444e2af2b2ce749aeeefaba336b0b1fc01c4dd11fb5a2aaee1b9e'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='a5d1f180af78ed7023123671c8bb7a554515a632e769986c291f746f78565f48'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-open-RISK.LIMIT_OPEN_RISK] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='2bbf9e141edb675991d8f3e9869ce9a4ece9fb82c6f7ea1e40c81815cb533a7d'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-cluster-RISK.LIMIT_CORRELATION] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='fe6bf7b3694e117108c179ab79d009851877e7c9cf0e26b2165600565e5b199a'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-sector-RISK.LIMIT_SECTOR] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='bb286db869378c3223f974f53786768a1373600cf3335fda1b1331db9be81123'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-family-RISK.LIMIT_FAMILY] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='9a93890f95c40350c1c11f3cf967641c69ffe0e35e3278de7b618313bc05c1c5'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-underlying-RISK.LIMIT_UNDERLYING] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='eca8f670a46b9d8369129260050e798c3ad367fd43549d34668d5da38ee0f4ce'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c48e67ba2735445f3942831cac90b4454bb6c04d98d12fec88cc6e8bd5c2f6f3'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-open-RISK.LIMIT_OPEN_RISK] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='693b5e160f37dfd86ffb585bb9720f4a3698aee9f7fb5a9000ee6a0b53a4a148'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-cluster-RISK.LIMIT_CORRELATION] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='0ef51901c87c1e3ec72425857a9e1c47d91f73e61f195f245784254bf685a530'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-sector-RISK.LIMIT_SECTOR] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='f44e600365d600690138234bb67155819531c71c30fb4e2d8bca23897aae69e6'), protection_approval=None).verdict
+_ test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-family-RISK.LIMIT_FAMILY] _
+tests\unit\risk\test_engine_book_caps.py:148: in test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='87f7ec19bdf9ea23ffccf44dde523bc7603ec3e8c8c0d20054248276f22ac59c'), protection_approval=None).verdict
+_________ test_position_stress_clips_at_the_lowest_feasible_leverage __________
+tests\unit\risk\test_engine_budget_caps.py:137: in test_position_stress_clips_at_the_lowest_feasible_leverage
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_STRESS_LOSS)
+tests\unit\risk\test_engine_budget_caps.py:68: in _assert_clipped
+    assert answer.verdict.binding_constraint is code
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='705f2341c8acddbc2226b479e6be616fbcf2dab694c1ef70ce992da7bbca7070'), protection_approval=None).verdict
+_ test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved0] _
+tests\unit\risk\test_engine_budget_caps.py:164: in test_total_stress_reservations_consume_the_leverage_free_book_budget
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_STRESS_LOSS)
+tests\unit\risk\test_engine_budget_caps.py:68: in _assert_clipped
+    assert answer.verdict.binding_constraint is code
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='d1facfc7d1483e2c229524e9389888e3f892f4e2d613c604d21c73e8d33aff8a'), protection_approval=None).verdict
+_ test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved1] _
+tests\unit\risk\test_engine_budget_caps.py:164: in test_total_stress_reservations_consume_the_leverage_free_book_budget
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_STRESS_LOSS)
+tests\unit\risk\test_engine_budget_caps.py:68: in _assert_clipped
+    assert answer.verdict.binding_constraint is code
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c66d499ba34dc6f4d9941afa8d47b4bf395be598ddba561c2e187544590a49c2'), protection_approval=None).verdict
+____ test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack ____
+tests\unit\risk\test_engine_budget_caps.py:212: in test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_MARGIN_BUDGET)
+tests\unit\risk\test_engine_budget_caps.py:68: in _assert_clipped
+    assert answer.verdict.binding_constraint is code
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='94228682b4fdde4573adecef746b52a02268c73b9b08c1999b78645771b5aa95'), protection_approval=None).verdict
+_ test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved0] _
+tests\unit\risk\test_engine_budget_caps.py:249: in test_historical_cvar_binds_exactly_and_counts_undispatched_reservations
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_CVAR)
+tests\unit\risk\test_engine_budget_caps.py:68: in _assert_clipped
+    assert answer.verdict.binding_constraint is code
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='09e8bffafad7e60481ddb5f2628be18743f2ac77ed5f8eeff32ed35473bc8947'), protection_approval=None).verdict
+_ test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved1] _
+tests\unit\risk\test_engine_budget_caps.py:249: in test_historical_cvar_binds_exactly_and_counts_undispatched_reservations
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_CVAR)
+tests\unit\risk\test_engine_budget_caps.py:68: in _assert_clipped
+    assert answer.verdict.binding_constraint is code
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='e972e3c85101893278ee861c852df018b7da2941e7794abe33ab4464325a61d5'), protection_approval=None).verdict
+___ test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750] ___
+tests\unit\risk\test_engine_execution_caps.py:106: in test_only_the_paying_pool_available_balance_can_fund_the_order
+    _assert_quantity(case, quantity, None if available == "100" else RiskCode.INSUFFICIENT_MARGIN)
+tests\unit\risk\test_engine_execution_caps.py:47: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='028a95c7f85f9bc04013f69bdc4a4582f5d3fa348b56ae48c1025b02dd4d177a'), protection_approval=None).verdict
+_ test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[undispatched] _
+tests\unit\risk\test_engine_execution_caps.py:153: in test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:47: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='4560fb7f184d73ada773464ad1b691b5639dfb8c041da861d17ec4b193d12cdc'), protection_approval=None).verdict
+___________ test_volume_cap_clips_at_the_exact_measured_quote_share ___________
+tests\unit\risk\test_engine_execution_caps.py:311: in test_volume_cap_clips_at_the_exact_measured_quote_share
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:47: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.VOLUME_TOO_LOW: 'RISK.VOLUME_TOO_LOW'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='fa2b80bca70b8bc6ee388a369b43b18fd3a1646d4b5b21eb5040e848448726b7'), protection_approval=None).verdict
+_________ test_depth_cap_uses_only_the_side_that_will_be_taken[LONG] __________
+tests\unit\risk\test_engine_execution_caps.py:337: in test_depth_cap_uses_only_the_side_that_will_be_taken
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:47: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.DEPTH_TOO_THIN: 'RISK.DEPTH_TOO_THIN'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='351c8b4b8067278c19eb50f22097594d4b0fa63b3cd1b5e7e43de87118c743a2'), protection_approval=None).verdict
+_________ test_depth_cap_uses_only_the_side_that_will_be_taken[SHORT] _________
+tests\unit\risk\test_engine_execution_caps.py:337: in test_depth_cap_uses_only_the_side_that_will_be_taken
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:47: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.DEPTH_TOO_THIN: 'RISK.DEPTH_TOO_THIN'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='e8a5ce4841f559127a58dce8885efe77ff4cdcc45db24ca33c5b3c08af5560fe'), protection_approval=None).verdict
+__________ test_fresh_measured_impact_can_only_lower_the_order_size ___________
+tests\unit\risk\test_engine_execution_caps.py:354: in test_fresh_measured_impact_can_only_lower_the_order_size
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:47: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.DEPTH_TOO_THIN: 'RISK.DEPTH_TOO_THIN'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='86b3220f0330f3d72ca4c3831c6f8d24cdd3fd264bdb0ea351d64c4af9817ad0'), protection_approval=None).verdict
+_ test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[True] _
+tests\unit\risk\test_engine_execution_caps.py:375: in test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision
+    _assert_quantity(case, ".750", RiskCode.INSUFFICIENT_MARGIN if pool_binds else None)
+tests\unit\risk\test_engine_execution_caps.py:47: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='9e5fd43a3e1b8888bd8d5c31a56aca07aab22c92fb6f66a65e8962910b93b1de'), protection_approval=None).verdict
+_ test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[LIMIT-.750-.500-.001-.001-.750] _
+tests\unit\risk\test_engine_execution_caps.py:418: in test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed
+    answer = _assert_quantity(case, expected, RiskCode.LIMIT_POSITION_NOTIONAL)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_execution_caps.py:47: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='a02d098ffb571852b9543b9e8ef9a3086ab32684336b526a056bad10bc6ae067'), protection_approval=None).verdict
+_ test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.750-.600-.001-.001-.600] _
+tests\unit\risk\test_engine_execution_caps.py:418: in test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed
+    answer = _assert_quantity(case, expected, RiskCode.LIMIT_POSITION_NOTIONAL)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_execution_caps.py:47: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='7b8995ec4713ebce66ec6881c565c2c315779949d68bf3bc23306eb29e2c255b'), protection_approval=None).verdict
+_ test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.600-.750-.001-.001-.600] _
+tests\unit\risk\test_engine_execution_caps.py:418: in test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed
+    answer = _assert_quantity(case, expected, RiskCode.LIMIT_POSITION_NOTIONAL)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_execution_caps.py:47: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='639b66af77a19f529fccca17ae20408612a7526394ec339f422065d82225a15f'), protection_approval=None).verdict
+_ test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.753-.752-.003-.002-.750] _
+tests\unit\risk\test_engine_execution_caps.py:418: in test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed
+    answer = _assert_quantity(case, expected, RiskCode.LIMIT_POSITION_NOTIONAL)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_execution_caps.py:47: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>
+E    +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='acec2fbabc185273e7ef70a1d499c76324579437d80609866dbf0a0989bc18ad'), protection_approval=None).verdict
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_rules.py::test_binding_notional_caps_clip_before_independent_verification[max_position_notional_fraction-RISK.LIMIT_POSITION_NOTIONAL]
+FAILED tests/unit/risk/test_engine_rules.py::test_binding_notional_caps_clip_before_independent_verification[max_net_exposure_fraction-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-underlying-RISK.LIMIT_UNDERLYING]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-open-RISK.LIMIT_OPEN_RISK]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-cluster-RISK.LIMIT_CORRELATION]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-sector-RISK.LIMIT_SECTOR]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-family-RISK.LIMIT_FAMILY]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-underlying-RISK.LIMIT_UNDERLYING]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-open-RISK.LIMIT_OPEN_RISK]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-cluster-RISK.LIMIT_CORRELATION]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-sector-RISK.LIMIT_SECTOR]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-family-RISK.LIMIT_FAMILY]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-underlying-RISK.LIMIT_UNDERLYING]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-open-RISK.LIMIT_OPEN_RISK]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-cluster-RISK.LIMIT_CORRELATION]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-sector-RISK.LIMIT_SECTOR]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-family-RISK.LIMIT_FAMILY]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-underlying-RISK.LIMIT_UNDERLYING]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-open-RISK.LIMIT_OPEN_RISK]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-cluster-RISK.LIMIT_CORRELATION]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-sector-RISK.LIMIT_SECTOR]
+FAILED tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-family-RISK.LIMIT_FAMILY]
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_position_stress_clips_at_the_lowest_feasible_leverage
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved0]
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved1]
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved0]
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved1]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[undispatched]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_volume_cap_clips_at_the_exact_measured_quote_share
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_depth_cap_uses_only_the_side_that_will_be_taken[LONG]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_depth_cap_uses_only_the_side_that_will_be_taken[SHORT]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_fresh_measured_impact_can_only_lower_the_order_size
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[True]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[LIMIT-.750-.500-.001-.001-.750]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.750-.600-.001-.001-.600]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.600-.750-.001-.001-.600]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.753-.752-.003-.002-.750]
+44 failed, 119 passed in 4.55s

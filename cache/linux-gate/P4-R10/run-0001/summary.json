@@ -1,0 +1,98 @@
+{
+ "label": "P4-R10",
+ "run": "run-0001",
+ "head": "908bb728acefd02b70cac732ec28076ed578f4d0",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-19T15:24:41.957227+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 196352,
+   "durations": {
+    "snapshot": 7.4,
+    "install": 2.5,
+    "ruff-check": 0.1,
+    "ruff-format": 0.0,
+    "mypy": 3.1,
+    "lint-imports": 0.4,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-19T15:24:41.535867+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 689460,
+   "durations": {
+    "snapshot": 7.8,
+    "install": 2.5,
+    "pytest-A": 1024.6
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-19T15:24:42.291343+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 691092,
+   "durations": {
+    "snapshot": 7.1,
+    "install": 2.5,
+    "pytest-B": 1032.8
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "collect": 3,
+   "failed": 16,
+   "passed": 21937,
+   "skipped": 115
+  },
+  "pytest-B": {
+   "collect": 3,
+   "failed": 16,
+   "passed": 21937,
+   "skipped": 115
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "step ruff-check failed with exit 1: [*] 1 fixable with the `--fix` option.",
+  "step ruff-format failed with exit 1: 1 file would be reformatted, 689 files already formatted",
+  "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+  "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+  "new pytest failed in leg A: tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[-1-depth]",
+  "new pytest failed in leg B: tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[-1-depth]",
+  "new pytest failed in leg A: tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-depth]",
+  "new pytest failed in leg B: tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-depth]",
+  "new pytest failed in leg A: tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-10000-1]",
+  "new pytest failed in leg B: tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-10000-1]",
+  "new pytest failed in leg A: tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-25000-2.5]",
+  "new pytest failed in leg B: tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-25000-2.5]",
+  "new pytest failed in leg A: tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[FULL-10000-10]",
+  "new pytest failed in leg B: tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[FULL-10000-10]",
+  "new pytest failed in leg A: tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_without_its_reference_capital_never_approves",
+  "new pytest failed in leg B: tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_without_its_reference_capital_never_approves",
+  "new pytest failed in leg A: tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing",
+  "new pytest failed in leg B: tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing",
+  "new pytest failed in leg A: tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+  "new pytest failed in leg B: tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+  "new pytest failed in leg A: tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+  "new pytest failed in leg B: tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs"
+ ],
+ "notes": [
+  "owner order not checked: 'P4-R10' is not a task label (L<n>)"
+ ]
+}

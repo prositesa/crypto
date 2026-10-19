@@ -1,0 +1,17 @@
+{
+  "schema": "r11-application-design-checkpoint-v1",
+  "owner": "/root/venues_review",
+  "date": "2026-10-19",
+  "status": "INCOMPLETE_PAUSED_BY_ROOT_FOR_RED_R10_DIAGNOSIS",
+  "r10_accepted": false,
+  "r11_accepted": false,
+  "product_edits": 0,
+  "test_edits": 0,
+  "routine_checks": 0,
+  "scope": ["unchanged authoritative L0 APIs", "collector snapshot/clock/source boundaries", "stored context-to-audit association", "dry-run no id/state", "per-book/scope locks and reservations", "both audit-failure rules", "virtual own history", "venue/aggregate scopes", "A6-A9", "later-phase request066/086/147"],
+  "read_complete": ["src/trader_domain/risk_ports.py"],
+  "read_partial_or_index_only": [".cache/p4-design/PLAN.md", "src/trader_domain/risk_state.py", "src/trader_domain/risk_evaluate.py", "src/trader_domain/risk_replay.py", ".cache/p4-impl/R10/implementation-contract.md", ".cache/p4-impl/R10/gate-integration-map.md", "docs/HANDOFF.md"],
+  "annex_to_read": "docs/spec/decision-quality-requirements-2026-10-19.md",
+  "actual_api_design_question": "RiskState binds book+RiskScope but RiskStore.load/save accepts only book. Bind adapter namespace explicitly by scope; do not invent or silently change L0 signatures.",
+  "next_step": "Resume exact plan/API/annex reads and complete coherent design only after root resumes this task; urgent fullgate-risk-fixture-diagnosis takes priority."
+}

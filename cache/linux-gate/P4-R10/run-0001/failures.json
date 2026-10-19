@@ -1,0 +1,525 @@
+{
+ "label": "P4-R10",
+ "run": "run-0001",
+ "head": "908bb728acefd02b70cac732ec28076ed578f4d0",
+ "failures": [
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+   "lines": [
+    "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+    "E",
+    "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+    "E         +     'distribution provides it',",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+    "E         +     'distribution provides it',",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+    "E         +     'distribution provides it',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+   "lines": [
+    "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+    "E",
+    "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+    "E         +     'distribution provides it',",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+    "E         +     'distribution provides it',",
+    "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+    "E         +     'distribution provides it',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "68ef06fce00caae22d381272f95bdba0f4c50fe02a6e5ddf76aa90635fbf2ca1",
+   "lines": [
+    "E       AssertionError: assert ['tests/unit/risk/test_r10_gate_contracts.py:N [ENC-4] subprocess.run(text=True) without encoding'] == []",
+    "E",
+    "E         Left contains one more item: 'tests/unit/risk/test_r10_gate_contracts.py:N [ENC-4] subprocess.run(text=True) without encoding'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'tests/unit/risk/test_r10_gate_contracts.py:N [ENC-4] '",
+    "E         +     'subprocess.run(text=True) without encoding',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "68ef06fce00caae22d381272f95bdba0f4c50fe02a6e5ddf76aa90635fbf2ca1",
+   "lines": [
+    "E       AssertionError: assert ['tests/unit/risk/test_r10_gate_contracts.py:N [ENC-4] subprocess.run(text=True) without encoding'] == []",
+    "E",
+    "E         Left contains one more item: 'tests/unit/risk/test_r10_gate_contracts.py:N [ENC-4] subprocess.run(text=True) without encoding'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'tests/unit/risk/test_r10_gate_contracts.py:N [ENC-4] '",
+    "E         +     'subprocess.run(text=True) without encoding',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "bd3093c48a6b7e4f477757a92130182a34cef909fb011093b6387ddb457454c2",
+   "lines": [
+    "E       AssertionError: assert ['src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] calls withdrawal', 'src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] defines withdrawal'] == []",
+    "E",
+    "E         Left contains 2 more items, first extra item: 'src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] calls withdrawal'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] calls withdrawal',",
+    "E         +     'src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] defines withdrawal',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "bd3093c48a6b7e4f477757a92130182a34cef909fb011093b6387ddb457454c2",
+   "lines": [
+    "E       AssertionError: assert ['src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] calls withdrawal', 'src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] defines withdrawal'] == []",
+    "E",
+    "E         Left contains 2 more items, first extra item: 'src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] calls withdrawal'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] calls withdrawal',",
+    "E         +     'src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] defines withdrawal',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_entry.py",
+   "kind": "collect",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_entry.py",
+   "kind": "collect",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_key_model_wiring.py",
+   "kind": "collect",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_key_model_wiring.py",
+   "kind": "collect",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_market_entry.py",
+   "kind": "collect",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_market_entry.py",
+   "kind": "collect",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[-1-depth]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "bd099ed4143e4c99b1fa5c987b63ee4cb31d36472719434f07f4fc786033b491",
+   "lines": [
+    "E       AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, app"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[-1-depth]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "bd099ed4143e4c99b1fa5c987b63ee4cb31d36472719434f07f4fc786033b491",
+   "lines": [
+    "E       AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, app"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-depth]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "fa1eab89534478d0170712c73d8035a9e60a731fb2711fe66b0c46812d3c99ae",
+   "lines": [
+    "E       AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, app"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-depth]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "fa1eab89534478d0170712c73d8035a9e60a731fb2711fe66b0c46812d3c99ae",
+   "lines": [
+    "E       AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, app"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-10000-1]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "02047401e790395c549ac871be1d9fd05936f00f3378597ad21e80d431347ca0",
+   "lines": [
+    "E       AssertionError: (<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-10000-1]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "02047401e790395c549ac871be1d9fd05936f00f3378597ad21e80d431347ca0",
+   "lines": [
+    "E       AssertionError: (<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-25000-2.5]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "189ef4e6001557a12faec9269cfc09e014e830d0dbae171782ff81ead7fbd25a",
+   "lines": [
+    "E       AssertionError: (<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-25000-2.5]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "189ef4e6001557a12faec9269cfc09e014e830d0dbae171782ff81ead7fbd25a",
+   "lines": [
+    "E       AssertionError: (<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[FULL-10000-10]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "5133b2a807943dec6e0c8e658cd835e8fe4f7fda9d38a4bfe1533a5ae8abf1b5",
+   "lines": [
+    "E       AssertionError: (<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[FULL-10000-10]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "5133b2a807943dec6e0c8e658cd835e8fe4f7fda9d38a4bfe1533a5ae8abf1b5",
+   "lines": [
+    "E       AssertionError: (<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_without_its_reference_capital_never_approves",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b326cf8a8ce582fd223a4da97e1a73e54d33f365a8d94e18dc69895fdaf159ce",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E",
+    "E         At index 0 diff: <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'> != <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>",
+    "E         Left contains one more item: <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E         +     <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>,",
+    "E         +     <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_without_its_reference_capital_never_approves",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b326cf8a8ce582fd223a4da97e1a73e54d33f365a8d94e18dc69895fdaf159ce",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E",
+    "E         At index 0 diff: <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'> != <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>",
+    "E         Left contains one more item: <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E         +     <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>,",
+    "E         +     <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "69ba9fdd7678182c2360a779c4bf757879501f5237c61dde72038295309d8e80",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>) == (<RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>,)",
+    "E",
+    "E         Left contains one more item: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>,",
+    "E         +     <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "69ba9fdd7678182c2360a779c4bf757879501f5237c61dde72038295309d8e80",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>) == (<RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>,)",
+    "E",
+    "E         Left contains one more item: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>,",
+    "E         +     <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "10aa05741fa06aad65abf75d1e05aa1979e14a88b8c49d4c9080a414844be670",
+   "lines": [
+    "E               AssertionError: RiskInputs.venue_activations",
+    "E               assert False",
+    "E                +  where False = is_required()",
+    "E                +    where is_required = FieldInfo(annotation=tuple[VenueActivationFacts, ...], required=False, default=()).is_required"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "10aa05741fa06aad65abf75d1e05aa1979e14a88b8c49d4c9080a414844be670",
+   "lines": [
+    "E               AssertionError: RiskInputs.venue_activations",
+    "E               assert False",
+    "E                +  where False = is_required()",
+    "E                +    where is_required = FieldInfo(annotation=tuple[VenueActivationFacts, ...], required=False, default=()).is_required"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "18e8b6ae5fd862f750de860ddf1a04df6af855762c10c3726f58fb5b4e38290c",
+   "lines": [
+    "E       AssertionError: assert {'venue_operating', 'operating', 'now_utc_ns', 'reservations', 'accounts', 'live_authorization', 'global_quality', 'brackets', 'book', 'venue_authorizations', 'instruments', 'fees', 'outcomes', 'markets'} == {'operating', 'now_utc_ns', 'global_quality', 'brackets', 'book', 'venue_authorizations', 'instruments', 'venue_activations', 'venue_operating', 'coin_mappings',",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'coin_mappings'",
+    "E         'venue_activations'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'accounts',",
+    "E               'book',",
+    "E               'brackets',",
+    "E         -     'coin_mappings',",
+    "E               'fees',",
+    "E               'global_quality',",
+    "E               'instruments',",
+    "E               'live_authorization',",
+    "E               'markets',",
+    "E               'now_utc_ns',",
+    "E               'operating',",
+    "E               'outcomes',",
+    "E               'reservations',",
+    "E         -     'venue_activations',",
+    "E               'venue_authorizations',",
+    "E               'venue_operating',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "344293adeb8e0aaf7a27350a445607802593132b76e730ab1b741a129b7004ac",
+   "lines": [
+    "E       AssertionError: assert {'book', 'operating', 'instruments', 'accounts', 'brackets', 'reservations', 'markets', 'venue_authorizations', 'fees', 'global_quality', 'live_authorization', 'outcomes', 'now_utc_ns', 'venue_operating'} == {'instruments', 'brackets', 'markets', 'venue_authorizations', 'fees', 'live_authorization', 'coin_mappings', 'outcomes', 'now_utc_ns', 'venue_operating', 'book'",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'venue_activations'",
+    "E         'coin_mappings'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'accounts',",
+    "E               'book',",
+    "E               'brackets',",
+    "E         -     'coin_mappings',",
+    "E               'fees',",
+    "E               'global_quality',",
+    "E               'instruments',",
+    "E               'live_authorization',",
+    "E               'markets',",
+    "E               'now_utc_ns',",
+    "E               'operating',",
+    "E               'outcomes',",
+    "E               'reservations',",
+    "E         -     'venue_activations',",
+    "E               'venue_authorizations',",
+    "E               'venue_operating',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+   "lines": [
+    "E   ModuleNotFoundError: No module named 'pywintypes'"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+   "lines": [
+    "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintyp",
+    "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[imp"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88",
+   "lines": [
+    "E       assert 'interactive console' in 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintyp",
+    "E        +  where 'Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n  File \"/work/src/trader/admin/vault/windows.py\", line N, in <module>\\n    import pywintypes  # type: ignore[imp"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+   "lines": [
+    "E       assert 1 == 2",
+    "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n"
+   ]
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a",
+   "lines": [
+    "E       assert 1 == 2",
+    "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'trader.admin.vault'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<frozen runpy>\", line N, in _run_module_as_main\\n  File \"<frozen runpy>\", line N, in _run_code\\n  File \"/work/src/trader/admin/vault/__main__.py\", line N, in <module>\\n    from trader.admin.vault.windows import WindowsVault\\n"
+   ]
+  }
+ ]
+}

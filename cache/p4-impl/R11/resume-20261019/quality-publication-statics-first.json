@@ -1,0 +1,40 @@
+{
+  "status": "ACTUAL_STATIC_RED_NO_RUNTIME",
+  "commands": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff check src/trader_domain/quality_publication.py src/trader/marketdata/publisher.py src/trader/marketdata/state.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff format --check src/trader_domain/quality_publication.py src/trader/marketdata/publisher.py src/trader/marketdata/state.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m mypy --strict --no-incremental src/trader_domain/quality_publication.py src/trader/marketdata/publisher.py src/trader/marketdata/state.py"
+  ],
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "285f37",
+        "wall_time_seconds": 0.7957174,
+        "exit_code": 1,
+        "original_token_count": 333,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n   --> src\\trader_domain\\quality_publication.py:158:25\n    |\n156 |     for item in _native(value, tuple):\n157 |         pair = _native(item, tuple)\n158 |         if len(pair) != 2:\n    |                         ^\n159 |             raise ValueError(\"evidence requires name/value pairs\")\n160 |         result.append((_native(pair[0], str), _int(pair[1])))\n    |\n\nline-too-long: Line too long (104 > 100)\n   --> src\\trader_domain\\quality_publication.py:199:101\n    |\n197 | def _connection(value: object) -> ConnectionVerdict:\n198 |     row = _original(value, ConnectionVerdict)\n199 |     return ConnectionVerdict(connection_id=_native(row.connection_id, str), verdict=_input(row.verdict))\n    |                                                                                                     ^^^^\n\nhardcoded-password-string: Possible hardcoded password assigned to: \"INVALIDATED_DURING_PASS\"\n   --> src\\trader_domain\\quality_publication.py:366:31\n    |\n365 |     ASSOCIATED = \"ASSOCIATED\"\n366 |     INVALIDATED_DURING_PASS = \"INVALIDATED_DURING_PASS\"\n    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^\n\nFound 3 errors.\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "60bb70",
+        "wall_time_seconds": 0.7719671,
+        "exit_code": 1,
+        "original_token_count": 648,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nunformatted: File would be reformatted\n   --> src\\trader\\marketdata\\state.py:772:43\n    |\n771 |         current = self._quality\n    -         self._quality = _PublishedQuality(\n    -             object(), current.verdicts, current.global_verdict, None\n    -         )\n772 +         self._quality = _PublishedQuality(object(), current.verdicts, current.global_verdict, None)\n773 |\n    |\n\nunformatted: File would be reformatted\n   --> src\\trader_domain\\quality_publication.py:199:30\n    |\n198 |     row = _original(value, ConnectionVerdict)\n    -     return ConnectionVerdict(connection_id=_native(row.connection_id, str), verdict=_input(row.verdict))\n199 +     return ConnectionVerdict(\n200 +         connection_id=_native(row.connection_id, str), verdict=_input(row.verdict)\n201 +     )\n202 |\n--------------------------------------------------------------------------------\n334 |             raise ValueError(\"the global clock state differs from the retained estimate\")\n    -         if aggregate_global(\n    -             global_verdict.inputs, global_verdict.connections, global_verdict.clock_state, now\n    -         ) != global_verdict:\n335 +         if (\n336 +             aggregate_global(\n337 +                 global_verdict.inputs, global_verdict.connections, global_verdict.clock_state, now\n338 +             )\n339 +             != global_verdict\n340 +         ):\n341 |             raise ValueError(\"the global aggregate differs from its retained inputs\")\n--------------------------------------------------------------------------------\n349 |                 raise ValueError(\"a symbol judgment has another original time\")\n    -             if aggregate_symbol(\n    -                 record, row.admission, row.inputs, row.requirements, None, now\n    -             ) != row.provisional or aggregate_symbol(\n    -                 record, row.admission, row.inputs, row.requirements, global_verdict, now\n    -             ) != row.final:\n350 +             if (\n351 +                 aggregate_symbol(record, row.admission, row.inputs, row.requirements, None, now)\n352 +                 != row.provisional\n353 +                 or aggregate_symbol(\n354 +                     record, row.admission, row.inputs, row.requirements, global_verdict, now\n355 +                 )\n356 +                 != row.final\n357 +             ):\n358 |                 raise ValueError(\"a symbol aggregate differs from its retained operands\")\n    |\n\n2 files would be reformatted, 1 file already formatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "048e3f",
+        "wall_time_seconds": 2.7435158,
+        "exit_code": 1,
+        "original_token_count": 105,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nsrc\\trader_domain\\quality_publication.py:46: error: Redundant cast to \"T\"  [redundant-cast]\r\nsrc\\trader_domain\\quality_publication.py:52: error: Argument 1 to \"fields\" has incompatible type \"type[T]\"; expected \"DataclassInstance | type[DataclassInstance]\"  [arg-type]\r\nFound 2 errors in 1 file (checked 3 source files)\r\n"
+      }
+    }
+  ]
+}

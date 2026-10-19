@@ -449,6 +449,182 @@ class ClockOffsetSnapshot:
             observed.estimate,
         )
 
+    def project_bracket(
+        self, *, host_utc_ns: int, monotonic_before_ns: int, monotonic_after_ns: int
+    ) -> "OffsetBracketObservation":
+        """Project one supplied UTC observation over its whole monotonic bracket.
+
+        This proves arithmetic over detached originals, not that a producer took
+        trusted readings or that an entry may be published. Existing point and
+        estimator read semantics are unchanged; this method reads no clock.
+        """
+        return _project_offset_bracket(
+            self, host_utc_ns, monotonic_before_ns, monotonic_after_ns
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class OffsetBracketObservation:
+    """Required arithmetic evidence for one supplied closed monotonic bracket.
+
+    Sample intervals are integer half-open pairs aligned with ``snapshot.samples``;
+    None means empty. Proof flags grant no source or entry authority. In particular,
+    no selected sample supplies no positive selection/state-reasons witness, and
+    stable state/reasons do not mean constant sample age or uncertainty.
+    """
+
+    snapshot: ClockOffsetSnapshot
+    before: OffsetObservation
+    after: OffsetObservation
+    sample_usable_intervals_ns: tuple[tuple[int, int] | None, ...]
+    selected_sample_index: int | None
+    selection_stable: bool
+    usable_membership_stable: bool
+    state_reasons_stable: bool
+    uncertainty_bounds_ns: tuple[int, int] | None
+
+
+def _bracket_snapshot(original: ClockOffsetSnapshot) -> ClockOffsetSnapshot:
+    """Own complete original fields before validation can fill policy defaults."""
+    if type(original) is not ClockOffsetSnapshot:
+        raise ValueError("an exact ClockOffsetSnapshot is required")
+    try:
+        policy = original.policy
+        samples = original.samples
+        invalidated = original.invalidated
+    except AttributeError as exc:
+        raise ValueError("clock snapshot original fields are incomplete") from exc
+    if type(policy) is not ClockOffsetPolicy:
+        raise ValueError("an exact ClockOffsetPolicy is required")
+    raw = dict(policy.__dict__)
+    if (
+        any(type(key) is not str for key in raw)
+        or set(raw) != set(ClockOffsetPolicy.model_fields)
+        or policy.__pydantic_extra__ is not None
+        or policy.__pydantic_private__ is not None
+    ):
+        raise ValueError("clock policy requires exactly its complete declared original fields")
+    for name, value in raw.items():
+        expected = float if name == "degraded_fraction" else int
+        if type(value) is not expected:
+            raise ValueError("clock policy original scalar types must be exact")
+    copied_policy = ClockOffsetPolicy.model_validate(raw, strict=True)
+    try:
+        return ClockOffsetSnapshot(
+            policy=copied_policy, samples=samples, invalidated=invalidated
+        )
+    except AttributeError as exc:
+        raise ValueError("clock sample original fields are incomplete") from exc
+
+
+def _offset_ceil_div(numerator: int, denominator: int) -> int:
+    """Integer ceiling, including the negative divisor used when drift exceeds Q."""
+    return -((-numerator) // denominator)
+
+
+def _sample_usable_interval(
+    policy: ClockOffsetPolicy, sample: OffsetSample, host_utc_ns: int
+) -> tuple[int, int] | None:
+    """Solve the CURRENT age/skew predicates exactly at one fixed observed UTC."""
+    drift = policy.drift_bound_ppm
+    delta = host_utc_ns - sample.anchor_utc_ns
+    lower = max(
+        0,
+        _offset_ceil_div(
+            PPM_DIVISOR * (delta - WALL_CLOCK_ALLOWANCE_NS), PPM_DIVISOR + drift
+        ),
+    )
+    upper = policy.max_sample_age_s * NS_PER_S
+    other = PPM_DIVISOR * (delta + WALL_CLOCK_ALLOWANCE_NS)
+    if drift < PPM_DIVISOR:
+        upper = min(upper, other // (PPM_DIVISOR - drift))
+    elif drift == PPM_DIVISOR:
+        if other < 0:
+            return None
+    else:
+        lower = max(lower, _offset_ceil_div(other, PPM_DIVISOR - drift))
+    if lower > upper:
+        return None
+    return sample.anchor_mono_ns + lower, sample.anchor_mono_ns + upper + 1
+
+
+def _interval_covers(interval: tuple[int, int] | None, first: int, last: int) -> bool:
+    return interval is not None and interval[0] <= first and last < interval[1]
+
+
+def _interval_disjoint(interval: tuple[int, int] | None, first: int, last: int) -> bool:
+    return interval is None or interval[1] <= first or interval[0] > last
+
+
+def _bracket_selected_index(
+    samples: tuple[OffsetSample, ...],
+    intervals: tuple[tuple[int, int] | None, ...],
+    first: int,
+    last: int,
+) -> int | None:
+    """Prove selection throughout, including competitors absent at both endpoints."""
+    ranks = tuple(
+        (sample.rtt_ns, -sample.anchor_mono_ns, index) for index, sample in enumerate(samples)
+    )
+    selected = min(
+        (index for index, interval in enumerate(intervals) if _interval_covers(interval, first, first)),
+        key=lambda index: ranks[index],
+        default=None,
+    )
+    if selected is None or not _interval_covers(intervals[selected], first, last):
+        return None
+    best_rank = ranks[selected]
+    if any(
+        rank < best_rank and not _interval_disjoint(interval, first, last)
+        for rank, interval in zip(ranks, intervals, strict=True)
+    ):
+        return None
+    return selected
+
+
+def _project_offset_bracket(
+    original: ClockOffsetSnapshot, host_utc_ns: int, first: int, last: int
+) -> OffsetBracketObservation:
+    if any(type(reading) is not int for reading in (host_utc_ns, first, last)):
+        raise ValueError("host readings must be exact integer nanoseconds")
+    if last < first:
+        raise ValueError("the monotonic bracket must be ordered")
+    snapshot = _bracket_snapshot(original)
+    before = snapshot.project(host_utc_ns=host_utc_ns, monotonic_ns=first)
+    after = snapshot.project(host_utc_ns=host_utc_ns, monotonic_ns=last)
+    intervals = tuple(
+        _sample_usable_interval(snapshot.policy, sample, host_utc_ns) for sample in snapshot.samples
+    )
+    selected = _bracket_selected_index(snapshot.samples, intervals, first, last)
+    bounds = None
+    if selected is not None:
+        chosen = snapshot.samples[selected]
+        if before.selected_sample != chosen or after.selected_sample != chosen:
+            raise ValueError("point selection disagrees with the bracket proof")
+        minimum = before.estimate.uncertainty_ns
+        maximum = after.estimate.uncertainty_ns
+        if minimum is None or maximum is None:
+            raise ValueError("a selected sample must retain its uncertainty")
+        bounds = minimum, maximum
+    return OffsetBracketObservation(
+        snapshot=snapshot,
+        before=before,
+        after=after,
+        sample_usable_intervals_ns=intervals,
+        selected_sample_index=selected,
+        selection_stable=selected is not None,
+        usable_membership_stable=all(
+            _interval_covers(interval, first, last) or _interval_disjoint(interval, first, last)
+            for interval in intervals
+        ),
+        state_reasons_stable=(
+            selected is not None
+            and before.estimate.state is after.estimate.state
+            and before.estimate.reasons == after.estimate.reasons
+        ),
+        uncertainty_bounds_ns=bounds,
+    )
+
 
 def _offset_allowance_ns(policy: ClockOffsetPolicy, elapsed_ns: int) -> int:
     return WALL_CLOCK_ALLOWANCE_NS + elapsed_ns * policy.drift_bound_ppm // PPM_DIVISOR

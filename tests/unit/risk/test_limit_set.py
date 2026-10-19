@@ -206,6 +206,22 @@ def test_a_missing_key_is_named_and_nothing_is_defaulted() -> None:
         RiskLimitSet.from_values(values, status=LimitSetStatus.USER_SET)
 
 
+def test_collateral_allowance_is_required_hashed_and_independent_of_other_caps() -> None:
+    key = "risk.limits.max_coin_collateral_fraction"
+    baseline = make_limits()
+    changed = make_limits({key: Decimal(10)})
+    assert changed.max_coin_collateral_fraction == Decimal(10)
+    assert changed.content_hash != baseline.content_hash
+    assert RiskLimitSet.from_record(changed.to_record()) == changed
+    assert {name for name in LIMIT_KEYS if baseline.to_values()[name] != changed.to_values()[name]} == {
+        key
+    }
+    values = dict(LIMIT_VALUES)
+    del values[key]
+    with pytest.raises(ValueError, match=r"risk\.limits\.max_coin_collateral_fraction"):
+        RiskLimitSet.from_values(values, status=LimitSetStatus.USER_SET)
+
+
 def test_an_unknown_hard_limit_is_refused() -> None:
     with pytest.raises(ValueError, match=r"risk\.limits\.max_weekly_loss_fraction"):
         make_limits({"risk.limits.max_weekly_loss_fraction": Decimal("0.05")})
@@ -227,6 +243,13 @@ def test_unknown_is_not_a_family_a_limit_can_name() -> None:
         (SHARE_KEY, True),
         ("risk.limits.kelly_fraction", Decimal("0.5000001")),
         ("risk.limits.max_gross_exposure_fraction", Decimal("125.1")),
+        ("risk.limits.max_coin_collateral_fraction", Decimal(0)),
+        ("risk.limits.max_coin_collateral_fraction", Decimal("10.0000001")),
+        ("risk.limits.max_coin_collateral_fraction", Decimal("NaN")),
+        ("risk.limits.max_coin_collateral_fraction", Decimal("Infinity")),
+        ("risk.limits.max_coin_collateral_fraction", 1),
+        ("risk.limits.max_coin_collateral_fraction", 0.5),
+        ("risk.limits.max_coin_collateral_fraction", True),
         ("risk.limits.max_leverage", 126),
         ("risk.limits.max_leverage", 0),
         ("risk.limits.family.coin_m_delivery.max_leverage", 126),
@@ -260,6 +283,8 @@ MARGIN_BUDGET_AT_MOST: Final = {
         (SHARE_KEY, Decimal(1), {}),
         ("risk.limits.kelly_fraction", Decimal("0.5"), {}),
         ("risk.limits.max_gross_exposure_fraction", Decimal(125), MARGIN_BUDGET_AT_MOST),
+        ("risk.limits.max_coin_collateral_fraction", Decimal(10), {}),
+        ("risk.limits.max_coin_collateral_fraction", Decimal("0.0000001"), {}),
         ("risk.limits.max_leverage", 125, {}),
         ("risk.limits.min_liq_buffer_ratio", Decimal("1.0001"), {}),
     ],

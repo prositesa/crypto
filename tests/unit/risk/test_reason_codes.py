@@ -108,10 +108,15 @@ PINNED: Final = (
     "RISK.ROUTE_NO_ELIGIBLE_VENUE",
     "RISK.ROUTE_DISLOCATED",
     "NTC.VENUE_STATE_UNKNOWN",
+    # Phase 4 plan amendments 8 and 9 (2026-10-18).
+    "NTC.GUARD_UNAVAILABLE",
+    "NTC.GUARD_BLOCKED",
+    "RISK.CEILING_HEADROOM",
+    "RISK.LIMIT_COIN_COLLATERAL",
 )
 """The catalogue as of task R2 (2026-10-15) and the multi-venue task MV1 (2026-10-16).
 Append-only: a later phase adds at the end."""
-MV1_CODES: Final = PINNED[-8:]
+MV1_CODES: Final = PINNED[-12:-4]
 
 CODE_RE: Final = re.compile(r"^(RISK|NTC|MODE|SYS)\.[A-Z][A-Z0-9_]*$")
 GLOSSARY: Final = PROJECT_ROOT / "docs" / "GLOSSARY.md"
@@ -219,8 +224,8 @@ def test_c5_the_multi_venue_codes_follow_the_sys_codes_and_reject() -> None:
     too: the catalogue is never re-sorted), each a rejection; ``ACCOUNT_MODE_UNSUPPORTED``, which
     the plan lists as well, keeps its place of task R2."""
     values = [code.value for code in RiskCode]
-    assert values.index("SYS.AUDIT_WRITE_FAILED") == len(values) - len(MV1_CODES) - 1
-    assert tuple(values[-len(MV1_CODES) :]) == MV1_CODES
+    start = values.index("SYS.AUDIT_WRITE_FAILED") + 1
+    assert tuple(values[start : start + len(MV1_CODES)]) == MV1_CODES
     for value in MV1_CODES:
         assert CODE_KINDS[RiskCode(value)] == REJECT, value
     assert values.index("RISK.ACCOUNT_MODE_UNSUPPORTED") < values.index("MODE.STAGE_NOT_ELIGIBLE")
@@ -233,6 +238,19 @@ def test_c5_the_multi_venue_codes_follow_the_sys_codes_and_reject() -> None:
 def test_c5_a_plain_string_is_not_a_reason_code() -> None:
     with pytest.raises(TypeError):
         catalogue_order(["RISK.NO_STOP"])  # type: ignore[list-item]
+
+
+def test_guard_and_collateral_codes_append_with_their_required_kinds() -> None:
+    assert tuple(RiskCode)[-4:] == (
+        RiskCode.GUARD_UNAVAILABLE,
+        RiskCode.GUARD_BLOCKED,
+        RiskCode.CEILING_HEADROOM,
+        RiskCode.LIMIT_COIN_COLLATERAL,
+    )
+    assert CODE_KINDS[RiskCode.GUARD_UNAVAILABLE] == REJECT
+    assert CODE_KINDS[RiskCode.GUARD_BLOCKED] == REJECT
+    for code in (RiskCode.CEILING_HEADROOM, RiskCode.LIMIT_COIN_COLLATERAL):
+        assert CODE_KINDS[code] == frozenset({CodeKind.R, CodeKind.C})
 
 
 # --- C6 to C8: GLOSSARY 2.12 in both directions --------------------------------------------------

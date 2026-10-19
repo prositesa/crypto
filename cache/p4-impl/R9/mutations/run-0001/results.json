@@ -1,0 +1,25 @@
+{
+  "canonical_write_operations": 0,
+  "mutant_count": 84,
+  "mutation_acceptance_complete": false,
+  "planning_gaps": [
+    {
+      "description": "The original cross-wallet estimate is void: all books now require ISOLATED.",
+      "id": "R9-M19",
+      "replacement_coverage": "R9-M101 separately attempts the forbidden CROSSED choice.",
+      "status": "superseded_by_amendment_8"
+    },
+    {
+      "description": "Lose the held inverse hedge delta when removing COLLATERAL rows",
+      "id": "R9-A9-hedge-delta",
+      "matches": 0,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_book_context",
+      "status": "anchor_mismatch"
+    }
+  ],
+  "results": [],
+  "run_dir": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0001",
+  "schema": 1,
+  "status": "prepared_not_run"
+}

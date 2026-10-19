@@ -1455,7 +1455,10 @@ def take_legacy_guard():
 async def main(venue: str, worker: str | None = None) -> None:
     """One venue's recorder: its lock, folder, log, guard, sink, the venue task, the flusher, maintenance and lag rows."""
     owner = worker or venue
-    setup_logging(owner)
+    if worker is None:
+        setup_logging(owner)  # retain the other venues' existing startup behavior
+    else:
+        ROOT.mkdir(parents=True, exist_ok=True)
     lock = take_lock(ROOT / lock_name(owner))
     if lock is None:
         log.error("another xv tops recorder holds %s; exiting", ROOT / lock_name(owner))
@@ -1465,6 +1468,13 @@ async def main(venue: str, worker: str | None = None) -> None:
         lock.close()
         log.error("legacy unsplit Kraken recorder holds its exclusive gate; worker %s refused", worker)
         return
+    if worker is not None:
+        try:
+            setup_logging(owner)  # only the successful owner may open or rotate this worker's log
+        except BaseException:
+            legacy_guard.close()
+            lock.close()
+            raise
     stop = asyncio.Event()
     guard = ReserveGuard()
     files = DayFile(venue_folder(owner), guard, **({"worker": worker} if worker is not None else {}))

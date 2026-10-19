@@ -100,13 +100,37 @@ class SplitWorkerTests(unittest.TestCase):
 
     def test_old_process_refusal_releases_new_own_lock_before_network(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(xv, "ROOT", Path(folder)), \
-                mock.patch.object(xv, "setup_logging"), mock.patch.object(xv, "NameCheck", side_effect=AssertionError("network")):
+                mock.patch.object(xv, "setup_logging") as setup, mock.patch.object(xv, "NameCheck", side_effect=AssertionError("network")):
             legacy = xv.take_lock(xv.ROOT / xv.lock_name("kraken"))
             asyncio.run(xv.main("kraken", worker="kraken-btc-eth"))
             own = xv.take_lock(xv.ROOT / xv.lock_name("kraken-btc-eth"))
             self.assertIsNotNone(own)
+            setup.assert_not_called()
+            self.assertFalse((xv.ROOT / "xv").exists())
             own.close()
             legacy.close()
+
+    def test_duplicate_worker_refuses_before_any_log_or_day_file_open(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(xv, "ROOT", Path(folder)), \
+                mock.patch.object(xv, "setup_logging") as setup, mock.patch.object(xv, "NameCheck", side_effect=AssertionError("network")):
+            own = xv.take_lock(xv.ROOT / xv.lock_name("kraken-btc-eth"))
+            gate = xv.take_legacy_guard()
+            asyncio.run(xv.main("kraken", worker="kraken-btc-eth"))
+            setup.assert_not_called()
+            self.assertFalse((xv.ROOT / "xv").exists())
+            self.assertIsNone(xv.take_lock(xv.ROOT / xv.lock_name("kraken-btc-eth")))
+            gate.close()
+            own.close()
+
+    def test_layout_contract_is_offline_and_identifies_legacy_history_and_single_fx_owner(self):
+        layout = xv.worker_layout()
+        self.assertFalse(layout["legacy_kraken_history"]["active_writer"])
+        self.assertEqual(sum(w["index_symbol"] == xv.KRAKEN_USDT_INDEX for w in layout["workers"]), 1)
+        self.assertEqual({w["worker"] for w in layout["workers"]}, set(xv.WORKERS))
+        with mock.patch.object(xv, "take_lock", side_effect=AssertionError("lock")), mock.patch.object(xv.urllib.request, "urlopen", side_effect=AssertionError("network")):
+            with mock.patch("builtins.print") as printer:
+                self.assertEqual(xv.cli(["--layout"]), 0)
+            self.assertEqual(json.loads(printer.call_args.args[0]), layout)
 
     def test_run_venue_subscription_owns_only_its_partition_and_one_index(self):
         for worker in xv.KRAKEN_WORKERS:

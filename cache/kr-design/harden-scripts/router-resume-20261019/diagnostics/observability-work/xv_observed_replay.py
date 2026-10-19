@@ -197,12 +197,16 @@ class ReplayContext:
             if any(not isinstance(w, dict) or not w.get("valid") or w.get("diag_errors") != 0
                    or w.get("unexpected_top_symbol_calls") != 0 for w in windows):
                 problems.append("observer fault or unknown symbol in a persisted/terminal window")
-            if result.get("receivedtops_totals") != {s: result.get("audited_top_calls", {}).get(s, 0) for s in self.symbols}:
+            recomputed = {s: sum(w.get("receivedtops", {}).get(s, 0) for w in windows if isinstance(w, dict)) for s in self.symbols}
+            if (result.get("receivedtops_totals") != recomputed
+                    or recomputed != {s: result.get("audited_top_calls", {}).get(s, 0) for s in self.symbols}):
                 problems.append("persisted plus terminal receivedtops do not equal independent top counts")
             if any(w.get("callback", {}).get("calls", 0) != 0 for w in windows if isinstance(w, dict)):
                 problems.append("direct-message replay unexpectedly claimed transport callbacks")
             if any(w.get("flusher", {}).get("errors", 0) != 0 for w in windows if isinstance(w, dict)):
                 problems.append("a production flusher call raised an exception")
+            if not sum(w.get("flusher", {}).get("calls", 0) for w in windows if isinstance(w, dict)):
+                problems.append("actual observed flusher was not exercised")
             if all(isinstance(w, dict) for w in windows):
                 if [w.get("window_index") for w in windows] != list(range(len(windows))):
                     problems.append("observer windows were omitted, duplicated or reordered")
@@ -257,7 +261,9 @@ def adapted_replay(base, context):
         raise ValueError("accepted replay hook sites differ: " + str(changes))
     namespace = dict(vars(base), _context=context, assess=context.assess, SOURCE_SHA256=SOURCE_SHAS[context.arm])
     exec(compile(ast.fix_missing_locations(tree), str(REPLAY_PATH) + "::observability_hooks", "exec"), namespace)
-    return namespace["replay"]
+    function = namespace["replay"]
+    function.adapted_ast = tree  # inspect source semantics, without Python3.14 implicit line-number constants
+    return function
 
 
 async def replay(base, xv, bundle, arm, duration, *, guard_root=None, observations=None):
@@ -268,7 +274,18 @@ async def replay(base, xv, bundle, arm, duration, *, guard_root=None, observatio
     if guard_root is not None:
         xv.ROOT = Path(guard_root)
     try:
-        return await adapted_replay(base, context)(xv, bundle, "binance", duration)
+        cpu_start = xv.cpu_seconds()
+        result = await adapted_replay(base, context)(xv, bundle, "binance", duration)
+        result["accepted_inner_cpu_s"] = result["cpu_s"]
+        result["accepted_inner_cpu_cores"] = result["cpu_cores"]
+        # Conservative boundary: the old inner sample excludes readback and temporary
+        # directory deletion. Include them and the terminal audit for both arms.
+        result["cpu_s"] = round(max(result["cpu_s"], xv.cpu_seconds() - cpu_start), 6)
+        result["cpu_cores"] = round(result["cpu_s"] / result["elapsed_s"], 6)
+        result["cpu_measurement_scope"] = "outer replay including adaptation, task/force-sync/executor join, terminal observer/storage audit, JSON readback and temporary-directory cleanup; source/package/bundle loading excluded"
+        result["problems"] = context.assess(result)
+        result["pipeline_pass"] = not result["problems"]
+        return result
     finally:
         xv.ROOT = old_root
 

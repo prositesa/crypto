@@ -1,0 +1,1527 @@
+{
+  "schema": "r10-primary-oracle-rubric-v6",
+  "status": "MANUAL_REVIEW_RUBRIC_NOT_ACCEPTANCE",
+  "draft": true,
+  "owner": "/root/router_tests; same canonical R10 claim",
+  "catalogue_path": ".cache/p4-impl/R10/resume-20261019/r10-mutation-catalogue-design-v6.json",
+  "catalogue_sha256": "489a5e29abc80606a616b4aae2609d0cbdea49f27e306cbfbc76213afff37059",
+  "execution_count": 0,
+  "new_test_count": 0,
+  "source_edit_count": 0,
+  "rows": [],
+  "equivalents_without_execution_or_kill_credit": [
+    {
+      "id": "R10-SESSION-NS-E",
+      "scope": "_GateRun.sessions",
+      "proof": "SessionSegment start_ms/end_ms are integer TimeMs and preclose cutoff is integer Count seconds. For n=now_ns, q=floor(n/1000000), r=n/1000000-q in[0,1), and every integer endpoint e and integer cutoff c, e>q+r+c iff e>q+c, and e<=q+r+c iff e<=q+c. The same identities preserve current/future selection and first-segment start inclusion. After a segment is seen, covered_until/covered is an integer end_ms, so subsequent equality and strict horizon comparisons remain unchanged. With no segment, both reject. Therefore replacing the rational moment by its millisecond floor changes no admitted or refused valid schedule in either implementation. Do not count these as assertion kills. The separate >= horizon mutants are reachable and the explicit one-ns controls pin that boundary.",
+      "kill_credit": 0
+    },
+    {
+      "id": "R10-SESSION-NS-V",
+      "scope": "_RawGates._session",
+      "proof": "SessionSegment start_ms/end_ms are integer TimeMs and preclose cutoff is integer Count seconds. For n=now_ns, q=floor(n/1000000), r=n/1000000-q in[0,1), and every integer endpoint e and integer cutoff c, e>q+r+c iff e>q+c, and e<=q+r+c iff e<=q+c. The same identities preserve current/future selection and first-segment start inclusion. After a segment is seen, covered_until/covered is an integer end_ms, so subsequent equality and strict horizon comparisons remain unchanged. With no segment, both reject. Therefore replacing the rational moment by its millisecond floor changes no admitted or refused valid schedule in either implementation. Do not count these as assertion kills. The separate >= horizon mutants are reachable and the explicit one-ns controls pin that boundary.",
+      "kill_credit": 0
+    }
+  ],
+  "selector_registry": {
+    "tests/unit/risk/test_engine_family_gates.py::test_preclose_cutoff_has_a_real_open_session_positive_control": {
+      "path": "tests/unit/risk/test_engine_family_gates.py",
+      "function_line": 208,
+      "test_source_sha256": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+      "complete_function_source_sha256": "74358b5e4f55481469743d9e3210e989d5ff93da0023d8937e4c17037907a1a3",
+      "decorators": [
+        "pytest.mark.parametrize(\"remaining_ms\", [1_799_999, 1_800_000, 1_800_001])"
+      ],
+      "assertions": [
+        {
+          "line": 212,
+          "assertion": "assert limits.tradfi_pre_close_cutoff_s == 1800"
+        },
+        {
+          "line": 236,
+          "assertion": "assert report.open is allowed"
+        },
+        {
+          "line": 240,
+          "assertion": "assert report.codes == (RiskCode.SESSION_CLOSED,)"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract": {
+      "path": "tests/unit/risk/test_engine_family_gates.py",
+      "function_line": 143,
+      "test_source_sha256": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+      "complete_function_source_sha256": "3134dd026b6f792ebbbbf5d1f35ae6a85d1eaa821b077ca038e49eba6841e649",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 148,
+          "assertion": "assert spec.is_trading"
+        },
+        {
+          "line": 153,
+          "assertion": "assert current is not None"
+        },
+        {
+          "line": 154,
+          "assertion": "assert current.is_no_trading"
+        },
+        {
+          "line": 170,
+          "assertion": "assert report.codes == (RiskCode.SESSION_CLOSED,)"
+        },
+        {
+          "line": 171,
+          "assertion": "assert evaluate(intent, inputs, limits, state, derived, policy).approval is None"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_engine_family_gates.py::test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff": {
+      "path": "tests/unit/risk/test_engine_family_gates.py",
+      "function_line": 254,
+      "test_source_sha256": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+      "complete_function_source_sha256": "adfb256ef1bffa360a73de3d13a3c307a8e76c70b88c524ba5a86ccd91029f4b",
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"kind\", \"expected_open\"),\n    [\n        (\"continuous\", True),\n        (\"unknown_current\", False),\n        (\"unknown_future\", False),\n        (\"overlap_future\", False),\n        (\"overlap_inside_long_current\", False),\n        (\"overlap_after_horizon\", True),\n    ],\n)"
+      ],
+      "assertions": [
+        {
+          "line": 288,
+          "assertion": "assert report.open is expected_open"
+        },
+        {
+          "line": 292,
+          "assertion": "assert report.codes == (RiskCode.SESSION_CLOSED,)"
+        },
+        {
+          "line": 293,
+          "assertion": "assert evaluate(intent, changed, limits, state, derived, policy).approval is None"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard": {
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "function_line": 79,
+      "test_source_sha256": "ebf808cc31756c2640c9c2f49cf31b0d39d2194d2c8c59df4d527de2540975be",
+      "complete_function_source_sha256": "dd6e36e17cba92e5ad9162da4995d65ce559bac016205c0f2cc33a0aa381b745",
+      "decorators": [
+        "given(\n    action=st.sampled_from((\"REDUCE\", \"CLOSE\", \"MOVE_PROTECTION\")),\n    side=st.sampled_from((PositionDirection.LONG, PositionDirection.SHORT)),\n    reduce_percent=st.integers(min_value=1, max_value=99),\n)"
+      ],
+      "assertions": [
+        {
+          "line": 121,
+          "assertion": "assert market.mark is not None"
+        },
+        {
+          "line": 181,
+          "assertion": "assert answer.verdict.effect is IntentEffect.RISK_REDUCING"
+        },
+        {
+          "line": 182,
+          "assertion": "assert answer.verdict.decision is VerdictDecision.APPROVED"
+        },
+        {
+          "line": 183,
+          "assertion": "assert answer.verdict.reason_codes == ()"
+        },
+        {
+          "line": 184,
+          "assertion": "assert answer.approval is None"
+        },
+        {
+          "line": 185,
+          "assertion": "assert answer.protection_approval is None"
+        },
+        {
+          "line": 186,
+          "assertion": "assert answer.verdict.reservation_id is None"
+        },
+        {
+          "line": 187,
+          "assertion": "assert answer.verdict.limit_set_hash is None"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing": {
+      "path": "tests/unit/risk/test_engine_gates.py",
+      "function_line": 205,
+      "test_source_sha256": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f",
+      "complete_function_source_sha256": "bd6c8c5bbf132cf2c5d238325f8f7fc8a4fab9607830aa43d22da543a4f89450",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 219,
+          "assertion": "assert report.codes == expected"
+        },
+        {
+          "line": 221,
+          "assertion": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 222,
+          "assertion": "assert answer.verdict.reason_codes == expected"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim": {
+      "path": "tests/unit/risk/test_engine_gates.py",
+      "function_line": 130,
+      "test_source_sha256": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f",
+      "complete_function_source_sha256": "06161d46979993c07be540aaab9ccfbba6109480462b43d7ac0469a6f949750d",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 151,
+          "assertion": "assert {RiskCode(code.value) for code in (*quality.ntc_codes, *feed.ntc_codes)} == expected"
+        },
+        {
+          "line": 154,
+          "assertion": "assert set(report.codes) == expected"
+        },
+        {
+          "line": 156,
+          "assertion": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 157,
+          "assertion": "assert set(answer.verdict.reason_codes) == expected"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl": {
+      "path": "tests/unit/risk/test_engine_gates.py",
+      "function_line": 110,
+      "test_source_sha256": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f",
+      "complete_function_source_sha256": "df095274322144300983fd6f43918cf6b64d43c8116fbbfde500706f2f3584a6",
+      "decorators": [
+        "pytest.mark.parametrize(\"subject\", [\"symbol\", \"global\"])",
+        "pytest.mark.parametrize(\n    (\"age_ns\", \"allowed\"),\n    [(-1, False), (0, True), (2_999_999_999, True), (3_000_000_000, True), (3_000_000_001, False)],\n)"
+      ],
+      "assertions": [
+        {
+          "line": 114,
+          "assertion": "assert policy.method.verdict_max_age_ms == 3000"
+        },
+        {
+          "line": 115,
+          "assertion": "assert policy.verdict_max_age_ns > 3_000_000_000"
+        },
+        {
+          "line": 123,
+          "assertion": "assert report.open is allowed"
+        },
+        {
+          "line": 125,
+          "assertion": "assert (answer.approval is not None) is allowed"
+        },
+        {
+          "line": 127,
+          "assertion": "assert RiskCode.STALE_MARKET_DATA in report.codes"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit": {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function_line": 765,
+      "test_source_sha256": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "complete_function_source_sha256": "bf28f50c0e16a318c4050a146bbb38f1091e6c2f424c3cb2c07d0334a5be4e2d",
+      "decorators": [
+        "pytest.mark.parametrize(\"duplicate\", [D(\".8\"), D(\".80\")])"
+      ],
+      "assertions": [
+        {
+          "line": 772,
+          "assertion": "assert Fraction(factors[0]) * Fraction(factors[1]) * Fraction(factors[2]) == Fraction(72, 125)"
+        },
+        {
+          "line": 777,
+          "assertion": "assert a.approval is not None"
+        },
+        {
+          "line": 778,
+          "assertion": "assert b.approval is not None"
+        },
+        {
+          "line": 779,
+          "assertion": "assert Fraction(a.approval.quantity) == Fraction(72, 125)"
+        },
+        {
+          "line": 780,
+          "assertion": "assert _fingerprint(case, a) == _fingerprint(case, b)"
+        },
+        {
+          "line": 781,
+          "assertion": "assert evaluate(*case[:5], reordered, prior=a) is a"
+        },
+        {
+          "line": 783,
+          "assertion": "assert without_duplicate.approval is not None"
+        },
+        {
+          "line": 784,
+          "assertion": "assert Fraction(without_duplicate.approval.quantity) == Fraction(18, 25)"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior": {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function_line": 388,
+      "test_source_sha256": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "complete_function_source_sha256": "ef0b352ad11cfe3f618f810e1642fdb3de7256b16eb4b34334df26a37af9d471",
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"permutation\",\n    [\n        \"accounts\",\n        \"venue_operating\",\n        \"instruments\",\n        \"markets\",\n        \"fees\",\n        \"brackets\",\n        \"coin_mappings\",\n        \"reservations\",\n        \"pools\",\n        \"positions\",\n        \"cluster_members\",\n        \"clusters\",\n        \"combined\",\n    ],\n)"
+      ],
+      "assertions": [
+        {
+          "line": 442,
+          "assertion": "assert policy.guard is case[5].guard"
+        },
+        {
+          "line": 443,
+          "assertion": "assert policy.guard_origin is case[5].guard_origin"
+        },
+        {
+          "line": 444,
+          "assertion": "assert content_hash(inputs) == content_hash(case[1])"
+        },
+        {
+          "line": 445,
+          "assertion": "assert policy.policy_hash == case[5].policy_hash"
+        },
+        {
+          "line": 446,
+          "assertion": "assert derived.derived_hash == case[4].derived_hash"
+        },
+        {
+          "line": 448,
+          "assertion": "assert _fingerprint(permuted, fresh) == _fingerprint(case, before)"
+        },
+        {
+          "line": 449,
+          "assertion": "assert verify_approval(*permuted, before)"
+        },
+        {
+          "line": 450,
+          "assertion": "assert evaluate(*permuted, prior=before) is before"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors": {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function_line": 745,
+      "test_source_sha256": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "complete_function_source_sha256": "fc721323bbe9342b2d2e64175bca82379565b52c317eb9ceacd805d25e874e95",
+      "decorators": [
+        "pytest.mark.parametrize(\"duplicate\", [D(\".5\"), D(\".50\")])"
+      ],
+      "assertions": [
+        {
+          "line": 750,
+          "assertion": "assert Fraction(factors[0]) * Fraction(factors[1]) * Fraction(factors[2]) == Fraction(1, 5)"
+        },
+        {
+          "line": 751,
+          "assertion": "assert Fraction(factors[0]) * Fraction(factors[1]) == Fraction(2, 5)"
+        },
+        {
+          "line": 755,
+          "assertion": "assert len(first.downward_multipliers) == 3"
+        },
+        {
+          "line": 756,
+          "assertion": "assert first.downward_multipliers.count(D(\".5\")) == 2"
+        },
+        {
+          "line": 757,
+          "assertion": "assert tuple(map(str, first.downward_multipliers)) == tuple(\n        map(str, reordered.downward_multipliers)\n    )"
+        },
+        {
+          "line": 760,
+          "assertion": "assert first.policy_hash == reordered.policy_hash"
+        },
+        {
+          "line": 761,
+          "assertion": "assert first.policy_hash != deduplicated.policy_hash"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior": {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function_line": 704,
+      "test_source_sha256": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "complete_function_source_sha256": "f1e2700d63d8000ddbaf022fac4499a432cabb945df4f11cb6422ab74f657408",
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"field\",\n    [\n        \"instrument_max_age_ns\",\n        \"depth_snapshot_max_age_ns\",\n        \"operating_max_age_ns\",\n        \"fee_max_age_ns\",\n        \"bracket_max_age_ns\",\n        \"schedule_max_age_ns\",\n        \"integrity_enabled\",\n        \"integrity_max_age_ns\",\n    ],\n)"
+      ],
+      "assertions": [
+        {
+          "line": 710,
+          "assertion": "assert gates is not None"
+        },
+        {
+          "line": 715,
+          "assertion": "assert changed.policy_hash != case[5].policy_hash"
+        },
+        {
+          "line": 717,
+          "assertion": "assert answer is not prior"
+        },
+        {
+          "line": 718,
+          "assertion": "assert not verify_approval(*case[:5], changed, prior)"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py::test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record": {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function_line": 674,
+      "test_source_sha256": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "complete_function_source_sha256": "8d2386ce3c37907f7c86edbb98980aafef1403e8d10187dbe6f6fb2328050bf7",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 684,
+          "assertion": "assert policy.policy_hash == case[5].policy_hash"
+        },
+        {
+          "line": 685,
+          "assertion": "assert derived.derived_hash == case[4].derived_hash"
+        },
+        {
+          "line": 687,
+          "assertion": "assert _fingerprint(changed, evaluate(*changed)) == _fingerprint(case, old)"
+        },
+        {
+          "line": 688,
+          "assertion": "assert evaluate(*changed, prior=old) is old"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py::test_guard_source_and_virtual_identity_metadata_are_policy_bound": {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function_line": 731,
+      "test_source_sha256": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "complete_function_source_sha256": "ea542e9a4027c6cbc817e9282b305677c3f12a4e731ff8ba22afb5dc4ca54eef",
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"field\", \"value\"),\n    [\n        (\"book\", RiskBook.SIMULATION),\n        (\"source\", GuardSource.SBOX_CLIENT),\n        (\"virtual_account_hash\", \"a\" * 64),\n        (\"canary_source\", CanarySource.SBOX_LAST),\n        (\"canary_other_venues\", CanaryOtherVenues.PAUSE),\n    ],\n)"
+      ],
+      "assertions": [
+        {
+          "line": 736,
+          "assertion": "assert origin is not None"
+        },
+        {
+          "line": 738,
+          "assertion": "assert changed.policy_hash != case[5].policy_hash"
+        },
+        {
+          "line": 740,
+          "assertion": "assert not verify_approval(*case[:5], changed, prior)"
+        },
+        {
+          "line": 741,
+          "assertion": "assert evaluate(*case[:5], changed, prior=prior) is not prior"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py::test_nested_account_order_preserves_economic_result_and_authentic_guard": {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function_line": 557,
+      "test_source_sha256": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "complete_function_source_sha256": "d9e7d3b4fb1455e31f085ffe8f6a36c91a459b121161fa9c83fcd2faceb7a0b1",
+      "decorators": [
+        "pytest.mark.parametrize(\"field\", [\"pools\", \"positions\"])"
+      ],
+      "assertions": [
+        {
+          "line": 564,
+          "assertion": "assert permuted[5].guard is case[5].guard"
+        },
+        {
+          "line": 565,
+          "assertion": "assert permuted[5].guard_origin is case[5].guard_origin"
+        },
+        {
+          "line": 566,
+          "assertion": "assert _fingerprint(permuted, evaluate(*permuted)) == _fingerprint(case, before)"
+        },
+        {
+          "line": 567,
+          "assertion": "assert evaluate(*permuted, prior=before) is before"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py::test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections": {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function_line": 570,
+      "test_source_sha256": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "complete_function_source_sha256": "08033cdc9f07fa7ec982cddcea821451424e5e751650d0ef6db59e8a74fef348",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 596,
+          "assertion": "assert content_hash(permuted) == content_hash(inputs)"
+        },
+        {
+          "line": 598,
+          "assertion": "assert canonical_json(normalized) == canonical_json(inputs)"
+        },
+        {
+          "line": 599,
+          "assertion": "assert tuple(account.venue_id for account in normalized.accounts) == (\n        VenueId.BINANCE,\n        VenueId.BYBIT,\n    )"
+        },
+        {
+          "line": 604,
+          "assertion": "assert {spec.venue for spec in btc} == {ContractVenue.USD_M, ContractVenue.BYBIT_LINEAR}"
+        },
+        {
+          "line": 605,
+          "assertion": "assert len(normalized.accounts[0].positions) == len(normalized.reservations) == 2"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity": {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function_line": 545,
+      "test_source_sha256": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "complete_function_source_sha256": "dba3f3f31e850dc70ec379963c76a94d2593fdd8ff89b23c443c321234dfd8ac",
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"field\", [\"instruments\", \"markets\", \"fees\", \"brackets\", \"coin_mappings\", \"reservations\"]\n)"
+      ],
+      "assertions": [
+        {
+          "line": 550,
+          "assertion": "assert content_hash(inputs) == content_hash(case[1])"
+        },
+        {
+          "line": 552,
+          "assertion": "assert _fingerprint(permuted, fresh) == _fingerprint(case, before)"
+        },
+        {
+          "line": 553,
+          "assertion": "assert evaluate(*permuted, prior=before) is before"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py::test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing": {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "function_line": 109,
+      "test_source_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "complete_function_source_sha256": "f087f14b4aa02c5f38920a8ecaa52d1ce787ec413cd051719f644395afa2a1e4",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 125,
+          "assertion": "assert guard is not None"
+        },
+        {
+          "line": 126,
+          "assertion": "assert origin is not None"
+        },
+        {
+          "line": 127,
+          "assertion": "assert guard.venues[VenueId.BINANCE].positions"
+        },
+        {
+          "line": 128,
+          "assertion": "assert origin.source is GuardSource.VIRTUAL_ACCOUNT"
+        },
+        {
+          "line": 136,
+          "assertion": "assert candidate_market is not None"
+        },
+        {
+          "line": 137,
+          "assertion": "assert candidate_market.quality.state is DataState.FRESH"
+        },
+        {
+          "line": 138,
+          "assertion": "assert case[5].guard is guard"
+        },
+        {
+          "line": 139,
+          "assertion": "assert case[5].guard_origin is origin"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py::test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs": {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "function_line": 88,
+      "test_source_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "complete_function_source_sha256": "7a93a94951595dab7441a957a2968e3e14da4fb7ab4607c1f6dde495410d66ba",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 95,
+          "assertion": "assert not {\n            name for obj in objects for name in obj.get(\"properties\", {}) if name in forbidden\n        }"
+        },
+        {
+          "line": 99,
+          "assertion": "assert not forbidden.intersection(field.name for field in fields(dataclass_model))"
+        },
+        {
+          "line": 101,
+          "assertion": "assert \"target_ref\" in TradeIntent.model_fields"
+        },
+        {
+          "line": 106,
+          "assertion": "assert case[1].model_dump(exclude_computed_fields=True) == raw"
+        }
+      ],
+      "expected_raises": [
+        {
+          "line": 104,
+          "expected_exception_contract": "pytest.raises(ValidationError, match=\"extra_forbidden\")"
+        }
+      ],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue": {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "function_line": 353,
+      "test_source_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "complete_function_source_sha256": "ef84ab0ea76c268072a36a0dd6b002a8f41eddbe6a007b41dd55cd5030c60897",
+      "decorators": [
+        "pytest.mark.parametrize(\"source\", [CanarySource.SBOX_LAST, CanarySource.CIJ])"
+      ],
+      "assertions": [],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores": {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "function_line": 406,
+      "test_source_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "complete_function_source_sha256": "b5ddb4bdaa4e36d9895cc0f4c1f353286392430f2b744f3c3e2ad91a714211e9",
+      "decorators": [
+        "pytest.mark.parametrize(\"section\", [\"policy\", \"derived\"])"
+      ],
+      "assertions": [
+        {
+          "line": 412,
+          "assertion": "assert canonical_json(context.replay().answer) == canonical_json(expected)"
+        },
+        {
+          "line": 418,
+          "assertion": "assert RiskMethod.from_values(values) == case[5].method"
+        },
+        {
+          "line": 421,
+          "assertion": "assert digest != context.context_hash"
+        }
+      ],
+      "expected_raises": [
+        {
+          "line": 422,
+          "expected_exception_contract": "pytest.raises(ValidationError, match=\"exactly the declared method keys\")"
+        }
+      ],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py::test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock": {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "function_line": 143,
+      "test_source_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "complete_function_source_sha256": "c65fc3c281707c58a3ffe912fa81c011bbc5d777c95ef0f5487621fa18bc49f7",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 167,
+          "assertion": "assert calls == []"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py::test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local": {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "function_line": 378,
+      "test_source_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "complete_function_source_sha256": "faa3ec95ba1fb2630e430d8db32858f996595d4c3345847babbe8aef4f63da8b",
+      "decorators": [
+        "pytest.mark.parametrize(\"other_venue\", [VenueId.BYBIT, VenueId.OKX])",
+        "pytest.mark.parametrize(\"permission\", [False, None, True])"
+      ],
+      "assertions": [],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py::test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive": {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "function_line": 308,
+      "test_source_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "complete_function_source_sha256": "4d82d70cbd28035bb13ce82784e272c7f4947012341789cb0c0917d395d43e28",
+      "decorators": [
+        "pytest.mark.parametrize(\"field\", [\"book\", \"source\"])"
+      ],
+      "assertions": [
+        {
+          "line": 314,
+          "assertion": "assert origin is not None"
+        },
+        {
+          "line": 323,
+          "assertion": "assert policy.guard is case[5].guard"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py::test_p5_unknown_permission_is_still_a_local_candidate_veto": {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "function_line": 397,
+      "test_source_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "complete_function_source_sha256": "8d447332954c5fe44e9a9d8c98acc9562a47d78280c2342b3fdc415e3c478e50",
+      "decorators": [],
+      "assertions": [],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff": {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "function_line": 207,
+      "test_source_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "complete_function_source_sha256": "9ad8f8da2505b6012bb5775d933bfd7c6838754759b4808eccf8ab21de092b0d",
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"offset_ns\", \"allowed\"), [(0, True), (999_999, True), (1_000_000, False), (1_000_001, False)]\n)"
+      ],
+      "assertions": [],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group": {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "function_line": 171,
+      "test_source_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "complete_function_source_sha256": "35e853d4140a99cdb8709bc1f805966d616292f491cb20d48a47c2de31fcd1d5",
+      "decorators": [
+        "pytest.mark.parametrize(\"kind\", [\"continuous\", \"gap\", \"homogeneous_wrong_group\"])"
+      ],
+      "assertions": [
+        {
+          "line": 177,
+          "assertion": "assert spec.session_group is SessionGroup.COMMODITY"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot": {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "function_line": 328,
+      "test_source_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "complete_function_source_sha256": "796170a8c344ee086d72b8e5e2ff2f9d14e8ee12060c672e12bd69d9d99b0db4",
+      "decorators": [
+        "pytest.mark.parametrize(\"source\", [CanarySource.SBOX_LAST, CanarySource.CIJ])"
+      ],
+      "assertions": [
+        {
+          "line": 333,
+          "assertion": "assert inactive[5].guard_origin is not None"
+        },
+        {
+          "line": 334,
+          "assertion": "assert inactive[5].guard_origin.canary_source is CanarySource.UNAVAILABLE"
+        },
+        {
+          "line": 342,
+          "assertion": "assert origin is not None"
+        },
+        {
+          "line": 348,
+          "assertion": "assert policy.guard is case[5].guard"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_numeric_context.py::test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step": {
+      "path": "tests/unit/risk/test_r10_numeric_context.py",
+      "function_line": 156,
+      "test_source_sha256": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071",
+      "complete_function_source_sha256": "d2c206c6cda7489b47452272a493302a48dddda64e482bb5246b9d1d23cf50d7",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 158,
+          "assertion": "assert sum((Fraction(value) for value in fractions), Fraction(0)) == 1 + Fraction(1, 10**28)"
+        }
+      ],
+      "expected_raises": [
+        {
+          "line": 167,
+          "expected_exception_contract": "pytest.raises(ValidationError, match=\"close more than the entry\")"
+        }
+      ],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_numeric_context.py::test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it": {
+      "path": "tests/unit/risk/test_r10_numeric_context.py",
+      "function_line": 136,
+      "test_source_sha256": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071",
+      "complete_function_source_sha256": "254c30fe1764ed35d5eb7c3d0f9fdca165acb06e3378c4ad08a90bf76a319102",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 138,
+          "assertion": "assert sum((Fraction(value) for value in fractions), Fraction(0)) == 1 + Fraction(1, 10**28)"
+        }
+      ],
+      "expected_raises": [
+        {
+          "line": 145,
+          "expected_exception_contract": "pytest.raises(ValidationError, match=\"close more than the position\")"
+        }
+      ],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_numeric_context.py::test_full_stored_construction_and_approval_ignore_hostile_decimal_context": {
+      "path": "tests/unit/risk/test_r10_numeric_context.py",
+      "function_line": 100,
+      "test_source_sha256": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071",
+      "complete_function_source_sha256": "7596dbe8ea9ae91d8055e4b8376d9af2e8e9f305fe60a6639f3d2eb9354f0473",
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"kind\",\n    [\"inverse_perpetual\", \"inverse_delivery\", \"high_price_multi_tp\", \"tiny_grid_multi_tp\"],\n)"
+      ],
+      "assertions": [
+        {
+          "line": 103,
+          "assertion": "assert before.approval is not None"
+        },
+        {
+          "line": 105,
+          "assertion": "assert len(before.approval.take_profits) == 3"
+        },
+        {
+          "line": 106,
+          "assertion": "assert sum((Fraction(value) for value in FRACTIONS), Fraction(0)) == 1"
+        },
+        {
+          "line": 108,
+          "assertion": "assert case[1].instruments[0].is_inverse"
+        },
+        {
+          "line": 109,
+          "assertion": "assert before.approval.quantity >= 1"
+        },
+        {
+          "line": 125,
+          "assertion": "assert actual.answer.approval is not None"
+        },
+        {
+          "line": 126,
+          "assertion": "assert canonical_json(actual.answer) == canonical_json(before)"
+        },
+        {
+          "line": 127,
+          "assertion": "assert actual.record.to_json() == record.to_json()"
+        },
+        {
+          "line": 128,
+          "assertion": "assert restored.to_bytes() == stored_bytes"
+        },
+        {
+          "line": 129,
+          "assertion": "assert restored.payload.inputs is not case[1]"
+        },
+        {
+          "line": 130,
+          "assertion": "assert restored.payload.pre_state is not case[3]"
+        },
+        {
+          "line": 133,
+          "assertion": "assert str(getcontext()) == ambient"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte": {
+      "path": "tests/unit/risk/test_r10_record_golden.py",
+      "function_line": 48,
+      "test_source_sha256": "f19299907d84a7effbc51499386c09dc8983184d897383f139c671ab3218ac8e",
+      "complete_function_source_sha256": "d9a9649e6b5a56e3570f587d5e340aa91e2f685509adfe65270fdbe47cfebe96",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 50,
+          "assertion": "assert case[1].now_utc_ns == EVALUATION_UTC_NS"
+        },
+        {
+          "line": 51,
+          "assertion": "assert case[5].engine_version == ENGINE_VERSION"
+        },
+        {
+          "line": 53,
+          "assertion": "assert answer.verdict.policy_hash == POLICY_HASH"
+        },
+        {
+          "line": 54,
+          "assertion": "assert answer.verdict.derived_hash == DERIVED_HASH"
+        },
+        {
+          "line": 55,
+          "assertion": "assert answer.verdict.inputs_hash == INPUTS_HASH"
+        },
+        {
+          "line": 57,
+          "assertion": "assert actual.record_hash == BODY_SHA256"
+        },
+        {
+          "line": 58,
+          "assertion": "assert actual.to_json().encode(\"ascii\") == FIXTURE.read_bytes()"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference": {
+      "path": "tests/unit/risk/test_r10_replay_context.py",
+      "function_line": 384,
+      "test_source_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+      "complete_function_source_sha256": "239aecc8d7e4f6e08cda3ab6a1a415239f68958d63f77692e5e32bc151630709",
+      "decorators": [
+        "pytest.mark.parametrize(\"bad\", [\"hash\", \"external_hash\", \"whitespace\", \"duplicate_key\", \"float\"])"
+      ],
+      "assertions": [],
+      "expected_raises": [
+        {
+          "line": 402,
+          "expected_exception_contract": "pytest.raises((ValueError, ValidationError, CanonicalJsonError))"
+        }
+      ],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_replay_context.py::test_even_rehashed_structurally_invalid_contexts_fail_closed": {
+      "path": "tests/unit/risk/test_r10_replay_context.py",
+      "function_line": 350,
+      "test_source_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+      "complete_function_source_sha256": "5704f02f111edca7aa151ac014188acb93544a3d697234881bf9f0a983f8bbeb",
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"bad\",\n    [\n        \"version\",\n        \"bool_version\",\n        \"extra\",\n        \"missing_policy\",\n        \"unknown_method\",\n        \"missing_method\",\n        \"duplicate_pair\",\n        \"duplicate_stress\",\n        \"backward_days\",\n        \"scenario_hash\",\n        \"unknown_volatility\",\n        \"noncanonical_guard\",\n    ],\n)"
+      ],
+      "assertions": [],
+      "expected_raises": [
+        {
+          "line": 379,
+          "expected_exception_contract": "pytest.raises(ValidationError)"
+        }
+      ],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_replay_context.py::test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity": {
+      "path": "tests/unit/risk/test_r10_replay_context.py",
+      "function_line": 321,
+      "test_source_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+      "complete_function_source_sha256": "d5954b4d37671325fca6b603ed1e0da4e656a1d293ca9276cdc7e18d212e0ac1",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 325,
+          "assertion": "assert guard_text.encode(\"ascii\") == encode(context.payload.policy.restore().guard)"
+        }
+      ],
+      "expected_raises": [
+        {
+          "line": 327,
+          "expected_exception_contract": "pytest.raises(ValueError, match=r\"scenario hash|context hash\")"
+        },
+        {
+          "line": 329,
+          "expected_exception_contract": "pytest.raises(ValueError, match=r\"scenario hash|context hash\")"
+        }
+      ],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_replay_context.py::test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state": {
+      "path": "tests/unit/risk/test_r10_replay_context.py",
+      "function_line": 246,
+      "test_source_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+      "complete_function_source_sha256": "8717342db71fe7aca35f75f5a94bf41c35954709cabb5b4f71febef816dce987",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 251,
+          "assertion": "assert later.context_hash != original.context_hash"
+        },
+        {
+          "line": 256,
+          "assertion": "assert before.answer.approval is not None"
+        },
+        {
+          "line": 257,
+          "assertion": "assert after.answer.approval is not None"
+        },
+        {
+          "line": 258,
+          "assertion": "assert before.answer.approval.quantity == D(1)"
+        },
+        {
+          "line": 259,
+          "assertion": "assert after.answer.approval.quantity == D(\".8\")"
+        },
+        {
+          "line": 260,
+          "assertion": "assert canonical_json(before.record) != canonical_json(after.record)"
+        },
+        {
+          "line": 261,
+          "assertion": "assert before.record == check_record(\n        case[0], evaluate(*case).verdict, prev_hash=GENESIS_HASH, at_utc_ns=case[1].now_utc_ns\n    )"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_r10_replay_context.py::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them": {
+      "path": "tests/unit/risk/test_r10_replay_context.py",
+      "function_line": 267,
+      "test_source_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+      "complete_function_source_sha256": "d755df7ed608e79dd6c13f846791ee3d396f8b03061f3b5e690b80000b70337b",
+      "decorators": [
+        "pytest.mark.parametrize(\"changed\", [\"readings\", \"floored\", \"atr_bars\"])"
+      ],
+      "assertions": [
+        {
+          "line": 284,
+          "assertion": "assert derived.derived_hash == case[4].derived_hash"
+        },
+        {
+          "line": 286,
+          "assertion": "assert changed_context.context_hash != _capture(case).context_hash"
+        },
+        {
+          "line": 288,
+          "assertion": "assert restored.instruments[0] == rows[0]"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_reason_codes.py::test_c5_the_order_is_deterministic": {
+      "path": "tests/unit/risk/test_reason_codes.py",
+      "function_line": 210,
+      "test_source_sha256": "91b90e49d518dd8e82e76a0c4b29d5a0fc5dc484493c57c882d29558e0f594ed",
+      "complete_function_source_sha256": "d94d36122e410f06700aa8ddb7897d7bb30a036e17f1dd1f26a2887bdd927417",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 212,
+          "assertion": "assert [code.catalogue_index for code in every] == list(range(len(every)))"
+        },
+        {
+          "line": 214,
+          "assertion": "assert catalogue_order(shuffled) == tuple(every)"
+        },
+        {
+          "line": 215,
+          "assertion": "assert catalogue_order([RiskCode.SIZE_CLIPPED, RiskCode.LIMIT_LEVERAGE]) == (\n        RiskCode.LIMIT_LEVERAGE,\n        RiskCode.SIZE_CLIPPED,\n    )"
+        },
+        {
+          "line": 219,
+          "assertion": "assert catalogue_order([]) == ()"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_verify_gates.py::test_another_held_instruments_quality_is_checked_after_resealing": {
+      "path": "tests/unit/risk/test_verify_gates.py",
+      "function_line": 295,
+      "test_source_sha256": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+      "complete_function_source_sha256": "e2a977cf008e566e9e58d1b3b5cbbb9ad31b5415a11a8c0d96720e7972ed654d",
+      "decorators": [],
+      "assertions": [
+        {
+          "line": 315,
+          "assertion": "assert _verified(case)"
+        },
+        {
+          "line": 328,
+          "assertion": "assert not _verified(_resealed(case, inputs=raw[1].model_copy(update={\"markets\": markets})))"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_verify_gates.py::test_enabled_integrity_requires_its_own_current_unflagged_fact": {
+      "path": "tests/unit/risk/test_verify_gates.py",
+      "function_line": 275,
+      "test_source_sha256": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+      "complete_function_source_sha256": "221316657b8dbf5d5bd42828c285ace764c96e9329396495345e2ad480c412f8",
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"present\", \"flagged\", \"expected\"),\n    [(False, False, False), (True, True, False), (True, False, True)],\n)"
+      ],
+      "assertions": [
+        {
+          "line": 279,
+          "assertion": "assert _verified(case)"
+        },
+        {
+          "line": 280,
+          "assertion": "assert case[5].gate_policy is not None"
+        },
+        {
+          "line": 292,
+          "assertion": "assert _verified(_resealed(case, inputs=inputs, policy=policy)) is expected"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_verify_gates.py::test_foreign_p5_withdrawal_detection_is_a_global_raw_veto": {
+      "path": "tests/unit/risk/test_verify_gates.py",
+      "function_line": 340,
+      "test_source_sha256": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+      "complete_function_source_sha256": "763320abe173ba585a17a11d6d09aa1e8b4954922bc31cd9baf090079498566a",
+      "decorators": [
+        "pytest.mark.parametrize(\"other_venue\", [VenueId.BYBIT, VenueId.OKX])",
+        "pytest.mark.parametrize(\"permission\", [False, None, True])"
+      ],
+      "assertions": [
+        {
+          "line": 344,
+          "assertion": "assert _verified(case)"
+        },
+        {
+          "line": 359,
+          "assertion": "assert _verified(_resealed(case, inputs=inputs)) is (permission is not True)"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_verify_gates.py::test_raw_global_state_closes_a_resealed_open_report": {
+      "path": "tests/unit/risk/test_verify_gates.py",
+      "function_line": 102,
+      "test_source_sha256": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+      "complete_function_source_sha256": "d7e2a82970e2cf634af58921fa0c9580d0b8d7613333fdba49eb2c4240056113",
+      "decorators": [
+        "pytest.mark.parametrize(\"state\", [GlobalState.NO_TRADE, GlobalState.UNKNOWN])"
+      ],
+      "assertions": [
+        {
+          "line": 104,
+          "assertion": "assert _verified(case)"
+        },
+        {
+          "line": 112,
+          "assertion": "assert not _verified(_resealed(case, inputs=inputs))"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl": {
+      "path": "tests/unit/risk/test_verify_gates.py",
+      "function_line": 128,
+      "test_source_sha256": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+      "complete_function_source_sha256": "abfe9acf06265f26387e3f09470db206bca71764e555086ddefbb804219e9ec9",
+      "decorators": [
+        "pytest.mark.parametrize((\"extra_age\", \"expected\"), [(-1, True), (0, True), (1, False)])"
+      ],
+      "assertions": [
+        {
+          "line": 132,
+          "assertion": "assert _verified(case)"
+        },
+        {
+          "line": 139,
+          "assertion": "assert _verified(_resealed(case, inputs=inputs)) is expected"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state": {
+      "path": "tests/unit/risk/test_verify_gates.py",
+      "function_line": 90,
+      "test_source_sha256": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+      "complete_function_source_sha256": "3fe4ec0538ccf67dc5fc6fa2847464987e1c2e7490a17c4ca8f5f6176a0d8763",
+      "decorators": [
+        "pytest.mark.parametrize(\n    \"state\",\n    [\n        DataState.STALE,\n        DataState.GAP,\n        DataState.DESYNC,\n        DataState.CROSSED,\n        DataState.INVALID,\n        DataState.DISCONNECTED,\n        DataState.UNKNOWN,\n    ],\n)"
+      ],
+      "assertions": [
+        {
+          "line": 92,
+          "assertion": "assert _verified(case)"
+        },
+        {
+          "line": 98,
+          "assertion": "assert not _verified(_resealed(case, inputs=inputs))"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_verify_gates.py::test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality": {
+      "path": "tests/unit/risk/test_verify_gates.py",
+      "function_line": 439,
+      "test_source_sha256": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+      "complete_function_source_sha256": "e6b3a1ebb9ec6c4c3827e2cb29726e06183b2fe46ebe0a513b160120216ee5e7",
+      "decorators": [
+        "pytest.mark.parametrize(\n    (\"offset_ns\", \"allowed\"), [(0, True), (999_999, True), (1_000_000, False), (1_000_001, False)]\n)"
+      ],
+      "assertions": [
+        {
+          "line": 460,
+          "assertion": "assert answer.approval is not None"
+        },
+        {
+          "line": 468,
+          "assertion": "assert _verified((*resealed[:-1], GateAnswer(verdict=verdict, approval=approval))) is allowed"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_verify_gates.py::test_unjudged_book_requires_a_fresh_depth_sample": {
+      "path": "tests/unit/risk/test_verify_gates.py",
+      "function_line": 143,
+      "test_source_sha256": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+      "complete_function_source_sha256": "4fa7f6c6fc21fbee7a78690047de591dc60b8a02dd66452bcf0593e2da79e362",
+      "decorators": [
+        "pytest.mark.parametrize(\"depth_kind\", [\"missing\", \"old\", \"future\"])"
+      ],
+      "assertions": [
+        {
+          "line": 145,
+          "assertion": "assert _verified(case)"
+        },
+        {
+          "line": 146,
+          "assertion": "assert case[5].gate_policy is not None"
+        },
+        {
+          "line": 149,
+          "assertion": "assert depth is not None"
+        },
+        {
+          "line": 165,
+          "assertion": "assert not _verified(_resealed(case, inputs=case[1].model_copy(update={\"markets\": (market,)})))"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_verify_gates.py::test_virtual_global_guard_blockers_apply_to_the_same_virtual_book": {
+      "path": "tests/unit/risk/test_verify_gates.py",
+      "function_line": 260,
+      "test_source_sha256": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+      "complete_function_source_sha256": "9e45dac609cdfdc3a695225d16eaa6ee43ffe81127fb530ec4289b26981a3ae1",
+      "decorators": [
+        "pytest.mark.parametrize(\"flag\", [\"halt\", \"total_latch\"])"
+      ],
+      "assertions": [
+        {
+          "line": 262,
+          "assertion": "assert _verified(case)"
+        },
+        {
+          "line": 263,
+          "assertion": "assert case[5].guard is not None"
+        },
+        {
+          "line": 268,
+          "assertion": "assert not _verified(_resealed(case, policy=policy))"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    },
+    "tests/unit/risk/test_verify_gates.py::test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom": {
+      "path": "tests/unit/risk/test_verify_gates.py",
+      "function_line": 240,
+      "test_source_sha256": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+      "complete_function_source_sha256": "2fc89d61d962ce0a79878e172e5e640646ac2b73eaaeb4df389123a4d2a5c185",
+      "decorators": [
+        "pytest.mark.parametrize(\"flag\", [\"entry_blocked\", \"daily_latch\", \"unrestored\", \"stale\"])"
+      ],
+      "assertions": [
+        {
+          "line": 242,
+          "assertion": "assert _verified(case)"
+        },
+        {
+          "line": 244,
+          "assertion": "assert guard is not None"
+        },
+        {
+          "line": 247,
+          "assertion": "assert own.headroom_daily_usd > 0"
+        },
+        {
+          "line": 256,
+          "assertion": "assert not _verified(_resealed(case, policy=policy))"
+        }
+      ],
+      "expected_raises": [],
+      "selector_unmodified_all_parameter_cases_required": true
+    }
+  },
+  "positive_and_direct_gate_helpers": {
+    "tests/unit/risk/gate_support.py::approved_case": {
+      "path": "tests/unit/risk/gate_support.py",
+      "line": 47,
+      "sha256": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c",
+      "assertions": [
+        {
+          "line": 51,
+          "assertion": "assert report.open, report.codes"
+        },
+        {
+          "line": 52,
+          "assertion": "assert report.codes == ()"
+        },
+        {
+          "line": 54,
+          "assertion": "assert answer.verdict.decision in {\n        VerdictDecision.APPROVED,\n        VerdictDecision.APPROVED_CLIPPED,\n    }, answer.verdict.reason_codes"
+        },
+        {
+          "line": 58,
+          "assertion": "assert answer.approval is not None"
+        },
+        {
+          "line": 59,
+          "assertion": "assert answer.protection_approval is None"
+        },
+        {
+          "line": 60,
+          "assertion": "assert verify_approval(*case, answer)"
+        }
+      ]
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py::_refused": {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "line": 67,
+      "sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "assertions": [
+        {
+          "line": 72,
+          "assertion": "assert not report.open"
+        },
+        {
+          "line": 73,
+          "assertion": "assert report.codes == codes"
+        },
+        {
+          "line": 75,
+          "assertion": "assert answer.verdict.decision is VerdictDecision.REJECTED"
+        },
+        {
+          "line": 76,
+          "assertion": "assert answer.verdict.reason_codes == codes"
+        },
+        {
+          "line": 77,
+          "assertion": "assert answer.verdict.gates == report"
+        },
+        {
+          "line": 78,
+          "assertion": "assert answer.approval is None"
+        },
+        {
+          "line": 79,
+          "assertion": "assert answer.protection_approval is None"
+        }
+      ]
+    },
+    "tests/unit/risk/test_verify_gates.py::_resealed": {
+      "path": "tests/unit/risk/test_verify_gates.py",
+      "line": 37,
+      "sha256": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+      "assertions": [
+        {
+          "line": 43,
+          "assertion": "assert answer.approval is not None"
+        },
+        {
+          "line": 44,
+          "assertion": "assert answer.approval.provenance is not None"
+        }
+      ]
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py::_approved_case": {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "line": 70,
+      "sha256": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "assertions": [
+        {
+          "line": 120,
+          "assertion": "assert len({row.intent_id for row in reservations}) == len(reservations)"
+        },
+        {
+          "line": 121,
+          "assertion": "assert raw[0].intent_id not in {row.intent_id for row in reservations}"
+        },
+        {
+          "line": 122,
+          "assertion": "assert sum((Fraction(p.quantity) * 100 for p in held), Fraction(0)) == 20"
+        },
+        {
+          "line": 123,
+          "assertion": "assert sum((Fraction(r.quantity) * 100 for r in reservations), Fraction(0)) == Fraction(1, 5)"
+        },
+        {
+          "line": 126,
+          "assertion": "assert answer.approval is not None"
+        },
+        {
+          "line": 127,
+          "assertion": "assert verify_approval(*case, answer)"
+        }
+      ]
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py::_multi_account_case": {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "line": 208,
+      "sha256": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "assertions": [
+        {
+          "line": 260,
+          "assertion": "assert terms.clusters == ((\"BTC\", \"ETH\"), (\"XRP\",))"
+        },
+        {
+          "line": 261,
+          "assertion": "assert policy.ceiling is not None"
+        },
+        {
+          "line": 262,
+          "assertion": "assert policy.guard is not None"
+        },
+        {
+          "line": 286,
+          "assertion": "assert set(guard.venues) == {VenueId.BINANCE, VenueId.BYBIT}"
+        },
+        {
+          "line": 287,
+          "assertion": "assert origin.book is inputs.book"
+        },
+        {
+          "line": 288,
+          "assertion": "assert origin.source is GuardSource.VIRTUAL_ACCOUNT"
+        },
+        {
+          "line": 289,
+          "assertion": "assert not guard.live_on"
+        },
+        {
+          "line": 354,
+          "assertion": "assert len({row.intent_id for row in reservations}) == len(reservations)"
+        },
+        {
+          "line": 355,
+          "assertion": "assert intent.intent_id not in {row.intent_id for row in reservations}"
+        },
+        {
+          "line": 356,
+          "assertion": "assert all(row.valid_until_utc_ns > inputs.now_utc_ns for row in reservations)"
+        },
+        {
+          "line": 362,
+          "assertion": "assert Fraction(metrics.gross) == 140"
+        },
+        {
+          "line": 363,
+          "assertion": "assert Fraction(metrics.margin) == 140"
+        },
+        {
+          "line": 364,
+          "assertion": "assert metrics.position_count == len(own.positions) + len(other.positions)"
+        },
+        {
+          "line": 295,
+          "assertion": "assert intent.sizing is not None"
+        },
+        {
+          "line": 311,
+          "assertion": "assert earlier.protection is not None"
+        },
+        {
+          "line": 312,
+          "assertion": "assert earlier.protection.stop is not None"
+        },
+        {
+          "line": 314,
+          "assertion": "assert policy.guard_leverage is not None"
+        },
+        {
+          "line": 329,
+          "assertion": "assert approval is not None"
+        },
+        {
+          "line": 330,
+          "assertion": "assert approval.entry_price == D(100)"
+        },
+        {
+          "line": 331,
+          "assertion": "assert approval.quantity == D(\".5\")"
+        },
+        {
+          "line": 332,
+          "assertion": "assert approval.target_leverage == 1"
+        }
+      ]
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py::_fingerprint": {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "line": 131,
+      "sha256": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "assertions": [
+        {
+          "line": 132,
+          "assertion": "assert answer.approval is not None"
+        }
+      ]
+    }
+  },
+  "global_rules": [
+    "This rubric is prospective source read-review, not a result, baseline, run authorization or mutation acceptance.",
+    "Before any mutant the identical complete selector set must have a current GREEN baseline, with exact collected/JUnit cases and skip inventory; no shrinking parameter cases.",
+    "Require canonical/private module path and source hashes, restored source, clean bytecode, exact image/runtime/environment and complete logs. Timeout, cancellation, changed inventory, missing report, collection/setup/import/child-start/validation runtime errors are INFRA/NOT_KILL.",
+    "Reuse exact established R9 classifier. Only its assertion-like complete exit1 failures are candidate kills; manual review must then match the intended row oracle. Do not rewrite unexpected exceptions as assertions.",
+    "For gate-bypass mutants, require the direct raw GateReport.open/codes assertion or independently resealed verify_approval False oracle; a generic late CALC_FAILURE or merely absent approval can mask the bypass and is not sufficient.",
+    "CALC_FAILURE is an explicit expected DIRECT raw gate code for guard-origin mismatch; losing that raw code is meaningful. Distinguish this from late fallback.",
+    "For D2 positive semantic-order and D4 hostile-numeric regressions, same valid economics must stay fully approved with identical audit. A caught STATS_UNAVAILABLE/Rounded-to-noapproval can legitimately break that stated positive oracle; an escaped Decimal/validation exception remains NOT_KILL.",
+    "For codec/constructor admission negatives, expected DID NOT RAISE must show the forbidden input was admitted. Unrelated error-message regex changes or a different still-rejecting guard alone do not demonstrate the intended bypass.",
+    "A helper/positive failure unrelated to the edited behavior cannot claim a negative-gate kill. Preserve valid producer-derived guard/source, exact raw data and control economics; never fake a positive or weaken limits.",
+    "All56 current runnable rows remain in the rubric. Statically uncovered rows must honestly survive or be repaired in a separately reviewed later catalogue; never invent credit. The2 valid-schema equivalents get zero credit."
+  ],
+  "supporting_positive_scope": [
+    "Some direct negative constructor/codec selectors deliberately do not include the independent full positive pipeline selector. Their valid positives are the existing full numeric4-case and D7 full-context roundtrip tests in the authoritative gate; do not pretend those extra cases were selected in a mutant run.",
+    "The pinned reason-order selector runs in the runners fixed environment/seed. It does not alone prove this mutant under all0/1/4242 D3 seeds; require only the actual run evidence and retain broader D3 proof separately."
+  ]
+}

@@ -1,9 +1,11 @@
 """Functional SHADOW controls, not a120s or machine latency acceptance run."""
 from __future__ import annotations
 
+import ast
 import asyncio
 import copy
 import importlib.util
+import inspect
 import json
 from pathlib import Path
 import sys
@@ -60,15 +62,15 @@ class WholePathControls(unittest.TestCase):
         xv = source("observed")
         context = h.ReplayContext(base, xv, BUNDLE, "observed", .12)
         adapted = h.adapted_replay(base, context)
-        def nested(code, name):
-            for value in code.co_consts:
-                if hasattr(value, "co_code") and value.co_name == name:
+        def nested(tree, name):
+            for value in ast.walk(tree):
+                if isinstance(value, (ast.ClassDef, ast.FunctionDef)) and value.name == name:
                     return value
             raise AssertionError(name)
         for name in ("decode", "AuditedFeed"):
-            left, right = nested(base.replay.__code__, name), nested(adapted.__code__, name)
-            self.assertEqual(left.co_code, right.co_code)
-            self.assertEqual(left.co_names, right.co_names)
+            left = nested(ast.parse(inspect.getsource(base.replay)), name)
+            right = nested(adapted.adapted_ast, name)
+            self.assertEqual(ast.dump(left, include_attributes=False), ast.dump(right, include_attributes=False))
         self.assertIs(adapted.__globals__["full_interval_lag"], base.full_interval_lag)
         self.assertIs(adapted.__globals__["ReplaySocket"], base.ReplaySocket)
         with tempfile.TemporaryDirectory() as folder:
@@ -95,6 +97,8 @@ class WholePathControls(unittest.TestCase):
             self.assertTrue(result["storage_facts"]["reserve_guard_target"]["statvfs_ok"])
             self.assertFalse(result["reserve_guard_state"]["paused"])
             self.assertFalse(Path(result["storage_facts"]["temporary_output"]["path"]).exists())
+            self.assertGreaterEqual(result["cpu_s"], result["accepted_inner_cpu_s"])
+            self.assertIn("temporary-directory cleanup", result["cpu_measurement_scope"])
         self.assertEqual(results[0]["semantic_top_sha256"], results[1]["semantic_top_sha256"])
         self.assertIsNone(results[0]["receivedtops_totals"])
         self.assertEqual(results[1]["receivedtops_totals"], results[1]["expected_top_calls"])
@@ -120,6 +124,10 @@ class WholePathControls(unittest.TestCase):
         missing = copy.deepcopy(result)
         missing["observation_windows"].pop(0)
         self.assertIn("a production lag row lacks observer diagnostics", context.assess(missing))
+        missing = copy.deepcopy(result)
+        window = missing["terminal_partial_window"]["receivedtops"]
+        window[next(s for s, count in window.items() if count)] -= 1
+        self.assertIn("persisted plus terminal receivedtops do not equal independent top counts", context.assess(missing))
 
     def test_corrupt_received_frame_is_rejected_by_actual_decode_path(self):
         original = base.ReplaySocket

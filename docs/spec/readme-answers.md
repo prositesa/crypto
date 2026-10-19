@@ -306,3 +306,6 @@ The user will notify this chat when he is home and connected to the router. Prep
 verify any pending router files, but defer deployment until that notification. Continue
 publishing code, evidence, handoffs and the SAME existing shared memory to GitHub meanwhile.
 This changes deployment timing, not product rules or the required sync deploy checks.
+The existing background loop also deploys when manifest.auto_deploy is true, so the
+manifest's switch is temporarily false; GitHub synchronization stays enabled. Restore
+router deployment after the user confirms he is connected and the normal checks pass.

@@ -54,6 +54,26 @@ commit. History stays in git; this file says only what is true now.
   to the router. Prepare/review payloads here, but do not deploy router files until that
   notification. No router payload has been changed in this R9 continuation. Ordinary
   source/cache/memory publication to GitHub continues; a GitHub push is not a router deploy.
+  Enforced by setting .cache/sync-router/manifest.json auto_deploy=false (was true), because
+  the existing background watch loop otherwise calls deploy --yes. Keep GitHub sync running;
+  re-enable deployment only after his connected-at-home notification and the normal checks.
+
+- R9 active integration detail: contracts checkpoint 96e808ee explicitly pushed to main
+  (normal sync keeps dirty in-progress files in sync-wip and may defer main pushing).
+  Component run: 90 passed, two verifier-fixture failures (safe-box wire encoded with the
+  L0 encoder); fixture fix underway. Verifier is not accepted yet; source lint cleanup and
+  actual independent-budget tests still pending. The derived method hash also exposed a
+  computed float (ewma_lambda): hash explicit method fields, never relax canonical JSON.
+  Entry must bind quantised stress/matrix/clusters, not trust unmatched supplied book terms.
+  Widening MOVE_PROTECTION needs a separate sealed management approval, not a fabricated
+  entry order and not permanent CALC_FAILURE. That contract is now being implemented.
+  Internal same-task file ownership: entry helper edits risk_evaluate; verifier helper edits
+  risk_verify + its test; protection helper edits risk_verdict/risk_ports + its test; root
+  owns test_engine_rules, docs/memory/evidence and coordinates integration. No overlapping edits.
+  Paper producer debt: SI1's coin golden A=21.80/X=19.80/K=2.00 does not match the published
+  inverse formula and rounding (W=19.95151516, K=2.004 for the cited figures). Current paper
+  facts require explicit virtual settlement x_pos_usd without inventing that producer. Resolve
+  against independent settlement equations/goldens before claiming end-to-end PAPER readiness.
 
 - DOCKER FOLLOW-UP COMPLETE, 2026-10-19: native authoritative gate P4-R8/run-0003 is GREEN
   on commit 0399298c39fab6ea7a95ad9a362d5878db4897ab. EACH leg: 21,172 passed, 5 failed,

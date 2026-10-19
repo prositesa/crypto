@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 120
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_stop_and_take_profit_equalities_are_reported_with_other_early_failures[101-100-100-None-RISK.STOP_ALREADY_CROSSED]",
+   "kind": "failed",
+   "fingerprint": "bb0a6178cbba41787394c4633e969c677dfa51c02ad2c9760dc05b56ae833b83",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,) == (<RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'>, <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>)",
+    "E",
+    "E     At index 0 diff: <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'> != <RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'>",
+    "E     Right contains one more item: <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'>,",
+    "E           <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

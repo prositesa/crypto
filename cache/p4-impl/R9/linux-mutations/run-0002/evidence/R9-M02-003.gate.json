@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 120
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_stop_and_take_profit_equalities_are_reported_with_other_early_failures[100-101-100-None-RISK.STOP_WRONG_SIDE]",
+   "kind": "failed",
+   "fingerprint": "2f95fc7bd829866d7606347bf0aee7266d1e42507e2d6ed03b7c8d148a15401d",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,) == (<RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>, <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>)",
+    "E",
+    "E     At index 0 diff: <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'> != <RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>",
+    "E     Right contains one more item: <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>,",
+    "E           <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

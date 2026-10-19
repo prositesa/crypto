@@ -1,0 +1,51 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 39
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_budget_controls.py::test_each_current_budget_binds_below_the_other_independent_caps[notional1-working]",
+   "kind": "failed",
+   "fingerprint": "97060fd3b45d8419fbc4c1c0747ad4597b996e0f244d01cc4f382d3c21d516c0",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_budget_controls.py::test_each_current_budget_binds_below_the_other_independent_caps[notional2-working]",
+   "kind": "failed",
+   "fingerprint": "97060fd3b45d8419fbc4c1c0747ad4597b996e0f244d01cc4f382d3c21d516c0",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_budget_controls.py::test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped[previous_quantity1-expected1-RISK.LIMIT_RISK_PER_TRADE]",
+   "kind": "failed",
+   "fingerprint": "c59744f2ce39c1194466d11f0d51ab78c7c8914b93c10d54f9f23e28ec507777",
+   "lines": [
+    "E   AssertionError: assert <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'> is <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>",
+    "E    +  where <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.INV_LOSS_CHAS",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'>), binding_constraint=<R"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_budget_controls.py::test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped[previous_quantity2-expected2-RISK.LIMIT_RISK_PER_TRADE]",
+   "kind": "failed",
+   "fingerprint": "ff59ce89192b1197404cb9eaa5307cbd386e061e35d6e9eba8e688a1f5ed4658",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  }
+ ],
+ "skips": {}
+}

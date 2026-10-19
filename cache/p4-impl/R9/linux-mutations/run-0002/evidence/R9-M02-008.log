@@ -1,0 +1,18 @@
+.......F................................................................ [ 59%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+_ test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[1-True] __
+tests/unit/risk/test_engine_boundaries.py:150: in test_flat_setting_leverage_range_includes_one_and_its_exact_maximum
+    assert codes == (() if allowed else (RiskCode.LIMIT_LEVERAGE,))
+E   AssertionError: assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == ()
+E     
+E     Left contains one more item: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>
+E     
+E     Full diff:
+E     - ()
+E     + (
+E     +     <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,
+E     + )
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[1-True]
+1 failed, 120 passed in 2.35s

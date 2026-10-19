@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 71
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-fast-venue]",
+   "kind": "failed",
+   "fingerprint": "81b4081b2a5283ea0f69c394d98c9014c579fb944bf632eb7a847419361a3050",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[fast-venue]",
+   "kind": "failed",
+   "fingerprint": "7670c73d5a3437fca6c0df2f9b46801988ef9e58828e1ab25d2497c45c4a5ca9",
+   "lines": [
+    "E   AssertionError: assert not True",
+    "E    +  where True = FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=10).allowed",
+    "E    +    where FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=10) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('1.2923694'), next_funding_usd=Decimal('0'), daily_usd=Decimal('100'), drawdown_usd=Decimal('100'), total_usd=Decimal('100'), fast_venue_usd=Decimal('1.3174'),"
+   ]
+  }
+ ],
+ "skips": {}
+}

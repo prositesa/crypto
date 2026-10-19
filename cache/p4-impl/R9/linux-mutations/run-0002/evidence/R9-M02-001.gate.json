@@ -1,0 +1,43 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 41
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-drawdown-hard]",
+   "kind": "failed",
+   "fingerprint": "2ef775608ec9921413cc0af0e6dbfadec1b86544bd8c8cf98f73af51205706f3",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-drawdown-working]",
+   "kind": "failed",
+   "fingerprint": "2ef775608ec9921413cc0af0e6dbfadec1b86544bd8c8cf98f73af51205706f3",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

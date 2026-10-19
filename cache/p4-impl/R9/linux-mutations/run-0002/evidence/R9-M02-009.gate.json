@@ -1,0 +1,43 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 119
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[5-True]",
+   "kind": "failed",
+   "fingerprint": "4236e07ab121657ec6503c48ea5a2925bac9c0fe3f164aa148b6cd9311086ec0",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == ()",
+    "E",
+    "E     Left contains one more item: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>",
+    "E",
+    "E     Full diff:",
+    "E     - ()",
+    "E     + (",
+    "E     +     <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,",
+    "E     + )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_setting_hard_leverage_fifty_survives_higher_working_and_venue_caps",
+   "kind": "failed",
+   "fingerprint": "4236e07ab121657ec6503c48ea5a2925bac9c0fe3f164aa148b6cd9311086ec0",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == ()",
+    "E",
+    "E     Left contains one more item: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>",
+    "E",
+    "E     Full diff:",
+    "E     - ()",
+    "E     + (",
+    "E     +     <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,",
+    "E     + )"
+   ]
+  }
+ ],
+ "skips": {}
+}

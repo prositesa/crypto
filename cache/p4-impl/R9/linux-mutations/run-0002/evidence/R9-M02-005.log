@@ -1,0 +1,18 @@
+..F..................................................................... [ 59%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+_ test_stop_and_take_profit_equalities_are_reported_with_other_early_failures[100-100-99-100-RISK.TAKE_PROFIT_WRONG_SIDE] _
+tests/unit/risk/test_engine_boundaries.py:84: in test_stop_and_take_profit_equalities_are_reported_with_other_early_failures
+    assert answer.verdict.reason_codes == catalogue_order((RiskCode.STALE_INTENT, code))
+E   AssertionError: assert (<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,) == (<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>, <RiskCode.TAKE_PROFIT_WRONG_SIDE: 'RISK.TAKE_PROFIT_WRONG_SIDE'>)
+E     
+E     Right contains one more item: <RiskCode.TAKE_PROFIT_WRONG_SIDE: 'RISK.TAKE_PROFIT_WRONG_SIDE'>
+E     
+E     Full diff:
+E       (
+E           <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,
+E     -     <RiskCode.TAKE_PROFIT_WRONG_SIDE: 'RISK.TAKE_PROFIT_WRONG_SIDE'>,
+E       )
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_stop_and_take_profit_equalities_are_reported_with_other_early_failures[100-100-99-100-RISK.TAKE_PROFIT_WRONG_SIDE]
+1 failed, 120 passed in 2.36s

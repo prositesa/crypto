@@ -1,0 +1,31 @@
+........F............................................................... [ 59%]
+......F..........................................                        [100%]
+=================================== FAILURES ===================================
+_ test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[5-True] __
+tests/unit/risk/test_engine_boundaries.py:150: in test_flat_setting_leverage_range_includes_one_and_its_exact_maximum
+    assert codes == (() if allowed else (RiskCode.LIMIT_LEVERAGE,))
+E   AssertionError: assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == ()
+E     
+E     Left contains one more item: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>
+E     
+E     Full diff:
+E     - ()
+E     + (
+E     +     <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,
+E     + )
+___ test_setting_hard_leverage_fifty_survives_higher_working_and_venue_caps ____
+tests/unit/risk/test_engine_rules.py:439: in test_setting_hard_leverage_fifty_survives_higher_working_and_venue_caps
+    assert (
+E   AssertionError: assert (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,) == ()
+E     
+E     Left contains one more item: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>
+E     
+E     Full diff:
+E     - ()
+E     + (
+E     +     <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,
+E     + )
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[5-True]
+FAILED tests/unit/risk/test_engine_rules.py::test_setting_hard_leverage_fifty_survives_higher_working_and_venue_caps
+2 failed, 119 passed in 2.32s

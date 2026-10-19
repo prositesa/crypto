@@ -1,0 +1,43 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 41
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-day-hard]",
+   "kind": "failed",
+   "fingerprint": "2ad01db83bd9d7d82195abb1491140e9adaf9a270e3b19a3bf4fac7e71e76782",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-day-working]",
+   "kind": "failed",
+   "fingerprint": "2ad01db83bd9d7d82195abb1491140e9adaf9a270e3b19a3bf4fac7e71e76782",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

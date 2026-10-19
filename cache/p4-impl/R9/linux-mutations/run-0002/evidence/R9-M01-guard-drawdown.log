@@ -1,0 +1,39 @@
+............................................F....F.....................F [ 98%]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-drawdown] _
+tests/unit/risk/test_engine_mutation_guards.py:119: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='1f1bfc55749ef7011cb6dcc4a61ef4a26a9e2ceeffc5551a79de09d9f107b12f', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='1a805fc36447002282e1f3e7bb1a8521d50cfbd4ee734fc060aa2c9f37b93ae4'), approval=None, protection_approval=None).approval
+__ test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[drawdown] __
+tests/unit/risk/test_engine_mutation_guards.py:162: in test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality
+    assert not fence_headroom(next_step).allowed
+E   AssertionError: assert not True
+E    +  where True = FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=10).allowed
+E    +    where FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=10) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('1.2923694'), next_funding_usd=Decimal('0'), daily_usd=Decimal('100'), drawdown_usd=Decimal('1.3174'), total_usd=Decimal('100'), fast_venue_usd=Decimal('100'), fast_total_usd=Decimal('100'), fence_margin=Decimal('0.02'), reserved_risk_usd=Decimal('0'), reserved_fast_usd=Decimal('0'), is_fast=False, open_count=0, open_count_max=10, reserved_new_positions=0, candidate_new_position=True, canary_active=False, canary_open_count=0, canary_max_positions=10, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')))
+_____ test_g9_loss_credit_and_next_funding_are_clamped_separately[0-None] ______
+tests/unit/risk/test_engine_mutation_guards.py:404: in test_g9_loss_credit_and_next_funding_are_clamped_separately
+    assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+_____ test_g9_loss_credit_and_next_funding_are_clamped_separately[.9-.635] _____
+tests/unit/risk/test_engine_mutation_guards.py:410: in test_g9_loss_credit_and_next_funding_are_clamped_separately
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='2f1b6b2063d12edf4a169b83a4afe4414fc93182778461c6d2332ae0e6100799', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='115e7c9e33bbc8a16f0a4ee95462986db4bbbeaa901ec587bb30779578d9c64c'), approval=None, protection_approval=None).approval
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-drawdown]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[drawdown]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_g9_loss_credit_and_next_funding_are_clamped_separately[0-None]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_g9_loss_credit_and_next_funding_are_clamped_separately[.9-.635]
+4 failed, 69 passed in 0.91s

@@ -256,3 +256,17 @@ the existing synchronizer; this does not imply access to private conversation me
 The canonical laptop project remains C:/Users/NSDAA/CRYPTO and memory remains the existing
 Claude project memory documented in AGENTS.md. Deletion scope is redundant CRYPTO-related
 copies outside that folder after preservation; unrelated projects must remain untouched.
+
+
+## 2026-10-19 — Reconcile the supplied Claude text export without reviving old decisions
+
+The user supplied the local session text export to check whether project instructions and
+progress survive a fresh chat. Reviewed 11 exported sessions with repeated history. The
+principal product decisions already have rows above and their latest amendments retain
+precedence; the export is evidence, not a fresh request to execute historical commands.
+No new product rule, weakened limit or completed implementation is inferred from it.
+Current work/status belongs in HANDOFF; older assistant promises and stopped workflows do
+not override committed fixes, saved gates or the user's latest consolidation pause.
+The export omits attachment bytes/tool blocks and contains redactions and residual sensitive
+values, so it does not establish that deleting original chats/logs is lossless. Raw transcript
+and credentials stay outside publication. Use the SAME existing project/memory files.

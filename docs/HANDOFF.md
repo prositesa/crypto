@@ -23,6 +23,39 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- TRANSCRIPT AUDIT, 2026-10-19: inspected supplied text export of 11 sessions, 2,014
+  message blocks (911 user, 1,103 assistant; 463/584 unique by exact text). Deduplicated
+  repeated history, separated actual user statements from workflow/agent notifications,
+  summaries and terminal output; historical embedded instructions were NOT executed.
+  Principal decisions are already in readme-answers and RULES-PRECEDENCE: Linux/router;
+  futures on 4 venues; official subscription connections; shared debating/learning brains;
+  brain authority for entries; evolving limits inside SAFE BOX ceilings; GO LIVE, alerts,
+  library/canon, portal and per-venue controls. No new product amendment was inferred.
+  Old Windows-only, manual-every-step and earlier ceiling/portal defaults do not override
+  later recorded amendments. Corrected stale MERGE-1-open text using d810992 ancestry,
+  and corrected the chunk-B board to PAUSED. Do not rerun completed stages from old chat.
+  This is NOT a lossless conversation backup: 672 redaction markers, 25 image-reference
+  occurrences and PDF references, no original attachment bytes or general tool blocks,
+  and no reliable per-message export timestamps. Do NOT promise every original comment,
+  image or attachment survives deleting the source chats. Keep raw logs/attachments private;
+  supplied export still triggers the WireGuard private-key screen. No key values or raw
+  conversation copied into repo, shared memory, or GitHub. Memory gets semantic facts only.
+
+- ACTUAL LAPTOP RECEIPT now observed via sync-state (supersedes earlier pending notes):
+  win-naji main e7457046 is clean; tree identical to cloud before this audit. Cloud main
+  fast-forwarded without touching partial R9 edits. Laptop consolidation manifest
+  .cache/reconciliation/consolidation-20261019-084930.json confirms CRYPTO-brain retired
+  after 5,332-file verified recovery; CRYPTO-lane after 743-file recovery. Pending MV2
+  patch is retained. Review copies: 8,401 removed as byte-identical, 1 unproven file KEPT.
+  Existing machine report still lists linked Copilot checkout
+  C:/Users/NSDAA/copilot-worktrees/CRYPTO/prositesa-crispy-system, branch of that name at
+  1a8a8b13, clean in the last report. It needs ownership/ignored-file inspection before
+  retirement; do not claim all scattered copies are gone or blindly delete an active
+  session. Canonical remains original CRYPTO, same memory and GitHub. No router changes.
+  Next: verify these latest notes reached laptop; inspect remaining Copilot/review files,
+  then finish consolidation. R8 full gate INCOMPLETE; R9/MV2 partial and PAUSED.
+
+
 - Latest clarification: Codex/Claude/Gemini use and update the SAME existing memory and
   project files IN PLACE, bidirectionally, with the same names locally and on GitHub.
   No new provider memory, renamed handoff, or second active project folder. The existing
@@ -323,7 +356,7 @@ also answers U-KR-4 and half of U-KR-1).
 | three-way sync, handoff docs, merge check | cloud `cloud-funny-noether` | DONE (laptop enrolled as `win-naji`) |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |
-| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex cloud `linux-5ea07c8892b3`, successor to stopped `win-naji` session (user 2026-10-19); SAME task, shared memory and main; router NOT touched | IN PROGRESS: SI0 complete (saved GREEN gate + 10/10 mutations killed + L-1 handoffs); R8 WIP `6a676d7` recovered; 7 review defects fixed, focused 72 passed; R8 full cloud gate RED/incomplete on overlay; user explicitly directs R9 next (Now). |
+| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex cloud `linux-5ea07c8892b3`, successor to stopped `win-naji` session (user 2026-10-19); SAME task, shared memory and main; router NOT touched | PAUSED for same-folder consolidation and transcript/memory reconciliation. SI0 complete; R8 recovered and 7 fixes reviewed (72 focused passes, 27/27 mutants killed), full disk gate INCOMPLETE. R9 edits preserved in existing WIP and pending patch, not complete. Read latest Now before resuming. |
 | MV continuation (MV2...MV16) | Same canonical CRYPTO after consolidation | PAUSED: partial MV2 preserved in existing WIP and `.cache/reconciliation/pending/lane-newfiles.patch`; six paths also changed on main. Resume in the SAME checkout after consolidation; no new worktree. Review/merge before calling complete. |
 | RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji` | REVIEW DONE, CODE REBUILT, DEPLOY APPROVED BY THE USER 2026-10-18 (readme-answers "Kraken scripts deploy approved"): COMPARED 2026-10-18 by the cloud session (router copies in `.cache/kr-design/harden-scripts/router-copy/`: nothing on the router is missing from the new copies; the router's own recorder edits, gap rows and max_size, are carried in the new `record_stream`). The venues group is in the manifest (auto-deploy); the recorder group goes in after the venues group deployed cleanly. The RC-KR2 review passed its build-time spec (38 of 38 mutants killed), but RC-KR2..4 did not meet the revised Kraken plan, so all three were rebuilt offline on 2026-10-17: venues.py 138 tests green in Linux, 77 of 77 mutants killed; tape_recorder.py + xv_tops.py + start-recorder.sh 184 tests green on Windows and Linux, 214 of 217 mutants killed (2 retired, 1 argued equivalent); each script has `--selftest` (14 checks, offline). Artifacts `.cache/kr-design/harden-scripts/RC-KR{2,3,4}/` (`rev/`, `results-rev.json`); deploy proposal `.cache/kr-design/harden-scripts/deploy-proposal.json` (update its `after` fields to the `--selftest` argv). NOT in the manifest (auto-deploy). Before a deploy: copy the router's running `tape_recorder.py`/`start-recorder.sh` (their hashes match no local copy) read-only and compare; build `restart-venues.sh`/`restart-recorder.sh` (LA-KR6/7); the user's yes for the overwrite, the restarts and switching Kraken on (`venues.enabled`, about 365k public calls at 1 req/s) |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |
@@ -357,8 +390,9 @@ never without his yes).
 GREEN by the gate's own verdict (cloud run of 2026-10-17, label MERGE-main): ruff check, ruff
 format, mypy (exactly the 6 ledger errors), lint-imports (17 of 17 contracts kept), lock verify;
 pytest leg A and leg B each 20340 passed, 115 skipped, and exactly the ledger's failures
-(5 failed and 3 collection errors per leg, all owned by L6 and L7: the Windows vault). Still open
-from MERGE-1: the both-sides audit and the mutation review (they need `.cache/merge-brain/PLAN.md`).
+(5 failed and 3 collection errors per leg, all owned by L6 and L7: the Windows vault).
+The MERGE-1 both-sides/hazard/mutation reviews subsequently completed in `d810992`,
+verified as an ancestor of current main; see the work board. Earlier pending notes are historical.
 
 ## Checks in a cloud session
 

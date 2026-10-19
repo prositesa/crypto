@@ -2,17 +2,17 @@
 - [Continue without asking](feedback_continue-without-asking.md) — sequential handoff in the same checkout; reuse completed work and saved checks, continue at the first unfinished step; chain phases without needless questions
 - [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
 
-LATEST 2026-10-19 (ACTIVE sequential R9 continuation): user resumed the whole build
-through session usage and requires GitHub checkpoints. Same win-naji session and
-original checkout/shared memory. R8 native gate GREEN is accepted, not rerun.
-R9 partial patch reviewed/recovered; contracts checkpoint 96e808ee has 1200 native
-cases covered plus 29 new contract tests, lint/types pass. Reduction branch has
-13 native passes. Fences have 37 passes plus 4 affected virtual-authority cases;
-entry/verifier integration and R9 full Docker gate/mutations remain incomplete.
-Read latest HANDOFF before work. User will notify when connected at home: DEFER
-ROUTER DEPLOYMENT until that notification. Continue GitHub code/cache/memory sync.
-R9/MV2 are not finished; no production/trading activation. Existing same files only.
-
+LATEST 2026-10-19 (ACTIVE sequential R9 continuation): same original win-naji
+checkout/main/session and shared memory. R8 Docker GREEN accepted, not repeated.
+R9 contracts checkpoint 96e808ee pushed (1200 native cases, including 29 new).
+Next fence/management-contract checkpoint: 156 native passes, ruff/mypy PASS;
+explicit virtual guard facts, GR-1 fences, separate sealed protection payload,
+policy hash with legacy compatibility. Entry/verifier integration remains active.
+Prior 26 rule/property passes precede stricter G7 tier validation: fixture corrected
+from m_eff .005 to actual tier .010; current direct basic entry APPROVED again.
+Family, management and mutation/full Docker R9 acceptance still pending; NOT DONE.
+Router auto_deploy=false until user explicitly says home/connected. Continue all
+code/cache/THIS SAME memory GitHub sync. Exact next step/ownership in HANDOFF.
 
 Shared by Claude, Codex and Gemini at the user's request (2026-10-18): use this existing
 index and linked notes, never a separate provider memory.

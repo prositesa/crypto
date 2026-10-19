@@ -10,23 +10,29 @@ metadata:
 
 ## Latest verified state: sequential R9 continuation, 2026-10-19
 
-- After R8 GREEN the user resumed the full build through available session usage,
-  with every checkpoint published to GitHub. Same win-naji/Codex session and main;
-  no new checkout, task lane or provider memory. R9.patch reviewed/recovered in place.
-  Contracts/config checkpoint 96e808ee: signed funding, guard maintenance, approval
-  provenance, nullable protection metadata and legacy R2 hashes; defaults export
-  regenerated. Native 1199 pass + stale-export failure corrected/rerun PASS; 29
-  new contract cases included; lint/mypy pass. A test_inputs native run hung in
-  Windows asyncio.socketpair.accept at line1060 and was stopped, not accepted.
-  Root protective-action tests 13 pass without limits/state/market/guard. Fences
-  37 native pass, then 4 affected virtual-authority cases pass. Entry and independent
-  verifier integration still ongoing. NO R9 full GREEN/mutation completion yet.
-  A contradictory SI1 coin golden and virtual x_pos settlement producer remain
-  explicit verification debt; never weaken a fence to fit an unexplained number.
-  User will say when home/connected to router: defer ALL router deployment until
-  that notification. Continue code/evidence/shared-memory GitHub publication.
-  Exact current file ownership/next work in HANDOFF; do not repeat completed R8.
-
+- User resumed full build through session usage, publishing all checkpoints. Same
+  win-naji/main/Codex session; no new checkout/lane/provider memory. R9.patch audited
+  and recovered in place. Contracts checkpoint 96e808ee explicitly pushed: signed
+  funding, guard maintenance, provenance, nullable reductions, legacy R2 hashes and
+  regenerated export. 1200 focused native cases covered, including 29 new; lint/types
+  pass. Native test_inputs socketpair hang was stopped, NOT accepted as GREEN.
+- Fence/management-contract checkpoint: 156 native passes for ceilings/protection/
+  R9 contracts/wire parity; ruff/mypy pass on all five affected source/test files.
+  Pure GR-1 and explicit virtual-account paper facts, no live-account data copying;
+  management approvals are separate sealed payloads with held qty/leverage/margin,
+  and new verdict policy_hash preserves old hashes when absent.
+- Entry/verifier integration still active: previous 26 root rule/property passes;
+  new G7 tier validation exposed fixture m_eff .005 below actual MMR .010; corrected
+  to .010 and direct basic entry now passes independent verification again. Broader
+  rerun pending. Review fixes exact tiny funding, actual ADD wallet, A9 inverse hedge
+  delta and post-order guard tier coverage; independent regression coverage pending.
+  Widening management applies full Kelly/brake/authority chain to allowed budget,
+  rejects whole held quantity if over, never clips or manufactures an entry.
+- R9 full Docker/mutations NOT complete. SI1 coin golden/virtual x_pos settlement
+  producer debt remains explicit. R8 accepted evidence reused, no fence weakened.
+  Router deployment deferred until user says home/connected; manifest auto_deploy
+  false prevents background deploy while ordinary GitHub code/cache/memory sync
+  continues. Read latest HANDOFF for current file ownership and exact next step.
 ## Previous verified receipt: laptop Docker completion, 2026-10-19
 
 - User resumed pending Docker work in the SAME original CRYPTO/main, Codex desktop

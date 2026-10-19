@@ -32,6 +32,27 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- ROUTER PERFORMANCE FOLLOW-UP, SAME claim 2026-10-19: replay plain JSON and script
+  DEPLOYED through synchronizer; all11 remote SHA256 match, final dry-run empty. Source
+  script508c5879/frame00b256ff, both independently byte-proven on immutable origin/sync-state
+  39eee73efa905839d6a7408f3b111623f005dfe4. Plain11,712,436B travels via existing filters;
+  old gzip candidate retained as history. First bootstrap frame after-check mistakenly
+  expected schema1; it refused/rolled back, script unattempted, live recorder unaffected.
+  Fixed to reviewed schema2 and locally executed exact check; second deploy PASS.
+  Actual arm64 full replay RUNNING, root shell22445, cache arm64-replay/run-0001/ under
+  router-resume. Binance first120s PASS360000frames,0.233498core,p991.365669ms; remaining
+  results pending. No duplicate run. Recorder original4 files FROZEN while it runs.
+  IMPORTANT: independent review confirms live unflagged43.499ms Binance/20.541ms Kraken
+  already fail PLAN LA-KR7(b), regardless scoped replay. Required Kraken BTC+ETH/other11
+  split is now being designed/implemented ONLY in router-resume/split-work shadow files,
+  not another checkout. Distinct locks/file/maintenance/summary ownership, one index,
+  no dropped coin and safe legacy stop required before reviewed production replacement.
+  Root keeps auto_deploy=false during this unfinished source review. Do not start the
+  U-KR-23 evidence clock or claim RC-KR4 GREEN. Diagnose Binance live latency as well.
+  During replay wait, same R10 claim's positive fixture-only fixes are in progress in
+  family_support.py/test_verify_independence.py; two positive baselines PASS/static PASS,
+  focused82PASS/5FAIL being diagnosed, not accepted. No production R10 gate relaxed.
+
 - ROUTER FIRST10MIN verified at12:36:33UTC: traffic top rows Binance60200, Bybit39826,
   OKX38300, Kraken22661, no ERROR lines. Kraken trade/ticker files grow. Retain LIVE
   p99 exceptions Binance43.499ms/Kraken20.541ms; RC-KR4 is NOT accepted. Captured all13

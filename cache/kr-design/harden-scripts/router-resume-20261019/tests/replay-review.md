@@ -1,6 +1,6 @@
 # Independent replay harness audit — 2026-10-19
 
-Publication update: the gzip candidate below is historical because the existing sync suffix filter excludes .gz. Root requested a plain JSON bundle within the existing 25 MiB limit. Plain-format candidate review and actual sync-state byte verification are pending; the historical hashes below are not the current deployment receipt.
+Publication update: the gzip candidate below is historical because the existing sync suffix filter excludes .gz. Root requested a plain JSON bundle within the existing 25 MiB limit. Plain-format candidate review is cleared in the superseding section below; actual sync-state byte verification is pending; the historical hashes below are not the current deployment receipt.
 
 Decision: CLEARED for the scoped offline router capacity measurement. No outstanding code-review blocker or failed focused check remains in the frozen candidate below. This clearance is not RC-KR4 acceptance. No original recorder/venues source was changed or existing broad suite rerun by this audit.
 
@@ -43,3 +43,18 @@ For first deployment, frame BEFORE script is sound: the frame has an independent
 The runtime JSON explicitly reports incomplete RC-KR4 acceptance. The transport is in-memory and excludes actual websocket framing/network work. Temporary output does not establish production NVMe storage latency. Repeating a real quiet-market capture at cascade message rates does not reproduce every cascade's size/depth mix. The startup cross-venue REST price check is bypassed deliberately for offline historical replay.
 
 Next: root deploys only the cleared script and gzip through sync_state.py deploy, then runs the unchanged 120 s default command on native router arm64 and retains every result. No full-duration router result is asserted by this pre-run audit. The first-day live requirement remains open; root's first ten-minute proof already retains unflagged Binance 43.499 ms and Kraken 20.541 ms p99 exceptions. Those observations must not be erased or relabeled GREEN even if this scoped replay passes.
+
+## Superseding plain JSON publication review
+
+Local plain-format delta is CLEARED. The synchronizer suffix/secret filters remain unchanged. The historical gzip receipt above is retained; current runtime artifacts use xv_replay_frames.json so the bundle can travel in sync-state under the existing 25 MiB bound.
+
+| Current artifact | SHA256 |
+|---|---|
+| harness-work/xv_replay.py | 508c58794418961e39394e914835e3a056d2166cb012db4258b79065a0c366a2 |
+| harness-work/xv_replay_frames.json | 00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f |
+| harness-work/test_xv_replay.py | da8eddacc6336acc3ff20cbd27bc61b0c650ef82c3e7403808edc8fd4bceb8eb |
+| harness-work/build_xv_replay_frames.py | 05386fba3b0be25ddc5b37b8b72618bd101495d49bbc741a897c44d4633c8b3b |
+
+Independent disk verification in plain-format-audit.json shows the 11,712,436 plain bytes equal EXACTLY the decompression of the reviewed prior gzip. Every original payload, receive timestamp, sequence, coverage check and scope limit is therefore unchanged. A direct diff against the staged historical script shows only the gzip import removal, pinned bundle SHA update, direct json.loads(data) and .json default filename. No pacing, CPU/lag threshold or production path changed. Helper's new seven focused Linux checks PASS in 3.316 s; no existing broad suite rerun was requested or performed.
+
+Root must align the wrapper checked filename and frame manifest destination/after-check with plain JSON, then sync before deployment. Actual published raw sync-state byte verification is pending the root's sync completion; this is publication verification debt, not a reason to relax the suffix filter.

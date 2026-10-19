@@ -1,5 +1,15 @@
 # Separate recorder replay harness validation — 2026-10-19
 
+## Current publication format: plain JSON (supersedes gzip below)
+
+The synchronizer excludes `.gz`; therefore the final runtime artifact is **xv_replay_frames.json**, not the older gzip artifact. No sync filter was relaxed. Plain11,712,436 bytes is below25MiB and equals the exact decompressed bytes of the previously audited fresh all13 gzip bundle. Original capture payloads/provenance are unchanged. The builder now reproduces plain JSON; the loader checks its new hash and reads JSON directly.
+
+Current frozen hashes: script **508c58794418961e39394e914835e3a056d2166cb012db4258b79065a0c366a2**; plain frame **00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f**; focused test **da8eddacc6336acc3ff20cbd27bc61b0c650ef82c3e7403808edc8fd4bceb8eb**; builder **05386fba3b0be25ddc5b37b8b72618bd101495d49bbc741a897c44d4633c8b3b**.
+
+Format-only focused rerun: **7 PASS, 3.316 s, exit0**, same narrow-mounted offline Docker invocation below. Actual `--selftest` remains included. Only harness-work files were changed by this format fix. Root owns updating the dedicated wrapper's frame filename to `.json`, replacing staged runtime artifacts/manifest, and checking that exact final sources reached sync-state before deployment. The frame's router self-check uses stdlib SHA256+JSON (no gzip). The old gzip stays local historical evidence only.
+
+## Previous gzip candidate evidence (historical)
+
 The four reviewed production files remain byte-identical to their accepted source hashes. These are NEW local harness artifacts, built in this evidence folder while the original recorder group was deployed.
 
 Frozen candidate hashes:

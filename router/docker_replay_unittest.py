@@ -19,7 +19,7 @@ TEST = "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/harness-wor
 
 
 def main():
-    for name in ("xv_replay.py", "xv_replay_frames.json.gz"):
+    for name in ("xv_replay.py", "xv_replay_frames.json"):
         candidate, reviewed = RECORDER / name, WORK / name
         try:
             left, right = candidate.read_bytes(), reviewed.read_bytes()

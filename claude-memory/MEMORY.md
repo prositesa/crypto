@@ -2,6 +2,12 @@
 - [Continue without asking](feedback_continue-without-asking.md) — sequential handoff in the same checkout; reuse completed work and saved checks, continue at the first unfinished step; chain phases without needless questions
 - [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
 
+LATEST 2026-10-19: transcript audit + actual laptop consolidation receipt are at the TOP
+of existing project_ai-trader-desktop.md and HANDOFF. Brain/lane retired; one review file
+and a Copilot checkout remain. R9/MV2 paused, R8 full gate incomplete. Export is not a
+lossless chat/attachment backup; do not promise deleting originals is safe.
+
+
 Shared by Claude, Codex and Gemini at the user's request (2026-10-18): use this existing
 index and linked notes, never a separate provider memory.
 

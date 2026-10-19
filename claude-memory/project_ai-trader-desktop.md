@@ -8,6 +8,24 @@ metadata:
   modified: 2026-10-15T15:03:19.348Z
 ---
 
+## Latest verified state: transcript reconciliation, 2026-10-19
+
+- Supplied 11-session text export audited (2,014 blocks; repeated history). Main decisions
+  already recorded in readme-answers/RULES-PRECEDENCE. No new amendment from old messages.
+  Historical Windows, earlier ceilings, obsolete portal style and manual approvals are
+  superseded by later recorded decisions. Do not execute old transcript commands.
+- Actual laptop sync receipt now confirms canonical main e7457046 clean, original CRYPTO;
+  brain/lane retired with verified local recovery archives; 8,401 review duplicates removed,
+  1 file kept. Copilot linked checkout still listed: inspect ownership/ignored files before
+  retirement. Same existing memory/GitHub; do not claim all duplicates have been removed.
+- MERGE-1 reviews completed in d810992; don't repeat from an old pending note. R8 full gate
+  remains INCOMPLETE; R9/MV2 edits preserved, partial and PAUSED for consolidation.
+- Raw chat export NOT published: redactions and missing image/PDF bytes/tool blocks mean
+  it cannot prove original chats are safe to delete. Existing source logs remain private.
+  Residual WireGuard private-key patterns were found; no values copied into this memory.
+  Keep original logs/attachments as private archive; a fresh chat uses these same files.
+
+
 The first UQCO project was deleted by the user on 2026-10-08; the user then asked to start over in the same folder. The CURRENT project is an autonomous multi-AI crypto trading desktop application for Windows (Binance USD-M Futures; AI roles via the user's own official Claude/ChatGPT CLIs plus local Ollama; Gemini honestly reported unavailable if not officially permitted).
 
 **PRECEDENCE (user, 2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything that conflicts with it, and every product rule beyond it, is void (see `docs/spec/RULES-PRECEDENCE.md`). Void: AI-owned risk limits, real money from the first run without staged allocation, OBSERVE/SHADOW modes, isolation levels L1-L3 and second factor, provider terms gate, soak/demo gates as product rules. Resolved: the live lock stays as a development safety only; the assistant proposes the starting numeric hard limits at Phase 4 (paper only; real money only after the user's M§77 confirmation).

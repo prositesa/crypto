@@ -1,0 +1,57 @@
+{
+  "runs": [
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "src\\trader\\risk\\memory_store.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-source-statics-20261019T211510355953Z-0.log"
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src\\trader\\risk\\memory_store.py"
+      ],
+      "exit": 1,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-source-statics-20261019T211510355953Z-1.log"
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src\\trader\\risk\\memory_store.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-source-statics-20261019T211510355953Z-2.log"
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "src\\trader\\risk\\memory_store.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-source-statics-20261019T211510355953Z-3.log"
+    }
+  ],
+  "source_before": "0f82838ce82caf056ffc19a59ac1aec7c86793aeb53e9e46c7fb7c7949ebe69c",
+  "source_after": "babe39ce6f15eaac70f2c71af2b14489438498767d2723090c73610088d5690e",
+  "scope": "source-only current mandatory captured cash budget; no runtime or full phase acceptance"
+}

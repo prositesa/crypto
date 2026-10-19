@@ -1,0 +1,27 @@
+complex-structure: `_cash_for` is too complex (13 > 12)
+   --> src\trader\risk\memory_store.py:773:5
+    |
+773 | def _cash_for(  # noqa: PLR0913 - actual root and independently bound proposal coordinates
+    |     ^^^^^^^^^
+774 |     base: _Root,
+775 |     request: EvaluationRequest,
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0913`)
+   --> src\trader\risk\memory_store.py:773:17
+    |
+773 | def _cash_for(  # noqa: PLR0913 - actual root and independently bound proposal coordinates
+    |                 ^^^^^^^^^^^^^^^
+774 |     base: _Root,
+775 |     request: EvaluationRequest,
+    |
+help: Remove unused `noqa` directive
+    |
+772 |
+    - def _cash_for(  # noqa: PLR0913 - actual root and independently bound proposal coordinates
+773 + def _cash_for(
+774 |     base: _Root,
+    |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

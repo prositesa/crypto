@@ -1,0 +1,44 @@
+{
+  "source": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+  "unchanged": true,
+  "checks": [
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src\\trader\\risk\\memory_store.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-source-statics-20261019T211548751060Z-0.log"
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src\\trader\\risk\\memory_store.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-source-statics-20261019T211548751060Z-1.log"
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "src\\trader\\risk\\memory_store.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-source-statics-20261019T211548751060Z-2.log"
+    }
+  ]
+}

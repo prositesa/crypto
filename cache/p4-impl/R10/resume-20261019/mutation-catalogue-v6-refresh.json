@@ -1,0 +1,677 @@
+{
+  "all58_compiled_only_in_memory": true,
+  "all_local_edits_selectors_statuses_equivalence_proofs_claims_unchanged": true,
+  "entry_count": 58,
+  "equivalents_without_kill_credit": 2,
+  "execution_count": 0,
+  "fixture_receipt_read_only": {
+    "cases": 128,
+    "errors": 0,
+    "failures": 0,
+    "path": "fullgate-risk-fixtures-linux.json",
+    "sha256": "6528be26783281d072ddb87b70400524a8322b57f20128b3087b506b7636b8d4",
+    "skips": 0
+  },
+  "input_changes": {
+    "src/trader_domain/risk_evaluate.py": {
+      "after": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "before": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529"
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "after": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "before": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2"
+    },
+    "tests/unit/risk/input_support.py": {
+      "after": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "before": "a365ac8aed592c61da5ddb01532cfcab6b7d4f34070af16dfa90819127ea7d24"
+    },
+    "tests/unit/risk/test_engine_boundaries.py": {
+      "after": "5d12803221f72482121bdf1bdc5e4d1cce72c03483d21639578e50d781f151d4",
+      "before": "cd29ab8e41559b98f286d06848ca1701689bb5a7206d2758aaae076a4232024f"
+    },
+    "tests/unit/risk/test_engine_execution_caps.py": {
+      "after": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f",
+      "before": "5cf2d6caf1b077fb2b31d372f0a02a2a224d3a84ee40edec049c80e282b230b4"
+    },
+    "tests/unit/risk/test_engine_gates.py": {
+      "after": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f",
+      "before": "2d477f08fd2412e5c46206605dba8d96f2d0067087e765d28e4daee8b56c891e"
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py": {
+      "after": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563",
+      "before": "918a358e4834947718aa7dc6b832462c0e63ad8aa0fe30fb5d67b75696283979"
+    }
+  },
+  "input_pin_count": 279,
+  "new_baseline_green_claim": false,
+  "new_path": "r10-mutation-catalogue-design-v6.json",
+  "new_sha256": "489a5e29abc80606a616b4aae2609d0cbdea49f27e306cbfbc76213afff37059",
+  "prior_path": "r10-mutation-catalogue-design-v5.json",
+  "prior_sha256": "79734df447839be4c06b970bd99f42d6f0d56b86bb7043f65b6030a6fd0c281a",
+  "row_refresh": [
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M30-V",
+      "mutant_source_sha256": "1b6b1ab99470fa1856bf27bad643dee0c7d1878c32f483c1ba5c5f15f92653f2",
+      "scope": "_RawGates._quality"
+    },
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M31-V",
+      "mutant_source_sha256": "2703dc7674c4d23e5ee7b5e1aa2d38ad01e756cf1c5c844e035c0d44f8bf0a39",
+      "scope": "_RawGates._quality"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M32-E",
+      "mutant_source_sha256": "a0292846342c50618505b9a1bc8359582868cd0f4e1cf72d15bd07ec0bd178aa",
+      "scope": "_GateRun.quality"
+    },
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M32-V",
+      "mutant_source_sha256": "e30aed85b8a7d874dcdd3f8462ede35d2537bc3dc9be383ed3b881810cfffe9a",
+      "scope": "_RawGates._quality"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M33-E",
+      "mutant_source_sha256": "0c6307a3660cf39b19b8decc11324def11d24fc6be722e2d0d59fdbb5501b85a",
+      "scope": "_GateRun.quality"
+    },
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M33-V",
+      "mutant_source_sha256": "53e0b15df6dc3dec7a1a2b66975f3cf436cdd7792c20ecb691773c10fc998a29",
+      "scope": "_RawGates._quality"
+    },
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M34-V",
+      "mutant_source_sha256": "8f2cbdaec56c171e316a903f7ccc97a5f8962c1623fb70cf46ab83d89cb6eecf",
+      "scope": "_RawGates._quality"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M35-E",
+      "mutant_source_sha256": "ae50788fbe0941b77934f393d154133ecad9f3319f6fe7ff6b0a6119928dcbdd",
+      "scope": "_GateRun.quality"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M35-GLOBAL-E",
+      "mutant_source_sha256": "3e9be62b70eb2b35d389492e96509fc0e3da9319068f8e0e1ea3442140c1c322",
+      "scope": "_GateRun.quality"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M36-E",
+      "mutant_source_sha256": "21da998238641474a9b3897d697a2ab563cfab6f98195ea5eb95e36ea2efcda8",
+      "scope": "_GateRun.run"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M37-E",
+      "mutant_source_sha256": "fdcc6f24ff39d1c5aa74eeb2c305640035f13f04df193e3a737a3efc6430b733",
+      "scope": "evaluate"
+    },
+    {
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256",
+        "new",
+        "old"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M43-SCHEMA",
+      "mutant_source_sha256": "1487ae37bdb60eeb525a6d6bdb3af523cdf0cf58fccd758f925fbc04377ea829",
+      "scope": "RiskInputs"
+    },
+    {
+      "base_source_sha256": "91dc0a6ba7b930a4439284601d765784c129d77bd43561fa43f066115f7ead9f",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M90-CODES",
+      "mutant_source_sha256": "92126608d674f4e7d6e30e1703b1fc3473d1cfb3f99bb9b15867d9e01912230c",
+      "scope": "catalogue_order"
+    },
+    {
+      "base_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M91-CLOCK",
+      "mutant_source_sha256": "0c875a45822331c2dc756cda3bacdc18f60abfcbde95c508b0fcb9fafaeb3fa9",
+      "scope": "check_record"
+    },
+    {
+      "base_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M91-UUID",
+      "mutant_source_sha256": "dd8d748cf83f1f66e5fa87c3feef398a43b59f7af39ce4929714aaa67d1d2847",
+      "scope": "check_record"
+    },
+    {
+      "base_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M92-RECORD",
+      "mutant_source_sha256": "8f5cceb7b4db9e60275dc74524edeaada08f2c9d3e5f049069fbba8704ab751d",
+      "scope": "check_record"
+    },
+    {
+      "base_source_sha256": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-M93-MONEY",
+      "mutant_source_sha256": "264e66e254cc1003253b7fbe38eb60ccb5c8f1122623c5c1ea9ab706f2427650",
+      "scope": "plain"
+    },
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-HELD-V",
+      "mutant_source_sha256": "bf3d0b438d1009311343a65834b36e8f27f7903712f1f7be89e86e23159d3e7f",
+      "scope": "_RawGates._quality"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-HELD-E",
+      "mutant_source_sha256": "c27af6c4d3aa571a169fb053ce7f68c6439acb2e8048fac41513a6d980a5058c",
+      "scope": "_GateRun.__init__"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-DELIVERY-CLOCK-E",
+      "mutant_source_sha256": "6e55bcb4852c90cdbb38337c79702c605c694579da91cba6e98100c7a08ca439",
+      "scope": "_GateRun.instrument"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-FUTURE-E",
+      "mutant_source_sha256": "398e00a59989aa863667e05e5634cc5619c4f7bdd19c9ed947835bc9d16f8ad5",
+      "scope": "_GateRun.fresh"
+    },
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-FUTURE-V",
+      "mutant_source_sha256": "e8cbe44bf075824a839d79e14b007955337665c092e7472c287a1c7286cf44fa",
+      "scope": "_RawGates._fresh"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-QUALITY-EQUALITY-E",
+      "mutant_source_sha256": "a9a6d317f8fe292336a469c76e1bc54405d1ecc2872a2d669a662cecd4640675",
+      "scope": "_GateRun.fresh"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-SESSION-EQUALITY-E",
+      "mutant_source_sha256": "d2657de72c5376bb19a910215f3a43408cb9a5c05040e7cfd35068cdf24ca1ac",
+      "scope": "_GateRun.sessions"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-SESSION-GAP-E",
+      "mutant_source_sha256": "6068cea6b10518a44dd4f3377ae044e4c2c18a79dba8f26aeb18c07421fbecd8",
+      "scope": "_GateRun.sessions"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-SESSION-UNKNOWN-E",
+      "mutant_source_sha256": "3bd5daf287510dcedc314ae2486fad1bcff363ae3b44a9e6ceaf089608e6e02d",
+      "scope": "_GateRun.sessions"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-SESSION-NS-E",
+      "mutant_source_sha256": "b356739d240670d3e085db774f5bc498d14a56190c68b3330115adaf606e28cf",
+      "scope": "_GateRun.sessions"
+    },
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-SESSION-EQUALITY-V",
+      "mutant_source_sha256": "c588e72411e92b0ac36e63202436d3246bbfa93c2db658d12b7da50d63402d57",
+      "scope": "_RawGates._session"
+    },
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-SESSION-NS-V",
+      "mutant_source_sha256": "10d711fbcb0286c48e97949964b7638113d8edcb7729d1d9524f7496261a3af7",
+      "scope": "_RawGates._session"
+    },
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-VIRTUAL-DAILY-V",
+      "mutant_source_sha256": "af7e79ddeabc211a4637299b52dd787efe7a9e781be1a66dd52e3f7247e1f553",
+      "scope": "_RawGates._guard"
+    },
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-VIRTUAL-TOTAL-V",
+      "mutant_source_sha256": "813a46f609b38b88f0d0300b3e103090fd870dbb7ffa0a16659e8ed6d01ffc1e",
+      "scope": "_RawGates._guard"
+    },
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-INTEGRITY-V",
+      "mutant_source_sha256": "488338192e65dc49612f7dd5b01ecd9dd29daa7f46740f66381cbf77073ae90b",
+      "scope": "_RawGates._instrument"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256",
+        "new",
+        "old"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-SOURCE-E",
+      "mutant_source_sha256": "c012e5c5c33da20a64e7f98ad228747c7d915bd268870832c3cae39d67cabdbc",
+      "scope": "_GateRun.guard"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256",
+        "new",
+        "old"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-CANARY-UNAVAILABLE-E",
+      "mutant_source_sha256": "89e46c8573af6b619291e7a0e0a27f788f05533ca62bfe588c285b039a040650",
+      "scope": "_GateRun.guard"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256",
+        "new",
+        "old"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-CANARY-PAUSE-E",
+      "mutant_source_sha256": "8155f56043b35404abdf210fce8920c550eda657ec1d597d551a305b9be7f990",
+      "scope": "_GateRun.guard"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-P5-GLOBAL-E",
+      "mutant_source_sha256": "b42a415cd45d3bb12ab198f50dde48936f6585caad5bbb78b0703fa3f450e444",
+      "scope": "_GateRun.system"
+    },
+    {
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-P5-GLOBAL-V",
+      "mutant_source_sha256": "e24abbfe886df8f67cea1908b07adcd6f40077d06c7f3372b91d210eb885d112",
+      "scope": "_RawGates._operating"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-POLICY-GATES-HASH",
+      "mutant_source_sha256": "64360e5e594d8c8bd93ddf544520dd3fb42c77f47a9358db0ec37e5b3c378bac",
+      "scope": "EvaluationPolicy.policy_hash"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-POLICY-ORIGIN-HASH",
+      "mutant_source_sha256": "68883c7110e28ddf56a142c40d1d77575a17840b3e038d5c2b66507b56b361de",
+      "scope": "EvaluationPolicy.policy_hash"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-BRAKE-DEDUP",
+      "mutant_source_sha256": "803fbd45dbc8d759205ad9b42d25a54e35b08f5cd8ca103b02d833c41fe0facc",
+      "scope": "EvaluationPolicy.__post_init__"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-BRAKE-TIE",
+      "mutant_source_sha256": "cc7ae6c8420c570b6bf9ba363a54abf7fac9d27f74ee5ab1170071332af6eab5",
+      "scope": "EvaluationPolicy.__post_init__"
+    },
+    {
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-INPUT-ORDER",
+      "mutant_source_sha256": "153facd5c03bf5e1b468fc160a6acfacee907277ea4cd13d0bf629bce93c7c6f",
+      "scope": "RiskInputs._canonical_rows"
+    },
+    {
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-POSITION-ORDER",
+      "mutant_source_sha256": "57c32eeb7724f7e395d8487582a1d92180da3ae6f28e3f9f84d1eedd2ff8fc6d",
+      "scope": "AccountState._canonical_rows"
+    },
+    {
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-ACCOUNT-ORDER",
+      "mutant_source_sha256": "36f627c234e1c60a98ee7f14fffe2d8b4d6da03edbfa9c80f19530015f6f9938",
+      "scope": "RiskInputs._canonical_rows"
+    },
+    {
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-RESERVATION-ORDER",
+      "mutant_source_sha256": "ef63e8cd1079c850f7e758645b2374e61d284f18dd3ff3f16138831362939ecb",
+      "scope": "RiskInputs._canonical_rows"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-DERIVED-ORDER",
+      "mutant_source_sha256": "97017802df9b723131ddb320553d67588651de4752df0707501d9dc1733a4d16",
+      "scope": "DerivedInputs.derived_hash"
+    },
+    {
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-D7-EXTERNAL-HASH",
+      "mutant_source_sha256": "5682cbe495f5517c2c6c7b8ea3e0fd56dfb711c716f8ec47d3ed689b7f7aef0e",
+      "scope": "DecisionContext.from_bytes"
+    },
+    {
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-D7-INTERNAL-HASH",
+      "mutant_source_sha256": "f6cc61bd9835f15f4f6cc0c5c4e6da7db1bedf58c2a9ad4cbe3cc5cf7131b2bc",
+      "scope": "DecisionContext._hash_matches"
+    },
+    {
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-D7-CANONICAL-BYTES",
+      "mutant_source_sha256": "711a47df8618371a8df73ac38b5e76f49e5989978d19915ad47f873cd5c4bab0",
+      "scope": "DecisionContext.from_bytes"
+    },
+    {
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-D7-NESTED-INTEGRITY",
+      "mutant_source_sha256": "79e134acac3f2decf0e4fc4695d123bb9032e773a010dba0127a433aeb740f31",
+      "scope": "DecisionContext.to_bytes"
+    },
+    {
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-D7-PRESTATE",
+      "mutant_source_sha256": "73cc09e5a792823cf56757533a0c0568a0e83f3b99d08f49ea0407d9d66a2e90",
+      "scope": "DecisionContext.replay"
+    },
+    {
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-D7-READINGS",
+      "mutant_source_sha256": "441fdd35002048bd5404f0313ec4247a97ca2a52a0fb5e025a8f2a6b664033ec",
+      "scope": "_Instrument.of"
+    },
+    {
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-D7-SCENARIO-REFERENCE",
+      "mutant_source_sha256": "c3f5abd3a59d2b7ca46add109c2540744eb5231936343e0425576f35c6e8d230",
+      "scope": "_Derived.restore"
+    },
+    {
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-D7-METHOD-KEYSET",
+      "mutant_source_sha256": "6572c3b4252fe75265a3c6003f354eb97d48e6190673c2ff36a9571f6a6182b1",
+      "scope": "_Method.restore"
+    },
+    {
+      "base_source_sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-D4-TP-SHARE-SUM",
+      "mutant_source_sha256": "dcddd4bc44aa761fd3a43b2a2edf0045486ad79078dddc44940c39dcaea2e119",
+      "scope": "ProtectionSpec._within_the_position"
+    },
+    {
+      "base_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "changed_fields": [],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-D4-TP-QUANTITY-SUM",
+      "mutant_source_sha256": "1eaefc301fd6e0a7c25e18ff08a61e4330851d3fccf9a6371bfbae5873046fc8",
+      "scope": "ApprovedOrderIntent._alignment_problems"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-D4-INVERSE-ABS",
+      "mutant_source_sha256": "8ebcac695b93bf6eaff17ed65f50d6966788d40688724659971595c2235b212f",
+      "scope": "_EntryCase._caps"
+    },
+    {
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "changed_fields": [
+        "base_source_sha256",
+        "mutant_source_sha256"
+      ],
+      "compiled_in_memory": true,
+      "executed": false,
+      "id": "R10-D2-CLUSTER-MEMBERS",
+      "mutant_source_sha256": "437bc1db3db346d64a03a3be94b16b27930562ebb790c1bde0a41ff7c0a5db9b",
+      "scope": "_EntryCase._statistics_context"
+    }
+  ],
+  "runnable": 56,
+  "scope": "Static v5-to-v6 refresh only; no prepare/image lookup/runtime/baseline/mutation execution",
+  "scope_renames": [],
+  "source_and_inputs_unchanged_during_refresh": true
+}

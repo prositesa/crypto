@@ -32,6 +32,25 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- CURRENT RUN 2026-10-19: checkpoint0e51dc8c (reviewed lint/enum fixes plus126 new cases)
+  is confirmed on GitHub main. Original push raced the background synchronizer and
+  returned a ref-lock rejection because that SAME commit was already remote; ls-remote
+  verified0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a. Full Docker P4-R9/run-0002 is now
+  RUNNING, shell2051, tools/pytest-A/pytest-B. Source/tests FROZEN again. Mutation
+  run-0003 is also RUNNING, shell35988, ALL142 IDs/literal edits unchanged; selectors
+  include all126 new cases with M051's exclusive progress node, zero anchor/target gaps.
+  Catalogue hash b3a366c1e1a3ece0c56543d14cd72d5ad853bc2887c411749f0225d7a63e98c5.
+  Twelve reviewed equivalences remain explicit; executing them does not make them kills.
+  PLAN340 requires Linux-native mutation leg B: run-0002/run-0003 here are NATIVE
+  Windows focused evidence, not the final mutation acceptance. A cache-only Linux driver
+  using the existing pinned linux_gate image/runtime is being prepared; it must copy
+  canonical frozen inputs and verify manifest hashes, never the actively mutated native
+  run-0003/snapshot. All142 IDs/edits must run inside isolated Linux with leg B settings,
+  exact profiles/locks, green baseline and restored source/import proofs. Full gate GREEN
+  plus native mutations ALONE must not close R9. No canonical edits for this tooling.
+  Wait for this existing gate, do not duplicate it. Read latest verification.json for
+  mutation run selection and receipts; do not mark R9 complete from focused passes.
+
 - LATEST VERIFIED 09:48 UTC, same session/claim: frozen checkpoint c997e462 completed
   BOTH existing runs. Docker P4-R9/run-0001 is RED: each leg21509 passed/6 failed/
   3 collection errors/115 skipped; the extra failure is venue_static VEN-1 in four

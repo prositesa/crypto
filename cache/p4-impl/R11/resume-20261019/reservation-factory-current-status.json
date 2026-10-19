@@ -1,0 +1,52 @@
+{
+  "status": "PARTIAL; one real public-path hostile Decimal regression pending exact legacy source repair assignment",
+  "source_sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+  "test_sha256": "4595ea84b20777111e7dcab0f2a6cfd4f30ff0e1d00df53779fe826d127ae382",
+  "source_frozen": true,
+  "windows_unique_cases": {
+    "passing": 21,
+    "remaining_failing": 1,
+    "total": 22
+  },
+  "runs": [
+    {
+      "receipt": "factory-windows-20261019T195217182422Z.json",
+      "pass": 18,
+      "fail": 3
+    },
+    {
+      "receipt": "factory-affected-20261019T195607550772Z.json",
+      "pass": 1,
+      "fail": 2
+    },
+    {
+      "receipt": "factory-okx-affected-20261019T195801248369Z.json",
+      "pass": 1,
+      "fail": 2
+    },
+    {
+      "receipt": "factory-modeled-okx-20261019T200058744122Z.json",
+      "pass": 1,
+      "fail": 1
+    },
+    {
+      "receipt": "factory-hostile-affected-20261019T200138276721Z.json",
+      "pass": 0,
+      "fail": 1
+    }
+  ],
+  "remaining": {
+    "source": "src/trader_domain/risk_inputs.py:1321",
+    "expression": "_TWO * _BPS inside spread_above (also spread_bps) executes under ambient caller context before fixed Context.multiply",
+    "first_exception": "decimal.Overflow, prec2/Emin-1/Emax1/alltraps",
+    "effect": "actual evaluate becomes REJECTED/CALC_FAILURE instead of full original APPROVED; V2/public factory refuses complete-answer mismatch",
+    "trace": "factory-hostile-decimal-trace.json",
+    "production_changes_performed": false
+  },
+  "scope_limits": [
+    "modeled domain-active OKX positive, not captured raw-live ingestion approval; separate raw-live SYMBOL_NOT_ACTIVE control passed",
+    "native initial margin only; opening-cash and fee hold integration unproven",
+    "no Linux/fullgate/durable/R11/LIVE acceptance"
+  ],
+  "recorded_at": "2026-10-19T20:05:19.931630+00:00"
+}

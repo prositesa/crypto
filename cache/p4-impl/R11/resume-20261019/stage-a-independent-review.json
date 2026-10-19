@@ -1,0 +1,78 @@
+{
+  "status": "PREPARED_ADVERSARIAL_REVIEW_PENDING_COHERENT_SOURCE_TEST_FREEZE",
+  "scope": "Same root claim9223d1ac. Cache-only independent review; source router_tests, newtest recorder_review. No product execution/source edits/tests/Git/sync/network/router/HANDOFF/memory.",
+  "proposal_sha256": "95bbdd6624bde35163013f22c7f30c1de1d1fbca277753fa53a76c64970fa47e",
+  "root_adoption_sha256": "48b17e1f449c81d38a4829f1cce8069bd822564dd1b3a35b2af46e182cfdba46",
+  "source_pins_read_before_candidate": {
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/clock.py": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103"
+  },
+  "all10_source_pins_exact_at_preparation": true,
+  "checklist": [
+    {
+      "id": "A1",
+      "expectation": "Every required DTO/factory original and all3 external anchors explicit; literal v1/v2/replay/source kernels unchanged. No authority flag, alternate unverified builder or source lookup."
+    },
+    {
+      "id": "A2",
+      "expectation": "Original complete declared model/dataclass fields and exact scalar/container/enum types inspected BEFORE reconstruction. RiskMethod full original native EWMA float checked against actual half-life; from_values cannot repair erased/forged original. Missing declared field plus fields_set erasure still rejected; normal complete declared values need not fields_set-full."
+    },
+    {
+      "id": "A3",
+      "expectation": "Retain/detach all Candle fields, CoinSeries fields/completeness, InstrumentKey, actual BarClock/method, series and decision mapping graphs. Numeric Decimal equality allowed after strict type validation. No ignored extras, bool-int, enum-string, malformed nullable data or normalization bypass."
+    },
+    {
+      "id": "A4",
+      "expectation": "Explicit every decision row including unused: each Candle.symbol==key.symbol, Candle.timeframe==actual decision timeframe; actual timeframe==parsed context intent.timeframe, None unsupported. Exact BarClock.exchange_now_ms==context.inputs.now_utc_ns//1000000; preserve actual uncertainty without clock authority."
+    },
+    {
+      "id": "A5",
+      "expectation": "Actual method==restored policy method==full restored derived method including inactive parameters. Genuine public derive_inputs once; compare complete typed DerivedInputs, not derived/scenario hash. Includes Vol.coin/floored/readings, Atr.bars, scenario/matrix/maps/method/stress and all rows."
+    },
+    {
+      "id": "A6",
+      "expectation": "Keep order/missing/explicit empty/unconsumed rows. No sorting/repair/backfill of bars or fake complete flags; valid forming/mark/gap originals retain current kernel quality/refusal, not blanket new quality rules."
+    },
+    {
+      "id": "A7",
+      "expectation": "Genuine default-method public derivation -> real evaluate/verify/V2 positives. Hash-omitted metadata and full-method negatives reach intended association oracle; no manually invented positive statistics or lowered limits."
+    },
+    {
+      "id": "A8",
+      "expectation": "Direct DTO data untrusted, consuming future owner must revalidate. Mutation controls demonstrate caller and returned graph detachment; no claim frozen shallow graph is authority."
+    },
+    {
+      "id": "A9",
+      "expectation": "Future genuine owner upper-ceil clock bridge not implemented here; no bracket argument, source authority, full temporal certificate, runtime entry or R11 acceptance. Preserve accepted clock319/cash81 proofs without reruns."
+    }
+  ],
+  "source_read_cautions": [
+    {
+      "path": "src/trader_domain/risk_limits.py:752",
+      "fact": "Original RiskMethod EWMA after-validator compares native float to ewma_lambda_for(half_life); from_values759-780 synthesizes factor, so copy must not normalize forged original first."
+    },
+    {
+      "path": "src/trader_domain/risk_stats.py:388",
+      "fact": "ATR shape checks consecutive symbols, not expected mapping key; explicit decision row identity required."
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py:195",
+      "fact": "derived_hash omits Vol.coin/floored/readings and Atr.bars; full _Derived.restore includes these."
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py:400",
+      "fact": "Public derive_inputs uses decision_bars.get(key,()) and sorted series rows; preserve complete raw mapping even when unused fields leave output unchanged."
+    }
+  ],
+  "blocking_findings": [],
+  "source_test_clearance": false,
+  "runtime_credit": "NONE; pending author/root actual run evidence. Reviewer will not execute tests."
+}

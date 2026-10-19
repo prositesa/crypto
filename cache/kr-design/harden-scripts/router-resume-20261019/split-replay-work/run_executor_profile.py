@@ -23,6 +23,6 @@ args = ['docker','run','--rm','--network','none','--pull=never','--tmpfs','/tmp'
 result = subprocess.run(args,text=True,capture_output=True,timeout=30,env=dict(os.environ,MSYS_NO_PATHCONV='1'))
 receipt = {'command': args,'exit_code':result.returncode,'stdout':result.stdout,'stderr':result.stderr,
            'scope':'behavior runtime initialization on x86_64 with explicit API stub, no native claim'}
-(HERE/'executor-cold-warm-local.json').write_text(json.dumps(receipt,indent=2)+'\n')
+(HERE/'executor-cold-warm-local-v2.json').write_text(json.dumps(receipt,indent=2)+'\n')
 print(json.dumps(receipt,indent=2))
 raise SystemExit(result.returncode)

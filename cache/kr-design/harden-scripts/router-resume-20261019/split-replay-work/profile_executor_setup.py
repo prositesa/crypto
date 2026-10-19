@@ -20,7 +20,7 @@ from types import SimpleNamespace
 SOURCE = "99d986e02fecef0dcc49c4fed6473d4c6035b452059a637bbda32a2f0a290b2a"
 
 
-async def profile():
+async def profile(module):
     loop = asyncio.get_running_loop()
     original = loop.run_in_executor
     executor_calls = []
@@ -32,8 +32,17 @@ async def profile():
         return value
 
     loop.run_in_executor = timed_executor
+    async def thread_noop():
+        await asyncio.to_thread(lambda: None)
+
+    async def strptime():
+        # Exact first-file date conversion from DayFile._open, without opening a file.
+        module.dt.datetime.strptime("2026-10-19", "%Y-%m-%d").replace(tzinfo=module.dt.UTC)
+
     phases = []
-    for label in ("first_to_thread", "second_to_thread"):
+    actions = (("first_to_thread", thread_noop), ("second_to_thread", thread_noop),
+               ("first_strptime", strptime), ("second_strptime", strptime))
+    for label, action in actions:
         started, finished = asyncio.Event(), asyncio.Event()
         samples = []
 
@@ -50,11 +59,15 @@ async def profile():
         await started.wait()
         before = time.perf_counter_ns()
         cpu = time.process_time_ns()
-        await asyncio.to_thread(lambda: None)
+        calls_before = len(executor_calls)
+        strptime_loaded_before = "_strptime" in sys.modules
+        await action()
         phases.append({"phase": label,
-                       "to_thread_wall_ms": (time.perf_counter_ns() - before) / 1e6,
-                       "to_thread_cpu_ms": (time.process_time_ns() - cpu) / 1e6,
-                       "run_in_executor_sync_ms": executor_calls[-1]})
+                       "wall_ms": (time.perf_counter_ns() - before) / 1e6,
+                       "cpu_ms": (time.process_time_ns() - cpu) / 1e6,
+                       "run_in_executor_sync_ms": executor_calls[-1] if len(executor_calls) > calls_before else None,
+                       "strptime_module_loaded_before": strptime_loaded_before,
+                       "strptime_module_loaded_after": "_strptime" in sys.modules})
         finished.set()
         await task
         phases[-1]["sampler_delays_ms"] = samples
@@ -73,7 +86,7 @@ def main():
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     before = "concurrent.futures.thread" in sys.modules
-    result = asyncio.run(profile())
+    result = asyncio.run(profile(module))
     print(json.dumps({"scope": "runtime initialization diagnostic only; no replay acceptance",
                       "system": platform.system(), "machine": platform.machine(),
                       "python": sys.version, "source_sha256": SOURCE,

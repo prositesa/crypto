@@ -1,0 +1,26 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--pull=never",
+    "--tmpfs",
+    "/tmp",
+    "-v",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder:/recorder:ro",
+    "-v",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019:/resume:ro",
+    "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+    "python",
+    "-I",
+    "-B",
+    "-c",
+    "\nimport pathlib,runpy,sys\ndeps=pathlib.Path('/tmp/executor-profile-deps');deps.mkdir()\nstub=pathlib.Path('/recorder/tests/stub/websockets.py').read_bytes()\n(deps/'websockets.py').write_bytes(stub+b'\\n__version__ = \"17.2\"\\n')\nsys.path.insert(0,str(deps))\nsys.argv=['/resume/split-replay-work/profile_executor_setup.py','--production','/resume/split-work/xv_tops.py']\nrunpy.run_path(sys.argv[0],run_name='__main__')\n"
+  ],
+  "exit_code": 0,
+  "stdout": "{\"scope\":\"runtime initialization diagnostic only; no replay acceptance\",\"system\":\"Linux\",\"machine\":\"x86_64\",\"python\":\"3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]\",\"source_sha256\":\"99d986e02fecef0dcc49c4fed6473d4c6035b452059a637bbda32a2f0a290b2a\",\"thread_executor_module_loaded_before\":false,\"thread_executor_module_loaded_after\":true,\"phases\":[{\"phase\":\"first_to_thread\",\"wall_ms\":1.835451,\"cpu_ms\":1.933467,\"run_in_executor_sync_ms\":1.802148,\"strptime_module_loaded_before\":false,\"strptime_module_loaded_after\":false,\"sampler_delays_ms\":[1.998457]},{\"phase\":\"second_to_thread\",\"wall_ms\":0.223741,\"cpu_ms\":0.239864,\"run_in_executor_sync_ms\":0.056852,\"strptime_module_loaded_before\":false,\"strptime_module_loaded_after\":false,\"sampler_delays_ms\":[0.465346]},{\"phase\":\"first_strptime\",\"wall_ms\":9.418587,\"cpu_ms\":9.418365,\"run_in_executor_sync_ms\":null,\"strptime_module_loaded_before\":false,\"strptime_module_loaded_after\":true,\"sampler_delays_ms\":[0.607993]},{\"phase\":\"second_strptime\",\"wall_ms\":0.021342,\"cpu_ms\":0.021267,\"run_in_executor_sync_ms\":null,\"strptime_module_loaded_before\":true,\"strptime_module_loaded_after\":true,\"sampler_delays_ms\":[0.24366]}]}\n",
+  "stderr": "",
+  "scope": "behavior runtime initialization on x86_64 with explicit API stub, no native claim"
+}

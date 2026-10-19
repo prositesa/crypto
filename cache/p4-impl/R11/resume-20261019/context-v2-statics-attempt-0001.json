@@ -1,0 +1,48 @@
+{
+  "schema": "r11-context-v2-statics-v1",
+  "candidate": "context-v2-candidate-0001.json",
+  "checks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff",
+        "cmd": "& .venv/Scripts/python.exe -I -m ruff check src/trader_domain/risk_replay.py tests/unit/risk/test_r11_context_v2.py",
+        "result": {
+          "chunk_id": "3fac01",
+          "wall_time_seconds": 16.699452,
+          "exit_code": 1,
+          "original_token_count": 1296,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nsuppressible-exception: Use `contextlib.suppress(ValidationError)` instead of `try`-`except`-`pass`\n   --> src\\trader_domain\\risk_replay.py:588:9\n    |\n586 |       ceiling_hash = None\n587 |       if ceiling is not None:\n588 | /         try:\n589 | |             ceiling_hash = _V2_HASH.validate_python(ceiling.sha256, strict=True)\n590 | |         except ValidationError:\n591 | |             pass  # Preserve an actual malformed claim; it cannot become a typed citation.\n    | |________________^\n592 |       guard_hash = (\n593 |           None\n    |\nhelp: Replace `try`-`except`-`pass` with `with contextlib.suppress(ValidationError): ...`\n\nprivate-member-access: Private member accessed: `_record`\n   --> src\\trader_domain\\risk_replay.py:778:16\n    |\n776 |         \"\"\"Revalidate/re-evaluate before pure record creation; never commit or dispatch.\"\"\"\n777 |         context = type(self).model_validate(plain_object(self.model_dump(warnings=\"error\")))\n778 |         return context._record(context._checked_answer())\n    |                ^^^^^^^^^^^^^^^\n779 |\n780 |     def replay(\n    |\n\nprivate-member-access: Private member accessed: `_checked_answer`\n   --> src\\trader_domain\\risk_replay.py:778:32\n    |\n776 |         \"\"\"Revalidate/re-evaluate before pure record creation; never commit or dispatch.\"\"\"\n777 |         context = type(self).model_validate(plain_object(self.model_dump(warnings=\"error\")))\n778 |         return context._record(context._checked_answer())\n    |                                ^^^^^^^^^^^^^^^^^^^^^^^\n779 |\n780 |     def replay(\n    |\n\nprivate-member-access: Private member accessed: `_checked_answer`\n   --> src\\trader_domain\\risk_replay.py:799:18\n    |\n797 |         if external.to_json().encode(\"ascii\") != expected_record_bytes:\n798 |             raise ValueError(\"v2 external record bytes are not canonical\")\n799 |         answer = context._checked_answer()\n    |                  ^^^^^^^^^^^^^^^^^^^^^^^\n800 |         record = context._record(answer)\n801 |         if record.to_json().encode(\"ascii\") != expected_record_bytes:\n    |\n\nprivate-member-access: Private member accessed: `_record`\n   --> src\\trader_domain\\risk_replay.py:800:18\n    |\n798 |             raise ValueError(\"v2 external record bytes are not canonical\")\n799 |         answer = context._checked_answer()\n800 |         record = context._record(answer)\n    |                  ^^^^^^^^^^^^^^^\n801 |         if record.to_json().encode(\"ascii\") != expected_record_bytes:\n802 |             raise ValueError(\"v2 reconstructed record differs from the external record\")\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\risk\\test_r11_context_v2.py:440:24\n    |\n438 |         payload[\"original_guard_wire\"] = \" \" + payload[\"original_guard_wire\"]\n439 |     data, digest = _reseal(document)\n440 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n441 |         DecisionContextV2.from_bytes(data, expected_context_hash=digest)\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\risk\\test_r11_context_v2.py:468:24\n    |\n466 |         update={\"payload\": context.payload.model_copy(update={\"decision\": forged})}\n467 |     )\n468 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n469 |         changed.to_bytes()\n470 |     with pytest.raises(ValueError):\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\risk\\test_r11_context_v2.py:470:24\n    |\n468 |     with pytest.raises(ValueError):\n469 |         changed.to_bytes()\n470 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n471 |         changed.cited_record()\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\risk\\test_r11_context_v2.py:491:28\n    |\n489 |         if noncanonical == \"duplicate-context-key\":\n490 |             data = b'{\"context_hash\":\"' + _OTHER.encode() + b'\",' + context.to_bytes()[1:]\n491 |         with pytest.raises(ValueError):\n    |                            ^^^^^^^^^^\n492 |             DecisionContextV2.from_bytes(data, expected_context_hash=context.context_hash)\n    |\n\nline-too-long: Line too long (103 > 100)\n   --> tests\\unit\\risk\\test_r11_context_v2.py:543:101\n    |\n541 |     imports[module.__name__]={'source_sha256':hashlib.sha256(source).hexdigest(),\n542 |         'path':str(path),'cached':str(cached),'runtime_code_equal_fresh_source':True}\n543 | def bomb(*args,**kwargs): raise AssertionError('stored v2 replay touched StageA/clock/latest producer')\n    |                                                                                                     ^^^\n544 | for n in ('derive_inputs','vol_estimate','wilder_atr','fhs_scenarios','correlation_matrix'):\n545 |     setattr(risk_evaluate,n,bomb)\n    |\n\nFound 10 errors.\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "format",
+        "cmd": "& .venv/Scripts/python.exe -I -m ruff format --check src/trader_domain/risk_replay.py tests/unit/risk/test_r11_context_v2.py",
+        "result": {
+          "chunk_id": "bfde99",
+          "wall_time_seconds": 16.7069766,
+          "exit_code": 0,
+          "original_token_count": 31,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n2 files already formatted\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "mypy",
+        "cmd": "& .venv/Scripts/python.exe -I -m mypy --strict src/trader_domain/risk_replay.py",
+        "result": {
+          "chunk_id": "7c174d",
+          "wall_time_seconds": 17.2481173,
+          "exit_code": 0,
+          "original_token_count": 36,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 1 source file\r\n"
+        }
+      }
+    }
+  ]
+}

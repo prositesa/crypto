@@ -314,7 +314,16 @@ def main() -> None:
     elif args.run_dir is None:
         parser.error("run requires --run-dir from an existing prepare result")
     else:
-        run_selected(args.run_dir, args.python, args.ids, args.timeout)
+        run = inside(args.run_dir, RUNS)
+        lock = run / "execution.lock"
+        # Prevent two reviewers from mutating the same disposable snapshot concurrently.
+        with lock.open("x", encoding="utf-8") as handle:
+            handle.write(json.dumps({"pid": os.getpid(), "run_dir": str(run)}) + "\n")
+        try:
+            python = str(Path(args.python).resolve()) if Path(args.python).is_file() else args.python
+            run_selected(run, python, args.ids, args.timeout)
+        finally:
+            lock.unlink()
 
 
 if __name__ == "__main__":

@@ -528,8 +528,14 @@ class ApprovedProtectionIntent(_Answer):
             problems.append("an approved protection move uses a mark-triggered stop")
         if not self.stop.close_position and self.stop.quantity != self.held_quantity:
             problems.append("the protection stop covers exactly the whole held quantity")
-        if self.stop.trigger_price != self.provenance.declared_stop:
-            problems.append("the protection stop matches its declared provenance")
+        if (
+            self.position_side is PositionDirection.LONG
+            and self.stop.trigger_price < self.provenance.declared_stop
+        ) or (
+            self.position_side is PositionDirection.SHORT
+            and self.stop.trigger_price > self.provenance.declared_stop
+        ):
+            problems.append("the protection stop is at least as tight as its declared provenance")
         prices = (self.stop.trigger_price, *(level.trigger_price for level in self.take_profits))
         quantities = (self.held_quantity, *(level.quantity for level in self.take_profits))
         if not all(_aligned(price, self.price_tick) for price in prices):

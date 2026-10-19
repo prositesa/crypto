@@ -21,23 +21,43 @@ commit. History stays in git; this file says only what is true now.
 - مجلد `.cache` (الخطط وسكربتات الراوتر) يُحفظ في فرع خاص اسمه `sync-state` ولا يدخل الكود.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
-## Now (2026-10-18 early morning; laptop `win-naji`, Agent SDK session on the API credit)
+## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
 - Cloud continuation, 2026-10-19, Codex session `linux-5ea07c8892b3`, SAME chunk-B task:
-  user explicitly confirms cloud continuation through GitHub/laptop sync, existing shared
-  memory, no new task/branch, and exact handoffs before every stop. Main is `f5e474cf`.
-  IMPORTANT: laptop WIP `6a676d7` already contains unfinished R8 (risk_state.py,
-  risk_records.py additions, state_support.py, test_state.py, test_kill_switch.py; 2,206
-  added lines). Inspect and continue it; do not rebuild from the older description below.
-  Mutation definitions: `.cache/p4-impl/R8/mutations.json`. No product checks rerun yet.
-  Sync restored 62,896 state files, zero conflicts. Four shared-memory writes failed because
-  `/home/agent` is read-only even with extra filesystem permissions. Existing memory was read
-  from `origin/sync-state:claude-memory/`; restore the SAME data using sync_state.Host.home
-  under a writable workspace path, never a provider-specific memory or a changed HOME.
-  CPython 3.14.8 installed at `.cache/cloud-runtime/python/cpython-3.14-linux-x86_64-gnu/`;
-  no dependencies installed yet. Next: restore memory, integrate laptop R8 WIP into this same
-  main tree, inspect saved evidence and unfinished code, then finish R8 and its required gate.
-  Router not accessed. The laptop Linux gate remains authoritative.
+  user confirms cloud/GitHub/laptop continuation, SAME shared memory/files/task, no new branch,
+  exact handoffs before every stop, and no repeated permission questions for authorized work.
+  Claim/decisions committed and pushed as `fd5d3608`. Existing laptop WIP `6a676d7` recovered
+  by a normal noncommitting merge into main (five R8 files, 2,206 lines; not rebuilt).
+  Shared memory restored through the synchronizer's existing Host.home parameter:
+  `/workspace/shared/.claude/projects/-workspace-crypto/memory/`; `/home/agent` is read-only.
+  Standard sync in this cloud: `python -I .cache/p4-impl/R8/cloud-sync.py`.
+  It calls the existing sync_state.main with Host.home above; it never changes HOME.
+  Last successful sync: 4 memory files
+  restored, 0 conflicts, main pushed. Laptop receipt has not been independently verified.
+  R8 independent review found 7 reproduced defects; all fixed with regressions:
+  GUARD release resume brake; fast-only ladder reset; no estimated-equity HWM rebase;
+  zero-equity midnight; signed reference capital after profit withdrawals; chronological
+  outcome watermark; no backwards-time daily release. R11 must consume the new
+  StateTransition.fast_step_reset separately from step_resets (do not reset other venues).
+  Source review: `.cache/p4-impl/R8/review/findings.md`. Original mutations: 18/18 killed
+  (`mutation-review/results.json`); final strengthened review GREEN: 27/27 killed
+  (`.cache/p4-impl/R8/mutation-final/results.json`, 18 catalogue + 9 regressions).
+  Independent closure confirms no remaining review finding: `review/closure.md`.
+  Per-file hashes and all evidence links: `.cache/p4-impl/R8/verification.json`.
+  R11 must map late unseen outcome StateError to a refusal/engine fault and obtain ordered
+  authoritative replay; it must not silently accept a delayed win over a later loss.
+  Focused final suite: 72 passed. ruff and targeted mypy pass. No separate SI0 acceptance/mutation run repeated; the required R8 full gate includes
+  the existing baseline tests.
+  Full gate IN PROGRESS: `.cache/linux-gate/P4-R8-cloud/run-0003/` using
+  `.cache/p4-impl/R8/cloud-runner/gate.py`. Original runner build failed on the cloud proxy CA;
+  cloud runner uses the exact pinned base and locks, with the CA mounted as a BuildKit secret
+  only for downloads. The wrapper only replaces image acquisition; every inner command,
+  environment leg, report and ledger comparison is the original gate. No tracked runner edit.
+  Runs 0001/0002 were deliberately interrupted before final regression-test changes; their
+  exit137 is NOT product evidence. Laptop's original gate remains authoritative.
+  Next: finish current full gate + final mutations, fix only new failures outside the frozen
+  ledger, save R8 evidence, commit recovered work/fixes with this HANDOFF, sync; then R9.
+  No router/account accessed and no trading enabled. R8 is NOT yet accepted until gate green.
 
 - Codex takeover, 2026-10-18 (user reports Claude stopped at its usage limit): SAME checkout
   and SAME unfinished task, no new lane/worktree. Actual uncommitted work is SI0, the R8
@@ -110,7 +130,7 @@ also answers U-KR-4 and half of U-KR-1).
 | three-way sync, handoff docs, merge check | cloud `cloud-funny-noether` | DONE (laptop enrolled as `win-naji`) |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |
-| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex cloud `linux-5ea07c8892b3`, successor to stopped `win-naji` session (user 2026-10-19); SAME task, shared memory and main; router NOT touched | IN PROGRESS: SI0 complete (saved GREEN gate + 10/10 mutations killed + L-1 handoffs); unfinished R8 in laptop WIP `6a676d7`, inspect and continue without rebuilding. |
+| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex cloud `linux-5ea07c8892b3`, successor to stopped `win-naji` session (user 2026-10-19); SAME task, shared memory and main; router NOT touched | IN PROGRESS: SI0 complete (saved GREEN gate + 10/10 mutations killed + L-1 handoffs); R8 WIP `6a676d7` recovered; 7 review defects fixed, focused 72 passed; final full cloud gate and mutations in progress (paths in Now). |
 | MV lane (MV2...MV16) | - | NEXT, free: a worktree from `main`, merge `sync-wip/win-naji/lane-newfiles` (the partial MV2 of 2026-10-16; 6 of its 18 files also changed on `main`: config keys, registry, defaults export, GLOSSARY, two config tests), finish MV2, then MV3..MV16 per `.cache/mv-design/PLAN.md` |
 | RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji` | REVIEW DONE, CODE REBUILT, DEPLOY APPROVED BY THE USER 2026-10-18 (readme-answers "Kraken scripts deploy approved"): COMPARED 2026-10-18 by the cloud session (router copies in `.cache/kr-design/harden-scripts/router-copy/`: nothing on the router is missing from the new copies; the router's own recorder edits, gap rows and max_size, are carried in the new `record_stream`). The venues group is in the manifest (auto-deploy); the recorder group goes in after the venues group deployed cleanly. The RC-KR2 review passed its build-time spec (38 of 38 mutants killed), but RC-KR2..4 did not meet the revised Kraken plan, so all three were rebuilt offline on 2026-10-17: venues.py 138 tests green in Linux, 77 of 77 mutants killed; tape_recorder.py + xv_tops.py + start-recorder.sh 184 tests green on Windows and Linux, 214 of 217 mutants killed (2 retired, 1 argued equivalent); each script has `--selftest` (14 checks, offline). Artifacts `.cache/kr-design/harden-scripts/RC-KR{2,3,4}/` (`rev/`, `results-rev.json`); deploy proposal `.cache/kr-design/harden-scripts/deploy-proposal.json` (update its `after` fields to the `--selftest` argv). NOT in the manifest (auto-deploy). Before a deploy: copy the router's running `tape_recorder.py`/`start-recorder.sh` (their hashes match no local copy) read-only and compare; build `restart-venues.sh`/`restart-recorder.sh` (LA-KR6/7); the user's yes for the overwrite, the restarts and switching Kraken on (`venues.enabled`, about 365k public calls at 1 req/s) |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |

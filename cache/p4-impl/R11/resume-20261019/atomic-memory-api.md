@@ -36,7 +36,7 @@ One injected coordinator is shared by every related engine facade/venue. It owns
 
 ## Request identity and exact retry
 
-Recommended first-slice key: **(validated intent.book, validated intent.intent_id)**. This reuses the current deterministic ID (`risk_intent.py:753–770`) and needs no extra operation allocator. Content is the existing canonical bytes of the full revalidated TradeIntent, compared byte-for-byte with the existing encoder/normalization. No new monetary equivalence rule or hash primitive is introduced.
+Root-adopted first-slice key: **(validated intent.book, validated intent.intent_id)**. This reuses the current deterministic ID (`risk_intent.py:753–770`) and needs no extra operation allocator. Content is the existing canonical bytes of the full revalidated TradeIntent, compared byte-for-byte with the existing encoder/normalization. No new monetary equivalence rule or hash primitive is introduced.
 
 `lookup(request)` returns None only for absence in this live memory instance. Equal key/content returns the original detached receipt. Same key/different canonical intent is RequestConflict. A valid changed created_utc_ns is a useful direct control: it is outside the deterministic intent_key yet changes full request content.
 
@@ -72,6 +72,10 @@ Negative controls must reach their direct comparison/error while a genuine posit
 
 ## Narrow root decisions remaining
 
-Approve the intent-derived request key/content/original-receipt retry rule; final type/error names and source/test ownership after the v2 checkpoint; and the separate ApprovedOrderIntent-to-ReservationSpec economics factory/binding owner before engine integration. Existing source has no such factory. Memory tests can inject truthful typed specimens without claiming the producer exists.
+Root has adopted the intent-derived key/canonical-original-content/original-receipt-before-CAS rule. Remaining narrow decisions are final type/error names and source/test ownership, plus the separate ApprovedOrderIntent-to-ReservationSpec economics factory/binding owner before engine integration. Existing source has no such factory. Memory tests can inject truthful typed specimens without claiming the producer exists.
 
 Recheck replacement, general outcome/flow/resume/lifecycle ingestion, complete ledger audit codec, value-bound source tokens, governed application budgets, P5 journals/outbox/recovery, guard coverage, settlement and measured release retention remain explicitly later. This draft introduces none of those capabilities.
+
+Exact next handoff: root read/assign only the first reserve-only memory_store source/test slice. No implementation was authorized or started by this preparation. Root reports pure-v2 checkpoint c0d57709 and focused Linux181PASS23.43; no run was repeated here. The JSON pins the current replay source and unchanged predecessor contract. Financial binding, source value tokens/budgets, recheck replacement and actual safe-exit integration remain explicit debt.
+
+Safety boundary: executable protection above means only the existing risk-increasing widening ApprovedProtectionIntent. A valid tightening/protective/close/reduce safety action must not wait for analytical entry/context/guard/ceiling collection, the entry lease, or success of this ordinary decision commit. It may use context=None for available ordinary audit; on failure the application preserves its valid reducing answer and reports/attempts its real safety channel. No durable emergency sink is fabricated here.

@@ -16,7 +16,9 @@ noresultrecordincontext/noselfanchor/defaultrelease/measuredartifact/dispatchcla
 Windowsfirst103cases101PASS/1messageregexFAIL/1tmp_pathsetupERROR, preserved; only
 affected3canonical+initiallyunrunchild4PASS3.93s underprojectcachetemp, fbsourceunchanged.
 Uniqueunion103PASS, NOTsecondfullsuite/firstGREEN. Ruffformat2PASS/strictmypy1PASS.
-Review47814cd8/a7ac7fd5CLOSEDlimited. ONEactualLinux3.14.8/b04/x86_64 sixmodules
+Finalreview63873510/6a4e5a49CLOSED source+Windows+Linux limited; prior47814/a7ac
+actualpublishedblobs recoveredSHAexactfromsync-state095b27e1 intoexistingcache
+context-v2-history/windows-review-47814, noreconstruction. ONEactualLinux3.14.8/b04/x86_64 sixmodules
 181PASS23.43s(58v2+42v1+3golden+55cites+5gates+18vol),0failerror skip/all900inputs
 unchanged/9exactpins+origins/gate500/privatefreshpycache/ownedcleanup0. Receipt
 context-v2-linux-2a0dcdfe60da4815b95ad4a3468b7428/receipt.json7d91e672. Rootreadback
@@ -33,8 +35,16 @@ bookrevision/scopedstates/oneledger/sharedaudithead/atomiccontext-record-state-
 reserve-IDpublicationpendingimplementation. Realengine/sourcevaluetokens/coverage/
 lifecycle/recheck/safetyreductions/P5durability remainexplicit. Sameactual2Claude
 files only; .codexappglobaltools unchanged. Lastsyncrouterreachable/known5drift,
-nofreshhealth/deployacceptance. OldR10/H1/citationchecksreused, newcodecheckpoint
-andGitHubpublicationproofnext. Originalhistoricalmemorybytesuntouched.
+nofreshhealth/deployacceptance. OldR10/H1/citationchecksreused. Sourcecheckpoint
+c0d57709pushedclean; selective33objectsALL EXACT atmainc0d57709/state85f53a9c,
+context-v2-checkpoint-c0d57709-publication.json400bb951. IncludesactualSAME2memory,
+source2/HF/readme/179annex+boundedtest/review/historyproofs. APIcacheproposal
+atomic-memory-api.json/.md read; originalrequest(book,intentID)+canonicalfullintent
+content/originalreceipt-beforeCAS adopted. FactoryfromApprovedOrderIntent totruthful
+ReservationSpec absent, remainsassignednextbeforeengineintegration; nofinancial
+authorizationfrommemoryatomicity. No firstmemorysourceimplementationyet. ExactNEXT
+settletypes/errors andsourceownership, thenreserve-onlynondurablesinkfocusedproofs;
+minimalvalidsafetyreductionsbypassfullcontextcollection. Originalhistoricalmemorybytesuntouched.
 PRIOR18:14UTC checkpoint below is historical where superseded above.
 R11 remainsINPROGRESS: optionalcheck-record refs nowimplementedONLYenvelope/helper,
 risk_records2eb44a64/risk_verdict16f377f4/test_check_citationsc9280248. Independent

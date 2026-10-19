@@ -1,9 +1,11 @@
 """Use existing updater on the SAME two Claude notes; preserve untouched bytes."""
+import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
 import runpy
+import re
 
 ROOT = Path(__file__).resolve().parents[4]
 HERE = Path(__file__).resolve().parent
@@ -15,6 +17,14 @@ def digest(raw: bytes) -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--label", default="context-v2")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", args.label):
+        raise ValueError("invalid receipt label")
+    target = HERE / ("shared-memory-inplace-" + args.label + ".json")
+    if target.exists():
+        raise FileExistsError("receipt already exists; no memory file changed")
     scope = runpy.run_path(str(UPDATER), run_name="r11_shared_memory_updater")
     note = scope["NOTE"].encode("utf-8")
     header = note.splitlines()[0]
@@ -39,7 +49,6 @@ def main() -> None:
                      "bytes_after": len(after), "untouched_prefix_bytes": start,
                      "untouched_suffix_bytes": len(before) - end,
                      "outside_updated_region_exact": True})
-    target = HERE / "shared-memory-inplace-context-v2.json"
     with target.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump({"schema": "same-shared-memory-inplace-v1",
                    "utc": datetime.now(timezone.utc).isoformat(),

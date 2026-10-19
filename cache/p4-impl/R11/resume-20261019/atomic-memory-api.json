@@ -1,24 +1,160 @@
 {
   "schema": "phase4-reserve-only-memory-api-draft-v1",
-  "status": "CACHE_ONLY_API_PROPOSAL_ROOT_TYPES_IDENTITY_AND_IMPLEMENTATION_ASSIGNMENT_PENDING",
+  "status": "CACHE_ONLY_API_DRAFT_IDENTITY_AND_RESERVE_BOUNDARY_ADOPTED_FINAL_TYPES_ASSIGNMENT_PENDING",
   "scope": "First EVALUATE-decision atomic memory slice only: new existing-kernel reserve(spec), or explicitly unchanged ledger. Not a full RiskGate, recheck replacement, lifecycle-event application, durable repository, producer or R11 acceptance.",
-  "source_pins": {},
+  "source_pins": {
+    ".cache/p4-impl/R11/resume-20261019/atomic-memory-contract.json": {
+      "sha256": "e3e7d8df4c6ea23b93cc689479ad7271c064bbc5cb354a38805d5825a45f6cf4",
+      "bytes": 20950
+    },
+    ".cache/p4-impl/R11/resume-20261019/atomic-memory-contract.md": {
+      "sha256": "f97a8f6da121b46f1f86c70a4eee4b4c64301b74f5f862f522d958aebd44ad3c",
+      "bytes": 10447
+    },
+    "src/trader_domain/risk_intent.py": {
+      "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+      "bytes": 35314
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_state.py": {
+      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+      "bytes": 50124
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/risk_verdict.py": {
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "bytes": 29630
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "bytes": 81370
+    },
+    "src/trader_domain/risk_money.py": {
+      "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+      "bytes": 48542
+    },
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "bytes": 61847
+    },
+    "src/trader_domain/canonical_json.py": {
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "bytes": 10416
+    }
+  },
   "root_adopted_boundary": "Root explicitly adopted reserve-only/unchanged ledger. Commit reconstructs reserve(spec) against its exact CAS snapshot and compares the entire proposed typed ledger. Arbitrary caller ledger replacement/delete is forbidden.",
   "existing_types": {
-    "domain": ["RiskBook", "TradeIntent", "RiskScope", "RiskState", "ReservationLedger", "ReservationSpec", "GateAnswer", "Sha256Hex", "Count"],
+    "domain": [
+      "RiskBook",
+      "TradeIntent",
+      "RiskScope",
+      "RiskState",
+      "ReservationLedger",
+      "ReservationSpec",
+      "GateAnswer",
+      "Sha256Hex",
+      "Count"
+    ],
     "AuditItem": "RiskEventRecord | RiskStateRecord | RiskCheckRecord (existing classes/kinds only)",
     "context": "Use existing DecisionContextV2 public from_bytes/replay/cited_record behavior outside publication lock, after its independently owned final freeze. This draft does not review or accept that source.",
     "copy_rule": "All public views detached/revalidated; frozen types alone are insufficient. Private owned canonical bytes for intent/answer/audit/context, private reconstructed full H1 graph for ledger. No ledger wire/rounding/pickle codec."
   },
   "typed_shapes": [
-    {"name": "EvaluationRequest", "fields": {"intent": "TradeIntent"}, "meaning": "First slice has exactly EVALUATE semantics. Key derives from existing(intent.book,intent.intent_id); no new request ID allocator. No RECHECK/dry-run/feasibility commit mode."},
-    {"name": "AdmissionStamp", "fields": {"book": "RiskBook", "revision": "Count", "audit_head": "Sha256Hex"}, "meaning": "One shared book revision across venue/scope/engine facades plus one audit head shared across books. Separate from H1 ledger.revision."},
-    {"name": "BookSnapshot", "fields": {"stamp": "AdmissionStamp", "states": "tuple[RiskState,...]", "ledger": "ReservationLedger"}, "meaning": "Unique exact scope per state, all same book, one full ledger. Missing/unconfigured book returns None rather than fabricated fresh/restored values."},
-    {"name": "ContextBinding", "fields": {"context_bytes": "bytes", "context_hash": "Sha256Hex", "release_sha256": "Sha256Hex", "record_hash": "Sha256Hex"}, "meaning": "Record hash must name this unit's final cited check record. Exact external association becomes committed with the unit; supplied hash equality before commit is no authentication/durability proof."},
-    {"name": "PreparedDecision", "fields": {"request": "EvaluationRequest", "expected": "AdmissionStamp", "answer": "GateAnswer", "state_updates": "tuple[RiskState,...]", "records": "tuple[AuditItem,...]", "context": "ContextBinding | None", "reservation_spec": "ReservationSpec | None", "proposed_ledger": "ReservationLedger"}, "meaning": "Every field explicit. A nonempty record batch ends in the final RiskCheckRecord. Scope updates have matching existing state records. Context mandatory for executable entry/protection; None only permits a nonexecutable/minimal ordinary record path, without full-v2 replay claim."},
-    {"name": "DecisionReceipt", "fields": {"request": "EvaluationRequest", "request_content": "bytes", "before": "AdmissionStamp", "after": "AdmissionStamp", "answer": "GateAnswer", "records": "tuple[AuditItem,...]", "context": "ContextBinding | None", "states_after": "tuple[RiskState,...]", "ledger_after": "ReservationLedger"}, "meaning": "Original committed result/coordinates/revisions, never refreshed on retry. Byte forms are privately owned and typed public values reconstructed/detached. Complete record bytes retained even when later audit writers advance the head."},
-    {"name": "CommitResult", "fields": {"alternatives": "Committed(receipt:DecisionReceipt, duplicate:bool) | Stale(current:AdmissionStamp)"}, "meaning": "Novel commit advances book revision once; exact duplicate returns original receipt with duplicate=True and no write. Stale means definitely no new unit was published by this call. Content/invalid/audit errors grant no receipt success."},
-    {"name": "AnchoredDecision", "fields": {"context_hash": "Sha256Hex", "release_sha256": "Sha256Hex", "context_bytes": "bytes", "record_bytes": "bytes"}, "meaning": "load_context returns the separately committed references plus exact final record; absent association returns None, malformed hash is an explicit error."}
+    {
+      "name": "EvaluationRequest",
+      "fields": {
+        "intent": "TradeIntent"
+      },
+      "meaning": "First slice has exactly EVALUATE semantics. Key derives from existing(intent.book,intent.intent_id); no new request ID allocator. No RECHECK/dry-run/feasibility commit mode."
+    },
+    {
+      "name": "AdmissionStamp",
+      "fields": {
+        "book": "RiskBook",
+        "revision": "Count",
+        "audit_head": "Sha256Hex"
+      },
+      "meaning": "One shared book revision across venue/scope/engine facades plus one audit head shared across books. Separate from H1 ledger.revision."
+    },
+    {
+      "name": "BookSnapshot",
+      "fields": {
+        "stamp": "AdmissionStamp",
+        "states": "tuple[RiskState,...]",
+        "ledger": "ReservationLedger"
+      },
+      "meaning": "Unique exact scope per state, all same book, one full ledger. Missing/unconfigured book returns None rather than fabricated fresh/restored values."
+    },
+    {
+      "name": "ContextBinding",
+      "fields": {
+        "context_bytes": "bytes",
+        "context_hash": "Sha256Hex",
+        "release_sha256": "Sha256Hex",
+        "record_hash": "Sha256Hex"
+      },
+      "meaning": "Record hash must name this unit's final cited check record. Exact external association becomes committed with the unit; supplied hash equality before commit is no authentication/durability proof."
+    },
+    {
+      "name": "PreparedDecision",
+      "fields": {
+        "request": "EvaluationRequest",
+        "expected": "AdmissionStamp",
+        "answer": "GateAnswer",
+        "state_updates": "tuple[RiskState,...]",
+        "records": "tuple[AuditItem,...]",
+        "context": "ContextBinding | None",
+        "reservation_spec": "ReservationSpec | None",
+        "proposed_ledger": "ReservationLedger"
+      },
+      "meaning": "Every field explicit. A nonempty record batch ends in the final RiskCheckRecord. Scope updates have matching existing state records. Context mandatory for executable entry/protection; None only permits a nonexecutable/minimal ordinary record path, without full-v2 replay claim."
+    },
+    {
+      "name": "DecisionReceipt",
+      "fields": {
+        "request": "EvaluationRequest",
+        "request_content": "bytes",
+        "before": "AdmissionStamp",
+        "after": "AdmissionStamp",
+        "answer": "GateAnswer",
+        "records": "tuple[AuditItem,...]",
+        "context": "ContextBinding | None",
+        "states_after": "tuple[RiskState,...]",
+        "ledger_after": "ReservationLedger"
+      },
+      "meaning": "Original committed result/coordinates/revisions, never refreshed on retry. Byte forms are privately owned and typed public values reconstructed/detached. Complete record bytes retained even when later audit writers advance the head."
+    },
+    {
+      "name": "CommitResult",
+      "fields": {
+        "alternatives": "Committed(receipt:DecisionReceipt, duplicate:bool) | Stale(current:AdmissionStamp)"
+      },
+      "meaning": "Novel commit advances book revision once; exact duplicate returns original receipt with duplicate=True and no write. Stale means definitely no new unit was published by this call. Content/invalid/audit errors grant no receipt success."
+    },
+    {
+      "name": "AnchoredDecision",
+      "fields": {
+        "context_hash": "Sha256Hex",
+        "release_sha256": "Sha256Hex",
+        "context_bytes": "bytes",
+        "record_bytes": "bytes"
+      },
+      "meaning": "load_context returns the separately committed references plus exact final record; absent association returns None, malformed hash is an explicit error."
+    }
   ],
   "proposed_methods": [
     "admission(book:RiskBook) -> AsyncContextManager[None]",
@@ -28,14 +164,6 @@
     "load_context(record_hash:Sha256Hex) -> AnchoredDecision | None",
     "is_durable() -> Literal[False]"
   ],
-  "request_identity_decision_proposed_for_root": {
-    "key": "Existing (intent.book,intent.intent_id), derived only after complete TradeIntent revalidation; no free-form caller override.",
-    "content": "Existing canonical_bytes(plain_object(validated_intent)). Compare exact bytes. No new intent normalization, new hash algorithm or Fraction serialization. Optional request digest is merely existing SHA256 of those bytes, never authority.",
-    "lookup": "No key => None within this live memory instance. Key+same canonical original intent => original detached receipt. Key+different canonical content => explicit RequestConflict, not a new evaluation.",
-    "commit_duplicate_order": "Revalidate request and check committed key/content BEFORE CAS. Same original request returns original receipt unchanged even if supplied candidate/stamp is now stale; tentative new candidate is discarded, not installed or labelled fresh. Original TTL/audit/context/answer remain original.",
-    "conflict_control": "Change a valid non-key field such as created_utc_ns under the same deterministic intent_key; assert request remains valid and intent_id unchanged, then require direct RequestConflict/no mutation. Never use an invalid schema/import failure as this oracle.",
-    "scope_limit": "This commits one decision per initial intent. It is not a later re-evaluation namespace. New recheck/replacement identity requires a separately approved parent/version contract; do not make a fresh reservation ID turn an old intent into another entry."
-  },
   "novel_unit_validation": [
     "Request, stamp, every state and ledger book agree. States have unique scope identities and may update only explicitly configured slots; preserve sibling scope values. No self-created scope/account/restored default.",
     "GateAnswer is reconstructed from detached plain fields; dry_run=True cannot commit. Final RiskCheckRecord intent/book/ID and canonical verdict match request and answer; batch seals/links start at expected audit head. Matching state records precede the final check.",
@@ -70,26 +198,107 @@
     "safety": "Reductions bypass stalled entry collector lease and can try the short audit authority. Failure must preserve the later application's valid reducing answer and report/attempt its actual safety channel; this memory type does not fake EmergencyJournal, settlement or per-order guard coverage."
   },
   "proof_plan_not_executed": [
-    {"id": "P1", "positive": "Actual approved existing complete entry fixture with genuine own virtual guard/ceiling/source provenance; build v2, final cited record and bound spec from the same originals.", "oracle": "One committed receipt, exact full answer/record/context, one new reservation, one book-revision advance and complete association; no fake PASS facts."},
-    {"id": "P2", "positive": "Repeat P1 original request with old expected stamp after unrelated commits.", "oracle": "duplicate=True/original receipt every byte/time/TTL unchanged; no new records/IDs/reservation or revision. Direct before/after full snapshot comparison."},
-    {"id": "P3", "positive": "P1 committed; same deterministic ID and a separately revalidated valid changed created_utc_ns request.", "oracle": "Direct RequestConflict with no mutation, not CALC_FAILURE/schema failure. Prove changed canonical bytes and unchanged ID first."},
-    {"id": "P4", "positive": "Two separately valid initial candidates from one book/stamp, through two facades/venues sharing one coordinator.", "oracle": "Only one novel stale-base commit. Loser Stale/no partial state. Later real engine test, not CAS alone, must recollect and prove total joint cap."},
-    {"id": "P5", "positive": "Two books with unchanged own book revisions but the same audit head.", "oracle": "First advances head; second fails shared-head CAS even though its own revision matches. New rebuilt context/final coordinates are required."},
-    {"id": "P6", "positive": "P1 candidate plus a structurally valid proposed ledger dropping an unrelated old reservation or altering event witness history.", "oracle": "Direct full reconstructed-graph mismatch/no publication. Existing native Fraction/events/IDs remain exact."},
-    {"id": "P7", "positive": "Rejected/reducing/protection candidate with spec=None, and separate approved entry candidate.", "oracle": "Unchanged full ledger accepted for nonentry; adding spec to nonentry or omitting it from executable entry fails. No fabricated entry reservation for protection."},
-    {"id": "P8", "positive": "Existing actual dispatched/conflicting H1 ledger and otherwise genuine executable increase; retain separate valid reduction.", "oracle": "No new executable increase while pending; reduction/unchanged-ledger path retains whole holds and is not stranded by entry collection or nonterminating projection."},
-    {"id": "P9", "positive": "Two configured scope states in a book; submitted and returned nested models/JSON/Fraction copies.", "oracle": "Sibling history retained; external mutations/model_copy/object-setattr cannot change stored bytes or subsequent snapshots. Internal1/3 remains exact, never rounded."},
-    {"id": "P10", "positive": "Inject failures only at explicit pre-publication preparation boundaries around otherwise valid P1.", "oracle": "All-or-none complete root, no executable answer before publish. Invalid record/context/source-reference mismatch has a direct validation failure, no late masked runtime error."},
-    {"id": "P11", "positive": "Wrapper actually commits P1 then drops response/cancels caller.", "oracle": "Same original lookup returns one committed receipt/hold; no second reservation and no TTL/UNKNOWN release shortcut."},
-    {"id": "P12", "positive": "Durable=true UNRESTORED seed and a separately well-formed unsupported RESTORED proposed admission baseline.", "oracle": "Memory reports False; UNRESTORED preserved; unsupported baseline rejected without silently relabelling, not reset from current equity."},
-    {"id": "P13", "positive": "Valid anchored context/check pair and separately valid wrong H2/release/record/book/scope candidates.", "oracle": "Each direct association/identity comparison fails before pointer swap; matching self-hashes alone do not count. Load returns separately committed original references."},
-    {"id": "P14", "positive": "Read/lookup/dry-run/feasibility use detached snapshots only.", "oracle": "No allocator, commit, audit/context/index/expiry/state/ID mutation; no claim financial dry/evaluate equivalence until actual engine composition proof."}
+    {
+      "id": "P1",
+      "positive": "Actual approved existing complete entry fixture with genuine own virtual guard/ceiling/source provenance; build v2, final cited record and bound spec from the same originals.",
+      "oracle": "One committed receipt, exact full answer/record/context, one new reservation, one book-revision advance and complete association; no fake PASS facts."
+    },
+    {
+      "id": "P2",
+      "positive": "Repeat P1 original request with old expected stamp after unrelated commits.",
+      "oracle": "duplicate=True/original receipt every byte/time/TTL unchanged; no new records/IDs/reservation or revision. Direct before/after full snapshot comparison."
+    },
+    {
+      "id": "P3",
+      "positive": "P1 committed; same deterministic ID and a separately revalidated valid changed created_utc_ns request.",
+      "oracle": "Direct RequestConflict with no mutation, not CALC_FAILURE/schema failure. Prove changed canonical bytes and unchanged ID first."
+    },
+    {
+      "id": "P4",
+      "positive": "Two separately valid initial candidates from one book/stamp, through two facades/venues sharing one coordinator.",
+      "oracle": "Only one novel stale-base commit. Loser Stale/no partial state. Later real engine test, not CAS alone, must recollect and prove total joint cap."
+    },
+    {
+      "id": "P5",
+      "positive": "Two books with unchanged own book revisions but the same audit head.",
+      "oracle": "First advances head; second fails shared-head CAS even though its own revision matches. New rebuilt context/final coordinates are required."
+    },
+    {
+      "id": "P6",
+      "positive": "P1 candidate plus a structurally valid proposed ledger dropping an unrelated old reservation or altering event witness history.",
+      "oracle": "Direct full reconstructed-graph mismatch/no publication. Existing native Fraction/events/IDs remain exact."
+    },
+    {
+      "id": "P7",
+      "positive": "Rejected/reducing/protection candidate with spec=None, and separate approved entry candidate.",
+      "oracle": "Unchanged full ledger accepted for nonentry; adding spec to nonentry or omitting it from executable entry fails. No fabricated entry reservation for protection."
+    },
+    {
+      "id": "P8",
+      "positive": "Existing actual dispatched/conflicting H1 ledger and otherwise genuine executable increase; retain separate valid reduction.",
+      "oracle": "No new executable increase while pending; reduction/unchanged-ledger path retains whole holds and is not stranded by entry collection or nonterminating projection."
+    },
+    {
+      "id": "P9",
+      "positive": "Two configured scope states in a book; submitted and returned nested models/JSON/Fraction copies.",
+      "oracle": "Sibling history retained; external mutations/model_copy/object-setattr cannot change stored bytes or subsequent snapshots. Internal1/3 remains exact, never rounded."
+    },
+    {
+      "id": "P10",
+      "positive": "Inject failures only at explicit pre-publication preparation boundaries around otherwise valid P1.",
+      "oracle": "All-or-none complete root, no executable answer before publish. Invalid record/context/source-reference mismatch has a direct validation failure, no late masked runtime error."
+    },
+    {
+      "id": "P11",
+      "positive": "Wrapper actually commits P1 then drops response/cancels caller.",
+      "oracle": "Same original lookup returns one committed receipt/hold; no second reservation and no TTL/UNKNOWN release shortcut."
+    },
+    {
+      "id": "P12",
+      "positive": "Durable=true UNRESTORED seed and a separately well-formed unsupported RESTORED proposed admission baseline.",
+      "oracle": "Memory reports False; UNRESTORED preserved; unsupported baseline rejected without silently relabelling, not reset from current equity."
+    },
+    {
+      "id": "P13",
+      "positive": "Valid anchored context/check pair and separately valid wrong H2/release/record/book/scope candidates.",
+      "oracle": "Each direct association/identity comparison fails before pointer swap; matching self-hashes alone do not count. Load returns separately committed original references."
+    },
+    {
+      "id": "P14",
+      "positive": "Read/lookup/dry-run/feasibility use detached snapshots only.",
+      "oracle": "No allocator, commit, audit/context/index/expiry/state/ID mutation; no claim financial dry/evaluate equivalence until actual engine composition proof."
+    }
   ],
   "narrow_remaining_root_decisions": [
-    "Approve the first-slice request key/book+intent_id and canonical full TradeIntent content rule, and that a same-original request always returns the committed original receipt before CAS rather than refreshing/replacing it.",
     "Approve final type/error names, implementation file/test ownership and scope grants after v2 checkpoint. This is a proposal, not tracked implementation authorization.",
     "Assign the existing-approved-answer to ReservationSpec factory/binding contract before real engine integration. There is no existing source factory; use existing family arithmetic with exact original inputs, never a guessed entry price, stop, margin or synthetic trade ID. Memory-only tests may inject explicit truthful typed specs and must not claim this producer is implemented."
   ],
-  "deferred_not_disguised_as_first_slice": ["recheck replacement/parent namespace", "general outcome/flow/resume/lifecycle event ingestion and content witnesses", "full H1 audit codec/new record-kind decisions", "value-bound source tokens and actual application budget", "real P5 tx1/outbox/safety journals and durable recovery", "guard per-order coverage/fill transfer/virtual settlement", "measured release producer/artifact retention/executing-environment verification"],
-  "operations": {"source_test_doc_memory_edits": 0, "test_or_benchmark_runs": 0, "docker_git_sync_router_actions": 0, "product_imports": 0}
+  "deferred_not_disguised_as_first_slice": [
+    "recheck replacement/parent namespace",
+    "general outcome/flow/resume/lifecycle event ingestion and content witnesses",
+    "full H1 audit codec/new record-kind decisions",
+    "value-bound source tokens and actual application budget",
+    "real P5 tx1/outbox/safety journals and durable recovery",
+    "guard per-order coverage/fill transfer/virtual settlement",
+    "measured release producer/artifact retention/executing-environment verification"
+  ],
+  "operations": {
+    "source_test_doc_memory_edits": 0,
+    "test_or_benchmark_runs": 0,
+    "docker_git_sync_router_actions": 0,
+    "product_imports": 0
+  },
+  "read_snapshot_utc": "2026-10-19T18:51:26.102820+00:00",
+  "root_adopted_request_identity": {
+    "key": "Existing (intent.book,intent.intent_id), derived only after complete TradeIntent revalidation; no free-form caller override.",
+    "content": "Existing canonical_bytes(plain_object(validated_intent)). Compare exact bytes. No new intent normalization, new hash algorithm or Fraction serialization. Optional request digest is merely existing SHA256 of those bytes, never authority.",
+    "lookup": "No key => None within this live memory instance. Key+same canonical original intent => original detached receipt. Key+different canonical content => explicit RequestConflict, not a new evaluation.",
+    "commit_duplicate_order": "Revalidate request and check committed key/content BEFORE CAS. Same original request returns original receipt unchanged even if supplied candidate/stamp is now stale; tentative new candidate is discarded, not installed or labelled fresh. Original TTL/audit/context/answer remain original.",
+    "conflict_control": "Change a valid non-key field such as created_utc_ns under the same deterministic intent_key; assert request remains valid and intent_id unchanged, then require direct RequestConflict/no mutation. Never use an invalid schema/import failure as this oracle.",
+    "scope_limit": "This commits one decision per initial intent. It is not a later re-evaluation namespace. New recheck/replacement identity requires a separately approved parent/version contract; do not make a fresh reservation ID turn an old intent into another entry.",
+    "status": "ROOT_ADOPTED_DURING_THIS_DRAFT"
+  },
+  "context_checkpoint": "Root reports pure-v2 checkpoint c0d57709 pushed and focused Linux181PASS23.43; this API drafting agent performed no execution or acceptance review of that run. Current replay source pin is listed for exact next handoff.",
+  "handoff_next": "Root read/assign only the first reserve-only memory_store source/test slice using these adopted identity and atomicity rules. No implementation authorized or started by this preparation. Financial reservation factory, value-bound source tokens/budget, replacement recheck and actual safe-exit integration remain unresolved.",
+  "minimal_safety_exit_boundary": "Executable protection here means only existing risk-increasing widening ApprovedProtectionIntent, not tightening/protective/close/reduce safety actions. A valid minimal reduction need not collect analytical entry/context/ceiling/guard dependencies, acquire the entry lease, or successfully complete this ordinary decision commit. It may use context=None when an ordinary audit is available; if unavailable the application preserves its valid reducing answer and reports/attempts the actual safety channel. This draft supplies no fake durable emergency sink."
 }

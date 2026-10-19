@@ -80,32 +80,43 @@ def snapshot():
     inputs = {str(path.relative_to(ROOT)): file_fact(path) for path in EXPECTED}
     inputs[str(Path(__file__).resolve().relative_to(ROOT))] = file_fact(Path(__file__))
     canonical = {name: file_fact(ROOT / name) for name in CANONICAL}
-    # Read the literal reviewed source-pin table without importing its module.
-    model = read_bounded(MODEL)
-    if hashlib.sha256(model).hexdigest() != EXPECTED[MODEL]:
-        raise ValueError("reviewed package-pin loader differs")
-    tree = ast.parse(model.decode("utf-8"))
-    tables = [node.value for node in tree.body if isinstance(node, ast.Assign)
-              and any(isinstance(target, ast.Name) and target.id == "PACKAGE_PINS" for target in node.targets)]
-    if len(tables) != 1:
-        raise ValueError("literal52-module pin table not uniquely found")
-    pins = ast.literal_eval(tables[0])
-    if not isinstance(pins, dict) or len(pins) != 52:
-        raise ValueError("wrong reviewed vendor-module count")
-    vendor, total = {}, 0
-    for relative, variants in sorted(pins.items()):
-        if Path(relative).is_absolute() or ".." in Path(relative).parts:
-            raise ValueError("invalid reviewed vendor relative path")
-        raw = read_bounded(PACKAGE / relative, 1024 * 1024)
-        total += len(raw)
-        if total > MAX_FILE_BYTES:
-            raise ValueError("reviewed vendor input total exceeds25MiB")
-        digest = hashlib.sha256(raw).hexdigest()
-        labels = [label for label, value in variants.items() if value == digest]
-        vendor[relative] = {"sha256": digest, "bytes": len(raw), "literal_variant_matches": labels}
-    manifest = json.loads(read_bounded(ROOT / ".cache/sync-router/manifest.json"))
+    # Preserve incomplete inventories as explicit errors, never an empty accepted52.
+    vendor, total, errors, auto = {}, 0, [], None
+    try:
+        model = read_bounded(MODEL)
+        if hashlib.sha256(model).hexdigest() != EXPECTED[MODEL]:
+            raise ValueError("reviewed package-pin loader differs")
+        tree = ast.parse(model.decode("utf-8"))
+        tables = [node.value for node in tree.body if isinstance(node, ast.Assign)
+                  and any(isinstance(target, ast.Name) and target.id == "PACKAGE_PINS" for target in node.targets)]
+        if len(tables) != 1:
+            raise ValueError("literal52-module pin table not uniquely found")
+        pins = ast.literal_eval(tables[0])
+        if not isinstance(pins, dict) or len(pins) != 52:
+            raise ValueError("wrong reviewed vendor-module count")
+        for relative, variants in sorted(pins.items()):
+            if Path(relative).is_absolute() or ".." in Path(relative).parts:
+                raise ValueError("invalid reviewed vendor relative path")
+            try:
+                raw = read_bounded(PACKAGE / relative, 1024 * 1024)
+                total += len(raw)
+                if total > MAX_FILE_BYTES:
+                    raise ValueError("reviewed vendor input total exceeds25MiB")
+                digest = hashlib.sha256(raw).hexdigest()
+                labels = [label for label, value in variants.items() if value == digest]
+                vendor[relative] = {"sha256": digest, "bytes": len(raw), "literal_variant_matches": labels}
+            except (OSError, ValueError) as exc:
+                vendor[relative] = {"error": type(exc).__name__ + ": " + str(exc), "literal_variant_matches": []}
+                if total > MAX_FILE_BYTES:
+                    raise
+    except (OSError, ValueError, SyntaxError, UnicodeError) as exc:
+        errors.append(type(exc).__name__ + ": " + str(exc))
+    try:
+        auto = json.loads(read_bounded(ROOT / ".cache/sync-router/manifest.json")).get("auto_deploy")
+    except (OSError, ValueError, AttributeError) as exc:
+        errors.append(type(exc).__name__ + ": " + str(exc))
     return {"inputs": inputs, "canonical": canonical, "vendor52": vendor,
-            "vendor_total_bytes": total, "manifest_auto_deploy": manifest.get("auto_deploy")}
+            "vendor_total_bytes": total, "manifest_auto_deploy": auto, "snapshot_errors": errors}
 
 
 def validate_snapshot(value):
@@ -117,6 +128,8 @@ def validate_snapshot(value):
     for name, fact in value["canonical"].items():
         if "error" in fact:
             problems.append("canonical input unreadable: " + name)
+    if value["snapshot_errors"] or len(value["vendor52"]) != 52:
+        problems.append("incomplete input/vendor/manifest inventory: " + str(value["snapshot_errors"]))
     for name, fact in value["vendor52"].items():
         if not fact["literal_variant_matches"]:
             problems.append("vendor module differs from both literal reviewed variants: " + name)
@@ -180,6 +193,7 @@ class Supervisor:
     def __init__(self, execute):
         self.nonce = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + secrets.token_hex(6)
         self.names = {arm: "crypto-xv-obspaced-" + self.nonce.lower() + "-" + arm for arm in ("baseline", "observed")}
+        self.docker_prefix = ["docker"]
         self.output = HERE / ("paced-pipeline-" + self.nonce + ".json")
         # Exclusive reservation prevents replacing another receipt; future updates use only this path.
         with open(self.output, "x", encoding="utf-8") as handle:
@@ -207,7 +221,11 @@ class Supervisor:
             os.fsync(handle.fileno())
         os.replace(temporary, self.output)
 
-    def command(self, argv, timeout, purpose, on_abort=None):
+    def command(self, argv, timeout, purpose, on_abort=None, local_endpoint=True):
+        if argv[0] == "docker" and local_endpoint:
+            if len(self.docker_prefix) != 3:
+                raise RuntimeError("daemon command refused before local-socket validation")
+            argv = self.docker_prefix + argv[1:]
         row = {"purpose": purpose, "argv": argv, "timeout_s": timeout,
                "started_utc": utc(), "status": "STARTING", "timeout": False,
                "output_overflow": False, "exception": None, "exit_code": None}
@@ -216,8 +234,14 @@ class Supervisor:
         process, captures = None, []
         overflow = threading.Event()
         try:
+            environment = None
+            if local_endpoint:
+                environment = os.environ.copy()
+                for key in ("DOCKER_CONTEXT", "DOCKER_HOST", "DOCKER_TLS_VERIFY", "DOCKER_CERT_PATH"):
+                    environment.pop(key, None)
             process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, shell=False,
+                env=environment,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0)
             captures = [Capture(process.stdout, overflow), Capture(process.stderr, overflow)]
             for capture in captures:
@@ -265,6 +289,28 @@ class Supervisor:
             row["status"] = "FINISHED" if self.command_complete(row) else "FAILED_OR_INCOMPLETE"
             self.persist()
         return row
+
+    def local_socket(self):
+        # context show/inspect read local client metadata; they do not contact a daemon.
+        override = os.environ.get("DOCKER_HOST") if not os.environ.get("DOCKER_CONTEXT") else None
+        if override:
+            endpoint = override
+        else:
+            shown = self.command(["docker", "context", "show"], COMMAND_TIMEOUT_S,
+                                 "local-context-show", local_endpoint=False)
+            if not self.command_complete(shown) or shown["exit_code"] != 0:
+                raise RuntimeError("cannot identify local Docker context")
+            selected = shown["stdout"]["text"].strip()
+            inspected = self.command(["docker", "context", "inspect", selected, "--format",
+                "{{json .Endpoints.docker.Host}}"], COMMAND_TIMEOUT_S,
+                "local-context-endpoint", local_endpoint=False)
+            if not self.command_complete(inspected) or inspected["exit_code"] != 0:
+                raise RuntimeError("cannot read selected Docker endpoint")
+            endpoint = json.loads(inspected["stdout"]["text"])
+        if not isinstance(endpoint, str) or not endpoint.startswith(("npipe://", "unix://")):
+            raise RuntimeError("only a local Docker named pipe/unix socket is permitted; remote endpoint refused")
+        self.docker_prefix = ["docker", "--host", endpoint]
+        self.receipt["docker_local_socket"] = endpoint
 
     @staticmethod
     def command_complete(row):

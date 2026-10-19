@@ -1,7 +1,7 @@
 {
   "schema": "r11-h1-pure-ledger-contract-v1",
   "owner": "/root/recorder_review",
-  "status": "APPROVED_LIMITED_IMPLEMENTATION_WINDOWS_FOCUSED_PASS_LINUX_AND_PEER_PENDING",
+  "status": "APPROVED_LIMITED_IMPLEMENTATION_FOCUSED_WINDOWS_LINUX_PASS_NOT_R11_ACCEPTANCE",
   "written_utc": "2026-10-19T17:16:17.260650+00:00",
   "root_claim_checkpoint": "ff3dceae",
   "r10_acceptance": "Root accepted665bbc6e after fullgate3/targeted/peer closure; not rerun by this contract.",
@@ -72,8 +72,8 @@
       "code": "ReservationFaultCode",
       "event": "ReservationEvent|None exactly one event/spec",
       "proposed_spec": "ReservationSpec|None",
-      "witnessed_lower_bound": "Fraction|None, credible supported bound only",
-      "accepted_prefix_count": "strict bounded int|None, exact accepted prefix supporting floor"
+      "witnessed_lower_bound": "Fraction|None exactly equals derived prefix-supported floor; no metadata for spec conflict",
+      "accepted_prefix_count": "strict bounded int required for EVERY event conflict including0; None only spec conflict"
     }
   },
   "functions": [
@@ -127,7 +127,7 @@
     "terminal": "First final q below already known fills, later different final cumulative, S>finalq, or positive late fill after final0 faults; lower reports never shrink known lower bound.",
     "late_fill_ids": "While S<=T, record unique delta without adding T again; known=max(S,T), retained quantity unchanged.",
     "tombstones": "No age deletion; duplicate prior event cannot reopen/charge twice; a genuinely contradictory new event can re-hold original commitment and fault.",
-    "witness_floor": "Only same already-fixed binding and <=N candidate: new fill=S+delta; same accepted fillID=S-old+max(old,new); terminal=event cumulative; exact prefix revalidation; foreign/unbound/impossible=>None."
+    "witness_floor": "Every event conflict retains strict accepted prefix including0. Exact floor equality includingNone; only same fixed binding and <=N candidate. New fill=S+delta, same accepted fillID=S-old+max(old,new), terminal=event cumulative. Foreign/unbound/impossible=>None; original prefix0 cannot gain trust from later binding."
   },
   "projection": {
     "original": "Never mutate original snapshot/identity/economic fields/trade_ref includingNone.",
@@ -184,30 +184,37 @@
   "activity": {
     "owned_product_files": 1,
     "owned_test_files": 1,
-    "new_focused_pytest_invocations": 1,
-    "collected_test_cases_passed": 50,
+    "new_focused_pytest_invocations_windows": 3,
+    "final_collected_test_cases_passed": 53,
+    "root_focused_linux_invocations": 2,
     "router_calls": 0,
     "sync_operations": 0,
     "commits": 0,
     "full_gate_runs": 0
   },
-  "next": "Independent peer exact-source read and root-authorized focused Linux runner. Do not treat projection as R11 enforcement or admit with pending coverage.",
-  "contract_md_sha256": "3b0703f329da2aba4b339e339628c904382021e52523a34427057d2dcd564260",
+  "next": "Root checkpoint/commit and explicit remaining R11 scope selection. No app admission, durability or guard reconciliation claim; no routine old-suite reruns.",
+  "contract_md_sha256": "40e07f00938045f4e2fd1bd0449234e616953f70db87d59c689422998b273cbd",
   "author_history": {
     "original_md_sha256": "73ee6009a86252d60c48b54a5e208cb9fcf960fedbd4d2d43092999dda2270cd",
     "original_json_sha256": "1561b7e596de5842c543d3c98d3b8fff5a16e5439939ea63680c6f3d0d13024a",
-    "decision": "Root approved exact limited contract then authorized the two previously absent files; root separately approved narrow supported conflict lower-bound refinement. No whole-H1/R11 acceptance."
+    "decision": "Root approved exact limited contract then authorized the two previously absent files; root separately approved narrow supported conflict lower-bound refinement. No whole-H1/R11 acceptance.",
+    "repair": "Independent reviewer found both witness fields erased could lower known bound; root authorized mandatory event-prefix/exactNone repair and new controls only.",
+    "recoverable_old_bytes": "h1-history/9fb7-a9a4/recovery.json: exact reverse-delta reconstruction after repair, original9fb/a9a SHA256s verified BEFORE writing history; not a pre-edit copy claim."
   },
-  "updated_utc": "2026-10-19T17:35:46.970017+00:00",
+  "updated_utc": "2026-10-19T17:40:44.582292+00:00",
   "focused_verification": {
-    "receipt": "h1-focused-windows.json",
-    "pytest": "50 PASS in0.57s actual Windows CPython3.14.6; no Linux claim",
-    "statics": "Ruffcheck/formatcheck/strictmypy three files PASS including root ports",
-    "first_static_red": "h1-statics-attempt-0001.json preserved"
+    "final_windows_receipt": "h1-windows-focused-repaired.json",
+    "windows": "53PASS0.50s actual CPython3.14.6; three-file Ruff/check+format+strictmypyPASS incl root ports",
+    "final_linux_receipt": "h1-linux-a45212e821a2441f8ac1c5a47a987f95/receipt.json",
+    "linux": "Root executed53PASS,0fail/error/skip,actual CPython3.14.8 Linuxx86_64;898 inputs unchanged; owned container cleanup exit0",
+    "prior_candidate": "h1-focused-windows.json + old Linux2b16... remain historical50PASS only",
+    "actual_regression_red": "h1-witness-regression-red.json/xml:2failed1passed old9fb source before repair",
+    "first_static_red": "h1-statics-attempt-0001.json preserved",
+    "peer": "Independent reviewer reports narrow fix closes finding and no second source blocker; final review artifact separately owned."
   },
   "frozen_implementation_sha256": {
-    "src/trader_domain/risk_reservations.py": "9fb7af33a48ef66495be2479aed02d13b602fb4ec391b61b17d1ed5a00f32e76",
-    "tests/unit/risk/test_reservations.py": "a9a4ec814f239c6e05201a3d8d7609affcf7721d4980ea5aaa6993e738addc1d",
+    "src/trader_domain/risk_reservations.py": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+    "tests/unit/risk/test_reservations.py": "811adddc9053e4851ba1dcb3eb52834bd7ddf5fe36735314a096346a2404aff9",
     "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
   }
 }

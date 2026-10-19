@@ -1,0 +1,33 @@
+{
+  "scope": "R10 contract tests only; full R10/golden/persisted-context replay remain incomplete",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/unit/risk/test_r10_gate_contracts.py",
+    "--junitxml=.cache/p4-impl/R10/resume-20261019/gate-contracts-final.xml"
+  ],
+  "exit_code": 0,
+  "stdout": ".......................................                                  [100%]\n39 passed in 6.64s\n",
+  "stderr": "",
+  "hashes_before": {
+    "tests/unit/risk/test_r10_gate_contracts.py": "96c87ec53f506f0de6f0bc0e9bee9fd625c0b38a20a538b9ce338304e38bedeb",
+    "src/trader_domain/risk_evaluate.py": "de2ee1a30523d3fdb230566ca03d7f6ce0b5baf7a4b948aa8c5bf3816195cb5d",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "src/trader_domain/risk_inputs.py": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/engine_support.py": "a4dee0b9645144420d9470fbb75a2d860f04723fda0b1b36eb52935826335d1d"
+  },
+  "hashes_after": {
+    "tests/unit/risk/test_r10_gate_contracts.py": "96c87ec53f506f0de6f0bc0e9bee9fd625c0b38a20a538b9ce338304e38bedeb",
+    "src/trader_domain/risk_evaluate.py": "de2ee1a30523d3fdb230566ca03d7f6ce0b5baf7a4b948aa8c5bf3816195cb5d",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "src/trader_domain/risk_inputs.py": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/engine_support.py": "a4dee0b9645144420d9470fbb75a2d860f04723fda0b1b36eb52935826335d1d"
+  },
+  "unchanged_during_checks": true
+}

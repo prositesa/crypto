@@ -1,0 +1,390 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+__ test_actual_mark_fault_refuses_and_original_stream_restores_the_full_chain __
+
+replayed = GateReplay(points={'before': Point(utc_ns=1791619667759000000, mono_ns=10016100000000, symbols={'ETHUSDT': SymbolVerdi..._ms=1792184400000, end_ms=1792296000000, event_ms=None)), fetched_utc_ns=1791619655659000000, update_ms=1791618360784))
+
+    def test_actual_mark_fault_refuses_and_original_stream_restores_the_full_chain(
+        replayed: GateReplay,
+    ) -> None:
+        for label in ("before", "restored"):
+            point = replayed.points[label]
+            assert point.symbols["ETHUSDT"].state in {
+                DataState.FRESH,
+                DataState.QUIET,
+                DataState.LAGGING,
+            }
+>           case = replayed.case(label)
+                   ^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/risk/test_replay_gates.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/risk/test_replay_gates.py:103: in case
+    case = retimed_entry_case(self.templates[symbol], now_utc_ns=point.utc_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2...e3ef5365bde8ca92b1d73cbf51779dd7', canary_source=<CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None)))
+now_utc_ns = 1791619667759000000
+
+    def retimed_entry_case(case: FamilyCase, *, now_utc_ns: int) -> FamilyCase:
+        """Rebuild a flat synthetic PAPER control at a replay clock, before projection.
+    
+        This is not an adapter for captured quality: apply the actual Phase3 judgments
+        AFTER this builder, with their original paired UTC times. Metadata retains its
+        fixture age; synthetic series are rebuilt on closed timeframe boundaries.
+        Guard facts and origin come together from a new OWN virtual account. Reject
+        persisted/held/authorized cases rather than erase their history or latches.
+        Stored derived statistics are unchanged, explicitly not inferred from replay.
+        """
+        intent, inputs, limits, state, derived, policy = case
+        if (
+            inputs.book is not RiskBook.PAPER
+            or intent.origin is not IntentOrigin.MANUAL
+            or len(inputs.accounts) != 1
+            or any(account.durable for account in inputs.accounts)
+            or any(account.positions or account.working_entries for account in inputs.accounts)
+            or inputs.reservations
+            or inputs.outcomes
+            or inputs.venue_authorizations
+            or inputs.live_authorization is not None
+            or policy.guard is None
+            or policy.ceiling is None
+            or policy.guard_origin is None
+            or policy.guard_origin.source is not GuardSource.VIRTUAL_ACCOUNT
+            or policy.guard_origin.canary_source is not CanarySource.UNAVAILABLE
+            or policy.guard.registered_authorities
+            or not policy.guard.live_on
+            or policy.guard.halt
+            or policy.guard.sbox_unstable
+            or policy.guard.total_latch
+            or policy.guard.fast_latch_total
+            or any(
+                row.daily_latch
+                or row.fast_latch
+                or row.drawdown_rest_until_ns is not None
+                or row.canary.active
+                or row.entry_blocked
+                or row.unrestored
+                or row.stale
+                for row in policy.guard.venues.values()
+            )
+            or state
+            != RiskState.start(
+                book=inputs.book,
+                scope=state.scope,
+                equity=state.ledger.equity,
+                durable=False,
+                now_ns=inputs.now_utc_ns,
+            )
+        ):
+>           raise ValueError("retiming needs an unpersisted flat manual PAPER fixture")
+E           ValueError: retiming needs an unpersisted flat manual PAPER fixture
+
+tests/unit/risk/gate_support.py:200: ValueError
+__ test_captured_closed_saturday_session_blocks_an_otherwise_open_tradfi_case __
+
+replayed = GateReplay(points={'before': Point(utc_ns=1791619667759000000, mono_ns=10016100000000, symbols={'ETHUSDT': SymbolVerdi..._ms=1792184400000, end_ms=1792296000000, event_ms=None)), fetched_utc_ns=1791619655659000000, update_ms=1791618360784))
+
+    def test_captured_closed_saturday_session_blocks_an_otherwise_open_tradfi_case(
+        replayed: GateReplay,
+    ) -> None:
+>       case = replayed.case("restored", "XAUUSDT")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/risk/test_replay_gates.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/risk/test_replay_gates.py:103: in case
+    case = retimed_entry_case(self.templates[symbol], now_utc_ns=point.utc_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2...e3ef5365bde8ca92b1d73cbf51779dd7', canary_source=<CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None)))
+now_utc_ns = 1791619730759000000
+
+    def retimed_entry_case(case: FamilyCase, *, now_utc_ns: int) -> FamilyCase:
+        """Rebuild a flat synthetic PAPER control at a replay clock, before projection.
+    
+        This is not an adapter for captured quality: apply the actual Phase3 judgments
+        AFTER this builder, with their original paired UTC times. Metadata retains its
+        fixture age; synthetic series are rebuilt on closed timeframe boundaries.
+        Guard facts and origin come together from a new OWN virtual account. Reject
+        persisted/held/authorized cases rather than erase their history or latches.
+        Stored derived statistics are unchanged, explicitly not inferred from replay.
+        """
+        intent, inputs, limits, state, derived, policy = case
+        if (
+            inputs.book is not RiskBook.PAPER
+            or intent.origin is not IntentOrigin.MANUAL
+            or len(inputs.accounts) != 1
+            or any(account.durable for account in inputs.accounts)
+            or any(account.positions or account.working_entries for account in inputs.accounts)
+            or inputs.reservations
+            or inputs.outcomes
+            or inputs.venue_authorizations
+            or inputs.live_authorization is not None
+            or policy.guard is None
+            or policy.ceiling is None
+            or policy.guard_origin is None
+            or policy.guard_origin.source is not GuardSource.VIRTUAL_ACCOUNT
+            or policy.guard_origin.canary_source is not CanarySource.UNAVAILABLE
+            or policy.guard.registered_authorities
+            or not policy.guard.live_on
+            or policy.guard.halt
+            or policy.guard.sbox_unstable
+            or policy.guard.total_latch
+            or policy.guard.fast_latch_total
+            or any(
+                row.daily_latch
+                or row.fast_latch
+                or row.drawdown_rest_until_ns is not None
+                or row.canary.active
+                or row.entry_blocked
+                or row.unrestored
+                or row.stale
+                for row in policy.guard.venues.values()
+            )
+            or state
+            != RiskState.start(
+                book=inputs.book,
+                scope=state.scope,
+                equity=state.ledger.equity,
+                durable=False,
+                now_ns=inputs.now_utc_ns,
+            )
+        ):
+>           raise ValueError("retiming needs an unpersisted flat manual PAPER fixture")
+E           ValueError: retiming needs an unpersisted flat manual PAPER fixture
+
+tests/unit/risk/gate_support.py:200: ValueError
+__ test_original_quality_judgment_expires_at_the_actual_gate_not_a_pass_stamp __
+
+replayed = GateReplay(points={'before': Point(utc_ns=1791619667759000000, mono_ns=10016100000000, symbols={'ETHUSDT': SymbolVerdi..._ms=1792184400000, end_ms=1792296000000, event_ms=None)), fetched_utc_ns=1791619655659000000, update_ms=1791618360784))
+
+    def test_original_quality_judgment_expires_at_the_actual_gate_not_a_pass_stamp(
+        replayed: GateReplay,
+    ) -> None:
+        point = replayed.points["before"]
+        template = replayed.templates["ETHUSDT"]
+        oldest = min(point.symbol_utc("ETHUSDT"), point.feed_utc)
+        maximum = template[5].method.verdict_max_age_ms * 1_000_000
+>       boundary = retimed_entry_case(template, now_utc_ns=oldest + maximum)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/risk/test_replay_gates.py:233: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2...e3ef5365bde8ca92b1d73cbf51779dd7', canary_source=<CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None)))
+now_utc_ns = 1791619670659000000
+
+    def retimed_entry_case(case: FamilyCase, *, now_utc_ns: int) -> FamilyCase:
+        """Rebuild a flat synthetic PAPER control at a replay clock, before projection.
+    
+        This is not an adapter for captured quality: apply the actual Phase3 judgments
+        AFTER this builder, with their original paired UTC times. Metadata retains its
+        fixture age; synthetic series are rebuilt on closed timeframe boundaries.
+        Guard facts and origin come together from a new OWN virtual account. Reject
+        persisted/held/authorized cases rather than erase their history or latches.
+        Stored derived statistics are unchanged, explicitly not inferred from replay.
+        """
+        intent, inputs, limits, state, derived, policy = case
+        if (
+            inputs.book is not RiskBook.PAPER
+            or intent.origin is not IntentOrigin.MANUAL
+            or len(inputs.accounts) != 1
+            or any(account.durable for account in inputs.accounts)
+            or any(account.positions or account.working_entries for account in inputs.accounts)
+            or inputs.reservations
+            or inputs.outcomes
+            or inputs.venue_authorizations
+            or inputs.live_authorization is not None
+            or policy.guard is None
+            or policy.ceiling is None
+            or policy.guard_origin is None
+            or policy.guard_origin.source is not GuardSource.VIRTUAL_ACCOUNT
+            or policy.guard_origin.canary_source is not CanarySource.UNAVAILABLE
+            or policy.guard.registered_authorities
+            or not policy.guard.live_on
+            or policy.guard.halt
+            or policy.guard.sbox_unstable
+            or policy.guard.total_latch
+            or policy.guard.fast_latch_total
+            or any(
+                row.daily_latch
+                or row.fast_latch
+                or row.drawdown_rest_until_ns is not None
+                or row.canary.active
+                or row.entry_blocked
+                or row.unrestored
+                or row.stale
+                for row in policy.guard.venues.values()
+            )
+            or state
+            != RiskState.start(
+                book=inputs.book,
+                scope=state.scope,
+                equity=state.ledger.equity,
+                durable=False,
+                now_ns=inputs.now_utc_ns,
+            )
+        ):
+>           raise ValueError("retiming needs an unpersisted flat manual PAPER fixture")
+E           ValueError: retiming needs an unpersisted flat manual PAPER fixture
+
+tests/unit/risk/gate_support.py:200: ValueError
+__ test_later_replay_judgments_cannot_be_projected_back_into_an_earlier_trade __
+
+replayed = GateReplay(points={'before': Point(utc_ns=1791619667759000000, mono_ns=10016100000000, symbols={'ETHUSDT': SymbolVerdi..._ms=1792184400000, end_ms=1792296000000, event_ms=None)), fetched_utc_ns=1791619655659000000, update_ms=1791618360784))
+
+    def test_later_replay_judgments_cannot_be_projected_back_into_an_earlier_trade(
+        replayed: GateReplay,
+    ) -> None:
+>       earlier = replayed.case("before")
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/risk/test_replay_gates.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/risk/test_replay_gates.py:103: in case
+    case = retimed_entry_case(self.templates[symbol], now_utc_ns=point.utc_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2...e3ef5365bde8ca92b1d73cbf51779dd7', canary_source=<CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None)))
+now_utc_ns = 1791619667759000000
+
+    def retimed_entry_case(case: FamilyCase, *, now_utc_ns: int) -> FamilyCase:
+        """Rebuild a flat synthetic PAPER control at a replay clock, before projection.
+    
+        This is not an adapter for captured quality: apply the actual Phase3 judgments
+        AFTER this builder, with their original paired UTC times. Metadata retains its
+        fixture age; synthetic series are rebuilt on closed timeframe boundaries.
+        Guard facts and origin come together from a new OWN virtual account. Reject
+        persisted/held/authorized cases rather than erase their history or latches.
+        Stored derived statistics are unchanged, explicitly not inferred from replay.
+        """
+        intent, inputs, limits, state, derived, policy = case
+        if (
+            inputs.book is not RiskBook.PAPER
+            or intent.origin is not IntentOrigin.MANUAL
+            or len(inputs.accounts) != 1
+            or any(account.durable for account in inputs.accounts)
+            or any(account.positions or account.working_entries for account in inputs.accounts)
+            or inputs.reservations
+            or inputs.outcomes
+            or inputs.venue_authorizations
+            or inputs.live_authorization is not None
+            or policy.guard is None
+            or policy.ceiling is None
+            or policy.guard_origin is None
+            or policy.guard_origin.source is not GuardSource.VIRTUAL_ACCOUNT
+            or policy.guard_origin.canary_source is not CanarySource.UNAVAILABLE
+            or policy.guard.registered_authorities
+            or not policy.guard.live_on
+            or policy.guard.halt
+            or policy.guard.sbox_unstable
+            or policy.guard.total_latch
+            or policy.guard.fast_latch_total
+            or any(
+                row.daily_latch
+                or row.fast_latch
+                or row.drawdown_rest_until_ns is not None
+                or row.canary.active
+                or row.entry_blocked
+                or row.unrestored
+                or row.stale
+                for row in policy.guard.venues.values()
+            )
+            or state
+            != RiskState.start(
+                book=inputs.book,
+                scope=state.scope,
+                equity=state.ledger.equity,
+                durable=False,
+                now_ns=inputs.now_utc_ns,
+            )
+        ):
+>           raise ValueError("retiming needs an unpersisted flat manual PAPER fixture")
+E           ValueError: retiming needs an unpersisted flat manual PAPER fixture
+
+tests/unit/risk/gate_support.py:200: ValueError
+__ test_fixture_retiming_rebuilds_owned_provenance_and_closed_bars_atomically __
+
+replayed = GateReplay(points={'before': Point(utc_ns=1791619667759000000, mono_ns=10016100000000, symbols={'ETHUSDT': SymbolVerdi..._ms=1792184400000, end_ms=1792296000000, event_ms=None)), fetched_utc_ns=1791619655659000000, update_ms=1791618360784))
+
+    def test_fixture_retiming_rebuilds_owned_provenance_and_closed_bars_atomically(
+        replayed: GateReplay,
+    ) -> None:
+        original = replayed.templates["ETHUSDT"]
+        before = canonical_sha256(original[1].model_dump())
+        now = replayed.points["before"].utc_ns
+>       case = retimed_entry_case(original, now_utc_ns=now)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/risk/test_replay_gates.py:266: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2...e3ef5365bde8ca92b1d73cbf51779dd7', canary_source=<CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None)))
+now_utc_ns = 1791619667759000000
+
+    def retimed_entry_case(case: FamilyCase, *, now_utc_ns: int) -> FamilyCase:
+        """Rebuild a flat synthetic PAPER control at a replay clock, before projection.
+    
+        This is not an adapter for captured quality: apply the actual Phase3 judgments
+        AFTER this builder, with their original paired UTC times. Metadata retains its
+        fixture age; synthetic series are rebuilt on closed timeframe boundaries.
+        Guard facts and origin come together from a new OWN virtual account. Reject
+        persisted/held/authorized cases rather than erase their history or latches.
+        Stored derived statistics are unchanged, explicitly not inferred from replay.
+        """
+        intent, inputs, limits, state, derived, policy = case
+        if (
+            inputs.book is not RiskBook.PAPER
+            or intent.origin is not IntentOrigin.MANUAL
+            or len(inputs.accounts) != 1
+            or any(account.durable for account in inputs.accounts)
+            or any(account.positions or account.working_entries for account in inputs.accounts)
+            or inputs.reservations
+            or inputs.outcomes
+            or inputs.venue_authorizations
+            or inputs.live_authorization is not None
+            or policy.guard is None
+            or policy.ceiling is None
+            or policy.guard_origin is None
+            or policy.guard_origin.source is not GuardSource.VIRTUAL_ACCOUNT
+            or policy.guard_origin.canary_source is not CanarySource.UNAVAILABLE
+            or policy.guard.registered_authorities
+            or not policy.guard.live_on
+            or policy.guard.halt
+            or policy.guard.sbox_unstable
+            or policy.guard.total_latch
+            or policy.guard.fast_latch_total
+            or any(
+                row.daily_latch
+                or row.fast_latch
+                or row.drawdown_rest_until_ns is not None
+                or row.canary.active
+                or row.entry_blocked
+                or row.unrestored
+                or row.stale
+                for row in policy.guard.venues.values()
+            )
+            or state
+            != RiskState.start(
+                book=inputs.book,
+                scope=state.scope,
+                equity=state.ledger.equity,
+                durable=False,
+                now_ns=inputs.now_utc_ns,
+            )
+        ):
+>           raise ValueError("retiming needs an unpersisted flat manual PAPER fixture")
+E           ValueError: retiming needs an unpersisted flat manual PAPER fixture
+
+tests/unit/risk/gate_support.py:200: ValueError
+=========================== short test summary info ============================
+FAILED tests/integration/risk/test_replay_gates.py::test_actual_mark_fault_refuses_and_original_stream_restores_the_full_chain
+FAILED tests/integration/risk/test_replay_gates.py::test_captured_closed_saturday_session_blocks_an_otherwise_open_tradfi_case
+FAILED tests/integration/risk/test_replay_gates.py::test_original_quality_judgment_expires_at_the_actual_gate_not_a_pass_stamp
+FAILED tests/integration/risk/test_replay_gates.py::test_later_replay_judgments_cannot_be_projected_back_into_an_earlier_trade
+FAILED tests/integration/risk/test_replay_gates.py::test_fixture_retiming_rebuilds_owned_provenance_and_closed_bars_atomically
+5 failed in 4.43s

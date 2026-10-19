@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "command": "docker run --rm --network none --pull=never --tmpfs /tmp -v C:/Users/NSDAA/CRYPTO/.cache/recorder:/recorder:ro -v C:/Users/NSDAA/CRYPTO/.cache/kr-design/harden-scripts/router-resume-20261019:/work:ro python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170 sh -c 'cp -r /recorder /tmp/w && cp /work/diagnostics/report-counter-work/tests/test_report_counter.py /tmp/w/tests/test_report_counter.py && cp /work/diagnostics/report-counter-work/xv_tops.py /tmp/w/xv_tops.py && cd /tmp/w && python -I -B -m unittest discover -s tests -p test_report_counter.py -t . -v'",
+  "expected_exit": 0,
+  "result": {
+    "chunk_id": "14bd0d",
+    "wall_time_seconds": 1.7514758000000001,
+    "exit_code": 0,
+    "original_token_count": 124,
+    "output": "test_report_before_any_receiver_preserves_silent_gap_and_creates_zero_counter (tests.test_report_counter.ReportCounterTests.test_report_before_any_receiver_preserves_silent_gap_and_creates_zero_counter) ... ok\ntest_same_receiver_records_nonzero_frames_and_bytes_in_two_reports (tests.test_report_counter.ReportCounterTests.test_same_receiver_records_nonzero_frames_and_bytes_in_two_reports) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.046s\n\nOK\n"
+  }
+}

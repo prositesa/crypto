@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "command": "docker run --rm --network none --pull=never --tmpfs /tmp -v C:/Users/NSDAA/CRYPTO/.cache/recorder:/recorder:ro -v C:/Users/NSDAA/CRYPTO/.cache/kr-design/harden-scripts/router-resume-20261019:/work:ro python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170 sh -c 'cp -r /recorder /tmp/w && cp /work/diagnostics/report-counter-work/tests/test_report_counter.py /tmp/w/tests/test_report_counter.py && cd /tmp/w && python -I -B -m unittest discover -s tests -p test_report_counter.py -t . -v'",
+  "expected_exit": 1,
+  "result": {
+    "chunk_id": "54e0eb",
+    "wall_time_seconds": 1.7592758,
+    "exit_code": 1,
+    "original_token_count": 312,
+    "output": "test_report_before_any_receiver_preserves_silent_gap_and_creates_zero_counter (tests.test_report_counter.ReportCounterTests.test_report_before_any_receiver_preserves_silent_gap_and_creates_zero_counter) ... ok\ntest_same_receiver_records_nonzero_frames_and_bytes_in_two_reports (tests.test_report_counter.ReportCounterTests.test_same_receiver_records_nonzero_frames_and_bytes_in_two_reports) ... FAIL\n\n======================================================================\nFAIL: test_same_receiver_records_nonzero_frames_and_bytes_in_two_reports (tests.test_report_counter.ReportCounterTests.test_same_receiver_records_nonzero_frames_and_bytes_in_two_reports)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w/tests/test_report_counter.py\", line 70, in test_same_receiver_records_nonzero_frames_and_bytes_in_two_reports\n    self.assertEqual([row[3] for row in result['reports']],[2,3])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [2.0, 0.0] != [2, 3]\n\nFirst differing element 1:\n0.0\n3\n\n- [2.0, 0.0]\n+ [2, 3]\n\n----------------------------------------------------------------------\nRan 2 tests in 0.047s\n\nFAILED (failures=1)\n"
+  }
+}

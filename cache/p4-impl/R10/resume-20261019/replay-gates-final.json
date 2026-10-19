@@ -1,0 +1,48 @@
+{
+  "started_utc": "2026-10-19T14:22:00.048857+00:00",
+  "finished_utc": "2026-10-19T14:22:07.257046+00:00",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--pull=never",
+    "--tmpfs",
+    "/tmp",
+    "-e",
+    "HYPOTHESIS_PROFILE=gate",
+    "-v",
+    "C:\\Users\\NSDAA\\CRYPTO:/repo:ro",
+    "-w",
+    "/repo",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import sys;sys.path[:0]=['/repo','/repo/src'];import pytest;raise SystemExit(pytest.main(['-q','-p','no:cacheprovider','tests/integration/risk/test_replay_gates.py']))"
+  ],
+  "exit": 1,
+  "hashes_before": {
+    "tests/unit/risk/gate_support.py": "e9a23d4efc6fc2e3aca5419dc2eb97ded2317ba278af209aa1364091fe525f44",
+    "tests/integration/risk/test_replay_gates.py": "7c834159fd2cb7e27637dc39e0a3063e78116a5ebc7a71454790b7b9651e101b",
+    "src/trader_domain/risk_evaluate.py": "de2ee1a30523d3fdb230566ca03d7f6ce0b5baf7a4b948aa8c5bf3816195cb5d",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46"
+  },
+  "hashes_after": {
+    "tests/unit/risk/gate_support.py": "e9a23d4efc6fc2e3aca5419dc2eb97ded2317ba278af209aa1364091fe525f44",
+    "tests/integration/risk/test_replay_gates.py": "7c834159fd2cb7e27637dc39e0a3063e78116a5ebc7a71454790b7b9651e101b",
+    "src/trader_domain/risk_evaluate.py": "de2ee1a30523d3fdb230566ca03d7f6ce0b5baf7a4b948aa8c5bf3816195cb5d",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46"
+  },
+  "files_unchanged": true,
+  "static_observed_before_unchanged_final_test": {
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS2files",
+    "mypy": "PASS2files"
+  },
+  "scope": "Five newintegrationtests and own2filestatic only; R10fullgate incomplete"
+}

@@ -206,6 +206,28 @@ def test_management_provenance_binds_the_actual_stop_but_allows_remaining_profit
         )
 
 
+@pytest.mark.parametrize(
+    ("side", "attached", "looser"),
+    [
+        (PositionDirection.LONG, "81518.7", "81518.6"),
+        (PositionDirection.SHORT, "81518.6", "81518.7"),
+    ],
+)
+def test_raw_management_declaration_survives_only_tighter_tick_rounding(
+    side: PositionDirection, attached: str, looser: str
+) -> None:
+    old = _approval()
+    provenance = old.provenance.model_copy(update={"declared_stop": D("81518.65")})
+    stop = old.stop.model_copy(update={"trigger_price": D(attached)})
+    _approval(position_side=side, stop=stop, provenance=provenance).verify()
+    with pytest.raises(ValidationError, match="at least as tight"):
+        _approval(
+            position_side=side,
+            stop=stop.model_copy(update={"trigger_price": D(looser)}),
+            provenance=provenance,
+        )
+
+
 def test_managed_take_profits_are_step_tick_aligned_and_never_overclose() -> None:
     tp = TakeProfitPlan(order_type="TAKE_PROFIT_MARKET", trigger_price=D(90000), quantity=D(".015"))
     with localcontext() as context:

@@ -1,0 +1,149 @@
+{
+  "status": "PRERUNTIME_SOURCE_TEST_HELPER_REVIEW_CLOSED_NO_BLOCKER_ACTUAL_RUNTIME_PENDING",
+  "scope": "Same root claim9223d1ac. Cache-only independent review; source router_tests, newtest recorder_review. No product execution/source edits/tests/Git/sync/network/router/HANDOFF/memory.",
+  "proposal_sha256": "95bbdd6624bde35163013f22c7f30c1de1d1fbca277753fa53a76c64970fa47e",
+  "root_adoption_sha256": "48b17e1f449c81d38a4829f1cce8069bd822564dd1b3a35b2af46e182cfdba46",
+  "source_pins_read_before_candidate": {
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/clock.py": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103"
+  },
+  "all10_source_pins_exact_at_preparation": true,
+  "checklist": [
+    {
+      "id": "A1",
+      "expectation": "Every required DTO/factory original and all3 external anchors explicit; literal v1/v2/replay/source kernels unchanged. No authority flag, alternate unverified builder or source lookup."
+    },
+    {
+      "id": "A2",
+      "expectation": "Original complete declared model/dataclass fields and exact scalar/container/enum types inspected BEFORE reconstruction. RiskMethod full original native EWMA float checked against actual half-life; from_values cannot repair erased/forged original. Missing declared field plus fields_set erasure still rejected; normal complete declared values need not fields_set-full."
+    },
+    {
+      "id": "A3",
+      "expectation": "Retain/detach all Candle fields, CoinSeries fields/completeness, InstrumentKey, actual BarClock/method, series and decision mapping graphs. Numeric Decimal equality allowed after strict type validation. No ignored extras, bool-int, enum-string, malformed nullable data or normalization bypass."
+    },
+    {
+      "id": "A4",
+      "expectation": "Explicit every decision row including unused: each Candle.symbol==key.symbol, Candle.timeframe==actual decision timeframe; actual timeframe==parsed context intent.timeframe, None unsupported. Exact BarClock.exchange_now_ms==context.inputs.now_utc_ns//1000000; preserve actual uncertainty without clock authority."
+    },
+    {
+      "id": "A5",
+      "expectation": "Actual method==restored policy method==full restored derived method including inactive parameters. Genuine public derive_inputs once; compare complete typed DerivedInputs, not derived/scenario hash. Includes Vol.coin/floored/readings, Atr.bars, scenario/matrix/maps/method/stress and all rows."
+    },
+    {
+      "id": "A6",
+      "expectation": "Keep order/missing/explicit empty/unconsumed rows. No sorting/repair/backfill of bars or fake complete flags; valid forming/mark/gap originals retain current kernel quality/refusal, not blanket new quality rules."
+    },
+    {
+      "id": "A7",
+      "expectation": "Genuine default-method public derivation -> real evaluate/verify/V2 positives. Hash-omitted metadata and full-method negatives reach intended association oracle; no manually invented positive statistics or lowered limits."
+    },
+    {
+      "id": "A8",
+      "expectation": "Direct DTO data untrusted, consuming future owner must revalidate. Mutation controls demonstrate caller and returned graph detachment; no claim frozen shallow graph is authority."
+    },
+    {
+      "id": "A9",
+      "expectation": "Future genuine owner upper-ceil clock bridge not implemented here; no bracket argument, source authority, full temporal certificate, runtime entry or R11 acceptance. Preserve accepted clock319/cash81 proofs without reruns."
+    }
+  ],
+  "source_read_cautions": [
+    {
+      "path": "src/trader_domain/risk_limits.py:752",
+      "fact": "Original RiskMethod EWMA after-validator compares native float to ewma_lambda_for(half_life); from_values759-780 synthesizes factor, so copy must not normalize forged original first."
+    },
+    {
+      "path": "src/trader_domain/risk_stats.py:388",
+      "fact": "ATR shape checks consecutive symbols, not expected mapping key; explicit decision row identity required."
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py:195",
+      "fact": "derived_hash omits Vol.coin/floored/readings and Atr.bars; full _Derived.restore includes these."
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py:400",
+      "fact": "Public derive_inputs uses decision_bars.get(key,()) and sorted series rows; preserve complete raw mapping even when unused fields leave output unchanged."
+    }
+  ],
+  "blocking_findings": [],
+  "source_test_clearance": true,
+  "runtime_credit": "NONE AT PRERUNTIME REVIEW; author/root actual focused receipts pending. Reviewer does not execute tests.",
+  "source_candidate_read": {
+    "sha256": "4569cc48722a23ab7900973dbc1230adb9eac00a25b8145927fb3d80e3d86823",
+    "bytes": 11460,
+    "lines": 274,
+    "complete_read": true,
+    "concrete_semantic_blocker": null,
+    "one_derive_inputs_call": true,
+    "source_references": {
+      "original_field_set_method_EWMA": "stage_a.py:50-83",
+      "key_Candle_completeness_series": "stage_a.py:86-182",
+      "all_decision_rows": "stage_a.py:185-198",
+      "clock_required_native_fields": "stage_a.py:201-208",
+      "external_anchors_context_method_TF_now_full_compare": "stage_a.py:230-274"
+    },
+    "underlying_constructor_read": "Actual Candle constructor enforces exactstr/int/bool and finite/bounded OHLC; explicit StageA native Decimal/enums tighten the original graph without changing old kernels. CorrelationMatrix/ScenarioSet/CvarModel/Vol/Atr dataclass equality includes all stored fields; no compare=False omissions."
+  },
+  "helpers_read": {
+    "windows": {
+      "sha256": "72fc4fb917eb2aaae9cbd49a1b8ca8387268cb5256d27f19a838a2a6af491562",
+      "complete_host_and_actual_ast_decoded_child_read": true,
+      "generator_sha256": "39737b58e960d1b50ceae4d99033fea324e6e68e470c47bc825c16ed0fb0421c",
+      "finding": "No concrete proof blocker: required externally pinned9production+1test source before/after, structured UUID exclusive paths, -I-B/privatefreshprefix, platform3.14.6, actualorigins, activegate500, collected/finalidentity/XML exact unique IDs, failureproof_error retained, partial timeout pipes retained. Embedded child newline AST constant is actualLF length1; no escaping defect.",
+      "scope_caveat": "Current XML classname->path mapping assumes testfunctions (not classmethods); verify coherent upcoming module shape before runtime."
+    },
+    "linux": {
+      "initial_observed_sha256": "270977f68b832b18bf2705bd350f2a0be887ae6aaf9789eb1bbcfb66d3dd89c6",
+      "baseline_sha256": "786b65fa47da73867278267855c9f5ddf95620116acc161af7aec24d37f3a897",
+      "finite_delta_read": true,
+      "no_generic_Docker_failure_cleanup_logic_change": true,
+      "scope": "9production+3testmodulepins; new StageA +3exact architecture selectors,911base+2new=913; imageb04/UID1000/networknone/ROrepo/privatecache gate500/exact ownedcleanup.",
+      "factual_metadata_finding": "Receipt scope near line221 still described mandatory same-root captured cash budget, while request/docstring are StageA. Reported root BEFOREexecution for narrow scope-text correction; no executedRED.",
+      "final_sha256": "1325a35301ef6c50279837fb23d4eddb01386a3a4d2315612fb02a14b7fc6062",
+      "final_generator_sha256": "3f236b3c993f964581fc57e19620e0a4d743fbeb321bd25d359f0e6d043cbd70",
+      "scope_metadata_resolved_before_runtime": true,
+      "reverse_single_scope_replacement_recovers_observed270977_bytes_sha": true
+    },
+    "runtime_executed_by_reviewer": false
+  },
+  "source_final_read": {
+    "sha256": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+    "bytes": 12115,
+    "first_to_final_diff_sha256": "080b845128973c3f6158e64f58cbef230eae1a7b72288907b8c553a7b5ebb237",
+    "freeze_sha256": "c8fbb39bbdf88d7de5dca62e7b86fff033e9d372ffe13ef4eaa37f2b385150d8",
+    "statics_sha256": "abb5ffa6076baafef011d4440494379f52e586cbeb9db2521d222e4ce4fbc68a",
+    "three_actual_static_commands_exit0": true,
+    "finding": "No concrete source blocker: only explicit Decimal tuple typing, mapping TypeError, formatting/required9arg lint, copied BarClock existing domain checks, missing original attr conversion added after full first read."
+  },
+  "test_initial_read": {
+    "sha256": "1acfee542346782acb4f88453df902151f84873063440be57015170385dcb372",
+    "bytes": 26079,
+    "lines": 653,
+    "full_read": true,
+    "top_level_testfunctions_no_testclasses": true,
+    "genuine_chain": "Default current method; two complete coins2160H1/400D1; actual derive_inputs/evaluate/independent verify/anchored V2. Explicit positive assertions before use. No stats_support lowered method, economic limits unchanged.",
+    "source_read_issue_closed": "Missing dataclass fields would raise AttributeError outside initial test(ValueError,TypeError); final742 source now maps this to explicit ValueError before runtime. No actual runtimeRED claimed.",
+    "root_pre_runtime_fixture_watches_pending": "CLOSED in finalfc75 before runtime: legal CLOSE, actual refused method mismatch, actual derivedBookTerms producer pairing. These were source-read fixture corrections, never executedRED."
+  },
+  "test_final_read": {
+    "sha256": "fc75d2c91af4471cc73fbe1992adb8f5e41e7d1d6969d6c830aab4747e17ba29",
+    "bytes": 27764,
+    "complete_initial_test_read_plus_exact_saved_initial_to_final_diff": true,
+    "initial_saved_bytes_sha256": "1acfee542346782acb4f88453df902151f84873063440be57015170385dcb372",
+    "initial_saved_path": "stage-a-test-statics-first-20261019T221505731672Z-candidate.py",
+    "final_statics_sha256": "b40974310d01fded5a91d7517d4aebd6727d5cda679665de39ad5af5bc4fcdbd",
+    "actual_three_static_commands_exit0": true,
+    "root_preruntime_fixture_corrections": "Legal CLOSE(NoneTF) replaces invalidschema ENTER(None); actual rejected policy-only method mismatch carries honest refusal; original default method and economic limits/ages unchanged while BookTerms pairs actual public-derived stress and public clusters.",
+    "controls": "Genuine default-method two-coin2160H1/400D1 derive/evaluate/verify/V2. Each of3required anchors/malformedrefs; fullhash-omitted Vol.coin/floored/readings/Atr.bars; complete method/inactiveparam; uniform wrongsymbol used/unused; actualTF vscontext + samebar time; negativequality retained; missing/empty/unused/order; strict originals/missingfields/defaultrepair; duplicate IDs; unknown completeness; numericDecimal encoding; caller/tworeturned alias; one derive/hiddenread bombs.",
+    "no_testclasses_XMLmapping_compatible": true,
+    "no_runtime_test_executed_yet_at_review": true
+  },
+  "all10_frozen_baseline_source_pins_still_exact_at_preruntime_closure": true
+}

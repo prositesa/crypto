@@ -1,5 +1,5 @@
 {
-  "status": "PRERUNTIME_SOURCE_TEST_HELPER_REVIEW_CLOSED_NO_BLOCKER_ACTUAL_RUNTIME_PENDING",
+  "status": "BOUNDED_STAGE_A_SOURCE_TEST_HELPER_AND_ACTUAL_PROOF_REVIEW_CLOSED_WINDOWS57_LINUX60_NO_BLOCKER",
   "scope": "Same root claim9223d1ac. Cache-only independent review; source router_tests, newtest recorder_review. No product execution/source edits/tests/Git/sync/network/router/HANDOFF/memory.",
   "proposal_sha256": "95bbdd6624bde35163013f22c7f30c1de1d1fbca277753fa53a76c64970fa47e",
   "root_adoption_sha256": "48b17e1f449c81d38a4829f1cce8069bd822564dd1b3a35b2af46e182cfdba46",
@@ -74,7 +74,7 @@
   ],
   "blocking_findings": [],
   "source_test_clearance": true,
-  "runtime_credit": "NONE AT PRERUNTIME REVIEW; author/root actual focused receipts pending. Reviewer does not execute tests.",
+  "runtime_credit": "Actual root-run first Windows57 and ONLY Linux60 reviewed; no reviewer product/test/helper execution.",
   "source_candidate_read": {
     "sha256": "4569cc48722a23ab7900973dbc1230adb9eac00a25b8145927fb3d80e3d86823",
     "bytes": 11460,
@@ -145,5 +145,159 @@
     "no_testclasses_XMLmapping_compatible": true,
     "no_runtime_test_executed_yet_at_review": true
   },
-  "all10_frozen_baseline_source_pins_still_exact_at_preruntime_closure": true
+  "all10_frozen_baseline_source_pins_still_exact_at_preruntime_closure": true,
+  "previous_actual_review_preserved": {
+    "folder": "stage-a-review-history/preruntime-47187916",
+    "json_sha256": "4718791618707628e32dd889cf7009040dec7e1f0c282fc1a70289e4d605e166",
+    "md_sha256": "b0f1ad47fa7d9777b236c346491d36df9b1f686a9803c134208b21178e113598"
+  },
+  "windows_actual_read": {
+    "folder": "stage-a-windows-328ab43d91954b04a949f9ebb301144b",
+    "counts": {
+      "tests": 57,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "host_exit": 0,
+    "pytest_exit": 0,
+    "exact_unique_XML_collection_finalidentity_ids": 57,
+    "source_and_test_origins": {
+      "production": 9,
+      "testmodules": 1
+    },
+    "all10_before_after_and_current_pins_exact": true,
+    "actual_child_equals_reviewed_embedded_program": true,
+    "stdout_elapsed": "57 passed in12.91s",
+    "stderr_bytes": 0,
+    "no_deselection_or_infrastructure_error": true,
+    "runtime": {
+      "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "win32",
+      "executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "dont_write_bytecode": true,
+      "private_cache_prefix": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-windows-328ab43d91954b04a949f9ebb301144b\\fresh-cache",
+      "hypothesis": {
+        "max_examples": 500,
+        "derandomize": true,
+        "database_none": true,
+        "deadline_none": true
+      }
+    },
+    "files_sha256": {
+      "child.py": "1d3a5d7b2e89468d68bcfdf1ad825f980b3da0653e62ccd04164e0ebf4f66f25",
+      "collection.json": "b3180f7ee6053d8f3f7334f48a2deb7d82ba00b14cd15010d1190b861df37000",
+      "identity.json": "bab9bb38fc26cd61f3ff33e99f8a06ceb992df8f3942453b14943ca69d13a3c0",
+      "receipt.json": "f72f6066ed541003368c6ce9522566d2638db1568257570c15b4e7b34c6d22d9",
+      "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout.txt": "d6fd0571b4a11d8ca57dafdedf5c871128f6e12bc9dc0595bd92149663509fcd",
+      "tests.xml": "10fafd89d6ed499da7cd0063d29c4786ae27ee180f7e03bd61d2731ca9e5edc7"
+    }
+  },
+  "linux_actual_read": {
+    "folder": "stage-a-linux-886d521a8e8246138db7dd17445bd4ba",
+    "focused_acceptance": true,
+    "phase_acceptance": false,
+    "counts": {
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "tests": 60
+    },
+    "exact_unique_XML_collection_receipt_ids": 60,
+    "all57Windows_ids_same_plus_exact3architecture": true,
+    "architecture_nodes": [
+      "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+    ],
+    "all12pins_9production_3test_actualorigins_and_source_after_exact": true,
+    "stdout_elapsed": "60 passed in32.99s",
+    "raw_complete": true,
+    "error": null,
+    "inventory": {
+      "count": 913,
+      "before_after_exact": true,
+      "all913_current_exact_at_initial_independent_read": true,
+      "initial_observation_chronology": "The immediately preceding reviewer metadata assertion completed successfully with CURRENT_DIFF[] and was reported to root before the later explicit HANDOFF-only read. That command did not instrument its UTC timestamp, so no retrospective exact timestamp is invented. Root independently recorded exact current913 at2026-10-19T22:21:28.936615+00:00 in de97b404.",
+      "later_explicit_observation_utc": "2026-10-19T22:23:01.295084+00:00",
+      "later_current_difference": [
+        "docs/HANDOFF.md"
+      ],
+      "later_difference_cause": "Root-only checkpoint HANDOFF edit after raw proof, explicitly announced by root;12source/test pins remain exact. No false ongoing all913 current assertion after docs edit."
+    },
+    "runtime": {
+      "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+      "platform": "linux",
+      "machine": "x86_64",
+      "uid": 1000,
+      "gid": 1000,
+      "executable": "/opt/venv/bin/python",
+      "pycache_prefix": "/tmp/stage-a-pycache",
+      "hypothesis": {
+        "max_examples": 500,
+        "derandomize": true,
+        "database_none": true,
+        "deadline_none": true
+      },
+      "pytest_exit": 0
+    },
+    "container": {
+      "id": "a75d9db5a5028aa213c0b0de2f1a4b9ce7bd48df9c5d93467ce4d8ded02a680c",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "owner_label": "crypto.p4.stage-a.owner=886d521a8e8246138db7dd17445bd4ba",
+      "user": "1000:1000",
+      "network": "none",
+      "repo_mount_rw": false,
+      "evidence_mount_rw": true,
+      "tmpfs": {
+        "/repo/.cache": "rw,mode=1777",
+        "/tmp": "rw,mode=1777"
+      },
+      "exit": 0,
+      "oom": false,
+      "pid_at_inspect": 0,
+      "raw_owned_inspect_exit": 0,
+      "exact_owned_rm_exit": 0
+    },
+    "files_sha256": {
+      "cleanup-inspect-a75d9db5a502.json": "242434cbd774d994cd1061800c016f792164c9cda7e431fbd244129816c50fb3",
+      "container.json": "1e5a691e7c0f02c1f33fe687b3fa1c4d7b15ca96941d74c73b362706b8df35d5",
+      "create.json": "8cb93eab1965aeb9819a39a21aa81390ef70533b13d768ec6afc03c584e36afc",
+      "image-inspect.json": "e0bf0306cd925540469b6be69430d60e6ad8d6e8b356027937f5b897299b4a06",
+      "image.json": "af0716c4fcde3ac41c98c5fca1cf202da1778ae9209a6dd07f53b7bfaeb26370",
+      "imports.json": "a4431957feffe898686657f6fee858f9e955dcd7c5ecce68bc19276f4d70d69e",
+      "receipt.json": "2ab4cff26f0d09474f8e6b0b8710ccb7815e3e97b9870028a80200ed7b02ff4a",
+      "request.json": "d1c0e0e47c25ea025193e264e467ddd213c74cd39d7630cb195d2d38f5bf972e",
+      "run.log": "9b42c095807b6fac416cad22ce5f68eb82b2ee212fa11639c477ff408dd93c8a",
+      "tests.xml": "65f16dc4ded377e9e6587eb186abeb6a4fb707113f2c9b498ff359671ada4011"
+    }
+  },
+  "root_proof_read": {
+    "reader_sha256": "428f20ce69287157232133013aa9752ca532be891b23243495cd96aff3529368",
+    "evidence_sha256": "de97b4046f5e3070e04be5b55368545d4b623117be7543bbea9e852a607e0043",
+    "complete_reader_source_and_result_read": true,
+    "all13_linked_raw_proof_file_hashes_verified": 13,
+    "not_executed_by_reviewer": true,
+    "root_observation_utc": "2026-10-19T22:21:28.936615+00:00"
+  },
+  "external12pin_file": {
+    "path": "stage-a-linux-pins.json",
+    "sha256": "5bf0a9389a93da0a412091436cb39cb2ffd60bf786cb4a248090efbd430b4f35",
+    "expected": {
+      "src/trader/risk/stage_a.py": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+      "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+      "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+      "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+      "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "src/trader_domain/venues.py": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+      "tests/unit/risk/test_stage_a.py": "fc75d2c91af4471cc73fbe1992adb8f5e41e7d1d6969d6c830aab4747e17ba29",
+      "tests/architecture/test_risk_static.py": "e4cffebe6a352e10de467ca798b483475ad03ad3848a97e410d3b2486efc9481",
+      "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+    }
+  },
+  "final_conclusion": "No concrete blocker for this pure originals-to-complete-stored-derived arithmetic association component. Actual Windows57 and Linux60 proofs complete with exact IDs/pins and owned cleanup. No actual consuming source owner, trusted clock/BarClock producer join, complete temporal compiler/certificate, source authentication, runtime ENTRY or fullR11 acceptance."
 }

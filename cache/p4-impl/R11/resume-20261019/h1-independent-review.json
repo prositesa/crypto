@@ -1,0 +1,209 @@
+{
+  "schema": "r11-h1-independent-source-review-v1",
+  "reviewed_utc": "2026-10-19T17:43:47.439446+00:00",
+  "reviewer": "/root/venues_review",
+  "status": "CLOSED_NO_REMAINING_BLOCKER_FOR_LIMITED_PURE_LEDGER_AND_ADDITIVE_READ_PORTS",
+  "scope": "Complete first-candidate source/test read, then only verified narrow repair delta/new tests; root-owned read-port diff also reviewed. No product edits, imports, tests, Docker, sync, commit or router calls by this reviewer. Only these two review artifacts written.",
+  "final_source_sha256": {
+    "src/trader_domain/risk_reservations.py": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+    "tests/unit/risk/test_reservations.py": "811adddc9053e4851ba1dcb3eb52834bd7ddf5fe36735314a096346a2404aff9",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+  },
+  "contract_sha256": {
+    "h1-contract.md": "40e07f00938045f4e2fd1bd0449234e616953f70db87d59c689422998b273cbd",
+    "h1-contract.json": "1777a4fe59383e759f44f5aaddbf6778222d377fa987225334da014bc1ca8175"
+  },
+  "evidence_sha256": {
+    "h1-contract.md": "40e07f00938045f4e2fd1bd0449234e616953f70db87d59c689422998b273cbd",
+    "h1-contract.json": "1777a4fe59383e759f44f5aaddbf6778222d377fa987225334da014bc1ca8175",
+    "h1-focused-windows.json": "3b6c0fa5299468254900972335749d5777660c2d556c1f1773c3e80d5de16243",
+    "h1-windows-focused-repaired.json": "8ef1c05847eefe79a2c2330b018d64b99aaf21e6c5c9f510ae1d6f81a5a77956",
+    "h1-windows-focused-attempt-0002.xml": "29dd7f51a52b210e728d6d0621a6ab97f382b454388490be0f1224f85421554d",
+    "h1-witness-regression-red.json": "19afb58fd82875f693b12a18b85e40a070da203a8bc0b71130f55492bdeafdb4",
+    "h1-witness-regression-red.xml": "6a79c914cd9a59ffb5e972b17bfcfcbe4d922aae0d25ea7e1a674c14208ba4cf",
+    "h1-history/9fb7-a9a4/recovery.json": "f98dffaad264bf49cefe2cadd5ad1a935a440a91d792ec8a0575a3a74c61eee3",
+    "h1-history/9fb7-a9a4/risk_reservations.py": "9fb7af33a48ef66495be2479aed02d13b602fb4ec391b61b17d1ed5a00f32e76",
+    "h1-history/9fb7-a9a4/test_reservations.py": "a9a4ec814f239c6e05201a3d8d7609affcf7721d4980ea5aaa6993e738addc1d",
+    "h1-linux-a45212e821a2441f8ac1c5a47a987f95/receipt.json": "cdce87ef47f42f1ccc87350e03719c438e456fb8ace3f36621fb358f6a43eec3",
+    "h1-linux-a45212e821a2441f8ac1c5a47a987f95/imports.json": "c833e5aa0f27e278ee6250662f2f1ca8f33e4e0f6f3626a11d55cd073ddde8f6",
+    "h1-linux-a45212e821a2441f8ac1c5a47a987f95/image.json": "af0716c4fcde3ac41c98c5fca1cf202da1778ae9209a6dd07f53b7bfaeb26370",
+    "h1-linux-a45212e821a2441f8ac1c5a47a987f95/tests.xml": "23c2f4e3e4737367bd71e85edd10da1190352b3143082870400a6f88ae19652c"
+  },
+  "authority": [
+    {
+      "ref": ".cache/p4-design/PLAN.md:1133",
+      "requirement": "Reserve/dispatch/fill, confirmed unfilled release, UNKNOWN whole, undispatched TTL."
+    },
+    {
+      "ref": ".cache/p4-design/PLAN.md:1573",
+      "requirement": "H-1 shared L0 lifecycle and virtual transitions; this change implements only the ledger slice."
+    },
+    {
+      "ref": ".cache/p12-design/PLAN.md:576",
+      "requirement": "Lab and core reuse the same pure kernel, not copied reservation arithmetic."
+    },
+    {
+      "ref": ".cache/p5-design/PLAN.md:670",
+      "requirement": "Cumulative fills monotone, terminal evidence does not regress; OMS source precedence remains P5."
+    },
+    {
+      "ref": ".cache/p5-design/PLAN.md:692",
+      "requirement": "ABSENT and late-order/quarantine rules remain real-producer integration obligations."
+    },
+    {
+      "ref": ".cache/p4-design/PLAN.md:1651",
+      "requirement": "Exact CeilingSource.ceilings/GuardFactsSource.facts/GuardUnavailable public names."
+    }
+  ],
+  "closed_finding": {
+    "id": "H1-WITNESS-PAIRED-ERASURE",
+    "old_source_sha256": "9fb7af33a48ef66495be2479aed02d13b602fb4ec391b61b17d1ed5a00f32e76",
+    "original_issue": "Both witness fields could be erased while a same-binding late fill5 after terminal4 remained recorded; validation accepted it and known lower bound fell to4. Full N/admission blocking remained conservative; this was a monotone-known/revalidation defect, not an observed approval bypass.",
+    "actual_red": "Old source with three new selectors:2FAIL/1PASS,0errors/skips; actual primary failures are DID NOT RAISE for paired erasure and missing original prefix0. Old50GREEN remains historical only.",
+    "repair": "Every event conflict retains a strict accepted prefix count including0; spec conflicts permit neither witness metadata field. Revalidation checks prefix range and exact recomputed floor equality including None. Original unbound prefix0 cannot gain credibility merely because a later dispatch fixes the binding.",
+    "new_test_scope": [
+      "paired witness erasure",
+      "floor-only erasure companion",
+      "unbound conflict preserved before and after later dispatch"
+    ],
+    "source_delta": {
+      "changed_existing_definitions": [
+        "_apply",
+        "_validate_conflict",
+        "_validate_witness"
+      ],
+      "added_definitions": [],
+      "removed_definitions": []
+    },
+    "test_delta": {
+      "changed_existing_definitions": [
+        "test_conflict_floor_is_revalidated_against_event_and_accepted_prefix"
+      ],
+      "added_definitions": [
+        "test_unbound_conflict_prefix_stays_untrusted_after_later_accepted_dispatch"
+      ],
+      "removed_definitions": []
+    },
+    "current_status": "Closed by source review and actual final53 Windows/Linux receipts."
+  },
+  "positive_reviews": [
+    {
+      "area": "Identity and ownership",
+      "refs": [
+        "src/trader_domain/risk_reservations.py:88",
+        "src/trader_domain/risk_reservations.py:95",
+        "src/trader_domain/risk_reservations.py:532"
+      ],
+      "finding": "Original ReservationView/book/venue scope/instrument/trade including None stay immutable; fixed client-order binding is explicit. One book-wide ledger holds all venue items, with no independent duplicate aggregate ledger. Evidence hashes and typed binding equality are explicitly not authentication."
+    },
+    {
+      "area": "Conservative lifecycle",
+      "refs": [
+        "src/trader_domain/risk_reservations.py:156",
+        "src/trader_domain/risk_reservations.py:502",
+        "src/trader_domain/risk_reservations.py:702"
+      ],
+      "finding": "Partial/all fill receipt retains full N; only a consistent qualified terminal releases its proven unfilled part. Unknown/possible-send does not TTL-expire; exact expiry only for never-dispatched RESERVED at now>=TTL. Events and tombstones remain; exact old duplicates do not consume a revision or reopen a terminal record. New contradictory late facts retain accepted history, quarantine and re-hold N."
+    },
+    {
+      "area": "Fill lower bounds",
+      "refs": [
+        "src/trader_domain/risk_reservations.py:409",
+        "src/trader_domain/risk_reservations.py:421",
+        "src/trader_domain/risk_reservations.py:457"
+      ],
+      "finding": "S is unique accepted deltas; T is accepted cumulative terminal, never added to S. Known=max(S,T,credible prefix witnesses), bounded by N. Conflicting same-ID deltas use replacement lower bounds; contradictory histories are not summed. Foreign/unbound/impossible facts cannot create a credible floor. This is a monotone lower bound, not exhaustive authenticated or reconciled execution."
+    },
+    {
+      "area": "Margin and units",
+      "refs": [
+        "src/trader_domain/risk_reservations.py:722",
+        "src/trader_domain/risk_reservations.py:752",
+        "tests/unit/risk/test_reservations.py:527"
+      ],
+      "finding": "Native quantity units remain opaque/exact Fraction with no base/contract/USD conversion. Positive retained units keep full original asset margin; zero emits no invalid view. Decimal construction uses integer factorization and an exact tuple, existing input bounds, and no ambient Decimal division/sum/abs or margin proration. Nonterminating/out-of-bound projection fails explicitly."
+    },
+    {
+      "area": "Structural revalidation",
+      "refs": [
+        "src/trader_domain/risk_reservations.py:280",
+        "src/trader_domain/risk_reservations.py:306",
+        "src/trader_domain/risk_reservations.py:371",
+        "src/trader_domain/risk_reservations.py:468"
+      ],
+      "finding": "Strict int-not-bool time/count and bool checks, canonical bounded Fraction pairs, exact immutable tuples, original model field/type revalidation, scope/key revalidation, first accepted DISPATCH causality, TTL consistency, unique event/reservation identities and witness proof validation run again at public operations/properties."
+    },
+    {
+      "area": "Projection and unresolved coverage",
+      "refs": [
+        "src/trader_domain/risk_reservations.py:239",
+        "src/trader_domain/risk_reservations.py:752",
+        "src/trader_domain/risk_book.py:852",
+        "src/trader_domain/risk_evaluate.py:1931"
+      ],
+      "finding": "No fabricated WorkingEntry or generic coverage ack exists. Dispatched=False on an unbound conflict means no accepted binding, not proof no write was possible. Such uncertainty remains in conflict_ids and blocks_new_increases; a bound positive view remains coverage_pending. Aggregate pending count, facts_seq, or the legacy trade/instrument max matcher cannot acknowledge an individual order."
+    },
+    {
+      "area": "Root-owned read ports",
+      "refs": [
+        "src/trader_domain/risk_ports.py:82",
+        "src/trader_domain/risk_ports.py:96",
+        "src/trader_domain/risk_ports.py:109"
+      ],
+      "finding": "Only exact planned GuardUnavailable, CeilingSource.ceilings()->CeilingView and GuardFactsSource.facts()->GuardFacts plus their domain-type import were added. All original ports remain unchanged. They are synchronous read-only protocols, not grants, authentication, freshness renewal, fault handling or individual-order coverage. Local N818 suppression preserves the required public exception name."
+    }
+  ],
+  "focused_evidence_read": {
+    "windows": {
+      "python": "3.14.6",
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "three_file_ruff_format_strict_mypy": "PASS; author-run, not rerun by reviewer"
+    },
+    "linux": {
+      "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+      "executable": "/opt/venv/bin/python",
+      "platform": "linux",
+      "machine": "x86_64",
+      "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "pycache_prefix": "/tmp/h1-pycache",
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exact_collected_and_junit_case_inventory": true,
+      "complete": true,
+      "watched_files": 898,
+      "all_before_after_hashes_equal": true,
+      "source_import_paths_and_hashes": {
+        "trader_domain.risk_reservations": {
+          "path": "/repo/src/trader_domain/risk_reservations.py",
+          "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f"
+        },
+        "trader_domain.risk_ports": {
+          "path": "/repo/src/trader_domain/risk_ports.py",
+          "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+        }
+      },
+      "phase_acceptance": false
+    }
+  },
+  "recovery_provenance": {
+    "path": "h1-history/9fb7-a9a4",
+    "old_source_and_test_exact_hashes_verified": true,
+    "method": "Author reversed only the authorized repair delta after editing, then verified both original hashes before writing recovery files. Not misrepresented as a pre-edit copy.",
+    "old_receipts_and_actual_red_retained": true
+  },
+  "remaining_limits_and_required_integration": [
+    "This implements only the first conservative H-1 reservation kernel, not complete H-1 or R11 acceptance.",
+    "blocks_new_increases is an explicit mandatory future application check, not enforcement wired into the existing evaluator. Ignoring it can still hit the known legacy dispatched-fence/matcher gap; do not deploy this projection as an admission grant. Valid reductions need their separate path.",
+    "The eventual application must expire/recheck under the shared book admission CAS before actual dispatch; mark_dispatched has no clock or injected now and makes no independent current-TTL guarantee.",
+    "Per-order P5/guard coverage, authenticated producer records, filled/book reconciliation release, OMS precedence and ABSENT quarantine/late-order handling remain unimplemented. In particular a generic ABSENT or provisional stream status must not be mapped to qualified terminal0 release without its required P5 evidence/quarantine.",
+    "VirtualAccount settlement/fees/funding/protection transfers and source-correct own history remain future H-1 work; no real accounting proration is claimed.",
+    "Atomic audit/context/state/reservation publication, shared audit-head CAS, durable rebuild/recovery and provenance retention remain R11/P5 integration obligations.",
+    "Coherent alternate-history tampering cannot be authenticated by typed records or a source-reference hash alone; final durable association/replay hash and caller trust remain separate obligations."
+  ],
+  "next": "Root may checkpoint this independently reviewed limited kernel/ports and focused evidence. Continue the remaining R11 contracts/application only under their original phase gates; do not label H-1/R11 or live dispatch complete."
+}

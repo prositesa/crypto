@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="0.240" timestamp="2026-10-19T17:00:26.616665+00:00" hostname="86232f81dabb"><testcase classname="tests.unit.risk.test_engine_gates" name="test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol" time="0.026"><failure message="AssertionError: assert () == (&lt;RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'&gt;,)&#10;  &#10;  Right contains one more item: &lt;RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'&gt;&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     &lt;RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'&gt;,&#10;  - )">tests/unit/risk/test_engine_gates.py:180: in test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol
+    assert report.codes == (RiskCode.ABNORMAL_LATENCY,)
+E   AssertionError: assert () == (&lt;RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'&gt;,)
+E     
+E     Right contains one more item: &lt;RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'&gt;
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     &lt;RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'&gt;,
+E     - )</failure></testcase><testcase classname="tests.unit.risk.test_engine_gates" name="test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim" time="0.024" /></testsuite></testsuites>

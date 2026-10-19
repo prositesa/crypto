@@ -1,0 +1,61 @@
+FF..FFF.FF                                                               [100%]
+=================================== FAILURES ===================================
+_ test_current_complete_approved_check_record_matches_every_literal_golden_byte _
+tests/unit/risk/test_r10_record_golden.py:52: in test_current_complete_approved_check_record_matches_every_literal_golden_byte
+    answer = approved_case(case)  # actual gates, evaluator and independent verifier
+             ^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/gate_support.py:54: in approved_case
+    assert answer.verdict.decision in {
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+_____ test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict _____
+tests/unit/risk/test_r10_record_golden.py:80: in test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict
+    assert rebuilt.record_hash == BODY_SHA256
+E   AssertionError: assert 'bd6c26a156e70cccd5553f850f48c4cc9811d4ec8d4cf016f55190f4ce98766b' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'
+E     
+E     - ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011
+E     + bd6c26a156e70cccd5553f850f48c4cc9811d4ec8d4cf016f55190f4ce98766b
+_________ test_a_decimal_is_written_as_its_canonical_text[number2-100] _________
+tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text
+    assert plain(number) == text
+E   AssertionError: assert '100.0' == '100'
+E     
+E     - 100
+E     + 100.0
+E     ?    ++
+__________ test_a_decimal_is_written_as_its_canonical_text[number3-0] __________
+tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text
+    assert plain(number) == text
+E   AssertionError: assert '-0.0' == '0'
+E     
+E     - 0
+E     + -0.0
+__________ test_a_decimal_is_written_as_its_canonical_text[number4-0] __________
+tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text
+    assert plain(number) == text
+E   AssertionError: assert '0.0' == '0'
+E     
+E     - 0
+E     + 0.0
+_____ test_a_decimal_is_written_as_its_canonical_text[number6-0.00000001] ______
+tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text
+    assert plain(number) == text
+E   AssertionError: assert '1e-08' == '0.00000001'
+E     
+E     - 0.00000001
+E     + 1e-08
+_ test_a_decimal_is_written_as_its_canonical_text[number7-100000000.12345678901234567890123456789] _
+tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text
+    assert plain(number) == text
+E   AssertionError: assert '100000000.12345679' == '100000000.12345678901234567890123456789'
+E     
+E     - 100000000.12345678901234567890123456789
+E     + 100000000.12345679
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte
+FAILED tests/unit/risk/test_r10_record_golden.py::test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict
+FAILED tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text[number2-100]
+FAILED tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text[number3-0]
+FAILED tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text[number4-0]
+FAILED tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text[number6-0.00000001]
+FAILED tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text[number7-100000000.12345678901234567890123456789]
+7 failed, 3 passed in 0.33s

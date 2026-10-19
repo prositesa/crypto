@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="10" time="0.308" timestamp="2026-10-19T17:00:29.421741+00:00" hostname="86232f81dabb"><testcase classname="tests.unit.risk.test_r10_record_golden" name="test_current_complete_approved_check_record_matches_every_literal_golden_byte" time="0.009"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)">tests/unit/risk/test_r10_record_golden.py:52: in test_current_complete_approved_check_record_matches_every_literal_golden_byte
+    answer = approved_case(case)  # actual gates, evaluator and independent verifier
+             ^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/gate_support.py:54: in approved_case
+    assert answer.verdict.decision in {
+E   AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)</failure></testcase><testcase classname="tests.unit.risk.test_r10_record_golden" name="test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict" time="0.003"><failure message="AssertionError: assert 'bd6c26a156e70cccd5553f850f48c4cc9811d4ec8d4cf016f55190f4ce98766b' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'&#10;  &#10;  - ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011&#10;  + bd6c26a156e70cccd5553f850f48c4cc9811d4ec8d4cf016f55190f4ce98766b">tests/unit/risk/test_r10_record_golden.py:80: in test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict
+    assert rebuilt.record_hash == BODY_SHA256
+E   AssertionError: assert 'bd6c26a156e70cccd5553f850f48c4cc9811d4ec8d4cf016f55190f4ce98766b' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'
+E     
+E     - ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011
+E     + bd6c26a156e70cccd5553f850f48c4cc9811d4ec8d4cf016f55190f4ce98766b</failure></testcase><testcase classname="tests.unit.risk.test_records" name="test_a_decimal_is_written_as_its_canonical_text[number0-0.1]" time="0.000" /><testcase classname="tests.unit.risk.test_records" name="test_a_decimal_is_written_as_its_canonical_text[number1-0.1]" time="0.000" /><testcase classname="tests.unit.risk.test_records" name="test_a_decimal_is_written_as_its_canonical_text[number2-100]" time="0.001"><failure message="AssertionError: assert '100.0' == '100'&#10;  &#10;  - 100&#10;  + 100.0&#10;  ?    ++">tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text
+    assert plain(number) == text
+E   AssertionError: assert '100.0' == '100'
+E     
+E     - 100
+E     + 100.0
+E     ?    ++</failure></testcase><testcase classname="tests.unit.risk.test_records" name="test_a_decimal_is_written_as_its_canonical_text[number3-0]" time="0.001"><failure message="AssertionError: assert '-0.0' == '0'&#10;  &#10;  - 0&#10;  + -0.0">tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text
+    assert plain(number) == text
+E   AssertionError: assert '-0.0' == '0'
+E     
+E     - 0
+E     + -0.0</failure></testcase><testcase classname="tests.unit.risk.test_records" name="test_a_decimal_is_written_as_its_canonical_text[number4-0]" time="0.001"><failure message="AssertionError: assert '0.0' == '0'&#10;  &#10;  - 0&#10;  + 0.0">tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text
+    assert plain(number) == text
+E   AssertionError: assert '0.0' == '0'
+E     
+E     - 0
+E     + 0.0</failure></testcase><testcase classname="tests.unit.risk.test_records" name="test_a_decimal_is_written_as_its_canonical_text[number5--12.5]" time="0.000" /><testcase classname="tests.unit.risk.test_records" name="test_a_decimal_is_written_as_its_canonical_text[number6-0.00000001]" time="0.001"><failure message="AssertionError: assert '1e-08' == '0.00000001'&#10;  &#10;  - 0.00000001&#10;  + 1e-08">tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text
+    assert plain(number) == text
+E   AssertionError: assert '1e-08' == '0.00000001'
+E     
+E     - 0.00000001
+E     + 1e-08</failure></testcase><testcase classname="tests.unit.risk.test_records" name="test_a_decimal_is_written_as_its_canonical_text[number7-100000000.12345678901234567890123456789]" time="0.001"><failure message="AssertionError: assert '100000000.12345679' == '100000000.12345678901234567890123456789'&#10;  &#10;  - 100000000.12345678901234567890123456789&#10;  + 100000000.12345679">tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text
+    assert plain(number) == text
+E   AssertionError: assert '100000000.12345679' == '100000000.12345678901234567890123456789'
+E     
+E     - 100000000.12345678901234567890123456789
+E     + 100000000.12345679</failure></testcase></testsuite></testsuites>

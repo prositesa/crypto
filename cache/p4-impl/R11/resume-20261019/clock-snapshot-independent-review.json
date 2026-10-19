@@ -121,7 +121,95 @@
     ]
   },
   "linux": {
-    "status": "PENDING_ROOT_OWNED_ONE_FOCUSED_RUN_NOT_RERUN_BY_REVIEWER"
+    "status": "ACTUAL_ONE_FOCUSED_RUN_READBACK_CLOSED_NO_RERUN",
+    "path": ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c",
+    "evidence": {
+      "receipt.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/receipt.json",
+        "sha256": "bcb617ee499f9838068e29090e0b3a0e6fea05b702d9c0fc252a93a83a14baeb",
+        "bytes": 227211
+      },
+      "imports.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/imports.json",
+        "sha256": "6dd0da24e2565cc189db8a2b5d08ad4e00b86d18763676445c1ec3df76ea8a5b",
+        "bytes": 20131
+      },
+      "tests.xml": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/tests.xml",
+        "sha256": "54adbb2fe2dc6ef9c24d82dbc8462f5bc68fdc068230f354982eb767086fb73f",
+        "bytes": 27055
+      },
+      "run.log": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/run.log",
+        "sha256": "265f8481c647da455bdc0b766d41002f67e8f60c8906cc328a8752090bed41cf",
+        "bytes": 261
+      },
+      "container.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/container.json",
+        "sha256": "970a8f9bf766b6f8c5621e5dd52c6bec8b24b4648bc77d05db259d5c35fd0fd1",
+        "bytes": 375
+      },
+      "cleanup-inspect-7fb02d27f58b.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/cleanup-inspect-7fb02d27f58b.json",
+        "sha256": "2273994873fa248e88cf6371bab7e274ab0e19d3b7c79284402427e4f93b1ae1",
+        "bytes": 17073
+      },
+      "create.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/create.json",
+        "sha256": "80007fb7180b6b116b5c87c7cab8231573acfead2086df276e83518516f95ba1",
+        "bytes": 4799
+      },
+      "image-inspect.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/image-inspect.json",
+        "sha256": "e0bf0306cd925540469b6be69430d60e6ad8d6e8b356027937f5b897299b4a06",
+        "bytes": 2894
+      }
+    },
+    "counts": {
+      "tests": 155,
+      "pass": 155,
+      "failure": 0,
+      "error": 0,
+      "skip": 0,
+      "elapsed_pytest_s": "27.25"
+    },
+    "XML_collection_unique_exact": true,
+    "clock_ids151": true,
+    "architecture_ids": [
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_the_clock_module_really_reads_the_host_clock"
+    ],
+    "extra_clock_vs_Windows_exactly_declared_async2": [
+      "tests/unit/clock/test_offset_estimator.py::test_the_async_round_counts_failures_like_the_sync_round",
+      "tests/unit/clock/test_offset_estimator.py::test_the_async_round_gives_the_same_answer_as_the_sync_round"
+    ],
+    "canonical905_before_after_exact": true,
+    "expected5_current_imports_after_exact": true,
+    "actual_python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "platform": "linux",
+    "machine": "x86_64",
+    "executable": "/opt/venv/bin/python",
+    "uid": 1000,
+    "gid": 1000,
+    "hypothesis": {
+      "max_examples": 500,
+      "derandomize": true,
+      "database_none": true,
+      "deadline_none": true
+    },
+    "private_pycache_prefix": "/tmp/clock-snapshot-pycache",
+    "owned_container_id": "7fb02d27f58b8ebc009f9dae118ea1096455da055958a8580805c107d13d7f10",
+    "actual_image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "owner_label": "394aff3847c1444b843109fc3f0a0e9c",
+    "network": "none",
+    "repo_readonly": true,
+    "filesystem_scope": "RO /repo; writable owned /evidence and tmpfs /repo/.cache,/tmp; container root filesystem itself is not marked read-only.",
+    "cleanup_exit": 0,
+    "raw_inspect_ID_owner_image_match_before_owned_rm": true,
+    "focused_only": true,
+    "full_R11_or_phase_acceptance": false
   },
   "limits": [
     "No producer authentication/atomic cross-thread export/current admission authority.",
@@ -129,5 +217,9 @@
     "Complete temporal certificate, actual owned paired read and immutable final-observation publication binding remain separate integration.",
     "No fullR11/runtime/durable/settlement/LIVE acceptance."
   ],
-  "markdown_sha256": "9833be949b945a0677f63e0e2e7fc028f4384067fba0976cfd32965d2bcf5825"
+  "markdown_sha256": "b6b2b991750ef6ad338eb38604295b3858b7e0413ad8d2d6310131f2a41c5d8e",
+  "static_scope": {
+    "status": "Root reports changed clock source/new test Ruff and strict mypy passed after recorded small static repairs; reviewer did not rerun statics.",
+    "source_review": "Only additive snapshot/project/export and shared arithmetic extraction. Original host reads/thresholds/models unchanged by AST; no new architecture allowance or product gate."
+  }
 }

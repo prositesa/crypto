@@ -7,7 +7,44 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
-CURRENT20:14UTC supersedes older status below: SAME canonical project and memory.
+CURRENT20:38UTC supersedes older status below. SAME project/claim/actualmemory.
+Checkpoint63aead0f clock prerequisite source46565821/testab4808e6 implemented:
+required detached ClockOffsetSnapshot ownsvalidatedpolicy+sampleoriginals, pure
+project(suppliedhostUTC,mono) returns exact selected sample/estimate/readings.
+ONE shared unchanged estimation math; original mono->UTC then sample selection,
+age/skew/alarm/uncertainty edges and corrected/signing extraUTC preserved.
+No anchored-mono replacement/source auth/producer hooks/finalclock admissionclaim.
+Windows149PASS, explicit2existingasync exclusions; ONE Linux155PASS27.25s=
+151clock+4architecture,0fail/error/skip,all905canonicalinputs unchanged/5pins+
+actualimports/Python3.14.8/b04/UID1000/networknone/freshpycache/gate500/ownedrm0.
+Rawcleanupinspect retained. Root exact151IDs=149Windows+declared2async.
+clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c receiptbcb617ee; root
+finalevidence9892d2b7; source/teststrictmypy+Ruff+format2PASS. Originalstatic16Ruff/
+1mypy were fixedbeforeactualruntime. Independentreviewd5789003/b6b2b991 CLOSED
+no bounded blocker; nofullR11gate/mutations/runtime/deploymentacceptance.
+Selective51criticalobjects earlierpublishedEXACT main e0fe819a/sync-statec45c631a,
+publicationproofCD1F2604 includesSAME2actualmemory; no universalcacheclaim.
+Actual boundedcashdiagnostic full2fe853f2 exposes MODELED PAPER Binance LIMIT
+LONG750available: firstq5/L1 IM500 vs cost500.25; secondq2.498/L1 cost249.9249,
+fullretainedfirstincluded, BOTHactualindependentverify/v2/factory/atomiccommit.
+Sum750.1749>750 by0.1749, legacyfirstIM+nextcost749.9249<=750. No actualexchange/
+LIVEclaim. Equality1000.5actualE+verify+factory positive but secondatomiccommit
+FAILS validtypedDecimal0E-8 headroom JSONrevalidation. WholepacketFALSE; run1
+JSON_ABSENTbytes-serializationINFRA and correctedrun2rawproofkeptseparately.
+NEXT CLAIM63aead0f synced: recorder_review ONLYmemory_store.py+test_memory_store.py
+narrowcopyrepair, genuineequalityRED thenexistingpubliccanonicalDecimalJSON from
+validatedmodel_dump(warnings=error), strict rawshapechecks unchanged. Neverexpand
+ExactDecimalgrammar/changefinanciallimits/legacyseals orforgestringacceptance.
+Rootclockpairfrozen, venues_review independentrepair/cashcontract, router_tests
+exactcache-onlytemporalpredicateinventory. Adoptednextcashdirection: mandatory
+applicationpublicationfence+ownerboundsidecar, nativecashH coversactualE/V once,
+marginstaysIM and v1/v2historicaleconomicsunchanged. Concretecashcertificate,
+priorsource-repricing/initialunknownholds/coverageauthority remainunimplemented;
+no optionaldefaultRiskInputsfield/callerlegacytoggle/fakeavailablebalance.
+Usercontinuousworkuntilcap stillactive; no routinepermission/newlane/checkout/
+provider-memory. ExactHANDOFF/commit/sync beforeanyactualpause. Routerlastsync
+reachableknown5drift, no newR11deploy orhealthclock. All180/advice179rows retained.
+PRIOR20:14UTC supersedes older status below: SAME canonical project and memory.
 User requests continuous work until usage cap; no new checkout/branch/provider memory.
 Code checkpoint e0fe819a5d4cb18793de86dd52d516dda8827677; spread repair b0b55864.
 R11 IN PROGRESS, no full gate/mutations or runtime acceptance. Added reserve-only

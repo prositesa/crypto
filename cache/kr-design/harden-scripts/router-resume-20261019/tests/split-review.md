@@ -46,8 +46,26 @@ Independent final-source verification additionally ran the ten focused baseline 
 
 ## Controlled deployment and remaining acceptance
 
-The prepared stage_split.py and dedicated docker_split_replay_unittest.py were read-reviewed. The wrapper compares staged script/source/frame with reviewed shadow bytes before pinned --pull=never/--network none Docker, narrow read-only mounts and /tmp scratch; mismatch/error/timeout fails. Actual final split-harness tests still must pass; a Windows infrastructure hang is not GREEN.
+The prepared stage_split.py and dedicated docker_split_replay_unittest.py were read-reviewed. The wrapper compares staged script/source/frame with reviewed shadow bytes before pinned --pull=never/--network none Docker, narrow read-only mounts and /tmp scratch; mismatch/error/timeout fails. The final staged split-harness wrapper checks now pass as recorded in the addendum below; the Windows infrastructure hang remains separate INFRA evidence.
 
 Keep auto_deploy=false for migration. Install helper first (restart=null), then starter with its TEMPORARY restart=null, then xv source as the final changed live source/restart hook. Otherwise the new starter would call the old CLI, or the new helper would expect five workers from the old starter. Once successful, restore the usual per-entry restart metadata for future partial updates. Never refresh unrelated tape bytes/backups as part of this migration.
 
 Required next evidence: normal staged-file deploy tests and router offline selfchecks, exact remote hashes and empty dry-run; new-source paced Binance/Bybit/OKX measurements, and simultaneous two-worker Kraken group at aggregate6000frames/s for120s with independent exact routing/counts, all13 plus one index, each worker CPU<=0.7 and p99<=20ms, aggregate CPU visible. Then required live/first-day verification remains open. The final old-source live baseline (Binance75 unflagged and9 flagged, max118.473ms; Kraken3 unflagged, max28.646ms) and original RED replay receipt remain preserved. No source limit was loosened and the accepted60-day evidence clock has not started.
+
+## Final split-replay harness closure
+
+SPLIT HARNESS REVIEW CLOSED with no outstanding code blocker. Independently read final script and tests and computed exact hashes:
+
+| Artifact | SHA256 |
+|---|---|
+| split-replay-work/xv_split_replay.py | dd7c89c9535dfe9a5497c9887379f1328e5988bb0984584608fc0d6fb7823357 |
+| split-replay-work/test_xv_split_replay.py | 221fdefe80bb59a7be5c439e29f9f2a2c0932d3322536974016278e1ed3e7305 |
+| current docker_split_replay_unittest.py (staged receipt) | fea36edf679719680c36706feb5b12cc3aa6ba7315f8721cb2f7278a3b5ac6fa |
+
+The harness pins reviewed source99d986 and original bundle00b256, validates a literal13-product set and literal PF_USDTUSD, and runs two fresh spawned processes after BOTH are ready. Each genuine original global frame index has one owner and one due time from the shared epoch at aggregate6000/s; parent independently checks count and index hashes, including same-count omission/duplication negatives. It uses actual global KrakenFeed subclass/super.handle (not the bypassed FEEDS path), WorkerSink, worker DayFile/maintenance, lag and CPU functions. Parent rechecks actual worker thresholds instead of trusting a claimed pass. Full120s requires>=11 actual production lag windows plus complete independent terminal sampling; child readiness failures and post-result nonzero exits fail closed. FX/data-drop/malformed/seq-gap/unknown-control negatives and missing literal products cannot pass.
+
+Agent's pinned Linux Docker result is11/11 tests PASS2.781s. I independently read the actual simultaneous short smoke:720/720 frames =204 majors +516 other, exact received/decoded/handled/production counts; equal shared epoch/deadline; both child exit codes0; majors two books+one index, other11 books+zero index; no errors/problems. This is behavior proof, not native120s performance acceptance.
+
+The dedicated wrapper initially lacked the versioned offline dependency bootstrap; root corrected it BEFORE its staged run. I reread the current wrapper and tests/staged-split.json: its temporary versioned receive-API stub is explicit, source/runtime guards remain unchanged, no download occurs, and exit0 binds source/script/frame bytes. The staged wrapper's11 tests pass. Actual router after-checks and performance run use installed real websockets17.2. The separate native Windows wakeup/socketpair hang is retained as INFRA, not called GREEN; target Linux Docker evidence is green.
+
+All source/harness code-review blockers are closed. Root may publish the staged bytes and deploy in the controlled order, then record native120s group performance and new live behavior. No full RC-KR4 acceptance, production storage claim or60-day-clock start follows from these short tests.

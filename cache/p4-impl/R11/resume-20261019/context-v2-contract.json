@@ -1,0 +1,277 @@
+{
+  "schema": "r11-context-v2-concrete-contract-v1",
+  "owner": "/root/venues_review",
+  "date": "2026-10-19",
+  "status": "ROOT_ADOPTED_PREPARATORY_CONTRACT_NO_CODE_AUTHORIZATION",
+  "head_at_readback": "cd8abee6a73d6bf667efe3bdf404350a05961188",
+  "product_edits": 0,
+  "test_edits": 0,
+  "tests_or_benchmarks_run": 0,
+  "network_router_or_producer_operations": 0,
+  "read_scope": "Existing full risk_replay; relevant evaluator/verifier/record/guard/input/port APIs; actual lock/build metadata and cited plan bodies; no claim of exhaustive repository audit.",
+  "source_snapshot_sha256": {
+    "src/trader_domain/risk_replay.py": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    "src/trader_domain/risk_inputs.py": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+    "src/trader_domain/guard_wire.py": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader/config/bootstrap.py": "93a888c9f2585a8b5afb1e1725c4c28c19b4e3742cd56a605db7e02206d75eea",
+    "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "deps/locks/core.lock": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+    "deps/lock-manifest.json": "98d04f1b85a53721276516289fec712c6f27758f8768e4875a3458bb70ad7aa9",
+    "deps/README.md": "65969f8c9dd0833c1230d3d2ced49b1788bb3b9c6efc87730766da2deb8c0e68",
+    "scripts/linux_gate.py": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8",
+    "scripts/linux-runner.Dockerfile": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+    ".cache/p4-impl/R10/determinism-design.md": "290ecfb25d0529bacf57b0623ede54e0a9908894622bba6bbeeac211f26f268b",
+    ".cache/p4-design/PLAN.md": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+    "tests/unit/risk/test_r10_replay_context.py": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+    "tests/unit/risk/test_check_citations.py": "c9280248c3220f73f2cc5384edd9d55fe72ed0f8c87ac150e694ecdd5194c9e8"
+  },
+  "citation_envelope_prerequisite": {
+    "author": "/root/recorder_review",
+    "candidate_frozen": true,
+    "root_checkpoint_acceptance_pending_at_contract_capture": true,
+    "four_fields_independently_optional": true,
+    "no_pairing_or_provenance_inference": true
+  },
+  "v1_compatibility": {
+    "CONTEXT_VERSION_remains": 1,
+    "DecisionContext_AST_and_behavior_unchanged": true,
+    "payload_capture_from_bytes_replay_unchanged": true,
+    "reuse_serializers_by_composition_only": [
+      "_Stored",
+      "_Method",
+      "_BookTerms",
+      "_Gates",
+      "_Policy",
+      "_Derived"
+    ],
+    "no_implicit_upgrade_or_version_range": true,
+    "all_existing_class_and_constant_AST_sha256": {
+      "CONTEXT_VERSION": "df8a95b8f823997ae50d0c6aff752436751c011edafb95c76ea01e5b0a221eef",
+      "_Stored": "e4a66ef96f9a1649725cfdb16784776bcb0c397e46f74715ec5ccfa179fcd4b6",
+      "_Method": "bb41191c9263d144db10de094bbae8e7cec534f56b6047afa0e535b73cfcc908",
+      "_Stress": "0da99a1f0bd22ba82545ee7405881a533cfbc5347d2f3240dd3fb8e2922b8f38",
+      "_BookTerms": "fd256d08c04c405037ebdb65f0904429c7a8d7931e924395c01445fcbcec139b",
+      "_Gates": "7496668c393028926be626204ff15d74543d43cc9bec29aa4663fe502ba8aeb6",
+      "_Policy": "11a472c1783dbf6c63e6e281a540bf1f56f27a72c100164df56a815827320d1c",
+      "_Volatility": "a629bf003bc81cbbf1679416f6019be8869e7519e07dca6c2f70c8409970f08e",
+      "_Atr": "4187e053e8549f7f1e098e4efa8a9ecf14f36bfa272eda9d8d0cc40054fdc1d5",
+      "_Instrument": "98bb752521f7151bca93b97ca278317de629d57a7352b4b0b7df253117c6ede6",
+      "_Scenarios": "14995c79b313d39e210d1f1f480ae329b9cdff850070e7b475744d2d6fa9b204",
+      "_Correlation": "e58e8c70cbb75d17432924462a50c5a9d7d04f20a9e0e0987da9f772c33911cb",
+      "_Matrix": "2d080c1029dc224eae222d92872d6be46d2892dc5a7fb4902e623f1a9ba99214",
+      "_Derived": "93c6f7f17569291587b5ee9991b99c1535bb48734fca899e23d0d07a7a5dc328",
+      "_Payload": "8cecd0955810b9fb0446ad056297a8889d00abd31e87140f7356acf6bb8af530",
+      "ReplayedDecision": "1ed74557d46e2b0c2e8a3bec083b26632cd40092778bc4388eee2c9771a584ae",
+      "DecisionContext": "05728b296247825cf34373907e61af93af6f4b4ec041c027237e267db1357df4"
+    }
+  },
+  "proposed_additions": {
+    "file": "src/trader_domain/risk_replay.py",
+    "main_class": "DecisionContextV2",
+    "private_models": "New exact-v2 payload/expected result/original wire fields, reusing unchanged strict serializers",
+    "result": "Distinct ReplayedDecisionV2, no dispatch/durable-success claim",
+    "fields": {
+      "version": "Required StrictInt exactly2; separate v2 constant/constraint; no widened v1 version",
+      "intent": "TradeIntent, existing exact typed original",
+      "inputs": "RiskInputs.canonical_snapshot() consumed and retained",
+      "limits": "RiskLimitSet, exact original",
+      "pre_state": "RiskState, exact original pre-decision state, never latest-state lookup",
+      "derived": "Unchanged _Derived serialization/restoration, all typed quantized model fields",
+      "policy": "Unchanged _Policy serialization/restoration, original nullable policy wires and engine_version unchanged",
+      "original_ceiling_wire": "Required independently nullable StrictStr; existing canonical typed CeilingView wire, separate from policy",
+      "original_guard_wire": "Required independently nullable StrictStr; existing canonical typed GuardFacts wire, separate from policy",
+      "record_prev_hash": "Required Sha256Hex actual final-check predecessor",
+      "record_at_utc_ns": "Required nonnegative StrictInt actual audit coordinate",
+      "expected_answer": "Required full typed GateAnswer, no final check record or context hash inside",
+      "expected_answer_sha256": "Required content_hash(plain_object(expected_answer)) covering every answer field and payload seal",
+      "expected_payload_kind": "Required Literal NONE/ENTRY/PROTECTION, matching actual exclusive payload presence",
+      "expected_payload_sha256": "Required nullable Sha256Hex; existing verified approval_hash for ENTRY/PROTECTION, None for NONE",
+      "release_sha256": "Required explicit Sha256Hex opaque composition-supplied content-addressed identity; no default, fake zero, alias or lookup"
+    }
+  },
+  "proposed_api": {
+    "capture": "DecisionContextV2.capture(intent,inputs,limits,pre_state,derived,policy,*,original_ceiling,original_guard,expected_answer,release_sha256,record_prev_hash,record_at_utc_ns)",
+    "capture_boundary": "Validate/capture supplied originals and actual complete answer; no acquisition/statistics/IDs/environment lookup; capture alone is not proof of actual evaluation or commitment",
+    "from_bytes": "DecisionContextV2.from_bytes(data,*,expected_context_hash)",
+    "to_bytes": "Revalidate even nested forged models through plain typed data, canonical encoder only",
+    "replay": "stored_context.replay(*,expected_release_sha256,expected_record_bytes)",
+    "replay_requires_external_anchor": "Expected H2 used by from_bytes, independently supplied expected release hash and externally associated canonical final-record bytes; never default expected values to stored/self-produced ones"
+  },
+  "original_wire_rules": {
+    "canonical_typed_only": true,
+    "nullable_independently": true,
+    "separate_from_policy_wires": true,
+    "existing_codec": "guard_wire.decode exact type, then encode equality; do not normalize whitespace or tuple ordering",
+    "may_retain": "Canonical typed malformed carried ceiling SHA text, negative facts_seq, or source-policy mismatch for an actually refused replay",
+    "not_supported": "Noncanonical/structurally invalid/non-encodable raw data use separate honest collection/fault evidence, not fabricated typed context",
+    "derive_record_citations": {
+      "ceiling_set_sha256": "Actual original CeilingView.sha256 iff independently representable Sha256Hex, otherwise None; never use guard claim as supplier ceiling",
+      "guard_facts_sha256": "SHA256 of exact original canonical GuardFacts wire whenever present, even with malformed carried seq/hash",
+      "facts_seq": "Actual original nonnegative strict int including zero; otherwise None; no upper bound invented",
+      "decision_context_sha256": "This exact H2"
+    },
+    "strict_v2_record_matches_every_derived_ref": true,
+    "envelope_stays_independently_optional": true
+  },
+  "hash_order": [
+    "six original typed dependencies plus separate supplier wires plus expected complete answer/kind/hash plus explicit release_sha256 and exact audit coordinates",
+    "H2",
+    "final cited RiskCheckRecord body including H2",
+    "record H",
+    "external future atomic association"
+  ],
+  "final_record_or_hash_inside_context": false,
+  "replay_steps": [
+    "Strict deserialize against independent expected H2; compare required independent expected release hash before evaluation",
+    "Restore six originals using existing serializers and evaluate_stored with original policy, no prior",
+    "Revalidate answer; compare complete canonical bytes with typed expected_answer; recompute complete answer hash and exact payload kind/existing hash",
+    "For actual executable result require valid complete original/policy/provenance equality and independent verifier; do not fabricate executable dry/refusal/reduction candidate",
+    "Derive individually representable original refs and call additive check_record explicit keywords with stored coordinates/H2",
+    "Verify externally associated final record seal; require its exact canonical bytes; compare every resulting record byte and H2 citation"
+  ],
+  "executable_binding": {
+    "condition": "Existing non-rejected RISK_INCREASING and verdict.dry_run=False; additionally original policy.dry_run=False",
+    "required": "Both complete valid original supplier wires, exact equality to policy respective wire bytes, representable refs, ApprovalProvenance present and valid",
+    "ceiling_equality": [
+      "original C.sha256",
+      "policy C.sha256",
+      "original G.ceiling_set_sha256",
+      "policy G.ceiling_set_sha256",
+      "provenance.ceiling_set_sha256",
+      "record.ceiling_set_sha256"
+    ],
+    "guard_hash_equality": [
+      "SHA256 original G wire",
+      "SHA256 policy G wire",
+      "provenance.guard_snapshot_sha256",
+      "record.guard_facts_sha256"
+    ],
+    "sequence_equality": [
+      "original G.facts_seq",
+      "policy G.facts_seq",
+      "provenance.guard_facts_seq",
+      "record.facts_seq"
+    ],
+    "other_existing_checks": [
+      "GuardLeverageBound key/time/m_eff",
+      "provenance and selected bracket table SHA",
+      "actual mark_event_ms",
+      "intent origin/reference symbol/authority/declared stop/worst price",
+      "GuardOrigin book/source/virtual account identity",
+      "original raw gates and independent economic checks"
+    ],
+    "entry_verify_call": "verify_approval(intent,inputs,limits,pre_state,derived,original_policy,answer)",
+    "protection_verify_call": "verify_approval(intent,inputs,limits,pre_state,derived,replace(original_policy,dry_run=False,reservation_id=None),answer)",
+    "refs": [
+      "src/trader_domain/risk_ports.py:319",
+      "src/trader_domain/risk_verify.py:310",
+      "src/trader_domain/risk_verify.py:1336",
+      "src/trader_domain/risk_verify.py:1606",
+      "src/trader_domain/risk_verify.py:1902",
+      "src/trader_domain/risk_verify.py:2087"
+    ]
+  },
+  "dry_refusal_and_reduction": {
+    "dry": "Store actual public GateAnswer without payload/reservation; do not synthesize internal approval; full original-policy reevaluation reproduces actual normalization",
+    "normalization": "Entry internal dry=False; protection internal dry=False,reservation_id=None; never universally force verdict.policy_hash to equal original policy.policy_hash",
+    "public_verifier_boundary": "Public dry/rejected/reducing answers are not executable verify_approval candidates; actual evaluator verifies its internal dry candidate",
+    "refusal": "Preserve actual codes, original mismatched wires, policy, missing/fallback policy hash and engine_version; not an economic code invention",
+    "minimal_reduction": "No full v2 or entry identity/source acquisition required; ordinary minimal safety path unchanged",
+    "full_reduction": "Only already available real typed six dependencies; no claim that all reductions have full context",
+    "dry_persistence": "No IDs/reservations/context/scenario/audit/state writes in dry application path"
+  },
+  "root_adopted_release_boundary": {
+    "stored_field": "release_sha256: required strict Sha256Hex",
+    "independent_replay_argument": "expected_release_sha256: required strict Sha256Hex",
+    "comparison": "Exact equality before evaluation; expected value cannot be inferred/defaulted from stored context",
+    "existing_engine_version": "Preserved exactly without new alias or replacement",
+    "no_actual_P4_spec_blocker": true,
+    "does_not_establish": [
+      "artifact authentication",
+      "actual running-code measurement",
+      "artifact selection/import",
+      "availability of historical build",
+      "durable authority"
+    ],
+    "no_L0_IO": [
+      "Git/source scan",
+      "package/distribution discovery",
+      "image inspection",
+      "host clock",
+      "dynamic import/download"
+    ],
+    "future_producer_example_only": [
+      "complete executable-source manifest",
+      "actual runtime artifact/image digest",
+      "exact selected lock plus lock manifest",
+      "measured interpreter/platform"
+    ],
+    "future_debt": "Composition/P5 authenticates/measures retained release artifacts and arranges the correct running environment; no new BuildIdentity framework is implemented or required here",
+    "actual_existing_evidence": [
+      {
+        "ref": "src/trader/config/bootstrap.py:209",
+        "meaning": "ReleaseSection.current only release-directory label"
+      },
+      {
+        "ref": "pyproject.toml:25",
+        "meaning": "Placeholder distribution version0.0.0.dev0"
+      },
+      {
+        "ref": "deps/lock-manifest.json:1",
+        "meaning": "Wheel hash and per-architecture Python/base target evidence"
+      },
+      {
+        "ref": "deps/README.md:9",
+        "meaning": "Actual runtime and per-process lock contracts; selected lock must be honest"
+      },
+      {
+        "ref": "scripts/linux_gate.py:1410",
+        "meaning": "Measured gate interpreter/machine"
+      },
+      {
+        "ref": "scripts/linux_gate.py:1760",
+        "meaning": "Gate image ID/locks/head evidence, not a current runtime release API"
+      }
+    ]
+  },
+  "remaining_prerequisites_or_debt": [
+    {
+      "item": "Accepted citation-envelope checkpoint and explicit v2 source/test ownership authorization",
+      "state": "Required before coding; this audit grants none"
+    },
+    {
+      "item": "Future external atomic H2/final-record association",
+      "state": "Not implemented; self-hash alone insufficient"
+    },
+    {
+      "item": "Measured immutable release producer/retained artifacts/actual execution-environment proof",
+      "state": "Explicit composition/P5 debt; pure injected opaque-reference comparison does not claim this"
+    },
+    {
+      "item": "Durable audit/state/reservation/ID commit and safety failures",
+      "state": "Future application/store work; reduction safety and dry boundaries unchanged"
+    }
+  ],
+  "fundamental_pure_serialization_or_cycle_blocker_found": false,
+  "future_acceptance_controls_not_run": [
+    "v1 existing ASTs/bytes/replay and legacy None omission/seals unchanged",
+    "Genuine entry/clipped/protection/dry/refusal typed stored-only replay",
+    "Canonical malformed supplier seq/set ID retained and individually valid refs derived",
+    "Foreign source/policy/provenance/mark/bracket mismatch blocks executable publication",
+    "Expected H2/release/final record and every answer/kind/hash/ref/coordinates mutation controls",
+    "Strict canonical/version/nested-model-forgery rejection and acyclic payload",
+    "Fresh child only stored bytes/external H2+record+release; Stage A/bar/source/time bombs; actual test module origins",
+    "Dry zero-side-effects and minimal safety reduction bypass of entry context dependencies"
+  ],
+  "r11_complete": false,
+  "markdown_sha256": "e86d76f9b3b1379cc1e38070b0eec94849439a6c960a0fd8541820afcf20d5aa",
+  "source_pins_stable_before_after_contract_write": true
+}

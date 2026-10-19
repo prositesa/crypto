@@ -8,7 +8,26 @@ metadata:
   modified: 2026-10-15T15:03:19.348Z
 ---
 
-## Latest verified state: transcript reconciliation, 2026-10-19
+## Latest verified state: laptop Docker completion, 2026-10-19
+
+- User resumed pending Docker work in the SAME original CRYPTO/main, Codex desktop
+  win-naji session 01a152f4-fc87-7002-8889-bb65035d810f. Native authoritative gate
+  .cache/linux-gate/P4-R8/run-0003 GREEN on 0399298c: each leg 21,172 passed,
+  5 failed, 3 collection errors, 115 skipped, exactly the unchanged ledger; no new
+  findings. Existing pinned image reused; /scratch confirmed ext4 on /dev/sdd.
+  Three blockers fixed: test monkeypatch implicit export, two missing UTF-8 reads,
+  maintenance recovery clock read (opaque random run id, same recovery safeguards).
+  Focused Docker fix check 55 passed. R8 source hashes still match saved 72 tests
+  and 27/27 mutations; not rerun. Run-0001 deliberately interrupted INFRA; run-0002
+  RED is retained, not relabelled. Exact receipt and coverage debt are in existing
+  R8/verification.json and HANDOFF. R11 persistence, KS-11 producer goldens/M55b
+  tracking and Kraken stop integration remain debt; whole Phase 4 is not complete.
+  R9/MV2 remain partial/unreviewed. Next: review pending/R9.patch against main
+  and amended plan before applying; old NOT-started notes are historical. Do not
+  repeat completed gates absent a new change/failure/concrete concern. Router SSH
+  still times out; no successful router deploy or real-money action. Existing
+  shared memory and canonical folder only; no new checkout/provider memory.
+
 
 - VERIFIED consolidation-20261019-092354.json received through native sync: both Copilot
   copies retired with verified private recovery inside canonical CRYPTO (prewarm 863 files,

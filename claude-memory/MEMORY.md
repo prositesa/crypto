@@ -2,10 +2,14 @@
 - [Continue without asking](feedback_continue-without-asking.md) — sequential handoff in the same checkout; reuse completed work and saved checks, continue at the first unfinished step; chain phases without needless questions
 - [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
 
-LATEST 2026-10-19: transcript audit + actual laptop consolidation receipt are at the TOP
-of existing project_ai-trader-desktop.md and HANDOFF. Brain/lane retired; one review file
-and a Copilot checkout remain. R9/MV2 paused, R8 full gate incomplete. Export is not a
-lossless chat/attachment backup; do not promise deleting originals is safe.
+LATEST 2026-10-19 (laptop Docker receipt): native P4-R8/run-0003 GREEN at
+0399298c; 21,172 passed per leg, exact unchanged ledger. Docker follow-up complete;
+three maintenance/test gate blockers fixed. Existing 72 R8 focused passes and 27/27
+mutations reused. Integration/coverage debt remains explicit in HANDOFF and existing
+R8/verification.json. R9/MV2 partial patches remain unreviewed; next product step is
+review pending/R9.patch, never rebuild/auto-apply. Copilot copies were already retired
+with verified local recovery. Router SSH still times out. Same original checkout and
+shared memory; older Docker-incomplete/preparation statuses below are historical.
 
 
 Shared by Claude, Codex and Gemini at the user's request (2026-10-18): use this existing

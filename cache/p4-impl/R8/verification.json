@@ -1,7 +1,7 @@
 {
   "task": "P4-R8",
   "date": "2026-10-19",
-  "status": "incomplete-full-gate-deferred-by-user",
+  "status": "authoritative-laptop-docker-gate-green-integration-debt-recorded",
   "recovered_wip": "6a676d7",
   "source_sha256": {
     "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
@@ -27,6 +27,43 @@
     "results": ".cache/p4-impl/R8/mutation-final/results.json"
   },
   "gate": {
+    "run": ".cache/linux-gate/P4-R8/run-0003",
+    "runner": "scripts/linux_gate.py",
+    "command": "C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-R8",
+    "head": "0399298c39fab6ea7a95ad9a362d5878db4897ab",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "verdict": "GREEN",
+    "new_findings": 0,
+    "counts": {
+      "pytest-B": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 21172,
+        "skipped": 115
+      },
+      "pytest-A": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 21172,
+        "skipped": 115
+      }
+    },
+    "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+    "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+    "filesystem_observed": "/scratch is ext4 on /dev/sdd (live Docker mountinfo check)",
+    "environment": "Native laptop Docker, win-naji; Python 3.14.8; both original legs and tools"
+  },
+  "limitations": [
+    "R8 only; R9-R14 and Phase 4 exit not done.",
+    "R11 must consume fast_step_reset separately from per-venue step_resets.",
+    "Late unseen out-of-order outcomes fail closed with StateError; R11 must map it to engine fault and obtain authoritative replay.",
+    "No router operations or real-money activation."
+  ],
+  "next": "Docker follow-up complete. Review existing partial .cache/reconciliation/pending/R9.patch against current main and amended plan before applying; do not rebuild or auto-apply. R9/MV2 and overall Phase 4 remain incomplete.",
+  "cloud_gate": {
     "run": ".cache/linux-gate/P4-R8-cloud/run-0003",
     "runner": ".cache/p4-impl/R8/cloud-runner/gate.py",
     "image": "trader-linux-test-cloud:r8-ca",
@@ -42,11 +79,26 @@
     },
     "environment_error": "Store correctly refuses /scratch overlay: VOLUME_NOT_LOCAL_DISK"
   },
-  "limitations": [
-    "R8 only; R9-R14 and Phase 4 exit not done.",
-    "R11 must consume fast_step_reset separately from per-venue step_resets.",
-    "Late unseen out-of-order outcomes fail closed with StateError; R11 must map it to engine fault and obtain authoritative replay.",
-    "No router operations or real-money activation."
+  "laptop_run_history": [
+    {
+      "run": ".cache/linux-gate/P4-R8/run-0001",
+      "verdict": "INFRA",
+      "reason": "Deliberately stopped after new mypy finding; pytest exit143, not full evidence"
+    },
+    {
+      "run": ".cache/linux-gate/P4-R8/run-0002",
+      "verdict": "RED",
+      "reason": "Four findings: UTF-8 and host-clock tripwires in both legs; fixed in 0399298c"
+    }
   ],
-  "next": "User explicitly directs R9 continuation; full disk-dependent gate remains incomplete for existing laptop/router resources."
+  "focused_laptop": {
+    "run": ".cache/linux-gate/P4-R8-fix/run-0001",
+    "verdict": "GREEN",
+    "passed": 55
+  },
+  "integration_and_coverage_debt": [
+    "R11: ordered persistence and write-before-effect are not end-to-end store integration here; consume fast_step_reset separately and obtain ordered replay for late unseen outcomes.",
+    "KS-11 tests supplied refusal codes; numeric cited-snapshot producer goldens and a separately recorded M55b mutation result remain for safe-box integration.",
+    "Kraken-specific stop coverage awaits its unlanded venue integration; existing isolation tests use Binance/Bybit."
+  ]
 }

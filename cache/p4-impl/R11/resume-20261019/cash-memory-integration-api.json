@@ -1,0 +1,229 @@
+{
+  "schema": "r11-mandatory-captured-cash-memory-api-draft-v1",
+  "status": "CACHE_ONLY_FINITE_DRAFT_FOR_ROOT_REVIEW_NO_IMPLEMENTATION_AUTHORIZATION_OR_PHASE_ACCEPTANCE",
+  "source_pins": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+      "bytes": 30818
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "f35228c7c8679259059b3cc4c1c6ae97bd00a54303a348644418d9f829fd5b4c",
+      "bytes": 36537
+    },
+    "src/trader/risk/cash.py": {
+      "sha256": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+      "bytes": 10978
+    },
+    "tests/unit/risk/test_cash_requirement.py": {
+      "sha256": "79da98d3816f9394a37b0e3c0cd8d19e5e57867f4a0a9e9e8ac82f1233558632",
+      "bytes": 17583
+    },
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+      "bytes": 61871
+    },
+    "tests/unit/risk/test_cash_pool_cost.py": {
+      "sha256": "7f98cbf9290beacec233b15b538b10446d6ed356b4321afe5d30e6636afd80b4",
+      "bytes": 11606
+    },
+    "src/trader_domain/risk_verify.py": {
+      "sha256": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+      "bytes": 96784
+    },
+    "tests/unit/risk/test_cash_verifier_cost.py": {
+      "sha256": "d611754bc11a26015436a6ef35c4ee2cc90f9cc5154997a7959530cde088e5e9",
+      "bytes": 7216
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader/risk/reservations.py": {
+      "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+      "bytes": 5473
+    },
+    ".cache/p4-impl/R11/resume-20261019/cash-publication-contract.json": {
+      "sha256": "8ba8bc1312015a97bb58c0f3620ac0c24ff65b8798bc81ef7a77aad5bd52d41b",
+      "bytes": 18982
+    },
+    ".cache/p4-impl/R11/resume-20261019/cash-publication-contract.md": {
+      "sha256": "9c9b6526e4c477595516a2625bd966e93582724d474986232f38540cd6cc92cf",
+      "bytes": 5290
+    },
+    ".cache/p4-impl/R11/resume-20261019/cash-publication-api-amendments.json": {
+      "sha256": "bea4e26f33d0de89ed79c6d2c46a85c861592134a23e40c7990d08bdbbb9d68f",
+      "bytes": 2530
+    },
+    ".cache/p4-impl/R11/resume-20261019/cash-publication-api-amendments.md": {
+      "sha256": "d1b94b24b6ba6213641b52b91a164ee4b71ac8f25a0748abefbdf3a2caeb31fb",
+      "bytes": 1189
+    },
+    ".cache/p4-impl/R11/resume-20261019/cash-memory-fixture-plan.json": {
+      "sha256": "ee58b22db423579a34ec0c4cab773c86b450e8d794ee8dae389f6e756db9189f",
+      "bytes": 6230
+    },
+    ".cache/p4-impl/R11/resume-20261019/cash-memory-fixture-plan.md": {
+      "sha256": "aa70b21775bd9d3e63481f9bc09d5674561271f19627fe91ae6d34d9c1850ae4",
+      "bytes": 830
+    }
+  },
+  "scope": "Mandatory supplemental cash budget for every novel approved ENTRY through the SAME existing MemoryRiskRepository.commit. It proves budget over captured original financial facts; it does NOT supply missing governing producers, current/final source freshness, final clock/certificate, dispatch, durable restoration or lifecycle integration",
+  "precedence": [
+    "Frozen cash-publication-contract8ba8bc13 and API-amendmentsbea4e26f govern E/V/H and exact epoch; amendments correct raw shortfall to existing INSUFFICIENT_MARGIN and SOURCE_CHANGED to non-RiskCode unsupported-epoch data",
+    "Root's current preparatory direction: derive inside existing _prepare, PreparedDecision unchanged, no caller cash DTO/flag or alternative commit. This direction is adopted for drafting; named result/association fields below are PROPOSED until root approves and claims/syncs implementation",
+    "Root explicitly limits this slice to captured-source budget. Prior original producer replay at old T0 is not proof of source freshness at later current/publication time. No timestamp/policy rewrite or ad hoc age bound is added"
+  ],
+  "current_source_boundaries": [
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "lines": "108-137",
+      "fact": "PreparedDecision already carries full ContextBinding, records, answer, spec and proposed ledger; DecisionReceipt has no cash association"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "lines": "476-527",
+      "fact": "Exact reserve(base,spec) reconstructs installed ledger; no arbitrary ledger overwrite or lifecycle replacement"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "lines": "530-593",
+      "fact": "Full v2 replay, local prestate/full base projection and complete public reservation factory spec are already bound before publication"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "lines": "684-721",
+      "fact": "Original duplicate precedes stamp/CAS; one final pointer swap under _publication; a competing duplicate is recovered after preparation"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "lines": "724-769",
+      "fact": "All graph/audit/context/receipt copying and candidate root construction occur outside lock; receipt index, context index, ledger and audit currently install together"
+    },
+    {
+      "path": "src/trader/risk/cash.py",
+      "lines": "90-186,189-286",
+      "fact": "Public pure producer consumes bytes+three anchors, derives full original spec/E/V/I/H and financial projection; frozen outer DTO does not authorize owner publication"
+    },
+    {
+      "path": "src/trader_domain/risk_reservations.py",
+      "lines": "143-203,704-714",
+      "fact": "retained_units positive includes possible commitments; only exact validated lifecycle zero/allowed never-dispatched expiry releases, not automatic time or proportional q"
+    }
+  ],
+  "mandatory_path": {
+    "entry_test": "After existing validated GateAnswer/spec/context checks, answer.approval is not None means actual admitted non-dry ENTRY (including ADD). Every such novel request MUST execute cash preparation; there is no opt-out/default/legacy path. Dry runs remain refused; protection-only/rejected/minimal reducing paths create no new cash hold",
+    "unchanged_request": "PreparedDecision and its three current constructor sites remain unchanged. Repository calls opening_cash_requirement_from_context on its OWN detached binding.context_bytes, expected_context_hash=binding.context_hash, expected_release_sha256=binding.release_sha256, expected_record_bytes=validated final record.to_json().encode(ascii). It compares the complete result.reservation_spec with the detached item actually installed by _reserve_for",
+    "no_redundant_candidate_requirement": "No caller-created OpeningCashRequirement is accepted as authority or used to skip producer replay. The public cash producer and existing context/factory checks remain the only mathematical derivation; no memory-local E/V formula, dummy unit_loss or altered AccountState is introduced",
+    "retained_items": "For EVERY base ledger item with exact item.retained_units>0 require one private owner hold, full original spec equality, actual independent root context/record association and complete producer rederivation. Validate all positive holds in that book before filtering paying pool. Missing/changed/unrepresentable proof closes the new ENTRY",
+    "epoch": "Compare newly derived financial_projection bytes with EVERY positive prior owned hold's rederived projection, including actual accounts/instruments/markets/fees/brackets/coin_mappings, BookTerms and release WITH timestamps. Semantic canonical keyed ordering is retained. Exclude only now/local reservations/candidate IDs as the producer already does; no independently hand-normalized memory projection",
+    "inequality": "Read exactly matching original own account pool raw native available_balance A from the newly bound context. Sum full original native_amount H ONCE per positive base H1 item whose PayingPool equals the new PayingPool. Use exact Fraction(A), sum Fraction(H), add Fraction(newH); accept equality sumH+newH<=A. No selected-leverage IM debit is added and no balance overlay is fed back to core",
+    "lifetime": "Private full original H is never scaled by current retained fraction, projected view q, filled units, dispatched flag or apparent terminal coverage. Keep proof through positive partial/terminal/UNKNOWN/conflict. Existing H1 unresolved-increase blocks remain unchanged and may refuse before cash; safe exits do not require projecting or pricing those holds",
+    "initial_ledger": "Constructor has NO sidecar/proof seed argument. Initial positive H1 with no actual owner history is representable for conservative reads/safety but closes new ENTRY, even if caller supplies genuine context/hash/spec elsewhere. Empty/zero-retained validated ledger needs no prior cash charge. No from_record RESTORED authority or invented old commitment is created"
+  },
+  "proposed_types": {
+    "_CashHold": "PRIVATE frozen slots(record_hash:str, requirement:OpeningCashRequirement, after:AdmissionStamp). Written only by actual successful existing commit; requirement keeps full original spec/context bytes/three anchors/E/V/I/H/financial projection. Actual root.contexts and original receipt provide independent owner association, not these labels alone",
+    "_Book": "Add REQUIRED cash_holds:tuple[_CashHold,...], constructor initializes (). Keep exactly one owner hold per reservation ID; append a novel entry hold with the same candidate root. Keep original proof historically; charge/view only retained_units>0. No external setter/import/seed or lifecycle method",
+    "CashHoldView": "PUBLIC detached frozen slots(reservation_id:str, record_hash:str, context_hash:str, release_sha256:str, paying_pool:PayingPool, native_amount:Decimal). View is evidence, not authority. No caller-supplied view can initialize owner holds. Fresh PayingPool wrapper prevents reflective outward mutation from aliasing private state",
+    "BookSnapshot": "Append REQUIRED cash_holds:tuple[CashHoldView,...] (no default). Build from the SAME captured private _Book/ledger and expose owned positive holds only. Positive ledger IDs missing from this tuple are visibly unproven and block ENTRY; do not interpret empty views as zero liability. No projection needed for native pending/nonterminating safety reads",
+    "CashPublication": "PUBLIC/PRIVATE distinct copies of frozen slots(before:AdmissionStamp, baseline_record_hash:str, requirement:OpeningCashRequirement, prior_holds:tuple[CashHoldView,...], available_native:Decimal, held_native:Fraction, total_native:Fraction). prior_holds lists all proven positive book holds, so reader can recompute exact same-pool charge. NewH is requirement.native_amount; full source arrays and anchors are in requirement. No own certificate hash/self-reference/new RiskRecord kind",
+    "DecisionReceipt": "Append REQUIRED cash:CashPublication|None (no default); actual ENTRY always non-None; valid non-entry paths explicit None. Existing request/before/after/answer/records/context/states/ledger semantics remain. Exact duplicate returns original cash amount, original association and TTL; it does not recompute budget against newer sources",
+    "CashBudgetRejected": "PROPOSED returned nonexecutable frozen slots(request:EvaluationRequest,current:AdmissionStamp,reason:Literal[INSUFFICIENT_MARGIN,SOURCE_CHANGED],detail:str,paying_pool:PayingPool|None,available_native:Decimal|None,held_native:Fraction|None,new_native:Decimal|None,baseline_record_hash:str). No GateAnswer, Approval, ProtectionApproval or ReservationSpec payload. Existing RiskCode.INSUFFICIENT_MARGIN is exposed only for shortfall; SOURCE_CHANGED is an application reason, not an invented RiskCode",
+    "commit": "PreparedDecision -> Committed | Stale | CashBudgetRejected; SAME method. Existing malformed unit/audit exceptions remain InvalidCommit/AuditWriteError. Ordinary local root/book/head race remains Stale; actual financial-epoch/positive-proof incompatibility is SOURCE_CHANGED; raw A shortfall is INSUFFICIENT_MARGIN",
+    "_prepare": "Internal return type tuple[_Root,Committed] | tuple[None,CashBudgetRejected]. Both alternatives go through the same final duplicate/CAS handling. No additional caller-visible prepare/commit_cash or source generation field"
+  },
+  "commit_order": [
+    "Validate/copy original request only; find original committed exact content first. Return detached ORIGINAL receipt/cash before candidate validation, CAS/epoch/budget or producer calls; changed original content stays RequestConflict",
+    "Capture actual private base root, validate stamp/book. Existing stale result remains nonpublication. Detach candidate answer/records/states/spec/ledger/context and run existing full local context/spec validation outside lock",
+    "If actual ENTRY: derive new requirement from owned binding+actual final bytes, inspect actual installed new spec; rederive every positive base owner hold against its independent root context+record; compare full spec/projection; compute exact same-pool raw A/fullH/newH. Failure prepares nonexecutable refusal; success prepares full cash association and new private hold",
+    "Build distinct private/public requirement/association/views and all candidate root maps/receipt/audit bytes outside lock. Fallible producer/serialization/copy work must finish before publication; no returning live caller/private nested graph aliases",
+    "Under existing _publication lock, inspect latest root/key, exact base identity/book revision/shared head. If another identical request committed, capture it for original receipt recovery after unlock; conflicting content is RequestConflict. If another root won, return Stale after unlock",
+    "If base still exact and prepared result is refusal, publish NOTHING and return the already detached refusal. If success, install ONE prebuilt root including cash hold+cash receipt association+H1+state+contexts+audit+request index. No callbacks, producer replay, allocation of domain graphs, await or separate cash write under lock",
+    "A prepared refusal never wins over a concurrently committed identical request. A shortfall/SOURCE_CHANGED consumes no intent ID or revision/head and stores no baseline approved record/receipt/hold. Future engine may construct an honest refusal audit through an explicit later contract; do not counterfeit v2-replayed rejection"
+  ],
+  "copy_and_replay_cost": {
+    "private_history": "Shared references ONLY among private owner structures are permitted. No owner requirement/spec/Fraction/PayingPool object is exposed directly. Re-derive fresh from stored immutable bytes+independent anchors for each novel-entry prior-proof check; no private validator import or untrusted deepcopy/Fraction(existing)",
+    "snapshot": "Use CashHoldView summaries for read: no full context replay per hold just to show native owned amount. Construct fresh wrappers/strict immutable primitives outside lock; ledger copy remains native H1 path",
+    "receipt": "A full new requirement is retained for independent evidence. To detach it, use the existing public OpeningCashRequirement constructor/reconstruction validation or public producer with owned anchors outside lock; do not introduce a skip-validation trusted constructor solely for speed. Reconstructing public DTO can repeat V2 replay; this slice makes NO throughput claim",
+    "known_current_cost": "Current public producer invokes _derive before constructing OpeningCashRequirement, whose __post_init__ invokes _derive again; each _derive also uses the public reservation factory. Do not add avoidable caller+repository duplicate requirements or copy all full requirements into every snapshot. Any later replay/cache optimization needs separate proof, not this implementation claim",
+    "alias_controls": "Reflective mutation of returned receipt cash spec, native Fraction internals, PayingPool, snapshot view and submitted source graphs must leave private held budget/context/index unchanged. Original malformed Fraction numerator/denominator must be rejected before a normalizing clone"
+  },
+  "fixture_migration": [
+    {
+      "refs": "test_memory_store.py:521-553",
+      "change": "Keep omission-of-full-base-reservations refusal. Replace corrected-positive seed expectation with SOURCE_CHANGED/no-write because injected positive old hold lacks owner cash history. Add separate genuine positive built through actual first BTC commit and second ETH context with complete SAME financial arrays and distinct IDs; never fabricate a seed sidecar"
+    },
+    {
+      "refs": "test_memory_store.py:811-910",
+      "change": "Preserve existing historical both-fee.0005 small-A success as evidence of pre-fence behavior. Under mandatory fence keep A1000.5 two q5 equality positive (each H500.25), and change original A1000.25000001 case to actual cash refusal/no second artifacts. Do not quietly raise A or lower requirements to keep the old success"
+    },
+    {
+      "refs": "test_memory_store.py:811-910; recorder read-only fixture suggestion",
+      "change": "For new genuine MONEY zero/tiny copy positives, complete SAME arrays set BTC fee0 and ETH fee.0005 in BOTH contexts, BTCq5 H500 and ETHq5 H500.25. A1000.25 gives actual monetary headroom0E-8; A1000.25000001 gives1E-8. Negative-zero variant targets INSUFFICIENT_MARGIN utilization, not known count-display metadata. Keep separate both-nonzero-fee cash equality/shortfall proofs"
+    },
+    {
+      "refs": "test_memory_store.py:390-423,600-618,695-759",
+      "change": "Existing duplicate/lost-response/alias/prepublish-failure/CAS controls now also assert receipt cash/snapshot hold invariance and no double charge. _unit and PreparedDecision constructors remain unchanged; no optional input or test-only runtime bypass"
+    },
+    {
+      "refs": "test_memory_store.py:248-350,620-678,794-809",
+      "change": "Actual rejected/protection/minimal exits and H1 strict Fraction/status controls retain semantics. No cash collection or pending projection for minimal exit. Existing H1 pending/conflict blocks must still be reached honestly; additional unknown-owner-positive controls distinguish SOURCE_CHANGED without faking release"
+    }
+  ],
+  "new_proof_cases": [
+    "Actual complete two-entry750 fixture: each baseline answer genuinely approved/independently verified/V2/factory, first actual owner commit; exact second cash sum exceeds raw A though legacy IM+V fits. Cash refusal has existing INSUFFICIENT_MARGIN and no second H1, audit head, state, context, receipt, cash hold or ID publication",
+    "Both nonzero fee actual equality1000.5 passes; one actual approved quantity step beyond joint bound refuses without relaxing any core/guard/economic limit. Exact Fraction oracle separate from producer",
+    "No caller flag/cash field/alternate method; every novel ENTRY internally invokes producer with exact owned context bytes+three actual anchors; fake/omitted original record/context/spec cannot bypass existing validators",
+    "Every prior positive H requires exact full original spec and root-held original context/record, not projected quantity. Missing seed, matching ID with wrong financial originals, new/favorable/timestamp-only row/release/BookTerms changes refuse SOURCE_CHANGED without overwrite",
+    "Same complete canonical financial arrays reordered semantically remain equal. Raw account A unchanged byte-for-byte; full H once, no IM+H debit and no account overlay",
+    "Partial/terminal-positive/UNKNOWN/conflict retain full original H arithmetic, zero-retained is not charged. Because public repository has no lifecycle update API, isolated helper controls using genuine original owner requirement+actual H1 transitions must be labeled arithmetic-only; do not fake a public lifecycle publication/seed authority. Existing public unresolved/safety controls remain",
+    "Concurrent prepared success versus refusal for identical original request returns the original committed receipt after final lock check. Different request root winner produces Stale and no partial artifacts. Failure during producer/cash return copy before swap leaves all components unchanged",
+    "Duplicate original after source change/stale expected stamp and tampered ignored candidate returns original cash/TTL/receipt before rederivation, exactly once. Conflicting original content still RequestConflict",
+    "Snapshot and receipt cash views/requirements cannot mutate private H1/owner holds/contexts via Fraction or nested dataclass/model aliases; no extra replay under lock",
+    "Literal historical v1/v2/check-record/H1 DTO bytes and source financial formulas unchanged; cash association is supplemental memory evidence and never claimed replayed by old V2"
+  ],
+  "remaining_limits_and_root_choices": [
+    "Root must explicitly approve names/required appended receipt+snapshot fields and typed refusal carrier before claim/sync. The internal-derivation direction is not permission to implement this draft",
+    "Current source/clock authority remains absent. Exact epoch and old-T0 replay cannot prove fresh last/index/fee/spec or governing consent/guard at final publication; budget-only claim and module docstring must say so. Future governing owner/temporal certificate must cover actual prior cost dependencies without rewriting original contexts",
+    "No fabricated cash refusal GateAnswer/audit record: refusal stores nothing. Actual future engine audit/refusal/source retry budget remains a separate contract",
+    "No public H1 lifecycle/recheck replacement/cash repricing/initial proof import/durable store or per-order balance coverage added. P5 real ACK/reconciliation and safe-exit execution remain outside",
+    "Measured replay cost may be significant. Correctness copies stay outside lock; no benchmark or optimization work is authorized in this draft"
+  ],
+  "next_claim_ownership_PROPOSED": {
+    "root": [
+      "src/trader/risk/memory_store.py ONLY"
+    ],
+    "recorder_review": [
+      "tests/unit/risk/test_memory_store.py migration ONLY",
+      "NEW tests/unit/risk/test_cash_memory.py"
+    ],
+    "router_tests": "Cache-only finite contract/source-read review; no tracked ownership assigned",
+    "venues_review": "Independent read-only implementation/test review",
+    "frozen_dependencies": "risk_book.py/test_cash_pool_cost.py, risk_verify.py/test_cash_verifier_cost.py and trader/risk/cash.py/test_cash_requirement.py stay frozen after current checkpoint. Use public producer; no old schemas/economic limits/docs/source-owner changes in this claim",
+    "verification": "After claim/sync and coherent source/test pins, meaningful focused Windows/statics by owners, one composed authoritative Linux by root after final freeze. Preserve real RED/INFRA; no tests or commands executed by this draft"
+  },
+  "validation": {
+    "source_reads_only": true,
+    "product_calls": 0,
+    "tests": 0,
+    "git_sync_router_operations": 0,
+    "tracked_edits": 0
+  },
+  "source_pin_limit": "Actual byte pins at drafting, not new acceptance or a claim that every referenced component is runtime-governed. No product imports/functions were invoked. Later assigned source changes require new reviewed pins",
+  "fixture_plan_reference": {
+    "json_sha256": "ee58b22db423579a34ec0c4cab773c86b450e8d794ee8dae389f6e756db9189f",
+    "md_sha256": "aa70b21775bd9d3e63481f9bc09d5674561271f19627fe91ae6d34d9c1850ae4",
+    "status": "separate recorder-owned read-only proposal; no test implementation/run inferred"
+  }
+}

@@ -22,3 +22,26 @@ reproduced defects and fixes; focused suite now 72 passed, full cloud Linux gate
 Read docs/HANDOFF.md for latest exact state and results. Here /home/agent is read-only; the
 same synced memory lives at /workspace/shared/.claude/projects/-workspace-crypto/memory/
 using sync_state.Host(home=Path('/workspace/shared')); never change HOME.
+
+2026-10-19 LATEST: user PAUSED implementation pending actual laptop/GitHub reconciliation,
+including this existing memory. Await laptop export; published laptop WIP is only historical.
+R9 edits are partial/unverified and preserved; R8 full disk-dependent gate is INCOMPLETE.
+Read latest docs/HANDOFF.md before any implementation or automatic sync/merge.
+
+Laptop comparison batch 1: inspected 25 uploaded files. 16 PyPI metadata JSON files,
+5 global Claude config/backup/temp files, Git config/updater state, session marker and an
+.env of unresolved origin. No project source or shared-memory content in this batch.
+No uploads merged/deleted; development stays paused. See HANDOFF for exact classification.
+
+Laptop folder report: CRYPTO-brain/lane are linked Git worktrees of CRYPTO/.git, not
+independent disposable folders. Brain commit is already an ancestor of main; lane has
+MV2 code absent from main, preserved in WIP 7e9df54b (18 files). Main laptop remains
+f5e474cf with local R8 edits; synchronizer refuses integration while tracked edits exist.
+Await explicit file-copy collector ZIP and remaining ignored-folder inventory. Do not
+remove worktrees or overwrite main with old config. Development remains paused.
+
+2026-10-19 verified laptop export 082613: all 30 selected files match their saved GitHub
+WIP/state versions. Main has newer R8 fixes/docs; lane MV2 has 12 new files absent from
+main and 6 overlapping paths. No new laptop-only edits in this subset. Ignored plans,
+workflow files, staging subfolders and extra memory still need inventory; no deletion or
+claim of full reconciliation. R9 remains partial/paused; R8 full disk gate incomplete.

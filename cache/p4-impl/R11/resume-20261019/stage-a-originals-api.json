@@ -1,0 +1,75 @@
+{
+  "status": "FINITE_CACHE_ONLY_PROPOSAL_NOT_IMPLEMENTED_NOT_CLAIMED_NOT_COMPLETE_CERTIFICATE",
+  "scope": "Same R11 work; no source/test/contracts/HANDOFF/memory/Git/network/model/test/runtime edits or calls. Root assigns any future tracked ownership only after its exact claim/sync. Existing v1/v2 wire and replay behavior remain unchanged.",
+  "source_pins": {
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/clock.py": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103"
+  },
+  "recommendation": {
+    "location": "Application owner-held StageACapture plus strict pure producer in NEW src/trader/risk/stage_a.py. NEW tests/unit/risk/test_stage_a.py after root claim. No risk_replay/risk_stats/clock/source changes needed for this first association slice.",
+    "why": "Actual series, completeness, decision bars and capture-clock originals belong to the application producer/owner, separately from unchanged v2. Existing public context payload restoration already used by accepted app components exposes complete typed expected DerivedInputs and method; compare those fully rather than duplicating private replay codecs.",
+    "not_selected": "Do not add statistics recomputation to existing replay or replace old context fields. A tiny future public comparison seam can hide payload access if root requires API encapsulation, but is unnecessary for the smallest first owner-held association and grants no provenance."
+  },
+  "concrete_api_PROPOSED": {
+    "function": "capture_stage_a_from_context(context_bytes:bytes, *, expected_context_hash:str, expected_release_sha256:str, expected_record_bytes:bytes, series:tuple[CoinSeries,...], decision_bars:Mapping[InstrumentKey,tuple[Candle,...]], timeframe:Timeframe, bar_clock:BarClock, method:RiskMethod) -> StageACapture",
+    "all_required": "All originals and all three actual external context/release/final-record anchors are required. No defaults, automatic lookup, clock reads, current-bar fetch, caller validity flag or new risk threshold.",
+    "dto": "Frozen/slots/required owner-held StageACapture retains detached series, tuple of keyed DecisionBars rows, timeframe, actual BarClock, full RiskMethod, context_bytes and three external anchors. DecisionBars has required key and chronological bars tuple. No extra derived_hash-only authority/validity flag/self-certificate hash.",
+    "validation_placement": "Public construction/factory boundary must strictly validate/copy originals and perform the real derivation/full comparison before returning a valid arithmetic association. Never accept a caller precomputed DerivedInputs to skip derive_inputs. A genuine caller-created DTO is still not producer/source authority."
+  },
+  "original_fields": {
+    "CoinSeries": "risk_stats.py:331-365: coin,key(segment+symbol),family,underlying,bars_1h,bars_1d,completeness_1h. Keep actual None completeness; D1 has no separate completeness field in this current API, so do not invent one. Reject duplicate coin or instrument keys before keyed normalization; current correlation/fhs requires one series per coin.",
+    "Candle": "candles.py:314-385: symbol,timeframe,kind,source,open_time_ms,close_time_ms,open,high,low,close,volume,quote_volume,trades,taker_buy_volume,taker_buy_quote_volume,closed. All values and actual chronological tuple order retained. Never sort/merge/backfill/drop a bad/forming/mark bar to manufacture success.",
+    "SeriesCompleteness": "risk_inputs.py:1251-1284: symbol,timeframe,bar_count,first_open_ms,last_open_ms,gap_count,incomplete,as_of_utc_ns; preserve literal nullable fields and actual record. Validate public model and current CoinSeries identity, not fake complete=True. Full-store versus window coverage/source owner coupling must be explicit; no new unaudited length equality assumption.",
+    "decision_bars": "Retain the complete actual supplied key mapping, including explicit empty tuple versus missing key and unused entries; derive_inputs currently uses get(key,()). Do not fill missing keys by hand or omit originals because that yields the same ATR. Key order is semantic; each bar tuple order is chronological and never canonical-sorted.",
+    "clock_timeframe_method": "Retain actual separate decision Timeframe, two BarClock integers and FULL RiskMethod including all registry fields. stats_timeframe H1 is distinct from decision timeframe. Use existing typed method validation/half-life derivation; never serialize a replacement EWMA float or silently substitute method from context."
+  },
+  "producer_steps": [
+    "Strictly inspect ORIGINAL exact typed graph/declared field sets before constructors or serializers could normalize enum strings, bool ints, missing defaults or ignored extras. Explicitly reconstruct Candle/CoinSeries/completeness/key/clock/method nested values; no generic unsafe dataclass casts or shallow frozen aliases. Keep returned originals detached from caller graphs.",
+    "Load DecisionContextV2.from_bytes with independent expectedH2 and replay with ALL3 actual external anchors (including canonical final recordbytes). This remains pure StageB validation and does not prove source authenticity. Retain originals/context bytes unchanged on refusal or mismatch.",
+    "Restore complete expected=context.payload.decision.derived.restore() and stored_policy_method=context.payload.decision.policy.method.restore(). These restore methods exist today; no import of private _Derived/_Method classes or duplicated wire serializer.",
+    "Require owned method == stored_policy_method == expected.cvar_model.method in ALL validated fields, including inactive parameters and validated half-life-derived EWMA factor. Do not recompute with context method while ignoring the supplied actual original method.",
+    "Call actual public derive_inputs(owned.series, decision_bars=owned complete mapping, timeframe=owned timeframe, clock=owned BarClock, method=owned method), once, outside any publication lock. No statistics replacement/manual ScenarioSet or expected-value fixture masquerading as a producer.",
+    "Compare COMPLETE trusted-kernel DerivedInputs to COMPLETE freshly restored stored DerivedInputs, using all exact typed dataclass/model fields and semantic mappings. Instrument rows are already key-sorted by derive/restore. Check full method explicitly as above. Neither derived_hash nor scenario hash alone is enough. Do not hash generic DerivedInputs via plain_object (dataclasses and computed method float are not the canonical generic encoder API).",
+    "Return retained original capture only after full match. Existing StatsError/STATS_UNAVAILABLE/CALC_FAILURE propagates as unavailable mathematics; malformed graph or complete mismatch raises validation error, never a fake GateAnswer, repaired context or new economic reason. Unavailable producer cannot establish this association."
+  ],
+  "full_comparison_necessity": {
+    "actual_omissions": "DerivedInputs.derived_hash at risk_evaluate.py:195-225 omits VolEstimate.coin/floored/readings and AtrEstimate.bars, although complete _Derived codec at risk_replay.py:271-425 stores those. Full Cvar scenarios (coins/days/moves/sigmas/short_history), matrix (coins/groups/allpairs), instrument metadata, stress moves and full method must agree.",
+    "same_numeric_result": "A method parameter inactive for these bars can change while numeric statistics match; original supplied method must match both stored policy.method and full stored derived method, not merely the output numbers. A change to unconsumed Candle volume/source may legitimately leave derived equal: retain those exact originals but do not pretend result equality authenticates them."
+  },
+  "clock_bridge_PENDING_ROOT_DECISION": {
+    "given": "Fixed observed U plus stable selected sample gives correctedT=U+offset, constant over the supplied monotonic bracket. The actual UTC read occurred at an unknown monotonic location inside [M0,M1]; uncertainty is only bounded by monotone [u0,u1].",
+    "do_not_claim": "M0 uncertainty is not the exact uncertainty at the UTC observation. Signing usability is not entry health. Pure bracket values are not proof trusted reads occurred.",
+    "recommended_future_capture_rule": "Owner must either have actually consumed BarClock(floor((U+offset)/NS_PER_MS),ceil(u1/NS_PER_MS)) using the conservative upper uncertainty from the start, or prove the actual consumed uncertainty ceiling is identical at both bracket ends and equals the retained BarClock. Root decision required before implementation of this bridge.",
+    "existing_originals": "Do not rewrite retained BarClock or unchanged v2 now after derivation. If actual capture used a weaker u0 ceiling while upper ceiling differs, association to this bracket is unsupported; recollect/rederive honestly through future owner path. Actual original owner capture, not a caller timestamp/hash, must be compared.",
+    "capture_vs_publication": "Initial StageA clock/time association and later publication observation are distinct. Do not replace original context now with final publication now. Complete temporal compiler must prove consumed bar/window/branch validity at final owner publication separately."
+  },
+  "minimal_consumer_association_required_next": {
+    "owner": "Actual candle/series producer and proposed governing source owner must retain this capture alongside its real generation and actual context/record association, and publish producer changes under the same source/repository boundary. Caller-supplied generation/sequence/hash or mathematically valid capture is not authority.",
+    "same_root": "Future actual source owner integration must consume the capture and bind it to governing source snapshot/context/current complete temporal certificate before entry. No optional flag bypasses current source completeness.",
+    "durable": "Persistent originals encoding/artifact retention and atomic audit association remain future store/composition debt; this first DTO is owner-held memory data, not a new v1/v2 payload edition.",
+    "honest_scope": "A standalone producer with no consuming owner is a preparatory arithmetic association only, not completed StageA provenance or R11. Do not call an unused DTO module runtime integration."
+  },
+  "first_meaningful_tests_PROPOSED_NOT_RUN": [
+    "Real public derive_inputs from explicit closed H1/D1/reference and decision bars, then genuine evaluate/verify/v2 context, producer full comparison success; no manually fabricated DerivedInputs as positive evidence. If existing fixtures cannot provide this, report unavailable rather than lower method/limits.",
+    "All three external anchors wrong/missing; malformed original graphs, missing method fields and ignored extras; preserve exact original None/empty/missing mapping semantics.",
+    "Stored Vol.floored/readings or ATR.bars altered in a valid baseline context while derived_hash remains same: full association must reject (use genuine recomputation/sealed baseline, never a forged expected approval).",
+    "Full actual method differs only in inactive parameter versus context policy or stored derived method: reject even if numeric outputs coincide.",
+    "Chronological reorder/gap/forming/wrong-kind/wrong-symbol or timeframe keeps current public kernel refusal; never sort/repair into positive.",
+    "Mutate caller Candle, completeness, mapping, method and returned capture graph; other owned graphs remain unchanged. Retain unconsumed metadata even when derived output is equal.",
+    "Zero hidden clock/store/network/registry reads; future clock bridge tests require actual conservative u1 or identical ceiling and reject u0-as-exact relabel."
+  ],
+  "ownership_next_IF_ROOT_ADOPTS": {
+    "proposed_source": "One author NEW src/trader/risk/stage_a.py only",
+    "proposed_tests": "Separate author NEW tests/unit/risk/test_stage_a.py only",
+    "unchanged": "No changes to risk_replay.py/wire/constants/old capture/frombytes/replay, financial limits, stats kernels, method constants, old diagrams or accepted tests by this proposal.",
+    "claim": "No tracked ownership is claimed here; root must settle exact API then claim/sync before implementation."
+  }
+}

@@ -42,13 +42,14 @@ RED causal attribution UNPROVED. No ptrace/kernel/source changes. Full ledger sc
 retains every lag/index; later book validation bounded to required coverage.
 Separate telemetry bug: report replaces COUNTS list while receiver retains oldalias.
 One-line11f in-place reset reviewed/deployed, same-connection second-report control
-fails old87, candidate2PASS incl no-receiver. Actual2reports/newPID>=600s still pending.
-R10 fixturecheckpoint ed4a33f8 reused. Verifier0bfd20fb/test974e434e global positiveP5
+fails old87, candidate2PASS incl no-receiver. Actual1607s same-PID health interval
+and TWO600s nonzero frames/kB/tops reports perworker PASS15:11UTC. Current11f fullPID
+ledger14:58 STILL RED:4BN22.609–24.292ms, up132288frames/10s and9.95CPU seconds;
+bounded snapshot17.516ms cannot erase earlier windows. Others0, no live acceptance.
+R10 fixturecheckpoint4a33f8 reused. Verifier0bfd20fb/test974e434e global positiveP5
 veto+continuous known-open exact TradFi horizon:79focused PASS, independent39825
-interval-oracle cases0mismatch. Evaluator de2ee1a3 now aligns session closure and
-canonical unnamed multiplier multiset preserving duplicates/Decimal encodings;
-34familyPASS. Contracts a1606dbc39PASS+statics, distinct historicalintentIDs fixed;
-genuine approved .576Fraction
+interval-oracle cases0mismatch. Evaluator session closure and canonical unnamed
+multiplier multiset preserve duplicates/Decimal encodings;34familyPASS. Genuine .576
 oracle corrected minnotional fixture failure without changing limits. Retimed synthetic
 own guard/origin atomic; actualPhase3 UTC/quality age preserved:5integrationPASS,
 helper7711231a/test4edf7fd6 +statics PASS. Reviewedcheckpoint631d8689, D6d5e60420
@@ -56,13 +57,34 @@ literal4015Bgolden34ed528f/testf1929990:3PASS+statics. D7a01acdae sourcefc13032f
 test5cd1fec1:42PASS exactLinux+Windows/statics, independentreviewCLOSED; contextv1
 all6originals+prestate/fullstats/policy+originalwire/auditcoords/externalSHA, isolated
 childstored-only completeanswer+recordbyteequal. Legacysealsunchanged, R11durable
-context-auditlink/releaseretention remain. Currentowners venues_review existingcontract
-test genuineapproved2accountD2; router_tests NEWtest_r10_mutation_controls.py10missing
-directcontrols and cataloguev3. Cataloguev2=54compiledvariants,44ready/10needcontrols,
-NONEexecuted. FullDocker/mutationacceptance andlaterworkremain. R10 NOT accepted.
-RootreadonlyWSdiagnosticfirstnative safelyrefused17.2 sourcepins (likelyCRLF/LF),
-no casesran. Recorderhelper bounds52modules/comparescanonicalLFbeforeliteralvariant
-pinreview; modeled4/16/64/256KiB callbackdiagnosticpending. No realchunk/causalproof.
+context-auditlink/releaseretention remain. Final reviewed R10 component Linux run
+141PASS24.51s, nofail/error/skip;667canonical source/test/riskfixture hashes unchanged.
+D2contracts918a358e53cases includes authentic OWN2account/2segment held positions,
+two real prior ADD approvals/reserves and2membercluster. First51PASS/2RED revealed
+innercluster order comparison; evaluatorbac6b2f1 now compares frozenset membership,
+independently reviewed. Earlier52PASS/1D3 importbootstrap INFRA retained; final141
+properPYTHONPATH proves no-I seedchildren without weakening tests. Bybit rawTrading
+normalization/missingOKX aggregateaccount remain MV2 debt, no fake thirdaccount.
+D4numeric084c3018 first4genuineRED found ambient TPshare/approvedTPquantity sums and
+inverse abs(Decimal) traps. Fixed exactFraction sums in intente68b736e/verdict9d94d1dd
+and delta.copy_abs in evaluatorbac6; ceilingsccbf797a importorderonly. Six fulltyped
+construction/approval/overclose tests reviewed;197numeric+schemas+protectionPASS,
+rootstaticsPASS. P7display-only78e6b06012PASS; actualeconomics stay fixed+hashed.
+Directcontrols659142e725LinuxPASS. All now included final141. Next selectivecommit,
+authoritative fullDocker R10gate then mutationexecution, NOT accepted before both.
+Cataloguev456f1b80158compiled=56runnable+2provenequivalents/no killcredit; no mutants
+run. Fourfileignored runner read review found timeout-descendant and partialreceipt
+gaps, repairs pending before root freezes bundle/actualgateimage. Do not edit ANY
+tracked files/HANDOFF during mutationrun; ignored router evidence may grow.
+Native readonly real17.2 callbackmodel aarch64 PASS13781messages x3 each4/16/64/256KiB,
+p99 .356/1.291/5.085/19.979ms,256KiB due-task20.073ms/queue1270. Only model, not real
+livechunks orcausalproof; actualstdlibTLSreadloop may aggregate beyond256KiB.
+Firstnative pinrefusal kept;52modules canonicalLF proved, only2 exact observed raw
+variants accepted, onebytealtered refuses. BN-only bounded callback/flush/13receivedtop
+observer candidate1879524f SHADOW ONLY:10real17.2 tests+18selftestsPASS; localpaired
+AB/BA parser model exactmessages, measured ratios1.0355/1.0196/1.0101/.9922 are noisy
+scopeonly, excludeTOP/flush/fullJSON. Independentreview pending; no nativeobserver
+run orstaging/deploy. AutoTRUE/canonical11f frozen; hold sharedlock+auto beforestage.
 EVIDENCE .cache/kr-design/harden-scripts/router-resume-20261019/, R10/resume-20261019/
 and docs/HANDOFF.md. /data ext4 NVMe755GB available; on-disk reserve count unverified.
 Same existing memory/sync-state mapping only; preserve all earlier RED/INFRA/history.

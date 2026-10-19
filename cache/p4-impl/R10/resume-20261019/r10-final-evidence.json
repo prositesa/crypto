@@ -482,7 +482,6 @@
   "historical_gates_preserved": [
     {
       "run": "run-0001",
-      "head": "908bb728acefd02b70cac732ec28076ed578f4d0",
       "recorded_verdict": "RED",
       "counts": {
         "pytest-A": {
@@ -530,7 +529,35 @@
           "bytes": 88435,
           "sha256": "fb284033b67a65885c32bf077b6310b58a67c5b3cb84a15fe3fd403b464186a3"
         }
-      ]
+      ],
+      "summary_finishing_head": "908bb728acefd02b70cac732ec28076ed578f4d0",
+      "summary_head_is_not_copied_source_identity": true,
+      "actual_copied_source_provenance": {
+        "receipt": {
+          "path": ".cache/p4-impl/R10/resume-20261019/gate-run0001-actual-snapshot-provenance.json",
+          "bytes": 161263,
+          "sha256": "1aaeb48a0f75e20aa28444425931995d4e379d06431d200de4472aa59460775f"
+        },
+        "original_141_component_reference_receipt": {
+          "path": ".cache/p4-impl/R10/resume-20261019/r10-components-linux-141.json",
+          "bytes": 153926,
+          "sha256": "1c36ee5b86f5f5a9df5a53431774d6a1674198644216b980a3da532d8e92b52e"
+        },
+        "recorded_reference_file_count": 667,
+        "actual_observed_containers": [
+          "trader-linux-slot-2",
+          "trader-linux-slot-0"
+        ],
+        "all_observed667_hashes_equal_original_reference": true,
+        "original_source_lineage_checkpoint": "423c88f0b972b4880db2d40e01d3b8f149d99056",
+        "old_helper": {
+          "path": "tests/unit/risk/engine_support.py",
+          "sha256": "a4dee0b9645144420d9470fbb75a2d860f04723fda0b1b36eb52935826335d1d",
+          "matches_original423_blob_and_actual_snapshot": true
+        },
+        "annex_present_in_observed_snapshots": false,
+        "scope_limit": "This is the667watched source/test/fixture hash scope in the two observed still-existing containers, not an invented full896-file snapshot hash. Gate summary hostHEAD was read at finish and must not be used as copied input identity."
+      }
     },
     {
       "run": "run-0002",
@@ -772,6 +799,16 @@
       "path": ".cache/p4-impl/R10/resume-20261019/fullgate-risk-fixtures-root-review.md",
       "bytes": 1738,
       "sha256": "013037f6714a27fd5792e05a640d25d5271303306ef0724f39a098caad13ac19"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/gate-run0001-actual-snapshot-provenance.json",
+      "bytes": 161263,
+      "sha256": "1aaeb48a0f75e20aa28444425931995d4e379d06431d200de4472aa59460775f"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/r10-components-linux-141.json",
+      "bytes": 153926,
+      "sha256": "1c36ee5b86f5f5a9df5a53431774d6a1674198644216b980a3da532d8e92b52e"
     }
   ],
   "governing_inputs": [
@@ -807,5 +844,16 @@
   ],
   "phase_acceptance_by_this_artifact": false,
   "new_test_or_mutant_runs": 0,
-  "canonical_write_operations": 0
+  "canonical_write_operations": 0,
+  "evidence_wording_correction": {
+    "utc": "2026-10-19T17:16:17.410892+00:00",
+    "initial_exact_bytes_preserved": {
+      "directory": ".cache/p4-impl/R10/resume-20261019/final-evidence-history/initial-summary-head-wording",
+      "sha256": {
+        "r10-final-evidence.json": "0e5d816963d71f847e35d2087df639039b867f11590167c8a37acebf5b139e5a",
+        "r10-final-evidence.md": "594fee86385ffeaf5aec52bd5d7ce7c010c9e68cb80923d6f8bf36a74b7de47d"
+      }
+    },
+    "meaning": "Gate1 summary finishingHEAD908 is not its copiedsourceidentity. Separate actual667provenance binds original141component snapshot and original423helper. No gate/mutation/review receipt or recorded result changed."
+  }
 }

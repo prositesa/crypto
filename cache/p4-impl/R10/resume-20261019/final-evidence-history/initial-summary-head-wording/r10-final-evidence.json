@@ -1,0 +1,811 @@
+{
+  "schema": "r10-final-evidence-synthesis-v1",
+  "created_utc": "2026-10-19T17:14:03.879834+00:00",
+  "owner": "/root/router_tests",
+  "scope": "Evidence closure ONLY. Root owns final task/phase acceptance, HANDOFF and publication. No product/docs/memory edits, commits, sync, tests or mutants.",
+  "checkpoint": "665bbc6ea8aa0af16ac066dd7462afd41881238c",
+  "current_git": {
+    "head": "ff3dceae807e9a35f469b32ba4badebea877e5dd",
+    "executed_checkpoint": "665bbc6ea8aa0af16ac066dd7462afd41881238c",
+    "status_porcelain_empty_before_after": true,
+    "tracked_paths": 896,
+    "all_production_tests_helpers_fixtures_config_locks_equal_executed_checkpoint": true,
+    "later_documentation_only_delta": [
+      "docs/HANDOFF.md",
+      "docs/spec/readme-answers.md"
+    ],
+    "current_inventory_sha256": "2d62338f8678721637f55590787bfaff177e898eeed3221881f8dc84855d0630",
+    "frozen896_workspace_manifest_bound_to_executed665_and_bundle3": true,
+    "frozen_inventory_sha256": "f0e8db3a3496e44f5bf8c153c9fc9fa1ae4389fe8314b3aec675a78936c1839a"
+  },
+  "authoritative_gate": {
+    "path": ".cache/linux-gate/P4-R10/run-0003",
+    "recorded_verdict": "GREEN",
+    "head": "665bbc6ea8aa0af16ac066dd7462afd41881238c",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "counts_per_leg": {
+      "pytest-A": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 21955,
+        "skipped": 115
+      },
+      "pytest-B": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 21955,
+        "skipped": 115
+      }
+    },
+    "no_new_findings": true,
+    "containers": {
+      "tools": {
+        "runtime": {
+          "started_utc": "2026-10-19T16:48:23.291214+00:00",
+          "machine": "x86_64",
+          "python": "3.14.8",
+          "max_rss_kib": 141728
+        },
+        "snapshot": {
+          "exit": 0,
+          "seconds": 4.1,
+          "tail": "{\"files\": 897, \"directories\": 113, \"skipped\": 0}",
+          "files": 897,
+          "directories": 113,
+          "skipped": 0
+        },
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 4.1
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.6
+          },
+          "ruff-check": {
+            "exit": 0,
+            "seconds": 0.1
+          },
+          "ruff-format": {
+            "exit": 0,
+            "seconds": 0.0
+          },
+          "mypy": {
+            "exit": 1,
+            "seconds": 1.6
+          },
+          "lint-imports": {
+            "exit": 0,
+            "seconds": 0.4
+          },
+          "lock-verify": {
+            "exit": 0,
+            "seconds": 0.3
+          }
+        }
+      },
+      "pytest-A": {
+        "runtime": {
+          "started_utc": "2026-10-19T16:48:23.510831+00:00",
+          "machine": "x86_64",
+          "python": "3.14.8",
+          "max_rss_kib": 687936
+        },
+        "snapshot": {
+          "exit": 0,
+          "seconds": 8.9,
+          "tail": "{\"files\": 897, \"directories\": 113, \"skipped\": 0}",
+          "files": 897,
+          "directories": 113,
+          "skipped": 0
+        },
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 8.9
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.2
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 1019.4
+          }
+        }
+      },
+      "pytest-B": {
+        "runtime": {
+          "started_utc": "2026-10-19T16:48:23.291191+00:00",
+          "machine": "x86_64",
+          "python": "3.14.8",
+          "max_rss_kib": 689952
+        },
+        "snapshot": {
+          "exit": 0,
+          "seconds": 4.1,
+          "tail": "{\"files\": 897, \"directories\": 113, \"skipped\": 0}",
+          "files": 897,
+          "directories": 113,
+          "skipped": 0
+        },
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 4.1
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.6
+          },
+          "pytest-B": {
+            "exit": 1,
+            "seconds": 1025.3
+          }
+        }
+      }
+    },
+    "ledger": {
+      "path": "scripts/linux_ledger.json",
+      "sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+      "pinned_baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+      "exact_observed_comparison": {
+        "pytest": "EXACT",
+        "mypy": "EXACT",
+        "skips": "EXACT"
+      },
+      "pytest_entries": 16,
+      "mypy_groups": 4,
+      "mypy_raw_errors": 6,
+      "skip_reason_entries": 2,
+      "debt_status": "STILL_PRESENT, fingerprint/count/ceiling-exact; not fixed or converted to passing tests.",
+      "owners": [
+        "L6",
+        "L7"
+      ],
+      "pytest": [
+        {
+          "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+          "kind": "failed",
+          "leg": "A",
+          "owner": "L7",
+          "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+          "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+        },
+        {
+          "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+          "kind": "failed",
+          "leg": "B",
+          "owner": "L7",
+          "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+          "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+        },
+        {
+          "id": "tests/unit/ctl/test_entry.py",
+          "kind": "collect",
+          "leg": "A",
+          "owner": "L6",
+          "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        },
+        {
+          "id": "tests/unit/ctl/test_entry.py",
+          "kind": "collect",
+          "leg": "B",
+          "owner": "L6",
+          "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        },
+        {
+          "id": "tests/unit/ctl/test_key_model_wiring.py",
+          "kind": "collect",
+          "leg": "A",
+          "owner": "L6",
+          "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        },
+        {
+          "id": "tests/unit/ctl/test_key_model_wiring.py",
+          "kind": "collect",
+          "leg": "B",
+          "owner": "L6",
+          "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        },
+        {
+          "id": "tests/unit/ctl/test_market_entry.py",
+          "kind": "collect",
+          "leg": "A",
+          "owner": "L6",
+          "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        },
+        {
+          "id": "tests/unit/ctl/test_market_entry.py",
+          "kind": "collect",
+          "leg": "B",
+          "owner": "L6",
+          "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+          "kind": "failed",
+          "leg": "A",
+          "owner": "L6",
+          "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+          "kind": "failed",
+          "leg": "B",
+          "owner": "L6",
+          "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+          "kind": "failed",
+          "leg": "A",
+          "owner": "L6",
+          "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+          "kind": "failed",
+          "leg": "B",
+          "owner": "L6",
+          "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+          "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+          "kind": "failed",
+          "leg": "A",
+          "owner": "L6",
+          "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+          "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+          "kind": "failed",
+          "leg": "B",
+          "owner": "L6",
+          "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+          "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+          "kind": "failed",
+          "leg": "A",
+          "owner": "L6",
+          "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+          "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+        },
+        {
+          "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+          "kind": "failed",
+          "leg": "B",
+          "owner": "L6",
+          "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+          "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+        }
+      ],
+      "mypy": [
+        {
+          "file": "src/trader/admin/vault/console.py",
+          "code": "name-defined",
+          "message": "Name \"msvcrt\" is not defined",
+          "count": 1,
+          "owner": "L6",
+          "reason": "the console guard uses msvcrt (L6: os.isatty only)"
+        },
+        {
+          "file": "src/trader/admin/vault/console.py",
+          "code": "unreachable",
+          "message": "Statement is unreachable",
+          "count": 1,
+          "owner": "L6",
+          "reason": "the console guard uses msvcrt (L6: os.isatty only)"
+        },
+        {
+          "file": "tests/unit/vault/test_windows_real.py",
+          "code": "unreachable",
+          "message": "Statement is unreachable",
+          "count": 1,
+          "owner": "L7",
+          "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+        },
+        {
+          "file": "tests/unit/vault/test_windows_real.py",
+          "code": "unused-ignore",
+          "message": "Unused \"type: ignore\" comment",
+          "count": 3,
+          "owner": "L7",
+          "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+        }
+      ],
+      "skips": [
+        {
+          "reason": "needs the Windows APIs",
+          "ceiling": 113,
+          "owner": "L7",
+          "why": "Windows-only vault and wiring tests (test_keypairs_rsa windows_only, the windows_credman and Credential Manager tests, ctl test_real_wiring; L6 rewrites test_real_wiring, L7 deletes the Windows vault tests)"
+        },
+        {
+          "reason": "the Windows Credential Manager exists on Windows only",
+          "ceiling": 2,
+          "owner": "L7",
+          "why": "the real Credential Manager tests (L7 deletes them with windows.py)"
+        }
+      ]
+    },
+    "notes": [
+      "owner order not checked: 'P4-R10' is not a task label (L<n>)"
+    ],
+    "source_stability": {
+      "three_readonly_source_snapshots_reported": true,
+      "files_each_snapshot": 897,
+      "snapshot_skipped": 0,
+      "current_gate_filtered_file_count": 897,
+      "tracked_source_manifest_files": 896,
+      "additional_ignored_file": ".claude/settings.local.json",
+      "limitation": "Gate logs provide per-container snapshot counts and read-only-source mount design, not a per-file snapshot digest. Frozen896workspace-byte hashes match immutable665-checkpoint bundle3/hostbefore-after exactly. Current cleanff3dceae differs only by parent HANDOFF/readme-answers documentation; production/tests/config remain byte-identical. The897th ignored localsettings file explains count difference; its content was not used or disclosed by this synthesis."
+    }
+  },
+  "mutation_evidence": {
+    "catalogue_v8_sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0",
+    "inheritance_proof_sha256": "167fb661a9b8c7f51c8889e8fe067047b98f4ebea704dc85ba4eaf57f715af34",
+    "targeted_review_sha256": "e46d2249e7c05f3efd6639d4ddef646560da660dab2456de62d2db38230668e2",
+    "runnable_rows": 56,
+    "primary_behavioral_or_audit": 55,
+    "public_retained_encoding_normal_form_only": 1,
+    "proved_equivalents": 2,
+    "equivalent_kill_credit": 0,
+    "inherited": {
+      "count": 53,
+      "behavioral_or_audit": 52,
+      "public_normal_form": 1,
+      "executed_at": "12337caf/run-0002/bundle-0002",
+      "not_rerun_at_665": true,
+      "scope": "Source/test-AST/fixture/helper/config/lock identity proof,896samepaths/890identical;4testmodules+2docs changed. R9 ignoredprovenance separately pinned;279canonical referencepins plusignoredR9source."
+    },
+    "fresh": {
+      "count": 3,
+      "ids": [
+        "R10-M33-V",
+        "R10-M35-GLOBAL-E",
+        "R10-M93-MONEY"
+      ],
+      "executed_at": "665bbc6e/run-0003/bundle-0003",
+      "green_baseline_group_cases": [
+        6,
+        2,
+        10
+      ],
+      "complete_inventories_and_private_import_proofs": true,
+      "host_container_exit": 0,
+      "canonical_before_after_equal": true,
+      "direct_primary_summary": {
+        "M33": "5s+1ns finalFalse fails after same-depth10s-economic judged positive and validseals.",
+        "M35": "Only currentglobal ABNORMAL_LATENCY disappears from RAWreport; healthy symbol has no duplicatedcode.",
+        "M93": "Long financialDecimal loses digits and typed originalgolden rebuild bodyhash differs; directliteral oracles reached."
+      }
+    },
+    "historical_run2_summary": {
+      "killed": 54,
+      "proven_equivalent_not_executed": 2,
+      "survived": 2
+    },
+    "historical_nonprimary_M93_CALC_FAILURE_retains_zero_primary_credit": true,
+    "BRAKE_TIE_limit": "Public constructor retained Decimal-encoding tuple normalform only. No changed financialquantity, profit or canonicalpolicyhash effect claimed.",
+    "manual_primary_reviews_complete": true,
+    "full_result_receipts": [
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-executions/run-0001/request.json",
+        "bytes": 105962,
+        "sha256": "b03181ae855b2fb9a5bd7f9dc1a490ccafbe1253c19ba2e73982b57d8212fba4"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-executions/run-0001/host-receipt.json",
+        "bytes": 204939,
+        "sha256": "3e301c727e44dfd6327bd15ca10b694c1af62cb464328abb01c45b766a07a9c6"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-executions/run-0002/request.json",
+        "bytes": 106010,
+        "sha256": "caadd115c03eb51af11165c34d1cf2eeb7d12fe8b24953f92a5912ccbb573036"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-executions/run-0002/results.json",
+        "bytes": 636961,
+        "sha256": "2680059e67cdd166df17b0891589a2a0bb119bb5b12a8ae0b9d2f9aca37b1cd1"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-executions/run-0002/host-receipt.json",
+        "bytes": 204773,
+        "sha256": "d891aa004433b3f244a75065c0d3f261c8a2ea90d23c84d4168eaa23342666ef"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-executions/run-0003/request.json",
+        "bytes": 106010,
+        "sha256": "8d00c897eba6db50bc64f3c9cf86bf88a269dae683ec22aef0fec83f9bcdee04"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-executions/run-0003/results.json",
+        "bytes": 328038,
+        "sha256": "c70e6e824d7080c23e97680cadb9b04de4216136fb3110b785a8161128287aad"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-executions/run-0003/host-receipt.json",
+        "bytes": 204773,
+        "sha256": "511b0ab9b8b23e0aadfc49281356ccd11cac868b1a4b3936f01120fa9b4d753c"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-execution-bundles/bundle-0001/bundle.json",
+        "bytes": 105382,
+        "sha256": "e328f9de11da51acf8ee7172c8f305692475c222660f2989e875d9e7acfb6d9e"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-execution-bundles/bundle-0001/catalogue.json",
+        "bytes": 302818,
+        "sha256": "99fec7bb21433e90d1b0227fd84875bc861bce06e155ff985b1eb7a60e130abc"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-execution-bundles/bundle-0002/bundle.json",
+        "bytes": 105382,
+        "sha256": "d18e4b739e9efed85aa694490b7a55d066cc70975178e95754e8f33e4e8d7fa7"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-execution-bundles/bundle-0002/catalogue.json",
+        "bytes": 302818,
+        "sha256": "99fec7bb21433e90d1b0227fd84875bc861bce06e155ff985b1eb7a60e130abc"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-execution-bundles/bundle-0003/bundle.json",
+        "bytes": 104059,
+        "sha256": "4240ac1bba3687475c0145c585c3c916087de1cdffa6f5700dff6cd2c90d414d"
+      },
+      {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-execution-bundles/bundle-0003/catalogue.json",
+        "bytes": 394540,
+        "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+      }
+    ]
+  },
+  "historical_gates_preserved": [
+    {
+      "run": "run-0001",
+      "head": "908bb728acefd02b70cac732ec28076ed578f4d0",
+      "recorded_verdict": "RED",
+      "counts": {
+        "pytest-A": {
+          "collect": 3,
+          "failed": 16,
+          "passed": 21937,
+          "skipped": 115
+        },
+        "pytest-B": {
+          "collect": 3,
+          "failed": 16,
+          "passed": 21937,
+          "skipped": 115
+        }
+      },
+      "findings_count": 24,
+      "all_receipts": [
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0001/summary.json",
+          "bytes": 5072,
+          "sha256": "a21bfb14eebe0242a7fba7a5e898da8bf2b40382f2377d08794f22ca77417609"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0001/failures.json",
+          "bytes": 29237,
+          "sha256": "71579515809de263058ce73736249befd2123993313bde87f3d12107fe7a57c5"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0001/observed-ledger.json",
+          "bytes": 14165,
+          "sha256": "b1fcb7c6d7a75119e7ec6c90e066bb1f1ab0dd9cf810c8890a8546e82e84844d"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0001/tools.log",
+          "bytes": 13055,
+          "sha256": "85dc104ec631456fde3d75420712747dd9cc8bf119aad34546722caf1fc715db"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0001/pytest-A.log",
+          "bytes": 88435,
+          "sha256": "d15d9971a044718e04cc78d20b5e7c7ca56c9431e9dcbbd3807ec6400d01a970"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0001/pytest-B.log",
+          "bytes": 88435,
+          "sha256": "fb284033b67a65885c32bf077b6310b58a67c5b3cb84a15fe3fd403b464186a3"
+        }
+      ]
+    },
+    {
+      "run": "run-0002",
+      "head": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+      "recorded_verdict": "GREEN",
+      "counts": {
+        "pytest-A": {
+          "collect": 3,
+          "failed": 5,
+          "passed": 21950,
+          "skipped": 115
+        },
+        "pytest-B": {
+          "collect": 3,
+          "failed": 5,
+          "passed": 21950,
+          "skipped": 115
+        }
+      },
+      "findings_count": 0,
+      "all_receipts": [
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0002/summary.json",
+          "bytes": 1815,
+          "sha256": "cdd01c9bcbbd3f9a00250399f9528f5de2ceabc803ca32ea76054f8a93ba09b3"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0002/failures.json",
+          "bytes": 9289,
+          "sha256": "e0994174fe186448cc0c5c36714c8f0a5f1c9dc5aec3da7d616cd6339886adfd"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0002/observed-ledger.json",
+          "bytes": 7659,
+          "sha256": "7e96c58f864bd338961b7e02d8f07014c123feb04617ee0846b621b4ab2ae03b"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0002/tools.log",
+          "bytes": 8285,
+          "sha256": "acd81501417b77b9265e587e56941cdbadd36beb5db6e90c70a945e4b1431682"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0002/pytest-A.log",
+          "bytes": 50675,
+          "sha256": "9f571af944d408ec83dee511c9b6547d036b25336f5a33b6c86f5c784d8f743d"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0002/pytest-B.log",
+          "bytes": 50675,
+          "sha256": "b5fbd7e74bc813f1ca16e105816268abab75e08a71898aa0c344c152bd889d6e"
+        }
+      ]
+    },
+    {
+      "run": "run-0003",
+      "head": "665bbc6ea8aa0af16ac066dd7462afd41881238c",
+      "recorded_verdict": "GREEN",
+      "counts": {
+        "pytest-A": {
+          "collect": 3,
+          "failed": 5,
+          "passed": 21955,
+          "skipped": 115
+        },
+        "pytest-B": {
+          "collect": 3,
+          "failed": 5,
+          "passed": 21955,
+          "skipped": 115
+        }
+      },
+      "findings_count": 0,
+      "all_receipts": [
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0003/summary.json",
+          "bytes": 1815,
+          "sha256": "de7c1acd418c97380fb611c7e4606d79b334c0dcbbd19336d751dc31eea867b0"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0003/failures.json",
+          "bytes": 9289,
+          "sha256": "d48533201c993aba9d517a7dacb4f0f6d2a80ccdfcdc7b785bb81d8ab68c406b"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0003/observed-ledger.json",
+          "bytes": 7659,
+          "sha256": "330f008bb81ab5e1dc1798b4ce756ab61d96bdbf24d245bf6cff0a9c51365fa5"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0003/tools.log",
+          "bytes": 8285,
+          "sha256": "d46f310ded73704d8a379b8d206852f6aa2853d58d7b7b9c88a20bcdf1a961a7"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0003/pytest-A.log",
+          "bytes": 50675,
+          "sha256": "9e7b5423e483bbef8e9a6bbad9ba7bbfa62d476873886ace4fe136737e3e7089"
+        },
+        {
+          "path": ".cache/linux-gate/P4-R10/run-0003/pytest-B.log",
+          "bytes": 50675,
+          "sha256": "bbf5cb030ee86a061d4371edc94057d8e16a8cccbdf4210d79c2fcb5c81a231a"
+        }
+      ]
+    }
+  ],
+  "prior_reviews_and_design_receipts": [
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+      "bytes": 45023,
+      "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+      "bytes": 161070,
+      "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.md",
+      "bytes": 43748,
+      "sha256": "db12546d876fbe6d69402ecd180bb5f20b1ee9a98d818c184d639ada68d3c5d1"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-targeted3.json",
+      "bytes": 32463,
+      "sha256": "e46d2249e7c05f3efd6639d4ddef646560da660dab2456de62d2db38230668e2"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-targeted3.md",
+      "bytes": 4521,
+      "sha256": "fef38044f4549e23a10dafa82385ad0eeb98024abd696ab7e5df72e0aa755499"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-catalogue-v8-reuse-proof.json",
+      "bytes": 335867,
+      "sha256": "167fb661a9b8c7f51c8889e8fe067047b98f4ebea704dc85ba4eaf57f715af34"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-catalogue-v8-reuse-proof.md",
+      "bytes": 2636,
+      "sha256": "99c15c6d986a61baf63faafe62a6472de56ec130ebdd3bec6485ff671dc4b0ec"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-catalogue-v8-refresh.json",
+      "bytes": 4469,
+      "sha256": "59e8d8a37a2d432b87becca546899a2273cc10774c2a6b8595b52bfa067327c4"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/r10-mutation-catalogue-design-v7.json",
+      "bytes": 302818,
+      "sha256": "99fec7bb21433e90d1b0227fd84875bc861bce06e155ff985b1eb7a60e130abc"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/r10-mutation-catalogue-design-v8.json",
+      "bytes": 394540,
+      "sha256": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-oracle-rubric-v6.json",
+      "bytes": 155415,
+      "sha256": "5bed071c9931dd744bd804938c4b1fe943f067200dfcf507ece7301b761f6056"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-oracle-rubric-v7.json",
+      "bytes": 157502,
+      "sha256": "de774569bdd3ec45ae62fb6d1ba36370fa03f44379607ee7979cf6d49076a4a1"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/final-two-controls-independent-review.json",
+      "bytes": 9853,
+      "sha256": "71e33ab9a042e3a6a59b7d53ef5da7615bc1d5f7cf8a29145830597ccade2be5"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/final-two-controls-independent-review.md",
+      "bytes": 2714,
+      "sha256": "8d9c14393943c5bda7ab68f9e4423c7e20796a4619069d1a57382faffd4a35ec"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/survivor-controls-independent-review.json",
+      "bytes": 9507,
+      "sha256": "6a240a412cc5550d06b9073ef67b24bc8394b2cc7a3c2716c6d757b1c1a08e0f"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/survivor-controls-independent-review.md",
+      "bytes": 3862,
+      "sha256": "6b4b4b522d7220ca9be4202503b721820d7c9542227eb8a9b283c32cf0bba6b0"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/M93-money-oracle-review.json",
+      "bytes": 6643,
+      "sha256": "79b2c74a7dc24cc462cc6099be9dfa7fb44f3c1403ddd7f30d0b1c96bbebdb2e"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/M93-money-oracle-review.md",
+      "bytes": 5898,
+      "sha256": "da9828789dd130c240f7cd07feda77738da617127b8b2f632d2b42c823303765"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-runner-independent-review.json",
+      "bytes": 1627,
+      "sha256": "1e0e0f81f99cf44d2438f5b62ced51ddbe7cd8a7c4ebe2aae15231bff49b407d"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-runner-independent-review.md",
+      "bytes": 5022,
+      "sha256": "2782d1e9a26f22874fdd4be266dc0120d5b1bdfdfbe54b81659a333b34c6304a"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-runner-tmpfs-review.json",
+      "bytes": 12738,
+      "sha256": "a7b2679b5dbca6c28b8ff27e44697de4c37d644321a71d7c2ac685fe6f78b746"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-runner-tmpfs-review.md",
+      "bytes": 5662,
+      "sha256": "099e6b6386bb3657502adcfa01163ed63481fb7956462810df847e3229f8e1e6"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/replay-context-independent-review.md",
+      "bytes": 7001,
+      "sha256": "1219b0cf924dd068ac5f5ba5cf7b09276c082e654ff90b55153166529d2ab067"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/gate-contracts-independent-review.md",
+      "bytes": 8327,
+      "sha256": "bda2a6d0535ec4fdf094ed73c9c9a4740de147d793ef943e2614c8e0cdf3799e"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/numeric-context-independent-review.md",
+      "bytes": 4790,
+      "sha256": "a0fbadd6b85a0b0105d01939bd4c735dbe0b8aa55076da89d4c76d43f42ce9e6"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/fullgate-contract-repairs-independent-review.md",
+      "bytes": 3750,
+      "sha256": "2d07ea5ce069c30ca864caf45324668e8b86f68c07619f8a1eb40ed3d86cf1ef"
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/fullgate-risk-fixtures-root-review.md",
+      "bytes": 1738,
+      "sha256": "013037f6714a27fd5792e05a640d25d5271303306ef0724f39a098caad13ac19"
+    }
+  ],
+  "governing_inputs": [
+    {
+      "path": "scripts/linux_gate.py",
+      "bytes": 86220,
+      "sha256": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8"
+    },
+    {
+      "path": "scripts/linux_ledger.json",
+      "bytes": 13172,
+      "sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa"
+    },
+    {
+      "path": "requirements.lock",
+      "bytes": 8721,
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+    },
+    {
+      "path": "requirements-dev.lock",
+      "bytes": 13986,
+      "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    }
+  ],
+  "limitations": [
+    "Known Windows/L6-L7 ledger debt remains:5pytestfail+3collection perleg,115Windows skips,6mypyerrors grouped4. GREEN means exact governed ledger, not zero failures.",
+    "53accepted mutation results are inherited historical executions, not53fresh runs at665.",
+    "Two equivalent valid-schema mutations have zero kill credit; BRAKE-TIE is separately publicnormalform only.",
+    "Historical gate1RED, mutationrun1/2 evidence, two oldsurvivors and oldM93indirectfailure are preserved, never relabeled.",
+    "Source snapshot logs report897files, while strictmutationmanifest has896tracked files; ignoredsettings explanation does not assert per-file gate snapshot hashing.",
+    "Current R10 proof does not complete laterR11 persistence/producerwiring, execution/venue protection, Linuxvault migration, routerlive acceptance or thewholePhase4/project.",
+    "This synthesis makes no profit, training, real-money-readiness or new-runtime claim. Root owns final acceptance and handoff."
+  ],
+  "phase_acceptance_by_this_artifact": false,
+  "new_test_or_mutant_runs": 0,
+  "canonical_write_operations": 0
+}

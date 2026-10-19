@@ -1,0 +1,185 @@
+{
+  "schema": "r11-h1-pure-ledger-contract-v1",
+  "owner": "/root/recorder_review",
+  "status": "PROPOSED_EXACT_LIMITED_CONTRACT_AWAITING_ROOT_APPROVAL_NO_CODE",
+  "written_utc": "2026-10-19T17:16:17.260650+00:00",
+  "root_claim_checkpoint": "ff3dceae",
+  "r10_acceptance": "Root accepted665bbc6e after fullgate3/targeted/peer closure; not rerun by this contract.",
+  "scope": "First conservative pure reservation-ledger slice only; no completed H1 VirtualAccount, R11 integration, guard coverage, live activation or durability.",
+  "proposed_ownership": [
+    "src/trader_domain/risk_reservations.py",
+    "tests/unit/risk/test_reservations.py"
+  ],
+  "current_files_absent": true,
+  "implementation_authorized": false,
+  "authoritative_refs": [
+    ".cache/p4-design/PLAN.md:1123",
+    ".cache/p4-design/PLAN.md:1133",
+    ".cache/p4-design/PLAN.md:1459",
+    ".cache/p4-design/PLAN.md:1573",
+    ".cache/p12-design/PLAN.md:576",
+    "src/trader_domain/risk_inputs.py:917",
+    "src/trader_domain/risk_inputs.py:936",
+    "src/trader_domain/risk_verdict.py:381",
+    ".cache/p4-impl/R11/resume-20261019/application-design.md:83",
+    "src/trader_domain/risk_book.py:852",
+    "src/trader_domain/risk_evaluate.py:1931"
+  ],
+  "models": {
+    "ReservationLedger": {
+      "book": "RiskBook",
+      "revision": "nonnegative int",
+      "items": "tuple[ReservationItem,...]"
+    },
+    "ReservationSpec": {
+      "original": "revalidated frozen ReservationView",
+      "scope": "RiskScope.of_venue(venue_of(original.venue))"
+    },
+    "OrderBinding": {
+      "book": "RiskBook",
+      "key": "InstrumentKey",
+      "trade_ref": "TradeId|None; exactly original value",
+      "client_order_id": "existing Identifier constraints"
+    },
+    "ReservationEvent": {
+      "kind": "DISPATCH|UNKNOWN|FILL|TERMINAL",
+      "event_id": "existing Reference constraints",
+      "binding": "OrderBinding",
+      "units": "Fraction|None; FILL positive native delta, TERMINAL nonnegative final cumulative, otherNone",
+      "evidence_sha256": "Sha256Hex; source reference only, not authentication"
+    },
+    "ReservationItem": {
+      "spec": "ReservationSpec",
+      "binding": "OrderBinding|None; fixed once",
+      "events": "tuple[ReservationEvent,...] in received order",
+      "expired_at_ns": "nonnegative int|None",
+      "conflicts": "immutable tuple of typed conflict facts"
+    },
+    "ReservationTransition": {
+      "ledger": "ReservationLedger",
+      "changed": "bool",
+      "duplicate": "bool",
+      "faults": "tuple[ReservationConflict,...]"
+    },
+    "ReservationProjection": {
+      "views": "tuple[ReservationView,...]",
+      "coverage_pending_ids": "tuple[Reference,...]",
+      "conflict_ids": "tuple[Reference,...]",
+      "blocks_new_increases": "bool"
+    }
+  },
+  "functions": [
+    {
+      "signature": "empty_ledger(book:RiskBook)->ReservationLedger",
+      "effect": "Explicit fresh memory ledger only; no restored-history claim."
+    },
+    {
+      "signature": "reserve(ledger:ReservationLedger,spec:ReservationSpec)->ReservationTransition",
+      "effect": "Fresh undispatched original; exact duplicate ID/content no-op, changed content conflicts."
+    },
+    {
+      "signature": "mark_dispatched(ledger:ReservationLedger,reservation_id:Reference,event:ReservationEvent)->ReservationTransition",
+      "effect": "DISPATCH only; fixed per-order binding before possible write."
+    },
+    {
+      "signature": "mark_unknown(ledger:ReservationLedger,reservation_id:Reference,event:ReservationEvent)->ReservationTransition",
+      "effect": "UNKNOWN only; retain whole possible commitment."
+    },
+    {
+      "signature": "apply_fill(ledger:ReservationLedger,reservation_id:Reference,event:ReservationEvent)->ReservationTransition",
+      "effect": "FILL only; idempotent unique delta facts, no headroom release."
+    },
+    {
+      "signature": "confirm_terminal(ledger:ReservationLedger,reservation_id:Reference,event:ReservationEvent)->ReservationTransition",
+      "effect": "TERMINAL only; final cumulative lower bound, release only confirmed unfilled units."
+    },
+    {
+      "signature": "expire(ledger:ReservationLedger,now_utc_ns:int)->ReservationTransition",
+      "effect": "Only never-dispatched RESERVED at now>=TTL; no automatic expiry of possible-send/UNKNOWN."
+    },
+    {
+      "signature": "reservation_views(ledger:ReservationLedger)->ReservationProjection",
+      "effect": "Exact retained native units/full original margin; projection error rather than rounding."
+    }
+  ],
+  "derived_units": {
+    "N": "Fraction(original.quantity)",
+    "S": "sum unique accepted fill deltas",
+    "T": "max accepted terminal cumulative lower bound or0",
+    "known_filled_units": "max(S,T), monotone and<=N",
+    "unfilled_units": "N-known_filled before terminal;0 after consistent terminal",
+    "retained_units": "N before terminal or in quarantine; q after consistent final cumulative q;0 only undispatched expiry or consistent final0",
+    "retained_margin": "original full margin when retained_units>0; no emitted view at0"
+  },
+  "event_conflicts": {
+    "key": "Within item(kind,event_id)",
+    "duplicate": "Exact same complete fact no-op at any phase, same immutable ledger/revision.",
+    "different_content": "Typed conflict; preserve originals/facts and quarantine affected item UNKNOWN with full N/full original margin; blocks increases.",
+    "malformed_or_unbound": "ReservationInputError, immutable input unchanged; application must fail closed.",
+    "terminal": "First final q below already known fills, later different final cumulative, S>finalq, or positive late fill after final0 faults; lower reports never shrink known lower bound.",
+    "late_fill_ids": "While S<=T, record unique delta without adding T again; known=max(S,T), retained quantity unchanged.",
+    "tombstones": "No age deletion; duplicate prior event cannot reopen/charge twice; a genuinely contradictory new event can re-hold original commitment and fault."
+  },
+  "projection": {
+    "original": "Never mutate original snapshot/identity/economic fields/trade_ref includingNone.",
+    "view": "New existing ReservationView with retained exactquantity, full originalmargin and actual possible-send dispatchedflag; all other fields original.",
+    "zero": "No view, never invalid zero Positive fields.",
+    "arithmetic": "Exact Fraction; context-independent exact Decimal conversion; reject nonterminating fractional projection.",
+    "valuation": "No fee/funding/margin proration or invented residual-cost protocol.",
+    "conservatism": "May temporarily overcount reconciled exposure; exact transferred accounting is explicitly unfinished."
+  },
+  "coverage": {
+    "root_rule": "No new increase while any nonzero dispatched/UNKNOWN local commitment lacks correlated coverage; valid reductions continue.",
+    "first_slice": "All positive possible-send commitments remain coverage_pending. No generic acknowledgement/coverage API or filled-reconciliation release function.",
+    "forbidden_inference": [
+      "aggregate pending count",
+      "newer facts_seq",
+      "instrument+trade_ref/maxquantity WorkingEntry match",
+      "receipt of fill alone",
+      "approval TTL after possible write"
+    ],
+    "future_debt": "Exact source-bound fill/book/guard transfer protocol before nonzero filled remnants can be released. Typed event source references alone are not authentication."
+  },
+  "focused_test_plan": [
+    "duplicate reserve/event identity and content conflict",
+    "wrong book/scope/listing/trade/client binding",
+    "native fractional units/hostile Decimal context",
+    "TTL before/equal/after and dispatchUNKNOWN immunity",
+    "partial/all fills keep N/fullmargin",
+    "terminal0 tombstone and release",
+    "terminalq before late fillIDs: max not sum",
+    "terminal regression/contradiction re-holds N and blocks",
+    "late positive fill after final0 faults",
+    "duplicate old closed events no economic effect",
+    "nonterminating projection rejects",
+    "original snapshot unchanged",
+    "no count/sequence/genericack coverage clearance"
+  ],
+  "deferred": [
+    "FullH1 VirtualAccount state transitions and settlement/fees/funding",
+    "Filled-reconciliation release/working-order exact transfer",
+    "P5 correlated per-order guard coverage",
+    "App atomic audit/context/state/reservation repository",
+    "Durable rebuild/recovery and source authentication"
+  ],
+  "source_snapshot_sha256": {
+    ".cache/p4-impl/R11/resume-20261019/application-design.md": "61132b5a3cba190499490726609a7cdde1accb557384eb784b9aa3b438b3acc6",
+    ".cache/p4-impl/R11/resume-20261019/application-design.json": "d2d450a99ef2c8eebb6924430b9642feb2e9901df91dd0ef76b8cde4939bef6e",
+    ".cache/p4-design/PLAN.md": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+    ".cache/p12-design/PLAN.md": "ca91a70de26d71b6991e096ea6648a63818ead35d311af28eb75f5dffdd122a1",
+    "src/trader_domain/risk_inputs.py": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_book.py": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+    "src/trader_domain/risk_verdict.py": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7"
+  },
+  "activity": {
+    "product_edits": 0,
+    "test_edits": 0,
+    "tests_run": 0,
+    "router_calls": 0,
+    "sync_operations": 0,
+    "cache_design_files": 2
+  },
+  "next": "Root reads and approves exact limited contract first. Await explicit source/test implementation authorization.",
+  "contract_md_sha256": "73ee6009a86252d60c48b54a5e208cb9fcf960fedbd4d2d43092999dda2270cd"
+}

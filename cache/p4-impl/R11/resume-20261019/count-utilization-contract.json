@@ -1,0 +1,197 @@
+{
+  "status": "READ_ONLY_AUDIT_COMPLETE_COUNT_DEFECT_UNFIXED_COMPATIBILITY_DECISION_REQUIRED",
+  "scope": "Cache-only source/literal/existing-evidence inspection. No product imports, model evaluations, tests, Docker, Git, router, source or tracked edits.",
+  "source_pins": {
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+    "src/trader_domain/risk_verify.py": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "tests/unit/risk/test_r10_record_golden.py": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+    "tests/fixtures/risk/r10-approved-check-v1.json": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+    "tests/unit/risk/test_r10_replay_context.py": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+    "tests/unit/risk/test_r11_context_v2.py": "b18d94cbe658b1de30ade6d626100b4b61f4f59ff9fb79d2c51bf8437e8e4ebf",
+    "tests/unit/risk/test_engine_execution_caps.py": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f",
+    "tests/unit/risk/test_book.py": "9646502507c7e30b96c0157ffdd648dfc44e7fa3bb0e91fbb196ef4cd7d2f05a"
+  },
+  "exact_defect": {
+    "cap_semantics": "risk_book.py:1462-1471 stores used=distinct current instrument count, unit_use=after-count in {0,1}; unlike monetary rows this is a candidate admission delta, not per native quantity. max_quantity=0 rejects an extra distinct instrument beyond limit, otherwise None.",
+    "reporting": "risk_evaluate.py:2636-2650 multiplies every cap.unit_use by sized.quantity when writing used and headroom, so this discrete delta wrongly scales with base/contract quantity.",
+    "actual_gate": "cap_headroom counts distinct InstrumentKey, _caps consumes max_quantity, independent risk_verify.py:1228 recomputes a distinct-key union and guard_counts:1864-1884 uses actual global/local additions. This is report/seal/AI-headroom debt; no evidence that the count gate admits an extra key.",
+    "add_same_key": "When existing key is already counted the delta is0, so ADD/same-key metadata is already unchanged by native q.",
+    "consumer": "LimitUse docs explicitly specify count units at risk_verdict.py:153-164. AiRiskView.of forwards headroom at633-647; values also enter verdict_hash, approval seal, final check record and context expected answer."
+  },
+  "existing_actual_evidence": {
+    "path": ".cache/p4-impl/R11/resume-20261019/cash-joint-diagnostic.json",
+    "sha256": "2fe853f2266df85c3b0b31b76736f209c2544508708fa65f308411643d067bda",
+    "evaluator_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "sources_unchanged": true,
+    "whole_receipt_complete": false,
+    "limit": "Whole diagnostic remains incomplete due the historical monetary typed-Decimal serialization failure. Only actual evaluator/verification rows are cited; no new execution or whole-GREEN claim.",
+    "rows": [
+      {
+        "arm": 0,
+        "path": "first",
+        "native_quantity": "5.000",
+        "independently_verified": true,
+        "included_prior_reservations": 0,
+        "reported_count_row": {
+          "code": "RISK.LIMIT_OPEN_POSITIONS",
+          "used": "5.00000000",
+          "limit": "6",
+          "headroom_after": "1.00000000",
+          "binding_scope": "VENUE"
+        },
+        "actual_distinct_keys_in_this_flat_synthetic_case": 1
+      },
+      {
+        "arm": 0,
+        "path": "second_recollected",
+        "native_quantity": "2.498",
+        "independently_verified": true,
+        "included_prior_reservations": 1,
+        "reported_count_row": {
+          "code": "RISK.LIMIT_OPEN_POSITIONS",
+          "used": "3.49800000",
+          "limit": "6",
+          "headroom_after": "2.50200000",
+          "binding_scope": "VENUE"
+        },
+        "actual_distinct_keys_in_this_flat_synthetic_case": 2
+      },
+      {
+        "arm": 1,
+        "path": "first",
+        "native_quantity": "5.000",
+        "independently_verified": true,
+        "included_prior_reservations": 0,
+        "reported_count_row": {
+          "code": "RISK.LIMIT_OPEN_POSITIONS",
+          "used": "5.00000000",
+          "limit": "6",
+          "headroom_after": "1.00000000",
+          "binding_scope": "VENUE"
+        },
+        "actual_distinct_keys_in_this_flat_synthetic_case": 1
+      },
+      {
+        "arm": 1,
+        "path": "second_recollected",
+        "native_quantity": "5.000",
+        "independently_verified": true,
+        "included_prior_reservations": 1,
+        "reported_count_row": {
+          "code": "RISK.LIMIT_OPEN_POSITIONS",
+          "used": "6.00000000",
+          "limit": "6",
+          "headroom_after": "0E-8",
+          "binding_scope": "VENUE"
+        },
+        "actual_distinct_keys_in_this_flat_synthetic_case": 2
+      }
+    ]
+  },
+  "pure_fraction_illustrations_not_model_runs": [
+    {
+      "before_count": 0,
+      "native_q": "1/1000",
+      "discrete_delta": 1,
+      "old_reported_used": "1/1000",
+      "proposed_used": "1",
+      "old_headroom_at_existing_limit6": "5999/1000",
+      "proposed_headroom_at_existing_limit6": "5"
+    },
+    {
+      "before_count": 1,
+      "native_q": "5",
+      "discrete_delta": 1,
+      "old_reported_used": "6",
+      "proposed_used": "2",
+      "old_headroom_at_existing_limit6": "0",
+      "proposed_headroom_at_existing_limit6": "4"
+    },
+    {
+      "before_count": 1,
+      "native_q": "1/2",
+      "discrete_delta": 1,
+      "old_reported_used": "3/2",
+      "proposed_used": "2",
+      "old_headroom_at_existing_limit6": "9/2",
+      "proposed_headroom_at_existing_limit6": "4"
+    },
+    {
+      "before_count": 1,
+      "native_q": "5",
+      "discrete_delta": 0,
+      "old_reported_used": "1",
+      "proposed_used": "1",
+      "old_headroom_at_existing_limit6": "5",
+      "proposed_headroom_at_existing_limit6": "5"
+    }
+  ],
+  "verifier_limits": {
+    "source_read": "No utilization-row numeric recomputation exists in risk_verify.py; shape binds approval.verdict_hash to verdict.verdict_hash and checks actual independent economic/count constraints. LimitUse parser accepts nonnegative Decimal used/limit and exact Decimal headroom, including old fractional count rows.",
+    "do_not_broaden": "Do not retroactively tighten old wire parsing or add a broad verifier-utilization rewrite as part of this finite display fix. Genuine corrected fresh answer should still pass unchanged independent constraints, but requires actual future tests.",
+    "prior_reuse": "risk_evaluate.py:628-641 returns a valid matching prior unchanged after verify_approval. A bare answer() fix therefore does not promise corrected fresh metadata when supplied a valid historical prior under unchanged policy identity. Calculation/release compatibility must cover reuse; no source-run counterexample was performed."
+  },
+  "minimal_math_change_after_decision": {
+    "location": "Existing _EntryRun.answer utilization construction only. No cap_headroom/sizing/limit/count predicate change.",
+    "formula": "increment = Fraction(cap.unit_use) if cap.code is RiskCode.LIMIT_OPEN_POSITIONS else Fraction(cap.unit_use) * Fraction(sized.quantity); used=_up(Fraction(cap.used)+increment); headroom=_down(Fraction(cap.limit)-Fraction(cap.used)-increment).",
+    "implementation_shape": "Compute once per row in a small internal construction loop/helper so both fields use the same increment. Keep existing filtering/order/code/limit/binding_scope and all Fraction rounding functions. No new public API/source file is needed.",
+    "monetary_rows": "Every non-count row follows exactly its original quantity multiplication. Do not change native cash, IM, stress/notional/family/sector or fences. Management protection uses its separate answer path and is outside this count entry-row construction."
+  },
+  "frozen_literal": {
+    "path": "tests/fixtures/risk/r10-approved-check-v1.json",
+    "file_sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+    "record_body_sha256": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+    "native_quantity": "0.001",
+    "old_count": {
+      "used": "0.001",
+      "headroom_after": "5.999",
+      "limit": "6"
+    },
+    "correct_first_count": {
+      "used": "1",
+      "headroom_after": "5",
+      "limit": "6"
+    },
+    "assertion": "test_r10_record_golden.py:48-58 currently regenerates with present engine and demands every original literal byte/hash. A real count correction necessarily conflicts with that assertion; silently repinning old bytes or reducing its assertion would hide the issue.",
+    "standalone": "Existing file/body pins and full typed readback→check_record raw byte comparison at33-45 and61-81 can remain exact without rerunning financial evaluation. No old parser or renderer correction."
+  },
+  "replay_impact": {
+    "v1": "DecisionContext version1 stores only original six dependencies/audit coordinates. replay:510-528 invokes the current evaluate_stored and builds a new record. Same old v1 payload/hash would yield a changed answer/record under corrected calculation. Existing v1 tests capture dynamically at current run and do not prove historical-release replay stability.",
+    "v2": "Strict version2 stores complete expected answer/payload hashes and independently supplied release plus record/context anchors. An unchanged historical context can still parse, but _checked_answer:733-758 fails closed if new evaluator metadata differs; replay does not normalize or reseal it.",
+    "hashes": "Only count row math changes economic presentation, but verdict_hash changes; approval references that hash and re-seals, so full answer/approval/contextH2/cited record hashes can all change. Input/derived/policy hashes need not change unless an explicit new calculation/release identity is adopted.",
+    "release_limit": "Current opaque release_sha256 handoff does not select/import or authenticate the actual executing artifact. Existing policy.engine_version is caller metadata, not safe code selection. Old v1 payload has no release anchor; durable external association/retained old release is still prerequisite for honest exact historical replay."
+  },
+  "finite_options": [
+    {
+      "id": "DEFER",
+      "recommendation": "Smallest safe immediate choice: retain this documented debt and frozen bytes unchanged; proceed with the separate exact clock/source prerequisite. No count fix or new acceptance is claimed."
+    },
+    {
+      "id": "VERSIONED_CORRECTION",
+      "requirement": "Before code, root must settle an explicit calculation/release compatibility boundary backed by retained original executable artifacts/external association. New calculations always use corrected count; actual original release retains old calculation for historical replay. Never dispatch by caller engine_version/legacy flag. Preserve all original literal bytes and full original typed/hash/readback assertions; retain the historical original-engine full reproduction check in its corresponding release proof, and add a separate new-edition complete literal for corrected current calculations. Decide explicit old-prior compatibility and old-v1 unsupported/release-association behavior. This is additional design/ownership beyond a two-expression source patch, not an implemented release loader."
+    }
+  ],
+  "future_test_ownership_PROPOSED_NOT_CLAIMED": {
+    "source": "Root alone src/trader_domain/risk_evaluate.py only after cash checkpoint and compatibility decision.",
+    "first_new_tests": "One assigned author owns NEW tests/unit/risk/test_count_utilization.py; use genuine public family fixtures/approved evaluate+verify, no private fabricated _Sized/cap oracle and no source edits by reviewer.",
+    "golden_compatibility": "Root separately owns explicit versioned golden/test/retained-release plan. Do not overwrite the existing r10 literal or loosen existing assertions to make a run green.",
+    "minimum_controls": [
+      "New distinct key with q5 after one held/reserved different key =>used2/headroom4 at original limit6.",
+      "Fractional q.5 after one different key =>used2/headroom4, and first q.001=>used1/headroom5; q1 is only a masking control.",
+      "Already counted key ADD/same-key row delta0 independent of q; use genuine supported ADD positive.",
+      "Original one-position cap still allows first small-q entry and refuses a second key at any representable q; no size clipping can evade discrete count.",
+      "All monetary rows follow unchanged independent Fraction oracles and complete new-edition record golden; approved qty/leverage/TTL/economic decisions unchanged.",
+      "Fresh stored-only v1/v2 replay and all current complete answer/record anchors checked under corrected release; historical original-release bytes/proofs kept distinct.",
+      "Explicit prior compatibility control: no silent old-metadata reuse promised under new release; no fabricated expected answer or caller legacytoggle.",
+      "Hostile Decimal context for count row must remain exact integer using original Fraction arithmetic."
+    ]
+  },
+  "not_done": [
+    "No production correction, new tests, schema/golden edits or economic threshold changes.",
+    "No historical record rewritten/resealed, no fake current-replay compatibility, no full R11/runtime/source-authority acceptance.",
+    "Cash codec fixtures now assert true monetary rows, so cash integration can be proved without endorsing this unfixed count metadata."
+  ]
+}

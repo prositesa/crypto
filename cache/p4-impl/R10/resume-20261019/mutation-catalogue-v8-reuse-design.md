@@ -1,0 +1,13 @@
+# R10 v8 provisional reuse design
+
+Status: design only. Root final checkpoint and explicit refresh authorization are pending. No catalogue, source, test, immutable bundle or run receipt was changed; no baseline or mutant ran.
+
+Immutable run-0002 reports54 automatic kills,2survivors and2schema-proved equivalents. Root first29 plus reviewer last29 dispositions accept53 kills:52behavioral and1public retained-encoding normal-form control (BRAKE-TIE). M93-MONEY is excluded because its full-golden test failed a positive prerequisite before the literal oracle. M33-V and M35-GLOBAL-E survived. Equivalents retain zero kill credit.
+
+The known896-file inventory has890 byte-identical files; only four assigned test modules and HANDOFF/readme-answers differ. Production sources, other tests/helpers/conftests, fixtures, configs and dependency locks match bundle-0002. Original compared test bytes come from git-show12337caf and are checked against bundle pins first. Current additions/deletions and final pins require revalidation after authorization.
+
+All53 accepted rows retain exact production and mutant hashes. Every selected definition, including decorators and parameters, has identical AST. The four changed modules retain imports and all top-level non-definition AST; existing helpers are unchanged and no unchanged definition loads a changed or added test name. Added controls use literal pytest parametrization and do not alter existing exact selected collection. JSON binds per-row selected AST, historical baseline/case inventories, receipts and manual reviews. This is source-read reuse evidence; it does not claim execution at a new checkpoint.
+
+The raw-depth control separates5s raw freshness from10s economics and covers passing equality. The global control faults only separate currentglobalNTC while symbol quality stays healthy. M93 adds an explicit long financialDecimal literal plus original-coordinates typed standalone-golden reconstruction/full-byte comparison. The old evaluator golden remains integration coverage, but prerequisite failure alone earns no primarycredit.
+
+After authorization preserve all58 mutation semantics and refresh only current references plus3 selector/primary notes. Revalidate complete strict inventory and each source-read proof. Changes to relevant helpers/globals/decorators/hooks/transitive sources/fixtures/config/image/harness invalidate affected reuse. Preserve old immutable evidence; fresh green baselines and3targeted mutants are required for the unresolved3. Inspect actual primary failures and exact inventories. Root owns final phasegate/acceptance; R10 remains unaccepted here.

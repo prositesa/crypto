@@ -1,0 +1,2027 @@
+{
+  "schema": "r10-v8-provisional-reuse-design-v1",
+  "created_utc": "2026-10-19T16:48:30.865378+00:00",
+  "owner": "/root/venues_review",
+  "status": "PROVISIONAL_DESIGN_ONLY_WAIT_ROOT_FINAL_CHECKPOINT_AND_AUTHORIZATION",
+  "canonical_writes": 0,
+  "test_or_mutant_runs": 0,
+  "catalogue_refreshed": false,
+  "old_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+  "snapshot_scope": "Known immutable896-file inventory only. Revalidate strict current inventory additions/deletions and all pins after root final authorization.",
+  "pins": {
+    ".cache/p4-impl/R10/resume-20261019/mutation-execution-bundles/bundle-0002/bundle.json": "d18e4b739e9efed85aa694490b7a55d066cc70975178e95754e8f33e4e8d7fa7",
+    ".cache/p4-impl/R10/resume-20261019/mutation-execution-bundles/bundle-0002/catalogue.json": "99fec7bb21433e90d1b0227fd84875bc861bce06e155ff985b1eb7a60e130abc",
+    ".cache/p4-impl/R10/resume-20261019/mutation-executions/run-0002/results.json": "2680059e67cdd166df17b0891589a2a0bb119bb5b12a8ae0b9d2f9aca37b1cd1",
+    ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+    ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487"
+  },
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "historical_automatic_summary": {
+    "killed": 54,
+    "proven_equivalent_not_executed": 2,
+    "survived": 2
+  },
+  "accepted_kills": {
+    "total": 53,
+    "primary_behavioral": 52,
+    "public_retained_encoding_normal_form": 1
+  },
+  "unresolved_require_fresh_baselines_and_mutants": [
+    "R10-M33-V",
+    "R10-M35-GLOBAL-E",
+    "R10-M93-MONEY"
+  ],
+  "proved_equivalent_zero_kill_credit": [
+    "R10-SESSION-NS-E",
+    "R10-SESSION-NS-V"
+  ],
+  "known_inventory": {
+    "count": 896,
+    "unchanged_count": 890,
+    "changed": [
+      {
+        "path": "docs/HANDOFF.md",
+        "old_sha256": "73c2680e5e9fd734f32a7bb607d6f679052e4c08926daa10f6ced60309407a48",
+        "provisional_current_sha256": "9d0d98cddbb0ac7ff19bcfa7bc42212c1c4f3c156f44175145c96f50a98481c2"
+      },
+      {
+        "path": "docs/spec/readme-answers.md",
+        "old_sha256": "a4171a498ac933b060eff98ccfe305421d4b36910766e6b0fc9b3c34e39f9de7",
+        "provisional_current_sha256": "b94be125dd7f67a018022d588975fa53bf6539eb349fe80de04cba5fac1e35da"
+      },
+      {
+        "path": "tests/unit/risk/test_engine_gates.py",
+        "old_sha256": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f",
+        "provisional_current_sha256": "3a20812ee37517ac9297fc93532c4467e36b5bf512f37288ddaca2c5b8cefc6f"
+      },
+      {
+        "path": "tests/unit/risk/test_r10_record_golden.py",
+        "old_sha256": "f19299907d84a7effbc51499386c09dc8983184d897383f139c671ab3218ac8e",
+        "provisional_current_sha256": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57"
+      },
+      {
+        "path": "tests/unit/risk/test_records.py",
+        "old_sha256": "2c43e94b54c5c6b6157a9af9424a98e9e6b00e98d51dab0e92875223ff4f4e49",
+        "provisional_current_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f"
+      },
+      {
+        "path": "tests/unit/risk/test_verify_gates.py",
+        "old_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+        "provisional_current_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38"
+      }
+    ],
+    "missing": [],
+    "all_production_source_and_unchanged_tests_fixtures_configs_exact": true
+  },
+  "changed_test_module_proof": [
+    {
+      "path": "tests/unit/risk/test_engine_gates.py",
+      "old_sha256": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f",
+      "provisional_current_sha256": "3a20812ee37517ac9297fc93532c4467e36b5bf512f37288ddaca2c5b8cefc6f",
+      "imports_ast_unchanged": true,
+      "all_top_level_non_definition_ast_unchanged": true,
+      "changed_existing_definitions": [],
+      "added_definitions": [
+        "test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol"
+      ],
+      "removed_definitions": [],
+      "unchanged_definitions_referencing_changed_or_added_names": {},
+      "old_definition_count": 15,
+      "current_definition_count": 16
+    },
+    {
+      "path": "tests/unit/risk/test_r10_record_golden.py",
+      "old_sha256": "f19299907d84a7effbc51499386c09dc8983184d897383f139c671ab3218ac8e",
+      "provisional_current_sha256": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+      "imports_ast_unchanged": true,
+      "all_top_level_non_definition_ast_unchanged": true,
+      "changed_existing_definitions": [
+        "test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict"
+      ],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "unchanged_definitions_referencing_changed_or_added_names": {},
+      "old_definition_count": 3,
+      "current_definition_count": 3
+    },
+    {
+      "path": "tests/unit/risk/test_records.py",
+      "old_sha256": "2c43e94b54c5c6b6157a9af9424a98e9e6b00e98d51dab0e92875223ff4f4e49",
+      "provisional_current_sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+      "imports_ast_unchanged": true,
+      "all_top_level_non_definition_ast_unchanged": true,
+      "changed_existing_definitions": [
+        "test_a_decimal_is_written_as_its_canonical_text"
+      ],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "unchanged_definitions_referencing_changed_or_added_names": {},
+      "old_definition_count": 43,
+      "current_definition_count": 43
+    },
+    {
+      "path": "tests/unit/risk/test_verify_gates.py",
+      "old_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+      "provisional_current_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+      "imports_ast_unchanged": true,
+      "all_top_level_non_definition_ast_unchanged": true,
+      "changed_existing_definitions": [],
+      "added_definitions": [
+        "test_unjudged_depth_gate_age_is_independent_of_longer_economic_age"
+      ],
+      "removed_definitions": [],
+      "unchanged_definitions_referencing_changed_or_added_names": {},
+      "old_definition_count": 22,
+      "current_definition_count": 23
+    }
+  ],
+  "reusable_rows": [
+    {
+      "id": "R10-M30-V",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._quality",
+      "unchanged_production_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "unchanged_mutant_source_sha256": "1b6b1ab99470fa1856bf27bad643dee0c7d1878c32f483c1ba5c5f15f92653f2",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state",
+          "definition_including_decorators_ast_sha256": "841848d6b23464bf3beab03615cd8891327eed31ba14a1e14ef5d4bf1c98d536",
+          "old_module_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+          "provisional_current_module_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "31f316b82cd9696faf19",
+      "baseline_cases": 7,
+      "mutant_cases": 7,
+      "mutant_case_inventory_sha256": "a1d27d2b0bcd9f3b4efb60637f15853f42c8eb6c1878f75f30e12f83e08fc2e1",
+      "mutant_collection_inventory_sha256": "51174810cb33435bcac71dba85d4633801c5ff393726cb0b4a17a20f95c35d70",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "5fa149335f6fa3c48b4b1c79f346147bc5d2767767c87e5b398a21492967a24c",
+        "log": "d699a5e37e54ecad35e4f9d795a0d99a3895fd4e56bed9d80f1073cec9651bfc",
+        "import_proof": "371f27e0300141f5a8ed7be9c43e14d19d3b30ddf97028b597b7f970971d78c6"
+      }
+    },
+    {
+      "id": "R10-M31-V",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._quality",
+      "unchanged_production_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "unchanged_mutant_source_sha256": "2703dc7674c4d23e5ee7b5e1aa2d38ad01e756cf1c5c844e035c0d44f8bf0a39",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state",
+          "definition_including_decorators_ast_sha256": "841848d6b23464bf3beab03615cd8891327eed31ba14a1e14ef5d4bf1c98d536",
+          "old_module_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+          "provisional_current_module_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "31f316b82cd9696faf19",
+      "baseline_cases": 7,
+      "mutant_cases": 7,
+      "mutant_case_inventory_sha256": "a1d27d2b0bcd9f3b4efb60637f15853f42c8eb6c1878f75f30e12f83e08fc2e1",
+      "mutant_collection_inventory_sha256": "51174810cb33435bcac71dba85d4633801c5ff393726cb0b4a17a20f95c35d70",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "7a3993feed28230c142b652f0350cb56be80e71266ab3a36412f23fc8824fc33",
+        "log": "0bd3d54029911dce95a60489cdd12130c403fdaf426adaaaaede045d769bd2d7",
+        "import_proof": "2f130b2882ad409f95911404ef9b688771afd006c4dac8ae325651ef37ced0d0"
+      }
+    },
+    {
+      "id": "R10-M32-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.quality",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "a0292846342c50618505b9a1bc8359582868cd0f4e1cf72d15bd07ec0bd178aa",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl",
+          "definition_including_decorators_ast_sha256": "012d321bfca7970ae3c384ce103db098ab59dbc6b18d2e59a64fa84e7181efca",
+          "old_module_sha256": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f",
+          "provisional_current_module_sha256": "3a20812ee37517ac9297fc93532c4467e36b5bf512f37288ddaca2c5b8cefc6f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "bc865e499cc0a95d4989",
+      "baseline_cases": 10,
+      "mutant_cases": 10,
+      "mutant_case_inventory_sha256": "bd2fdf303a5312136a1251fd5a8359b752e922757bb9b6f874454b72ff6ddcdf",
+      "mutant_collection_inventory_sha256": "972a1788d1ebbdc7108fff405a31dcb78751b3f4ff92aaa35337f7d050e18317",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "ee6c3fa2be1371b60fe5109193feff532f79e366e062f4acfae545e0588cd5bc",
+        "log": "f9ce1dda31a984cf7f7f476c5f9bec26520d01879d30189730c62fd728893664",
+        "import_proof": "91f6a68596c589018adcab886ba0796bc418323fd6d242d82fc4aba5fb2c0605"
+      }
+    },
+    {
+      "id": "R10-M32-V",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._quality",
+      "unchanged_production_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "unchanged_mutant_source_sha256": "e30aed85b8a7d874dcdd3f8462ede35d2537bc3dc9be383ed3b881810cfffe9a",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl",
+          "definition_including_decorators_ast_sha256": "2b76725394d05ad8cb8d619d309fd25e7449b70564feea01f747241c05515106",
+          "old_module_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+          "provisional_current_module_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "e09d12b022c323467c6c",
+      "baseline_cases": 3,
+      "mutant_cases": 3,
+      "mutant_case_inventory_sha256": "928a0fcf521b22ca2b2cc530bc58b9b92f076bea8b4d837afecf6260b74cf0d2",
+      "mutant_collection_inventory_sha256": "8cd59c72b7ab683a3e1b1e72f25a425fdf7f82aa0bcc3074d976eb8dec969f51",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "8c5100d1f554d38166e2511aedb389295ade41e821c8bace951fb4742e622809",
+        "log": "87e0e502e5925de7f2129058b77ce23ae4c43f8d836b520be8789012efb31f1b",
+        "import_proof": "95307dc3fb34cebed4dd0a1089afb65be7e0db9e5be6139f3649f9511d415eb1"
+      }
+    },
+    {
+      "id": "R10-M33-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.quality",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "0c6307a3660cf39b19b8decc11324def11d24fc6be722e2d0d59fdbb5501b85a",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing",
+          "definition_including_decorators_ast_sha256": "f3a2151c02b26d2dbea78074c633ca0695ce456d1dd115119524e68b1c6454cd",
+          "old_module_sha256": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f",
+          "provisional_current_module_sha256": "3a20812ee37517ac9297fc93532c4467e36b5bf512f37288ddaca2c5b8cefc6f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "488849defb98aa59189a",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "3c361119cb081e389f803c84efe9466a10218589d97b0d7e328a45bbec93c6e6",
+      "mutant_collection_inventory_sha256": "488849defb98aa59189afc4e816033a23d32e20eb4a9ab189ee04333fd5b1262",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "527fcbc21e468b32b96ed2d6d1eff2a0d3669b10fc47f19aec360610797ed7f1",
+        "log": "65cbe84a8ecd39d81b3708a9b47edf366bdefa12a0528e2b94c6a9c8916a4852",
+        "import_proof": "2ed6d30142531248c98a10202514bcf0809b529c566a8a5a4be722b5df5e55b4"
+      }
+    },
+    {
+      "id": "R10-M34-V",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._quality",
+      "unchanged_production_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "unchanged_mutant_source_sha256": "8f2cbdaec56c171e316a903f7ccc97a5f8962c1623fb70cf46ab83d89cb6eecf",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_verify_gates.py::test_raw_global_state_closes_a_resealed_open_report",
+          "definition_including_decorators_ast_sha256": "08d83c2d8c32ca0da60f52478ae767cb2cb2ff800ee0dddbb19ad668cee3f6a7",
+          "old_module_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+          "provisional_current_module_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "3c3f460cac35095b2730",
+      "baseline_cases": 2,
+      "mutant_cases": 2,
+      "mutant_case_inventory_sha256": "81e4af67a4a046ae87c2ecf54c8023acb32bff68a9bdcc6d0e51b4a45b1d5e7b",
+      "mutant_collection_inventory_sha256": "049eec72cee7b7b224cf62f17dbcb3a3fb3bece84457467de69b60481a4a4d5e",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "197bc4478e8b1eef95c3a64734c8fad3f39e6dc82dc111406b39cd1e678cb6cd",
+        "log": "a21b321b8631a05ec2ed1a9e09c9c8d80261c29b119ba362e11fd15c6ff958d4",
+        "import_proof": "76ffca03493ac2280d21c40e398dd8e760f09b6437ad2d576553387f6f04aaca"
+      }
+    },
+    {
+      "id": "R10-M35-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.quality",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "ae50788fbe0941b77934f393d154133ecad9f3319f6fe7ff6b0a6119928dcbdd",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim",
+          "definition_including_decorators_ast_sha256": "76987a9f6da94d4fac4dbcf271aeab5db7b4070078180c712cd247a1a1c4b54f",
+          "old_module_sha256": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f",
+          "provisional_current_module_sha256": "3a20812ee37517ac9297fc93532c4467e36b5bf512f37288ddaca2c5b8cefc6f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "f3c525619f7742398526",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "a5f81616b76ba34edf537106298f6ae5ad158b23bf0188e8468c102430f3ceb0",
+      "mutant_collection_inventory_sha256": "f3c525619f77423985266d8871895966dd932621d0f2e15f680ec4351ba5fd2f",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "9bb2737e94240c589441b3d123bd992ee2620ab3291e6537352b30f6ef430496",
+        "log": "7372dda8cd86ccb09f90a303ee11f6ca10b605ac552a369b9a04d31033f86414",
+        "import_proof": "09fc98161488c91dc5f5c6f986f5714460026420da66e00fa9bca38fb107ed9b"
+      }
+    },
+    {
+      "id": "R10-M36-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.run",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "21da998238641474a9b3897d697a2ab563cfab6f98195ea5eb95e36ea2efcda8",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract",
+          "definition_including_decorators_ast_sha256": "edd66e086ea03db9a94dcead213df04d405fa0b909bc3ce8e4f51ee43671fe26",
+          "old_module_sha256": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+          "provisional_current_module_sha256": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "5a1f547faa946782e7af",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "65d3b0964c486665c4486066c4b5adb13681ed986b2e7827bff615ff3c8ff8aa",
+      "mutant_collection_inventory_sha256": "5a1f547faa946782e7af732b1e6dea61b8597cd05b0422f721931a4b2859ce26",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "da59fcc9fd591089ee9f59c2f02dbfa6969954d7076dbf37b1eac89f5df5d178",
+        "log": "23c93b2fbd3cbe8f40a164db6c6664ffb08a078613a5bc00dae00931d53528b4",
+        "import_proof": "1a92b247730fe6b7da9f085891632a3eaadc01f252b07a2cf273bc8f12b3b9ce"
+      }
+    },
+    {
+      "id": "R10-M37-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "evaluate",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "fdcc6f24ff39d1c5aa74eeb2c305640035f13f04df193e3a737a3efc6430b733",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard",
+          "definition_including_decorators_ast_sha256": "3823f1a49e4e09fbce8d5ecf1aea9609b51804717f7e17639df31a47e4d06f70",
+          "old_module_sha256": "ebf808cc31756c2640c9c2f49cf31b0d39d2194d2c8c59df4d527de2540975be",
+          "provisional_current_module_sha256": "ebf808cc31756c2640c9c2f49cf31b0d39d2194d2c8c59df4d527de2540975be",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "b187f9893aa4717dbb27",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "5b9ba089f819dfab550552ba58afd3bb3aea83bd500fe9ff1bae34add7b3c5b6",
+      "mutant_collection_inventory_sha256": "b187f9893aa4717dbb27ff54eba0ee9b7a37e33ab00784ad531ce52810630cc1",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "894a81adc169d06887149224e4adfa6b054e2d8767c1592f04b0fbe0c3365178",
+        "log": "007b9081bd88943f01eb3d720c94f9a9ada773bc60f94a0552a1ed32e8ac3b1e",
+        "import_proof": "95b0efcf4284ed95f3eb095f2861119d43e8438b411efa739e3ea4253bb9079f"
+      }
+    },
+    {
+      "id": "R10-M43-SCHEMA",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_inputs.py",
+      "scope": "RiskInputs",
+      "unchanged_production_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "unchanged_mutant_source_sha256": "1487ae37bdb60eeb525a6d6bdb3af523cdf0cf58fccd758f925fbc04377ea829",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_mutation_controls.py::test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs",
+          "definition_including_decorators_ast_sha256": "f7dc62881e853fad5b36bfeaac16265e17f8336dc95934018c61ba2101074d1a",
+          "old_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "provisional_current_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "eaf19b4560b67161454a",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "f6ecd8fe5c16f0cfcf75a68b1bffd316ad34799dd1ec759f80819969746dd888",
+      "mutant_collection_inventory_sha256": "eaf19b4560b67161454a8a6a679bf601e23e7211449aaa5f99603aafbfa13e20",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "427d87102c744597fdddf79ac50f2ab7a4c394db58deb7483a841011acecc710",
+        "log": "6409e75d0584453d642177668891387d3e742f1d468e136164546426728acc37",
+        "import_proof": "6778ab7576eed2e0b367fa3a3b8702e545669ee1746ef5e062ca41e97f8f16a0"
+      }
+    },
+    {
+      "id": "R10-M90-CODES",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_codes.py",
+      "scope": "catalogue_order",
+      "unchanged_production_source_sha256": "91dc0a6ba7b930a4439284601d765784c129d77bd43561fa43f066115f7ead9f",
+      "unchanged_mutant_source_sha256": "92126608d674f4e7d6e30e1703b1fc3473d1cfb3f99bb9b15867d9e01912230c",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_reason_codes.py::test_c5_the_order_is_deterministic",
+          "definition_including_decorators_ast_sha256": "dbbe9e563fc731880ae9534824096947b2f600c6dee109a08f93e767324d7547",
+          "old_module_sha256": "91b90e49d518dd8e82e76a0c4b29d5a0fc5dc484493c57c882d29558e0f594ed",
+          "provisional_current_module_sha256": "91b90e49d518dd8e82e76a0c4b29d5a0fc5dc484493c57c882d29558e0f594ed",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "bd3483775ef1cb8c7ca9",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "1bf10f25a079aa686789abd2e39b4ba6c6607c81aa04895c20a7f103fd8ed947",
+      "mutant_collection_inventory_sha256": "bd3483775ef1cb8c7ca9492e26f8f39b2cc8195d6d3f46f38023bd03c6521a39",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "7697462c84f95d64015b2237c690a599879dfe5dabb987bc4a3539548bb7b099",
+        "log": "0f2fd7ceb200868524abf79912ad31b77b693399080f0368b61558e4986e24f8",
+        "import_proof": "b287053737e2c54fb370763638aee8487a6631403cfad7bce6fc2fb17991dc1e"
+      }
+    },
+    {
+      "id": "R10-M91-CLOCK",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verdict.py",
+      "scope": "check_record",
+      "unchanged_production_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "unchanged_mutant_source_sha256": "0c875a45822331c2dc756cda3bacdc18f60abfcbde95c508b0fcb9fafaeb3fa9",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+          "definition_including_decorators_ast_sha256": "72deb9b8cd8c08a7d7b591a8b394c928fc3e9f5568b0e646bdfeb0eb9771f9bc",
+          "old_module_sha256": "f19299907d84a7effbc51499386c09dc8983184d897383f139c671ab3218ac8e",
+          "provisional_current_module_sha256": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "d9d9a70758fff6ba4e3a",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "a7f31790e1a4fcc1d5023bd19c33ffee933763a5632f63bea4c8e489cb46645a",
+      "mutant_collection_inventory_sha256": "d9d9a70758fff6ba4e3ad465cacc12ef03e156397d236062da4c65a373030aa8",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "6a1741da681cab24f913f3f5c5e2f6d2e0fb3877fce124464d9ffc2e5d9f74b6",
+        "log": "71730dc897146b00b8c90dc713e52fb276cf7364e774a0b959b0e016b6707a09",
+        "import_proof": "5f944a2ba72a669d97d425a5ac5ef316d0c9e3de0230d4394afe6d39fb12df58"
+      }
+    },
+    {
+      "id": "R10-M91-UUID",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verdict.py",
+      "scope": "check_record",
+      "unchanged_production_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "unchanged_mutant_source_sha256": "dd8d748cf83f1f66e5fa87c3feef398a43b59f7af39ce4929714aaa67d1d2847",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+          "definition_including_decorators_ast_sha256": "72deb9b8cd8c08a7d7b591a8b394c928fc3e9f5568b0e646bdfeb0eb9771f9bc",
+          "old_module_sha256": "f19299907d84a7effbc51499386c09dc8983184d897383f139c671ab3218ac8e",
+          "provisional_current_module_sha256": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "d9d9a70758fff6ba4e3a",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "a7f31790e1a4fcc1d5023bd19c33ffee933763a5632f63bea4c8e489cb46645a",
+      "mutant_collection_inventory_sha256": "d9d9a70758fff6ba4e3ad465cacc12ef03e156397d236062da4c65a373030aa8",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "977986d6ffa84599fd7aa1d63e3e492086b7391ae19176e550f6610802c2b55c",
+        "log": "a8391a9659b89fae19333eff0e1ea7ec2a173549d2ff929ad94d2a7bed5b58ea",
+        "import_proof": "18cfce53f3a2d97e5d801d17a73d2d7179eef2be1521bac7e0936c4f9b6ae437"
+      }
+    },
+    {
+      "id": "R10-M92-RECORD",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verdict.py",
+      "scope": "check_record",
+      "unchanged_production_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "unchanged_mutant_source_sha256": "8f5cceb7b4db9e60275dc74524edeaada08f2c9d3e5f049069fbba8704ab751d",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+          "definition_including_decorators_ast_sha256": "72deb9b8cd8c08a7d7b591a8b394c928fc3e9f5568b0e646bdfeb0eb9771f9bc",
+          "old_module_sha256": "f19299907d84a7effbc51499386c09dc8983184d897383f139c671ab3218ac8e",
+          "provisional_current_module_sha256": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "d9d9a70758fff6ba4e3a",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "a7f31790e1a4fcc1d5023bd19c33ffee933763a5632f63bea4c8e489cb46645a",
+      "mutant_collection_inventory_sha256": "d9d9a70758fff6ba4e3ad465cacc12ef03e156397d236062da4c65a373030aa8",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "32c9a63dca8942ceb2c35e5f72241d2e7c0a0a22528c01ef4fc2d61db94cfd39",
+        "log": "6e900bc702bbcdb64b0604d724db29e11f3ac072babcc07bb343f89bde8cb062",
+        "import_proof": "1e644df46846591edb8434eef788e19554b4987dc12fda5ca1a9e65cbee21ad4"
+      }
+    },
+    {
+      "id": "R10-HELD-V",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._quality",
+      "unchanged_production_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "unchanged_mutant_source_sha256": "bf3d0b438d1009311343a65834b36e8f27f7903712f1f7be89e86e23159d3e7f",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_verify_gates.py::test_another_held_instruments_quality_is_checked_after_resealing",
+          "definition_including_decorators_ast_sha256": "25283cbe7234fabe1a1bbb89fbb87409f2799e6eeed4fdf91805f8bb2f647b38",
+          "old_module_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+          "provisional_current_module_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "046fe701d201b61fc7a0",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "77ff1942b6aec4f5c3fd7830bb30e813220b9d8f57b04325c01511326b1b0259",
+      "mutant_collection_inventory_sha256": "046fe701d201b61fc7a0672fe124d48803aec58811b72aeac2507480da4cb6c2",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "92954a7e15f7fefd0b10b5b64ba834e56b6a2207989af1b75e5835676a9cecd1",
+        "log": "39f0f43ed5e4cfe447c99b1d59920a85a692c936de55c2dedd2caab7fcf3a756",
+        "import_proof": "9757b4847e8996e2c01daecb5b1b7ed6fd85fe7adadfe257519b28c9c127bfda"
+      }
+    },
+    {
+      "id": "R10-HELD-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.__init__",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "c27af6c4d3aa571a169fb053ce7f68c6439acb2e8048fac41513a6d980a5058c",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_mutation_controls.py::test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing",
+          "definition_including_decorators_ast_sha256": "bfc9491b93aedb4fe73bf78a82954d9f0b3f22734d76ac9f187f1fa8dffff7f1",
+          "old_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "provisional_current_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "3f5a1c765d1d7c1fee24",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "8079fa2128b5a3f7d96201a902f4b96604cdcc4895b3fb0902020fea62a7bde0",
+      "mutant_collection_inventory_sha256": "3f5a1c765d1d7c1fee24af692e87bd79691ae8763768b93ac2e8f3d55f951e9a",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "e14b05b9f9b24c842cd77e7a28556375926e6e19375af725b0636fb8bbedcc23",
+        "log": "4d137b4923767bf715e26fb7a2ba17572d731b29f4f32d8485c6afa856c834e9",
+        "import_proof": "f6ee1c00cabfc0befbcb4087bfc4b675563130a8c01fcbc096a23bda0c128ee4"
+      }
+    },
+    {
+      "id": "R10-DELIVERY-CLOCK-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.instrument",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "6e55bcb4852c90cdbb38337c79702c605c694579da91cba6e98100c7a08ca439",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_mutation_controls.py::test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock",
+          "definition_including_decorators_ast_sha256": "d32dbf33f09e36772d82e654edd3384dcad8aa2351b77b33e8ca263db2537399",
+          "old_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "provisional_current_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "0a57af466d91afb59331",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "d5ca6c951f47fa93b282f1a0bd6b6a01920567f5a393c24400ef7c8494c71374",
+      "mutant_collection_inventory_sha256": "0a57af466d91afb5933146fbef0f2b1f4dba70098c6086716aa3fdb69fc99872",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "c34cfeeaf7a325ba16bf1e08a0e44c4ff0360c864313776cbf83dc4556e3e254",
+        "log": "d9462688599afc56304907444f29e421586fa51470b61ff910c68ebc71f645af",
+        "import_proof": "65cbc1e9da4206212667c443554c2978e9ab11285c5f61ae80afedda16e5cc4c"
+      }
+    },
+    {
+      "id": "R10-FUTURE-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.fresh",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "398e00a59989aa863667e05e5634cc5619c4f7bdd19c9ed947835bc9d16f8ad5",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl",
+          "definition_including_decorators_ast_sha256": "012d321bfca7970ae3c384ce103db098ab59dbc6b18d2e59a64fa84e7181efca",
+          "old_module_sha256": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f",
+          "provisional_current_module_sha256": "3a20812ee37517ac9297fc93532c4467e36b5bf512f37288ddaca2c5b8cefc6f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "bc865e499cc0a95d4989",
+      "baseline_cases": 10,
+      "mutant_cases": 10,
+      "mutant_case_inventory_sha256": "bd2fdf303a5312136a1251fd5a8359b752e922757bb9b6f874454b72ff6ddcdf",
+      "mutant_collection_inventory_sha256": "972a1788d1ebbdc7108fff405a31dcb78751b3f4ff92aaa35337f7d050e18317",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "f9acdb4e0ec0194ff246a3b48651723d082d101f0a08cf3de670e09d1be6800d",
+        "log": "e06b27309c30c16914ecd89e4bb687d047a0e804108d6c198e61cede4cfa279f",
+        "import_proof": "4203a1e8809ac7c5f57131bc6d0c92d86676d691588f870ee72e9e10654fa21d"
+      }
+    },
+    {
+      "id": "R10-FUTURE-V",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._fresh",
+      "unchanged_production_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "unchanged_mutant_source_sha256": "e8cbe44bf075824a839d79e14b007955337665c092e7472c287a1c7286cf44fa",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl",
+          "definition_including_decorators_ast_sha256": "2b76725394d05ad8cb8d619d309fd25e7449b70564feea01f747241c05515106",
+          "old_module_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+          "provisional_current_module_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+          "definition_ast_unchanged": true
+        },
+        {
+          "selector": "tests/unit/risk/test_verify_gates.py::test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals",
+          "definition_including_decorators_ast_sha256": "2517ec40cc909fb9acfc3c521f998c3d7f06ec46aa75f86b9ec081dfaf56e990",
+          "old_module_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+          "provisional_current_module_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "ac32bf51538702eaf75e",
+      "baseline_cases": 5,
+      "mutant_cases": 5,
+      "mutant_case_inventory_sha256": "afeb01ff958942c2bf054d0c5e2bf9b1bcff55714116b3b69c5b58b73753e993",
+      "mutant_collection_inventory_sha256": "b04179914ee745bb532be02ba09cff3699aa50f6806ff0df938b83776e5bf9fa",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "88295ba322afa58ec4cacbc06408e63f9011f30be07fb10c917ea8d98b437f91",
+        "log": "b1bc6959f59e5aab106f404133f595e066043a8b4cbc7a74c3131c58b748b897",
+        "import_proof": "22f243f3460085072a45e010763eba47a7429002da851e32112e9b917d7e0577"
+      }
+    },
+    {
+      "id": "R10-QUALITY-EQUALITY-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.fresh",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "a9a6d317f8fe292336a469c76e1bc54405d1ecc2872a2d669a662cecd4640675",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl",
+          "definition_including_decorators_ast_sha256": "012d321bfca7970ae3c384ce103db098ab59dbc6b18d2e59a64fa84e7181efca",
+          "old_module_sha256": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f",
+          "provisional_current_module_sha256": "3a20812ee37517ac9297fc93532c4467e36b5bf512f37288ddaca2c5b8cefc6f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "bc865e499cc0a95d4989",
+      "baseline_cases": 10,
+      "mutant_cases": 10,
+      "mutant_case_inventory_sha256": "bd2fdf303a5312136a1251fd5a8359b752e922757bb9b6f874454b72ff6ddcdf",
+      "mutant_collection_inventory_sha256": "972a1788d1ebbdc7108fff405a31dcb78751b3f4ff92aaa35337f7d050e18317",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "68b1a4fd05010141cf1571c0ddbe5dda861fcc22d84ff4af58c3152be3a6d392",
+        "log": "a97d44b27cd15eecae267b6867debf7fbd8132a23dcb2937c2b4acc2f3dce8b5",
+        "import_proof": "bfdcde2936f0d4ba6fb108a2f31de5cd18cc88c18fa75b40544d9953636d5028"
+      }
+    },
+    {
+      "id": "R10-SESSION-EQUALITY-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.sessions",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "d2657de72c5376bb19a910215f3a43408cb9a5c05040e7cfd35068cdf24ca1ac",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_engine_family_gates.py::test_preclose_cutoff_has_a_real_open_session_positive_control",
+          "definition_including_decorators_ast_sha256": "eeca2c5faaf792155f7b2770df0849486342eeb9ba652f725f2301717ceb30b7",
+          "old_module_sha256": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+          "provisional_current_module_sha256": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+          "definition_ast_unchanged": true
+        },
+        {
+          "selector": "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff",
+          "definition_including_decorators_ast_sha256": "b3171c17a157be932e23ea7006d7aec8b459b48b65e4b3ab5894eb31da08f705",
+          "old_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "provisional_current_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "14a4c47a86b250649289",
+      "baseline_cases": 7,
+      "mutant_cases": 7,
+      "mutant_case_inventory_sha256": "2360194ed45ede0028f297a4751c91e7000fac9119a3aa281117111eae438cb4",
+      "mutant_collection_inventory_sha256": "c8b762921598d512a2a6ce012a00a95c370f4508d340621e7b053630ceaa73b2",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "629ddfacf087da5709c5d41dee760c3345772351fb1a995b676d3f5987d07fe6",
+        "log": "c7b698bbbbf95c5245397f07b9874082adf2319cf8437da9fafb3b25136b470c",
+        "import_proof": "1e591ea8b677e93a5c4c5d36f0bb5106113e949519ca30b97113ae71fe752d01"
+      }
+    },
+    {
+      "id": "R10-SESSION-GAP-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.sessions",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "6068cea6b10518a44dd4f3377ae044e4c2c18a79dba8f26aeb18c07421fbecd8",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group",
+          "definition_including_decorators_ast_sha256": "4734a3ffb171ca06c8ef6f3c48f8172f99d1546d6cd48a83d1d8b11ebfae5f5a",
+          "old_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "provisional_current_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "5e369c3e4ece26024726",
+      "baseline_cases": 3,
+      "mutant_cases": 3,
+      "mutant_case_inventory_sha256": "0924466f1619bb69d1a8ff1fed280ac61ffb19a26725f42be90509f333db4ab8",
+      "mutant_collection_inventory_sha256": "76fad17b7e24890014c2139da6b0bb0c7993e76f5a07154f6a2927b85cdc9562",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "597f44440bc2939b5dab145865505e6a1333562fa180436c430e62c3e6e606bc",
+        "log": "e9ba5ee61cd5b04d1b62b55a26d0ad3bd7f628c4f722db423a97e7ce0f75e377",
+        "import_proof": "682e06afb15933de386f0ba1ffae8c8d5ca370edfa524dbc5c13fbfc6a95b436"
+      }
+    },
+    {
+      "id": "R10-SESSION-UNKNOWN-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.sessions",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "3bd5daf287510dcedc314ae2486fad1bcff363ae3b44a9e6ceaf089608e6e02d",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_engine_family_gates.py::test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff",
+          "definition_including_decorators_ast_sha256": "5e75ca2ff2beb04c144b27fbd949e62f153f982127c97007ad09ac71ee1bcb93",
+          "old_module_sha256": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+          "provisional_current_module_sha256": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "f4ccade0de9460b3a935",
+      "baseline_cases": 6,
+      "mutant_cases": 6,
+      "mutant_case_inventory_sha256": "a6f0bfc94f4b2e8476a7d08bca2ae1ebee6a75f5e89770249309847a4175519f",
+      "mutant_collection_inventory_sha256": "5ddb9363de580de82db37739c341cf7c5e2e4f4b04b680fd082241e10f027bd5",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "598cca1e45c3279d207c22daf180d705de0116a359c13ad98411be1111af0993",
+        "log": "4650df8aebf852b398d62e82b20547d199c0e587416cef83977628ebcedae138",
+        "import_proof": "c2cb00a18e13fb3a50f0826a97bd1dcacad35f998984bcd048821dbe2c376861"
+      }
+    },
+    {
+      "id": "R10-SESSION-EQUALITY-V",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._session",
+      "unchanged_production_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "unchanged_mutant_source_sha256": "c588e72411e92b0ac36e63202436d3246bbfa93c2db658d12b7da50d63402d57",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_verify_gates.py::test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality",
+          "definition_including_decorators_ast_sha256": "b3fa6aeb9a47376e62a4994bfbf3c6582efe54fe3f0f4d273fad4b2cd82fb260",
+          "old_module_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+          "provisional_current_module_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "182b0439d949c28df703",
+      "baseline_cases": 4,
+      "mutant_cases": 4,
+      "mutant_case_inventory_sha256": "afb6382c0fb5a59260a5127bc7224675ecbffcaeaff9ab72037592a42f212afb",
+      "mutant_collection_inventory_sha256": "d6441926bab189b2af0fa2f0b12a7ee05665bc5a658417c124d9281f030a3c61",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+        "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+        "disposition": "ROOT_ACCEPTED_PRIMARY_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "1f49b286042054f08301c7d58b550fdc86bf879ec98ea58c864d4ed726e50d9d",
+        "log": "875f2be90bf3d34fb3fadaf58d06073eba14cb0251d3e4977049de55d3094568",
+        "import_proof": "7fc579b2243343e2cac0adcfb42f606071cf11ebd54af84ad7a6f3c27dc9ff23"
+      }
+    },
+    {
+      "id": "R10-VIRTUAL-DAILY-V",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._guard",
+      "unchanged_production_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "unchanged_mutant_source_sha256": "af7e79ddeabc211a4637299b52dd787efe7a9e781be1a66dd52e3f7247e1f553",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_verify_gates.py::test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom",
+          "definition_including_decorators_ast_sha256": "b285e575a86b3ce77aed924f03bd66154b67386f358d846280b8ab35542f5887",
+          "old_module_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+          "provisional_current_module_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "4827e07ac78ce69d4f8f",
+      "baseline_cases": 4,
+      "mutant_cases": 4,
+      "mutant_case_inventory_sha256": "298cd4aaf4c80fee03172ce7552cbdd3c5608ef0d34d40d32445b6f5329d0a3b",
+      "mutant_collection_inventory_sha256": "4612a2df3cc3eeaaa5ab28336b1b37a65db16d5cf6aa3ef5f7be922fc2a47b5c",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "0b2ef29f5bf2ed90391a5b32489797937f6d75ef7f48ec8aa8da1f57a1f19c4c",
+        "log": "2d0ae793d3b81cd3419e6bcb4ed0533a8576065d9f6535b9d2456b51125be703",
+        "import_proof": "f7c676436f47b44a0c44d8eb526436d718f8e8d77cc7de90fce885319be27070"
+      }
+    },
+    {
+      "id": "R10-VIRTUAL-TOTAL-V",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._guard",
+      "unchanged_production_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "unchanged_mutant_source_sha256": "813a46f609b38b88f0d0300b3e103090fd870dbb7ffa0a16659e8ed6d01ffc1e",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_verify_gates.py::test_virtual_global_guard_blockers_apply_to_the_same_virtual_book",
+          "definition_including_decorators_ast_sha256": "fce600853f5b906654a8aff116d61000aecd1703f6862ca9f3b538aef9e148d3",
+          "old_module_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+          "provisional_current_module_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "906019cf85c2a9ccb851",
+      "baseline_cases": 2,
+      "mutant_cases": 2,
+      "mutant_case_inventory_sha256": "b2f2f9db12aebc00261edbd2eb2cc6340a4c19119569ce9976d205d22f07ee3e",
+      "mutant_collection_inventory_sha256": "c7ce84eb34197497994055bae7c93c110e11758e749660ef4ad0a956903bb0f3",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "7a86c92b18bebe5b8ab720f562546dc9cab54c926e5173cc9c68583d22950930",
+        "log": "d5802f958436d4262c2491206e3facdb72e8f4ecf2b1c75f07b234af91fd51d9",
+        "import_proof": "21ff2507cf5c1e720622f64cf405a4a1a812138b40ec40104228a39771096aad"
+      }
+    },
+    {
+      "id": "R10-INTEGRITY-V",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._instrument",
+      "unchanged_production_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "unchanged_mutant_source_sha256": "488338192e65dc49612f7dd5b01ecd9dd29daa7f46740f66381cbf77073ae90b",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_verify_gates.py::test_enabled_integrity_requires_its_own_current_unflagged_fact",
+          "definition_including_decorators_ast_sha256": "5d4e073afe9736fd28cb65cd32a1316fd276935627faeaf906cfe9eaa2c062fd",
+          "old_module_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+          "provisional_current_module_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "f47291e12e29a265aa98",
+      "baseline_cases": 3,
+      "mutant_cases": 3,
+      "mutant_case_inventory_sha256": "d8f9935284842007fbeaf0c98a471979566a20617a8194628e68da2e1f496dd3",
+      "mutant_collection_inventory_sha256": "daa0a749238042d7749a3c91f7879091310b2d9545bd5e01d6c035fddac5c08f",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "cdc4d8392a7e450bff7f84c4a7d5990d8bdd8e4845dca0301c7cf6551b2ab604",
+        "log": "428a0cfb0302f1c7ed4b01b7eebb87ad5eda721806f941e37ed2f25976e0925f",
+        "import_proof": "2b79ed0c66f72f686565f0065615290158a12d571c96d3a1571c44c087972fdb"
+      }
+    },
+    {
+      "id": "R10-SOURCE-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.guard",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "c012e5c5c33da20a64e7f98ad228747c7d915bd268870832c3cae39d67cabdbc",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_mutation_controls.py::test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive",
+          "definition_including_decorators_ast_sha256": "0144607a3b382c6218014c608613a2beab90b04e8ab80a312b4893b959112f09",
+          "old_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "provisional_current_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "deff4f98ab363cc23e3e",
+      "baseline_cases": 2,
+      "mutant_cases": 2,
+      "mutant_case_inventory_sha256": "43ed004f6b1498291d697afd428a8fa66aba5de4c88b5e9dadc3efe11ae68ea4",
+      "mutant_collection_inventory_sha256": "f5dd38b264f34b15e22fd8b69c09af91957bcb31832f42050d822c58e050e64f",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "099ea1bd03ed37185ee34bce66ad56b4fd11111e47768ca69513d58ef21a6921",
+        "log": "607d274217324cbbe6f03e31d42fc75edf6357293d4e3a6626b42d16605bf170",
+        "import_proof": "e6e2ce3e85b45fbe29ee63659d65fd680d3d4f4301b1b0e00ca780fe981fe489"
+      }
+    },
+    {
+      "id": "R10-CANARY-UNAVAILABLE-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.guard",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "89e46c8573af6b619291e7a0e0a27f788f05533ca62bfe588c285b039a040650",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot",
+          "definition_including_decorators_ast_sha256": "4e6b5977312594a288a6c4d1bd9ec2328b3e1f20fbdd9de3801007311108d08c",
+          "old_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "provisional_current_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "356c0378713f9569b13a",
+      "baseline_cases": 2,
+      "mutant_cases": 2,
+      "mutant_case_inventory_sha256": "207d24a39142cd69a0cf0d9678e3ffcd2dc53c689e9031488ec23fcdca9c8433",
+      "mutant_collection_inventory_sha256": "c5f9e0b90a9bb880c6e38b5f38a04eafaf0effea3e690c0c8e9cb96afc5c281b",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "d823e06ac2ff3b724a36ab6d12a4ad04e34c389f0f470a643e4389314cc5196d",
+        "log": "9d816629173c30b56af606dceb6c2ff23a6b025620fddd885715beff4372d471",
+        "import_proof": "bdd4546c6d49729c2a15f439b13720fef9bbfe4b32a58d288f448ffac9ed2514"
+      }
+    },
+    {
+      "id": "R10-CANARY-PAUSE-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.guard",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "8155f56043b35404abdf210fce8920c550eda657ec1d597d551a305b9be7f990",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue",
+          "definition_including_decorators_ast_sha256": "aba2e9a3f549bda52cb403e65d1a2db7eb2f11cb47213a16fe9c49aca00cee44",
+          "old_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "provisional_current_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "a7781b647edd4215ca60",
+      "baseline_cases": 2,
+      "mutant_cases": 2,
+      "mutant_case_inventory_sha256": "d0f901ca226ba43e3f69dd703625ee230319b5f765d9b0cb8e54d86e93f498bb",
+      "mutant_collection_inventory_sha256": "a0cd4bffc0a946866758407cac99c09e60ab47ad8d3e255e0e7b6b9e8cd1746d",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "4fa012215e80b7f335a03414f42a42d1e774cced19024719802482ad8c77a8a5",
+        "log": "3c606bfb09626096123bdf8755283f0cf1bd9ee1247fe60e31934761c788a82d",
+        "import_proof": "599e4a97ef6cf2c108342ef80574f758d39e57c1d5997829151dd922cac7de19"
+      }
+    },
+    {
+      "id": "R10-P5-GLOBAL-E",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.system",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "b42a415cd45d3bb12ab198f50dde48936f6585caad5bbb78b0703fa3f450e444",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_mutation_controls.py::test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local",
+          "definition_including_decorators_ast_sha256": "3d00f03e88e82c46c5a84f3f40727e42754912c466365f340aff88d406766ef4",
+          "old_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "provisional_current_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "definition_ast_unchanged": true
+        },
+        {
+          "selector": "tests/unit/risk/test_r10_mutation_controls.py::test_p5_unknown_permission_is_still_a_local_candidate_veto",
+          "definition_including_decorators_ast_sha256": "7239c63848ef49c4d64a5ef5af89c27c6657e9bbdc0c523284128a5f03d47520",
+          "old_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "provisional_current_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "29b48425db6373b9434b",
+      "baseline_cases": 7,
+      "mutant_cases": 7,
+      "mutant_case_inventory_sha256": "90cae5f0e47d39d132732b6ed20afb51b8e72d06db33391247b62b12e4e1b9fc",
+      "mutant_collection_inventory_sha256": "d19d0a9d6584a4241b411368ec6b07432956024eb484755e8d9c3ddbbc12b831",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "592a25303807fa5907095b44c8dc4585114b0a3d942db46e9fbdb31859b87ee6",
+        "log": "18dbd1f2317e4240cbf4bb815ff14f1208e0af40d4ecc823161504ad38178e9a",
+        "import_proof": "09c695974359b2e6687143a7114793ae2c7d1ff98981b90d57fbca9e9a14e431"
+      }
+    },
+    {
+      "id": "R10-P5-GLOBAL-V",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._operating",
+      "unchanged_production_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "unchanged_mutant_source_sha256": "e24abbfe886df8f67cea1908b07adcd6f40077d06c7f3372b91d210eb885d112",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_verify_gates.py::test_foreign_p5_withdrawal_detection_is_a_global_raw_veto",
+          "definition_including_decorators_ast_sha256": "64cf57701de9343f3d3d5f47cba882b4d3191ca7b234ebeabd31ee4328dce478",
+          "old_module_sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+          "provisional_current_module_sha256": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "4fa3880e32922e100bf1",
+      "baseline_cases": 6,
+      "mutant_cases": 6,
+      "mutant_case_inventory_sha256": "4757fc3f494b0467d6e70dbded94b69c24626388fdd0ca08348d1f74b80099b5",
+      "mutant_collection_inventory_sha256": "53b2a7ea3dfcd9eac3585a1052487605544afbc5ffe69a0359a2189680d5809b",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "6d98eab02b0ac4df22a6ca2ae37f76f7ebd4c52e14b26045869d88166ac5388e",
+        "log": "5559ffa4890e52ebb3b265d2bf2ffa677dad0b1df28e94f2b7a3fdb9c501572f",
+        "import_proof": "709e2b179a1b219e27cbb462043a5b6d5f3754962807c431f3d3230e092c035b"
+      }
+    },
+    {
+      "id": "R10-POLICY-GATES-HASH",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "EvaluationPolicy.policy_hash",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "64360e5e594d8c8bd93ddf544520dd3fb42c77f47a9358db0ec37e5b3c378bac",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior",
+          "definition_including_decorators_ast_sha256": "962137df4c3f7da9322b25be71321c7dddd4a1f5437875e1d8936aa4e689b7cb",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "de8f5cbb8a845bf47aa8",
+      "baseline_cases": 8,
+      "mutant_cases": 8,
+      "mutant_case_inventory_sha256": "4f5b583de573d8bded5348d186625a980c2245a4486123cd57b163a229ea2fd0",
+      "mutant_collection_inventory_sha256": "e688c40a01a93a87f5c3465781c27441e5f40fdf744d2f9ebdc80d67381779f0",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "1db188e0f5e0a29e49e02b3db8656d70824729f757f67a5518fd61e0589d8c8b",
+        "log": "d7f6ad28f4031fa31792d2c6171021623097c9de90fd0a7a7fba233fca5c5767",
+        "import_proof": "57c6595a23bf22e0999367bb7032fa33b777040e0f5791d0f27d2a43bae209a2"
+      }
+    },
+    {
+      "id": "R10-POLICY-ORIGIN-HASH",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "EvaluationPolicy.policy_hash",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "68883c7110e28ddf56a142c40d1d77575a17840b3e038d5c2b66507b56b361de",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_guard_source_and_virtual_identity_metadata_are_policy_bound",
+          "definition_including_decorators_ast_sha256": "13155804349b829fb6c5e0373cc16e6497071f27a535159426611cb2fb64400f",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "a80f984e46b3552b4e11",
+      "baseline_cases": 5,
+      "mutant_cases": 5,
+      "mutant_case_inventory_sha256": "b18ccb72bca7946c36fe47857499d0e92f85d8fa0bb35f51e33b06a0ed764d01",
+      "mutant_collection_inventory_sha256": "81216910f41c20c9d160261e584ddc7076e5f5136f34054710105343e12c3389",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "f186b527cda509db51eb33a8fa9a50371509e118a956c3f7f28063ab434fbbb3",
+        "log": "67af5bc63a8b920f4c31d53152171c70ee3dcab6d0ec2e7dd18dc2d7437a7341",
+        "import_proof": "1bd8ad649e029d77f5b33b32c27ee5fe900e8719dae09e045b244f602f1825d7"
+      }
+    },
+    {
+      "id": "R10-BRAKE-DEDUP",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "EvaluationPolicy.__post_init__",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "803fbd45dbc8d759205ad9b42d25a54e35b08f5cd8ca103b02d833c41fe0facc",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit",
+          "definition_including_decorators_ast_sha256": "d155671a8d6a12c692f4e1b28554b74bb3548ba92fbe88f6963fc390248860fe",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "b95b516b7a0ca2c1d0f9",
+      "baseline_cases": 2,
+      "mutant_cases": 2,
+      "mutant_case_inventory_sha256": "c0e30edf60aa69c5d52e74b21c4d8d97656ed713d48c3bc23b4d439f01d11f09",
+      "mutant_collection_inventory_sha256": "5214e93ad86e3299e59273a8517ed72d12c589e94d3dadb9629a44db666d503e",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "466cd332be54dbf0c597fe932ccf18bf78e32ce2a8ebc54015d0f050157d2905",
+        "log": "e9e7c47cb464be9400e7b212bb2d147aff370574950a3cb3d2202f73bcace6e9",
+        "import_proof": "fdc75fdf6173b37ce2b649fde90b18f89f89bf8bdee97c962cf13339386a9b55"
+      }
+    },
+    {
+      "id": "R10-BRAKE-TIE",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "EvaluationPolicy.__post_init__",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "cc7ae6c8420c570b6bf9ba363a54abf7fac9d27f74ee5ab1170071332af6eab5",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors",
+          "definition_including_decorators_ast_sha256": "642a91433240a69045b1325daaea128c0a32778ec265b92daab926768bf4a409",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        },
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit",
+          "definition_including_decorators_ast_sha256": "d155671a8d6a12c692f4e1b28554b74bb3548ba92fbe88f6963fc390248860fe",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "3a7b05495995cce95c9c",
+      "baseline_cases": 4,
+      "mutant_cases": 4,
+      "mutant_case_inventory_sha256": "68be2a20671c6ec88ef1336fc4ce9d31f86613989fa304ca0a3af7f01a9d98c3",
+      "mutant_collection_inventory_sha256": "0ebaf41719e8802c99ef5049ef9b33d72c68cd087348c2ebdb466a7e1840c2f6",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PUBLIC_NORMAL_FORM_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "be3d7ccd36252e37880543f7fd9a8e49e9aed55eaa0085204cb63f3c70407f53",
+        "log": "2fe186c7742c9fe1cea5bd4acfdae99f8c5495aba823ecb808ba750ffd364635",
+        "import_proof": "c97ac7ccc8ab3914f8c23a2b9100c548de57341d87c0313c6418ee95dc58437b"
+      }
+    },
+    {
+      "id": "R10-INPUT-ORDER",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_inputs.py",
+      "scope": "RiskInputs._canonical_rows",
+      "unchanged_production_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "unchanged_mutant_source_sha256": "153facd5c03bf5e1b468fc160a6acfacee907277ea4cd13d0bf629bce93c7c6f",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+          "definition_including_decorators_ast_sha256": "762b3724e60928a1510ce9b9b03578d86981080e67af8087b076ac27118e0582",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        },
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior",
+          "definition_including_decorators_ast_sha256": "22311b636af42183f0ca9b2733b99c4b43069aaaac5943038e0a8aba525b478e",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "df30f2fa4024de1698b5",
+      "baseline_cases": 19,
+      "mutant_cases": 19,
+      "mutant_case_inventory_sha256": "7395747b637b9b1e8aeb873c6e9702e06fc8f4431d08a8bfeff7043d6a8ef3a6",
+      "mutant_collection_inventory_sha256": "d13a26fb5b15fa0fb1bab63c84675b268e6bc0b704cd9f3c6e711334dcb1d268",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "fba940b61bd4c17445da20f0ff1ff08a88511ff1847736b3c281bbdb2056ec11",
+        "log": "c8cdb4e39f56d269c4ab746aeff6d656b9ada52fd14ec5246741877b6ae0757a",
+        "import_proof": "5a8c11992ddc042609359dce0e547a1845a9f00204b4d7839dd3a83d5068dcb7"
+      }
+    },
+    {
+      "id": "R10-POSITION-ORDER",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_inputs.py",
+      "scope": "AccountState._canonical_rows",
+      "unchanged_production_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "unchanged_mutant_source_sha256": "57c32eeb7724f7e395d8487582a1d92180da3ae6f28e3f9f84d1eedd2ff8fc6d",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_nested_account_order_preserves_economic_result_and_authentic_guard",
+          "definition_including_decorators_ast_sha256": "76432ead0cdc1213174c6b2b3045fcb6d9a1650abc8f7a0b3664bc95e0a0d561",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        },
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior",
+          "definition_including_decorators_ast_sha256": "22311b636af42183f0ca9b2733b99c4b43069aaaac5943038e0a8aba525b478e",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "d36367667c020dfd6cab",
+      "baseline_cases": 15,
+      "mutant_cases": 15,
+      "mutant_case_inventory_sha256": "b8674d04ac55612f71e4406878579a178c6c9e3d06af90b27f45eb2d2347a9be",
+      "mutant_collection_inventory_sha256": "c1f44db055b7ef0404906e146f3a24aed6bc2f94646a02aebb46b9468110533a",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "e77c501de761e3b4b9df9314e32b24253c74ae27baf5addcfc4fb33d430c9179",
+        "log": "002b6134e9c60e40c0fa0e3350355b175d8d983100bf1fadb73b03fca3efae96",
+        "import_proof": "1b2cdf9d99947188c31e728389608e9db7bb6a7b6353a9463fe525f6866eae6e"
+      }
+    },
+    {
+      "id": "R10-ACCOUNT-ORDER",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_inputs.py",
+      "scope": "RiskInputs._canonical_rows",
+      "unchanged_production_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "unchanged_mutant_source_sha256": "36f627c234e1c60a98ee7f14fffe2d8b4d6da03edbfa9c80f19530015f6f9938",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections",
+          "definition_including_decorators_ast_sha256": "aaec207f0b666448b879777bc58ab346c5fea599dba143217d6728975c27de16",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        },
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior",
+          "definition_including_decorators_ast_sha256": "22311b636af42183f0ca9b2733b99c4b43069aaaac5943038e0a8aba525b478e",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "16d18c331abb07b580d5",
+      "baseline_cases": 14,
+      "mutant_cases": 14,
+      "mutant_case_inventory_sha256": "1940d9ac044a3738ea2b329863d45a5eb63ac2e276a3dab82da522ed2b7a9af8",
+      "mutant_collection_inventory_sha256": "3dc463e83fd083cd623d6e7709739f56ef1779c910588dbbc02f7b54bc53c794",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "2a58961756b9c4d41baa97213c245cb0c830c036b7613fd15b9d5ae9e600814d",
+        "log": "f18f202151c89b9a349b72a32eba4828469f0aa3fb9289ba98aa0b4823078b3a",
+        "import_proof": "28e36a3c289316bf156118920482da5b68faa9cca256374a849dc88ce3d3536e"
+      }
+    },
+    {
+      "id": "R10-RESERVATION-ORDER",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_inputs.py",
+      "scope": "RiskInputs._canonical_rows",
+      "unchanged_production_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "unchanged_mutant_source_sha256": "ef63e8cd1079c850f7e758645b2374e61d284f18dd3ff3f16138831362939ecb",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+          "definition_including_decorators_ast_sha256": "762b3724e60928a1510ce9b9b03578d86981080e67af8087b076ac27118e0582",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        },
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior",
+          "definition_including_decorators_ast_sha256": "22311b636af42183f0ca9b2733b99c4b43069aaaac5943038e0a8aba525b478e",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "df30f2fa4024de1698b5",
+      "baseline_cases": 19,
+      "mutant_cases": 19,
+      "mutant_case_inventory_sha256": "7395747b637b9b1e8aeb873c6e9702e06fc8f4431d08a8bfeff7043d6a8ef3a6",
+      "mutant_collection_inventory_sha256": "d13a26fb5b15fa0fb1bab63c84675b268e6bc0b704cd9f3c6e711334dcb1d268",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "fad0b689128c36a703bd0c8c5fda78d325c19cd86c023620184808134b2e8889",
+        "log": "c7e541ace7f8b8f3b01fdbe791c2bc26f4464b1a523cdbe18cdd41e852f4145c",
+        "import_proof": "7681a524f37d0c598f9f6b2920b8b6b6cb85d9d8e7a3295df815da8c8dca769a"
+      }
+    },
+    {
+      "id": "R10-DERIVED-ORDER",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "DerivedInputs.derived_hash",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "97017802df9b723131ddb320553d67588651de4752df0707501d9dc1733a4d16",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record",
+          "definition_including_decorators_ast_sha256": "506fe08b215707d26921121c0699b847c9198d807c5b02e649042630982ef67d",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "a1e94562a4dbc32792a7",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "039383d25c7e63f4d34f2ecb240bd59f8d806919d6246d6e2ddc9c1fab866a64",
+      "mutant_collection_inventory_sha256": "a1e94562a4dbc32792a76315b42a535e44722d83e7ebd71e2a574d789e41798f",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "783cbd661092adf7640b3ff7cbf53d4ec6c91e5a19003223ebc70abbcecdf03b",
+        "log": "9780324584f657993a99548dc6dfc802f56d940cb9c7a00da0a76fdbba3a789c",
+        "import_proof": "ac386db6a120564cc6775e71f03816369dd3688a2dac6a5d9bff70afb91339d6"
+      }
+    },
+    {
+      "id": "R10-D7-EXTERNAL-HASH",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext.from_bytes",
+      "unchanged_production_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "unchanged_mutant_source_sha256": "5682cbe495f5517c2c6c7b8ea3e0fd56dfb711c716f8ec47d3ed689b7f7aef0e",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference",
+          "definition_including_decorators_ast_sha256": "8a32cb283d73fb2810a011b2cd4bbd158b111688efbf9ed767d1bd49eb23fca1",
+          "old_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "provisional_current_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "85f82e52e88c2de2223d",
+      "baseline_cases": 5,
+      "mutant_cases": 5,
+      "mutant_case_inventory_sha256": "d5407b46cd4af83ce8c4558a7b7492a8ec8e7d0b26a8db19fcda307aeb85653f",
+      "mutant_collection_inventory_sha256": "9bc768b8fddfcef9fb46cbeb8f7435f9f71ad10923a3828f1ff63901d20dbda6",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "1679f1dd0ed638545479806802a77358894427f35df0c0ae2f10878dc118252d",
+        "log": "b61313eb79c6b742e3e9fee01ef3f0b406a9a5fec86d082c95c8ebddab804030",
+        "import_proof": "2b4e9acba0e52738c1b6a4f15c20350a5b8ea7e7b8c5dbbc7093d802b92cdadf"
+      }
+    },
+    {
+      "id": "R10-D7-INTERNAL-HASH",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext._hash_matches",
+      "unchanged_production_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "unchanged_mutant_source_sha256": "f6cc61bd9835f15f4f6cc0c5c4e6da7db1bedf58c2a9ad4cbe3cc5cf7131b2bc",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference",
+          "definition_including_decorators_ast_sha256": "8a32cb283d73fb2810a011b2cd4bbd158b111688efbf9ed767d1bd49eb23fca1",
+          "old_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "provisional_current_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "85f82e52e88c2de2223d",
+      "baseline_cases": 5,
+      "mutant_cases": 5,
+      "mutant_case_inventory_sha256": "d5407b46cd4af83ce8c4558a7b7492a8ec8e7d0b26a8db19fcda307aeb85653f",
+      "mutant_collection_inventory_sha256": "9bc768b8fddfcef9fb46cbeb8f7435f9f71ad10923a3828f1ff63901d20dbda6",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "5c77efe4ebbd52a6beb719b7f9aac42128b804dc3dcbe81a1e5a9f3161085683",
+        "log": "17123af6645636dfb110673eeea5d07be72909d16a747cae1a15e44a7c31c783",
+        "import_proof": "2295308c94f588b987476f4b12ba92626c725535e0a1a6f0623a88e37cdc5011"
+      }
+    },
+    {
+      "id": "R10-D7-CANONICAL-BYTES",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext.from_bytes",
+      "unchanged_production_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "unchanged_mutant_source_sha256": "711a47df8618371a8df73ac38b5e76f49e5989978d19915ad47f873cd5c4bab0",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference",
+          "definition_including_decorators_ast_sha256": "8a32cb283d73fb2810a011b2cd4bbd158b111688efbf9ed767d1bd49eb23fca1",
+          "old_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "provisional_current_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "85f82e52e88c2de2223d",
+      "baseline_cases": 5,
+      "mutant_cases": 5,
+      "mutant_case_inventory_sha256": "d5407b46cd4af83ce8c4558a7b7492a8ec8e7d0b26a8db19fcda307aeb85653f",
+      "mutant_collection_inventory_sha256": "9bc768b8fddfcef9fb46cbeb8f7435f9f71ad10923a3828f1ff63901d20dbda6",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "9d33bfc69e303c4099b31033406f8f45aa98d6c57ad2c219cbebac5d7078dc7b",
+        "log": "0ec11295775e9daf4c6a1627887decf3da02b67b8fe53806c271b137cbc752e4",
+        "import_proof": "9eae7c1feb7b82b41cff98dc5dcfb3cafb4233a3f501f1cbaaa25d4b7f1d2f58"
+      }
+    },
+    {
+      "id": "R10-D7-NESTED-INTEGRITY",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext.to_bytes",
+      "unchanged_production_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "unchanged_mutant_source_sha256": "79e134acac3f2decf0e4fc4695d123bb9032e773a010dba0127a433aeb740f31",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_replay_context.py::test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity",
+          "definition_including_decorators_ast_sha256": "ad63fe4633c6dd170640eb8a7a7e9b795ee9fb6c2aaa4dd2a2b4b4c0d1f96642",
+          "old_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "provisional_current_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "a001d2dd8c54d97c0ee6",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "85df594e55bffc5ccfc65b851eedde6573642baacba4754737b20ffb3b2baa9b",
+      "mutant_collection_inventory_sha256": "a001d2dd8c54d97c0ee65b723fc2e88596b4d2ff4fe2ba78ea1139f1d5859fba",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "ddb57a8ff7aa799408ca471ffb6ca3212cfd0492b87c815b996b3431c301058b",
+        "log": "de6f9c4f9da17658eeb851e4e6cc1514f002414f3f49f9a75ce63257c0e004bb",
+        "import_proof": "b284b63032c7a5f3df88e6cb16ee8b9292eeb9c60acaf9c39d8b98c98fbab038"
+      }
+    },
+    {
+      "id": "R10-D7-PRESTATE",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext.replay",
+      "unchanged_production_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "unchanged_mutant_source_sha256": "73cc09e5a792823cf56757533a0c0568a0e83f3b99d08f49ea0407d9d66a2e90",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_replay_context.py::test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state",
+          "definition_including_decorators_ast_sha256": "aafe7bd5062264b482a2dd232194d0ca6a8c1e869dd4b45d2480b0e1acf10d23",
+          "old_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "provisional_current_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "6626e3c3b449ff92b94d",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "5b4da8d3cbbb4a5977a99342ee9e64948c30eae2f636e3b6bbbbfd3753d7fb44",
+      "mutant_collection_inventory_sha256": "6626e3c3b449ff92b94dde2583a944989222240c94d64c48d8d7a11f96a8c5f6",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "e99de0b8a86d0d6efee03a7408a86fe01e23dabfafc18907ad9df584a55ec146",
+        "log": "5b798e6cfe0cbf40bc7fec57067a86845d4dc11184a13ad25ce5dae460b78cd0",
+        "import_proof": "5f95a7b86d4a868bcf98944f321907e2383ec254d9ae077eedc2501b2b154a38"
+      }
+    },
+    {
+      "id": "R10-D7-READINGS",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_replay.py",
+      "scope": "_Instrument.of",
+      "unchanged_production_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "unchanged_mutant_source_sha256": "441fdd35002048bd5404f0313ec4247a97ca2a52a0fb5e025a8f2a6b664033ec",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_replay_context.py::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them",
+          "definition_including_decorators_ast_sha256": "5f35e9560d85e7eb273438a82a21b84cb6286eb18797668efaa437f7dbf38d72",
+          "old_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "provisional_current_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "e85b60e2def44ae82607",
+      "baseline_cases": 3,
+      "mutant_cases": 3,
+      "mutant_case_inventory_sha256": "bee80f5a535e7fa117630aa6c90e7e6e8672dc2c1dfa3e505577b0e933911638",
+      "mutant_collection_inventory_sha256": "09859e4fe241bfdd526f0a8e2558dafd17216acf829935c5f8f5608e9b61b5be",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "2b394c870db01d4d3aa99313fa69701cb618aa9ec3806ccebcad662832397f42",
+        "log": "4903c90fbf8aa6574e1bfcd8ec503a032fd071d90eb48a98ca503166046bfa0b",
+        "import_proof": "6c303e41058ca6d79e51b8613f53a6907bef090a6e7539a43ff727f2425726b3"
+      }
+    },
+    {
+      "id": "R10-D7-SCENARIO-REFERENCE",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_replay.py",
+      "scope": "_Derived.restore",
+      "unchanged_production_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "unchanged_mutant_source_sha256": "c3f5abd3a59d2b7ca46add109c2540744eb5231936343e0425576f35c6e8d230",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_replay_context.py::test_even_rehashed_structurally_invalid_contexts_fail_closed",
+          "definition_including_decorators_ast_sha256": "493f21ac8b9084310ccbe0c7d22a83dbe09b98c571d5172ebe1e6f7a659aa437",
+          "old_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "provisional_current_module_sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "3519a2689afdefcf3dec",
+      "baseline_cases": 12,
+      "mutant_cases": 12,
+      "mutant_case_inventory_sha256": "4c388a9f1a7b7b9ce4f96633c315b5c9c604cdbc57853c450f762045c3b36d7b",
+      "mutant_collection_inventory_sha256": "9ab27029f49aa1f528833afdab7ff714e7bf398a6819e2cd75e9ef106d40a25f",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "591b33a29d28c3f1e85a8f69f04faf9d09200c3bf242872d1a7c194ed2f1c1fe",
+        "log": "4b7148c7cf4b5cb999b7223f012a7f9ed8c2bbc1adbf6510740dfa7e93668ed4",
+        "import_proof": "3dbad1286e6d328464fb4a78ec44f337bc9abab4859b2e92826f8ef3db8632d2"
+      }
+    },
+    {
+      "id": "R10-D7-METHOD-KEYSET",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_replay.py",
+      "scope": "_Method.restore",
+      "unchanged_production_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "unchanged_mutant_source_sha256": "6572c3b4252fe75265a3c6003f354eb97d48e6190673c2ff36a9571f6a6182b1",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_mutation_controls.py::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores",
+          "definition_including_decorators_ast_sha256": "2c06fc6885ccf71e30d390f3877dd1c1d5a708c68185e3cd0c074a4467dc1333",
+          "old_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "provisional_current_module_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "b6634c8574688b7cf022",
+      "baseline_cases": 2,
+      "mutant_cases": 2,
+      "mutant_case_inventory_sha256": "4c1a0015419a5d21e456e32f79cf745e8443e10261b5923c4def31559fbb42ef",
+      "mutant_collection_inventory_sha256": "2b89dbbc0d47067300e5ea251683f724f645cec367b22508cc13d05ad8b3f570",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "b27188714ef6621cf39ed8c05fa86c05cd601acefeb99e986ac409b230b9cef7",
+        "log": "217c081a15614fe9b53a1bab575e2500ebed6963981e7b99cba8686f09f78ac2",
+        "import_proof": "d803cc4d71b7393179ccf7e3f8461654b85c5ec0e0558f2c799d350033a9ab72"
+      }
+    },
+    {
+      "id": "R10-D4-TP-SHARE-SUM",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_intent.py",
+      "scope": "ProtectionSpec._within_the_position",
+      "unchanged_production_source_sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+      "unchanged_mutant_source_sha256": "dcddd4bc44aa761fd3a43b2a2edf0045486ad79078dddc44940c39dcaea2e119",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_numeric_context.py::test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it",
+          "definition_including_decorators_ast_sha256": "7f50170a0def34458d2f5037ba7f9cf1025dd8aab9b3b9cff276b75aa6806658",
+          "old_module_sha256": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071",
+          "provisional_current_module_sha256": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "31d3129d55112199dd95",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "6379f6993350809fb43c6423311de136753534de5bf20021ed9d1856a73821a5",
+      "mutant_collection_inventory_sha256": "31d3129d55112199dd958cc4571fa99937345c7ed1ba6baf3f247630ad6d567a",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "1bcc92fdfa9e622cf89983ac422151d48089cc2ce6cf70a037b04886a74ebe5c",
+        "log": "aebb34faeab878c5d36820f2130f3ad8ac41b06cad20aef2fe0001ce92d8847f",
+        "import_proof": "ed74b764aceabb4dc267fc96503d912ebb23945201fee14e21ac3313c5661e45"
+      }
+    },
+    {
+      "id": "R10-D4-TP-QUANTITY-SUM",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_verdict.py",
+      "scope": "ApprovedOrderIntent._alignment_problems",
+      "unchanged_production_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "unchanged_mutant_source_sha256": "1eaefc301fd6e0a7c25e18ff08a61e4330851d3fccf9a6371bfbae5873046fc8",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_numeric_context.py::test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step",
+          "definition_including_decorators_ast_sha256": "651f5be0c34a49a3f16d1ee9a90d655a31657356d7d44720a3dd21a8c8496809",
+          "old_module_sha256": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071",
+          "provisional_current_module_sha256": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "60fc67ec8823a548b4db",
+      "baseline_cases": 1,
+      "mutant_cases": 1,
+      "mutant_case_inventory_sha256": "d4bc3d1089854e691bee8f98bf3666c038e4958810ae3a5306641c90244f8161",
+      "mutant_collection_inventory_sha256": "60fc67ec8823a548b4dbe8a850c5e56e386fd2a2dd27cc21fc7d430e141d1833",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "b5d28d3df44c92b69128fbb4ce439411f3a53e71af5bed46c9fbec1804aa52ae",
+        "log": "38fa2edc9d6fa00706ee331b41b7bae6c59b68ea4672b4e6a4f1892dc79f0453",
+        "import_proof": "53e1edd3276f8400d61a30aec338e0cd637b341a191f02a9978c4c64c4f10ee2"
+      }
+    },
+    {
+      "id": "R10-D4-INVERSE-ABS",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._caps",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "8ebcac695b93bf6eaff17ed65f50d6966788d40688724659971595c2235b212f",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_numeric_context.py::test_full_stored_construction_and_approval_ignore_hostile_decimal_context",
+          "definition_including_decorators_ast_sha256": "e52a831f7b852f2ed9807f2a1be88aff17dadda799042b92880febf4b23cd9d1",
+          "old_module_sha256": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071",
+          "provisional_current_module_sha256": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "a1003f48235600a98b9b",
+      "baseline_cases": 4,
+      "mutant_cases": 4,
+      "mutant_case_inventory_sha256": "1a93698e013d6ea30314793fb50896184481db1e728adbb379c75e4883999bca",
+      "mutant_collection_inventory_sha256": "8eeda83ffb1d98ab7fcbab2a4778a86209a4cd138c96cc7587dbf7e7b9afd09d",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "bc453b1070dc6e8f97d2bf7bbd88b7886d209f29963f617703215dbd3498b911",
+        "log": "986d711a05030e24fe4bd84a089e0541e527c2f13859bc51ae779c57ad06ee13",
+        "import_proof": "3061d62cbf95f505a1ccd4a1aa9789d5f5bdd7afeea48bd3f07031ae33883f67"
+      }
+    },
+    {
+      "id": "R10-D2-CLUSTER-MEMBERS",
+      "provisional_reuse_eligible": true,
+      "executed_at": "immutable run-0002 / bundle-0002 /12337caf",
+      "not_executed_at_new_checkpoint": true,
+      "source_path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._statistics_context",
+      "unchanged_production_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "unchanged_mutant_source_sha256": "437bc1db3db346d64a03a3be94b16b27930562ebb790c1bde0a41ff7c0a5db9b",
+      "selectors": [
+        {
+          "selector": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior",
+          "definition_including_decorators_ast_sha256": "22311b636af42183f0ca9b2733b99c4b43069aaaac5943038e0a8aba525b478e",
+          "old_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "provisional_current_module_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "definition_ast_unchanged": true
+        }
+      ],
+      "baseline_id": "060c322c2b41ef84d013",
+      "baseline_cases": 13,
+      "mutant_cases": 13,
+      "mutant_case_inventory_sha256": "f342f7980b6e56f4536575fb939a41a6e052e8796255f7253f4c0729b42dd1a5",
+      "mutant_collection_inventory_sha256": "ead133a7a5d70883f5565c6c90537e605c626f5af90248df3c4616f58bffff67",
+      "primary_review": {
+        "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-last29.json",
+        "sha256": "36fb2a1176ff1377446d654b1fecf25944ffd0bbff1236e13ef2f23447d56487",
+        "disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL"
+      },
+      "historical_receipt_sha256": {
+        "junit": "11c680d08ada730f7cba3361e4b5e49639545d9ababe7052fe53bf7d0171b185",
+        "log": "af5ce0294c35b08a39902c5e11e67ed6d40a352b9bda0524ebfd46906190c66d",
+        "import_proof": "52da44cfe7f9a4bcc356374d9d8ab6373a38ec7e6a71d9c8a0a512ac049285f2"
+      }
+    }
+  ],
+  "new_control_plan": {
+    "R10-M33-V": {
+      "add_selector": "tests/unit/risk/test_verify_gates.py::test_unjudged_depth_gate_age_is_independent_of_longer_economic_age",
+      "expected_direct_baseline_cases": 3,
+      "primary": "Original and judged10s-economic cases verify; same-depth unjudged raw5s gate refuses5s+1 only, equality passes. Mutant must contradict final explicitbool, not fail positive prerequisites/schema/seals."
+    },
+    "R10-M35-GLOBAL-E": {
+      "add_selector": "tests/unit/risk/test_engine_gates.py::test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol",
+      "expected_direct_baseline_cases": 1,
+      "primary": "Healthy separately judged symbol has emptyNTCs; only currentglobal carries ABNORMAL_LATENCY. Rawgate/publicverdict must retain exactlythatreason and noapproval."
+    },
+    "R10-M93-MONEY": {
+      "add_selectors": [
+        "tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text",
+        "tests/unit/risk/test_r10_record_golden.py::test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict"
+      ],
+      "expected_direct_baseline_cases": 9,
+      "primary": "Highprecision financialDecimal preserves explicit literal in plain/canonicalJSON. Typed original golden reserialization preserves originalcoords/bodyhash/full4015bytes. Original evaluator golden prerequisite failure alone earns no primarycredit."
+    }
+  },
+  "finalization_requirements": [
+    "Wait root final clean checkpoint and explicit refresh authorization before v8catalogue write.",
+    "Rehash complete known plus current strict inventory to detect additions/deletions; no further relevant production/helper/fixture/config/runner/image changes.",
+    "Revalidate53 perselector definition/decoratorAST and module imports/globals/helpers. Wholemodule selectors cannot inherit from unchangedfunctionname alone.",
+    "Keep all58IDs/status classes/local old/new/scope mutation semantics. Update references and only3 affected selector/primarynotes.",
+    "New3 green baselinegroups with complete case/collection and empty skipinventory before3targetedmutants; actual primaryreview mandatory.",
+    "Keep bundle2/run2 XML/log/import hashes verbatim. Inherited evidence belongs to old checkpoint, never claimed as executedatnewcheckpoint.",
+    "Independent v8/reuse readreview before root prepare/run. Final wholephasegate and acceptance remain root-owned."
+  ]
+}

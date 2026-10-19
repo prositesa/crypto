@@ -1500,6 +1500,48 @@ def test_worktrees_of_one_name_get_their_own_wip_refs(world: World) -> None:
     assert len([ref for ref in refs if ref.startswith("sync-wip/laptop/wt-")]) == 2
 
 
+def test_linked_checkout_sync_restores_only_original_cache_and_memory(world: World) -> None:
+    laptop, cloud = world.clone("laptop"), world.clone("cloud")
+    laptop.sync()
+    cloud.sync()
+    cloud.write(".cache/plan.md", "shared plan\n")
+    cloud_key = sync.MEMORY_KEY_RE.sub("-", str(cloud.path.resolve()))
+    cloud_memory = cloud.home / ".claude/projects" / cloud_key / "memory"
+    cloud_memory.mkdir(parents=True, exist_ok=True)
+    (cloud_memory / "MEMORY.md").write_text("same shared memory\n", encoding="utf-8")
+    cloud.sync()
+    linked = world.root / "copilot-worktrees/CRYPTO/generated-name"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    (linked / "unfinished.txt").write_text("local work must remain published\n", encoding="utf-8")
+    host = Host(runner=FakeRunner(), environ=laptop.env, home=laptop.home, system="Linux")
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = sync.main(["sync", "--repo", str(linked)], host=host)
+    assert code == EXIT_OK, out.getvalue()
+    assert (laptop.path / ".cache/plan.md").read_text() == "shared plan\n"
+    laptop_key = sync.MEMORY_KEY_RE.sub("-", str(laptop.path.resolve()))
+    laptop_memory = laptop.home / ".claude/projects" / laptop_key / "memory"
+    assert (laptop_memory / "MEMORY.md").read_text() == "same shared memory\n"
+    linked_key = sync.MEMORY_KEY_RE.sub("-", str(linked.resolve()))
+    assert not (laptop.home / ".claude/projects" / linked_key).exists()
+    assert not (linked / ".cache").exists()
+    assert laptop.machine_doc()["repo"] == str(laptop.path)
+    refs = laptop.machine_doc()["wip_refs"]
+    assert any("generated-name" in ref for ref in refs)
+
+
+def test_linked_context_uses_canonical_git_dir_and_branch(world: World) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "linked"
+    laptop.git("worktree", "add", "-q", "-b", "secondary", str(linked))
+    ctx = sync.make_context(
+        linked, runner=run_process, environ=laptop.env, home=laptop.home, system="Linux"
+    )
+    assert ctx.repo == laptop.path
+    assert ctx.git_dir == laptop.path / ".git"
+    assert sync.current_branch(ctx.git) == "main"
+
+
 def test_a_failed_code_push_is_a_failure(world: World) -> None:
     """F8: a code push that fails (here: refused by a hook) exits 1; the other refs still go."""
     hook = world.origin / "hooks" / "update"

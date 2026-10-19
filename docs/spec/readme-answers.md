@@ -270,3 +270,14 @@ not override committed fixes, saved gates or the user's latest consolidation pau
 The export omits attachment bytes/tool blocks and contains redactions and residual sensitive
 values, so it does not establish that deleting original chats/logs is lossless. Raw transcript
 and credentials stay outside publication. Use the SAME existing project/memory files.
+
+
+## 2026-10-19 — Enforce the existing single-folder decision for Copilot sync
+
+Follow-up audit found generated Copilot checkouts were restoring copies of shared cache
+and memory. The existing single-folder decision applies to synchronizer context selection
+as well as assistant instructions: linked invocations use original shared checkout paths,
+while unfinished edits are still snapshotted. Consolidation discovers current registered
+CRYPTO Copilot copies, preserves every readable byte, and refuses deletion on incomplete
+inventory or unmerged committed work. This is implementation of the existing decision,
+not a new product/trading rule. Copilot client worktree-mode configuration remains separate.

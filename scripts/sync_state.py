@@ -692,6 +692,14 @@ def make_context(
     """Resolve the repository and the machine name; ``create`` stores a new machine name."""
     env = child_environment(environ)
     top, git_dir, common = find_repository(repo or Path.cwd(), runner, env)
+    # All linked checkouts share enrollment/lock state. They must also share the ORIGINAL
+    # cache and Claude memory, rather than restoring thousands of files into every Copilot
+    # prewarm/worktree. WIP publication still inspects every registered worktree below.
+    if common.name == ".git" and top != common.parent:
+        original, original_dir, original_common = find_repository(common.parent, runner, env)
+        if original != common.parent or original_common != common:
+            raise SyncError("the original shared checkout could not be verified")
+        top, git_dir = original, original_dir
     git = Git(top, runner, env)
     done = git.run("rev-parse", "--show-object-format")
     algo = done.text().strip() if done.ok and done.text().strip() else "sha1"

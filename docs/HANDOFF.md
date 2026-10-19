@@ -23,6 +23,30 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- Copilot consolidation FIX READY, uploaded dynamic report verified: both current copies
+  are clean, no commits outside main; prewarm has no listed ignored files, umbrella has
+  >43k .cache files and long-path warnings. Older inventory was NOT complete, so no
+  deletion performed from cloud. scripts/sync_state.py now redirects linked-worktree
+  contexts to original shared checkout (cache, memory, branch/lock), retaining all WIP
+  publication. This prevents future duplicate cache restoration by NEW sync processes;
+  it does not switch off application-side worktree creation or update old script bytes in
+  an already-open checkout. Open assistants from original CRYPTO going forward.
+  scripts/consolidate_laptop.py now discovers registered Copilot copies of this repo,
+  supports detached prewarm checkouts, refuses unmerged unique commits, uses extended
+  Windows/UNC paths and Git core.longpaths per command, and raises on ALL os.walk errors.
+  Full SHA256 archive readback + unchanged source still precede removal. Private recovery
+  archives stay inside canonical secret/ directory. Main and other projects excluded.
+  Verification: 180 passed (whole sync unit suite + consolidation), lint/format and mypy
+  for both scripts pass. Includes canonical cache/memory restore via linked invocation,
+  WIP preservation, detached cleanup, long paths and inaccessible-subtree refusal.
+  Existing tests initially exposed a new TEST helper typo (nonexistent Machine.memory),
+  fixed before final passing run; no unresolved test failure. Windows execution of the
+  NEW fix remains pending. No full R8 disk gate rerun or R9/MV2 development.
+  Exact next: stop parallel Copilot sessions, bootstrap updated consolidation script from
+  GitHub in original CRYPTO, run --apply, then inspect latest consolidation manifest and
+  git worktree list. Do not claim actual Copilot deletion until laptop receipt arrives.
+
+
 - Current SAME consolidation claim: new Copilot report shows both replacement worktrees
   clean, no commits outside canonical main. Prewarm has no ignored files; umbrella lists
   43,623 .cache paths, plus Windows Filename too long warnings (listing INCOMPLETE).

@@ -57,16 +57,35 @@ VERIFIED = {
 REVIEW = "CRYPTO-REVIEW-20261019-081526"
 
 
+def extended_windows_name(name: str) -> str:
+    """Win32 extended paths support existing long test-fixture names without registry edits."""
+    if name.startswith("\\\\?\\"):
+        return name
+    if name.startswith("\\\\"):
+        return "\\\\?\\UNC\\" + name[2:]
+    return "\\\\?\\" + name
+
+
+def native(path: Path) -> Path:
+    return Path(extended_windows_name(str(path.absolute()))) if os.name == "nt" else path
+
+
+def walk_error(error: OSError) -> None:
+    # os.walk silently skips unreadable/too-long directories without onerror. That would
+    # turn a partial archive into false permission to delete an entire worktree.
+    raise error
+
+
 def digest(path: Path) -> str:
     h = hashlib.sha256()
-    with path.open("rb") as stream:
+    with native(path).open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             h.update(block)
     return h.hexdigest()
 
 
 def linked(path: Path) -> bool:
-    return path.is_symlink() or path.is_junction()
+    return native(path).is_symlink() or native(path).is_junction()
 
 
 def inventory(root: Path) -> dict[str, str]:
@@ -74,7 +93,8 @@ def inventory(root: Path) -> dict[str, str]:
     if linked(root):
         raise RuntimeError("Linked source directory refused")
     result = {}
-    for directory, dirs, files in os.walk(root, followlinks=False):
+    root = native(root)
+    for directory, dirs, files in os.walk(root, followlinks=False, onerror=walk_error):
         base = Path(directory)
         if base == root:
             dirs[:] = [name for name in dirs if name != ".git"]
@@ -95,7 +115,7 @@ def recovery_archive(root: Path, target: Path) -> dict[str, str]:
     target.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(target, "x", zipfile.ZIP_DEFLATED, allowZip64=True) as archive:
         for relative in before:
-            archive.write(root / relative, relative)
+            archive.write(native(root / relative), relative)
     with zipfile.ZipFile(target) as archive:
         if set(archive.namelist()) != set(before):
             raise RuntimeError("Recovery archive member mismatch")
@@ -116,14 +136,14 @@ def preserve_file(source: Path, target: Path) -> Path:
     if linked(target) or any(linked(parent) for parent in target.parents):
         raise RuntimeError("Linked destination refused")
     expected = digest(source)
-    if target.exists() and digest(target) != expected:
+    if native(target).exists() and digest(target) != expected:
         target = target.with_name(target.name + ".sync-conflict-" + expected[:16])
-    if target.exists():
+    if native(target).exists():
         if digest(target) != expected:
             raise RuntimeError("Conflict destination differs; refusing overwrite")
         return target
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with source.open("rb") as incoming, target.open("xb") as outgoing:
+    native(target.parent).mkdir(parents=True, exist_ok=True)
+    with native(source).open("rb") as incoming, native(target).open("xb") as outgoing:
         shutil.copyfileobj(incoming, outgoing)
     if digest(target) != expected:
         raise RuntimeError("Copied file verification failed")
@@ -138,17 +158,21 @@ def remove_review_duplicates(review: Path, home: Path) -> tuple[int, int]:
         original, copy = home / relative, review / relative
         if any(linked(parent) for parent in original.parents) or linked(original):
             continue
-        if original.is_file() and digest(original) == expected and digest(copy) == expected:
-            copy.unlink()
+        if native(original).is_file() and digest(original) == expected and digest(copy) == expected:
+            native(copy).unlink()
             deleted += 1
-    for directory, _, _ in os.walk(review, topdown=False):
+    for directory, _, _ in os.walk(native(review), topdown=False, onerror=walk_error):
         with suppress(OSError):
             Path(directory).rmdir()
     return deleted, len(before) - deleted
 
 
 def git(repo: Path, *args: str, optional: bool = False) -> bytes:
-    result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=False)
+    result = subprocess.run(
+        ["git", "-c", "core.longpaths=true", "-C", str(repo), *args],
+        capture_output=True,
+        check=False,
+    )
     if result.returncode and not optional:
         # Git diagnostics may include credential-bearing remotes. Keep output out of logs.
         raise RuntimeError(f"Git {args[0]} stopped (exit {result.returncode}); inspect locally")
@@ -196,6 +220,8 @@ def write_report(target: Path, report: ConsolidationReport) -> None:
 def preserve_pending(
     repo: Path, branch: str, private: Path, ss: ModuleType, ctx: Context
 ) -> list[str]:
+    if not branch:
+        return []  # A detached copy is retired only when its HEAD is already on main.
     wip = f"refs/remotes/origin/sync-wip/{ctx.machine}/{branch}"
     if not git(repo, "rev-parse", "--verify", wip, optional=True):
         return []
@@ -217,7 +243,7 @@ def copy_shared(repo: Path, source: Path, original: dict[str, str], ss: ModuleTy
             continue
         if ss.path_reason(relative):
             continue
-        if ss.content_reason((source / relative).read_bytes(), assignments=True):
+        if ss.content_reason(native(source / relative).read_bytes(), assignments=True):
             continue
         preserve_file(source / relative, repo / relative)
 
@@ -230,8 +256,11 @@ def retire_worktree(
     )
     if common.resolve() != (repo / ".git").resolve():
         raise RuntimeError("Folder is not linked to canonical CRYPTO; not removed")
-    if git(source, "symbolic-ref", "--short", "HEAD").decode().strip() != branch:
+    if git(source, "symbolic-ref", "--short", "HEAD", optional=True).decode().strip() != branch:
         raise RuntimeError("Worktree branch changed; not removed")
+    head = git(source, "rev-parse", "HEAD").strip()
+    if git(repo, "merge-base", head.decode(), "main").strip() != head:
+        raise RuntimeError("Unique committed work must be merged before removing this checkout")
     print("Archiving and verifying " + source.name, flush=True)
     archive = private / (source.name + ".zip")
     original = recovery_archive(source, archive)
@@ -243,6 +272,23 @@ def retire_worktree(
     # Local branches, refs, canonical .git and unrelated home folders are retained.
     git(repo, "worktree", "remove", "--force", str(source))
     return {"name": source.name, "files": len(original), "archive": str(archive)}, pending
+
+
+def retirement_candidates(
+    repo: Path, home: Path, ss: ModuleType, ctx: Context
+) -> list[tuple[Path, str]]:
+    """Only the known legacy folders and registered copies of THIS repo under Copilot."""
+    selected = {
+        home / name: branch
+        for name, branch in (("CRYPTO-brain", "brain-stage-a"), ("CRYPTO-lane", "lane-newfiles"))
+        if (home / name).exists()
+    }
+    copilot = home / "copilot-worktrees/CRYPTO"
+    for tree in ss.list_worktrees(ctx.git):
+        path = tree.path
+        if path not in {repo, copilot} and path.is_relative_to(copilot):
+            selected[path] = tree.branch
+    return sorted(selected.items(), key=lambda item: str(item[0]))
 
 
 def apply(repo: Path) -> None:
@@ -286,10 +332,8 @@ def apply(repo: Path) -> None:
         }
         target = repo / ".cache/reconciliation" / ("consolidation-" + stamp + ".json")
         write_report(target, report)
-        for name, branch in (("CRYPTO-brain", "brain-stage-a"), ("CRYPTO-lane", "lane-newfiles")):
-            if not (home / name).exists():
-                continue
-            retired, pending = retire_worktree(repo, home / name, branch, private, ss, ctx)
+        for source, branch in retirement_candidates(repo, home, ss, ctx):
+            retired, pending = retire_worktree(repo, source, branch, private, ss, ctx)
             report["retired"].append(retired)
             report["pending"].extend(pending)
             write_report(target, report)
@@ -318,7 +362,7 @@ def main() -> int:
     if not args.apply:
         print("Canonical: " + str(repo))
         print(
-            "Retires only the two known worktrees after verified recovery, "
+            "Retires known legacy and registered CRYPTO Copilot worktrees after recovery, "
             "and removes proven review duplicates."
         )
         return 0

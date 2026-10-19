@@ -214,3 +214,84 @@ def test_pending_code_survives_retirement_without_replacing_active_source(tmp_pa
     assert b"+unfinished local change" in (repo / pending[0]).read_bytes()
     assert (repo / "source.py").read_bytes() == b"committed baseline\n"
     assert not source.exists()
+
+
+def test_unreadable_directory_never_produces_a_partial_recovery_archive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "source"
+    file = put(source / "important.txt", b"must survive")
+
+    def unreadable(*_args: object, **kwargs: object) -> object:
+        callback = kwargs.get("onerror")
+        assert callable(callback), "walking without onerror silently omits unreadable files"
+        callback(PermissionError("unreadable subtree"))
+        return iter(())
+
+    monkeypatch.setattr(c.os, "walk", unreadable)
+    with pytest.raises(PermissionError):
+        c.recovery_archive(source, tmp_path / "backup.zip")
+    assert not (tmp_path / "backup.zip").exists()
+    assert file.read_bytes() == b"must survive"
+
+
+def test_long_path_files_survive_recovery_and_consolidation(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    relative = Path("p" * 180) / ("q" * 180) / "result.json"
+    original = put(c.native(source / relative), b"long-path evidence")
+    target = tmp_path / "canonical" / relative
+    expected = c.recovery_archive(source, tmp_path / "backup.zip")
+    assert expected[relative.as_posix()] == c.digest(original)
+    c.preserve_file(original, target)
+    assert c.digest(target) == c.digest(original)
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("C:\\long\\file", "\\\\?\\C:\\long\\file"),
+        ("\\\\server\\share\\file", "\\\\?\\UNC\\server\\share\\file"),
+        ("\\\\?\\C:\\long\\file", "\\\\?\\C:\\long\\file"),
+    ],
+)
+def test_extended_windows_names_preserve_drive_and_unc_paths(name: str, expected: str) -> None:
+    assert c.extended_windows_name(name) == expected
+
+
+def test_detached_prewarm_copy_can_retire_when_already_in_main(tmp_path: Path) -> None:
+    repo, source, private = make_worktree(tmp_path)
+    c.git(source, "checkout", "--detach")
+    ctx = cast("Context", SimpleNamespace(machine="test"))
+    result, _ = c.retire_worktree(repo, source, "", private, sync_state, ctx)
+    assert result["name"] == source.name
+    assert not source.exists()
+
+
+def test_unique_committed_work_blocks_retirement(tmp_path: Path) -> None:
+    repo, source, private = make_worktree(tmp_path)
+    c.git(source, "add", "source.py")
+    c.git(source, "commit", "-m", "unique committed change")
+    ctx = cast("Context", SimpleNamespace(machine="test"))
+    with pytest.raises(RuntimeError, match="Unique committed work"):
+        c.retire_worktree(repo, source, "lane-newfiles", private, sync_state, ctx)
+    assert source.exists()
+
+
+def test_candidates_include_only_this_repos_copilot_copies(tmp_path: Path) -> None:
+    repo, _, _ = make_worktree(tmp_path)
+    nested = tmp_path / "copilot-worktrees/CRYPTO/current-name"
+    prewarm = tmp_path / "copilot-worktrees/CRYPTO/prewarm-name"
+    unrelated = tmp_path / "copilot-worktrees/OTHER/keep"
+    c.git(repo, "worktree", "add", "-b", "current-name", str(nested))
+    c.git(repo, "worktree", "add", "--detach", str(prewarm))
+    c.git(repo, "worktree", "add", "-b", "other-name", str(unrelated))
+    host = sync_state.Host()
+    ctx = sync_state.make_context(
+        repo, runner=host.runner, environ=host.environ, home=tmp_path, system=host.system
+    )
+    selected = dict(c.retirement_candidates(repo, tmp_path, sync_state, ctx))
+    assert selected[nested] == "current-name"
+    assert selected[prewarm] == ""
+    assert selected[tmp_path / "CRYPTO-lane"] == "lane-newfiles"
+    assert unrelated not in selected
+    assert repo not in selected

@@ -76,6 +76,15 @@ or relax the store/ledger/product limits to pass. No new routine approval questi
 
 All assistants use the EXISTING project memory, not a new provider-specific memory file.
 
+User 2026-10-19, Copilot follow-up: sync invoked from a LINKED WORKTREE must resolve
+back to the original shared checkout before choosing cache, memory, branch and state
+paths. Publish unfinished worktree edits as WIP as before, but never restore another full
+cache or memory into a generated checkout. This does not disable the client application's
+worktree creation; assistants must still open/work from the original CRYPTO folder.
+Consolidation may retire currently registered Copilot copies of THIS repository only
+after complete verified recovery and checking their committed work already exists on
+main. Unreadable/too-long paths are a STOP, never an empty or complete inventory.
+
 User clarification, 2026-10-19: this reference is BIDIRECTIONAL. Codex reads and updates
 Claude's existing memory; Claude reads and updates those SAME files. GitHub carries the
 same shared project state for all assistants. Update existing files IN PLACE, with the

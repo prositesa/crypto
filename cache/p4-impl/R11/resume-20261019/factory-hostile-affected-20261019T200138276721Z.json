@@ -1,0 +1,27 @@
+{
+  "scope": "Only1 remaining hostile Decimal case; chosen-L guess removed in favor of independent money oracle from actual full approval",
+  "pins": {
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/unit/risk/test_reservation_factory.py": "4595ea84b20777111e7dcab0f2a6cfd4f30ff0e1d00df53779fe826d127ae382"
+  },
+  "after": {
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/unit/risk/test_reservation_factory.py": "4595ea84b20777111e7dcab0f2a6cfd4f30ff0e1d00df53779fe826d127ae382"
+  },
+  "stable": true,
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "pytest",
+    "tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context",
+    "-q",
+    "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\factory-tmp-20261019T200138276721Z",
+    "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\factory-hostile-affected-20261019T200138276721Z.xml"
+  ],
+  "exit_code": 1,
+  "elapsed_s": 2.1851025999931153,
+  "stdout": "F                                                                        [100%]\n================================== FAILURES ===================================\n_ test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context _\n\n    def test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context() -> None:\n        context, answer = _bundle(_case(unit=\"linear-contract\"))\n        assert answer.approval is not None\n        independent_margin = _ceil_money(\n            Fraction(answer.approval.quantity)\n            * Fraction(\".01\")\n            * Fraction(answer.approval.entry_price)\n            / answer.approval.target_leverage\n        )\n        expected = _produce(context)\n        hostile = Context(prec=2, Emin=-1, Emax=1)\n        for signal in hostile.traps:\n            hostile.traps[signal] = True\n        with localcontext(hostile):\n>           actual = _produce(context)\n                     ^^^^^^^^^^^^^^^^^\n\ntests\\unit\\risk\\test_reservation_factory.py:413: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\ntests\\unit\\risk\\test_reservation_factory.py:229: in _produce\n    expected_record_bytes=context.cited_record().to_json().encode(\"ascii\"),\n                          ^^^^^^^^^^^^^^^^^^^^^^\nsrc\\trader_domain\\risk_replay.py:778: in cited_record\n    return context._record(context._checked_answer())  # noqa: SLF001 - fresh same-class instance\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = DecisionContextV2(payload=_PayloadV2(version=2, decision=_Payload(version=1, intent=TradeIntent(book=<RiskBook.PAPER: ...ddddddddddddddddddddddddddddddddddd'), context_hash='ce60d02aededffa4861f1f6d822737eca9381db46751604dbc29a034cfc52a9a')\n\n    def _checked_answer(self) -> GateAnswer:\n        data = self.payload\n        originals = data.decision\n        derived, policy = originals.derived.restore(), originals.policy.restore()\n        answer = GateAnswer.model_validate(\n            plain_object(\n                evaluate_stored(\n                    originals.intent,\n                    originals.inputs,\n                    originals.limits,\n                    originals.pre_state,\n                    derived,\n                    policy,\n                )\n            )\n        )\n        if canonical_bytes(plain_object(answer)) != canonical_bytes(\n            plain_object(data.expected_answer)\n        ):\n>           raise ValueError(\"v2 actual complete answer differs from its expected answer\")\nE           ValueError: v2 actual complete answer differs from its expected answer\n\nsrc\\trader_domain\\risk_replay.py:752: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context\n1 failed in 0.88s\n",
+  "stderr": "",
+  "history": ".cache\\p4-impl\\R11\\resume-20261019\\factory-history\\hostile-affected-20261019T200138276721Z"
+}

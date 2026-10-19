@@ -1,0 +1,10 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\NSDAA\CRYPTO\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'gate' -> database=None, deadline=None, print_blob=True, max_examples=500, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: C:\Users\NSDAA\CRYPTO
+configfile: pyproject.toml
+plugins: anyio-4.15.1, hypothesis-6.168.5, cov-7.1.0
+collecting ... collected 1 item
+
+tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection 

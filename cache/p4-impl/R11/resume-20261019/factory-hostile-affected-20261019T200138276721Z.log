@@ -1,0 +1,59 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context _
+
+    def test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context() -> None:
+        context, answer = _bundle(_case(unit="linear-contract"))
+        assert answer.approval is not None
+        independent_margin = _ceil_money(
+            Fraction(answer.approval.quantity)
+            * Fraction(".01")
+            * Fraction(answer.approval.entry_price)
+            / answer.approval.target_leverage
+        )
+        expected = _produce(context)
+        hostile = Context(prec=2, Emin=-1, Emax=1)
+        for signal in hostile.traps:
+            hostile.traps[signal] = True
+        with localcontext(hostile):
+>           actual = _produce(context)
+                     ^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_reservation_factory.py:413: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_reservation_factory.py:229: in _produce
+    expected_record_bytes=context.cited_record().to_json().encode("ascii"),
+                          ^^^^^^^^^^^^^^^^^^^^^^
+src\trader_domain\risk_replay.py:778: in cited_record
+    return context._record(context._checked_answer())  # noqa: SLF001 - fresh same-class instance
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = DecisionContextV2(payload=_PayloadV2(version=2, decision=_Payload(version=1, intent=TradeIntent(book=<RiskBook.PAPER: ...ddddddddddddddddddddddddddddddddddd'), context_hash='ce60d02aededffa4861f1f6d822737eca9381db46751604dbc29a034cfc52a9a')
+
+    def _checked_answer(self) -> GateAnswer:
+        data = self.payload
+        originals = data.decision
+        derived, policy = originals.derived.restore(), originals.policy.restore()
+        answer = GateAnswer.model_validate(
+            plain_object(
+                evaluate_stored(
+                    originals.intent,
+                    originals.inputs,
+                    originals.limits,
+                    originals.pre_state,
+                    derived,
+                    policy,
+                )
+            )
+        )
+        if canonical_bytes(plain_object(answer)) != canonical_bytes(
+            plain_object(data.expected_answer)
+        ):
+>           raise ValueError("v2 actual complete answer differs from its expected answer")
+E           ValueError: v2 actual complete answer differs from its expected answer
+
+src\trader_domain\risk_replay.py:752: ValueError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context
+1 failed in 0.88s

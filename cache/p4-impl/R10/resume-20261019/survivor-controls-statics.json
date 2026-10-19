@@ -1,0 +1,24 @@
+{
+  "schema": "r10-static-tool-transcript-record-v1",
+  "scope": "Record of the three completed direct tool commands; no commands rerun by producing this file",
+  "runtime": "canonical .venv/Scripts/python.exe on Windows laptop",
+  "same_targets_each_command": [
+    "tests/unit/risk/test_verify_gates.py",
+    "tests/unit/risk/test_engine_gates.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_r10_record_golden.py"
+  ],
+  "commands": [
+    {"module_args": ["ruff", "check"], "exit_code": 0, "stdout": "All checks passed!"},
+    {"module_args": ["ruff", "format", "--check"], "exit_code": 0, "stdout": "4 files already formatted"},
+    {"module_args": ["mypy", "--strict"], "exit_code": 0, "stdout": "Success: no issues found in 4 source files"}
+  ],
+  "hashes_matching_completed_focused_receipt": {
+    "tests/unit/risk/test_engine_gates.py": "3a20812ee37517ac9297fc93532c4467e36b5bf512f37288ddaca2c5b8cefc6f",
+    "tests/unit/risk/test_r10_record_golden.py": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+    "tests/unit/risk/test_records.py": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "tests/unit/risk/test_verify_gates.py": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38"
+  },
+  "focused_receipt": "survivor-controls-linux.json",
+  "whole_phase_acceptance": false
+}

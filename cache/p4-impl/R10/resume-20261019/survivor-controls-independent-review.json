@@ -1,0 +1,214 @@
+{
+  "schema": "r10-survivor-controls-independent-read-review-v1",
+  "reviewer": "/root/recorder_review",
+  "written_utc": "2026-10-19T16:44:48.801835+00:00",
+  "status": "NO_CONCRETE_BLOCKER_FOR_NEW_BASELINE_CONTROLS_MUTANT_RERUN_PENDING",
+  "root_base_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+  "scope": "Exact four test-only changes; no production changes, no test or mutant reruns by reviewer.",
+  "test_sha256": {
+    "tests/unit/risk/test_verify_gates.py": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+    "tests/unit/risk/test_engine_gates.py": "3a20812ee37517ac9297fc93532c4467e36b5bf512f37288ddaca2c5b8cefc6f",
+    "tests/unit/risk/test_records.py": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "tests/unit/risk/test_r10_record_golden.py": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57"
+  },
+  "selected_source_and_helper_sha256": {
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_records.py": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
+    "src/trader_domain/risk_verdict.py": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c",
+    "tests/unit/risk/test_verify_independence.py": "c5833bae0ca1513badf1d5d57d60d4912cee614946e9850c887db55b2413a73d"
+  },
+  "fixture": {
+    "path": "tests/fixtures/risk/r10-approved-check-v1.json",
+    "bytes": 4015,
+    "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+    "in_667_watched_inventory": false,
+    "evidence": "Current literal pin match plus executed independent length/file/body literal assertions; do not infer fixture stability from the667 hash inventory."
+  },
+  "findings": [],
+  "controls": [
+    {
+      "id": "M33-V",
+      "test": "tests/unit/risk/test_verify_gates.py:206",
+      "selector": "test_unjudged_depth_gate_age_is_independent_of_longer_economic_age",
+      "producer_or_positive": "Actual approved baseline evaluated under raw5s policy/economic10s. Same retimed physical depth passes judged-book independent verification at all three ages; legitimate seals rebound by _resealed.",
+      "direct_oracle": "Book-unjudged only:5s-1ns=>True,5s=>True,5s+1ns=>False.",
+      "source_refs": [
+        "src/trader_domain/risk_verify.py:125",
+        "src/trader_domain/risk_verify.py:197",
+        "tests/unit/risk/test_verify_gates.py:38"
+      ],
+      "masking_removed": "Independent economic age cannot explain the5s+1ns failure after the judged SAME-depth positive.",
+      "new_kill_credit": 0
+    },
+    {
+      "id": "M35-GLOBAL-E",
+      "test": "tests/unit/risk/test_engine_gates.py:160",
+      "selector": "test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol",
+      "producer_or_positive": "approved_case baseline plus real healthy Phase3 SymbolQuality and separately produced faulty current GlobalQuality, not copied code tuples.",
+      "direct_oracle": "Symbol/healthy global contain noNTC; current global exactly ABNORMAL_LATENCY; exact sole report/public reason retained and approval refused.",
+      "source_refs": [
+        "tests/unit/risk/gate_support.py:97",
+        "tests/unit/risk/gate_support.py:105",
+        "src/trader_domain/risk_evaluate.py:895"
+      ],
+      "masking_removed": "Healthy symbol no longer carries duplicated global NTC that hid deletion of global propagation.",
+      "new_kill_credit": 0
+    },
+    {
+      "id": "M93-MONEY-TEXT",
+      "test": "tests/unit/risk/test_records.py:100",
+      "selector": "test_a_decimal_is_written_as_its_canonical_text",
+      "literal": "100000000.12345678901234567890123456789",
+      "direct_oracle": "Both plain Decimal and canonical JSON equal independently written exact text; no approval/economic prerequisite.",
+      "source_refs": [
+        "src/trader_domain/risk_records.py:102"
+      ],
+      "new_kill_credit": 0
+    },
+    {
+      "id": "M93-MONEY-TYPED-GOLDEN",
+      "test": "tests/unit/risk/test_r10_record_golden.py:61",
+      "selector": "test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict",
+      "direct_oracle": "Original literal parsed and typed, full check_record rebuilt using original chain/time coords; literal body hash and every canonical byte must match.",
+      "source_refs": [
+        "tests/unit/risk/test_r10_record_golden.py:79",
+        "src/trader_domain/risk_verdict.py:302",
+        "src/trader_domain/risk_verdict.py:315",
+        "src/trader_domain/risk_verdict.py:668"
+      ],
+      "masking_removed": "Standalone readback does not invoke approved_case; original pre-golden CALC_FAILURE cannot count as this oracle.",
+      "exclusion": "Standalone typed-record roundtrip, not D7 reconstruction of stored inputs/state/policy/DerivedInputs.",
+      "new_kill_credit": 0
+    }
+  ],
+  "reused_verification": {
+    "linux_receipt": {
+      "path": ".cache/p4-impl/R10/resume-20261019/survivor-controls-linux.json",
+      "sha256": "f9198e0cf76ce091dc20e8c2f2780f3435713a9d1f0593f37834bc6f6afdb419",
+      "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "python": "3.14.8",
+      "counts": {
+        "tests": 233,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "junit_seconds": 15.876,
+      "files_unchanged": true,
+      "watched_files": 667,
+      "exact_reviewed_pins_match": true,
+      "phase_acceptance": false
+    },
+    "linux_xml": {
+      "path": ".cache/p4-impl/R10/resume-20261019/survivor-controls-linux.xml",
+      "sha256": "1aa52c2768ebb08130e7fe2e51ccae30ef90ebd2926623046534d378f24b86e4"
+    },
+    "linux_log": {
+      "path": ".cache/p4-impl/R10/resume-20261019/survivor-controls-linux.log",
+      "sha256": "64e2bf876d8662aee73521dbf28a7cc1875ead95b018a21e5a6ca8a701332595"
+    },
+    "statics_receipt": {
+      "path": ".cache/p4-impl/R10/resume-20261019/survivor-controls-statics.json",
+      "sha256": "6ca0a6b5f39d6d50f621684f79ea8ca0b8ab847911daf9c86346e22232c79d0c",
+      "provenance": "Root record of three prior direct commands, not rerun by this review.",
+      "results": [
+        {
+          "args": [
+            "ruff",
+            "check"
+          ],
+          "exit_code": 0,
+          "stdout": "All checks passed!"
+        },
+        {
+          "args": [
+            "ruff",
+            "format",
+            "--check"
+          ],
+          "exit_code": 0,
+          "stdout": "4 files already formatted"
+        },
+        {
+          "args": [
+            "mypy",
+            "--strict"
+          ],
+          "exit_code": 0,
+          "stdout": "Success: no issues found in 4 source files"
+        }
+      ]
+    },
+    "new_selector_cases_in_saved_inventory": [
+      [
+        "tests.unit.risk.test_verify_gates",
+        "test_unjudged_depth_gate_age_is_independent_of_longer_economic_age[4999999999]"
+      ],
+      [
+        "tests.unit.risk.test_verify_gates",
+        "test_unjudged_depth_gate_age_is_independent_of_longer_economic_age[5000000000]"
+      ],
+      [
+        "tests.unit.risk.test_verify_gates",
+        "test_unjudged_depth_gate_age_is_independent_of_longer_economic_age[5000000001]"
+      ],
+      [
+        "tests.unit.risk.test_engine_gates",
+        "test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol"
+      ],
+      [
+        "tests.unit.risk.test_records",
+        "test_a_decimal_is_written_as_its_canonical_text[number7-100000000.12345678901234567890123456789]"
+      ],
+      [
+        "tests.unit.risk.test_r10_record_golden",
+        "test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict"
+      ]
+    ]
+  },
+  "historical_results_preserved": {
+    "root_reported_run0002": {
+      "automatic_kill_candidates": 54,
+      "survivors": 2,
+      "equivalents": 2
+    },
+    "first29_review": {
+      "path": ".cache/p4-impl/R10/resume-20261019/mutation-primary-review-first29.json",
+      "sha256": "e3b7dd8be4edc29affd9087a3b9070b12b73d401a6180034c3f9d716c3f09848",
+      "accepted_primary_kills": 24,
+      "survivors": [
+        "R10-M33-V",
+        "R10-M35-GLOBAL-E"
+      ],
+      "golden_primary_not_reached": [
+        "R10-M93-MONEY"
+      ],
+      "equivalents_zero_credit": [
+        "R10-SESSION-NS-E",
+        "R10-SESSION-NS-V"
+      ]
+    },
+    "m93_actual_earlier_outcome": "CALC_FAILURE at approved_case prerequisite before full literal assertion; uncredited primary golden kill.",
+    "m93_review_sha256": "79b2c74a7dc24cc462cc6099be9dfa7fb44f3c1403ddd7f30d0b1c96bbebdb2e",
+    "historical_outcome_rewrites": 0,
+    "new_mutant_execution_count": 0,
+    "new_kill_credit": 0
+  },
+  "remaining_acceptance": [
+    "New immutable bundle/catalogue pins selecting these direct controls; baseline/proof inventories must match.",
+    "Actual new mutant runs and independent primary-failure-site review; no inferred kill credit.",
+    "Full R10 acceptance remains incomplete; earlier full gate predates these test changes."
+  ],
+  "r10_accepted": false,
+  "activity": {
+    "test_runs": 0,
+    "mutant_runs": 0,
+    "source_test_edits": 0,
+    "router_calls": 0,
+    "sync_operations": 0,
+    "cache_review_files_written": 2
+  },
+  "review_md_sha256": "6b4b4b522d7220ca9be4202503b721820d7c9542227eb8a9b283c32cf0bba6b0"
+}

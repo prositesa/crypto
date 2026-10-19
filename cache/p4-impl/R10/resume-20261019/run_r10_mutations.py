@@ -143,6 +143,13 @@ def run(args) -> int:
             or images[0]["Os"] != "linux" or images[0]["Architecture"] != "amd64"):
         raise ValueError("Actual local image identity/platform differs from reviewed request")
     gate = load("r10_gate_host_pinned", ROOT / "scripts/linux_gate.py")
+
+    class WritableTmpfs(gate.Mount):
+        """Anonymous scratch accessible to the unchanged unprivileged UID1000."""
+
+        def option(self) -> str:
+            return super().option() + ",tmpfs-mode=1777"
+
     output = new_directory(RUNS, "run")
     env = {**gate.LEG_ENVIRONMENTS["B"], "LC_ALL": "C", "PYTHONHASHSEED": "1",
            "HYPOTHESIS_PROFILE": "gate", "PYTHONDONTWRITEBYTECODE": "1"}
@@ -155,8 +162,8 @@ def run(args) -> int:
             gate.source_mount(ROOT),
             gate.Mount(target="/harness", source=str(bundle_path), kind="bind", readonly=True),
             gate.Mount(target="/evidence", source=str(output), kind="bind"),
-            gate.Mount(target="/work", kind="tmpfs"), gate.Mount(target="/scratch", kind="tmpfs"),
-            gate.Mount(target="/tmp", kind="tmpfs"),
+            WritableTmpfs(target="/work", kind="tmpfs"), WritableTmpfs(target="/scratch", kind="tmpfs"),
+            WritableTmpfs(target="/tmp", kind="tmpfs"),
         ), env=tuple(sorted(env.items())), labels=((gate.LABEL_KEY, "1"), (gate.LABEL_KEY + ".label", "P4-R10-mutations")),
     )
     request = {"schema": "r10-mutation-host-request-v1", "bundle": str(bundle_path),

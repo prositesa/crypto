@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/harness/r10_mutations_inner.py", line 287, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/harness/r10_mutations_inner.py", line 67, in main
+    target.parent.mkdir(parents=True, exist_ok=True)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/work/.claude'

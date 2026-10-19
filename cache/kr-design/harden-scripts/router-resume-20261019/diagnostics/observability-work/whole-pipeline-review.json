@@ -1,0 +1,182 @@
+{
+  "schema": "observer-whole-pipeline-author-read-review-v1",
+  "status": "NO_CONCRETE_PIPELINE_BLOCKER_FOR_LOCAL_PACED120_READINESS_ROOT_PARALLEL_REVIEW_PENDING",
+  "reviewer": "/root/recorder_review",
+  "independence": "This reviewer authored the harness/tests/helper. This is an explicit fresh author read-audit, not an independent-author approval. Root is reading all frozen source in parallel and owns the independent acceptance decision.",
+  "scope": "Read-only frozen source/test/helper review. No executions, test reruns, benchmark, native/router operation, source edit, staging or deployment during this review.",
+  "files": {
+    "xv_observed_replay.py": {
+      "sha256": "260b73e9ec296bfbd1d541aa587bcfebb9147fc7062c5b5bfe3166de1273d654",
+      "bytes": 18254,
+      "definitions": {
+        "load_pinned": 35,
+        "load_inputs": 48,
+        "storage_facts": 58,
+        "ReplayContext": 89,
+        "adapted_replay": 221,
+        "replay": 269,
+        "main": 293,
+        "__init__": 90,
+        "connector": 112,
+        "top_event": 141,
+        "capture_terminal": 147,
+        "extend": 156,
+        "assess": 175,
+        "Adapt": 226,
+        "checked": 113,
+        "visit_ClassDef": 227,
+        "visit_Assign": 238,
+        "visit_Expr": 252
+      }
+    },
+    "test_xv_observed_replay.py": {
+      "sha256": "67862f9cf95f82e40a536de4395c83a323206a398464d185cf5ee43f6df6dd7f",
+      "bytes": 12367,
+      "definitions": {
+        "fixture_bundle": 27,
+        "source": 48,
+        "run": 53,
+        "WholePathControls": 60,
+        "test_pins_and_reused_feed_decode_and_sampler_are_unchanged": 61,
+        "test_actual_sink_dayfile_both_arms_semantics_counts_factory_and_cleanup": 82,
+        "test_two_production_reports_plus_terminal_counts_and_negative_omission": 108,
+        "test_corrupt_received_frame_is_rejected_by_actual_decode_path": 132,
+        "test_skipped_semantic_top_is_rejected_by_actual_feed_audit_and_readback": 145,
+        "test_actual_disconnect_reconnect_refuses_second_connection": 161,
+        "test_observer_clock_fault_does_not_lose_frames_but_refuses_metrics": 181,
+        "test_caught_production_flush_error_remains_visible_and_fails": 193,
+        "test_unknown_guard_filesystem_cannot_be_accepted_as_unpaused": 208,
+        "test_options_clock_tail_readback_and_original_threshold_negative_controls": 213,
+        "nested": 65,
+        "fast_reports": 111,
+        "CorruptWire": 134,
+        "MissingSymbol": 149,
+        "ReconnectWire": 163,
+        "broken_clock": 183,
+        "fail_once": 197,
+        "recv": 164,
+        "handle": 150,
+        "__aenter__": 168
+      }
+    },
+    "run_whole_pipeline_checks.py": {
+      "sha256": "a44b321e5bdfe3b79a037901a61769a5fef53902185662f89caaa6ce25db9a38",
+      "bytes": 3696,
+      "definitions": {
+        "sha": 21,
+        "main": 25
+      }
+    }
+  },
+  "existing_receipt": {
+    "path": ".cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/whole-pipeline-controls-20261019T160508349577Z.json",
+    "sha256": "022ace257b07e8de488ef2451145b08b6acf105dd4857317f32c2ff0d7b02973",
+    "image": "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+    "exit_code": 0,
+    "inputs_unchanged": true,
+    "canonical_unchanged": true,
+    "stderr": "test_actual_disconnect_reconnect_refuses_second_connection (__main__.WholePathControls.test_actual_disconnect_reconnect_refuses_second_connection) ... ok\ntest_actual_sink_dayfile_both_arms_semantics_counts_factory_and_cleanup (__main__.WholePathControls.test_actual_sink_dayfile_both_arms_semantics_counts_factory_and_cleanup) ... ok\ntest_caught_production_flush_error_remains_visible_and_fails (__main__.WholePathControls.test_caught_production_flush_error_remains_visible_and_fails) ... ok\ntest_corrupt_received_frame_is_rejected_by_actual_decode_path (__main__.WholePathControls.test_corrupt_received_frame_is_rejected_by_actual_decode_path) ... ok\ntest_observer_clock_fault_does_not_lose_frames_but_refuses_metrics (__main__.WholePathControls.test_observer_clock_fault_does_not_lose_frames_but_refuses_metrics) ... ok\ntest_options_clock_tail_readback_and_original_threshold_negative_controls (__main__.WholePathControls.test_options_clock_tail_readback_and_original_threshold_negative_controls) ... ok\ntest_pins_and_reused_feed_decode_and_sampler_are_unchanged (__main__.WholePathControls.test_pins_and_reused_feed_decode_and_sampler_are_unchanged) ... ok\ntest_skipped_semantic_top_is_rejected_by_actual_feed_audit_and_readback (__main__.WholePathControls.test_skipped_semantic_top_is_rejected_by_actual_feed_audit_and_readback) ... ok\ntest_two_production_reports_plus_terminal_counts_and_negative_omission (__main__.WholePathControls.test_two_production_reports_plus_terminal_counts_and_negative_omission) ... ok\ntest_unknown_guard_filesystem_cannot_be_accepted_as_unpaused (__main__.WholePathControls.test_unknown_guard_filesystem_cannot_be_accepted_as_unpaused) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 2.698s\n\nOK\n"
+  },
+  "blocking_findings": [],
+  "assessed_contracts": [
+    {
+      "area": "Pinned inputs and production fidelity",
+      "refs": [
+        "xv_observed_replay.py:35",
+        "xv_observed_replay.py:48",
+        "xv_observed_replay.py:221",
+        "test_xv_observed_replay.py:61"
+      ],
+      "result": "Exact accepted replay500c, baseline11f, observation candidate1879, genuine bundle00b and real17.2 loader581 are pinned. Six counted AST hooks modify only benchmark plumbing; accepted decode/AuditedFeed/expected-symbol logic, pacing/sampler/assess and actual source methods are reused. The existing focused proof compares semantic AST for decode/AuditedFeed and actual sampler/wire identity. No counterfactual feed, arithmetic or conflation copy exists."
+    },
+    {
+      "area": "Observed Sink and supported factory",
+      "refs": [
+        "xv_observed_replay.py:90",
+        "xv_observed_replay.py:112",
+        "xv_observed_replay.py:141"
+      ],
+      "result": "Inner accepted AuditedSink inherits plain Sink for baseline and actual ObservedBinanceSink for observed. The same observer object reaches run_venue, flusher and lag_reporter. Independent top audit runs before unchanged super-chain. Fake connect validates exact production URL/options and instantiates the real17.2 public constructor/factory with its supported create_connection subclass. No await/handshake/data_received occurs, so callback counters must remain zero and transport_exercised remains false."
+    },
+    {
+      "area": "CPU closure and unchanged acceptance",
+      "refs": [
+        "xv_observed_replay.py:175",
+        "xv_observed_replay.py:269",
+        "test_xv_observed_replay.py:213"
+      ],
+      "result": "Original accepted assess remains called unchanged. Each full arm remains3000raw/s,120s,360000frames,delivery<=120.05s,cpu<=.7core,loop p99<=20ms. Terminal independent10ms sample and maximum actual-production/independent lag p99 are retained; actual production lag rows are required at120s. Original inner CPU is retained. Gate CPU is conservatively at least inner CPU and includes AST adaptation, task cancellation/join, force-sync, executor shutdown, terminal observer/storage audit, readback and temporary-directory deletion. No observer work is subtracted from either arm.",
+      "limits": "Input/package loading and ReplayContext setup/expected-count preparation are outside the measured outer CPU interval; report/result serialization and final assessment after the outer CPU sample are audit/report work excluded from it. This is runtime replay, not whole-process startup/CLI CPU."
+    },
+    {
+      "area": "Semantic accounting and actual publication",
+      "refs": [
+        "xv_observed_replay.py:141",
+        "xv_observed_replay.py:156",
+        "xv_observed_replay.py:175",
+        "test_xv_observed_replay.py:82",
+        "test_xv_observed_replay.py:132",
+        "test_xv_observed_replay.py:145",
+        "test_xv_observed_replay.py:161"
+      ],
+      "result": "Expected per-symbol book counts come from unchanged genuine raw capture symbols/cycle arithmetic. Independent top count and ordered semantic-input digest do not reconstruct a feed. Accepted per-frame handler/decode audits remain active; exact raw-frame count, actual readback symbol set exactly all13, one connection, expected sends and unexpected-gap/task/decode/handler failures remain required. Method calls alone do not prove publication: all13 are read back from actual DayFile output. Functional controls exercise actual corrupt decode, omitted semantic publication and a real disconnect into second-entry refusal."
+    },
+    {
+      "area": "Observer windows and flusher errors",
+      "refs": [
+        "xv_observed_replay.py:147",
+        "xv_observed_replay.py:156",
+        "xv_observed_replay.py:175",
+        "test_xv_observed_replay.py:108",
+        "test_xv_observed_replay.py:181",
+        "test_xv_observed_replay.py:193"
+      ],
+      "result": "Terminal snapshot occurs after production tasks stop/join and Sink/executor close, inside the inner CPU boundary. Persisted diag_v1 windows plus terminal partial are recomputed and compared with independently audited top counts; cached totals alone are insufficient. Validity/errors/unknown-symbol counts, contiguous indices/times, first prefix, zero fabricated callbacks, positive actual flusher exercise and escaped flusher errors are checked. A caught production flusher OSError remains a benchmark failure. A clock fault can preserve payload output but cannot create accepted zero metrics. Terminal partial is explicitly not fabricated as a production lag row."
+    },
+    {
+      "area": "Isolation, filesystem facts and helper",
+      "refs": [
+        "xv_observed_replay.py:58",
+        "xv_observed_replay.py:147",
+        "xv_observed_replay.py:269",
+        "xv_observed_replay.py:293",
+        "run_whole_pipeline_checks.py:25"
+      ],
+      "result": "Accepted replay redirects ROOT to an unpredictable owned TemporaryDirectory, runs no main/take_lock/NameCheck REST, joins tasks/executor and closes real files before readback/deletion. Network is refused; local helper additionally uses exact pinned image, pull-never/network-none/read-only mounts/container and64MiB tmpfs. Reserve policy and .05s/1s durability intervals are unchanged. Real guard target is read-only, optionally explicitly overridden/reported for local controls; paused or unknown final filesystem observation fails. Bounded mountinfo/statvfs/device facts are recorded.",
+      "limits": "Final filesystem facts and guard state are not a complete trace of every guard statvfs probe. Temporary storage and empty finished-day history do not validate production NVMe or gzip/summary contention."
+    }
+  ],
+  "nonblocking_notes": [
+    {
+      "priority": 2,
+      "area": "Focused two-window test scheduling",
+      "refs": [
+        "test_xv_observed_replay.py:108"
+      ],
+      "issue": "The passed functional test speeds production report cadence to20ms/5ms and requires a nonempty terminal top window during a real120ms delivery. Under a different event-loop/host scheduling phase, the last report can fall after delivery and legitimately leave zero terminal top counts, or fewer reports can be scheduled. This is potential test timing sensitivity, not evidence of payload loss or a discovered120s acceptance defect.",
+      "effect": "Existing final10PASS receipt remains valid. Main CLI does not use this test-only cadence. A future repeat failure needs deterministic window/producer control, not a threshold/duration waiver or endless reruns.",
+      "edit_status": "No edit proposed in this frozen review; root may record/defer unless a concrete repeat failure appears."
+    },
+    {
+      "priority": 2,
+      "area": "Focused helper timeout receipt/cleanup",
+      "refs": [
+        "run_whole_pipeline_checks.py:25"
+      ],
+      "issue": "subprocess.run(...timeout=60) is not caught; TimeoutExpired would exit before the evidence JSON is written. Killing a Docker client on timeout does not itself prove a daemon container terminated, and this helper has no named-container finally cleanup.",
+      "effect": "Not observed in the successful2.698s focused receipt and does not alter its hashes/results. This helper only runs the focused unittest file, not the proposed120s replay. It should not be reused as a120s/native benchmark supervisor; a separate parent-reviewed bounded local driver needs its own timeout receipt/cleanup policy.",
+      "edit_status": "No helper edit or extra run during this review."
+    }
+  ],
+  "scope_limits": [
+    "This is readiness for parent-reviewed LOCAL paced120 execution only; no120s execution has occurred and no performance acceptance is inferred from10functional tests.",
+    "Focused fixtures intentionally use a labelled non-contiguous13-first-symbol subset and one test modifies report cadence. CLI accepts only the full pinned genuine clip and original production cadence. These unit controls cannot replace a full-rate run.",
+    "Both arms add identical per-top JSON/digest audit overhead included in measured CPU/loop delay. Their results are conservative scoped pipeline measurements, not a pure estimate of product observer overhead alone.",
+    "Real WebSocket framing/TLS/network/backpressure/chunk occupancy are excluded. Zero callback counters are explicitly unexercised, not accepted short callbacks.",
+    "Source maintenance task executes but fresh temporary output contains no historical finished-day workload. Completed-day gzip/summary contention, real NVMe/fsync/cache behavior and first-day live acceptance remain outside proof.",
+    "Semantic digest/count equivalence is checked across both arms in functional controls; each future full CLI arm produces its own digest for parent comparison. Full real-time file bytes need not match because receive timestamps and permitted conflation depend on scheduling.",
+    "Retained live Binance20ms violations/heavy windows are not cleared; a3000/s scoped pass cannot prove behavior at observed10k–13k/s bursts or start24h/60day acceptance.",
+    "Canonical11f/manifest/auto-deploy were not changed, and this review grants no native writes, staging/deployment, production source replacement or rate/buffer/threshold/durability change."
+  ],
+  "next": "Root completes its parallel independent source read and chooses an isolated local paced120 driver after current gate priorities. Keep260b/6786/a44b frozen; no further checks or implementation from this reviewer."
+}

@@ -32,6 +32,27 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- ROUTER SPLIT LIVE, SAME claim, 2026-10-19 13:32UTC: synchronizer successfully
+  installed reviewed helper/start/xv source99d986e0 and baseline harness819951b2.
+  Six recognized live processes, own EX locks/two-holder SH legacy gate,13 disjoint
+  Kraken books plus one FX owner verified. All11 installed files match canonical hashes.
+  NEW split harnessdd7c89c9 FAILED its real native0.12s --selftest and was rolled back
+  alone; source/services remain running. Second diagnostic-only after-check preserves
+  identical test/exit and captures public stdout/stderr in /tmp, fetched locally to
+  router-resume/native-selftest/attempt2/: exact204+516 frames/semantics PASS, but majors
+  p9958.027ms/CPU0.667, other p9972.941ms/CPU0.917 exceed limits. No waiver or false GREEN.
+  Diagnostic hypothesis: cold executor initialization omitted by offline name admission;
+  unproven, helper investigates before any harness change. Production source remains frozen.
+  Fresh live snapshot after-split also retains NEW Binance unflagged26.707ms (not dismissed
+  as startup); other maxp99 BY3.261/OK8.19/KRmaj7.611/KRother3.822ms. Snapshot is bounded,
+  not full24h coverage; precise anchored lag collector being prepared. Current health
+  gate RED only for that Binance observation. Native Binance120s benchmark now RUNNING
+  root94301; do not start another router load until it ends. Temporary auto_deploy=false
+  prevents repeated failed-tool deploys while diagnosing; sourcegroup's restart metadata
+  must return to normal after migration. No RC-KR4 acceptance or60dayclock started.
+  Predeployment source/harness/frame/manifest/wrappers/same-memory19objects byte-proven
+  on immutable origin/sync-state1a792254a203b6515d6e7ff8054d526b6843a1d3.
+
 - ROUTER SPLIT STAGED, SAME Codex win-naji/main successor claim, 2026-10-19:
   independent final source review CLOSED, hashes xv99d986e0/start10c11650/restart22ac2325.
   Required Kraken BTC+ETH/other11 split and cooperative recv yield every64 are staged

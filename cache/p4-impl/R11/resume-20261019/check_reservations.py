@@ -91,10 +91,12 @@ from pathlib import Path
 sys.path[:0]=['/repo/src','/repo']
 expected=json.loads(sys.argv[1])
 assert platform.python_version()=='3.14.8'
+assert sys.platform=='linux'
+assert Path(sys.executable).resolve()==Path('/opt/venv/bin/python').resolve()
 assert sys.dont_write_bytecode
 assert sys.pycache_prefix=='/tmp/h1-pycache'
 assert not Path(sys.pycache_prefix).exists()
-proof={'python':sys.version,'platform':sys.platform,'pycache_prefix':sys.pycache_prefix,'production':{},'collected':[]}
+proof={'python':sys.version,'platform':sys.platform,'machine':platform.machine(),'executable':sys.executable,'pycache_prefix':sys.pycache_prefix,'production':{},'collected':[]}
 for name,path in [('trader_domain.risk_reservations','src/trader_domain/risk_reservations.py'),('trader_domain.risk_ports','src/trader_domain/risk_ports.py')]:
     module=importlib.import_module(name)
     actual=Path(module.__file__).resolve()

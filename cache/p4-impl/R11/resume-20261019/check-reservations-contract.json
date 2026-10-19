@@ -1,0 +1,43 @@
+{
+  "schema": "r11-h1-focused-runner-preparation-v1",
+  "utc": "2026-10-19T17:27:35.233892+00:00",
+  "status": "PREPARED_SYNTAX_ONLY_NOT_EXECUTED_AWAIT_ROOT_REVIEW_AND_FREEZE",
+  "owner": "/root/router_tests",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/check_reservations.py",
+    "sha256": "e2bfeeca1ad0f778232a49e24498440dbb56a760aa299f5415d8e40fa3d47485",
+    "bytes": 11566,
+    "host_ast_compile": true,
+    "embedded_linux_child_compile": true,
+    "child_source_sha256": "3df17ced39695ef131801e0ccecc2a90d73797e3118aa4b725bfa56c45c30189"
+  },
+  "reference_helper": {
+    "path": ".cache/p4-impl/R10/resume-20261019/check_survivor_controls.py",
+    "sha256": "9c888edceda88596b67315c3cccc5cd56c8016e57b0e754548d8e881668e28e4"
+  },
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "linux_python": "3.14.8",
+  "files": [
+    "src/trader_domain/risk_reservations.py",
+    "tests/unit/risk/test_reservations.py",
+    "src/trader_domain/risk_ports.py"
+  ],
+  "reviewed_ports_sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+  "new_source_test_pins": "MUST be supplied by root after authorfreeze via required --source-sha256/--test-sha256. Provisional existing bytes are not acceptance.",
+  "command_template": "C:/Python314/python.exe -I -B .cache/p4-impl/R11/resume-20261019/check_reservations.py <linux|statics> --source-sha256 <reviewed> --test-sha256 <reviewed> --ports-sha256 fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+  "contract": [
+    "No execution until root review and explicit freeze/authorization.",
+    "Choose one leg; no automatic duplicated broadsuite or authorstatics.",
+    "All896currenttrackedbase plus2explicit newfiles=898hashbefore/after; unreadable/missing/symlink file stops; currenttask maykeep newfilesuntracked ortracked.",
+    "Existing pinnedimage inspect+create pullnever/networknone; noinstall/download or imageupdate.",
+    "ROrepo; private/tmp and /repo/.cache tmpfs; freshpycacheprefix with -B forbids reading canonical stalepyc.",
+    "Actual3.14.8Linux, executable/source/test paths and frozenhashes; effectiveHypothesis500/derandomized/noDB/noDeadline and fullcollectednodeids.",
+    "No skips/errors/failures, nonemptycompletefile collection, unchanged898 and validruntimeproof required forfocusedpass; neverphaseacceptance.",
+    "UUIDexclusive folder and outputs; DockerUUIDname+ownertokenlabel; remove only exactID after ID/label/image verification. Create-timeout recovery inspects name solely to recover ownedID.",
+    "Timeout/infra retained asfailure; no unknowncontainer deletion. Actualimage/request/create/cleanup/imports/XML/log/JSON receipts retained.",
+    "Windowsstatics only3specifiedfiles: actual.venvRuffversion/check/format and mypyversion/strict outputs inreceipt/log."
+  ],
+  "runtime_or_tool_execution_count": 0,
+  "canonical_write_operations": 0,
+  "syntax_scope": "Only stdlibAST/compile read-check of helper+embeddedchild; no productimports, tests, Docker, Ruff or mypy executed."
+}

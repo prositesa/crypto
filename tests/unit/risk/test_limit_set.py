@@ -213,9 +213,9 @@ def test_collateral_allowance_is_required_hashed_and_independent_of_other_caps()
     assert changed.max_coin_collateral_fraction == Decimal(10)
     assert changed.content_hash != baseline.content_hash
     assert RiskLimitSet.from_record(changed.to_record()) == changed
-    assert {name for name in LIMIT_KEYS if baseline.to_values()[name] != changed.to_values()[name]} == {
-        key
-    }
+    assert {
+        name for name in LIMIT_KEYS if baseline.to_values()[name] != changed.to_values()[name]
+    } == {key}
     values = dict(LIMIT_VALUES)
     del values[key]
     with pytest.raises(ValueError, match=r"risk\.limits\.max_coin_collateral_fraction"):

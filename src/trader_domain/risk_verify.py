@@ -41,6 +41,7 @@ from trader_domain.risk_intent import (
 from trader_domain.risk_sizing import KellyPhase
 from trader_domain.risk_state import RiskState, StateStatus
 from trader_domain.risk_verdict import VerdictDecision
+from trader_domain.venues import MarginModel
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -941,9 +942,9 @@ class _Check:
 
     def _liquidation_line(self, tier: BracketTier, wallet: Fraction) -> tuple[Fraction, Fraction]:
         rate, collateral = _f(tier.maint_margin_ratio), wallet + _f(tier.cum)
-        if self.spec.margin_model.value in {"BYBIT_LINEAR", "OKX_SWAP"}:
+        if self.spec.margin_model in {MarginModel.BYBIT_LINEAR, MarginModel.OKX_SWAP}:
             terms = _known(self.policy.venue_terms)
-            if self.spec.margin_model.value == "OKX_SWAP":
+            if self.spec.margin_model is MarginModel.OKX_SWAP:
                 _require(tier.cum == 0)
                 rate += _f(terms.taker_fee_rate)
                 collateral = wallet + _f(terms.extra_margin)
@@ -1583,7 +1584,7 @@ class _Check:
                 self._size(self.spec, quantity, Fraction(1)) / price * (1 + Fraction(1, leverage))
             )
         tier = next(t for t in table.tiers if _f(t.floor) <= basis < _f(t.cap))
-        close_fee = fee if self.spec.margin_model.value == "OKX_SWAP" else _ZERO
+        close_fee = fee if self.spec.margin_model is MarginModel.OKX_SWAP else _ZERO
         minimum = max(
             _f(self.ceiling.m_min), Fraction(1, 200), _f(tier.maint_margin_ratio) + close_fee
         )

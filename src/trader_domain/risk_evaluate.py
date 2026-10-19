@@ -136,7 +136,7 @@ from trader_domain.risk_verdict import (
     VerdictDecision,
 )
 from trader_domain.venue_liquidation import VenueMarginTerms
-from trader_domain.venues import InstrumentKey, venue_of
+from trader_domain.venues import InstrumentKey, MarginModel, venue_of
 
 _CTX = Context(prec=400)
 _ZERO = Decimal(0)
@@ -1888,7 +1888,7 @@ class _EntryCase:
         )
         _require(tier is not None and leverage <= tier.max_leverage, RiskCode.LIMIT_LEVERAGE)
         maintenance = _present(tier).maint_margin_ratio
-        if self.spec.margin_model.value == "OKX_SWAP":
+        if self.spec.margin_model is MarginModel.OKX_SWAP:
             maintenance = _exact(
                 Fraction(maintenance) + Fraction(self.ceiling.f_v[self.spec.venue_id])
             )

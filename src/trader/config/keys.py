@@ -192,7 +192,6 @@ def decimal_key(
     ge: Decimal | None = None,
     gt: Decimal | None = None,
     le: Decimal | None = None,
-    lt: Decimal | None = None,
     cls: KeyClass = KeyClass.H,
 ) -> Key[Decimal]:
     """A strict ``Decimal`` key for money, quantities and hard limits (code rule: never a float).
@@ -208,7 +207,7 @@ def decimal_key(
         annotation=Annotated[
             Decimal,
             BeforeValidator(_decimal_from_text),
-            Field(strict=True, ge=ge, gt=gt, le=le, lt=lt, allow_inf_nan=False),
+            Field(strict=True, ge=ge, gt=gt, le=le, allow_inf_nan=False),
         ],
         type_name="decimal",
         default=with_default(default),
@@ -2064,12 +2063,17 @@ RISK_GUARD_FACTS_MAX_AGE_MS: Final = _positive_int_key(
     default=3000,
     reason="Plan amendment 8: the oldest guard snapshot an entry may cite",
 )
-RISK_GUARD_FENCE_MARGIN: Final = decimal_key(
-    "risk.guard.fence_margin",
-    default=Decimal("0.02"),
+RISK_GUARD_FENCE_MARGIN: Final[Key[Decimal]] = Key(
+    name="risk.guard.fence_margin",
+    cls=KeyClass.H,
+    annotation=Annotated[
+        Decimal,
+        BeforeValidator(_decimal_from_text),
+        Field(strict=True, ge=_ZERO, lt=_ONE, allow_inf_nan=False),
+    ],
+    type_name="decimal",
+    default=with_default(Decimal("0.02")),
     source=_labelled("Plan amendment 8: the discount applied to every guard headroom figure"),
-    ge=_ZERO,
-    lt=_ONE,
 )
 RISK_GUARD_AUTHORITY_MARGIN_MS: Final = int_key(
     "risk.guard.authority_margin_ms",

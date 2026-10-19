@@ -36,9 +36,16 @@ commit. History stays in git; this file says only what is true now.
   test: accessing c.os assumes a re-export. Fixed with monkeypatch's supported dotted path
   to the SAME os.walk; no runtime/store/ledger change. Both pytest containers from that
   run were deliberately stopped (exit143; summary INFRA), not accepted as a full result.
-  Exact next: commit this narrow test fix, rerun the original gate as P4-R8/run-0002,
-  inspect every finding against the unchanged ledger, and record the actual result.
-  R8 full acceptance stays INCOMPLETE until that gate is GREEN.
+  Fix commit b826abd7 was checked by P4-R8/run-0002: each leg 21,170 passed, 7 failed,
+  3 collection errors, 115 skipped; RED with four findings (two regressions in both legs).
+  All store/disk failures from cloud disappeared. New findings: two .read_text calls in
+  the linked-sync test omitted UTF-8; consolidation used time.strftime for recovery names.
+  Fixed explicit UTF-8 and use of an opaque random run id (no clock; still stdlib-only;
+  existing recovery filenames untouched; mkdir(exist_ok=False) still prevents overwrite).
+  P4-R8-fix/run-0001 GREEN: all 55 targeted architecture tripwire, consolidation protection
+  and linked-sync tests passed on Docker leg B. Exact next: commit these fixes and rerun
+  the complete original P4-R8 gate as run-0003 (tools and both full pytest legs).
+  No ledger/scanner/store/product-limit changes. Full acceptance stays INCOMPLETE until GREEN.
 
 - VERIFIED LAPTOP EXECUTION receipt, 2026-10-19 09:23:54 (report timestamp): native
   sync downloaded .cache/reconciliation/consolidation-20261019-092354.json; canonical

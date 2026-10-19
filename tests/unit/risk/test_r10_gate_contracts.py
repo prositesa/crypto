@@ -769,14 +769,25 @@ def test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit(
     factors = (D(".8"), D(".9"), duplicate)
     # One requested base unit x .8 x .9 x .8 = .576 base units /57.6USD,
     # above the captured50USD minimum. Omitting one duplicate gives .72.
+    assert case[1].instruments[0].min_notional == D(50)
     assert Fraction(factors[0]) * Fraction(factors[1]) * Fraction(factors[2]) == Fraction(72, 125)
     first = replace(case[5], downward_multipliers=factors)
-    reordered = replace(case[5], downward_multipliers=(factors[1], factors[0], factors[2]))
+    reordered = replace(case[5], downward_multipliers=(factors[2], factors[1], factors[0]))
     deduplicated = replace(case[5], downward_multipliers=(factors[0], factors[1]))
     a, b = evaluate(*case[:5], first), evaluate(*case[:5], reordered)
     assert a.approval is not None
     assert b.approval is not None
     assert Fraction(a.approval.quantity) == Fraction(72, 125)
+    assert Fraction(a.approval.quantity) * 100 == Fraction(288, 5)
+    assert verify_approval(*case[:5], first, a)
+    assert verify_approval(*case[:5], reordered, b)
+    # The public constructor retains Decimal encodings and multiplicity in one
+    # stable tuple, even when equal numeric values arrive in opposite order.
+    assert len(first.downward_multipliers) == len(reordered.downward_multipliers) == 3
+    assert first.downward_multipliers.count(D(".8")) == 2
+    assert tuple(map(str, first.downward_multipliers)) == tuple(
+        map(str, reordered.downward_multipliers)
+    )
     assert _fingerprint(case, a) == _fingerprint(case, b)
     assert evaluate(*case[:5], reordered, prior=a) is a
     without_duplicate = evaluate(*case[:5], deduplicated)

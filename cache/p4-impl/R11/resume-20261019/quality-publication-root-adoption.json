@@ -1,0 +1,67 @@
+{
+  "utc": "2026-10-19T23:01:58.395565+00:00",
+  "decision": "ADOPT_ACTUAL_LEGACY_STRUCTURAL_QUALITY_BATCH_ONLY",
+  "claim": "4ac102e6 committed and normal sync complete: main pushed, state up6/conflicts0, router reachable5drift, before product coding",
+  "proposal_pins": {
+    "quality-publication-api.json": "21388cc3401e94d8fda029c4e30a2ee8e5971cec14567a49334a409d20a5e630",
+    "quality-publication-api.md": "bd2b6d1ad0a8df2d5f0174d0647784bbfdc271f89a3a91126083835dd26276d5",
+    "quality-publication-history/reviewed-5b96897b/quality-publication-api.json": "5b96897bdb20ef86cd5b7a0a1d85cf4c60e2db3c512d4b40f1b36e9119add6de",
+    "quality-publication-history/reviewed-5b96897b/quality-publication-api.md": "ef689a71161a08647d156b98619674f8c5df4850e80b343508af0581cfadc3aa"
+  },
+  "all14_current_source_design_pins_exact_before_code": {
+    "src/trader/marketdata/publisher.py": "5d2520cf38c430dceb486cbc8199192101129e91deb3b3d29c0932bf4ee947f2",
+    "src/trader/marketdata/state.py": "8ae3c7ae43867d310667cb87a2a0bba6d7f649be6bfee6f1294d94e338e4c3c0",
+    "src/trader/marketdata/session.py": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+    "src/trader/marketdata/reconcile.py": "b2535aada5415911df4da6cb285a18387cdf7a7292c4014e024fdff53f3c85a2",
+    "src/trader/marketdata/loopmon.py": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+    "src/trader/marketdata/universe.py": "6113a4b08077cd6b4afa4912b7708ced8a53faa814a13298168b2aa9ae682b2f",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/contract_family.py": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/clock.py": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+    ".cache/p4-impl/R11/resume-20261019/actual-source-owner-collector-api.json": "b1a9b01b80badaacccbb02201a4897eb7e8d882efcbb875a8a9488e56b74ecb3"
+  },
+  "old7_test_modules_frozen_before_code": {
+    "tests/unit/marketdata/test_publisher.py": "9207c59b35a3858164c11d1019a72c20f8832c94a45332f310b8727c94abde36",
+    "tests/unit/marketdata/test_view.py": "14164e1da33e85792343deee265545f9dd03dd6eedf4b0e99696ced213eb4d7c",
+    "tests/unit/marketdata/test_state_listing.py": "99e2d2a3499c1a2cf5360763d4d4e91468374a909ef6f009fba37efa1363f415",
+    "tests/unit/marketdata/test_state_unproven.py": "2fbe8d1aa5d1b87c86bcebafc6c43c0af9c061d6dd60c4a3d75a3a6f0f3d252a",
+    "tests/unit/marketdata/test_state_tops.py": "6e8b2d5d8e0463b826fa1cbfbfee214c87c79b8996301ed05dd1bfa7f5ebc60c",
+    "tests/unit/marketdata/test_state_marks.py": "dd7257b74816eb677f023f096b137dd4e11bd5d52103e97ce938c67aaf219194",
+    "tests/unit/marketdata/test_state_books.py": "01632ba7066a1539d14c0544f6a357d18cac88d74bea60a674b098195f51f097"
+  },
+  "root_read": "Full15858B reentrant JSON draft; complete9040B MD; full final pin/edge note delta; full amended types/MD diff. All14 source pins independently exact.",
+  "independent_read": "venues_review full5b968/ef689 finiteAPI cleared in direct root message; exact as_of-vs-since and original estimate/globalclock association refinements adopted explicitly.",
+  "ownership": {
+    "router_tests": [
+      "src/trader_domain/quality_publication.py",
+      "src/trader/marketdata/publisher.py",
+      "src/trader/marketdata/state.py"
+    ],
+    "recorder_review": [
+      "tests/unit/marketdata/test_quality_publication.py"
+    ],
+    "venues_review": "read/cache independent; no product/runtime",
+    "root": "integration/HANDOFF/SAME existing Claude memory/Git/sync/focused evidence"
+  },
+  "requirements": [
+    "Preserve original run_pass mono/estimate/host call order/count and split floors; judgment_utc_ns ALWAYS None, no corrected UTC reconstruction or new evaluator/native reads",
+    "Actual full producing rows including EXCLUDED/LISTING_UNKNOWN, original snapshot/record/admission/requirements/SHOWN inputs/provisional/final/global retained in original order",
+    "Strict complete native original graphs before any default repair/model normalization; missing optional default field and book_judged must fail; preserve Decimal encodings and nullable times",
+    "Actual aggregate_symbol provisional/final and aggregate_global complete comparisons; bind global.clock_state to original estimate.state or None. ONLY Symbol/Global as_of=M0; preserve older/None InputVerdict.since and receipt times",
+    "Separate detached private and legacy graphs, fresh detached outward captures, one complete private publication pointer, no caller flags/hash authority",
+    "Private writer captures actual control beforeM0; all copies/validation/two fresh-control candidate shells BEFORE final predecessor identity compare and one selected pointer swap",
+    "Any valid disconnect includingempty/unrelated, invalidate_all, actuallistingchange/add/remove, directlegacy/nestedpass publication changes actual identity; ABA cannot restore it",
+    "Changed predecessor preserves legacy successful pass outputs with provenanceNone and explicit INVALIDATED_DURING_PASS; no resurrected complete provenance; ordinaryticks/equalrecordrefresh do not renew qualitytime",
+    "Directlegacy publish stays legalpartial/unknown with provenanceNone; legacyfallback UNKNOWN neverrenewbatch; newcapture readsnoclock",
+    "No hysteresis/request/window rollback/pureprepare or thread safety/sourceowner/ENTRY claim; actual before/afterstore failure boundaries remain explicit",
+    "Statics allowed after adoption; no runtime until root+peer complete source/test review and external pin freeze"
+  ],
+  "verification_plan": "FIRST focusedWindows newtest+unchangedpublisher/view/all5state modules; Linuxsame+3exactarchitecture,917canonical inputs/12externalpins/actualorigins/rawownedcontainer. No repeatclock/StageA/cash.",
+  "not_implemented": "SAMErepositorysourceowner/rootmutex/allwriterhooks/ownedClockSyncinstall/neworiginalcorrectedqualityUTC/commonvirtualledger/completecollector69including18P/initialupperBarClockStageA/engine/recheck/lifecycle/durability/fullR11gate+mutations",
+  "source_owner_or_entry_authority": false,
+  "phase_acceptance": false
+}

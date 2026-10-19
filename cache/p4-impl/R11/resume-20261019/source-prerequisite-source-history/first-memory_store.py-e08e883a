@@ -1,0 +1,1064 @@
+"""Reserve-only Phase 4 memory repository; durable recovery belongs to Phase 5.
+
+One injected instance owns the book admission locks and the shared audit head.
+It publishes one private root after all validation and copying. It does not
+implement recheck replacement, lifecycle ingestion, settlement or source authority.
+Every novel ENTRY also needs its full opening cash at captured original financial
+facts, held atomically with H1. This is no proof those facts remain fresh at final
+publication: governing producers, clock and temporal evidence are still missing.
+It grants no runtime allocation, dispatch or durable restoration authority.
+"""
+
+from asyncio import Lock as AdmissionLock
+from collections.abc import Mapping
+from contextlib import AbstractAsyncContextManager
+from dataclasses import dataclass, fields, is_dataclass
+from decimal import Decimal
+from fractions import Fraction
+from math import gcd
+from threading import Lock
+from types import MappingProxyType
+from typing import Literal
+
+from pydantic import BaseModel, TypeAdapter
+
+from trader.risk.cash import (
+    OpeningCashRequirement,
+    PayingPool,
+    opening_cash_requirement_from_context,
+)
+from trader.risk.reservations import reservation_spec_from_context
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.exchange_models import PositionDirection
+from trader_domain.exchange_models import Side as OrderSide
+from trader_domain.risk_book import RiskScope
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_inputs import Count, ReservationView
+from trader_domain.risk_intent import NEW_TRADE, IntentEffect, RiskBook, TradeIntent
+from trader_domain.risk_ports import AuditWriteError, GateAnswer, RiskStoreError
+from trader_domain.risk_records import (
+    GENESIS_HASH,
+    KillSwitchEngaged,
+    KillSwitchReleased,
+    RiskCheckRecord,
+    RiskEventRecord,
+    RiskStateRecord,
+    Sha256Hex,
+    canonical_json,
+    plain_object,
+    verify_chain,
+)
+from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationConflict,
+    ReservationEvent,
+    ReservationItem,
+    ReservationLedger,
+    ReservationSpec,
+    reservation_views,
+    reserve,
+)
+from trader_domain.risk_state import RiskState, StateStatus
+from trader_domain.risk_verdict import check_record
+from trader_domain.venues import InstrumentKey
+
+type AuditItem = RiskEventRecord | RiskStateRecord | RiskCheckRecord
+type RequestKey = tuple[RiskBook, str]
+
+_COUNT = TypeAdapter(Count)
+_HASH = TypeAdapter(Sha256Hex)
+
+
+class InvalidCommit(RiskStoreError):  # noqa: N818 - adopted repository contract name
+    """A proposed memory unit is malformed or inconsistent; nothing is published."""
+
+
+class RequestConflict(RiskStoreError):  # noqa: N818 - adopted repository contract name
+    """An existing intent key was supplied with different original request bytes."""
+
+
+@dataclass(frozen=True, slots=True)
+class EvaluationRequest:
+    """One initial EVALUATE request; its existing intent ID supplies the key."""
+
+    intent: TradeIntent
+
+
+@dataclass(frozen=True, slots=True)
+class AdmissionStamp:
+    """Book-wide admission revision and all-books audit head, not H1 revision."""
+
+    book: RiskBook
+    revision: int
+    audit_head: str
+
+
+@dataclass(frozen=True, slots=True)
+class CashHoldView:
+    """Detached summary of an owned positive hold; never a way to import authority."""
+
+    reservation_id: str
+    record_hash: str
+    context_hash: str
+    release_sha256: str
+    paying_pool: PayingPool
+    native_amount: Decimal
+
+
+@dataclass(frozen=True, slots=True)
+class BookSnapshot:
+    """One detached ledger and owned cash views; missing positive IDs are unproven."""
+
+    stamp: AdmissionStamp
+    states: tuple[RiskState, ...]
+    ledger: ReservationLedger
+    cash_holds: tuple[CashHoldView, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ContextBinding:
+    """Supplied references, atomically associated with the final record on commit."""
+
+    context_bytes: bytes
+    context_hash: str
+    release_sha256: str
+    record_hash: str
+
+
+@dataclass(frozen=True, slots=True)
+class PreparedDecision:
+    """An uncommitted candidate; a caller's proposed ledger is never trusted."""
+
+    request: EvaluationRequest
+    expected: AdmissionStamp
+    answer: GateAnswer
+    state_updates: tuple[RiskState, ...]
+    records: tuple[AuditItem, ...]
+    context: ContextBinding | None
+    reservation_spec: ReservationSpec | None
+    proposed_ledger: ReservationLedger
+
+
+@dataclass(frozen=True, slots=True)
+class CashPublication:
+    """Supplemental captured-budget evidence, not part of baseline v2 replay."""
+
+    before: AdmissionStamp
+    baseline_record_hash: str
+    requirement: OpeningCashRequirement
+    prior_holds: tuple[CashHoldView, ...]
+    available_native: Decimal
+    held_native: Fraction
+    total_native: Fraction
+
+
+@dataclass(frozen=True, slots=True)
+class DecisionReceipt:
+    """The original committed result. Retry never renews its TTL or coordinates."""
+
+    request: EvaluationRequest
+    request_content: bytes
+    before: AdmissionStamp
+    after: AdmissionStamp
+    answer: GateAnswer
+    records: tuple[AuditItem, ...]
+    context: ContextBinding | None
+    states_after: tuple[RiskState, ...]
+    ledger_after: ReservationLedger
+    cash: CashPublication | None
+
+
+@dataclass(frozen=True, slots=True)
+class Committed:
+    """A novel publication or the detached original exact-request receipt."""
+
+    receipt: DecisionReceipt
+    duplicate: bool
+
+
+@dataclass(frozen=True, slots=True)
+class Stale:
+    """The expected local snapshot changed; this call published no new unit."""
+
+    current: AdmissionStamp
+
+
+@dataclass(frozen=True, slots=True)
+class CashBudgetRejected:
+    """No publication or executable payload; future engine owns honest refusal audit.
+
+    SOURCE_CHANGED denotes an unsupported financial epoch or missing owner
+    history, not a RiskCode. Refusals are not cached as committed decisions.
+    """
+
+    request: EvaluationRequest
+    current: AdmissionStamp
+    reason: RiskCode | Literal["SOURCE_CHANGED"]
+    detail: str
+    paying_pool: PayingPool | None
+    available_native: Decimal | None
+    held_native: Fraction | None
+    new_native: Decimal | None
+    baseline_record_hash: str
+
+
+@dataclass(frozen=True, slots=True)
+class AnchoredDecision:
+    """Independent references read from the committed index, not the context."""
+
+    context_hash: str
+    release_sha256: str
+    context_bytes: bytes
+    record_bytes: bytes
+
+
+@dataclass(frozen=True, slots=True)
+class _CashHold:
+    record_hash: str
+    requirement: OpeningCashRequirement
+    after: AdmissionStamp
+
+
+@dataclass(frozen=True, slots=True)
+class _Book:
+    revision: int
+    states: tuple[RiskState, ...]
+    ledger: ReservationLedger
+    cash_holds: tuple[_CashHold, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _Root:
+    head: str
+    books: Mapping[RiskBook, _Book]
+    receipts: Mapping[RequestKey, DecisionReceipt]
+    contexts: Mapping[str, AnchoredDecision]
+    records: tuple[bytes, ...]
+
+
+def _same_shape(left: object, right: object) -> bool:
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, BaseModel) and isinstance(right, BaseModel):
+        return _same_shape(vars(left), vars(right))
+    if is_dataclass(left) and not isinstance(left, type):
+        return all(
+            _same_shape(getattr(left, field.name), getattr(right, field.name))
+            for field in fields(left)
+        )
+    if isinstance(left, dict) and isinstance(right, dict):
+        # StrEnum keys compare/hash equal to strings; JSON reconstruction must
+        # not silently turn a forged non-string key into a legitimate JSON key.
+        return {(type(key), key) for key in left} == {(type(key), key) for key in right} and all(
+            _same_shape(value, right[key]) for key, value in left.items()
+        )
+    if isinstance(left, tuple | list) and isinstance(right, tuple | list):
+        return len(left) == len(right) and all(
+            _same_shape(first, second) for first, second in zip(left, right, strict=True)
+        )
+    return bool(left == right)
+
+
+def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -> ModelT:
+    if type(value) is not kind:
+        raise InvalidCommit("an exact domain model is required")
+    try:
+        # Canonical JSON renders valid typed Decimal exponent/negative zeros as
+        # plain decimal text; the parser's strict input grammar stays unchanged.
+        # In particular TradeIntent's PriceText input deliberately needs strings.
+        # Comparing the original raw graph still rejects omitted forged extras,
+        # type coercion or other normalization; H1 Fractions never use this path.
+        copied = kind.model_validate_json(canonical_json(value.model_dump(warnings="error")))
+        if not _same_shape(value, copied):
+            raise InvalidCommit("domain fields need structural revalidation")
+    except (ValueError, TypeError, RecursionError) as exc:
+        raise InvalidCommit("invalid nested domain fields") from exc
+    return copied
+
+
+def _tuple(value: object) -> None:
+    if type(value) is not tuple:
+        raise InvalidCommit("an exact tuple is required")
+
+
+def _scope(value: RiskScope) -> RiskScope:
+    if type(value) is not RiskScope:
+        raise InvalidCommit("an exact scope is required")
+    return RiskScope(value.kind, value.venue)
+
+
+def _state(value: RiskState) -> RiskState:
+    copied = _model(RiskState, value)
+    if copied.durable and copied.status is not StateStatus.UNRESTORED:
+        raise InvalidCommit("memory cannot establish a restored durable baseline")
+    return copied
+
+
+def _fraction(value: Fraction | None) -> Fraction | None:
+    # The public H1 ledger constructor validates its existing work bound on the
+    # original graph BEFORE cloning. Check original canonical fields before a
+    # fresh Fraction constructor could normalize a forged pair.
+    if value is None:
+        return None
+    if type(value) is not Fraction:
+        raise InvalidCommit("exact Fraction required")
+    numerator, denominator = value.numerator, value.denominator
+    if (
+        type(numerator) is not int
+        or type(denominator) is not int
+        or numerator < 0
+        or denominator <= 0
+        or gcd(numerator, denominator) != 1
+    ):
+        raise InvalidCommit("invalid original Fraction fields")
+    return Fraction(numerator, denominator)
+
+
+def _spec(value: ReservationSpec) -> ReservationSpec:
+    if type(value) is not ReservationSpec:
+        raise InvalidCommit("exact ReservationSpec required")
+    ReservationSpec(value.original, value.scope)
+    return ReservationSpec(_model(ReservationView, value.original), _scope(value.scope))
+
+
+def _binding(value: OrderBinding) -> OrderBinding:
+    if type(value) is not OrderBinding:
+        raise InvalidCommit("exact order binding required")
+    return OrderBinding(
+        value.book,
+        InstrumentKey(value.key.segment, value.key.symbol),
+        value.trade_ref,
+        value.client_order_id,
+    )
+
+
+def _event(value: ReservationEvent) -> ReservationEvent:
+    return ReservationEvent(
+        value.kind,
+        value.event_id,
+        _binding(value.binding),
+        _fraction(value.units),
+        value.evidence_sha256,
+    )
+
+
+def _conflict(value: ReservationConflict) -> ReservationConflict:
+    return ReservationConflict(
+        value.reservation_id,
+        value.code,
+        None if value.event is None else _event(value.event),
+        None if value.proposed_spec is None else _spec(value.proposed_spec),
+        _fraction(value.witnessed_lower_bound),
+        value.accepted_prefix_count,
+    )
+
+
+def _ledger(value: ReservationLedger) -> ReservationLedger:
+    if type(value) is not ReservationLedger:
+        raise InvalidCommit("exact book ledger required")
+    try:
+        # Revalidate every original event/witness, including H1's arithmetic
+        # bound, before any constructor could normalize its native quantity.
+        ReservationLedger(value.book, value.revision, value.items)
+        return ReservationLedger(
+            value.book,
+            value.revision,
+            tuple(
+                ReservationItem(
+                    _spec(item.spec),
+                    None if item.binding is None else _binding(item.binding),
+                    tuple(_event(event) for event in item.events),
+                    item.expired_at_ns,
+                    tuple(_conflict(conflict) for conflict in item.conflicts),
+                )
+                for item in value.items
+            ),
+        )
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise InvalidCommit("invalid original H1 ledger") from exc
+
+
+def _stamp(value: AdmissionStamp) -> AdmissionStamp:
+    if type(value) is not AdmissionStamp or type(value.book) is not RiskBook:
+        raise InvalidCommit("exact admission stamp required")
+    try:
+        revision = _COUNT.validate_python(value.revision, strict=True)
+        head = _HASH.validate_python(value.audit_head, strict=True)
+    except ValueError as exc:
+        raise InvalidCommit("invalid admission coordinates") from exc
+    return AdmissionStamp(value.book, revision, head)
+
+
+def _request(value: EvaluationRequest) -> tuple[EvaluationRequest, RequestKey, bytes]:
+    if type(value) is not EvaluationRequest:
+        raise InvalidCommit("exact evaluation request required")
+    intent = _model(TradeIntent, value.intent)
+    return (
+        EvaluationRequest(intent),
+        (intent.book, intent.intent_id),
+        canonical_bytes(plain_object(intent)),
+    )
+
+
+def _context(value: ContextBinding | None) -> ContextBinding | None:
+    if value is None:
+        return None
+    if type(value) is not ContextBinding or type(value.context_bytes) is not bytes:
+        raise InvalidCommit("exact context binding/bytes required")
+    try:
+        return ContextBinding(
+            value.context_bytes,
+            _HASH.validate_python(value.context_hash, strict=True),
+            _HASH.validate_python(value.release_sha256, strict=True),
+            _HASH.validate_python(value.record_hash, strict=True),
+        )
+    except ValueError as exc:
+        raise InvalidCommit("invalid context reference") from exc
+
+
+def _record(value: AuditItem) -> AuditItem:
+    if type(value) is RiskCheckRecord:
+        return _model(RiskCheckRecord, value)
+    if type(value) is RiskStateRecord:
+        return _model(RiskStateRecord, value)
+    if type(value) is RiskEventRecord:
+        return _model(RiskEventRecord, value)
+    raise AuditWriteError("unsupported memory audit record")
+
+
+def _pool(value: PayingPool) -> PayingPool:
+    return PayingPool(value.book, value.venue, value.segment, value.asset)
+
+
+def _hold_view(value: _CashHold) -> CashHoldView:
+    requirement = value.requirement
+    return CashHoldView(
+        requirement.reservation_spec.original.reservation_id,
+        value.record_hash,
+        requirement.expected_context_hash,
+        requirement.expected_release_sha256,
+        _pool(requirement.paying_pool),
+        requirement.native_amount,
+    )
+
+
+def _cash_views(book: _Book) -> tuple[CashHoldView, ...]:
+    positive = {
+        item.spec.original.reservation_id for item in book.ledger.items if item.retained_units > 0
+    }
+    return tuple(
+        _hold_view(hold)
+        for hold in book.cash_holds
+        if hold.requirement.reservation_spec.original.reservation_id in positive
+    )
+
+
+def _cash_copy(value: CashPublication | None) -> CashPublication | None:
+    if value is None:
+        return None
+    original = value.requirement
+    # Validate originals before installing a distinct replay-owned graph. Neither
+    # Fraction(existing) nor a frozen outer wrapper detaches nested model fields.
+    requirement = OpeningCashRequirement(
+        original.reservation_spec,
+        original.paying_pool,
+        original.e_usd,
+        original.v_usd,
+        original.collateral_usd_price,
+        original.native_amount,
+        original.financial_projection,
+        original.context_bytes,
+        original.expected_context_hash,
+        original.expected_release_sha256,
+        original.expected_record_bytes,
+    )
+    held, total = _fraction(value.held_native), _fraction(value.total_native)
+    if held is None or total is None:
+        raise InvalidCommit("cash publication requires exact nonnegative amounts")
+    return CashPublication(
+        _stamp(value.before),
+        value.baseline_record_hash,
+        requirement,
+        tuple(
+            CashHoldView(
+                hold.reservation_id,
+                hold.record_hash,
+                hold.context_hash,
+                hold.release_sha256,
+                _pool(hold.paying_pool),
+                hold.native_amount,
+            )
+            for hold in value.prior_holds
+        ),
+        value.available_native,
+        held,
+        total,
+    )
+
+
+def _receipt(value: DecisionReceipt) -> DecisionReceipt:
+    request, _, content = _request(value.request)
+    return DecisionReceipt(
+        request,
+        content,
+        _stamp(value.before),
+        _stamp(value.after),
+        _model(GateAnswer, value.answer),
+        tuple(_record(record) for record in value.records),
+        _context(value.context),
+        tuple(_state(state) for state in value.states_after),
+        _ledger(value.ledger_after),
+        _cash_copy(value.cash),
+    )
+
+
+def _audit(
+    proposed: tuple[AuditItem, ...],
+    request: EvaluationRequest,
+    expected: AdmissionStamp,
+    content: bytes,
+    answer: GateAnswer,
+    book: _Book,
+) -> tuple[AuditItem, ...]:
+    try:
+        _tuple(proposed)
+        records = tuple(_record(record) for record in proposed)
+        if not records or type(records[-1]) is not RiskCheckRecord:
+            raise AuditWriteError("a decision batch ends in its check record")
+        verify_chain(records, start=expected.audit_head)
+        scopes = {
+            state.scope.kind.value
+            if state.scope.venue is None
+            else f"{state.scope.kind.value}:{state.scope.venue.value}"
+            for state in book.states
+        }
+        for record in records[:-1]:
+            if isinstance(record, RiskCheckRecord):
+                raise AuditWriteError("only the final record is a decision check")
+            if isinstance(record, RiskStateRecord):
+                if record.book is not request.intent.book:
+                    raise AuditWriteError("state record belongs to another book")
+            else:
+                event = record.event
+                if (
+                    not isinstance(event, KillSwitchEngaged | KillSwitchReleased)
+                    or event.book is not request.intent.book
+                    or event.scope not in scopes
+                ):
+                    raise AuditWriteError("unsupported or foreign scoped state event")
+        final = records[-1]
+        rebuilt = check_record(
+            request.intent,
+            answer.verdict,
+            prev_hash=final.prev_hash,
+            at_utc_ns=final.at_utc_ns,
+            ceiling_set_sha256=final.ceiling_set_sha256,
+            guard_facts_sha256=final.guard_facts_sha256,
+            facts_seq=final.facts_seq,
+            decision_context_sha256=final.decision_context_sha256,
+        )
+        if (
+            canonical_bytes(final.intent) != content
+            or final.book is not request.intent.book
+            or final.intent_id != request.intent.intent_id
+            or canonical_bytes(final.verdict) != canonical_bytes(answer.verdict.to_record())
+            or final.to_json() != rebuilt.to_json()
+        ):
+            raise AuditWriteError("final record differs from request or answer")
+    except (ValueError, TypeError, InvalidCommit) as exc:
+        raise AuditWriteError("invalid decision audit batch") from exc
+    return records
+
+
+def _states(
+    book: _Book, updates: tuple[RiskState, ...], records: tuple[AuditItem, ...]
+) -> tuple[RiskState, ...]:
+    _tuple(updates)
+    copied = tuple(_state(state) for state in updates)
+    old = {state.scope: state for state in book.states}
+    if len({state.scope for state in copied}) != len(copied):
+        raise InvalidCommit("duplicate updated scope")
+    state_records: dict[RiskScope, RiskStateRecord] = {}
+    for record in records[:-1]:
+        if isinstance(record, RiskStateRecord):
+            try:
+                recorded = _state(RiskState.model_validate(record.state))
+            except (ValueError, TypeError, InvalidCommit) as exc:
+                raise AuditWriteError("invalid recorded state") from exc
+            if recorded.scope in state_records:
+                raise AuditWriteError("duplicate state record")
+            state_records[recorded.scope] = record
+    if set(state_records) != {state.scope for state in copied}:
+        raise AuditWriteError("state records and declared updates must be a bijection")
+    for state in copied:
+        if state.book is not book.ledger.book or state.scope not in old:
+            raise InvalidCommit("foreign or unconfigured state slot")
+        matches = tuple(
+            record
+            for record in records[:-1]
+            if isinstance(record, RiskStateRecord)
+            and record.book is state.book
+            and canonical_bytes(record.state) == canonical_bytes(plain_object(state))
+        )
+        if len(matches) != 1:
+            raise AuditWriteError("state update lacks its exact single state record")
+        old[state.scope] = state
+    return tuple(old.values())
+
+
+def _reserve_for(
+    unit: PreparedDecision, book: _Book, answer: GateAnswer, request: EvaluationRequest
+) -> ReservationLedger:
+    proposed = _ledger(unit.proposed_ledger)
+    if answer.verdict.dry_run:
+        raise InvalidCommit("dry runs never commit")
+    approval, spec = answer.approval, unit.reservation_spec
+    if (approval is None) != (spec is None):
+        raise InvalidCommit("an entry payload has exactly one reservation specification")
+    if spec is None:
+        result = book.ledger
+    else:
+        checked = _spec(spec)
+        original = checked.original
+        intent = request.intent
+        if approval is None:
+            raise InvalidCommit("no entry approval")
+        if (
+            approval.entry_price is None
+            or approval.provenance is None
+            or intent.protection is None
+            or intent.protection.stop is None
+        ):
+            raise InvalidCommit("entry-price/spec binding requires its explicit approved price")
+        identity = (
+            original.book is intent.book,
+            original.intent_id == intent.intent_id,
+            original.reservation_id == approval.reservation_id,
+            original.key == intent.instrument_key,
+            original.direction
+            is (
+                PositionDirection.LONG
+                if approval.side is OrderSide.BUY
+                else PositionDirection.SHORT
+            ),
+            original.quantity == approval.quantity,
+            original.entry_price == approval.entry_price,
+            original.stop_price == approval.provenance.declared_stop,
+            original.stop_price == intent.protection.stop.trigger_price,
+            original.margin_asset == approval.margin_asset,
+            original.valid_until_utc_ns == approval.valid_until_utc_ns,
+            original.trade_ref == (None if intent.trade_ref == NEW_TRADE else intent.trade_ref),
+        )
+        if not all(identity):
+            raise InvalidCommit("reservation identity differs from the approved entry")
+        transition = reserve(book.ledger, checked)
+        if transition.duplicate or transition.faults or not transition.changed:
+            raise InvalidCommit("a novel decision requires a novel nonfaulted reservation")
+        result = transition.ledger
+    if result != proposed:
+        raise InvalidCommit("proposed ledger differs from the exact reserve-only transition")
+    return _ledger(result)
+
+
+def _check_context(
+    binding: ContextBinding | None,
+    records: tuple[AuditItem, ...],
+    answer: GateAnswer,
+    states: tuple[RiskState, ...],
+    ledger: ReservationLedger,
+    installed: ReservationLedger,
+) -> None:
+    executable = answer.verdict.effect is IntentEffect.RISK_INCREASING and (
+        answer.approval is not None or answer.protection_approval is not None
+    )
+    if binding is None:
+        if executable:
+            raise InvalidCommit("executable risk increases require full v2 evidence")
+        return
+    final = records[-1]
+    if binding.record_hash != final.record_hash:
+        raise InvalidCommit("context association names another final record")
+    try:
+        context = DecisionContextV2.from_bytes(
+            binding.context_bytes, expected_context_hash=binding.context_hash
+        )
+        replayed = context.replay(
+            expected_context_hash=binding.context_hash,
+            expected_release_sha256=binding.release_sha256,
+            expected_record_bytes=final.to_json().encode("ascii"),
+        )
+        if canonical_bytes(plain_object(replayed.answer)) != canonical_bytes(plain_object(answer)):
+            raise InvalidCommit("context answer differs from candidate")
+        if executable:
+            data = context.payload.decision
+            local = next((state for state in states if state.scope == data.pre_state.scope), None)
+            if local is None or canonical_bytes(plain_object(local)) != canonical_bytes(
+                plain_object(data.pre_state)
+            ):
+                raise InvalidCommit("context pre-state differs from its local CAS state slot")
+            projection = reservation_views(ledger)
+            if projection.blocks_new_increases:
+                raise InvalidCommit("unresolved H1 commitments block a new risk increase")
+            expected = data.inputs.model_copy(update={"reservations": projection.views})
+            if canonical_bytes(plain_object(data.inputs.canonical_snapshot())) != canonical_bytes(
+                plain_object(expected.canonical_snapshot())
+            ):
+                raise InvalidCommit("context omits or changes the complete base book reservations")
+            if answer.approval is not None:
+                produced = reservation_spec_from_context(
+                    binding.context_bytes,
+                    expected_context_hash=binding.context_hash,
+                    expected_release_sha256=binding.release_sha256,
+                    expected_record_bytes=final.to_json().encode("ascii"),
+                )
+                # Inspect the detached graph actually prepared for publication;
+                # never re-read the caller's mutable specification after reserve.
+                specs = tuple(
+                    item.spec
+                    for item in installed.items
+                    if item.spec.original.reservation_id == answer.approval.reservation_id
+                )
+                if len(specs) != 1 or specs[0] != produced:
+                    raise InvalidCommit(
+                        "installed reservation differs from full verified entry spec"
+                    )
+    except (ValueError, TypeError) as exc:
+        raise InvalidCommit("invalid full context association or local binding") from exc
+
+
+def _owned_requirement(
+    base: _Root, hold: _CashHold, item: ReservationItem
+) -> OpeningCashRequirement | None:
+    """Reconstruct from actual independent owner indexes, never a summary/hash alone."""
+    original = item.spec.original
+    previous = base.receipts.get((original.book, original.intent_id))
+    anchor = base.contexts.get(hold.record_hash)
+    if (
+        previous is None
+        or previous.cash is None
+        or previous.context is None
+        or anchor is None
+        or previous.after != hold.after
+        or previous.after.audit_head != hold.record_hash
+        or previous.cash.before != previous.before
+        or previous.cash.baseline_record_hash != hold.record_hash
+        or previous.context.record_hash != hold.record_hash
+        or previous.records[-1].record_hash != hold.record_hash
+        or previous.records[-1].to_json().encode("ascii") != anchor.record_bytes
+        or anchor.record_bytes not in base.records
+        or previous.context.context_bytes != anchor.context_bytes
+        or previous.context.context_hash != anchor.context_hash
+        or previous.context.release_sha256 != anchor.release_sha256
+    ):
+        return None
+    try:
+        actual = opening_cash_requirement_from_context(
+            anchor.context_bytes,
+            expected_context_hash=anchor.context_hash,
+            expected_release_sha256=anchor.release_sha256,
+            expected_record_bytes=anchor.record_bytes,
+        )
+    except (ValueError, TypeError):
+        return None
+    if (
+        actual.reservation_spec != item.spec
+        or actual != hold.requirement
+        or actual != previous.cash.requirement
+    ):
+        return None
+    return actual
+
+
+def _available_native(context: DecisionContextV2, pool: PayingPool) -> Decimal:
+    account = context.payload.decision.inputs.account(pool.venue)
+    if account is None:
+        raise InvalidCommit("cash evidence has no original account")
+    pools = tuple(
+        row for row in account.pools if row.venue is pool.segment and row.asset == pool.asset
+    )
+    if len(pools) != 1:
+        raise InvalidCommit("cash evidence has no unique original paying pool")
+    return pools[0].available_balance
+
+
+def _cash_for(
+    base: _Root,
+    request: EvaluationRequest,
+    expected: AdmissionStamp,
+    binding: ContextBinding,
+    final: AuditItem,
+    installed: ReservationLedger,
+) -> CashPublication | CashBudgetRejected:
+    """Mandatory supplemental budget at captured facts; final freshness is NOT proved."""
+    try:
+        requirement = opening_cash_requirement_from_context(
+            binding.context_bytes,
+            expected_context_hash=binding.context_hash,
+            expected_release_sha256=binding.release_sha256,
+            expected_record_bytes=final.to_json().encode("ascii"),
+        )
+        context = DecisionContextV2.from_bytes(
+            binding.context_bytes, expected_context_hash=binding.context_hash
+        )
+    except (ValueError, TypeError) as exc:
+        raise InvalidCommit("invalid actual opening cash evidence") from exc
+    identifier = requirement.reservation_spec.original.reservation_id
+    matching = tuple(
+        item.spec for item in installed.items if item.spec.original.reservation_id == identifier
+    )
+    if matching != (requirement.reservation_spec,):
+        raise InvalidCommit("cash requirement differs from installed complete reservation")
+    pool = requirement.paying_pool
+    available = _available_native(context, pool)
+
+    def incompatible(detail: str) -> CashBudgetRejected:
+        return CashBudgetRejected(
+            request,
+            expected,
+            "SOURCE_CHANGED",
+            detail,
+            _pool(pool),
+            available,
+            None,
+            requirement.native_amount,
+            final.record_hash,
+        )
+
+    book = base.books[expected.book]
+    proven: list[_CashHold] = []
+    held = Fraction(0)
+    for item in book.ledger.items:
+        if item.retained_units == 0:
+            continue
+        holds = tuple(
+            hold
+            for hold in book.cash_holds
+            if hold.requirement.reservation_spec.original.reservation_id
+            == item.spec.original.reservation_id
+        )
+        if len(holds) != 1:
+            return incompatible("positive reservation lacks unique actual owner cash history")
+        actual = _owned_requirement(base, holds[0], item)
+        if actual is None:
+            return incompatible("positive reservation lacks its full independently bound originals")
+        if actual.financial_projection != requirement.financial_projection:
+            return incompatible("original financial epoch differs, including timestamps or release")
+        proven.append(holds[0])
+        if actual.paying_pool == pool:
+            # H stays whole while ANY retained native units remain. Native IM
+            # is a separate baseline check and is never charged again here.
+            held += Fraction(actual.native_amount)
+    total = held + Fraction(requirement.native_amount)
+    if total > Fraction(available):
+        return CashBudgetRejected(
+            request,
+            expected,
+            RiskCode.INSUFFICIENT_MARGIN,
+            "full original cash holds plus new opening cost exceed raw available balance",
+            _pool(pool),
+            available,
+            held,
+            requirement.native_amount,
+            final.record_hash,
+        )
+    return CashPublication(
+        expected,
+        final.record_hash,
+        requirement,
+        tuple(_hold_view(hold) for hold in proven),
+        available,
+        held,
+        total,
+    )
+
+
+class MemoryRiskRepository:
+    """Phase 4 memory sink, not durable RiskStore recovery or a complete engine."""
+
+    def __init__(
+        self, *, states: tuple[RiskState, ...], ledgers: tuple[ReservationLedger, ...]
+    ) -> None:
+        """Configure explicit scopes and one ledger per book; never invent history."""
+        _tuple(states)
+        _tuple(ledgers)
+        copied = tuple(_state(state) for state in states)
+        books: dict[RiskBook, _Book] = {}
+        if len({(state.book, state.scope) for state in copied}) != len(copied):
+            raise InvalidCommit("duplicate configured state slot")
+        for value in ledgers:
+            ledger = _ledger(value)
+            if ledger.book in books:
+                raise InvalidCommit("one ledger per configured book")
+            scoped = tuple(state for state in copied if state.book is ledger.book)
+            if not scoped:
+                raise InvalidCommit("configured ledger needs explicit scope state")
+            books[ledger.book] = _Book(0, scoped, ledger, ())
+        if {state.book for state in copied} != set(books):
+            raise InvalidCommit("every state needs its explicit book ledger")
+        self._root = _Root(
+            GENESIS_HASH, MappingProxyType(books), MappingProxyType({}), MappingProxyType({}), ()
+        )
+        self._publication = Lock()
+        self._admissions = {book: AdmissionLock() for book in books}
+
+    def is_durable(self) -> Literal[False]:
+        """Memory never survives process loss or establishes durable restoration."""
+        return False
+
+    def admission(self, book: RiskBook) -> AbstractAsyncContextManager[None]:
+        """The same book lease serves every related facade; reductions need not take it."""
+        if type(book) is not RiskBook or book not in self._admissions:
+            raise InvalidCommit("book is not configured")
+        return self._admissions[book]
+
+    def _capture_root(self) -> _Root:
+        """Capture only the pointer under the same lock used for publication."""
+        with self._publication:
+            return self._root
+
+    def read(self, book: RiskBook) -> BookSnapshot | None:
+        """Return a detached coherent view without changing status or consuming IDs."""
+        if type(book) is not RiskBook:
+            raise InvalidCommit("exact RiskBook required")
+        root = self._capture_root()
+        current = root.books.get(book)
+        if current is None:
+            return None
+        return BookSnapshot(
+            AdmissionStamp(book, current.revision, root.head),
+            tuple(_state(state) for state in current.states),
+            _ledger(current.ledger),
+            _cash_views(current),
+        )
+
+    def lookup(self, request: EvaluationRequest) -> DecisionReceipt | None:
+        """Return the original exact-request result, never a refreshed approval."""
+        _, key, content = _request(request)
+        root = self._capture_root()
+        receipt = self._find(root, key, content)
+        return None if receipt is None else _receipt(receipt)
+
+    def load_context(self, record_hash: str) -> AnchoredDecision | None:
+        """Read references retained independently in the committed association index."""
+        try:
+            key = _HASH.validate_python(record_hash, strict=True)
+        except ValueError as exc:
+            raise InvalidCommit("invalid record reference") from exc
+        root = self._capture_root()
+        value = root.contexts.get(key)
+        return (
+            None
+            if value is None
+            else AnchoredDecision(
+                value.context_hash, value.release_sha256, value.context_bytes, value.record_bytes
+            )
+        )
+
+    @staticmethod
+    def _find(root: _Root, key: RequestKey, content: bytes) -> DecisionReceipt | None:
+        previous = root.receipts.get(key)
+        if previous is not None and previous.request_content != content:
+            raise RequestConflict("intent key already has different original request content")
+        return previous
+
+    @staticmethod
+    def _current(root: _Root, book: RiskBook) -> AdmissionStamp:
+        current = root.books.get(book)
+        if current is None:
+            raise InvalidCommit("book is not configured")
+        return AdmissionStamp(book, current.revision, root.head)
+
+    def commit(self, unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
+        """Validate outside the tiny lock, then publish one complete private root."""
+        if type(unit) is not PreparedDecision:
+            raise InvalidCommit("exact prepared decision required")
+        request, key, content = _request(unit.request)
+        base = self._capture_root()
+        previous = self._find(base, key, content)
+        if previous is not None:
+            return Committed(_receipt(previous), duplicate=True)
+        expected = _stamp(unit.expected)
+        if expected.book is not key[0]:
+            raise InvalidCommit("stamp belongs to another book")
+        current = self._current(base, key[0])
+        if expected != current:
+            return Stale(current)
+        candidate, returned = self._prepare(base, unit, request, key, content, expected)
+        with self._publication:
+            latest = self._root
+            previous = latest.receipts.get(key)
+            if (
+                latest is base
+                and previous is None
+                and latest.books[key[0]].revision == expected.revision
+                and latest.head == expected.audit_head
+            ):
+                if candidate is not None:
+                    self._root = candidate
+                decided = True
+            else:
+                decided = False
+        if decided:
+            return returned
+        # A competing identical request may have committed during preparation.
+        # Capture that index under the lock; compare/copy only after releasing it.
+        if previous is not None:
+            if previous.request_content != content:
+                raise RequestConflict("concurrent intent key has different original content")
+            return Committed(_receipt(previous), duplicate=True)
+        return Stale(self._current(latest, key[0]))
+
+    @staticmethod
+    def _prepare(
+        base: _Root,
+        unit: PreparedDecision,
+        request: EvaluationRequest,
+        key: RequestKey,
+        content: bytes,
+        expected: AdmissionStamp,
+    ) -> tuple[_Root | None, Committed | CashBudgetRejected]:
+        book = base.books[key[0]]
+        answer = _model(GateAnswer, unit.answer)
+        records = _audit(unit.records, request, expected, content, answer, book)
+        states = _states(book, unit.state_updates, records)
+        ledger = _reserve_for(unit, book, answer, request)
+        binding = _context(unit.context)
+        _check_context(binding, records, answer, states, book.ledger, ledger)
+        after = AdmissionStamp(key[0], expected.revision + 1, records[-1].record_hash)
+        cash = None
+        holds = book.cash_holds
+        if answer.approval is not None:
+            if binding is None:
+                raise InvalidCommit("entry cash requires its full actual context")
+            prepared = _cash_for(base, request, expected, binding, records[-1], ledger)
+            if isinstance(prepared, CashBudgetRejected):
+                return None, prepared
+            cash = prepared
+            holds = (*holds, _CashHold(records[-1].record_hash, cash.requirement, after))
+        receipt = DecisionReceipt(
+            request, content, expected, after, answer, records, binding, states, ledger, cash
+        )
+        # Prepare a distinct public copy BEFORE linearization. Returning it
+        # performs no model construction that could fail after publication.
+        returned = Committed(_receipt(receipt), duplicate=False)
+        books, receipts, contexts = dict(base.books), dict(base.receipts), dict(base.contexts)
+        books[key[0]] = _Book(after.revision, states, ledger, holds)
+        receipts[key] = receipt
+        if binding is not None:
+            if binding.record_hash in contexts:
+                raise InvalidCommit("context association cannot be overwritten")
+            contexts[binding.record_hash] = AnchoredDecision(
+                binding.context_hash,
+                binding.release_sha256,
+                binding.context_bytes,
+                records[-1].to_json().encode("ascii"),
+            )
+        candidate = _Root(
+            after.audit_head,
+            MappingProxyType(books),
+            MappingProxyType(receipts),
+            MappingProxyType(contexts),
+            (*base.records, *(record.to_json().encode("ascii") for record in records)),
+        )
+        return candidate, returned

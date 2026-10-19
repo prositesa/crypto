@@ -18,6 +18,7 @@ import pytest
 from pydantic import ValidationError
 
 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
+from tests.unit.risk.gate_support import approved_case
 from tests.unit.risk.input_support import (
     make_account,
     make_bybit_spec,
@@ -32,7 +33,17 @@ from tests.unit.risk.input_support import (
 )
 from tests.unit.risk.support import ULID_A, ULID_B, ULID_C
 from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.exchange_models import PositionDirection
 from trader_domain.market_models import SessionType
+from trader_domain.risk_book import RiskScope, book_exposures, book_metrics
+from trader_domain.risk_ceilings import (
+    PaperAccount,
+    PaperPool,
+    PaperPosition,
+    PaperSteps,
+    PaperVenueAccount,
+    paper_guard_snapshot,
+)
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import (
@@ -43,11 +54,14 @@ from trader_domain.risk_inputs import (
     SessionSegment,
     synthetic_paper_table,
 )
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import GENESIS_HASH, canonical_json, content_hash
+from trader_domain.risk_state import RiskState
+from trader_domain.risk_stats import clusters
 from trader_domain.risk_verdict import VerdictDecision, check_record
 from trader_domain.risk_verify import verify_approval
+from trader_domain.venue_liquidation import VenueMarginTerms
 from trader_domain.venues import VenueId
 
 D = Decimal
@@ -121,6 +135,307 @@ def _fingerprint(case: FamilyCase, answer: GateAnswer) -> tuple[str, str, str]:
     )
     record.verify()
     return canonical_json(answer.verdict), canonical_json(answer.approval), canonical_json(record)
+
+
+def _multi_account_case() -> FamilyCase:
+    """Two own virtual venues, actual prior approvals and an aggregate pre-state."""
+    original = _approved_case()
+    own = original[1].accounts[0]
+    specs = original[1].instruments
+    other_specs = tuple(
+        make_bybit_spec(symbol=spec.symbol, base_asset=spec.base_asset, tick=D(".01"))
+        for spec in specs
+    )
+    raw = family_case(
+        specs[0],
+        price=D(100),
+        extra_specs=(*specs[1:], *other_specs),
+        prices={"ETH": D(100), "XRP": D(100)},
+        pools=own.pools,
+        positions=own.positions,
+    )
+    intent, inputs, limits, _, derived, policy = raw
+    other = make_account(
+        venue_id=VenueId.BYBIT,
+        pools=tuple(
+            pool.model_copy(update={"venue": ContractVenue.BYBIT_LINEAR}) for pool in own.pools
+        ),
+        positions=(
+            make_position(
+                symbol="BTCUSDT",
+                venue=ContractVenue.BYBIT_LINEAR,
+                quantity=D(".2"),
+                entry_price=D(100),
+                stop_price=D(99),
+                isolated_wallet=D(20),
+                leverage=1,
+                liquidation_price=D(60),
+                trade_ref=f"trd_{ULID_A}",
+            ),
+        ),
+    )
+    inputs = inputs.model_copy(
+        update={
+            "accounts": (*inputs.accounts, other),
+            "venue_operating": (
+                *inputs.venue_operating,
+                make_venue_operating(venue_id=VenueId.BYBIT),
+            ),
+        }
+    ).canonical_snapshot()
+    matrix = derived.cvar_model.matrix
+    matrix = replace(matrix, values={**matrix.values, ("BTC", "ETH"): D(".8")})
+    derived = replace(derived, cvar_model=replace(derived.cvar_model, matrix=matrix))
+    terms = replace(
+        policy.book_terms, clusters=clusters(matrix, threshold=policy.method.cluster_rho)
+    )
+    assert terms.clusters == (("BTC", "ETH"), ("XRP",))
+    assert policy.ceiling is not None
+    assert policy.guard is not None
+    # This is a conservative OWN virtual close ledger, not copied GuardFacts.
+    # At the99 stop, the unchanged .002 slip allowance gives98.802. The
+    # unchanged .0006 fee ceiling is charged on that exit; entry fees are already
+    # in each explicit post-entry wallet. All three held legs are linear longs.
+    fee = policy.ceiling.f_v
+    slip = policy.ceiling.slippage_allowance
+    assert slip == D(".002")
+    venues = []
+    for account in inputs.accounts:
+        equity = sum((pool.margin_balance for pool in account.pools), D(0))
+        positions = []
+        for position in account.positions:
+            assert position.direction is PositionDirection.LONG
+            assert position.stop_price == D(99)
+            assert fee[account.venue_id] == D(".0006")
+            close = position.stop_price * (1 - slip)
+            cash = position.quantity * (
+                close - position.entry_price - close * fee[account.venue_id]
+            )
+            assert Fraction(cash) == Fraction(position.quantity) * Fraction("-1.2572812")
+            positions.append(
+                PaperPosition(
+                    symbol=position.symbol,
+                    pool_id=f"{position.venue.value}:{position.margin_asset}",
+                    side=position.direction,
+                    notional_usd=position.quantity * D(100),
+                    x_pos_usd=cash,
+                    isolated_margin_usd=position.isolated_wallet or D(0),
+                    s_star=position.stop_price,
+                    whole_cover=True,
+                    leverage=position.leverage,
+                    predicted_rate=D(0),
+                    last_rate=D(0),
+                    liquidation_price=position.liquidation_price,
+                )
+            )
+        venues.append(
+            PaperVenueAccount(
+                venue=account.venue_id,
+                pools=tuple(
+                    PaperPool(
+                        pool_id=f"{pool.venue.value}:{pool.asset}",
+                        wallet_balance=pool.wallet_balance,
+                        margin_balance=pool.margin_balance,
+                        usd_price=D(1),
+                    )
+                    for pool in account.pools
+                ),
+                positions=tuple(positions),
+                pending_entries=(),  # only dispatched entries belong here
+                day_start_equity_usd=equity,
+                hwm_nav=D(1),
+                nav_units=equity,
+                reference_capital_usd=equity,
+                fast_realized_pnl_usd=D(0),
+            )
+        )
+    virtual = PaperAccount(
+        book=inputs.book,
+        as_of_ns=inputs.now_utc_ns,
+        facts_seq=policy.guard.facts_seq,
+        venues=tuple(venues),
+    )
+    guard, origin = paper_guard_snapshot(
+        virtual,
+        policy.ceiling,
+        PaperSteps(
+            venues={
+                account.venue_id: policy.guard.venues[VenueId.BINANCE].steps
+                for account in inputs.accounts
+            },
+            fast=policy.guard.steps,
+        ),
+        None,
+        canary_source=CanarySource.UNAVAILABLE,
+        canary_other_venues=None,
+    )
+    policy = replace(policy, book_terms=terms, guard=guard, guard_origin=origin)
+    state = RiskState.start(
+        book=inputs.book,
+        scope=RiskScope.aggregate(),
+        equity=D(20_000),
+        durable=False,
+        now_ns=inputs.now_utc_ns,
+    )
+    assert guard.open_count == len(own.positions) + len(other.positions)
+    assert set(guard.venues) == {VenueId.BINANCE, VenueId.BYBIT}
+    assert origin.book is inputs.book
+    assert origin.source is GuardSource.VIRTUAL_ACCOUNT
+    assert not guard.live_on
+    # Produce real, independently verified, earlier BYBIT ETH/XRP approvals.
+    # Their10USD notionals exceed that segment's captured5USD minimum. The
+    # second approval sees the first own reservation; neither was dispatched.
+    reservations = []
+    for spec, identity in zip(other_specs[1:], (ULID_B, ULID_C), strict=True):
+        assert intent.sizing is not None
+        earlier = TradeIntent.model_validate_json(
+            canonical_json(
+                intent.model_copy(
+                    update={
+                        "venue": spec.venue,
+                        "symbol": spec.symbol,
+                        "reference_symbol": spec.symbol,
+                        "sizing": intent.sizing.model_copy(update={"value": D(".001")}),
+                    }
+                )
+            )
+        )
+        table = inputs.bracket_tables(spec.key)[0]
+        assert policy.guard_leverage is not None
+        prior_policy = replace(
+            policy,
+            reservation_id=f"res_{identity}",
+            venue_terms=VenueMarginTerms(taker_fee_rate=D(0), extra_margin=D(0)),
+            guard_leverage=policy.guard_leverage.model_copy(
+                update={
+                    "venue": spec.venue,
+                    "symbol": spec.symbol,
+                    "bracket_sha256": content_hash(table),
+                }
+            ),
+        )
+        prior_inputs = inputs.model_copy(update={"reservations": tuple(reservations)})
+        prior = approved_case((earlier, prior_inputs, limits, state, derived, prior_policy))
+        approval = prior.approval
+        assert approval is not None
+        assert approval.entry_price == D(100)
+        assert approval.quantity == D(".1")
+        assert approval.target_leverage == 1
+        reservations.append(
+            make_reservation(
+                reservation_id=approval.reservation_id,
+                intent_id=approval.intent_id,
+                book=approval.book,
+                venue=approval.venue,
+                symbol=approval.symbol,
+                trade_ref=None,
+                direction=PositionDirection.LONG,
+                quantity=approval.quantity,
+                entry_price=approval.entry_price,
+                stop_price=earlier.protection.stop.trigger_price,
+                margin_asset=approval.margin_asset,
+                margin=approval.quantity * approval.entry_price / approval.target_leverage,
+                valid_until_utc_ns=approval.valid_until_utc_ns,
+                dispatched=False,
+            )
+        )
+    inputs = inputs.model_copy(
+        update={"reservations": tuple(reservations), "now_utc_ns": inputs.now_utc_ns + 1}
+    ).canonical_snapshot()
+    assert len({row.intent_id for row in reservations}) == len(reservations)
+    assert intent.intent_id not in {row.intent_id for row in reservations}
+    assert all(row.valid_until_utc_ns > inputs.now_utc_ns for row in reservations)
+    metrics = book_metrics(
+        scope=state.scope, equity=D(20_000), exposures=book_exposures(inputs, policy.book_terms)
+    )
+    assert Fraction(metrics.gross) == 60  # held10+10+20, reserved10+10
+    assert Fraction(metrics.margin) == 60
+    assert metrics.position_count == limits.max_open_positions - 1
+    case = intent, inputs, limits, state, derived, policy
+    approved_case(case)
+    return case
+
+
+@pytest.mark.parametrize(
+    "permutation",
+    [
+        "accounts",
+        "venue_operating",
+        "instruments",
+        "markets",
+        "fees",
+        "brackets",
+        "coin_mappings",
+        "reservations",
+        "pools",
+        "positions",
+        "cluster_members",
+        "clusters",
+        "combined",
+    ],
+)
+def test_approved_two_account_permutations_preserve_complete_audit_and_prior(
+    permutation: str,
+) -> None:
+    case = _multi_account_case()
+    before = approved_case(case)
+    outer = (
+        "accounts",
+        "venue_operating",
+        "instruments",
+        "markets",
+        "fees",
+        "brackets",
+        "coin_mappings",
+        "reservations",
+    )
+    inputs, policy, derived = case[1], case[5], case[4]
+    if permutation in (*outer, "combined"):
+        selected = outer if permutation == "combined" else (permutation,)
+        inputs = inputs.model_copy(
+            update={field: tuple(reversed(getattr(inputs, field))) for field in selected}
+        )
+    if permutation in {"pools", "positions", "combined"}:
+        selected = ("pools", "positions") if permutation == "combined" else (permutation,)
+        inputs = inputs.model_copy(
+            update={
+                "accounts": tuple(
+                    account.model_copy(
+                        update={
+                            field: tuple(reversed(getattr(account, field))) for field in selected
+                        }
+                    )
+                    for account in inputs.accounts
+                )
+            }
+        )
+    if permutation in {"cluster_members", "clusters", "combined"}:
+        groups = policy.book_terms.clusters
+        if permutation in {"cluster_members", "combined"}:
+            groups = tuple(tuple(reversed(group)) for group in groups)
+        if permutation in {"clusters", "combined"}:
+            groups = tuple(reversed(groups))
+        policy = replace(policy, book_terms=replace(policy.book_terms, clusters=groups))
+    if permutation == "combined":
+        policy = replace(
+            policy,
+            funding=tuple(reversed(policy.funding)),
+            book_terms=replace(
+                policy.book_terms,
+                stress_moves=dict(reversed(tuple(policy.book_terms.stress_moves.items()))),
+            ),
+        )
+        derived = replace(derived, instruments=tuple(reversed(derived.instruments)))
+    permuted = case[0], inputs, case[2], case[3], derived, policy
+    assert policy.guard is case[5].guard
+    assert policy.guard_origin is case[5].guard_origin
+    assert content_hash(inputs) == content_hash(case[1])
+    assert policy.policy_hash == case[5].policy_hash
+    assert derived.derived_hash == case[4].derived_hash
+    fresh = approved_case(permuted)
+    assert _fingerprint(permuted, fresh) == _fingerprint(case, before)
+    assert verify_approval(*permuted, before)
+    assert evaluate(*permuted, prior=before) is before
 
 
 def _rich_inputs() -> RiskInputs:

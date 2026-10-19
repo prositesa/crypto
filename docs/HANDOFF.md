@@ -8,6 +8,9 @@ commit. History stays in git; this file says only what is true now.
 - 2026-10-19، Codex على اللابتوب: اكتمل فحص الدوكر المعلّق لـR8 وأصبحت بوابته GREEN
   (`P4-R8/run-0003`): نجح 21,172 اختبارًا في كل بيئة، بلا إخفاقات جديدة خارج السجل.
   أُصلحت ثلاثة عوائق في أدوات الصيانة واختباراتها. تبقى أعمال R9/MV2 وديون التكامل أدناه.
+  R9 تقدم إلى محرك التقييم والمحقق المستقل وإدارة الحماية: 258 اختبارًا محليًا مركزًا
+  نجحت بعد إصلاحات المراجعة، ثم أُضيفت حالات تجعل حدود المحفظة والتنفيذ حاكمة فعلًا.
+  بوابة Docker واختبارات الطفرات لـR9 ما زالت مطلوبة؛ المشروع والمرحلة لم ينتهيا.
 
 - 2026-10-19، Codex في السحابة: استعادة ملفات المشروع والخطط على `main` بالمزامنة
   القائمة. المستخدم أكد نفس الملفات والذاكرة المشتركة وتسجيل نقطة التسليم دائمًا.
@@ -48,15 +51,17 @@ commit. History stays in git; this file says only what is true now.
   account guard facts (no live balance/latch/authority copying), pure GR-1 arithmetic,
   separate sealed management payload and optional policy_hash with legacy hash compatibility.
   Entry/verifier implementation and family coverage are now integrated. Latest combined
-  native snapshot: 233 passed, .cache/p4-impl/R9/focused-final.xml; ruff/mypy PASS on all
-  13 relevant source/test files. This is before the final verifier guard-leverage-map
-  audit fix, which still needs its affected regression. Full R9 gate and mutation
-  acceptance remain PENDING; R9 is NOT complete.
+  native snapshot AFTER audit corrections: 258 passed, focused-after-review.xml, with
+  15 pinned source/test hashes in focused-after-review-source.json under .cache/p4-impl/R9;
+  ruff/mypy PASS on 13 relevant source/test files. The prior 233-pass focused-final.xml
+  is retained as earlier evidence, not substituted for corrected-case coverage.
+  Full R9 gate and mutation acceptance remain PENDING; R9 is NOT complete.
   Native architecture follow-up: 291 passed/one Windows pywin32 process-lock-closure
   failure (windows vault imports, not changed by R9); no clean full native claim.
   HYG-1 __all__ AugAssign issue fixed without changing the scanner. Full Docker is required.
-  Exact current step: finish the verifier constraint audit, freeze/commit the integrated
-  R9 snapshot, run its original full Docker gate and the pinned mutation catalogue;
+  Exact current step: commit this integrated R9 checkpoint, finish actual binding-cap
+  cases (book, stress/margin/CVaR, execution) in the three assigned new test files,
+  then run the pinned mutation catalogue and original full R9 Docker gate;
   fix genuine findings without changing ledger/scanners/product limits. Do not redo R8.
   Continue subsequent existing plan tasks after their gates, with small commits and sync.
   No autonomous real-money activation or secrets in chat; router changes use sync deploy.
@@ -94,22 +99,31 @@ commit. History stays in git; this file says only what is true now.
   inverse hedge delta retained at zero combined collateral D, G7 post-order tier and
   actual-wallet ADD. G7 feasible clipping now uses existing R/C LIMIT_LEVERAGE instead
   of attempting an invalid approval with rejection-only LIMIT_LIQUIDATION_BUFFER.
-  Internal same-task ownership: entry source stable; its helper prepares pinned mutants
-  only under existing R9 cache. Verifier helper owns final audit fix in risk_verify/test;
-  family helper is read-only auditing now. Root owns contracts/tests/docs/memory/evidence
-  and integration. No concurrent same-file edits.
-  Final audit is batching guard leverage_in_force binding, current authority expiry margin,
+  Internal same-task ownership: production source frozen; entry helper owns new
+  test_engine_book_caps and cache-only pinned mutant runner/catalogue; verifier helper
+  owns new test_engine_budget_caps; family helper owns new test_engine_execution_caps.
+  Root owns contracts/engine_rules/property/support/docs/memory/evidence/integration.
+  No concurrent same-file edits. New tests must use real raw inputs, no fake cap arithmetic.
+  Final verifier audit fixed guard leverage_in_force binding, current authority expiry margin,
   positive funding interval count and payload family/margin identity in the verifier.
   Q24 explicitly keeps coin K outside G6 trade risk and G10 fast cost; pending reservation
-  K belongs once in G9 account headroom (SI PLAN4.5 line596/GR1 G9), source fix underway.
-  NEW CONFIRMED audit blockers after that native snapshot: RK-46 ADD budgets only its new
-  leg instead of the whole weighted-entry trade; G9 subtracts signed positive stop PnL
-  as old risk credit; inverse held delta uses _exact on non-terminating fractions; K baseline
-  omits published working/dispatched longs and uncovered liquidation stops. Authors are
-  correcting these before freezing any Docker/mutation snapshot; 233 passes do NOT cover
-  those counterexamples. G9 uses the proved Lipschitz bound from published old loss
+  K belongs once in G9 account headroom (SI PLAN4.5 line596/GR1 G9), now corrected.
+  CORRECTED audit blockers with 13 new family regressions: RK-46 ADD budgets the whole
+  weighted-entry trade including full costs; G9 no longer credits signed positive stop
+  PnL; inverse held USD delta rounds outward instead of rejecting common non-terminating
+  fractions; K baseline includes published working/dispatched longs and uncovered LP.
+  The 258-case receipt covers these controls; prior 233 passes did not. G9 uses the proved
+  Lipschitz bound from published old loss
   max(0,-X_old), clamping loss and funding increments separately; never credit positive X
-  or recompute guard headroom from core balances. New family regressions are assigned.
+  or recompute guard headroom from core balances. Catalogue preparation has 142 unique
+  source bundles, no mutants executed yet. Ordinary inactive-cap tests were insufficient;
+  binding fixture expansion remains explicit work, not claimed mutation coverage.
+  Execution-cap probe then found another evaluator/verifier mismatch: with paying-pool
+  available100 and undispatched same-pool margin25, entry sized100 and verifier rejected,
+  instead of clipping to75. Root applied subtraction once in candidate.pool_available,
+  filtering undispatched same-(segment,asset), exact Fraction FX before final downward USD
+  rounding. Ruff/mypy pass; affected execution controls pending. Prior258 source receipt
+  predates this narrow source change. No full gate has started while fixtures are changing.
   Paper producer debt: SI1's coin golden A=21.80/X=19.80/K=2.00 does not match the published
   inverse formula and rounding (W=19.95151516, K=2.004 for the cited figures). Current paper
   facts require explicit virtual settlement x_pos_usd without inventing that producer. Resolve
@@ -569,7 +583,7 @@ also answers U-KR-4 and half of U-KR-1).
 | three-way sync, handoff docs, merge check | cloud `cloud-funny-noether` | DONE (laptop enrolled as `win-naji`) |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |
-| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, session `01a152f4-fc87-7002-8889-bb65035d810f`, successor to cloud `linux-5ea07c8892b3`; user resumed full sequential build 2026-10-19 | ACTIVE R9: review/recover existing pending patch, then complete amended evaluation/verifier and verification. Reuse native R8/run-0003 GREEN at 0399298c (21,172 passed/leg), 72 focused/27 mutants. Continue existing plan after task gates and sync every checkpoint; overall chunk B remains incomplete. |
+| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, session `01a152f4-fc87-7002-8889-bb65035d810f`, successor to cloud `linux-5ea07c8892b3`; user resumed full sequential build 2026-10-19 | ACTIVE R9: recovered patch and integrated evaluation/verifier; native258 plus new real binding-cap cases, full Docker/mutation acceptance pending. Reuse native R8/run-0003 GREEN at 0399298c (21,172 passed/leg), 72 focused/27 mutants. Continue existing plan after task gates and sync every checkpoint; overall chunk B remains incomplete. |
 | MV continuation (MV2...MV16) | Same canonical CRYPTO after consolidation | PAUSED: partial MV2 preserved in existing WIP and `.cache/reconciliation/pending/lane-newfiles.patch`; six paths also changed on main. Resume in the SAME checkout after consolidation; no new worktree. Review/merge before calling complete. |
 | RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji` | REVIEW DONE, CODE REBUILT, DEPLOY APPROVED BY THE USER 2026-10-18 (readme-answers "Kraken scripts deploy approved"): COMPARED 2026-10-18 by the cloud session (router copies in `.cache/kr-design/harden-scripts/router-copy/`: nothing on the router is missing from the new copies; the router's own recorder edits, gap rows and max_size, are carried in the new `record_stream`). The venues group is in the manifest (auto-deploy); the recorder group goes in after the venues group deployed cleanly. The RC-KR2 review passed its build-time spec (38 of 38 mutants killed), but RC-KR2..4 did not meet the revised Kraken plan, so all three were rebuilt offline on 2026-10-17: venues.py 138 tests green in Linux, 77 of 77 mutants killed; tape_recorder.py + xv_tops.py + start-recorder.sh 184 tests green on Windows and Linux, 214 of 217 mutants killed (2 retired, 1 argued equivalent); each script has `--selftest` (14 checks, offline). Artifacts `.cache/kr-design/harden-scripts/RC-KR{2,3,4}/` (`rev/`, `results-rev.json`); deploy proposal `.cache/kr-design/harden-scripts/deploy-proposal.json` (update its `after` fields to the `--selftest` argv). NOT in the manifest (auto-deploy). Before a deploy: copy the router's running `tape_recorder.py`/`start-recorder.sh` (their hashes match no local copy) read-only and compare; build `restart-venues.sh`/`restart-recorder.sh` (LA-KR6/7); the user's yes for the overwrite, the restarts and switching Kraken on (`venues.enabled`, about 365k public calls at 1 req/s) |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |

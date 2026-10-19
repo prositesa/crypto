@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "kind": "native Windows focused validation, not authoritative Linux gate",
+  "counts": [
+    {
+      "class": "tests.architecture.test_venue_static",
+      "result": "failed",
+      "count": 1
+    },
+    {
+      "class": "tests.architecture.test_venue_static",
+      "result": "passed",
+      "count": 75
+    },
+    {
+      "class": "tests.unit.risk.test_engine_mutation_guards",
+      "result": "passed",
+      "count": 35
+    },
+    {
+      "class": "tests.unit.risk.test_engine_rules",
+      "result": "passed",
+      "count": 42
+    },
+    {
+      "class": "tests.unit.risk.test_families",
+      "result": "passed",
+      "count": 40
+    },
+    {
+      "class": "tests.unit.risk.test_verify_independence",
+      "result": "passed",
+      "count": 14
+    }
+  ],
+  "failures": [
+    {
+      "class": "tests.architecture.test_venue_static",
+      "name": "test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST]",
+      "message": "ModuleNotFoundError: No module named 'fcntl'"
+    }
+  ],
+  "junit": ".cache/p4-impl/R9/guard-architecture-native-junit.xml",
+  "source_edits": "two MarginModel imports and four typed enum comparisons; no arithmetic changes",
+  "guard_test_changes": "35 guard cases plus pytest parameter rename and mypy local narrowing",
+  "ruff": "passed",
+  "ruff_format": "passed",
+  "mypy": "passed, three owned files",
+  "original_gate_receipt_sha256": "2a0e67036f1cf328316138446f2af83e3d69d2492ec29866fd9c34642ab0a3b8",
+  "original_gate_fixes_patch_sha256": "8728081117fe2525992dd52b8ce6931079807c78e21d8eba84dea65d3b6198ee"
+}

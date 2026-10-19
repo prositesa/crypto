@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "snapshot": "mutations/run-0002",
+  "scope": "Two guard equivalence proofs only. Original frozen run0002 observations remain survived; neither is credited as killed. Later enum-only source edits do not rewrite the original receipt or source identity.",
+  "original_run_dir": ".cache/p4-impl/R9/mutations/run-0002",
+  "original_catalogue_sha256": "6a2e9d17e4853f3f9bccf6dd9326e484ebb126b77014fa8a9c69cd786dd452eb",
+  "original_results_sha256": "0dbb6027fa3e1dbc91387a8647bffcdb5b3990b24bab4c48ffbb5ec85e081c5f",
+  "original_manifest_sha256": "de58dfbad501ccb62c4be3c56a61756ac2d6fef93f5399d33a2e9d398b631b7f",
+  "canonical_mutation_applied": false,
+  "entries": [
+    {
+      "id": "R9-M02-027",
+      "classification": "equivalent_on_valid_input_domain",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "mutant_source_sha256": "172d616fb94f9b6b65d2184bfc08d0928a6ed18b125416ffd470dabf755a4b4b",
+      "mutant_bundle_sha256": "14d230cba777ae1cb7ceed71dd46993b2c5b5ce61fb0ec7e83400843544c53ff",
+      "original_observed_status": "survived",
+      "original_tests": 163,
+      "original_test_targets": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "original_baseline": "1d9ae04a2d0658ce",
+      "original_junit": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R9/mutations/run-0002/evidence/R9-M02-027.xml",
+      "original_import_proof": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R9/mutations/run-0002/evidence/R9-M02-027.imports.json",
+      "changed_lines": [
+        "-                < authority.valid_until_utc_ns - self.policy.authority_margin_ns",
+        "+                <= authority.valid_until_utc_ns - self.policy.authority_margin_ns"
+      ],
+      "credited_as_killed": false,
+      "later_anchor_confirmation": {
+        "stage": "after enum-only MarginModel architecture fix, not original run0002 source identity",
+        "canonical_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+        "original_old_anchor_matches": 1,
+        "original_new_anchor_matches": 0,
+        "full_old_and_new_anchor_strings_unchanged_from_run0002_catalogue": true,
+        "original_old_anchor_sha256": "164a11b262fb6510100239b39124ec93339f91e1c16ba4f245580dd8b601e9d6",
+        "original_new_anchor_sha256": "a47f388d7856e5c41bfd74679dee9f47e002350b7ce66844c0750c96a7475470",
+        "mutant_not_applied_to_canonical": true
+      },
+      "proof_kind": "strict_order_implication_under_public_preflight",
+      "domain": "Calls through public evaluate()/decide() reaching _EntryCase._guard_inputs; validated caller-owned intent and raw inputs. Direct private-method invocation that bypasses _early_codes is outside this equivalence domain.",
+      "symbols": {
+        "c": "intent.created_utc_ns",
+        "n": "inputs.now_utc_ns",
+        "d": "authority.valid_until_utc_ns - policy.authority_margin_ns"
+      },
+      "argument": "_entry evaluates _early_codes before constructing _EntryCase. Any future creation time c>n yields STALE_INTENT and exits before _guard_inputs, so reaching the mutation implies c<=n. Both original and mutant retain the independent strict check n<d in the same conjunction. Hence c<=n<d implies c<d. The mutation changes only c<d to c<=d, which is redundant under these unchanged predicates. At the sole differing case c=d, either n>=c gives n>=d and the unchanged now predicate fails, or n<c and preflight refuses the future intent. Reduction paths and successful duplicate-prior paths do not execute this anchor, so their behavior is unchanged. No invalid future-created fixture is credited as a kill.",
+      "precondition_references": [
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "symbol": "evaluate",
+          "detail": "reduction and prior-return branches bypass the mutated _guard_inputs; fresh risk-increasing calls enter _entry"
+        },
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "symbol": "decide",
+          "detail": "delegates to evaluate"
+        },
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "symbol": "_entry",
+          "detail": "returns on nonempty _early_codes before constructing _EntryCase"
+        },
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "symbol": "_early_codes",
+          "anchor": "if not 0 <= inputs.now_utc_ns - intent.created_utc_ns <= policy.intent_ttl_ns:"
+        },
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "symbol": "_EntryCase._guard_inputs",
+          "detail": "unchanged now_utc_ns < authority.valid_until_utc_ns - authority_margin_ns conjunct"
+        }
+      ]
+    },
+    {
+      "id": "R9-M02-063",
+      "classification": "equivalent_on_valid_input_domain",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "mutant_source_sha256": "e6d5dfcd8d1c1155bcd9537dd4df9f726ae2f636fe0f4fe2e92919a7d4136834",
+      "mutant_bundle_sha256": "fe289b7c4260de6bed21c390888d4a2ad3944938f0cecf1569495427c678150f",
+      "original_observed_status": "survived",
+      "original_tests": 38,
+      "original_test_targets": [
+        "tests/unit/risk/test_ceilings.py"
+      ],
+      "original_baseline": "1ebd0b62792c642d",
+      "original_junit": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R9/mutations/run-0002/evidence/R9-M02-063.xml",
+      "original_import_proof": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R9/mutations/run-0002/evidence/R9-M02-063.imports.json",
+      "changed_lines": [
+        "-    bound = 0 if buffered >= 1 else math.floor((1 - buffered) / (buffered + Fraction(case.m_eff)))",
+        "+    bound = 0 if buffered > 1 else math.floor((1 - buffered) / (buffered + Fraction(case.m_eff)))"
+      ],
+      "credited_as_killed": false,
+      "later_anchor_confirmation": {
+        "stage": "after enum-only MarginModel architecture fix, not original run0002 source identity",
+        "canonical_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+        "original_old_anchor_matches": 1,
+        "original_new_anchor_matches": 0,
+        "full_old_and_new_anchor_strings_unchanged_from_run0002_catalogue": true,
+        "original_old_anchor_sha256": "aa357e2b2bf4e62f3df8fa4692dc1f7d3e008c1480d13b4f6f1a9ba215102fd6",
+        "original_new_anchor_sha256": "2144ec3bf44a6cf36b2f7f5ee7b0db6a54d3860a71d13d1c03a4c17e8cd6d7eb",
+        "mutant_not_applied_to_canonical": true
+      },
+      "proof_kind": "exhaustive_partition_with_exact_zero_boundary",
+      "domain": "All validated FenceLeverageCase instances accepted by __post_init__, using finite Decimal values and the unchanged exact Fraction calculations in fence_leverage.",
+      "symbols": {
+        "b": "buffered=(1+B)*abs(entry-stop)/entry",
+        "m": "positive m_eff"
+      },
+      "argument": "The original b>=1 and mutated b>1 predicates differ only at exact b=1. For b<1 both evaluate the same Fraction expression and floor; for b>1 both select zero. At b=1 the original selects bound=0 while the mutant computes floor((1-1)/(1+m))=floor(0)=0. __post_init__ requires finite positive m_eff and m_eff>=0.005, so the denominator 1+m is strictly positive and no exception or undefined value exists. Both then use the identical min(bound,guard_l_max,ceiling_l_max,50) and target<=maximum, giving identical max_leverage and allowed. Consequently no valid boundary test can kill this mutant.",
+      "precondition_references": [
+        {
+          "path": "src/trader_domain/risk_ceilings.py",
+          "symbol": "FenceLeverageCase.__post_init__",
+          "detail": "_positive(entry_price,declared_stop,m_eff); m_eff>=_MIN_MAINTENANCE_RATE; nonnegative B; positive integer leverage limits"
+        },
+        {
+          "path": "src/trader_domain/risk_ceilings.py",
+          "symbol": "_positive",
+          "detail": "finite Decimal exact Fraction and strictly positive"
+        },
+        {
+          "path": "src/trader_domain/risk_ceilings.py",
+          "symbol": "_MIN_MAINTENANCE_RATE",
+          "anchor": "_MIN_MAINTENANCE_RATE: Final = Decimal(\"0.005\")"
+        },
+        {
+          "path": "src/trader_domain/risk_ceilings.py",
+          "symbol": "fence_leverage",
+          "detail": "exact Fraction numerator/denominator and identical downstream maximum/allowed"
+        }
+      ]
+    }
+  ]
+}

@@ -62,7 +62,7 @@ class SplitWorkerTests(unittest.TestCase):
             path = next(Path(folder).glob("*.jsonl"))
             rows = [json.loads(line) for line in path.read_text().splitlines()]
             self.assertTrue(all(row["worker"] == "kraken-btc-eth" for row in rows))
-            summaries = list(xv.summary_lines([path]))
+            summaries = [json.loads(line) for line in xv.summary_lines([path])]
             self.assertTrue(all(row.get("worker") == "kraken-btc-eth" for row in summaries if "bid" in row))
         files = FakeFiles()
         plain = xv.Sink(files)

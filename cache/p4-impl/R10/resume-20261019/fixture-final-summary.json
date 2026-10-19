@@ -1,0 +1,38 @@
+{
+  "hashes": {
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/test_verify_independence.py": "c5833bae0ca1513badf1d5d57d60d4912cee614946e9850c887db55b2413a73d",
+    "tests/unit/risk/test_engine_family_gates.py": "b856a0d7c75fe3eeb2e3a0a4caeb89c55e0908310e0f49a0d79de41bf6f9fe06",
+    "tests/unit/risk/test_verify_gates.py": "2d29e3b6c0d5655f973d1f240ccdc2b976f5c55915527a12dc6e3d70c0218788",
+    "src/trader_domain/risk_evaluate.py": "803bf18f98444bd8f080261a07064d8e2f8d9684d3cf7634503b9dab6b82d936",
+    "src/trader_domain/risk_verify.py": "3d227559ab9a984ed9c1aa310b67824aef9af87f7f5a4d9e73934cb0997af616",
+    "src/trader_domain/risk_ceilings.py": "eb0c09bb31c96a30da7cfd2646827fa3f674594fb523ee0b5eb87786f0c50102"
+  },
+  "latest_junit": "fixtures-focused-3.xml",
+  "latest_counts": {
+    "tests.unit.risk.test_verify_independence": {
+      "passed": 14
+    },
+    "tests.unit.risk.test_engine_family_gates": {
+      "passed": 28
+    }
+  },
+  "unchanged_verifier_gate_receipt": {
+    "junit": "fixtures-focused.xml",
+    "passed": 45,
+    "note": "test_verify_gates and its entry _case body unchanged since first focused pass"
+  },
+  "production_files_unchanged": {
+    "src/trader_domain/risk_evaluate.py": true,
+    "src/trader_domain/risk_verify.py": true,
+    "src/trader_domain/risk_ceilings.py": true
+  },
+  "static": {
+    "ruff_check": "PASS final tool command",
+    "ruff_format": "PASS static-checks-3.json",
+    "strict_mypy": "PASS static-checks-3.json",
+    "family_support": "PASS prior unchanged static-checks.json"
+  },
+  "remaining_native_focused_failures": 0,
+  "R10_accepted": false
+}

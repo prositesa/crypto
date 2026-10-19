@@ -293,7 +293,7 @@ def main():
             raise RuntimeError("bounded diagnostic receipt unexpectedly exceeds10MiB")
         OUTPUT.write_text(payload, encoding="utf-8")
         print(json.dumps({"receipt": str(OUTPUT), "complete": record["complete"], "sources_unchanged": record["sources_unchanged"],
-            "arms": [{"available": a["available_source_fact"], "complete": a.get("complete", False), "joint_oracle": a.get("joint_oracle"), "failure": a.get("failure")} for a in record["arms"]}, indent=2))
+            "arms": [{"available": a["available_source_fact"], "complete": a.get("complete", False), "joint_oracle": a.get("joint_oracle"), "failure": a.get("failure")} for a in record["arms"]]}, indent=2))
     return status
 
 

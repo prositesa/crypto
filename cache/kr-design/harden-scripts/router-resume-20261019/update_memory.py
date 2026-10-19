@@ -7,6 +7,24 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-19T23:21:34.918335+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+Quality0338364c committed+SYNC; selective64/64EXACT main0338364c/sync62d0f523 incl
+SAME2memory/finalpeera746+ef61/root5463 actualFIRST271Windows/ONLY274Linux,917
+timestampedcurrentbeforeHFedit. Allquality4pathsFROZEN; no routine completedreruns.
+NEWCLAIM2concreteprerequisites AFTERclaimcommit+sync+APIrootpeeradopt: routerONLY
+clock.py ADDprobe_once/probe_once_async(noinstall) all67oldfuncsBYTE+ASTexact,
+memory_store.py ADD_capture_root SAMEexisting_publication for4public/initial
+rootcaptures; heavyvalidation/find/modelcopy/prepareOUTSIDE/finalCASunchanged.
+RecorderONLYNEWtest_probe_candidates.py+NEWtest_memory_publication_capture.py;
+venuespeer; rootHF/SAME memory/Git/sync/checks. APIa97e0dd4/0fe8 rootFULLREAD,
+13pinsexact. SourceeditsWAITclaimsync+adoption. Allotherpaths/oldtestsFROZEN.
+No clockroot/owner/appENTRY/newflags/alternatecommit; existingrepo captured-budget
+componentONLY. Probe errors/cancel propagate/noinstall; externalwritersstillcan
+mutatelegacyestimator. Actual sameRootclockinstall/allHub+adapter+ctlhooks/common
+virtualledger/correctedqualityUTC/full69INCLUDES18P/compiler/engine/recheck/lifecycle/
+durability/fullR11gate+mutationsremainunfinished; countversiondebtunchanged.
+Latest033normalsync routerreachable5drift/no newhealth/deploy. UntilactualcapACTIVE.
+
 CURRENT 2026-10-19T23:16:27.352740+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
 Qualitybatch source1626e31e/eb5575f1/adb14e67+newtest9de54b91 implemented AFTER4ac
 claim+sync, API21388cc3/bd2+rootb675/all14pins+compat70bcfe47. STOREonlycapture,
